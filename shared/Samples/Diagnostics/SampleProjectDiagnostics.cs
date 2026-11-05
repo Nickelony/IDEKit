@@ -15,7 +15,7 @@ namespace Nickelony.Samples;
 /// </summary>
 /// <remarks>
 /// No language server covers those files, so this source competes with none. The check reads the text of an open editor and the file
-/// on disk otherwise, and the workbench reports each change of an editor or of the folder.
+/// on disk otherwise, and the tabs report each change of an editor and the workbench each change of the folder.
 /// </remarks>
 internal sealed partial class SampleProjectDiagnostics : IDisposable
 {

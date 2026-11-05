@@ -14,7 +14,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class SampleAgentCommandTests
 {
 	private static Task<CommandRunResult> RunAsync<TArguments>(SampleWorkbench workbench, string id, TArguments arguments) =>
-		workbench.Runner.RunAsync(CommandRunRequest.Create(id, arguments));
+		workbench.Commands.Runner.RunAsync(CommandRunRequest.Create(id, arguments));
 
 	private static JsonElement Answer(CommandRunResult result)
 	{
@@ -33,10 +33,10 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "print(1)\n";
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				JsonElement answer = Answer(
 					await RunAsync(workbench, SampleCommandIds.ReplaceRange, new ReplaceRangeArguments(6, 1, "two words", pane.FilePath))
@@ -63,9 +63,9 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Text = "one";
 
 				long version = Answer(await RunAsync(workbench, SampleCommandIds.ReadDocument, new ReadDocumentArguments())).GetProperty("version").GetInt64();
@@ -92,9 +92,9 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Text = "one";
 
 				long version = Answer(await RunAsync(workbench, SampleCommandIds.ReadDocument, new ReadDocumentArguments())).GetProperty("version").GetInt64();
@@ -124,9 +124,9 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Text = "one";
 
 				CommandRunResult result = await RunAsync(workbench, SampleCommandIds.ReplaceRange, new ReplaceRangeArguments(offset, length, "two"));
@@ -147,9 +147,9 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Text = "prnt(1)\nprint(2)\n";
 
 				Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, new ReplaceTextArguments("prnt(1)", "print(1)")));
@@ -177,9 +177,9 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Text = "print(1)\nprint(2)\n";
 
 				CommandRunResult result = await RunAsync(workbench, SampleCommandIds.ReplaceText, new ReplaceTextArguments(oldText, "two"));
@@ -200,10 +200,10 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "one";
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, new ReplaceTextArguments("one", "two", Path.GetFileName(pane.FilePath))));
 
@@ -222,7 +222,7 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				workbench.ActivePane = workbench.LuaPane;
+				workbench.Tabs.ActivePane = workbench.LuaPane();
 
 				CommandRunResult result = await RunAsync(workbench, SampleCommandIds.Undo, new DocumentArguments());
 
@@ -262,11 +262,11 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "print('all')\n";
 
-				JsonElement answer = Answer(await workbench.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.SaveAll)));
+				JsonElement answer = Answer(await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.SaveAll)));
 
 				Assert.AreSequenceEqual([pane.FilePath], [.. answer.GetProperty("paths").EnumerateArray().Select(path => path.GetString())]);
 				Assert.AreEqual("print('all')\n", File.ReadAllText(pane.FilePath));
@@ -284,8 +284,8 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				SamplePane settings = workbench.SettingsPane;
+				SamplePane lua = workbench.LuaPane();
+				SamplePane settings = workbench.SettingsPane();
 
 				lua.Editor.Text = "print('refused')\n";
 				settings.Editor.Text += " ";
@@ -293,7 +293,7 @@ public sealed class SampleAgentCommandTests
 
 				try
 				{
-					CommandRunResult result = await workbench.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.SaveAll));
+					CommandRunResult result = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.SaveAll));
 
 					Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
 					Assert.Contains(lua.Title, result.Message!);
@@ -317,10 +317,10 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "local a = 1\n";
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				JsonElement answer = Answer(await RunAsync(workbench, SampleCommandIds.SetSelection, new SetSelectionArguments(6, 1, pane.FilePath)));
 
@@ -341,13 +341,13 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				SamplePane settings = workbench.SettingsPane;
+				SamplePane lua = workbench.LuaPane();
+				SamplePane settings = workbench.SettingsPane();
 				string settingsOnDisk = File.ReadAllText(settings.FilePath);
 
 				lua.Editor.Text = "print('saved')\n";
 				settings.Editor.Text += " ";
-				workbench.ActivePane = settings;
+				workbench.Tabs.ActivePane = settings;
 
 				JsonElement answer = Answer(await RunAsync(workbench, SampleCommandIds.Save, new DocumentArguments(lua.FilePath)));
 
@@ -368,7 +368,7 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "print('refused')\n";
 				File.SetAttributes(pane.FilePath, FileAttributes.ReadOnly);
@@ -398,12 +398,12 @@ public sealed class SampleAgentCommandTests
 
 			workbench =>
 			{
-				string[] ids = [.. workbench.Catalog.Descriptors.Where(SampleWorkbench.IsExposedToAgents).Select(command => command.Id)];
+				string[] ids = [.. workbench.Commands.Catalog.Descriptors.Where(SampleAgentBridge.IsExposedToAgents).Select(command => command.Id)];
 
 				foreach (string id in new[] { SampleCommandIds.Run, SampleCommandIds.StartAgentBridge, SampleCommandIds.StopAgentBridge })
 				{
 					Assert.DoesNotContain(id, ids);
-					Assert.IsTrue(workbench.Catalog.TryGetDescriptor(id, out _), id);
+					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out _), id);
 				}
 
 				foreach (string id in new[] { SampleCommandIds.ReplaceRange, SampleCommandIds.ReadDocument, SampleCommandIds.Save })
@@ -427,7 +427,7 @@ public sealed class SampleAgentCommandTests
 				// The bridge refuses an interactive command and a preset, so an agent never reads their descriptions.
 				CommandDescriptor[] reached =
 				[
-					.. workbench.Catalog.Descriptors.Where(SampleWorkbench.IsExposedToAgents).Where(command => command is { Kind: not CommandKind.Interactive, IsPreset: false }),
+					.. workbench.Commands.Catalog.Descriptors.Where(SampleAgentBridge.IsExposedToAgents).Where(command => command is { Kind: not CommandKind.Interactive, IsPreset: false }),
 				];
 
 				Assert.IsNotEmpty(reached);
@@ -450,8 +450,8 @@ public sealed class SampleAgentCommandTests
 
 			workbench =>
 			{
-				Assert.IsTrue(workbench.Catalog.TryGetDescriptor(SampleCommandIds.ReplaceText, out CommandDescriptor? replaceText));
-				Assert.IsTrue(workbench.Catalog.TryGetDescriptor(SampleCommandIds.ReplaceRange, out CommandDescriptor? replaceRange));
+				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.ReplaceText, out CommandDescriptor? replaceText));
+				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.ReplaceRange, out CommandDescriptor? replaceRange));
 				Assert.Contains("safe way", replaceText.Description!);
 				Assert.Contains("exactly once", replaceText.Description!);
 				Assert.Contains(SampleCommandIds.ReplaceText, replaceRange.Description!);
@@ -473,12 +473,12 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				await using Nickelony.Toolkit.Commands.Mcp.CommandMcpServer other = Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(name, workbench.Runner, SampleWorkbench.IsExposedToAgents);
+				await using Nickelony.Toolkit.Commands.Mcp.CommandMcpServer other = Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(name, workbench.Commands.Runner, SampleAgentBridge.IsExposedToAgents);
 
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				workbench.StartAgentBridge(name);
+				workbench.AgentBridge.Start(workbench.Commands.Runner, name);
 
 				Assert.HasCount(1, messages);
 				Assert.DoesNotContain("is running", messages[0]);

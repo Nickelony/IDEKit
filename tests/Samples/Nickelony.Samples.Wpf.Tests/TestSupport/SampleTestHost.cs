@@ -51,8 +51,8 @@ internal static partial class SampleTestHost
 
 		bool closed = false;
 		window.Closed += (_, _) => closed = true;
-		window.Workbench.DecideSaveAsync = static _ => Task.FromResult(SampleSaveDecision.Discard);
-		window.Workbench.DecideSaveAllAsync = static _ => Task.FromResult(SampleSaveDecision.Discard);
+		window.Workbench.Persister.DecideSaveAsync = static _ => Task.FromResult(SampleSaveDecision.Discard);
+		window.Workbench.Persister.DecideSaveAllAsync = static _ => Task.FromResult(SampleSaveDecision.Discard);
 
 		window.Close();
 

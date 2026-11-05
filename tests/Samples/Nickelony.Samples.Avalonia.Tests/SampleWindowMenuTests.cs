@@ -53,7 +53,7 @@ public sealed class SampleWindowMenuTests
 			yield return menu;
 
 		yield return window.GetLogicalDescendants().OfType<TreeView>().Single().ContextMenu!;
-		yield return window.Workbench.LuaPane.Editor.ContextMenu!;
+		yield return window.Workbench.LuaPane().Editor.ContextMenu!;
 	}
 
 	private static void CollectItems(ItemsControl parent, List<MenuItem> items)

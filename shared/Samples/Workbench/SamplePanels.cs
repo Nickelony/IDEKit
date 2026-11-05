@@ -13,25 +13,20 @@ namespace Nickelony.Samples;
 
 /// <summary>The rows of the lists of a window: the outline and the problems of the active pane, and what the last searches found.</summary>
 /// <remarks>
-/// Each window shows the rows in list controls of its toolkit and hands a chosen row to <see cref="SampleWorkbench.NavigateToAsync"/>,
+/// Each window shows the rows in list controls of its toolkit and hands a chosen row to <see cref="SampleTabs.NavigateToAsync"/>,
 /// which opens the file of a row that no tab shows.
 /// </remarks>
 internal sealed class SamplePanels
 {
 	private readonly string _root;
-	private readonly Func<string, string?> _readText;
 
 	private SamplePane? _active;
 	private string _outlineFilter = string.Empty;
 
 	/// <param name="root">The sample folder, which the rows name their files relative to.</param>
-	/// <param name="readText">
-	/// Returns the text of a document: the editor text of an open tab, the file on disk otherwise, or <see langword="null"/>.
-	/// </param>
-	internal SamplePanels(string root, Func<string, string?> readText)
+	internal SamplePanels(string root)
 	{
 		_root = root;
-		_readText = readText;
 	}
 
 	/// <summary>Raised after <see cref="Outline"/> changed.</summary>
@@ -57,6 +52,12 @@ internal sealed class SamplePanels
 
 	/// <summary>The matches the last find-all or find-in-files search found.</summary>
 	internal IReadOnlyList<SampleLocation> SearchResults { get; private set; } = [];
+
+	/// <summary>The line map of the text each row of <see cref="References"/> was found in, keyed by document id.</summary>
+	internal IReadOnlyDictionary<string, TextLineMap> ReferenceLines { get; private set; } = new Dictionary<string, TextLineMap>();
+
+	/// <summary>The line map of the text each row of <see cref="SearchResults"/> was found in, keyed by document id.</summary>
+	internal IReadOnlyDictionary<string, TextLineMap> SearchResultLines { get; private set; } = new Dictionary<string, TextLineMap>();
 
 	/// <summary>The text a symbol name must contain, ignoring case, to stay in <see cref="Outline"/>.</summary>
 	internal string OutlineFilter
@@ -111,13 +112,18 @@ internal sealed class SamplePanels
 	}
 
 	/// <summary>Shows the references a search found and returns how many rows it shows.</summary>
-	internal int ShowReferences(IReadOnlyList<ReferenceLocation> references)
+	/// <param name="references">The references the language provider found.</param>
+	/// <param name="readText">
+	/// Returns the text of a document: the editor text of an open tab, the file on disk otherwise, or <see langword="null"/>.
+	/// </param>
+	internal int ShowReferences(IReadOnlyList<ReferenceLocation> references, Func<string, string?> readText)
 	{
 		List<SampleLocation> rows = [];
+		Dictionary<string, TextLineMap> lines = new(SampleDocuments.PathComparer);
 
 		foreach (IGrouping<string, ReferenceLocation> document in references.GroupBy(reference => reference.DocumentId, SampleDocuments.PathComparer))
 		{
-			if (_readText(document.Key) is not { } text)
+			if (readText(document.Key) is not { } text)
 				continue;
 
 			var lineMap = TextLineMap.Build(text);
@@ -125,11 +131,15 @@ internal sealed class SamplePanels
 			foreach (ReferenceLocation reference in document)
 			{
 				if (lineMap.TryGetOffsets(reference.Range, out TextRange range))
+				{
 					rows.Add(CreateLineRow(document.Key, lineMap, range));
+					lines[document.Key] = lineMap;
+				}
 			}
 		}
 
 		References = rows;
+		ReferenceLines = lines;
 		ReferencesChanged?.Invoke(this, EventArgs.Empty);
 
 		return rows.Count;
@@ -139,14 +149,17 @@ internal sealed class SamplePanels
 	internal void ShowSearchResults(IReadOnlyList<(string Path, string Text, IReadOnlyList<TextRange> Matches)> files)
 	{
 		List<SampleLocation> rows = [];
+		Dictionary<string, TextLineMap> lines = new(SampleDocuments.PathComparer);
 
 		foreach ((string path, string text, IReadOnlyList<TextRange> matches) in files)
 		{
 			var lineMap = TextLineMap.Build(text);
 			rows.AddRange(matches.Select(match => CreateLineRow(path, lineMap, match)));
+			lines[path] = lineMap;
 		}
 
 		SearchResults = rows;
+		SearchResultLines = lines;
 		SearchResultsChanged?.Invoke(this, EventArgs.Empty);
 	}
 

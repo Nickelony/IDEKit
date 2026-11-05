@@ -12,28 +12,42 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 
 internal static partial class MarkdownCodeBlockFactory
 {
+	private static readonly DependencyProperty[] s_fontProperties =
+	[
+		TextElement.FontFamilyProperty,
+		TextElement.FontSizeProperty,
+		TextElement.FontStyleProperty,
+		TextElement.FontWeightProperty,
+		TextElement.FontStretchProperty,
+	];
+
 	// A text view inherits its font from the editor only once the editor is templated, so one in an editor that no window shows
 	// yet still has the default font and reports that font's line height and extent.
-	private static partial void ApplyEditorFontToTextView(EditorControl editor)
+	private static partial object[] ApplyEditorFontToTextView(EditorControl editor)
 	{
 		TextView textView = editor.TextArea.TextView;
+		object[] previous = [.. s_fontProperties.Select(textView.ReadLocalValue)];
 
 		TextElement.SetFontFamily(textView, editor.FontFamily);
 		TextElement.SetFontSize(textView, editor.FontSize);
 		TextElement.SetFontStyle(textView, editor.FontStyle);
 		TextElement.SetFontWeight(textView, editor.FontWeight);
 		TextElement.SetFontStretch(textView, editor.FontStretch);
+
+		return previous;
 	}
 
-	private static partial void ClearTextViewFont(EditorControl editor)
+	private static partial void RestoreTextViewFont(EditorControl editor, object[] previous)
 	{
 		TextView textView = editor.TextArea.TextView;
 
-		textView.ClearValue(TextElement.FontFamilyProperty);
-		textView.ClearValue(TextElement.FontSizeProperty);
-		textView.ClearValue(TextElement.FontStyleProperty);
-		textView.ClearValue(TextElement.FontWeightProperty);
-		textView.ClearValue(TextElement.FontStretchProperty);
+		for (int index = 0; index < s_fontProperties.Length; index++)
+		{
+			if (previous[index] == DependencyProperty.UnsetValue)
+				textView.ClearValue(s_fontProperties[index]);
+			else
+				textView.SetValue(s_fontProperties[index], previous[index]);
+		}
 	}
 
 	private static double GetFallbackLineHeight(EditorControl editor)

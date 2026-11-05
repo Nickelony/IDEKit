@@ -55,7 +55,7 @@ public sealed class SampleWindowWorkspaceTests
 
 			async window =>
 			{
-				await window.Workbench.OpenAsync(nested);
+				await window.Workbench.Tabs.OpenAsync(nested);
 
 				Assert.AreEqual(nested, SampleWindowTestHelpers.SelectedExplorerPath(window));
 				Assert.IsTrue(SampleWindowTestHelpers.SelectedExplorerRowIsInAnExpandedFolder(window));
@@ -76,16 +76,16 @@ public sealed class SampleWindowWorkspaceTests
 				SampleWorkbench workbench = window.Workbench;
 				string readme = Path.Combine(directory.Path, "README.md");
 
-				SamplePane first = await workbench.OpenAsync(readme);
-				SamplePane second = await workbench.OpenAsync(readme);
+				SamplePane first = await workbench.Tabs.OpenAsync(readme);
+				SamplePane second = await workbench.Tabs.OpenAsync(readme);
 
 				Assert.AreSame(first, second);
-				Assert.HasCount(3, workbench.Panes);
+				Assert.HasCount(3, workbench.Tabs.Panes);
 				Assert.AreEqual(SampleDocumentKind.Markdown, first.Session.Kind);
 
-				Assert.IsTrue(await workbench.CloseAsync(first));
-				Assert.HasCount(2, workbench.Panes);
-				Assert.AreNotSame(first, workbench.ActivePane);
+				Assert.IsTrue(await workbench.Persister.CloseAsync(first));
+				Assert.HasCount(2, workbench.Tabs.Panes);
+				Assert.AreNotSame(first, workbench.Tabs.ActivePane);
 			}
 		);
 	}
@@ -106,21 +106,21 @@ public sealed class SampleWindowWorkspaceTests
 			async window =>
 			{
 				SampleWorkbench workbench = window.Workbench;
-				SamplePane pane = await workbench.OpenAsync(path);
+				SamplePane pane = await workbench.Tabs.OpenAsync(path);
 
 				pane.Editor.Text = "print(2)";
 
 				int asked = 0;
 
-				workbench.DecideSaveAsync = _ =>
+				workbench.Persister.DecideSaveAsync = _ =>
 				{
 					asked++;
 					return Task.FromResult(Enum.Parse<SampleSaveDecision>(answer));
 				};
 
-				Assert.AreEqual(!staysOpen, await workbench.CloseAsync(pane));
+				Assert.AreEqual(!staysOpen, await workbench.Persister.CloseAsync(pane));
 				Assert.AreEqual(1, asked);
-				Assert.AreEqual(staysOpen, workbench.Panes.Contains(pane));
+				Assert.AreEqual(staysOpen, workbench.Tabs.Panes.Contains(pane));
 				Assert.AreEqual(textOnDisk, File.ReadAllText(path));
 			}
 		);
@@ -140,16 +140,16 @@ public sealed class SampleWindowWorkspaceTests
 			async window =>
 			{
 				SampleWorkbench workbench = window.Workbench;
-				SamplePane pane = await workbench.OpenAsync(path);
+				SamplePane pane = await workbench.Tabs.OpenAsync(path);
 
 				pane.Editor.Text = "print(2)";
-				workbench.DecideSaveAsync = _ => Task.FromResult(SampleSaveDecision.Save);
+				workbench.Persister.DecideSaveAsync = _ => Task.FromResult(SampleSaveDecision.Save);
 
 				// A reader that does not share deletion makes the replace fail on every attempt.
 				using (new FileStream(path, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.Read))
-					Assert.IsFalse(await workbench.CloseAsync(pane));
+					Assert.IsFalse(await workbench.Persister.CloseAsync(pane));
 
-				Assert.Contains(pane, workbench.Panes);
+				Assert.Contains(pane, workbench.Tabs.Panes);
 				Assert.AreEqual("print(1)", File.ReadAllText(path));
 				Assert.IsTrue(pane.View.IsDirty);
 			}
@@ -166,8 +166,8 @@ public sealed class SampleWindowWorkspaceTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
-				SamplePane? split = await window.Workbench.SplitAsync(pane);
+				SamplePane pane = window.Workbench.LuaPane();
+				SamplePane? split = await window.Workbench.Tabs.SplitAsync(pane);
 
 				Assert.IsNotNull(split);
 				Assert.AreEqual("sample.lua (2)", split.Title);
@@ -201,8 +201,8 @@ public sealed class SampleWindowWorkspaceTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
-				SamplePane? split = await window.Workbench.SplitAsync(pane);
+				SamplePane pane = window.Workbench.LuaPane();
+				SamplePane? split = await window.Workbench.Tabs.SplitAsync(pane);
 
 				Assert.IsNotNull(split);
 
@@ -231,23 +231,23 @@ public sealed class SampleWindowWorkspaceTests
 			async window =>
 			{
 				SampleWorkbench workbench = window.Workbench;
-				SamplePane pane = workbench.LuaPane;
-				SamplePane? split = await workbench.SplitAsync(pane);
+				SamplePane pane = workbench.LuaPane();
+				SamplePane? split = await workbench.Tabs.SplitAsync(pane);
 
-				MarkdownPreviewView? preview = await workbench.OpenPreviewAsync(
-					await workbench.OpenAsync(Path.Combine(directory.Path, "README.md"))
+				MarkdownPreviewView? preview = await workbench.Tabs.OpenPreviewAsync(
+					await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"))
 				);
 
 				Assert.IsNotNull(split);
 				Assert.IsNotNull(preview);
-				Assert.AreSequenceEqual([split, preview], [.. workbench.TabsBeside]);
+				Assert.AreSequenceEqual([split, preview], [.. workbench.Tabs.TabsBeside]);
 				Assert.AreNotSame(SampleWindowTestHelpers.TabGroupOf(pane), SampleWindowTestHelpers.TabGroupOf(split));
 
 				// The split is the only view of its document once the first one closes, so it moves to the first group.
-				Assert.IsTrue(await workbench.CloseAsync(pane));
-				Assert.AreSequenceEqual([preview], [.. workbench.TabsBeside]);
+				Assert.IsTrue(await workbench.Persister.CloseAsync(pane));
+				Assert.AreSequenceEqual([preview], [.. workbench.Tabs.TabsBeside]);
 
-				Assert.AreSame(SampleWindowTestHelpers.TabGroupOf(workbench.SettingsPane), SampleWindowTestHelpers.TabGroupOf(split));
+				Assert.AreSame(SampleWindowTestHelpers.TabGroupOf(workbench.SettingsPane()), SampleWindowTestHelpers.TabGroupOf(split));
 			}
 		);
 	}
@@ -262,8 +262,8 @@ public sealed class SampleWindowWorkspaceTests
 
 			async window =>
 			{
-				SamplePane readme = await window.Workbench.OpenAsync(Path.Combine(directory.Path, "README.md"));
-				MarkdownPreviewView? preview = await window.Workbench.OpenPreviewAsync(readme);
+				SamplePane readme = await window.Workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
+				MarkdownPreviewView? preview = await window.Workbench.Tabs.OpenPreviewAsync(readme);
 
 				Assert.IsNotNull(preview);
 				object? first = preview.Content.Child;
@@ -272,8 +272,8 @@ public sealed class SampleWindowWorkspaceTests
 				readme.Editor.Document.Insert(0, "# A new heading\n\n");
 				await SampleTestHost.WaitUntilAsync(() => preview.Content.Child != first, "The preview did not render the edit.");
 
-				window.Workbench.ClosePreview(preview);
-				Assert.IsEmpty(window.Workbench.Previews);
+				window.Workbench.Tabs.ClosePreview(preview);
+				Assert.IsEmpty(window.Workbench.Tabs.Previews);
 			}
 		);
 	}
@@ -285,7 +285,7 @@ public sealed class SampleWindowWorkspaceTests
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
-			async window => Assert.IsNull(await window.Workbench.OpenPreviewAsync(window.Workbench.LuaPane))
+			async window => Assert.IsNull(await window.Workbench.Tabs.OpenPreviewAsync(window.Workbench.LuaPane()))
 		);
 	}
 
@@ -300,24 +300,24 @@ public sealed class SampleWindowWorkspaceTests
 			async window =>
 			{
 				string utilPath = Path.Combine(directory.Path, "lib", "util.lua");
-				SamplePane util = await window.Workbench.OpenAsync(utilPath);
+				SamplePane util = await window.Workbench.Tabs.OpenAsync(utilPath);
 
 				util.Editor.CaretOffset = 5;
 
-				await window.Workbench.RenameEntryAsync(utilPath, "helpers.lua");
+				await window.Workbench.Entries.RenameEntryAsync(utilPath, "helpers.lua");
 
 				string renamed = Path.Combine(directory.Path, "lib", "helpers.lua");
 
-				await SampleTestHost.WaitUntilAsync(() => window.Workbench.ActivePane?.FilePath == renamed, "The tab did not follow the rename.");
+				await SampleTestHost.WaitUntilAsync(() => window.Workbench.Tabs.ActivePane?.FilePath == renamed, "The tab did not follow the rename.");
 
 				Assert.IsTrue(File.Exists(renamed));
 				Assert.IsFalse(File.Exists(utilPath));
-				Assert.AreEqual("helpers.lua", window.Workbench.ActivePane?.Title);
-				Assert.AreEqual(5, window.Workbench.ActivePane?.Editor.CaretOffset);
+				Assert.AreEqual("helpers.lua", window.Workbench.Tabs.ActivePane?.Title);
+				Assert.AreEqual(5, window.Workbench.Tabs.ActivePane?.Editor.CaretOffset);
 
 				// The tab keeps its editor, so the undo history, the scroll position and the folds survive the rename.
-				Assert.AreSame(util, window.Workbench.ActivePane);
-				Assert.AreSame(util.Editor, window.Workbench.ActivePane?.Editor);
+				Assert.AreSame(util, window.Workbench.Tabs.ActivePane);
+				Assert.AreSame(util.Editor, window.Workbench.Tabs.ActivePane?.Editor);
 			}
 		);
 	}
@@ -332,14 +332,14 @@ public sealed class SampleWindowWorkspaceTests
 
 			async window =>
 			{
-				await window.Workbench.OpenAsync(Path.Combine(directory.Path, "lib", "util.lua"));
+				await window.Workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "lib", "util.lua"));
 
-				await window.Workbench.RenameEntryAsync(Path.Combine(directory.Path, "lib"), "library");
+				await window.Workbench.Entries.RenameEntryAsync(Path.Combine(directory.Path, "lib"), "library");
 
 				string moved = Path.Combine(directory.Path, "library", "util.lua");
 
 				await SampleTestHost.WaitUntilAsync(
-					() => window.Workbench.Panes.Any(pane => pane.FilePath == moved),
+					() => window.Workbench.Tabs.Panes.Any(pane => pane.FilePath == moved),
 					"The tab did not follow the folder."
 				);
 
@@ -363,12 +363,12 @@ public sealed class SampleWindowWorkspaceTests
 				async window =>
 				{
 					string readme = Path.Combine(directory.Path, "README.md");
-					await window.Workbench.OpenAsync(readme);
+					await window.Workbench.Tabs.OpenAsync(readme);
 
-					await window.Workbench.DeleteEntryAsync(readme);
+					await window.Workbench.Entries.DeleteEntryAsync(readme);
 
 					Assert.IsFalse(File.Exists(readme));
-					Assert.DoesNotContain(pane => pane.FilePath == readme, window.Workbench.Panes);
+					Assert.DoesNotContain(pane => pane.FilePath == readme, window.Workbench.Tabs.Panes);
 					Assert.ContainsSingle(Directory.GetFiles(trash, "README.md", SearchOption.AllDirectories));
 				}
 			);
@@ -395,14 +395,14 @@ public sealed class SampleWindowWorkspaceTests
 					string readme = Path.Combine(directory.Path, "README.md");
 					string util = Path.Combine(directory.Path, "lib", "util.lua");
 
-					await window.Workbench.OpenAsync(readme);
-					await window.Workbench.OpenAsync(util);
+					await window.Workbench.Tabs.OpenAsync(readme);
+					await window.Workbench.Tabs.OpenAsync(util);
 
-					await window.Workbench.DeleteEntryAsync(Path.Combine(directory.Path, "lib"));
+					await window.Workbench.Entries.DeleteEntryAsync(Path.Combine(directory.Path, "lib"));
 
 					Assert.IsFalse(Directory.Exists(Path.Combine(directory.Path, "lib")));
-					Assert.DoesNotContain(pane => pane.FilePath == util, window.Workbench.Panes);
-					Assert.Contains(pane => pane.FilePath == readme, window.Workbench.Panes);
+					Assert.DoesNotContain(pane => pane.FilePath == util, window.Workbench.Tabs.Panes);
+					Assert.Contains(pane => pane.FilePath == readme, window.Workbench.Tabs.Panes);
 				}
 			);
 		}
@@ -422,13 +422,13 @@ public sealed class SampleWindowWorkspaceTests
 
 			async window =>
 			{
-				await window.Workbench.CreateFileAsync(Path.Combine(directory.Path, "lib"), "more.lua");
+				await window.Workbench.Entries.CreateFileAsync(Path.Combine(directory.Path, "lib"), "more.lua");
 
 				string path = Path.Combine(directory.Path, "lib", "more.lua");
 
 				Assert.IsTrue(File.Exists(path));
-				Assert.AreEqual(path, window.Workbench.ActivePane?.FilePath);
-				Assert.AreEqual(SampleDocumentKind.Lua, window.Workbench.ActivePane?.Session.Kind);
+				Assert.AreEqual(path, window.Workbench.Tabs.ActivePane?.FilePath);
+				Assert.AreEqual(SampleDocumentKind.Lua, window.Workbench.Tabs.ActivePane?.Session.Kind);
 			}
 		);
 	}
@@ -443,10 +443,10 @@ public sealed class SampleWindowWorkspaceTests
 
 			window =>
 			{
-				window.Workbench.LuaPane.Editor.Document.Insert(0, "-- shout here too\n");
-				window.Workbench.Search = new SampleSearchOptions("shout", MatchCase: true);
+				window.Workbench.LuaPane().Editor.Document.Insert(0, "-- shout here too\n");
+				window.Workbench.FindAndReplace.Search = new SampleSearchOptions("shout", MatchCase: true);
 
-				window.Workbench.FindInFiles();
+				window.Workbench.FindAndReplace.FindInFiles();
 
 				string[] files = [.. window.Workbench.Panels.SearchResults.Select(row => row.Text.Split(':')[0]).Distinct()];
 
@@ -472,7 +472,7 @@ public sealed class SampleWindowWorkspaceTests
 
 			window =>
 			{
-				SampleKeyBindings keyBindings = window.Workbench.KeyBindings;
+				SampleKeyBindings keyBindings = window.Workbench.Commands.KeyBindings;
 
 				// The headless window gives no editor the keyboard focus, so only the window tier answers.
 				Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, keyBindings.Dispatch(new KeyStroke(KeyCode.Slash, KeyModifiers.Control)));
@@ -495,7 +495,7 @@ public sealed class SampleWindowWorkspaceTests
 			{
 				string message = "Failed: LoadFailed (InvalidEncoding): the store could not open " + new string('x', 400);
 
-				window.Workbench.Report(message);
+				window.Workbench.StatusBar.Report(message);
 
 				Assert.AreEqual(TextTrimming.CharacterEllipsis, window.StatusLine.TextTrimming);
 				Assert.AreEqual(message, window.StatusLine.Text);

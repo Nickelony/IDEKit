@@ -1,0 +1,101 @@
+using System.IO;
+using Microsoft.Extensions.Logging;
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Commands.Mcp;
+
+namespace Nickelony.Samples;
+
+/// <summary>Serves the commands of the window that the rule below allows to an agent that connects over a pipe.</summary>
+/// <remarks>
+/// The keys and the menus reach commands that an agent must not, so <see cref="IsExposedToAgents"/> decides which commands the bridge exposes.
+/// The action commands take the document as an optional path and report their result, so an agent can work on a document that is not the
+/// active one.
+/// </remarks>
+internal sealed class SampleAgentBridge : IAsyncDisposable
+{
+	/// <summary>The name of the pipe that the running window and the relay agree on.</summary>
+	internal const string PipeName = "nickelony-sample";
+
+	/// <summary>The argument that starts the executable as the relay of an agent instead of as a window.</summary>
+	internal const string RelayArgument = "--mcp-relay";
+
+	// The run command starts the program that the settings name, and an agent can edit the settings, so it would run anything through this
+	// command. The bridge commands stay with the person who decides whether an agent connects at all.
+	private static readonly HashSet<string> s_keptFromAgents =
+	[
+		SampleCommandIds.Run,
+		SampleCommandIds.StartAgentBridge,
+		SampleCommandIds.StopAgentBridge,
+	];
+
+	// What the tools cannot say about this application: how its text is counted, and which way to edit.
+	private const string AgentInstructions =
+		"Offsets and lengths count UTF-16 code units from 0, as document.read reports them. Edit a document with edit.replaceText, which finds the "
+		+ "text to replace and needs no offsets, and read the document again with document.read before the next edit. An edit leaves the file unsaved, "
+		+ "so call file.save when the changes are final.";
+
+	private readonly ILogger _logger;
+	private readonly SampleStatusBar _statusBar;
+
+	private CommandMcpServer? _server;
+
+	/// <param name="logger">Receives the contained failures of the bridge.</param>
+	/// <param name="statusBar">Receives what the bridge reports.</param>
+	internal SampleAgentBridge(ILogger logger, SampleStatusBar statusBar)
+	{
+		_logger = logger;
+		_statusBar = statusBar;
+	}
+
+	/// <summary>Whether an agent reaches a command through the bridge: every command of the catalog except the ones it must not run.</summary>
+	internal static bool IsExposedToAgents(CommandDescriptor command) => !s_keptFromAgents.Contains(command.Id);
+
+	/// <summary>Starts the agent bridge unless it runs, and reports in the status line when another window serves the name.</summary>
+	/// <param name="runner">Runs the commands that an agent calls.</param>
+	/// <param name="name">The name of the pipe.</param>
+	internal void Start(CommandRunner runner, string name = PipeName)
+	{
+		if (_server is not null)
+		{
+			_statusBar.Report("The agent bridge is already running");
+			return;
+		}
+
+		try
+		{
+			_server = CommandMcpServer.Start(
+				name,
+				runner,
+				IsExposedToAgents,
+				new CommandMcpServerOptions { Instructions = AgentInstructions },
+				_logger
+			);
+
+			_statusBar.Report($"The agent bridge is running: an agent connects by starting this executable with {RelayArgument}");
+		}
+		catch (IOException exception)
+		{
+			_statusBar.Report(exception.Message);
+		}
+	}
+
+	/// <summary>Stops the agent bridge when it runs.</summary>
+	internal async Task StopAsync()
+	{
+		if (_server is not { } bridge)
+		{
+			_statusBar.Report("The agent bridge is not running");
+			return;
+		}
+
+		_server = null;
+		await bridge.DisposeAsync();
+		_statusBar.Report("The agent bridge stopped");
+	}
+
+	public async ValueTask DisposeAsync()
+	{
+		if (_server is { } bridge)
+			await bridge.DisposeAsync();
+	}
+}

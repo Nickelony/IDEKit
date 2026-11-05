@@ -58,7 +58,7 @@ public sealed class SampleWindowRightPressTests
 	// Shows the text with "beta" selected, and waits until the view has laid out the line the presses land on.
 	private static async Task<TextEditor> PrepareAsync(SampleWindow window)
 	{
-		TextEditor editor = window.Workbench.LuaPane.Editor;
+		TextEditor editor = window.Workbench.LuaPane().Editor;
 		editor.Text = Text;
 		editor.Select(Text.IndexOf("beta", StringComparison.Ordinal), "beta".Length);
 

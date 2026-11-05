@@ -1,16 +1,28 @@
-using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;
 
-// The query commands read what an agent cannot see on the screen: the text of a document, its selection and its diagnostics. Each takes the
-// document as an optional path, which defaults to the active one, and answers a record that serializes to JSON, so a client sees what it
-// changed. A query opens no undo step, and the palette hides it.
-internal sealed partial class SampleWorkbench
+/// <summary>Reads what an agent cannot see on the screen: the text of a document, its selection, its diagnostics and the rows of a list.</summary>
+/// <remarks>
+/// Each query command takes the document as an optional path, which defaults to the active one, and answers a record that serializes to JSON,
+/// so a client sees what it changed. A query opens no undo step, and the palette hides it.
+/// </remarks>
+internal sealed class SampleQueries
 {
-	private IReadOnlyList<CommandDescriptor> CreateQueryCommands()
+	private readonly SampleTabs _tabs;
+	private readonly SampleDocuments _documents;
+
+	/// <param name="tabs">Resolves the document a query reads.</param>
+	/// <param name="documents">Holds the version and the unsaved state that a reading carries.</param>
+	internal SampleQueries(SampleTabs tabs, SampleDocuments documents)
+	{
+		_tabs = tabs;
+		_documents = documents;
+	}
+
+	internal IReadOnlyList<CommandDescriptor> CreateCommands()
 	{
 		return
 		[
@@ -55,33 +67,10 @@ internal sealed partial class SampleWorkbench
 		];
 	}
 
-	// The document store holds the text the views published, and a view publishes once typing pauses, so the read asks for the text that is held
-	// back first. The version and the dirty state then describe the text that the answer carries.
-	private async Task<DocumentReading> ReadDocumentAsync(ReadDocumentArguments arguments)
+	/// <summary>Reads the selection of a document and its caret, with the coordinates of each end.</summary>
+	internal SelectionReading ReadSelection(ReadSelectionArguments arguments)
 	{
-		SamplePane pane = RequireDocument(arguments.Path);
-		RequireNonNegative(arguments.MaxTextLength, "maxTextLength");
-
-		await _documents.PublishAsync(pane.FilePath);
-
-		string text = pane.Editor.Text;
-
-		return new DocumentReading(
-			pane.FilePath,
-			pane.Title,
-			pane.Session.Kind,
-			_documents.TryGetVersion(pane.FilePath, out long version) ? version : null,
-			_documents.IsDirty(pane.FilePath),
-			TextLineMap.Build(text).LineCount,
-			text.Length,
-			Cut(text, arguments.MaxTextLength, out bool truncated),
-			truncated
-		);
-	}
-
-	private SelectionReading ReadSelection(ReadSelectionArguments arguments)
-	{
-		SamplePane pane = RequireDocument(arguments.Path);
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 		RequireNonNegative(arguments.MaxTextLength, "maxTextLength");
 
 		string text = pane.Editor.Text;
@@ -103,9 +92,79 @@ internal sealed partial class SampleWorkbench
 		);
 	}
 
+	/// <summary>
+	/// Reads the rows of a list of the window back as the answer of the command that filled the list, each with its position and its line.
+	/// </summary>
+	/// <param name="rows">The rows of the list.</param>
+	/// <param name="lines">
+	/// The line map of the text each row's position was found in, keyed by document id, so the reading never maps an offset through text that
+	/// changed after the search.
+	/// </param>
+	/// <param name="maxCount">The number of rows to read at most.</param>
+	internal static LocationsReading ReadLocations(IReadOnlyList<SampleLocation> rows, IReadOnlyDictionary<string, TextLineMap> lines, int maxCount)
+	{
+		List<LocationReading> readings = [];
+
+		foreach (SampleLocation row in rows.Take(maxCount))
+		{
+			TextLineMap map = lines[row.DocumentId];
+			SamplePosition start = PositionAt(map, row.Range.Offset);
+
+			readings.Add(
+				new LocationReading(
+					row.DocumentId,
+					row.Range.Offset,
+					row.Range.Length,
+					start,
+					PositionAt(map, row.Range.EndOffset),
+					map.GetLineText(start.LineIndex).Trim()
+				)
+			);
+		}
+
+		return new LocationsReading(rows.Count, rows.Select(row => row.DocumentId).Distinct(SampleDocuments.PathComparer).Count(), rows.Count > maxCount, readings);
+	}
+
+	internal static void RequireNonNegative(int value, string name)
+	{
+		if (value < 0)
+			throw new CommandUnavailableException($"{name} must not be negative.");
+	}
+
+	internal static SamplePosition PositionAt(TextLineMap map, int offset)
+	{
+		TextPosition position = map.GetPosition(offset);
+
+		return new SamplePosition(position.Line, position.Character);
+	}
+
+	// The document store holds the text the views published, and a view publishes once typing pauses, so the read asks for the text that is held
+	// back first. The version and the dirty state then describe the text that the answer carries.
+	private async Task<DocumentReading> ReadDocumentAsync(ReadDocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+		RequireNonNegative(arguments.MaxTextLength, "maxTextLength");
+
+		await _documents.PublishAsync(pane.FilePath);
+
+		string text = pane.Editor.Text;
+
+		return new DocumentReading(
+			pane.FilePath,
+			pane.Title,
+			pane.Session.Kind,
+			_documents.GetVersion(pane.FilePath),
+			_documents.IsDirty(pane.FilePath),
+			TextLineMap.Build(text).LineCount,
+			text.Length,
+			Cut(text, arguments.MaxTextLength, out bool truncated),
+			truncated
+		);
+	}
+
 	private DiagnosticsReading ReadDiagnostics(ReadDiagnosticsArguments arguments)
 	{
-		SamplePane pane = RequireDocument(arguments.Path);
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 		RequireNonNegative(arguments.MaxCount, "maxCount");
 
 		DiagnosticsController controller =
@@ -141,40 +200,6 @@ internal sealed partial class SampleWorkbench
 		DiagnosticReading[] ordered = [.. readings.OrderBy(reading => reading.Offset).ThenBy(reading => reading.Length)];
 
 		return new DiagnosticsReading(pane.FilePath, ordered.Length, ordered.Length > arguments.MaxCount, [.. ordered.Take(arguments.MaxCount)]);
-	}
-
-	// A path names an open document, and no path means the active one. A document that is not open has no editor text to read. A relative path
-	// starts at the open folder, because the working folder of the process means nothing to a caller.
-	private SamplePane RequireDocument(string? path)
-	{
-		if (string.IsNullOrWhiteSpace(path))
-			return RequirePane();
-
-		string fullPath;
-
-		try
-		{
-			fullPath = Path.GetFullPath(path, Files.Root);
-		}
-		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
-		{
-			throw new CommandUnavailableException($"{path} is not a valid path.");
-		}
-
-		return FindPane(fullPath) ?? throw new CommandUnavailableException($"{fullPath} is not open. Open it with {SampleCommandIds.OpenFile} first.");
-	}
-
-	private static void RequireNonNegative(int value, string name)
-	{
-		if (value < 0)
-			throw new CommandUnavailableException($"{name} must not be negative.");
-	}
-
-	private static SamplePosition PositionAt(TextLineMap map, int offset)
-	{
-		TextPosition position = map.GetPosition(offset);
-
-		return new SamplePosition(position.Line, position.Character);
 	}
 
 	// The cut never splits a surrogate pair, so the text stays valid.

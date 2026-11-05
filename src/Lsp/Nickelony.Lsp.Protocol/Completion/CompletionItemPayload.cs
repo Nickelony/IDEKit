@@ -70,7 +70,7 @@ public sealed record CompletionItemPayload
 	/// <summary>The characters that, when typed, accept the item, or <see langword="null"/> when the server sent none.</summary>
 	/// <remarks>
 	/// Entries are compared verbatim by a commit path; protocol-conforming servers send single-character entries and non-conforming entries
-	/// are preserved as supplied.
+	/// are preserved as supplied. The items of one completion list that take the list default share one read-only list.
 	/// </remarks>
 	[JsonPropertyName("commitCharacters")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

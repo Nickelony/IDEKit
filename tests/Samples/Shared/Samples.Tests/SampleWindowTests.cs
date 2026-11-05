@@ -29,7 +29,7 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = "pri";
 				pane.Editor.CaretOffset = 3;
 
@@ -40,7 +40,7 @@ public sealed class SampleWindowTests
 
 				Assert.IsTrue(shown);
 				Assert.IsTrue(completion.Controller.CurrentPresentation.IsListVisible);
-				Assert.HasCount(2, window.Workbench.Panes);
+				Assert.HasCount(2, window.Workbench.Tabs.Panes);
 			}
 		);
 	}
@@ -55,15 +55,15 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SampleQuickPick palette = window.Workbench.QuickPick;
-				string theme = window.Workbench.Theme.Name;
+				SampleQuickPick palette = window.Workbench.Commands.QuickPick;
+				string theme = window.Workbench.Tabs.Theme.Name;
 
 				palette.Controller.Open(">toggle theme");
 
 				Assert.IsTrue(palette.IsWindowOpen);
 				Assert.IsTrue(await palette.Controller.AcceptAsync());
 				Assert.IsFalse(palette.IsWindowOpen);
-				Assert.AreNotEqual(theme, window.Workbench.Theme.Name);
+				Assert.AreNotEqual(theme, window.Workbench.Tabs.Theme.Name);
 			}
 		);
 	}
@@ -78,14 +78,14 @@ public sealed class SampleWindowTests
 
 			window =>
 			{
-				SampleQuickPick palette = window.Workbench.QuickPick;
-				string theme = window.Workbench.Theme.Name;
+				SampleQuickPick palette = window.Workbench.Commands.QuickPick;
+				string theme = window.Workbench.Tabs.Theme.Name;
 
 				palette.OpenCommands();
 				palette.Controller.Dismiss();
 
 				Assert.IsFalse(palette.IsWindowOpen);
-				Assert.AreEqual(theme, window.Workbench.Theme.Name);
+				Assert.AreEqual(theme, window.Workbench.Tabs.Theme.Name);
 
 				return Task.CompletedTask;
 			}
@@ -102,10 +102,10 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				DiagnosticsController? diagnostics = window.Workbench.LuaPane.Session.Language.Diagnostics;
+				DiagnosticsController? diagnostics = window.Workbench.LuaPane().Session.Language.Diagnostics;
 				Assert.IsNotNull(diagnostics);
 
-				window.Workbench.LuaPane.Editor.Text = "-- TODO: fix this   \nprint(1)";
+				window.Workbench.LuaPane().Editor.Text = "-- TODO: fix this   \nprint(1)";
 
 				await SampleTestHost.WaitUntilAsync(
 					() => diagnostics.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace"),
@@ -128,7 +128,7 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = "string.format(";
 				pane.Editor.CaretOffset = pane.Editor.Text.Length;
 
@@ -152,7 +152,7 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = "print(1)   ";
 				pane.Editor.CaretOffset = 3;
 
@@ -171,12 +171,12 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.SettingsPane;
+				SamplePane pane = window.Workbench.SettingsPane();
 				pane.Editor.Text = pane.Editor.Text.Replace("\"fontSize\": 14", "\"fontSize\": 18", StringComparison.Ordinal);
 
 				Assert.IsNotEmpty(pane.Session.LineStatus.ChangedLines);
 
-				await window.Workbench.SaveAsync(pane);
+				await window.Workbench.Persister.SaveAsync(pane);
 
 				Assert.IsEmpty(pane.Session.LineStatus.ChangedLines);
 				Assert.Contains("\"fontSize\": 18", File.ReadAllText(pane.FilePath));
@@ -195,13 +195,13 @@ public sealed class SampleWindowTests
 
 			window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = "print(1)   \nprint(2)  ";
-				window.Workbench.ActivePane = pane;
+				window.Workbench.Tabs.ActivePane = pane;
 
 				Assert.IsFalse(pane.Session.Language.Formatting.CanFormat);
 
-				window.Workbench.RunCommand(SampleCommandIds.Format);
+				window.Workbench.Commands.RunCommand(SampleCommandIds.Format);
 
 				Assert.AreEqual("print(1)\nprint(2)", pane.Editor.Text);
 
@@ -220,14 +220,14 @@ public sealed class SampleWindowTests
 
 			window =>
 			{
-				SamplePane lua = window.Workbench.LuaPane;
-				SamplePane settings = window.Workbench.SettingsPane;
+				SamplePane lua = window.Workbench.LuaPane();
+				SamplePane settings = window.Workbench.SettingsPane();
 
 				lua.Editor.Text = "print(1)   ";
 				settings.Editor.Text = "{}   ";
-				window.Workbench.ActivePane = settings;
+				window.Workbench.Tabs.ActivePane = settings;
 
-				window.Workbench.RunCommand(SampleCommandIds.TrimWhitespace);
+				window.Workbench.Commands.RunCommand(SampleCommandIds.TrimWhitespace);
 
 				Assert.AreEqual("{}", settings.Editor.Text);
 				Assert.AreEqual("print(1)   ", lua.Editor.Text);
@@ -247,17 +247,17 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.SettingsPane;
+				SamplePane pane = window.Workbench.SettingsPane();
 				pane.Editor.Text = pane.Editor.Text.Replace("\"Light\"", "\"Dark\"", StringComparison.Ordinal);
 
-				await window.Workbench.SaveAsync(pane);
+				await window.Workbench.Persister.SaveAsync(pane);
 
-				Assert.AreEqual("Dark", window.Workbench.Theme.Name);
+				Assert.AreEqual("Dark", window.Workbench.Tabs.Theme.Name);
 				Assert.Contains("\"Dark\"", File.ReadAllText(pane.FilePath));
 
-				window.Workbench.ToggleTheme();
+				window.Workbench.Tabs.ToggleTheme();
 
-				Assert.AreEqual("Light", window.Workbench.Theme.Name);
+				Assert.AreEqual("Light", window.Workbench.Tabs.Theme.Name);
 			}
 		);
 	}
@@ -273,13 +273,13 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				// A tab that shows no indentation takes the tab size of the settings.
-				SamplePane lua = window.Workbench.LuaPane;
+				SamplePane lua = window.Workbench.LuaPane();
 				lua.Editor.Text = "print(1)";
 
-				SamplePane pane = window.Workbench.SettingsPane;
+				SamplePane pane = window.Workbench.SettingsPane();
 				pane.Editor.Text = pane.Editor.Text.Replace("\"tabSize\": 4", "\"tabSize\": 0", StringComparison.Ordinal);
 
-				await window.Workbench.SaveAsync(pane);
+				await window.Workbench.Persister.SaveAsync(pane);
 
 				Assert.AreEqual(SampleSettings.Default.TabSize, lua.Editor.Options.IndentationSize);
 			}
@@ -297,7 +297,7 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 
 				await File.WriteAllTextAsync(pane.FilePath, "print('changed on disk')\n");
 
@@ -320,7 +320,7 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				string edited = string.Join('\n', pane.Editor.Text.Split('\n').Skip(2));
 
 				pane.Editor.Text = edited;
@@ -329,7 +329,7 @@ public sealed class SampleWindowTests
 				Assert.IsEmpty(pane.Session.LineStatus.ChangedLines);
 
 				string? status = null;
-				window.Workbench.StatusChanged += (_, e) => status = e.Message;
+				window.Workbench.StatusBar.StatusChanged += (_, e) => status = e.Message;
 
 				await File.WriteAllTextAsync(pane.FilePath, "print('changed on disk')\n");
 
@@ -351,7 +351,7 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				await File.WriteAllTextAsync(window.Workbench.LuaPane.FilePath, "print('changed on disk')\n");
+				await File.WriteAllTextAsync(window.Workbench.LuaPane().FilePath, "print('changed on disk')\n");
 				await window.Workbench.DisposeAsync();
 			}
 		);
@@ -369,9 +369,9 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				string? output = null;
-				window.Workbench.OutputChanged += (_, e) => output = e.Output;
+				window.Workbench.OutputLog.OutputChanged += (_, e) => output = e.Output;
 
-				await window.Workbench.RunAsync();
+				await window.Workbench.OutputLog.RunAsync(window.Workbench.Tabs.Settings.RunCommand, window.Workbench.Files.Root);
 
 				Assert.IsNotNull(output);
 				Assert.Contains("Exit code 0", output);
@@ -389,10 +389,10 @@ public sealed class SampleWindowTests
 
 			window =>
 			{
-				SampleKeyBindings keys = window.Workbench.KeyBindings;
+				SampleKeyBindings keys = window.Workbench.Commands.KeyBindings;
 				string before = keys.GetDisplayText(SampleCommandIds.FindNext);
 
-				window.Workbench.KeyBindings.Rebind(SampleCommandIds.FindNext, "Control+Shift+G");
+				window.Workbench.Commands.KeyBindings.Rebind(SampleCommandIds.FindNext, "Control+Shift+G");
 
 				Assert.AreNotEqual(before, keys.GetDisplayText(SampleCommandIds.FindNext));
 				Assert.IsTrue(File.Exists(Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName)));
@@ -413,7 +413,7 @@ public sealed class SampleWindowTests
 
 			window =>
 			{
-				string? notice = window.Workbench.KeyBindings.RejectionNotice;
+				string? notice = window.Workbench.Commands.KeyBindings.RejectionNotice;
 
 				Assert.IsNotNull(notice);
 				Assert.Contains("version 99", notice);
@@ -434,14 +434,14 @@ public sealed class SampleWindowTests
 
 			window =>
 			{
-				window.Workbench.ActivePane = window.Workbench.SettingsPane;
+				window.Workbench.Tabs.ActivePane = window.Workbench.SettingsPane();
 
-				SampleKeyBindings keys = window.Workbench.KeyBindings;
-				string before = window.Workbench.Theme.Name;
+				SampleKeyBindings keys = window.Workbench.Commands.KeyBindings;
+				string before = window.Workbench.Tabs.Theme.Name;
 
 				Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, keys.Dispatch(Control(KeyCode.K)));
 				Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, keys.Dispatch(Control(KeyCode.T)));
-				Assert.AreNotEqual(before, window.Workbench.Theme.Name);
+				Assert.AreNotEqual(before, window.Workbench.Tabs.Theme.Name);
 
 				return Task.CompletedTask;
 			}
@@ -458,9 +458,9 @@ public sealed class SampleWindowTests
 
 			window =>
 			{
-				window.Workbench.ActivePane = window.Workbench.SettingsPane;
+				window.Workbench.Tabs.ActivePane = window.Workbench.SettingsPane();
 
-				Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, window.Workbench.KeyBindings.Dispatch(Control(KeyCode.Slash)));
+				Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, window.Workbench.Commands.KeyBindings.Dispatch(Control(KeyCode.Slash)));
 
 				return Task.CompletedTask;
 			}
@@ -479,11 +479,11 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				List<string> statuses = [];
-				window.Workbench.StatusChanged += (_, e) => statuses.Add(e.Message);
+				window.Workbench.StatusBar.StatusChanged += (_, e) => statuses.Add(e.Message);
 
 				// The provider starts the server on its first request, and the missing executable makes that start fail.
-				_ = window.Workbench.LuaPane.Session.Language.SignatureHelp.RequestAsync();
-				_ = window.Workbench.LuaPane.Session.Language.Completion?.RequestAsync();
+				_ = window.Workbench.LuaPane().Session.Language.SignatureHelp.RequestAsync();
+				_ = window.Workbench.LuaPane().Session.Language.Completion?.RequestAsync();
 
 				await SampleTestHost.WaitUntilAsync(() => statuses.Count > 0, "No start failure was reported.");
 
@@ -510,11 +510,11 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = "local total = 1\nprint(total)";
 				pane.Editor.CaretOffset = "local to".Length;
 
-				await window.Workbench.RenameAsync(pane, "sum");
+				await window.Workbench.Navigation.RenameAsync(pane, "sum");
 
 				Assert.AreEqual("local sum = 1\nprint(sum)", pane.Editor.Text);
 				Assert.IsFalse(pane.View.HasPendingEdits);
@@ -534,20 +534,20 @@ public sealed class SampleWindowTests
 			{
 				int asked = 0;
 
-				window.Workbench.DecideSaveAsync = _ =>
+				window.Workbench.Persister.DecideSaveAsync = _ =>
 				{
 					asked++;
 					return Task.FromResult(SampleSaveDecision.Cancel);
 				};
 
-				window.Workbench.LuaPane.Editor.Text += "-- typed\n";
+				window.Workbench.LuaPane().Editor.Text += "-- typed\n";
 
 				window.Close();
 				await Task.Delay(300);
 
 				Assert.AreEqual(1, asked);
 				Assert.IsTrue(window.IsVisible, "The window closed although the answer was Cancel.");
-				Assert.IsTrue(window.Workbench.LuaPane.View.IsDirty);
+				Assert.IsTrue(window.Workbench.LuaPane().View.IsDirty);
 			}
 		);
 	}
@@ -566,12 +566,12 @@ public sealed class SampleWindowTests
 			{
 				SampleWorkbench workbench = window.Workbench;
 
-				SamplePane first = await workbench.OpenAsync(path);
-				SamplePane split = (await workbench.SplitAsync(first))!;
+				SamplePane first = await workbench.Tabs.OpenAsync(path);
+				SamplePane split = (await workbench.Tabs.SplitAsync(first))!;
 
-				workbench.ActivePane = split;
+				workbench.Tabs.ActivePane = split;
 				split.Editor.Document.UndoStack.ClearAll();
-				await workbench.UseLineTerminatorAsync(LineTerminatorStyle.CrLf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.CrLf);
 
 				await SampleTestHost.WaitUntilAsync(
 					() => window.LineTerminatorText == "CRLF" && !first.View.HasPendingEdits && !split.View.HasPendingEdits,

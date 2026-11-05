@@ -7,6 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.QuickPick.Commands;
 using Nickelony.Toolkit.QuickPick.Files;
 using Nickelony.Toolkit.QuickPick;
@@ -67,31 +68,45 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	private QuickPickPresenter? _presenter;
 
-	/// <param name="workbench">Owns the tabs, the folder and the commands that the modes list and act on.</param>
+	/// <param name="files">The files of the sample, whose folder the file mode lists and whose recents file the palette keeps.</param>
+	/// <param name="tabs">The tabs that the modes list and activate.</param>
+	/// <param name="servers">The language servers that the workspace symbol mode searches.</param>
+	/// <param name="runner">The runner that the command mode lists and runs the picked command through.</param>
+	/// <param name="keyBindings">The key bindings whose shortcuts the command mode shows.</param>
+	/// <param name="openFileAsync">Shows a file in a tab and reports a failure in the status line.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread, which marshals the refresh of the file list.</param>
 	/// <param name="logger">Receives the contained failures of the controller and of the file list.</param>
 	/// <remarks>
 	/// The controller belongs to the creating thread, which is the UI thread, and takes the synchronization context that the thread has.
 	/// </remarks>
-	internal SampleQuickPick(SampleWorkbench workbench, IUiDispatcher dispatcher, ILogger logger)
+	internal SampleQuickPick(
+		SampleFiles files,
+		SampleTabs tabs,
+		SampleServerSet servers,
+		CommandRunner runner,
+		SampleKeyBindings keyBindings,
+		Func<string, Task> openFileAsync,
+		IUiDispatcher dispatcher,
+		ILogger logger
+	)
 	{
-		string root = LocalPath.Normalize(workbench.Files.Root);
+		string root = LocalPath.Normalize(files.Root);
 
 		_files = new FileQuickPickProvider(
 			rootPaths: [root],
 			pathComparison: SampleDocuments.Options.PathComparison,
-			openFileAsync: (request, _) => OpenFileAsync(workbench, request),
-			listOpenTabs: () => ListOpenEditors(workbench),
+			openFileAsync: (request, _) => OpenFileAsync(openFileAsync, tabs, request),
+			listOpenTabs: () => ListOpenEditors(tabs),
 			options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
 		// The palette lists the catalog of the runner that the keys and the menus use, dims a command whose descriptor names a reason, and runs the
-		// accepted command through the same runner. It closes when it accepts, so the workbench reports a command that fails or cannot run through the
+		// accepted command through the same runner. It closes when it accepts, so SampleCommands reports a command that fails or cannot run through the
 		// Ran event of the runner.
 		_commands = new CommandQuickPickProvider(
-			workbench.Runner,
-			new CommandQuickPickHooks { GetShortcutText = descriptor => workbench.KeyBindings.GetDisplayText(descriptor.Id) }
+			runner,
+			new CommandQuickPickHooks { GetShortcutText = descriptor => keyBindings.GetDisplayText(descriptor.Id) }
 		);
 
 		// Every provider answers to its own prefix, so the sample offers each one without an override.
@@ -103,26 +118,26 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 				new QuickPickMode(
 					new OpenEditorsQuickPickProvider(
-						() => ListOpenEditors(workbench),
-						editor => ActivateEditor(workbench, editor),
+						() => ListOpenEditors(tabs),
+						editor => ActivateEditor(tabs, editor),
 						new OpenEditorsQuickPickOptions { RootPaths = [root] }
 					)
 				),
 
 				new QuickPickMode(
-					new GoToLineQuickPickProvider(() => workbench.ActivePane is { } pane ? new TextEditorNavigationTarget(pane.Editor) : null)
+					new GoToLineQuickPickProvider(() => tabs.ActivePane is { } pane ? new TextEditorNavigationTarget(pane.Editor) : null)
 				),
 
 				new QuickPickMode(
 					new DocumentSymbolQuickPickProvider(
-						() => DescribeActiveDocument(workbench),
+						() => DescribeActiveDocument(tabs),
 						reportFault: exception => LogContainedFailure(logger, exception)
 					)
 				),
 
 				new QuickPickMode(
 					new DocumentSymbolQuickPickProvider(
-						() => DescribeActiveDocument(workbench),
+						() => DescribeActiveDocument(tabs),
 
 						DocumentSymbolQuickPickOptions.Default with
 						{
@@ -135,15 +150,15 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 				new QuickPickMode(
 					new WorkspaceSymbolQuickPickProvider(
-						getProviders: () => workbench.WorkspaceSymbolProviders,
-						openAsync: (symbol, _) => OpenSymbolAsync(workbench, symbol),
+						getProviders: () => servers.WorkspaceSymbolProviders,
+						openAsync: (symbol, _) => OpenSymbolAsync(openFileAsync, tabs, symbol),
 						options: new WorkspaceSymbolQuickPickOptions { RootPaths = [root] },
 						reportFault: exception => LogContainedFailure(logger, exception)
 					)
 				),
 			],
 
-			recentStore: new JsonQuickPickRecentStore(workbench.Files.QuickPickRecentsPath),
+			recentStore: new JsonQuickPickRecentStore(files.QuickPickRecentsPath),
 			reportFault: exception => LogContainedFailure(logger, exception),
 			options: QuickPickControllerOptions.Default
 		);
@@ -199,16 +214,16 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
 	// A negative line counts from the end of the file.
-	private static async Task OpenFileAsync(SampleWorkbench workbench, FileOpenRequest request)
+	private static async Task OpenFileAsync(Func<string, Task> openFileAsync, SampleTabs tabs, FileOpenRequest request)
 	{
-		await workbench.OpenFromExplorerAsync(request.DocumentId);
+		await openFileAsync(request.DocumentId);
 
 		if (
 			request.Line is { } line
-			&& workbench.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, request.DocumentId)) is { } opened
+			&& tabs.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, request.DocumentId)) is { } opened
 		)
 		{
-			workbench.ActivePane = opened;
+			tabs.ActivePane = opened;
 
 			var target = new TextEditorNavigationTarget(opened.Editor);
 			target.MoveCaret(LineColumnQuery.ResolveLine(line, target.LineCount), request.Column ?? 1);
@@ -216,9 +231,9 @@ internal sealed partial class SampleQuickPick : IDisposable
 	}
 
 	// A tab whose language answers no outline, such as a settings file, has no symbols to list.
-	private static SymbolDocumentDescriptor? DescribeActiveDocument(SampleWorkbench workbench)
+	private static SymbolDocumentDescriptor? DescribeActiveDocument(SampleTabs tabs)
 	{
-		return workbench.ActivePane is { Session.Features.DocumentSymbols: { } provider } pane
+		return tabs.ActivePane is { Session.Features.DocumentSymbols: { } provider } pane
 			? new SymbolDocumentDescriptor(
 				provider,
 				documentId: pane.FilePath,
@@ -229,29 +244,29 @@ internal sealed partial class SampleQuickPick : IDisposable
 	}
 
 	// The symbol opens in a tab like a file chosen in the explorer, with the caret at the start of its name as VS Code places it.
-	internal static async Task OpenSymbolAsync(SampleWorkbench workbench, WorkspaceSymbol symbol)
+	internal static async Task OpenSymbolAsync(Func<string, Task> openFileAsync, SampleTabs tabs, WorkspaceSymbol symbol)
 	{
 		string path = symbol.Location.DocumentId;
 
-		await workbench.OpenFromExplorerAsync(path);
+		await openFileAsync(path);
 
 		if (
 			symbol.Location.Range is { } range
-			&& workbench.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, path)) is { } opened
+			&& tabs.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, path)) is { } opened
 		)
 		{
-			workbench.ActivePane = opened;
+			tabs.ActivePane = opened;
 			new TextEditorNavigationTarget(opened.Editor).MoveCaret(range.Start.Line + 1, range.Start.Character + 1);
 		}
 	}
 
-	private static IReadOnlyList<OpenTabDescriptor> ListOpenEditors(SampleWorkbench workbench) =>
-		[.. workbench.Panes.Select(pane => new OpenTabDescriptor(pane.Title, pane.FilePath, pane.View.IsDirty) { Tag = pane })];
+	private static IReadOnlyList<OpenTabDescriptor> ListOpenEditors(SampleTabs tabs) =>
+		[.. tabs.Panes.Select(pane => new OpenTabDescriptor(pane.Title, pane.FilePath, pane.View.IsDirty) { Tag = pane })];
 
-	private static void ActivateEditor(SampleWorkbench workbench, OpenTabDescriptor editor)
+	private static void ActivateEditor(SampleTabs tabs, OpenTabDescriptor editor)
 	{
-		if (editor.Tag is SamplePane pane && workbench.Panes.Contains(pane))
-			workbench.ActivePane = pane;
+		if (editor.Tag is SamplePane pane && tabs.Panes.Contains(pane))
+			tabs.ActivePane = pane;
 	}
 
 	[LoggerMessage(Level = LogLevel.Warning, Message = "The quick pick contained a failure.")]

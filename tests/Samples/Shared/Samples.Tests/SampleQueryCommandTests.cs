@@ -23,7 +23,7 @@ public sealed class SampleQueryCommandTests
 
 		Assert.IsTrue(CommandRunRequest.TryParse(text, out CommandRunRequest? request, out string? error), error);
 
-		return await workbench.Runner.RunAsync(request);
+		return await workbench.Commands.Runner.RunAsync(request);
 	}
 
 	private static JsonElement Answer(CommandRunResult result)
@@ -45,10 +45,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "local a = 1\nprint(a)\n";
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 
 				JsonElement before = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument));
 
@@ -81,7 +81,7 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.SettingsPane.FilePath)}}}"""));
+				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.SettingsPane().FilePath)}}}"""));
 
 				Assert.IsFalse(answer.GetProperty("isDirty").GetBoolean());
 				Assert.AreEqual("json", answer.GetProperty("language").GetString());
@@ -100,12 +100,12 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.LuaPane.FilePath)}}}"""));
+				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.LuaPane().FilePath)}}}"""));
 
-				Assert.AreEqual(workbench.LuaPane.FilePath, answer.GetProperty("path").GetString());
-				Assert.AreEqual(workbench.LuaPane.Editor.Text, answer.GetProperty("text").GetString());
+				Assert.AreEqual(workbench.LuaPane().FilePath, answer.GetProperty("path").GetString());
+				Assert.AreEqual(workbench.LuaPane().Editor.Text, answer.GetProperty("text").GetString());
 			}
 		);
 	}
@@ -140,8 +140,8 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				workbench.LuaPane.Editor.Text = "0123456789abcdef";
-				workbench.ActivePane = workbench.LuaPane;
+				workbench.LuaPane().Editor.Text = "0123456789abcdef";
+				workbench.Tabs.ActivePane = workbench.LuaPane();
 
 				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":10}"""));
 
@@ -167,8 +167,8 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				workbench.LuaPane.Editor.Text = "ab\U0001F600cd";
-				workbench.ActivePane = workbench.LuaPane;
+				workbench.LuaPane().Editor.Text = "ab\U0001F600cd";
+				workbench.Tabs.ActivePane = workbench.LuaPane();
 
 				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":3}"""));
 
@@ -187,10 +187,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "alpha\nbeta gamma\n";
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Select(6, 4);
 
 				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadSelection));
@@ -218,10 +218,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "alpha\nbeta gamma\n";
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Select(0, 0);
 				pane.Editor.CaretOffset = 8;
 
@@ -247,10 +247,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "alpha\nbeta gamma\n";
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 				pane.Editor.Select(6, 10);
 
 				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadSelection, """{"maxTextLength":4}"""));
@@ -272,10 +272,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "-- TODO: fix this   \nprint(1)";
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 
 				await SampleTestHost.WaitUntilAsync(
 					() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace") == true,
@@ -316,10 +316,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "x  \n";
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 
 				await SampleTestHost.WaitUntilAsync(
 					() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace") == true,
@@ -349,10 +349,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "-- TODO: fix this   \nprint(1)";
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 
 				await SampleTestHost.WaitUntilAsync(
 					() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Code == "trailing-whitespace") == true,
@@ -378,8 +378,8 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				workbench.LuaPane.Editor.Text = "print(1)";
-				workbench.ActivePane = workbench.LuaPane;
+				workbench.LuaPane().Editor.Text = "print(1)";
+				workbench.Tabs.ActivePane = workbench.LuaPane();
 
 				await Task.Delay(300);
 
@@ -401,8 +401,8 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				foreach (SamplePane pane in workbench.Panes.ToArray())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
+					await workbench.Persister.CloseAsync(pane);
 
 				foreach (string id in new[] { SampleCommandIds.ReadDocument, SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
 				{
@@ -447,7 +447,7 @@ public sealed class SampleQueryCommandTests
 			{
 				foreach (string id in new[] { SampleCommandIds.ReadDocument, SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
 				{
-					Assert.IsTrue(workbench.Catalog.TryGetDescriptor(id, out CommandDescriptor? command), id);
+					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command), id);
 					Assert.AreEqual(CommandKind.Query, command.Kind, id);
 					Assert.IsTrue(command.RunsWithoutArguments, id);
 
@@ -460,16 +460,16 @@ public sealed class SampleQueryCommandTests
 
 				foreach (string id in new[] { SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
 				{
-					string description = workbench.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.Description! : string.Empty;
+					string description = workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.Description! : string.Empty;
 
 					Assert.Contains("zero-based", description);
 					Assert.Contains("UTF-16", description);
 					Assert.Contains("exclusive", description);
 				}
 
-				workbench.QuickPick.OpenCommands();
+				workbench.Commands.QuickPick.OpenCommands();
 
-				string[] keys = [.. workbench.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key)];
+				string[] keys = [.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key)];
 
 				Assert.DoesNotContain(SampleCommandIds.ReadDocument, keys);
 				Assert.DoesNotContain(SampleCommandIds.ReadSelection, keys);

@@ -8,8 +8,8 @@ internal static class Program
 	[STAThread]
 	private static int Main(string[] args)
 	{
-		if (args.Contains(SampleWorkbench.AgentRelayArgument))
-			return CommandMcpRelay.RunAsync(SampleWorkbench.AgentBridgeName).GetAwaiter().GetResult();
+		if (args.Contains(SampleAgentBridge.RelayArgument))
+			return CommandMcpRelay.RunAsync(SampleAgentBridge.PipeName).GetAwaiter().GetResult();
 
 		var application = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
 		application.Startup += async (_, _) => await ShowMainWindowAsync(args);

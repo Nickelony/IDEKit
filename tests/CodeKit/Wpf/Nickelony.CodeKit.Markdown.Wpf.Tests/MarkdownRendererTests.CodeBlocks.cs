@@ -63,6 +63,19 @@ public sealed partial class MarkdownRendererTests
 	}
 
 	[TestMethod]
+	public void MeasureCodeBlock_ATextViewThatHeldALocalFontValue_HoldsItAfterTheMeasure()
+	{
+		EditorControl editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "local value = 1", MarkdownRenderTheme.Default);
+
+		TextElement.SetFontSize(editor.TextArea.TextView, 7.0);
+
+		_ = MarkdownCodeBlockFactory.MeasureCodeBlock(editor, maxVisibleLines: 3, wrapWidth: 200.0);
+
+		Assert.AreEqual(7.0, editor.TextArea.TextView.ReadLocalValue(TextElement.FontSizeProperty));
+		Assert.AreEqual(DependencyProperty.UnsetValue, editor.TextArea.TextView.ReadLocalValue(TextElement.FontFamilyProperty));
+	}
+
+	[TestMethod]
 	public void CreateCodeBlockEditor_DefaultOptions_AreNoKeyboardNavigationTabStop()
 	{
 		EditorControl editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "local value = 1", MarkdownRenderTheme.Default);

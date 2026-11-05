@@ -1,8 +1,7 @@
 using System.IO;
-using System.Text;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 #else
@@ -11,38 +10,41 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.Samples;
 
-// The encoding, the line terminators and the indentation of the active document, as the status bar shows and changes them.
-internal sealed partial class SampleWorkbench
+/// <summary>The encoding, the line terminators and the indentation of the active document, as the status bar shows and changes them.</summary>
+internal sealed class SampleDocumentFormat
 {
+	private readonly SampleTabs _tabs;
+	private readonly SampleDocuments _documents;
+	private readonly SampleStatusBar _statusBar;
+	private readonly SampleDocumentPersister _operations;
+
+	/// <param name="tabs">Holds the active pane whose format the status bar shows.</param>
+	/// <param name="documents">The store that records the format of each document and reads a file again.</param>
+	/// <param name="statusBar">Receives the outcome of each change and the signal that the format changed.</param>
+	/// <param name="operations">Saves a document before it is read again with another encoding.</param>
+	internal SampleDocumentFormat(SampleTabs tabs, SampleDocuments documents, SampleStatusBar statusBar, SampleDocumentPersister operations)
+	{
+		_tabs = tabs;
+		_documents = documents;
+		_statusBar = statusBar;
+		_operations = operations;
+	}
+
 	/// <summary>The numbers of columns per level that the status bar offers for the indentation.</summary>
 	internal static IReadOnlyList<int> IndentationSizes { get; } = [1, 2, 3, 4, 5, 6, 7, 8];
+
+	/// <summary>The line terminator styles the status bar offers to convert the active pane to.</summary>
+	internal static IReadOnlyList<LineTerminatorStyle> LineTerminatorStyles { get; } = [LineTerminatorStyle.Lf, LineTerminatorStyle.CrLf];
 
 	/// <summary>
 	/// The indentation of the active pane as the status bar shows it, such as "Spaces: 4" or "Tab Size: 4", or an empty text when no tab is open.
 	/// </summary>
-	internal string IndentationDescription => ActivePane?.Session.Editing.DescribeIndentation() ?? string.Empty;
+	internal string IndentationDescription => _tabs.ActivePane?.Session.Editing.DescribeIndentation() ?? string.Empty;
 
 	/// <summary>
 	/// Says whether the style and the size of the active pane were detected or are the defaults, for the tooltip of the status bar item.
 	/// </summary>
-	internal string IndentationToolTip => ActivePane?.Session.Editing.DescribeIndentationSource() ?? string.Empty;
-
-	/// <summary>The commands that convert the indentation of the active pane, in menu order.</summary>
-	internal IReadOnlyList<SampleCommand> IndentationCommands =>
-		[
-			.. Commands.Where(command =>
-				command.Id
-					is SampleCommandIds.ConvertIndentationToSpaces
-						or SampleCommandIds.ConvertIndentationToTabs
-						or SampleCommandIds.ReindentSpaces
-			),
-		];
-
-	/// <summary>The formats the status bar offers to reopen or save the active pane with, which name an encoding and a byte-order mark.</summary>
-	internal static IReadOnlyList<TextFileFormat> EncodingFormats => SampleEncodings.Formats;
-
-	/// <summary>The line terminator styles the status bar offers to convert the active pane to.</summary>
-	internal static IReadOnlyList<LineTerminatorStyle> LineTerminatorStyles { get; } = [LineTerminatorStyle.Lf, LineTerminatorStyle.CrLf];
+	internal string IndentationToolTip => _tabs.ActivePane?.Session.Editing.DescribeIndentationSource() ?? string.Empty;
 
 	/// <summary>
 	/// The encoding of the active pane's document as the status bar shows it, such as "UTF-8 with BOM", or an empty text when no tab is open.
@@ -102,7 +104,7 @@ internal sealed partial class SampleWorkbench
 
 	/// <summary>Saves the active pane's document in another encoding.</summary>
 	/// <param name="format">The encoding and the byte-order mark to write with.</param>
-	internal Task SaveWithEncodingAsync(TextFileFormat format) => RunSafelyAsync(async () => await SaveAsync(ActivePane, format));
+	internal Task SaveWithEncodingAsync(TextFileFormat format) => RunSafelyAsync(async () => await _operations.SaveAsync(_tabs.ActivePane, format));
 
 	/// <summary>Whether the document of the active pane records the line terminator style, which the status bar marks in its list.</summary>
 	internal bool UsesLineTerminator(LineTerminatorStyle style) =>
@@ -118,37 +120,29 @@ internal sealed partial class SampleWorkbench
 		TryGetActiveFormat(out TextFileFormat active) && active.Encoding == format.Encoding && active.HasBom == format.HasBom;
 
 	/// <summary>Whether the active pane indents as given, which the status bar marks in its list of sizes.</summary>
-	internal bool UsesIndentation(bool insertSpaces, int size) => ActivePane?.Session.Editing.UsesIndentation(insertSpaces, size) == true;
+	internal bool UsesIndentation(bool insertSpaces, int size) => _tabs.ActivePane?.Session.Editing.UsesIndentation(insertSpaces, size) == true;
 
 	/// <summary>Makes the active pane indent with spaces or with a tab at the given number of columns per level, and leaves its text alone.</summary>
 	internal void UseIndentation(bool insertSpaces, int size)
 	{
-		if (ActivePane is not { } pane)
+		if (_tabs.ActivePane is not { } pane)
 			return;
 
 		pane.Session.Editing.UseIndentation(insertSpaces, size);
-		ShareIndentation(pane);
+		_tabs.ShareIndentation(pane);
 
-		Report(
+		_statusBar.Report(
 			insertSpaces
 				? $"Indent using spaces: {size} per level; the text is unchanged"
 				: $"Indent using tabs: a tab is {size} wide; the text is unchanged"
 		);
 
-		IndentationChanged?.Invoke(this, EventArgs.Empty);
-	}
-
-	// The other views of the document receive the converted text from the store, but each editor has options of its own, so they follow
-	// the indentation of the view that changed it.
-	private void ShareIndentation(SamplePane pane)
-	{
-		foreach (SamplePane other in PanesOf(pane.FilePath).Where(other => other != pane))
-			other.Session.Editing.FollowIndentation(pane.Session.Editing);
+		_statusBar.NotifyIndentationChanged();
 	}
 
 	private bool TryGetActiveFormat(out TextFileFormat format)
 	{
-		if (ActivePane is { } pane)
+		if (_tabs.ActivePane is { } pane)
 			return _documents.TryGetFormat(pane.FilePath, out format);
 
 		format = default;
@@ -157,7 +151,7 @@ internal sealed partial class SampleWorkbench
 
 	private async Task UseLineTerminatorCoreAsync(LineTerminatorStyle style)
 	{
-		if (ActivePane is not { } pane)
+		if (_tabs.ActivePane is not { } pane)
 			return;
 
 		string label = style.GetDisplayName();
@@ -166,39 +160,39 @@ internal sealed partial class SampleWorkbench
 		{
 			// The view publishes once typing pauses, so the document records the style at once only when asked.
 			await _documents.PublishAsync(pane.FilePath);
-			Report($"Converted the line terminators to {label}; one undo step restores them");
+			_statusBar.Report($"Converted the line terminators to {label}; one undo step restores them");
 		}
 		else if (pane.Editor.Document.LineCount == 1)
 		{
-			Report($"The text has no line terminator yet; the editor inserts {LineTerminatorStyle.None.GetDisplayName()} for the first new line");
+			_statusBar.Report($"The text has no line terminator yet; the editor inserts {LineTerminatorStyle.None.GetDisplayName()} for the first new line");
 		}
 		else
 		{
-			Report($"Every line terminator is {label} already");
+			_statusBar.Report($"Every line terminator is {label} already");
 		}
 
-		FormatChanged?.Invoke(this, EventArgs.Empty);
+		_statusBar.NotifyFormatChanged();
 	}
 
 	private async Task OpenWithEncodingCoreAsync(string path, TextEncoding encoding)
 	{
 		path = Path.GetFullPath(path);
 
-		if (FindPane(path) is { } shown)
+		if (_tabs.Panes.Find(path) is { } shown)
 		{
-			ActivePane = shown;
+			_tabs.ActivePane = shown;
 			await ReopenCoreAsync(encoding);
 			return;
 		}
 
-		SamplePane pane = await OpenAsync(path, encoding: encoding);
-		Report($"Opened {pane.Title} with {encoding.DisplayName}");
-		FormatChanged?.Invoke(this, EventArgs.Empty);
+		SamplePane pane = await _tabs.OpenAsync(path, encoding: encoding);
+		_statusBar.Report($"Opened {pane.Title} with {encoding.DisplayName}");
+		_statusBar.NotifyFormatChanged();
 	}
 
 	private async Task ReopenCoreAsync(TextEncoding encoding)
 	{
-		if (ActivePane is not { } pane)
+		if (_tabs.ActivePane is not { } pane)
 			return;
 
 		string name = encoding.DisplayName;
@@ -207,16 +201,16 @@ internal sealed partial class SampleWorkbench
 		// The store re-reads no document that has unsaved changes, because the text would replace them, so the user decides what happens to them.
 		if (reloaded?.Outcome == DocumentReloadOutcome.UnsavedChanges)
 		{
-			Report($"{pane.Title} has unsaved changes ({reloaded.Outcome}): save or discard them to reopen it with {name}");
+			_statusBar.Report($"{pane.Title} has unsaved changes ({reloaded.Outcome}): save or discard them to reopen it with {name}");
 
-			switch (await DecideSaveAsync(pane))
+			switch (await _operations.DecideSaveAsync(pane))
 			{
 				case SampleSaveDecision.Cancel:
-					Report($"Reopen with {name} canceled: {pane.Title} keeps its unsaved changes");
+					_statusBar.Report($"Reopen with {name} canceled: {pane.Title} keeps its unsaved changes");
 					return;
 
 				case SampleSaveDecision.Save:
-					if (!await SaveAsync(pane))
+					if (!await _operations.SaveAsync(pane))
 						return;
 
 					break;
@@ -224,7 +218,7 @@ internal sealed partial class SampleWorkbench
 				default:
 					if (!await _documents.RevertAsync(pane.FilePath))
 					{
-						Report($"Could not discard the changes of {pane.Title}");
+						_statusBar.Report($"Could not discard the changes of {pane.Title}");
 						return;
 					}
 
@@ -237,20 +231,20 @@ internal sealed partial class SampleWorkbench
 		switch (reloaded)
 		{
 			case { Outcome: DocumentReloadOutcome.Reloaded, Snapshot: { } snapshot }:
-				MarkWritten(pane.FilePath, snapshot.Content);
-				Report($"Reopened {pane.Title} with {name}");
+				_operations.MarkWritten(pane.FilePath, snapshot.Content);
+				_statusBar.Report($"Reopened {pane.Title} with {name}");
 				break;
 
 			case { Outcome: DocumentReloadOutcome.Unchanged }:
-				Report($"{pane.Title} reads the same with {name}");
+				_statusBar.Report($"{pane.Title} reads the same with {name}");
 				break;
 
 			default:
-				Report($"Reopen with {name} failed: {Describe(reloaded?.Outcome, reloaded?.Failure)}");
+				_statusBar.Report($"Reopen with {name} failed: {SampleDocumentPersister.Describe(reloaded?.Outcome, reloaded?.Failure)}");
 				break;
 		}
 
-		FormatChanged?.Invoke(this, EventArgs.Empty);
+		_statusBar.NotifyFormatChanged();
 	}
 
 	private async Task RunSafelyAsync(Func<Task> work)
@@ -261,7 +255,7 @@ internal sealed partial class SampleWorkbench
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
-			Report($"Failed: {exception.Message}");
+			_statusBar.Report($"Failed: {exception.Message}");
 		}
 	}
 }

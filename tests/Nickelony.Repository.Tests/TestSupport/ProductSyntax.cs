@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>A source file of a library project, parsed under the symbols of that project.</summary>
+/// <summary>A source file of a library or sample project, parsed under the symbols of that project.</summary>
 internal sealed record ProductFile(ProjectFile Project, string Path, SyntaxNode Root);
 
 /// <summary>The syntax of the library projects, read once per project and file, for the guards that look at member declarations.</summary>
@@ -19,6 +19,19 @@ internal static class ProductSyntax
 	internal static IEnumerable<ProductFile> Files()
 	{
 		foreach (ProjectFile project in RepositoryModel.SourceProjects)
+		{
+			foreach (string path in project.Sources)
+				yield return new ProductFile(project, path, RepositoryModel.Source(path).Tree([.. project.DefineConstants]).GetRoot());
+		}
+	}
+
+	/// <summary>
+	/// Every source file of every sample application under that application's own symbols, which includes the source below <c>shared/Samples</c>
+	/// that both heads compile. A file that both heads compile appears once for each.
+	/// </summary>
+	internal static IEnumerable<ProductFile> SampleFiles()
+	{
+		foreach (ProjectFile project in RepositoryModel.SampleProjects)
 		{
 			foreach (string path in project.Sources)
 				yield return new ProductFile(project, path, RepositoryModel.Source(path).Tree([.. project.DefineConstants]).GetRoot());

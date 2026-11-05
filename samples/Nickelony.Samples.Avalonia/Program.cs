@@ -8,8 +8,8 @@ internal static class Program
 	[STAThread]
 	private static int Main(string[] args)
 	{
-		if (args.Contains(SampleWorkbench.AgentRelayArgument))
-			return CommandMcpRelay.RunAsync(SampleWorkbench.AgentBridgeName).GetAwaiter().GetResult();
+		if (args.Contains(SampleAgentBridge.RelayArgument))
+			return CommandMcpRelay.RunAsync(SampleAgentBridge.PipeName).GetAwaiter().GetResult();
 
 		return BuildApplication().StartWithClassicDesktopLifetime(args);
 	}

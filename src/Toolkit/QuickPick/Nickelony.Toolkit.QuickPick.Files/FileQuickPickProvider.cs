@@ -16,6 +16,10 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// before drops out of the group once it is deleted or excluded.
 /// </para>
 /// <para>
+/// A document matches a listed file only when its id is a fully qualified path. Any other id, such as a path that is rooted but names no drive,
+/// a path relative to the current directory, or the synthetic id of an untitled document, is listed by its own text and matches no file.
+/// </para>
+/// <para>
 /// A query may end in a position that <see cref="LineColumnQuery.TryParse"/> reads after a <c>:</c> or a <c>#</c>, as in <c>file.cs:12</c>,
 /// <c>file.cs:12:5</c> or <c>file.cs#12,5</c>. The mode ranks by the text before the separator, and accepting the file passes the line and the
 /// column to the open callback, which resolves them against the document it opens with <see cref="LineColumnQuery.ResolveLine"/>.

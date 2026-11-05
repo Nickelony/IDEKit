@@ -27,7 +27,7 @@ public sealed class SampleWindowNavigationTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.LastIndexOf("greet", StringComparison.Ordinal) + 2;
 
@@ -47,7 +47,7 @@ public sealed class SampleWindowNavigationTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.IndexOf("return name", StringComparison.Ordinal) + "return n".Length;
 
@@ -67,7 +67,7 @@ public sealed class SampleWindowNavigationTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = Script;
 				int caret = Script.IndexOf("print", StringComparison.Ordinal) + 1;
 				pane.Editor.CaretOffset = caret;
@@ -88,18 +88,18 @@ public sealed class SampleWindowNavigationTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.IndexOf("count", StringComparison.Ordinal);
 
-				await window.Workbench.FindReferencesAsync(pane);
+				await window.Workbench.Navigation.FindReferencesAsync(pane);
 
 				IReadOnlyList<SampleLocation> references = window.Workbench.Panels.References;
 
 				Assert.HasCount(2, references);
 				Assert.StartsWith("sample.lua:6:13", references[1].Text);
 
-				Assert.IsTrue(await window.Workbench.NavigateToAsync(references[1]));
+				Assert.IsTrue(await window.Workbench.Tabs.NavigateToAsync(references[1]));
 				Assert.AreEqual(Script.LastIndexOf("count", StringComparison.Ordinal), pane.Editor.SelectionStart);
 				Assert.AreEqual("count".Length, pane.Editor.SelectionLength);
 			}
@@ -116,7 +116,7 @@ public sealed class SampleWindowNavigationTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				pane.Editor.Text = Script;
 
 				await pane.Session.Language.Outline.RefreshAsync();
@@ -146,7 +146,7 @@ public sealed class SampleWindowNavigationTests
 
 			async window =>
 			{
-				SamplePane settings = window.Workbench.SettingsPane;
+				SamplePane settings = window.Workbench.SettingsPane();
 				settings.Editor.Text = "{\n  \"tabSize\": 4   \n}";
 
 				await SampleTestHost.WaitUntilAsync(
@@ -154,7 +154,7 @@ public sealed class SampleWindowNavigationTests
 					"The trailing-whitespace diagnostic did not arrive."
 				);
 
-				window.Workbench.ActivePane = settings;
+				window.Workbench.Tabs.ActivePane = settings;
 
 				SampleLocation problem = window.Workbench.Panels.Problems.Single();
 
@@ -174,10 +174,10 @@ public sealed class SampleWindowNavigationTests
 
 			async window =>
 			{
-				SamplePane settings = window.Workbench.SettingsPane;
+				SamplePane settings = window.Workbench.SettingsPane();
 
-				Assert.IsTrue(await window.Workbench.NavigateToAsync(new SampleLocation("row", settings.FilePath, new TextRange(4, 7))));
-				Assert.AreSame(settings, window.Workbench.ActivePane);
+				Assert.IsTrue(await window.Workbench.Tabs.NavigateToAsync(new SampleLocation("row", settings.FilePath, new TextRange(4, 7))));
+				Assert.AreSame(settings, window.Workbench.Tabs.ActivePane);
 				Assert.AreEqual(4, settings.Editor.CaretOffset);
 				Assert.AreEqual(7, settings.Editor.SelectionLength);
 			}
@@ -196,9 +196,9 @@ public sealed class SampleWindowNavigationTests
 			{
 				string utilPath = Path.Combine(directory.Path, "lib", "util.lua");
 
-				Assert.IsTrue(await window.Workbench.NavigateToAsync(new SampleLocation("row", utilPath, new TextRange(0, 2))));
-				Assert.AreEqual(utilPath, window.Workbench.ActivePane?.FilePath);
-				Assert.HasCount(3, window.Workbench.Panes);
+				Assert.IsTrue(await window.Workbench.Tabs.NavigateToAsync(new SampleLocation("row", utilPath, new TextRange(0, 2))));
+				Assert.AreEqual(utilPath, window.Workbench.Tabs.ActivePane?.FilePath);
+				Assert.HasCount(3, window.Workbench.Tabs.Panes);
 			}
 		);
 	}
@@ -214,9 +214,9 @@ public sealed class SampleWindowNavigationTests
 			async window =>
 			{
 				string? status = null;
-				window.Workbench.StatusChanged += (_, e) => status = e.Message;
+				window.Workbench.StatusBar.StatusChanged += (_, e) => status = e.Message;
 
-				Assert.IsFalse(await window.Workbench.NavigateToAsync(new SampleLocation("row", Path.Combine(directory.Path, "other.lua"), default)));
+				Assert.IsFalse(await window.Workbench.Tabs.NavigateToAsync(new SampleLocation("row", Path.Combine(directory.Path, "other.lua"), default)));
 				Assert.AreEqual("other.lua does not exist", status);
 			}
 		);

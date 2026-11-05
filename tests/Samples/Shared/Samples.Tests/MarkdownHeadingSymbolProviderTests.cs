@@ -107,7 +107,7 @@ public sealed class MarkdownHeadingSymbolProviderTests
 
 			async workbench =>
 			{
-				SamplePane readme = await workbench.OpenAsync(workbench.Files.ReadmePath);
+				SamplePane readme = await workbench.Tabs.OpenAsync(workbench.Files.ReadmePath);
 
 				await readme.Session.Language.Outline.RefreshAsync();
 

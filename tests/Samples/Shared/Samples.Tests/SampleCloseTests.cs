@@ -17,7 +17,7 @@ public sealed class SampleCloseTests
 	{
 		string path = Path.Combine(directory.Path, name);
 		await File.WriteAllTextAsync(path, "saved\n");
-		SamplePane pane = await workbench.OpenAsync(path);
+		SamplePane pane = await workbench.Tabs.OpenAsync(path);
 
 		pane.Editor.Text = text;
 
@@ -36,19 +36,19 @@ public sealed class SampleCloseTests
 			{
 				int asked = 0;
 
-				workbench.DecideSaveAsync = _ =>
+				workbench.Persister.DecideSaveAsync = _ =>
 				{
 					asked++;
 					return Task.FromResult(SampleSaveDecision.Cancel);
 				};
 
-				workbench.DecideSaveAllAsync = _ =>
+				workbench.Persister.DecideSaveAllAsync = _ =>
 				{
 					asked++;
 					return Task.FromResult(SampleSaveDecision.Cancel);
 				};
 
-				Assert.IsTrue(await workbench.ConfirmCloseAsync());
+				Assert.IsTrue(await workbench.Persister.ConfirmCloseAsync());
 				Assert.AreEqual(0, asked);
 			}
 		);
@@ -67,13 +67,13 @@ public sealed class SampleCloseTests
 				SamplePane pane = await OpenDirtyAsync(workbench, directory, name: "one.txt", text: "typed\n");
 				var asked = new List<SamplePane>();
 
-				workbench.DecideSaveAsync = askedPane =>
+				workbench.Persister.DecideSaveAsync = askedPane =>
 				{
 					asked.Add(askedPane);
 					return Task.FromResult(SampleSaveDecision.Cancel);
 				};
 
-				Assert.IsFalse(await workbench.ConfirmCloseAsync());
+				Assert.IsFalse(await workbench.Persister.ConfirmCloseAsync());
 				Assert.AreSame(pane, asked.Single());
 				Assert.AreEqual("saved\n", await File.ReadAllTextAsync(pane.FilePath));
 				Assert.IsTrue(pane.View.IsDirty);
@@ -93,17 +93,17 @@ public sealed class SampleCloseTests
 			{
 				SamplePane first = await OpenDirtyAsync(workbench, directory, name: "one.txt", text: "typed one\n");
 				SamplePane second = await OpenDirtyAsync(workbench, directory, name: "two.txt", text: "typed two\n");
-				SamplePane split = (await workbench.SplitAsync(second))!;
+				SamplePane split = (await workbench.Tabs.SplitAsync(second))!;
 
 				var asked = new List<IReadOnlyList<SamplePane>>();
 
-				workbench.DecideSaveAllAsync = askedPanes =>
+				workbench.Persister.DecideSaveAllAsync = askedPanes =>
 				{
 					asked.Add(askedPanes);
 					return Task.FromResult(SampleSaveDecision.Cancel);
 				};
 
-				Assert.IsFalse(await workbench.ConfirmCloseAsync());
+				Assert.IsFalse(await workbench.Persister.ConfirmCloseAsync());
 
 				// The split of the second document is the same document, so it counts once.
 				Assert.HasCount(1, asked);
@@ -128,15 +128,15 @@ public sealed class SampleCloseTests
 				SamplePane first = await OpenDirtyAsync(workbench, directory, name: "one.txt", text: "typed one\n");
 				SamplePane second = await OpenDirtyAsync(workbench, directory, name: "two.txt", text: "typed two\n");
 
-				workbench.DecideSaveAllAsync = _ => Task.FromResult(SampleSaveDecision.Discard);
+				workbench.Persister.DecideSaveAllAsync = _ => Task.FromResult(SampleSaveDecision.Discard);
 
-				Assert.IsTrue(await workbench.ConfirmCloseAsync());
+				Assert.IsTrue(await workbench.Persister.ConfirmCloseAsync());
 				Assert.AreEqual("saved\n", await File.ReadAllTextAsync(first.FilePath));
 				Assert.AreEqual("saved\n", await File.ReadAllTextAsync(second.FilePath));
 
-				workbench.DecideSaveAllAsync = _ => Task.FromResult(SampleSaveDecision.Save);
+				workbench.Persister.DecideSaveAllAsync = _ => Task.FromResult(SampleSaveDecision.Save);
 
-				Assert.IsTrue(await workbench.ConfirmCloseAsync());
+				Assert.IsTrue(await workbench.Persister.ConfirmCloseAsync());
 				Assert.AreEqual("typed one\n", await File.ReadAllTextAsync(first.FilePath));
 				Assert.AreEqual("typed two\n", await File.ReadAllTextAsync(second.FilePath));
 				Assert.IsFalse(first.View.IsDirty);
@@ -158,13 +158,13 @@ public sealed class SampleCloseTests
 				// The file is Windows-1252, so a character outside the code page cannot be written back.
 				string latinPath = Path.Combine(directory.Path, "latin.txt");
 				await File.WriteAllBytesAsync(latinPath, [0x63, 0x61, 0x66, 0xE9, 0x0A]);
-				SamplePane latin = await workbench.OpenAsync(latinPath);
+				SamplePane latin = await workbench.Tabs.OpenAsync(latinPath);
 				latin.Editor.Text += "\u0159";
 				await OpenDirtyAsync(workbench, directory, name: "two.txt", text: "typed two\n");
 
-				workbench.DecideSaveAllAsync = _ => Task.FromResult(SampleSaveDecision.Save);
+				workbench.Persister.DecideSaveAllAsync = _ => Task.FromResult(SampleSaveDecision.Save);
 
-				Assert.IsFalse(await workbench.ConfirmCloseAsync());
+				Assert.IsFalse(await workbench.Persister.ConfirmCloseAsync());
 				Assert.AreSequenceEqual(new byte[] { 0x63, 0x61, 0x66, 0xE9, 0x0A }, await File.ReadAllBytesAsync(latinPath));
 				Assert.IsTrue(latin.View.IsDirty);
 			}

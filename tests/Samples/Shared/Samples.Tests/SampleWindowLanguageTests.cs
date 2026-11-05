@@ -24,7 +24,7 @@ public sealed class SampleWindowLanguageTests
 
 			async window =>
 			{
-				SamplePane pane = window.Workbench.LuaPane;
+				SamplePane pane = window.Workbench.LuaPane();
 				SampleCompletion? completion = pane.Session.Language.Completion;
 
 				Assert.IsNotNull(completion);
@@ -65,11 +65,11 @@ public sealed class SampleWindowLanguageTests
 			async window =>
 			{
 				// The provider starts the server lazily, so the missing executable fails only on the first request, which this test never sends.
-				await window.Workbench.UseRoslynServerAsync(Path.Combine(serverFolder, "Microsoft.CodeAnalysis.LanguageServer.exe"));
-				Assert.AreEqual(description, window.Workbench.RoslynDescription);
+				await window.Workbench.Servers.UseRoslynServerAsync(Path.Combine(serverFolder, "Microsoft.CodeAnalysis.LanguageServer.exe"));
+				Assert.AreEqual(description, window.Workbench.Servers.RoslynDescription);
 
-				await window.Workbench.UseRoslynServerAsync(null);
-				Assert.AreEqual("C# and VB: highlighting only", window.Workbench.RoslynDescription);
+				await window.Workbench.Servers.UseRoslynServerAsync(null);
+				Assert.AreEqual("C# and VB: highlighting only", window.Workbench.Servers.RoslynDescription);
 			}
 		);
 	}
@@ -85,20 +85,20 @@ public sealed class SampleWindowLanguageTests
 			async window =>
 			{
 				SampleWorkbench workbench = window.Workbench;
-				SampleLanguageSession inProcess = workbench.LuaPane.Session.Language;
+				SampleLanguageSession inProcess = workbench.LuaPane().Session.Language;
 
 				// The provider starts the server lazily, so a missing executable fails only on the first request, which this test never sends.
-				await workbench.UseLuaServerAsync(Path.Combine(directory.Path, "no-such-server.exe"));
+				await workbench.Servers.UseLuaServerAsync(Path.Combine(directory.Path, "no-such-server.exe"));
 
-				Assert.AreNotSame(inProcess, workbench.LuaPane.Session.Language);
-				Assert.AreEqual("Lua: language server", workbench.LuaFeaturesDescription);
+				Assert.AreNotSame(inProcess, workbench.LuaPane().Session.Language);
+				Assert.AreEqual("Lua: language server", workbench.Servers.LuaFeaturesDescription);
 
-				await workbench.UseLuaServerAsync(null);
-				workbench.LuaPane.Editor.Text = "pri";
-				workbench.LuaPane.Editor.CaretOffset = 3;
+				await workbench.Servers.UseLuaServerAsync(null);
+				workbench.LuaPane().Editor.Text = "pri";
+				workbench.LuaPane().Editor.CaretOffset = 3;
 
-				Assert.AreEqual("Lua: in-process providers", workbench.LuaFeaturesDescription);
-				Assert.IsTrue(await (workbench.LuaPane.Session.Language.Completion?.RequestAsync() ?? Task.FromResult(false)));
+				Assert.AreEqual("Lua: in-process providers", workbench.Servers.LuaFeaturesDescription);
+				Assert.IsTrue(await (workbench.LuaPane().Session.Language.Completion?.RequestAsync() ?? Task.FromResult(false)));
 			}
 		);
 	}

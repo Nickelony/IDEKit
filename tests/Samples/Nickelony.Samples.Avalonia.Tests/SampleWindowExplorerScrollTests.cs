@@ -98,7 +98,7 @@ public sealed class SampleWindowExplorerScrollTests
 				Assert.AreEqual(expected: before, actual: scroller.Offset.Y, delta: 1.0, message: "The row of the selected file moved.");
 
 				// A file whose row is in view opens without moving the list, as a double-click opens it.
-				await window.Workbench.OpenAsync(((SampleExplorerNode)middle.Tag!).Path);
+				await window.Workbench.Tabs.OpenAsync(((SampleExplorerNode)middle.Tag!).Path);
 				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
 				await Task.Delay(300);
 
@@ -106,7 +106,7 @@ public sealed class SampleWindowExplorerScrollTests
 
 				// A file below the view scrolls into view when it opens.
 				string last = Path.Combine(directory.Path, "zfile79.txt");
-				await window.Workbench.OpenAsync(last);
+				await window.Workbench.Tabs.OpenAsync(last);
 				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
 				await Task.Delay(300);
 

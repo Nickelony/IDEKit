@@ -22,16 +22,16 @@ public sealed class SampleSplitTests
 
 			async workbench =>
 			{
-				SamplePane first = await workbench.OpenAsync(Path.Combine(directory.Path, "README.md"));
-				SamplePane split = (await workbench.SplitAsync(first))!;
+				SamplePane first = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
+				SamplePane split = (await workbench.Tabs.SplitAsync(first))!;
 
 				var groups = new List<bool>();
 
 				// The panes follow the new path one after the other, and a tab that leaves its group in between can come back blank, because a
 				// toolkit may show the content of a tab in one parent only.
-				workbench.TabsChanged += (_, _) => groups.Add(workbench.TabsBeside.Contains(split));
+				workbench.Tabs.TabsChanged += (_, _) => groups.Add(workbench.Tabs.TabsBeside.Contains(split));
 
-				await workbench.RenameEntryAsync(first.FilePath, "NOTES.md");
+				await workbench.Entries.RenameEntryAsync(first.FilePath, "NOTES.md");
 
 				for (int attempt = 0; attempt < 400 && split.FilePath != Path.Combine(directory.Path, "NOTES.md"); attempt++)
 					await Task.Delay(25);
@@ -40,7 +40,7 @@ public sealed class SampleSplitTests
 				Assert.AreEqual(Path.Combine(directory.Path, "NOTES.md"), first.FilePath);
 				Assert.IsNotEmpty(groups);
 				Assert.IsTrue(groups.All(inSecondGroup => inSecondGroup), "The split left the second group during the rename.");
-				Assert.Contains(split, workbench.TabsBeside);
+				Assert.Contains(split, workbench.Tabs.TabsBeside);
 			}
 		);
 	}

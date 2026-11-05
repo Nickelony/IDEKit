@@ -47,7 +47,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 				if (e.ToKeyStroke() is { } stroke)
 				{
 					_recorded = stroke;
-					_recorder.Text = workbench.KeyBindings.GetDisplayText(stroke);
+					_recorder.Text = workbench.Commands.KeyBindings.GetDisplayText(stroke);
 				}
 
 				e.Handled = true;
@@ -60,8 +60,8 @@ internal sealed class SampleKeyBindingsWindow : Window
 
 		buttons.Children.Add(CreateButton("_Apply", () => Apply(takeOver: false)));
 		buttons.Children.Add(CreateButton("_Take over", () => Apply(takeOver: true)));
-		buttons.Children.Add(CreateButton("_Reset", () => Run(id => _workbench.KeyBindings.Reset(id))));
-		buttons.Children.Add(CreateButton("Reset a_ll", () => Show(_workbench.KeyBindings.ResetAll())));
+		buttons.Children.Add(CreateButton("_Reset", () => Run(id => _workbench.Commands.KeyBindings.Reset(id))));
+		buttons.Children.Add(CreateButton("Reset a_ll", () => Show(_workbench.Commands.KeyBindings.ResetAll())));
 
 		var layout = new StackPanel { Margin = new Thickness(14) };
 
@@ -77,8 +77,8 @@ internal sealed class SampleKeyBindingsWindow : Window
 
 		Content = layout;
 
-		workbench.KeyBindings.BindingsChanged += HandleBindingsChanged;
-		Closed += (_, _) => workbench.KeyBindings.BindingsChanged -= HandleBindingsChanged;
+		workbench.Commands.KeyBindings.BindingsChanged += HandleBindingsChanged;
+		Closed += (_, _) => workbench.Commands.KeyBindings.BindingsChanged -= HandleBindingsChanged;
 		ShowCommands();
 	}
 
@@ -97,15 +97,15 @@ internal sealed class SampleKeyBindingsWindow : Window
 		int selected = _commands.SelectedIndex;
 		_commands.Items.Clear();
 
-		foreach (KeyBindingDescriptor descriptor in _workbench.KeyBindings.Descriptors)
+		foreach (KeyBindingDescriptor descriptor in _workbench.Commands.KeyBindings.Descriptors)
 		{
-			var shortcut = new TextBlock { Text = _workbench.KeyBindings.GetDisplayText(descriptor.CommandId), Opacity = 0.7 };
+			var shortcut = new TextBlock { Text = _workbench.Commands.KeyBindings.GetDisplayText(descriptor.CommandId), Opacity = 0.7 };
 			var row = new DockPanel { Tag = descriptor.CommandId };
 
 			DockPanel.SetDock(shortcut, Dock.Right);
 
 			row.Children.Add(shortcut);
-			row.Children.Add(new TextBlock { Text = _workbench.GetTitle(descriptor.CommandId) });
+			row.Children.Add(new TextBlock { Text = _workbench.Commands.GetTitle(descriptor.CommandId) });
 			_commands.Items.Add(row);
 		}
 
@@ -120,7 +120,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 			return;
 		}
 
-		Run(id => _workbench.KeyBindings.Rebind(id, stroke, takeOver));
+		Run(id => _workbench.Commands.KeyBindings.Rebind(id, stroke, takeOver));
 	}
 
 	private void Run(Func<string, string> action)

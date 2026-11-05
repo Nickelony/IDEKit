@@ -17,10 +17,10 @@ public sealed class SampleWindowThemeTests
 
 			window =>
 			{
-				window.Workbench.SetTheme("Dark");
+				window.Workbench.Tabs.SetTheme("Dark");
 				Assert.AreEqual(ThemeVariant.Dark, Application.Current!.RequestedThemeVariant);
 
-				window.Workbench.SetTheme("Light");
+				window.Workbench.Tabs.SetTheme("Light");
 				Assert.AreEqual(ThemeVariant.Light, Application.Current!.RequestedThemeVariant);
 
 				return Task.CompletedTask;

@@ -207,11 +207,11 @@ internal static partial class MarkdownCodeBlockFactory
 	/// <returns>The clamp height and the measured text height, in device-independent units.</returns>
 	/// <remarks>
 	/// The text view of an editor that no window shows yet may not follow the editor's font, so it carries that font for the measure and
-	/// reports the line height and the extent of the shown editor.
+	/// reports the line height and the extent of the shown editor. Afterward the text view holds the local font values it held before.
 	/// </remarks>
-	private static (double MaxVisibleHeight, double MeasuredHeight) MeasureCodeBlock(EditorControl editor, int maxVisibleLines, double wrapWidth)
+	internal static (double MaxVisibleHeight, double MeasuredHeight) MeasureCodeBlock(EditorControl editor, int maxVisibleLines, double wrapWidth)
 	{
-		ApplyEditorFontToTextView(editor);
+		object[] previousFont = ApplyEditorFontToTextView(editor);
 
 		try
 		{
@@ -228,17 +228,22 @@ internal static partial class MarkdownCodeBlockFactory
 		}
 		finally
 		{
-			ClearTextViewFont(editor);
+			RestoreTextViewFont(editor, previousFont);
 		}
 	}
 
 	/// <summary>Gives the text view of an editor the editor's font where the text view does not follow it yet.</summary>
 	/// <param name="editor">The editor whose font the text view takes.</param>
-	private static partial void ApplyEditorFontToTextView(EditorControl editor);
+	/// <returns>The local font values that the text view held, for <see cref="RestoreTextViewFont"/>.</returns>
+	private static partial object[] ApplyEditorFontToTextView(EditorControl editor);
 
-	/// <summary>Takes back what <see cref="ApplyEditorFontToTextView"/> gave the text view, so it follows the editor's font again.</summary>
+	/// <summary>
+	/// Puts back the local font values that the text view held before <see cref="ApplyEditorFontToTextView"/>, so it follows the editor's font
+	/// again unless it held a font of its own.
+	/// </summary>
 	/// <param name="editor">The editor whose text view is released.</param>
-	private static partial void ClearTextViewFont(EditorControl editor);
+	/// <param name="previous">The values that <see cref="ApplyEditorFontToTextView"/> returned.</param>
+	private static partial void RestoreTextViewFont(EditorControl editor, object[] previous);
 
 	private static double GetEditorLineHeight(EditorControl editor) => GetEditorLineHeight(editor, editor.TextArea.TextView.DefaultLineHeight);
 

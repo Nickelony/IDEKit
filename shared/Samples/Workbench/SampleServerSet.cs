@@ -1,18 +1,68 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
-using Nickelony.CodeKit.Documents.FileSystem;
-using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Provider.Abstractions;
 using Nickelony.Lsp.Roslyn;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Samples;
 
-// The language servers that the workbench starts and stops, the documents it mirrors to them, and the hooks they call back through.
-internal sealed partial class SampleWorkbench
+/// <summary>The language servers that the sample runs, the documents it mirrors to them, and the hooks they call back through.</summary>
+/// <remarks>
+/// A server starts with its first document or request. A language that no server serves is answered by the in-process providers of the sample,
+/// or has highlighting only.
+/// </remarks>
+internal sealed class SampleServerSet : IAsyncDisposable
 {
+	private readonly SampleFiles _files;
+	private readonly ILogger _logger;
+	private readonly IUiDispatcher _dispatcher;
+	private readonly SampleDocuments _documents;
+	private readonly SamplePaneSet _panes;
+	private readonly SampleProjectDiagnostics _projectDiagnostics;
+	private readonly SampleStatusBar _statusBar;
+	private readonly SampleEditApplier _editApplier;
+	private readonly Dictionary<SampleDocumentKind, DocumentSynchronizer> _serverMirrors = [];
+
+	private ILanguageServerFeatureProvider? _luaServer;
+	private ILanguageServerFeatureProvider? _cSharpServer;
+	private ILanguageServerFeatureProvider? _visualBasicServer;
+
+	/// <param name="files">The files of the sample, whose folder a server edit must stay in.</param>
+	/// <param name="logger">Receives the contained failures of the servers.</param>
+	/// <param name="dispatcher">The dispatcher of the UI thread, where a server's edit and report land.</param>
+	/// <param name="documents">The store that the servers mirror documents from.</param>
+	/// <param name="panes">The open panes, whose language a server replaces.</param>
+	/// <param name="projectDiagnostics">The source that answers the Markdown and text files.</param>
+	/// <param name="statusBar">Receives what the servers report.</param>
+	/// <param name="editApplier">Applies the workspace edits that a server asks for.</param>
+	internal SampleServerSet(
+		SampleFiles files,
+		ILogger logger,
+		IUiDispatcher dispatcher,
+		SampleDocuments documents,
+		SamplePaneSet panes,
+		SampleProjectDiagnostics projectDiagnostics,
+		SampleStatusBar statusBar,
+		SampleEditApplier editApplier
+	)
+	{
+		_files = files;
+		_logger = logger;
+		_dispatcher = dispatcher;
+		_documents = documents;
+		_panes = panes;
+		_projectDiagnostics = projectDiagnostics;
+		_statusBar = statusBar;
+		_editApplier = editApplier;
+	}
+
+	/// <summary>Raised after a language server started or stopped, so the status line follows.</summary>
+	internal event EventHandler? Changed;
+
 	/// <summary>The language servers that run now, which the workspace symbol mode searches.</summary>
 	/// <remarks>
 	/// The in-process providers of the sample language list no workspace symbol, so a language that none of them serves is not searched.
@@ -32,6 +82,20 @@ internal sealed partial class SampleWorkbench
 			_ => "C# and VB: Roslyn",
 		};
 
+	/// <summary>Starts the servers that the options name and mirrors the open documents to them.</summary>
+	internal async Task StartAsync(SampleServerOptions options)
+	{
+		if (options.LuaServerPath is { } luaServerPath)
+			_luaServer = await StartLuaServerAsync(_files, serverPath: luaServerPath, _logger, hooks: CreateServerHooks("Lua"), report: ReportFromAnyThread);
+
+		if (options.RoslynServerPath is { } roslynServerPath)
+			StartRoslyn(roslynServerPath);
+
+		MirrorServer(SampleDocumentKind.Lua);
+		MirrorServer(SampleDocumentKind.CSharp);
+		MirrorServer(SampleDocumentKind.VisualBasic);
+	}
+
 	/// <summary>Answers the Lua files from a language server, or from the in-process providers again.</summary>
 	/// <param name="serverPath">
 	/// The path of a <c>lua-language-server</c> executable or of a LuaLS archive, or <see langword="null"/> for the in-process providers.
@@ -40,14 +104,14 @@ internal sealed partial class SampleWorkbench
 	{
 		ILanguageServerFeatureProvider? server = serverPath is null
 			? null
-			: await StartLuaServerAsync(Files, serverPath, logger: _logger, hooks: CreateServerHooks("Lua"), report: ReportFromAnyThread);
+			: await StartLuaServerAsync(_files, serverPath, logger: _logger, hooks: CreateServerHooks("Lua"), report: ReportFromAnyThread);
 
 		ILanguageServerFeatureProvider? previous = _luaServer;
 
 		_luaServer = server;
 		await ReplaceFeaturesAsync(SampleDocumentKind.Lua, previous);
 
-		Report(
+		_statusBar.Report(
 			server is null
 				? "The in-process providers answer the Lua files"
 				: "The Lua language server answers the Lua files; it starts with its first document or request"
@@ -70,12 +134,61 @@ internal sealed partial class SampleWorkbench
 		await ReplaceFeaturesAsync(SampleDocumentKind.CSharp, previousCSharp);
 		await ReplaceFeaturesAsync(SampleDocumentKind.VisualBasic, previousVisualBasic);
 
-		Report(
+		_statusBar.Report(
 			serverPath is null ? "The C# and Visual Basic files have highlighting only"
 			: _visualBasicServer is null
 				? "Roslyn answers the C# files; this build of the server carries no Visual Basic, so the VB files keep highlighting only"
 			: "Roslyn answers the C# and Visual Basic files; a server starts with its first document or request"
 		);
+	}
+
+	/// <summary>Returns the language features that answer the document at a path.</summary>
+	internal SampleLanguageFeatures FeaturesFor(string path)
+	{
+		if (SampleDocuments.PathComparer.Equals(path, _files.SettingsPath))
+			return SampleLanguageFeatures.CreateSettings();
+
+		if (SampleProjectDiagnostics.Covers(path))
+		{
+			SampleLanguageFeatures own = SampleFiles.KindOf(path) == SampleDocumentKind.Markdown ? SampleLanguageFeatures.CreateMarkdown() : SampleLanguageFeatures.None;
+
+			return own with { DiagnosticsSource = _projectDiagnostics.Source };
+		}
+
+		return SampleFiles.KindOf(path) switch
+		{
+			SampleDocumentKind.Lua => _luaServer is { } lua ? SampleLanguageFeatures.FromServer(lua) : SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
+			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp),
+			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(visualBasic),
+			_ => SampleLanguageFeatures.None,
+		};
+	}
+
+	/// <summary>Applies an edit that a language server asked for, on the UI thread, and says whether the documents took it.</summary>
+	/// <remarks>
+	/// A server asks on a connection thread, for example while it runs the command of a quick fix, and the documents belong to the UI thread.
+	/// An edit can name any file the user can write, so the sample refuses one that names a file outside its folder.
+	/// </remarks>
+	internal Task<bool> ApplyServerEditAsync(WorkspaceEdit edit)
+	{
+		var applied = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_dispatcher.Post(() => _ = ApplyServerEditOnUiThreadAsync(edit, applied));
+
+		return applied.Task;
+	}
+
+	/// <summary>Stops the mirrors, then the servers.</summary>
+	public async ValueTask DisposeAsync()
+	{
+		foreach (DocumentSynchronizer mirror in _serverMirrors.Values)
+			mirror.Dispose();
+
+		foreach (ILanguageServerFeatureProvider? server in new[] { _luaServer, _cSharpServer, _visualBasicServer })
+		{
+			if (server is not null)
+				await server.DisposeAsync();
+		}
 	}
 
 	private static async Task<ILanguageServerFeatureProvider> StartLuaServerAsync(
@@ -100,7 +213,7 @@ internal sealed partial class SampleWorkbench
 	private void StartRoslyn(string serverPath)
 	{
 		_cSharpServer = SampleLanguageServers.CreateRoslyn(
-			Files,
+			_files,
 			executablePath: serverPath,
 			language: RoslynLanguage.CSharp,
 			logger: _logger,
@@ -112,7 +225,7 @@ internal sealed partial class SampleWorkbench
 		if (SampleServerOptions.ServesVisualBasic(serverPath))
 		{
 			_visualBasicServer = SampleLanguageServers.CreateRoslyn(
-				Files,
+				_files,
 				executablePath: serverPath,
 				language: RoslynLanguage.VisualBasic,
 				logger: _logger,
@@ -133,7 +246,7 @@ internal sealed partial class SampleWorkbench
 		if (previous is not null)
 			await previous.DisposeAsync();
 
-		LanguageServersChanged?.Invoke(this, EventArgs.Empty);
+		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
 	// Mirrors the documents of a kind to the server that answers them now; the mirror of the server that answered them before closes them there.
@@ -156,28 +269,7 @@ internal sealed partial class SampleWorkbench
 		bool IsKind(string path) => SampleFiles.KindOf(path) == kind;
 
 		_serverMirrors.Add(kind, _documents.SynchronizeServer(server, IsKind));
-		Report($"The {kind} server received {_documents.CountViewedDocuments(IsKind)} open document(s)");
-	}
-
-	private SampleLanguageFeatures FeaturesFor(string path)
-	{
-		if (SampleDocuments.PathComparer.Equals(path, Files.SettingsPath))
-			return SampleLanguageFeatures.CreateSettings();
-
-		if (SampleProjectDiagnostics.Covers(path))
-		{
-			SampleLanguageFeatures own = SampleFiles.KindOf(path) == SampleDocumentKind.Markdown ? SampleLanguageFeatures.CreateMarkdown() : SampleLanguageFeatures.None;
-
-			return own with { DiagnosticsSource = _projectDiagnostics.Source };
-		}
-
-		return SampleFiles.KindOf(path) switch
-		{
-			SampleDocumentKind.Lua => _luaServer is { } lua ? SampleLanguageFeatures.FromServer(lua) : SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
-			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp),
-			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(visualBasic),
-			_ => SampleLanguageFeatures.None,
-		};
+		_statusBar.Report($"The {kind} server received {_documents.CountViewedDocuments(IsKind)} open document(s)");
 	}
 
 	// A rename reaches every Lua tab, and a split shows one document twice. A request runs on the UI thread, where an editor allows its text.
@@ -189,39 +281,25 @@ internal sealed partial class SampleWorkbench
 				.Select(pane => (DocumentId: pane.FilePath, Text: pane.Editor.Text)),
 		];
 
-	private void ReportFromAnyThread(string message) => _dispatcher.Post(() => Report(message));
+	private void ReportFromAnyThread(string message) => _dispatcher.Post(() => _statusBar.Report(message));
 
 	private LanguageServerFeatureProviderHooks CreateServerHooks(string serverName) =>
 		SampleLanguageServers.CreateHooks(serverName, ReportFromAnyThread, ApplyServerEditAsync);
-
-	/// <summary>Applies an edit that a language server asked for, on the UI thread, and says whether the documents took it.</summary>
-	/// <remarks>
-	/// A server asks on a connection thread, for example while it runs the command of a quick fix, and the documents belong to the UI thread.
-	/// An edit can name any file the user can write, so the sample refuses one that names a file outside its folder.
-	/// </remarks>
-	internal Task<bool> ApplyServerEditAsync(WorkspaceEdit edit)
-	{
-		var applied = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		_dispatcher.Post(() => _ = ApplyServerEditOnUiThreadAsync(edit, applied));
-
-		return applied.Task;
-	}
 
 	private async Task ApplyServerEditOnUiThreadAsync(WorkspaceEdit edit, TaskCompletionSource<bool> applied)
 	{
 		try
 		{
-			if (edit.DocumentEdits.Any(documentEdit => !IsAtOrUnder(documentEdit.DocumentId, Files.Root)))
+			if (edit.DocumentEdits.Any(documentEdit => !IsAtOrUnder(documentEdit.DocumentId, _files.Root)))
 				throw new InvalidOperationException("it names a file outside the sample folder");
 
-			await ApplyEditAsync(edit);
+			await _editApplier.ApplyAsync(edit);
 			applied.SetResult(true);
 		}
 		catch (InvalidOperationException exception)
 		{
 			// The edit named a file outside the folder or a document the store could not change as asked, so the server hears that nothing was applied.
-			Report($"The edit of the language server was not applied: {exception.Message}");
+			_statusBar.Report($"The edit of the language server was not applied: {exception.Message}");
 			applied.SetResult(false);
 		}
 		catch (Exception exception)

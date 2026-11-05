@@ -391,6 +391,31 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_ADocumentIdThatIsRootedButNamesNoDrive_StaysAsItIsAndMatchesNoFile()
+	{
+		using var host = new FileListTestHost();
+
+		string path = host.Write("a.txt");
+		string root = Path.GetPathRoot(path)!;
+
+		// Only Windows has a rooted path without a drive, and it resolves against the drive of the current directory.
+		if (!OperatingSystem.IsWindows() || !string.Equals(root, Path.GetPathRoot(Environment.CurrentDirectory), StringComparison.OrdinalIgnoreCase))
+			Assert.Inconclusive("The test needs Windows and a folder on the drive of the current directory.");
+
+		string rooted = path[(root.Length - 1)..];
+
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("a.txt", rooted, false)]);
+		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
+
+		Assert.HasCount(2, items);
+		Assert.AreEqual(rooted, items[0].Key);
+		Assert.AreEqual("recent", items[0].Group!.Id);
+		Assert.AreEqual(path, items[1].Key);
+		Assert.AreNotEqual("recent", items[1].Group!.Id);
+		Assert.IsEmpty(host.Faults);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_TheCallbackOfTheOpenDocumentsThrows_IsReportedAndTheFilesStillList()
 	{
 		using var host = new FileListTestHost();

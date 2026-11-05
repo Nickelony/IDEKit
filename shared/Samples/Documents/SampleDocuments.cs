@@ -180,6 +180,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return false;
 	}
 
+	/// <summary>The version the store holds of a file, or <see langword="null"/> when it does not track the file.</summary>
+	internal long? GetVersion(string path) => TryGetVersion(path, out long version) ? version : null;
+
 	/// <summary>Has every view of a file publish the text it holds back, so the store holds the text the user sees.</summary>
 	internal async Task<bool> PublishAsync(string path) =>
 		(await _coordinator.PublishPendingEditsAsync(path)).ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;

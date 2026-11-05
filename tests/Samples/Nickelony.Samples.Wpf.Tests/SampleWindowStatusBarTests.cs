@@ -19,7 +19,7 @@ public sealed class SampleWindowStatusBarTests
 
 			window =>
 			{
-				window.Workbench.ActivePane = window.Workbench.LuaPane;
+				window.Workbench.Tabs.ActivePane = window.Workbench.LuaPane();
 				IReadOnlyList<MenuItem> items = window.CheckableStatusItems;
 
 				Assert.IsNotEmpty(items);

@@ -12,7 +12,8 @@ public sealed record OpenTabDescriptor
 
 	/// <param name="title">The text of the tab, which a mode that lists tabs shows as the label.</param>
 	/// <param name="documentId">
-	/// The identity of the document the tab shows: the local path of its file, or, for a document without a file, an id of the host that is no path.
+	/// The identity of the document the tab shows: the fully qualified local path of its file, or, for a document without a file, an id of the host
+	/// that is no path. A path that is not fully qualified matches no file of a file list.
 	/// </param>
 	/// <param name="isUnsaved">Whether the document has changes that are not saved.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="title"/> or <paramref name="documentId"/> is <see langword="null"/>.</exception>
@@ -29,7 +30,7 @@ public sealed record OpenTabDescriptor
 	/// <summary>The text of the tab, which a mode that lists tabs shows as the label.</summary>
 	public string Title { get; }
 
-	/// <summary>The identity of the document the tab shows: the local path of its file, or an id of the host that is no path.</summary>
+	/// <summary>The identity of the document the tab shows: the fully qualified local path of its file, or an id of the host that is no path.</summary>
 	/// <remarks>
 	/// The folder that a list shows comes from it, so a document without a file shows none.
 	/// </remarks>

@@ -29,14 +29,14 @@ internal sealed class SampleFindWindow : Window
 		ShowInTaskbar = false;
 		WindowStyle = WindowStyle.ToolWindow;
 
-		_find.Text = workbench.Search.FindText;
-		_replace.Text = workbench.ReplaceText;
-		_matchCase.IsChecked = workbench.Search.MatchCase;
-		_wholeWord.IsChecked = workbench.Search.MatchWholeWord;
-		_regex.IsChecked = workbench.Search.UseRegex;
+		_find.Text = workbench.FindAndReplace.Search.FindText;
+		_replace.Text = workbench.FindAndReplace.ReplaceText;
+		_matchCase.IsChecked = workbench.FindAndReplace.Search.MatchCase;
+		_wholeWord.IsChecked = workbench.FindAndReplace.Search.MatchWholeWord;
+		_regex.IsChecked = workbench.FindAndReplace.Search.UseRegex;
 
 		_find.TextChanged += (_, _) => UpdateSearch();
-		_replace.TextChanged += (_, _) => workbench.ReplaceText = _replace.Text;
+		_replace.TextChanged += (_, _) => workbench.FindAndReplace.ReplaceText = _replace.Text;
 
 		foreach (CheckBox option in new[] { _matchCase, _wholeWord, _regex })
 		{
@@ -46,24 +46,24 @@ internal sealed class SampleFindWindow : Window
 
 		// The window shows the outcome of each command it runs, which the main status line shows too.
 		void showResult(object? _, StatusChangedEventArgs e) => _result.Text = e.Message;
-		workbench.StatusChanged += showResult;
-		Closed += (_, _) => workbench.StatusChanged -= showResult;
+		workbench.StatusBar.StatusChanged += showResult;
+		Closed += (_, _) => workbench.StatusBar.StatusChanged -= showResult;
 
 		PreviewKeyDown += (_, e) =>
 		{
 			if (e.Key == Key.Enter)
-				_workbench.FindNext();
+				_workbench.FindAndReplace.FindNext();
 			else if (e.Key == Key.Escape)
 				Close();
 		};
 
 		var buttons = new WrapPanel { Margin = new Thickness(left: 0, top: 10, right: 0, bottom: 0) };
 
-		buttons.Children.Add(CreateButton("Find _previous", () => _workbench.FindPrevious()));
-		buttons.Children.Add(CreateButton("Find _next", () => _workbench.FindNext()));
-		buttons.Children.Add(CreateButton("Find _all", _workbench.FindAll));
-		buttons.Children.Add(CreateButton("Find in _files", _workbench.FindInFiles));
-		buttons.Children.Add(CreateButton("Replace a_ll", _workbench.ReplaceAll));
+		buttons.Children.Add(CreateButton("Find _previous", () => _workbench.FindAndReplace.FindPrevious()));
+		buttons.Children.Add(CreateButton("Find _next", () => _workbench.FindAndReplace.FindNext()));
+		buttons.Children.Add(CreateButton("Find _all", _workbench.FindAndReplace.FindAll));
+		buttons.Children.Add(CreateButton("Find in _files", _workbench.FindAndReplace.FindInFiles));
+		buttons.Children.Add(CreateButton("Replace a_ll", _workbench.FindAndReplace.ReplaceAll));
 
 		var fields = new Grid();
 
@@ -132,7 +132,7 @@ internal sealed class SampleFindWindow : Window
 
 	private void UpdateSearch()
 	{
-		_workbench.Search = new SampleSearchOptions(
+		_workbench.FindAndReplace.Search = new SampleSearchOptions(
 			FindText: _find.Text,
 			UseRegex: _regex.IsChecked == true,
 			MatchCase: _matchCase.IsChecked == true,

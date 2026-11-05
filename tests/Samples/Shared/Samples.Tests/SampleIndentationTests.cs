@@ -16,7 +16,7 @@ public sealed class SampleIndentationTests
 	private const string TabIndented = "function f()\n\tif x then\n\t\ty()\n\tend\nend\n";
 
 	private static void RunCommand(SampleWorkbench workbench, string commandId) =>
-		workbench.RunCommand(commandId);
+		workbench.Commands.RunCommand(commandId);
 
 	[TestMethod]
 	public async Task OpeningTabs_ApplyTheIndentationEachFileShows()
@@ -28,18 +28,18 @@ public sealed class SampleIndentationTests
 
 			async workbench =>
 			{
-				workbench.ActivePane = workbench.LuaPane;
-				Assert.AreEqual("Spaces: 4", workbench.IndentationDescription);
+				workbench.Tabs.ActivePane = workbench.LuaPane();
+				Assert.AreEqual("Spaces: 4", workbench.Format.IndentationDescription);
 
 				// The settings file indents with two spaces.
-				workbench.ActivePane = workbench.SettingsPane;
-				Assert.AreEqual("Spaces: 2", workbench.IndentationDescription);
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
+				Assert.AreEqual("Spaces: 2", workbench.Format.IndentationDescription);
 
 				string tabbedPath = Path.Combine(directory.Path, "tabbed.lua");
 				await File.WriteAllTextAsync(tabbedPath, TabIndented);
-				SamplePane tabbed = await workbench.OpenAsync(tabbedPath);
+				SamplePane tabbed = await workbench.Tabs.OpenAsync(tabbedPath);
 
-				Assert.AreEqual("Tab Size: 4", workbench.IndentationDescription);
+				Assert.AreEqual("Tab Size: 4", workbench.Format.IndentationDescription);
 				Assert.IsFalse(tabbed.Editor.Options.ConvertTabsToSpaces);
 			}
 		);
@@ -57,7 +57,7 @@ public sealed class SampleIndentationTests
 			{
 				string plainPath = Path.Combine(directory.Path, "plain.lua");
 				await File.WriteAllTextAsync(plainPath, "print(1)\n");
-				SamplePane plain = await workbench.OpenAsync(plainPath);
+				SamplePane plain = await workbench.Tabs.OpenAsync(plainPath);
 
 				Assert.IsTrue(plain.Editor.Options.ConvertTabsToSpaces);
 				Assert.AreEqual(SampleSettings.Default.TabSize, plain.Editor.Options.IndentationSize);
@@ -75,13 +75,13 @@ public sealed class SampleIndentationTests
 
 			async workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				SamplePane settings = workbench.SettingsPane;
+				SamplePane lua = workbench.LuaPane();
+				SamplePane settings = workbench.SettingsPane();
 
 				lua.Editor.Text = "print(1)";
 				settings.Editor.Text = settings.Editor.Text.Replace("\"tabSize\": 4", "\"tabSize\": 3", StringComparison.Ordinal);
 
-				await workbench.SaveAsync(settings);
+				await workbench.Persister.SaveAsync(settings);
 
 				Assert.AreEqual(3, lua.Editor.Options.IndentationSize);
 				Assert.AreEqual(2, settings.Editor.Options.IndentationSize);
@@ -99,19 +99,19 @@ public sealed class SampleIndentationTests
 
 			workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				workbench.ActivePane = lua;
+				SamplePane lua = workbench.LuaPane();
+				workbench.Tabs.ActivePane = lua;
 
 				string text = lua.Editor.Text;
 				int raised = 0;
 
-				workbench.IndentationChanged += (_, _) => raised++;
+				workbench.StatusBar.IndentationChanged += (_, _) => raised++;
 
-				workbench.UseIndentation(insertSpaces: false, size: 8);
+				workbench.Format.UseIndentation(insertSpaces: false, size: 8);
 
-				Assert.AreEqual("Tab Size: 8", workbench.IndentationDescription);
-				Assert.IsTrue(workbench.UsesIndentation(insertSpaces: false, size: 8));
-				Assert.IsFalse(workbench.UsesIndentation(insertSpaces: true, size: 8));
+				Assert.AreEqual("Tab Size: 8", workbench.Format.IndentationDescription);
+				Assert.IsTrue(workbench.Format.UsesIndentation(insertSpaces: false, size: 8));
+				Assert.IsFalse(workbench.Format.UsesIndentation(insertSpaces: true, size: 8));
 				Assert.AreEqual(text, lua.Editor.Text);
 				Assert.AreEqual(1, raised);
 
@@ -130,20 +130,20 @@ public sealed class SampleIndentationTests
 
 			workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				SamplePane settings = workbench.SettingsPane;
+				SamplePane lua = workbench.LuaPane();
+				SamplePane settings = workbench.SettingsPane();
 
 				string luaText = lua.Editor.Text;
 				string settingsText = settings.Editor.Text;
 
-				workbench.ActivePane = lua;
+				workbench.Tabs.ActivePane = lua;
 				lua.Editor.Document.UndoStack.ClearAll();
 
 				RunCommand(workbench, SampleCommandIds.ConvertIndentationToTabs);
 
 				Assert.AreEqual(WhitespaceOperations.ConvertIndentationToTabs(luaText, 4), lua.Editor.Text);
 				Assert.AreEqual(settingsText, settings.Editor.Text);
-				Assert.AreEqual("Tab Size: 4", workbench.IndentationDescription);
+				Assert.AreEqual("Tab Size: 4", workbench.Format.IndentationDescription);
 
 				lua.Editor.Document.UndoStack.Undo();
 
@@ -165,14 +165,14 @@ public sealed class SampleIndentationTests
 
 			workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				workbench.ActivePane = lua;
+				SamplePane lua = workbench.LuaPane();
+				workbench.Tabs.ActivePane = lua;
 				lua.Editor.Text = "\tprint(\"a\tb\")\t-- note";
 
 				RunCommand(workbench, SampleCommandIds.ConvertIndentationToSpaces);
 
 				Assert.AreEqual("    print(\"a\tb\")\t-- note", lua.Editor.Text);
-				Assert.AreEqual("Spaces: 4", workbench.IndentationDescription);
+				Assert.AreEqual("Spaces: 4", workbench.Format.IndentationDescription);
 
 				return Task.CompletedTask;
 			}
@@ -189,11 +189,11 @@ public sealed class SampleIndentationTests
 
 			workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				workbench.ActivePane = lua;
+				SamplePane lua = workbench.LuaPane();
+				workbench.Tabs.ActivePane = lua;
 				lua.Editor.Document.UndoStack.ClearAll();
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
 				RunCommand(workbench, SampleCommandIds.ConvertIndentationToSpaces);
 
@@ -215,15 +215,15 @@ public sealed class SampleIndentationTests
 
 			workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				workbench.ActivePane = lua;
+				SamplePane lua = workbench.LuaPane();
+				workbench.Tabs.ActivePane = lua;
 				lua.Editor.Text = "function f()\n    if x then\n        y()\n    end\nend\n";
 
-				workbench.UseIndentation(insertSpaces: true, size: 2);
+				workbench.Format.UseIndentation(insertSpaces: true, size: 2);
 				RunCommand(workbench, SampleCommandIds.ReindentSpaces);
 
 				Assert.AreEqual("function f()\n  if x then\n    y()\n  end\nend\n", lua.Editor.Text);
-				Assert.AreEqual("Spaces: 2", workbench.IndentationDescription);
+				Assert.AreEqual("Spaces: 2", workbench.Format.IndentationDescription);
 
 				return Task.CompletedTask;
 			}
@@ -240,11 +240,11 @@ public sealed class SampleIndentationTests
 
 			workbench =>
 			{
-				SamplePane lua = workbench.LuaPane;
-				workbench.ActivePane = lua;
+				SamplePane lua = workbench.LuaPane();
+				workbench.Tabs.ActivePane = lua;
 				string text = lua.Editor.Text;
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
 				RunCommand(workbench, SampleCommandIds.ReindentSpaces);
 
@@ -266,25 +266,25 @@ public sealed class SampleIndentationTests
 
 			async workbench =>
 			{
-				workbench.ActivePane = workbench.LuaPane;
-				Assert.AreEqual("Detected from the file: the style and the size", workbench.IndentationToolTip);
+				workbench.Tabs.ActivePane = workbench.LuaPane();
+				Assert.AreEqual("Detected from the file: the style and the size", workbench.Format.IndentationToolTip);
 
 				string tabbedPath = Path.Combine(directory.Path, "tabbed.lua");
 				await File.WriteAllTextAsync(tabbedPath, TabIndented);
-				await workbench.OpenAsync(tabbedPath);
-				Assert.AreEqual("Detected from the file: the style; the size is the tab size of the settings", workbench.IndentationToolTip);
+				await workbench.Tabs.OpenAsync(tabbedPath);
+				Assert.AreEqual("Detected from the file: the style; the size is the tab size of the settings", workbench.Format.IndentationToolTip);
 
 				string plainPath = Path.Combine(directory.Path, "plain.lua");
 				await File.WriteAllTextAsync(plainPath, "print(1)\n");
-				await workbench.OpenAsync(plainPath);
+				await workbench.Tabs.OpenAsync(plainPath);
 
 				Assert.AreEqual(
 					"The file shows no indentation, so the defaults apply: spaces, with the tab size of the settings",
-					workbench.IndentationToolTip
+					workbench.Format.IndentationToolTip
 				);
 
-				workbench.UseIndentation(insertSpaces: false, size: 2);
-				Assert.AreEqual("Chosen for this tab", workbench.IndentationToolTip);
+				workbench.Format.UseIndentation(insertSpaces: false, size: 2);
+				Assert.AreEqual("Chosen for this tab", workbench.Format.IndentationToolTip);
 			}
 		);
 	}
@@ -299,24 +299,24 @@ public sealed class SampleIndentationTests
 
 			async workbench =>
 			{
-				SamplePane first = workbench.LuaPane;
-				SamplePane? split = await workbench.SplitAsync(first);
+				SamplePane first = workbench.LuaPane();
+				SamplePane? split = await workbench.Tabs.SplitAsync(first);
 
 				Assert.IsNotNull(split);
 
 				int word = split.Editor.Text.IndexOf("greet(\"world\")", StringComparison.Ordinal) + 3;
 				split.Editor.CaretOffset = word;
-				workbench.ActivePane = first;
+				workbench.Tabs.ActivePane = first;
 
 				RunCommand(workbench, SampleCommandIds.ConvertIndentationToTabs);
 
 				await SampleTestHost.WaitUntilAsync(() => split.Editor.Text == first.Editor.Text, "The split did not follow the conversion.");
 
 				Assert.IsFalse(split.Editor.Options.ConvertTabsToSpaces);
-				workbench.ActivePane = split;
+				workbench.Tabs.ActivePane = split;
 
-				Assert.AreEqual("Tab Size: 4", workbench.IndentationDescription);
-				Assert.AreEqual("Chosen for this tab", workbench.IndentationToolTip);
+				Assert.AreEqual("Tab Size: 4", workbench.Format.IndentationDescription);
+				Assert.AreEqual("Chosen for this tab", workbench.Format.IndentationToolTip);
 				Assert.AreEqual("gre", split.Editor.Text.Substring(split.Editor.CaretOffset - 3, 3));
 			}
 		);
@@ -332,14 +332,14 @@ public sealed class SampleIndentationTests
 
 			workbench =>
 			{
-				string[] ids = [.. workbench.IndentationCommands.Select(command => command.Id)];
+				string[] ids = [.. workbench.Commands.IndentationCommands.Select(command => command.Id)];
 
 				Assert.AreSequenceEqual(
 					[SampleCommandIds.ConvertIndentationToSpaces, SampleCommandIds.ConvertIndentationToTabs, SampleCommandIds.ReindentSpaces],
 					ids
 				);
 
-				Assert.IsTrue(workbench.IndentationCommands.All(command => command.Menu == "_Edit"));
+				Assert.IsTrue(workbench.Commands.IndentationCommands.All(command => command.Menu == "_Edit"));
 
 				return Task.CompletedTask;
 			}

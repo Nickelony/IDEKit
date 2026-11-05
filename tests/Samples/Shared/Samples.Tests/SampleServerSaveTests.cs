@@ -47,10 +47,10 @@ public sealed class SampleServerSaveTests
 
 			try
 			{
-				SamplePane script = workbench.LuaPane;
-				SamplePane module = await workbench.OpenAsync(modulePath);
+				SamplePane script = workbench.LuaPane();
+				SamplePane module = await workbench.Tabs.OpenAsync(modulePath);
 
-				workbench.ActivePane = script;
+				workbench.Tabs.ActivePane = script;
 
 				await SampleTestHost.WaitUntilAsync(
 					() => UndefinedGlobals(script).Contains("undefined_global"),
@@ -93,7 +93,7 @@ public sealed class SampleServerSaveTests
 
 	private static async Task RunAsync<TArguments>(SampleWorkbench workbench, string id, TArguments arguments)
 	{
-		CommandRunResult result = await workbench.Runner.RunAsync(CommandRunRequest.Create(id, arguments));
+		CommandRunResult result = await workbench.Commands.Runner.RunAsync(CommandRunRequest.Create(id, arguments));
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
 	}

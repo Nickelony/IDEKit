@@ -24,7 +24,7 @@ public sealed class SampleFormatTests
 		string path = Path.Combine(directory.Path, name);
 		await File.WriteAllBytesAsync(path, bytes);
 
-		return await workbench.OpenAsync(path);
+		return await workbench.Tabs.OpenAsync(path);
 	}
 
 	private static byte[] Encode(string text, TextEncoding encoding, bool hasBom = false) =>
@@ -44,13 +44,13 @@ public sealed class SampleFormatTests
 			{
 				await OpenBytesAsync(workbench, directory, name: "lf.txt", bytes: Encoding.UTF8.GetBytes("one\ntwo\n"));
 
-				Assert.AreEqual("UTF-8", workbench.EncodingDescription);
-				Assert.AreEqual("LF", workbench.LineTerminatorDescription);
+				Assert.AreEqual("UTF-8", workbench.Format.EncodingDescription);
+				Assert.AreEqual("LF", workbench.Format.LineTerminatorDescription);
 
 				await OpenBytesAsync(workbench, directory, name: "bom.txt", bytes: Encode("one\r\ntwo\r\n", TextEncoding.Utf8, hasBom: true));
 
-				Assert.AreEqual("UTF-8 with BOM", workbench.EncodingDescription);
-				Assert.AreEqual("CRLF", workbench.LineTerminatorDescription);
+				Assert.AreEqual("UTF-8 with BOM", workbench.Format.EncodingDescription);
+				Assert.AreEqual("CRLF", workbench.Format.LineTerminatorDescription);
 
 				await OpenBytesAsync(
 					workbench,
@@ -59,19 +59,19 @@ public sealed class SampleFormatTests
 					bytes: Encode("one\rtwo\r", TextEncoding.Utf16LittleEndian, hasBom: true)
 				);
 
-				Assert.AreEqual("UTF-16 LE", workbench.EncodingDescription);
-				Assert.AreEqual("CR", workbench.LineTerminatorDescription);
+				Assert.AreEqual("UTF-16 LE", workbench.Format.EncodingDescription);
+				Assert.AreEqual("CR", workbench.Format.LineTerminatorDescription);
 
 				await OpenBytesAsync(workbench, directory, name: "latin.txt", bytes: Encode("café\n", TextEncoding.Windows1252));
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 
 				await OpenBytesAsync(workbench, directory, name: "mixed.txt", bytes: Encoding.UTF8.GetBytes("one\ntwo\r\n"));
-				Assert.AreEqual("Mixed", workbench.LineTerminatorDescription);
+				Assert.AreEqual("Mixed", workbench.Format.LineTerminatorDescription);
 
 				await OpenBytesAsync(workbench, directory, name: "single.txt", bytes: Encoding.UTF8.GetBytes("one line"));
 
-				Assert.AreEqual(s_platformLabel, workbench.LineTerminatorDescription);
-				Assert.Contains("no line terminator", workbench.LineTerminatorToolTip);
+				Assert.AreEqual(s_platformLabel, workbench.Format.LineTerminatorDescription);
+				Assert.Contains("no line terminator", workbench.Format.LineTerminatorToolTip);
 			}
 		);
 	}
@@ -86,13 +86,13 @@ public sealed class SampleFormatTests
 
 			async workbench =>
 			{
-				foreach (SamplePane pane in workbench.Panes.ToList())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToList())
+					await workbench.Persister.CloseAsync(pane);
 
-				Assert.IsNull(workbench.ActivePane);
-				Assert.AreEqual(string.Empty, workbench.EncodingDescription);
-				Assert.AreEqual(string.Empty, workbench.LineTerminatorDescription);
-				Assert.IsFalse(workbench.UsesEncoding(TextEncoding.Utf8));
+				Assert.IsNull(workbench.Tabs.ActivePane);
+				Assert.AreEqual(string.Empty, workbench.Format.EncodingDescription);
+				Assert.AreEqual(string.Empty, workbench.Format.LineTerminatorDescription);
+				Assert.IsFalse(workbench.Format.UsesEncoding(TextEncoding.Utf8));
 			}
 		);
 	}
@@ -107,12 +107,12 @@ public sealed class SampleFormatTests
 
 			async workbench =>
 			{
-				await workbench.CreateFileAsync(directory.Path, "new.txt");
+				await workbench.Entries.CreateFileAsync(directory.Path, "new.txt");
 
-				Assert.AreEqual(Path.Combine(directory.Path, "new.txt"), workbench.ActivePane?.FilePath);
-				Assert.AreEqual("UTF-8", workbench.EncodingDescription);
-				Assert.AreEqual(s_platformLabel, workbench.LineTerminatorDescription);
-				Assert.AreEqual(0, new FileInfo(workbench.ActivePane!.FilePath).Length);
+				Assert.AreEqual(Path.Combine(directory.Path, "new.txt"), workbench.Tabs.ActivePane?.FilePath);
+				Assert.AreEqual("UTF-8", workbench.Format.EncodingDescription);
+				Assert.AreEqual(s_platformLabel, workbench.Format.LineTerminatorDescription);
+				Assert.AreEqual(0, new FileInfo(workbench.Tabs.ActivePane!.FilePath).Length);
 			}
 		);
 	}
@@ -136,14 +136,14 @@ public sealed class SampleFormatTests
 
 				pane.Editor.Document.UndoStack.ClearAll();
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
 
 				Assert.AreEqual("one\ntwo\nthree\n", pane.Editor.Text);
-				Assert.AreEqual("LF", workbench.LineTerminatorDescription);
-				Assert.IsTrue(workbench.UsesLineTerminator(LineTerminatorStyle.Lf));
-				Assert.IsFalse(workbench.UsesLineTerminator(LineTerminatorStyle.CrLf));
+				Assert.AreEqual("LF", workbench.Format.LineTerminatorDescription);
+				Assert.IsTrue(workbench.Format.UsesLineTerminator(LineTerminatorStyle.Lf));
+				Assert.IsFalse(workbench.Format.UsesLineTerminator(LineTerminatorStyle.CrLf));
 				Assert.IsTrue(pane.View.IsDirty);
 				Assert.Contains("Converted the line terminators to LF; one undo step restores them", messages);
 
@@ -156,7 +156,7 @@ public sealed class SampleFormatTests
 				pane.View.PublishPendingEdits();
 
 				await SampleTestHost.WaitUntilAsync(
-					() => workbench.LineTerminatorDescription == "CRLF",
+					() => workbench.Format.LineTerminatorDescription == "CRLF",
 					"The document did not take the style of the restored text."
 				);
 
@@ -178,9 +178,9 @@ public sealed class SampleFormatTests
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "lines.txt", bytes: Encoding.UTF8.GetBytes("one\ntwo\n"));
 				pane.Editor.Document.UndoStack.ClearAll();
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
 
 				Assert.Contains("Every line terminator is LF already", messages);
 				Assert.IsFalse(pane.Editor.Document.UndoStack.CanUndo);
@@ -201,9 +201,9 @@ public sealed class SampleFormatTests
 			{
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "single.txt", bytes: Encoding.UTF8.GetBytes("one line"));
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.UseLineTerminatorAsync(Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf);
 
 				Assert.Contains($"The text has no line terminator yet; the editor inserts {s_platformLabel} for the first new line", messages);
 				Assert.IsFalse(pane.View.IsDirty);
@@ -223,11 +223,11 @@ public sealed class SampleFormatTests
 			{
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "lines.txt", bytes: Encoding.UTF8.GetBytes("one\r\ntwo\r\n"));
 
-				await workbench.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
-				Assert.IsTrue(await workbench.SaveAsync(pane));
+				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				Assert.IsTrue(await workbench.Persister.SaveAsync(pane));
 
 				Assert.AreSequenceEqual("one\ntwo\n"u8.ToArray(), await File.ReadAllBytesAsync(pane.FilePath));
-				Assert.AreEqual("LF", workbench.LineTerminatorDescription);
+				Assert.AreEqual("LF", workbench.Format.LineTerminatorDescription);
 				Assert.IsFalse(pane.View.IsDirty);
 			}
 		);
@@ -246,18 +246,18 @@ public sealed class SampleFormatTests
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "lines.txt", bytes: Encoding.UTF8.GetBytes("one\ntwo\n"));
 				int raised = 0;
 
-				workbench.FormatChanged += (_, _) => raised++;
+				workbench.StatusBar.FormatChanged += (_, _) => raised++;
 
 				pane.Editor.Text = "one\ntwo\r\nthree\n";
 				pane.View.PublishPendingEdits();
 
 				await SampleTestHost.WaitUntilAsync(
-					() => workbench.LineTerminatorDescription == "Mixed",
+					() => workbench.Format.LineTerminatorDescription == "Mixed",
 					"The status bar did not follow the published text."
 				);
 
 				Assert.IsGreaterThan(0, raised);
-				Assert.Contains("differ", workbench.LineTerminatorToolTip);
+				Assert.Contains("differ", workbench.Format.LineTerminatorToolTip);
 			}
 		);
 	}
@@ -274,7 +274,7 @@ public sealed class SampleFormatTests
 			{
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "text.txt", bytes: Encoding.UTF8.GetBytes("café\n"));
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
 				(TextFileFormat Format, byte[] Expected, string Label)[] cases =
 				[
@@ -291,11 +291,11 @@ public sealed class SampleFormatTests
 
 				foreach ((TextFileFormat format, byte[] expected, string label) in cases)
 				{
-					await workbench.SaveWithEncodingAsync(format);
+					await workbench.Format.SaveWithEncodingAsync(format);
 
 					Assert.AreSequenceEqual(expected, await File.ReadAllBytesAsync(pane.FilePath), label);
-					Assert.AreEqual(label, workbench.EncodingDescription, label);
-					Assert.IsTrue(workbench.UsesFormat(format), label);
+					Assert.AreEqual(label, workbench.Format.EncodingDescription, label);
+					Assert.IsTrue(workbench.Format.UsesFormat(format), label);
 					Assert.AreEqual("café\n", pane.Editor.Text, label);
 					Assert.IsFalse(pane.View.IsDirty, label);
 					Assert.Contains($"Saved text.txt as {label}", messages, label);
@@ -318,13 +318,13 @@ public sealed class SampleFormatTests
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "text.txt", bytes: original);
 
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.SaveWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
+				await workbench.Format.SaveWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
 
 				Assert.Contains("Could not save text.txt as Windows-1252: WriteFailed (InvalidEncoding)", messages);
 				Assert.AreSequenceEqual(original, await File.ReadAllBytesAsync(pane.FilePath));
-				Assert.AreEqual("UTF-8", workbench.EncodingDescription);
+				Assert.AreEqual("UTF-8", workbench.Format.EncodingDescription);
 				Assert.IsFalse(pane.View.IsDirty);
 			}
 		);
@@ -343,23 +343,23 @@ public sealed class SampleFormatTests
 				// The Czech letters U+0159 U+011B U+0161 in Windows-1250, which are not valid UTF-8 and so open as Windows-1252.
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "czech.txt", bytes: [0xF8, 0xEC, 0x9A]);
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 
-				TextFileFormat windows1250 = SampleWorkbench.EncodingFormats.Single(format => format.Encoding == TextEncoding.FromCodePage(1250));
+				TextFileFormat windows1250 = SampleEncodings.Formats.Single(format => format.Encoding == TextEncoding.FromCodePage(1250));
 
-				await workbench.ReopenWithEncodingAsync(windows1250);
+				await workbench.Format.ReopenWithEncodingAsync(windows1250);
 
 				Assert.AreEqual("řěš", pane.Editor.Text);
-				Assert.AreEqual(windows1250.Encoding.DisplayName, workbench.EncodingDescription);
-				Assert.IsTrue(workbench.UsesEncoding(windows1250.Encoding));
+				Assert.AreEqual(windows1250.Encoding.DisplayName, workbench.Format.EncodingDescription);
+				Assert.IsTrue(workbench.Format.UsesEncoding(windows1250.Encoding));
 				Assert.IsFalse(pane.View.IsDirty);
 				Assert.Contains($"Reopened czech.txt with {windows1250.Encoding.DisplayName}", messages);
 
-				await workbench.ReopenWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
+				await workbench.Format.ReopenWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
 
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 				Assert.AreNotEqual("řěš", pane.Editor.Text);
 			}
 		);
@@ -377,18 +377,18 @@ public sealed class SampleFormatTests
 			{
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "ascii.txt", bytes: "plain\n"u8.ToArray());
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
 				// The text and the encoding stay, so nothing is read again.
-				await workbench.ReopenWithEncodingAsync(FormatOf(TextEncoding.Utf8));
+				await workbench.Format.ReopenWithEncodingAsync(FormatOf(TextEncoding.Utf8));
 
 				Assert.Contains("ascii.txt reads the same with UTF-8", messages);
 
 				// The text stays, but the document is read with another encoding from now on.
-				await workbench.ReopenWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
+				await workbench.Format.ReopenWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
 
 				Assert.Contains("Reopened ascii.txt with Windows-1252", messages);
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 				Assert.AreEqual("plain\n", pane.Editor.Text);
 				Assert.IsFalse(pane.View.IsDirty);
 			}
@@ -410,11 +410,11 @@ public sealed class SampleFormatTests
 				string text = pane.Editor.Text;
 
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 
-				await workbench.ReopenWithEncodingAsync(FormatOf(TextEncoding.FromCodePage(932)));
+				await workbench.Format.ReopenWithEncodingAsync(FormatOf(TextEncoding.FromCodePage(932)));
 
 				Assert.IsTrue(
 					messages.Exists(message =>
@@ -423,7 +423,7 @@ public sealed class SampleFormatTests
 				);
 
 				Assert.AreEqual(text, pane.Editor.Text);
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 			}
 		);
 	}
@@ -445,9 +445,9 @@ public sealed class SampleFormatTests
 				var asked = new List<string>();
 
 				SampleSaveDecision decision = SampleSaveDecision.Cancel;
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				workbench.DecideSaveAsync = askedPane =>
+				workbench.Persister.DecideSaveAsync = askedPane =>
 				{
 					asked.Add(askedPane.Title);
 					return Task.FromResult(decision);
@@ -456,28 +456,28 @@ public sealed class SampleFormatTests
 				pane.Editor.Text += "!";
 
 				// Cancel keeps the unsaved text and the encoding.
-				await workbench.ReopenWithEncodingAsync(windows1250);
+				await workbench.Format.ReopenWithEncodingAsync(windows1250);
 
 				Assert.HasCount(1, asked);
 				Assert.IsTrue(messages.Exists(message => message.Contains("(UnsavedChanges)")));
 				Assert.Contains($"Reopen with {windows1250.Encoding.DisplayName} canceled: czech.txt keeps its unsaved changes", messages);
 				Assert.EndsWith("!", pane.Editor.Text);
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 
 				// Discard drops the text and reopens the file.
 				decision = SampleSaveDecision.Discard;
-				await workbench.ReopenWithEncodingAsync(windows1250);
+				await workbench.Format.ReopenWithEncodingAsync(windows1250);
 
 				Assert.AreEqual("řěš", pane.Editor.Text);
-				Assert.AreEqual(windows1250.Encoding.DisplayName, workbench.EncodingDescription);
+				Assert.AreEqual(windows1250.Encoding.DisplayName, workbench.Format.EncodingDescription);
 
 				// Save writes the typed text in the encoding it has, then reopens the file.
 				pane.Editor.Text += "!";
 				decision = SampleSaveDecision.Save;
-				await workbench.ReopenWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
+				await workbench.Format.ReopenWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
 
 				Assert.AreSequenceEqual(new byte[] { 0xF8, 0xEC, 0x9A, 0x21 }, await File.ReadAllBytesAsync(pane.FilePath));
-				Assert.AreEqual("Windows-1252", workbench.EncodingDescription);
+				Assert.AreEqual("Windows-1252", workbench.Format.EncodingDescription);
 				Assert.HasCount(3, asked);
 			}
 		);
@@ -493,7 +493,7 @@ public sealed class SampleFormatTests
 
 			workbench =>
 			{
-				string[] labels = [.. SampleWorkbench.EncodingFormats.Select(format => format.EncodingDisplayName)];
+				string[] labels = [.. SampleEncodings.Formats.Select(format => format.EncodingDisplayName)];
 
 				Assert.AreSequenceEqual(
 					[
@@ -510,7 +510,7 @@ public sealed class SampleFormatTests
 					labels
 				);
 
-				Assert.AreSequenceEqual([LineTerminatorStyle.Lf, LineTerminatorStyle.CrLf], [.. SampleWorkbench.LineTerminatorStyles]);
+				Assert.AreSequenceEqual([LineTerminatorStyle.Lf, LineTerminatorStyle.CrLf], [.. SampleDocumentFormat.LineTerminatorStyles]);
 
 				return Task.CompletedTask;
 			}
@@ -531,12 +531,12 @@ public sealed class SampleFormatTests
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "latin.txt", bytes: original);
 
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
 				// U+0159 has no Windows-1252 byte, so the encoding the document records cannot write the text.
 				pane.Editor.Text += "\u0159";
 
-				Assert.IsFalse(await workbench.SaveAsync(pane));
+				Assert.IsFalse(await workbench.Persister.SaveAsync(pane));
 
 				Assert.Contains("Could not save latin.txt: WriteFailed (InvalidEncoding)", messages);
 				Assert.AreSequenceEqual(original, await File.ReadAllBytesAsync(pane.FilePath));
@@ -583,21 +583,21 @@ public sealed class SampleFormatTests
 				string path = Path.Combine(directory.Path, "cp1250.txt");
 				await File.WriteAllBytesAsync(path, s_undecodable);
 				var messages = new List<string>();
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.OpenFromExplorerAsync(path);
+				await workbench.Commands.OpenFromExplorerAsync(path);
 
 				Assert.IsTrue(messages.Exists(message => message.StartsWith("Failed: LoadFailed (InvalidEncoding): ", StringComparison.Ordinal)));
-				Assert.DoesNotContain(pane => pane.FilePath == path, workbench.Panes);
+				Assert.DoesNotContain(pane => pane.FilePath == path, workbench.Tabs.Panes);
 
 				var windows1250 = TextEncoding.FromCodePage(1250);
 
-				await workbench.OpenWithEncodingAsync(path, windows1250);
+				await workbench.Format.OpenWithEncodingAsync(path, windows1250);
 
-				SamplePane opened = workbench.Panes.Single(pane => pane.FilePath == path);
+				SamplePane opened = workbench.Tabs.Panes.Single(pane => pane.FilePath == path);
 
 				Assert.AreEqual("P\u0159\u00EDli\u0161 \u017Elu\u0165ou\u010D\u006B\u00FD k\u016F\u0148", opened.Editor.Text);
-				Assert.AreEqual(windows1250.DisplayName, workbench.EncodingDescription);
+				Assert.AreEqual(windows1250.DisplayName, workbench.Format.EncodingDescription);
 				Assert.Contains($"Opened cp1250.txt with {windows1250.DisplayName}", messages);
 			}
 		);
@@ -616,11 +616,11 @@ public sealed class SampleFormatTests
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "czech.txt", bytes: [0xF8, 0xEC, 0x9A]);
 				var windows1250 = TextEncoding.FromCodePage(1250);
 
-				await workbench.OpenWithEncodingAsync(pane.FilePath, windows1250);
+				await workbench.Format.OpenWithEncodingAsync(pane.FilePath, windows1250);
 
 				Assert.AreEqual("\u0159\u011B\u0161", pane.Editor.Text);
-				Assert.AreEqual(windows1250.DisplayName, workbench.EncodingDescription);
-				Assert.HasCount(3, workbench.Panes);
+				Assert.AreEqual(windows1250.DisplayName, workbench.Format.EncodingDescription);
+				Assert.HasCount(3, workbench.Tabs.Panes);
 			}
 		);
 	}
@@ -642,15 +642,15 @@ public sealed class SampleFormatTests
 					bytes: Encoding.UTF8.GetBytes("function f()\n  if x then\n    print(y)\n  end\nend\n")
 				);
 
-				SamplePane split = (await workbench.SplitAsync(first))!;
+				SamplePane split = (await workbench.Tabs.SplitAsync(first))!;
 
 				// In the first view the caret sits before the y of print(y), and print(y) is selected.
 				int y = first.Editor.Text.IndexOf("y)", StringComparison.Ordinal);
 				first.Editor.Select(y, 1);
-				workbench.ActivePane = split;
+				workbench.Tabs.ActivePane = split;
 
-				workbench.UseIndentation(insertSpaces: false, size: 2);
-				workbench.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
+				workbench.Format.UseIndentation(insertSpaces: false, size: 2);
+				workbench.Commands.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
 
 				Assert.AreEqual("function f()\n\tif x then\n\t\tprint(y)\n\tend\nend\n", split.Editor.Text);
 
@@ -659,8 +659,8 @@ public sealed class SampleFormatTests
 				Assert.AreEqual("y", first.Editor.SelectedText);
 
 				first.Editor.CaretOffset = first.Editor.Text.IndexOf("y)", StringComparison.Ordinal);
-				workbench.ActivePane = first;
-				workbench.RunCommand(SampleCommandIds.ConvertIndentationToSpaces);
+				workbench.Tabs.ActivePane = first;
+				workbench.Commands.RunCommand(SampleCommandIds.ConvertIndentationToSpaces);
 
 				await SampleTestHost.WaitUntilAsync(() => first.Editor.Text == split.Editor.Text, "The split view did not follow the conversion.");
 
@@ -694,15 +694,15 @@ public sealed class SampleFormatTests
 					bytes: Encoding.UTF8.GetBytes("alpha\r\nbeta\r\ngamma\r\ndelta\r\n")
 				);
 
-				SamplePane split = (await workbench.SplitAsync(first))!;
+				SamplePane split = (await workbench.Tabs.SplitAsync(first))!;
 
 				// In the first view the caret sits inside gamma, and beta is selected in the split.
 				first.Editor.CaretOffset = first.Editor.Text.IndexOf("mma", StringComparison.Ordinal);
 				int beta = split.Editor.Text.IndexOf("beta", StringComparison.Ordinal);
 				split.Editor.Select(beta, 4);
-				workbench.ActivePane = split;
+				workbench.Tabs.ActivePane = split;
 
-				await workbench.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
 
 				Assert.AreEqual("alpha\nbeta\ngamma\ndelta\n", first.Editor.Text);
 				Assert.AreEqual("mma", first.Editor.Text.Substring(first.Editor.CaretOffset, 3));
@@ -712,7 +712,7 @@ public sealed class SampleFormatTests
 
 				Assert.IsFalse(first.View.HasConflict);
 				Assert.IsFalse(split.View.HasConflict);
-				Assert.AreEqual("LF", workbench.LineTerminatorDescription);
+				Assert.AreEqual("LF", workbench.Format.LineTerminatorDescription);
 			}
 		);
 	}
@@ -730,11 +730,11 @@ public sealed class SampleFormatTests
 				const string spaces = "function f()\n  if x then\n    print(y)\n  end\nend\n";
 
 				SamplePane first = await OpenBytesAsync(workbench, directory, name: "two.lua", bytes: Encoding.UTF8.GetBytes(spaces));
-				SamplePane split = (await workbench.SplitAsync(first))!;
+				SamplePane split = (await workbench.Tabs.SplitAsync(first))!;
 
-				workbench.ActivePane = split;
+				workbench.Tabs.ActivePane = split;
 				split.Editor.Document.UndoStack.ClearAll();
-				workbench.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
+				workbench.Commands.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
 
 				await SampleTestHost.WaitUntilAsync(() => first.Editor.Text == split.Editor.Text, "The first view did not follow the conversion.");
 
@@ -748,9 +748,9 @@ public sealed class SampleFormatTests
 
 				// The caret of the split sits before the y while the first view converts and undoes.
 				split.Editor.CaretOffset = split.Editor.Text.IndexOf("y)", StringComparison.Ordinal);
-				workbench.ActivePane = first;
+				workbench.Tabs.ActivePane = first;
 				first.Editor.Document.UndoStack.ClearAll();
-				workbench.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
+				workbench.Commands.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
 
 				await SampleTestHost.WaitUntilAsync(
 					() => split.Editor.Text.Contains('\t', StringComparison.Ordinal),

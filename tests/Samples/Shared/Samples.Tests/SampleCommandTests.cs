@@ -21,7 +21,7 @@ public sealed class SampleCommandTests
 	{
 		List<RanEventArgs> ran = [];
 
-		workbench.Runner.Ran += (_, e) => ran.Add(e);
+		workbench.Commands.Runner.Ran += (_, e) => ran.Add(e);
 
 		return ran;
 	}
@@ -37,31 +37,31 @@ public sealed class SampleCommandTests
 			async workbench =>
 			{
 				List<RanEventArgs> ran = Record(workbench);
-				string theme = workbench.Theme.Name;
+				string theme = workbench.Tabs.Theme.Name;
 
 				// The key: the chord Control+K, Control+T, whose second stroke runs the command.
 				PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
-				workbench.KeyBindings.Dispatch(primary.Stroke(KeyCode.K));
+				workbench.Commands.KeyBindings.Dispatch(primary.Stroke(KeyCode.K));
 				Assert.IsEmpty(ran);
 
-				workbench.KeyBindings.Dispatch(primary.Stroke(KeyCode.T));
+				workbench.Commands.KeyBindings.Dispatch(primary.Stroke(KeyCode.T));
 				Assert.HasCount(1, ran);
 
 				// The menu: a click on an item starts the command of the item with this call.
-				SampleCommand menuItem = workbench.Commands.Single(command => command.Id == SampleCommandIds.ToggleTheme);
+				SampleCommand menuItem = workbench.Commands.MenuCommands.Single(command => command.Id == SampleCommandIds.ToggleTheme);
 
-				workbench.RunCommand(menuItem.Id);
+				workbench.Commands.RunCommand(menuItem.Id);
 				Assert.HasCount(2, ran);
 
 				// The palette: the text picks the command, and the accept runs it.
-				workbench.QuickPick.Controller.Open(">toggle theme");
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
+				workbench.Commands.QuickPick.Controller.Open(">toggle theme");
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 				Assert.HasCount(3, ran);
 
 				Assert.AreSequenceEqual([SampleCommandIds.ToggleTheme, SampleCommandIds.ToggleTheme, SampleCommandIds.ToggleTheme], ran.Select(e => e.Request.ToString()));
 				Assert.IsTrue(ran.All(e => e.Result.Outcome == CommandRunOutcome.Completed));
-				Assert.AreNotEqual(theme, workbench.Theme.Name);
+				Assert.AreNotEqual(theme, workbench.Tabs.Theme.Name);
 			}
 		);
 	}
@@ -80,11 +80,11 @@ public sealed class SampleCommandTests
 				List<int> threads = [];
 				List<OutputChangedEventArgs> outputs = [];
 
-				workbench.Runner.Ran += (_, _) => threads.Add(Environment.CurrentManagedThreadId);
-				workbench.OutputChanged += (_, e) => outputs.Add(e);
+				workbench.Commands.Runner.Ran += (_, _) => threads.Add(Environment.CurrentManagedThreadId);
+				workbench.OutputLog.OutputChanged += (_, e) => outputs.Add(e);
 
-				workbench.RunCommand(SampleCommandIds.ToggleTheme);
-				workbench.RunCommand(SampleCommandIds.ToggleTheme);
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleTheme);
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleTheme);
 
 				Assert.AreSequenceEqual([uiThread, uiThread], threads);
 				Assert.HasCount(2, outputs);
@@ -109,7 +109,7 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				CommandKind KindOf(string id) => workbench.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.Kind : throw new KeyNotFoundException(id);
+				CommandKind KindOf(string id) => workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.Kind : throw new KeyNotFoundException(id);
 
 				foreach (string id in new[]
 				{
@@ -156,11 +156,11 @@ public sealed class SampleCommandTests
 			{
 				List<SampleDialogKind> dialogs = [];
 				List<RanEventArgs> ran = Record(workbench);
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.DialogRequested += (_, e) => dialogs.Add(e.Dialog);
+				workbench.Commands.DialogRequested += (_, e) => dialogs.Add(e.Dialog);
 
-				workbench.RunCommand(SampleCommandIds.Rename);
+				workbench.Commands.RunCommand(SampleCommandIds.Rename);
 
 				Assert.AreSequenceEqual([SampleDialogKind.Rename], dialogs);
 
@@ -168,7 +168,7 @@ public sealed class SampleCommandTests
 				pane.Editor.Text = "local total = 1\nprint(total)";
 				pane.Editor.CaretOffset = "local to".Length;
 
-				await workbench.RenameSymbolAsync("sum");
+				await workbench.Commands.RenameSymbolAsync("sum");
 
 				Assert.AreEqual("local sum = 1\nprint(sum)", pane.Editor.Text);
 				Assert.AreSequenceEqual([SampleCommandIds.Rename, $$"""{{SampleCommandIds.RenameTo}} {"newName":"sum"}"""], ran.Select(e => e.Request.ToString()));
@@ -188,12 +188,12 @@ public sealed class SampleCommandTests
 			async workbench =>
 			{
 				List<RanEventArgs> ran = Record(workbench);
-				SamplePane script = workbench.LuaPane;
-				SamplePane module = await workbench.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane script = workbench.LuaPane();
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
 
 				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
 
-				await workbench.RenameSymbolAsync("yell");
+				await workbench.Commands.RenameSymbolAsync("yell");
 
 				Assert.Contains("function util.yell(text)", module.Editor.Text);
 				Assert.Contains("print(util.yell(\"done\"))", script.Editor.Text);
@@ -216,22 +216,22 @@ public sealed class SampleCommandTests
 				List<RanEventArgs> ran = Record(workbench);
 				string util = Path.Combine(workbench.Files.Root, "lib", "util.lua");
 
-				await workbench.OpenFromExplorerAsync(util);
+				await workbench.Commands.OpenFromExplorerAsync(util);
 
-				Assert.AreEqual("util.lua", workbench.ActivePane?.Title);
+				Assert.AreEqual("util.lua", workbench.Tabs.ActivePane?.Title);
 				Assert.AreEqual(CommandRunOutcome.Completed, ran.Single().Result.Outcome);
 				Assert.StartsWith($"{SampleCommandIds.OpenFile} {{\"path\":", ran.Single().Request.ToString());
 				Assert.Contains("\"title\":\"util.lua\"", ran.Single().Result.Value?.GetRawText() ?? string.Empty);
 
 				ran.Clear();
-				workbench.RunCommand(SampleCommandIds.OpenSettings);
+				workbench.Commands.RunCommand(SampleCommandIds.OpenSettings);
 
 				for (int attempt = 0; attempt < 200 && ran.Count == 0; attempt++)
 					await Task.Delay(25);
 
 				Assert.AreEqual(SampleCommandIds.OpenSettings, ran.Single().Request.ToString());
 				Assert.AreEqual(CommandRunOutcome.Completed, ran.Single().Result.Outcome);
-				Assert.AreSame(workbench.SettingsPane, workbench.ActivePane);
+				Assert.AreSame(workbench.SettingsPane(), workbench.Tabs.ActivePane);
 			}
 		);
 	}
@@ -246,15 +246,15 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				workbench.QuickPick.OpenCommands();
+				workbench.Commands.QuickPick.OpenCommands();
 
-				string[] keys = [.. workbench.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key)];
+				string[] keys = [.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key)];
 
 				Assert.Contains(SampleCommandIds.OpenSettings, keys);
 				Assert.DoesNotContain(SampleCommandIds.OpenFile, keys);
 				Assert.DoesNotContain(SampleCommandIds.RenameTo, keys);
-				Assert.IsFalse(workbench.Catalog.TryGetDescriptor(SampleCommandIds.OpenFile, out CommandDescriptor? open) && open.RunsWithoutArguments);
-				Assert.IsTrue(workbench.Catalog.TryGetDescriptor(SampleCommandIds.OpenSettings, out CommandDescriptor? settings) && settings.IsPreset);
+				Assert.IsFalse(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenFile, out CommandDescriptor? open) && open.RunsWithoutArguments);
+				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenSettings, out CommandDescriptor? settings) && settings.IsPreset);
 
 				return Task.CompletedTask;
 			}
@@ -274,9 +274,9 @@ public sealed class SampleCommandTests
 				List<RanEventArgs> ran = Record(workbench);
 				List<string> messages = [];
 
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.OpenFromExplorerAsync(Path.Combine(workbench.Files.Root, "missing.lua"));
+				await workbench.Commands.OpenFromExplorerAsync(Path.Combine(workbench.Files.Root, "missing.lua"));
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, ran.Single().Result.Outcome);
 				Assert.AreEqual("missing.lua does not exist.", ran.Single().Result.Message);
@@ -295,14 +295,14 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				foreach (SamplePane pane in workbench.Panes.ToArray())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
+					await workbench.Persister.CloseAsync(pane);
 
 				List<RanEventArgs> ran = Record(workbench);
 				List<string> messages = [];
 
-				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
-				workbench.RunCommand(SampleCommandIds.TrimWhitespace);
+				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
+				workbench.Commands.RunCommand(SampleCommandIds.TrimWhitespace);
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, ran.Single().Result.Outcome);
 				Assert.AreEqual("Open a document first.", ran.Single().Result.Message);
@@ -321,37 +321,37 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				CommandDescriptor toggleComment = workbench.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleComment);
-				CommandDescriptor trim = workbench.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.TrimWhitespace);
-				CommandDescriptor theme = workbench.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleTheme);
+				CommandDescriptor toggleComment = workbench.Commands.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleComment);
+				CommandDescriptor trim = workbench.Commands.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.TrimWhitespace);
+				CommandDescriptor theme = workbench.Commands.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleTheme);
 
 				// A document with no line comments declines the comment command and takes the others.
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
-				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.ToggleComment));
+				Assert.IsFalse(workbench.Commands.Runner.CanRun(SampleCommandIds.ToggleComment));
 				Assert.IsNotNull(toggleComment.GetUnavailableReason());
 				Assert.EndsWith("has no line comments.", toggleComment.GetUnavailableReason()!);
-				Assert.IsTrue(workbench.Runner.CanRun(SampleCommandIds.TrimWhitespace));
+				Assert.IsTrue(workbench.Commands.Runner.CanRun(SampleCommandIds.TrimWhitespace));
 
-				workbench.ActivePane = workbench.LuaPane;
+				workbench.Tabs.ActivePane = workbench.LuaPane();
 
-				Assert.IsTrue(workbench.Runner.CanRun(SampleCommandIds.ToggleComment));
+				Assert.IsTrue(workbench.Commands.Runner.CanRun(SampleCommandIds.ToggleComment));
 				Assert.IsNull(toggleComment.GetUnavailableReason());
 
 				// Without a tab an editing command declines and a command of the window does not.
-				foreach (SamplePane pane in workbench.Panes.ToArray())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
+					await workbench.Persister.CloseAsync(pane);
 
-				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.TrimWhitespace));
+				Assert.IsFalse(workbench.Commands.Runner.CanRun(SampleCommandIds.TrimWhitespace));
 				Assert.AreEqual("Open a document first.", trim.GetUnavailableReason());
 				Assert.AreEqual("Open a document first.", toggleComment.GetUnavailableReason());
-				Assert.IsTrue(workbench.Runner.CanRun(SampleCommandIds.ToggleTheme));
+				Assert.IsTrue(workbench.Commands.Runner.CanRun(SampleCommandIds.ToggleTheme));
 				Assert.IsNull(theme.GetUnavailableReason());
 
 				// A command that takes a required argument is not one a key can start.
-				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.OpenFile));
-				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.ReplaceText));
-				Assert.IsFalse(workbench.Runner.CanRun("no.such.command"));
+				Assert.IsFalse(workbench.Commands.Runner.CanRun(SampleCommandIds.OpenFile));
+				Assert.IsFalse(workbench.Commands.Runner.CanRun(SampleCommandIds.ReplaceText));
+				Assert.IsFalse(workbench.Commands.Runner.CanRun("no.such.command"));
 			}
 		);
 	}
@@ -368,8 +368,8 @@ public sealed class SampleCommandTests
 			{
 				List<RanEventArgs> ran = Record(workbench);
 
-				await workbench.RenameSymbolAsync("  ");
-				workbench.RunCommand("edit.missing");
+				await workbench.Commands.RenameSymbolAsync("  ");
+				workbench.Commands.RunCommand("edit.missing");
 
 				Assert.AreSequenceEqual([CommandRunOutcome.Unavailable, CommandRunOutcome.NotFound], ran.Select(e => e.Result.Outcome));
 				Assert.AreEqual("The new name is empty.", ran[0].Result.Message);
@@ -387,9 +387,9 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				Assert.IsEmpty(workbench.KeyBindings.FindUnknownCommands(workbench.Catalog.Descriptors.Select(command => command.Id)));
-				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.Save));
-				Assert.AreEqual("Save", workbench.GetTitle(SampleCommandIds.Save));
+				Assert.IsEmpty(workbench.Commands.KeyBindings.FindUnknownCommands(workbench.Commands.Catalog.Descriptors.Select(command => command.Id)));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save));
+				Assert.AreEqual("Save", workbench.Commands.GetTitle(SampleCommandIds.Save));
 
 				return Task.CompletedTask;
 			}

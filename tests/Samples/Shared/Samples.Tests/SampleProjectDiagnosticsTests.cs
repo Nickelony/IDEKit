@@ -29,8 +29,8 @@ public sealed class SampleProjectDiagnosticsTests
 
 			async workbench =>
 			{
-				SamplePane notes = await workbench.OpenAsync(Path.Combine(directory.Path, "README.md"));
-				SamplePane code = await workbench.OpenAsync(Path.Combine(directory.Path, "Sample.cs"));
+				SamplePane notes = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
+				SamplePane code = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "Sample.cs"));
 
 				Assert.IsNotNull(notes.Session.Language.Hover);
 				Assert.IsNull(notes.Session.Features.Hover);
@@ -49,7 +49,7 @@ public sealed class SampleProjectDiagnosticsTests
 
 			async workbench =>
 			{
-				SamplePane notes = await workbench.OpenAsync(Path.Combine(directory.Path, "README.md"));
+				SamplePane notes = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
 				DiagnosticsController diagnostics = DiagnosticsOf(notes);
 
 				// The unsaved text counts, and the file on disk keeps the markers of the starter file.
@@ -85,7 +85,7 @@ public sealed class SampleProjectDiagnosticsTests
 
 			async workbench =>
 			{
-				SamplePane list = await workbench.OpenAsync(path);
+				SamplePane list = await workbench.Tabs.OpenAsync(path);
 				DiagnosticsController diagnostics = DiagnosticsOf(list);
 
 				await SampleTestHost.WaitUntilAsync(() => diagnostics.Current.Count == 1, "The marker of the file on disk was not marked.");

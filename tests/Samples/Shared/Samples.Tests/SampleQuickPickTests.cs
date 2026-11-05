@@ -24,7 +24,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class SampleQuickPickTests
 {
 	private static QuickPickItem ItemOf(SampleWorkbench workbench, string commandId) =>
-		workbench.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Single(item => item.Key == commandId);
+		workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Single(item => item.Key == commandId);
 
 	[TestMethod]
 	public async Task OpenCommands_ListsEveryCommandWithItsTitleItsCategoryAndItsShortcut()
@@ -36,7 +36,7 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				workbench.QuickPick.OpenCommands();
+				workbench.Commands.QuickPick.OpenCommands();
 
 				QuickPickItem save = ItemOf(workbench, SampleCommandIds.Save);
 
@@ -44,17 +44,17 @@ public sealed class SampleQuickPickTests
 				Assert.AreEqual("File", save.Description);
 				Assert.AreEqual("File", save.IconKey);
 				Assert.AreEqual(SampleCommandIds.Save, save.Key);
-				Assert.AreEqual(workbench.KeyBindings.GetDisplayText(SampleCommandIds.Save), save.TrailingText);
+				Assert.AreEqual(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save), save.TrailingText);
 				Assert.IsNotEmpty(save.TrailingText!);
 
 				Assert.AreEqual("Command palette...", ItemOf(workbench, SampleCommandIds.CommandPalette).Label);
 
 				Assert.AreEqual(
-					workbench.Catalog.Descriptors.Count(command => command.RunsWithoutArguments && command.Kind != CommandKind.Query),
-					workbench.QuickPick.Controller.State.Rows.Count(row => row.Item is not null)
+					workbench.Commands.Catalog.Descriptors.Count(command => command.RunsWithoutArguments && command.Kind != CommandKind.Query),
+					workbench.Commands.QuickPick.Controller.State.Rows.Count(row => row.Item is not null)
 				);
 
-				foreach (SampleCommand command in workbench.Commands)
+				foreach (SampleCommand command in workbench.Commands.MenuCommands)
 					Assert.AreEqual(command.Id, ItemOf(workbench, command.Id).Key);
 
 				return Task.CompletedTask;
@@ -72,10 +72,10 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				workbench.QuickPick.Controller.Open(">cp");
+				workbench.Commands.QuickPick.Controller.Open(">cp");
 
-				Assert.AreEqual(SampleCommandIds.CommandPalette, workbench.QuickPick.Controller.State.ActiveItem!.Key);
-				Assert.IsNotEmpty(workbench.QuickPick.Controller.State.ActiveItem!.LabelHighlights);
+				Assert.AreEqual(SampleCommandIds.CommandPalette, workbench.Commands.QuickPick.Controller.State.ActiveItem!.Key);
+				Assert.IsNotEmpty(workbench.Commands.QuickPick.Controller.State.ActiveItem!.LabelHighlights);
 
 				return Task.CompletedTask;
 			}
@@ -94,18 +94,18 @@ public sealed class SampleQuickPickTests
 			{
 				foreach (string text in new[] { ">format doc", ">doc format" })
 				{
-					workbench.QuickPick.Controller.Open(text);
-					Assert.AreEqual(SampleCommandIds.Format, workbench.QuickPick.Controller.State.ActiveItem!.Key);
+					workbench.Commands.QuickPick.Controller.Open(text);
+					Assert.AreEqual(SampleCommandIds.Format, workbench.Commands.QuickPick.Controller.State.ActiveItem!.Key);
 				}
 
-				workbench.QuickPick.Controller.Open(">zzz qqq");
+				workbench.Commands.QuickPick.Controller.Open(">zzz qqq");
 
-				QuickPickPresentationState state = workbench.QuickPick.Controller.State;
+				QuickPickPresentationState state = workbench.Commands.QuickPick.Controller.State;
 
 				Assert.HasCount(1, state.Rows);
 				Assert.AreEqual("No matching commands", state.Rows[0].Message);
-				Assert.IsFalse(await workbench.QuickPick.Controller.AcceptAsync());
-				Assert.IsTrue(workbench.QuickPick.Controller.State.IsOpen);
+				Assert.IsFalse(await workbench.Commands.QuickPick.Controller.AcceptAsync());
+				Assert.IsTrue(workbench.Commands.QuickPick.Controller.State.IsOpen);
 			}
 		);
 	}
@@ -120,11 +120,11 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				Assert.IsTrue(workbench.Catalog.Descriptors.All(command => !string.IsNullOrWhiteSpace(command.Title) && !string.IsNullOrWhiteSpace(command.Category)));
+				Assert.IsTrue(workbench.Commands.Catalog.Descriptors.All(command => !string.IsNullOrWhiteSpace(command.Title) && !string.IsNullOrWhiteSpace(command.Category)));
 
 				// The titles come without the mark of the access key that the menu captions carry.
-				Assert.DoesNotContain(command => command.Title!.Contains('_', StringComparison.Ordinal), workbench.Catalog.Descriptors);
-				Assert.IsEmpty(workbench.KeyBindings.FindUnknownCommands(workbench.Catalog.Descriptors.Select(command => command.Id)));
+				Assert.DoesNotContain(command => command.Title!.Contains('_', StringComparison.Ordinal), workbench.Commands.Catalog.Descriptors);
+				Assert.IsEmpty(workbench.Commands.KeyBindings.FindUnknownCommands(workbench.Commands.Catalog.Descriptors.Select(command => command.Id)));
 
 				return Task.CompletedTask;
 			}
@@ -141,18 +141,18 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				workbench.QuickPick.OpenCommands();
+				workbench.Commands.QuickPick.OpenCommands();
 
 				// A tab is open, so the editing commands apply.
 				Assert.IsTrue(ItemOf(workbench, SampleCommandIds.Format).IsEnabled);
 				Assert.IsNull(ItemOf(workbench, SampleCommandIds.Format).Detail);
 
-				workbench.QuickPick.Controller.Dismiss();
+				workbench.Commands.QuickPick.Controller.Dismiss();
 
-				foreach (SamplePane pane in workbench.Panes.ToArray())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
+					await workbench.Persister.CloseAsync(pane);
 
-				workbench.QuickPick.OpenCommands();
+				workbench.Commands.QuickPick.OpenCommands();
 
 				// Without a tab, an editing command does not apply, while a command of the window does.
 				Assert.IsFalse(ItemOf(workbench, SampleCommandIds.Format).IsEnabled);
@@ -173,15 +173,15 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				string before = workbench.Theme.Name;
+				string before = workbench.Tabs.Theme.Name;
 
-				workbench.QuickPick.Controller.Open(">toggle theme");
+				workbench.Commands.QuickPick.Controller.Open(">toggle theme");
 
-				Assert.AreEqual(SampleCommandIds.ToggleTheme, workbench.QuickPick.Controller.State.ActiveItem!.Key);
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
+				Assert.AreEqual(SampleCommandIds.ToggleTheme, workbench.Commands.QuickPick.Controller.State.ActiveItem!.Key);
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 
-				Assert.AreNotEqual(before, workbench.Theme.Name);
-				Assert.IsFalse(workbench.QuickPick.Controller.State.IsOpen);
+				Assert.AreNotEqual(before, workbench.Tabs.Theme.Name);
+				Assert.IsFalse(workbench.Commands.QuickPick.Controller.State.IsOpen);
 			}
 		);
 	}
@@ -196,13 +196,13 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				foreach (SamplePane pane in workbench.Panes.ToArray())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
+					await workbench.Persister.CloseAsync(pane);
 
-				workbench.QuickPick.Controller.Open(">format document");
+				workbench.Commands.QuickPick.Controller.Open(">format document");
 
-				Assert.IsFalse(await workbench.QuickPick.Controller.AcceptAsync());
-				Assert.IsTrue(workbench.QuickPick.Controller.State.IsOpen);
+				Assert.IsFalse(await workbench.Commands.QuickPick.Controller.AcceptAsync());
+				Assert.IsTrue(workbench.Commands.QuickPick.Controller.State.IsOpen);
 			}
 		);
 	}
@@ -217,12 +217,12 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				workbench.QuickPick.Controller.Open(">toggle theme");
-				await workbench.QuickPick.Controller.AcceptAsync();
+				workbench.Commands.QuickPick.Controller.Open(">toggle theme");
+				await workbench.Commands.QuickPick.Controller.AcceptAsync();
 
-				workbench.QuickPick.OpenCommands();
+				workbench.Commands.QuickPick.OpenCommands();
 
-				QuickPickPresentationState state = workbench.QuickPick.Controller.State;
+				QuickPickPresentationState state = workbench.Commands.QuickPick.Controller.State;
 
 				Assert.AreEqual("recently used", state.Rows[0].SeparatorLabel);
 				Assert.AreEqual(SampleCommandIds.ToggleTheme, state.Rows[1].Item!.Key);
@@ -236,10 +236,10 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				workbench.QuickPick.OpenCommands();
+				workbench.Commands.QuickPick.OpenCommands();
 
 				// A workbench over the same folder reads the commands the earlier one ran.
-				Assert.AreEqual(SampleCommandIds.ToggleTheme, workbench.QuickPick.Controller.State.Rows[1].Item!.Key);
+				Assert.AreEqual(SampleCommandIds.ToggleTheme, workbench.Commands.QuickPick.Controller.State.Rows[1].Item!.Key);
 
 				return Task.CompletedTask;
 			}
@@ -262,11 +262,11 @@ public sealed class SampleQuickPickTests
 					KeyStroke stroke in new[] { primary.Stroke(KeyCode.P, KeyModifiers.Shift), new KeyStroke(KeyCode.F1, KeyModifiers.None) }
 				)
 				{
-					Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.KeyBindings.Dispatch(stroke));
-					Assert.IsTrue(workbench.QuickPick.Controller.State.IsOpen);
-					Assert.AreEqual(">", workbench.QuickPick.Controller.State.Text);
+					Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.Commands.KeyBindings.Dispatch(stroke));
+					Assert.IsTrue(workbench.Commands.QuickPick.Controller.State.IsOpen);
+					Assert.AreEqual(">", workbench.Commands.QuickPick.Controller.State.Text);
 
-					workbench.QuickPick.Controller.Dismiss();
+					workbench.Commands.QuickPick.Controller.Dismiss();
 				}
 
 				return Task.CompletedTask;
@@ -285,12 +285,12 @@ public sealed class SampleQuickPickTests
 	}
 
 	private static string[] LabelsOf(SampleWorkbench workbench) =>
-		[.. workbench.QuickPick.Controller.State.Rows.Select(row => row.Item?.Label ?? $"--{row.SeparatorLabel}--")];
+		[.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item?.Label ?? $"--{row.SeparatorLabel}--")];
 
 	private static async Task OpenFilesAsync(SampleWorkbench workbench)
 	{
-		workbench.QuickPick.OpenFiles();
-		await WaitUntilAsync(() => workbench.QuickPick.Controller.State.Rows.Count > 0);
+		workbench.Commands.QuickPick.OpenFiles();
+		await WaitUntilAsync(() => workbench.Commands.QuickPick.Controller.State.Rows.Count > 0);
 	}
 
 	[TestMethod]
@@ -320,7 +320,7 @@ public sealed class SampleQuickPickTests
 				Assert.DoesNotContain("out.dll", labels);
 				Assert.DoesNotContain("cache.dll", labels);
 				Assert.DoesNotContain("config", labels);
-				Assert.AreEqual("Type the name of a file to open", workbench.QuickPick.Controller.State.Placeholder);
+				Assert.AreEqual("Type the name of a file to open", workbench.Commands.QuickPick.Controller.State.Placeholder);
 			}
 		);
 	}
@@ -335,12 +335,12 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				workbench.SettingsPane.Editor.Text += "\n";
+				workbench.SettingsPane().Editor.Text += "\n";
 
 				await OpenFilesAsync(workbench);
 
 				string[] labels = LabelsOf(workbench);
-				QuickPickItem[] items = [.. workbench.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>()];
+				QuickPickItem[] items = [.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>()];
 
 				Assert.AreSequenceEqual(["--recently opened--", SampleFiles.LuaFileName, SampleFiles.SettingsFileName], labels.Take(3));
 				Assert.Contains("--file results--", labels);
@@ -362,17 +362,17 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				workbench.QuickPick.Controller.Open("util");
+				workbench.Commands.QuickPick.Controller.Open("util");
 
-				await WaitUntilAsync(() => workbench.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
+				await WaitUntilAsync(() => workbench.Commands.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
 
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 
-				SamplePane opened = workbench.Panes.Single(pane => pane.Title == "util.lua");
+				SamplePane opened = workbench.Tabs.Panes.Single(pane => pane.Title == "util.lua");
 
-				Assert.AreSame(opened, workbench.ActivePane);
+				Assert.AreSame(opened, workbench.Tabs.ActivePane);
 
-				await workbench.CloseAsync(opened);
+				await workbench.Persister.CloseAsync(opened);
 				await OpenFilesAsync(workbench);
 
 				Assert.AreSequenceEqual(
@@ -409,15 +409,15 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				workbench.QuickPick.Controller.Open("util.lua:6:10");
+				workbench.Commands.QuickPick.Controller.Open("util.lua:6:10");
 
-				await WaitUntilAsync(() => workbench.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
+				await WaitUntilAsync(() => workbench.Commands.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
 
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 
-				SamplePane opened = workbench.Panes.Single(pane => pane.Title == "util.lua");
+				SamplePane opened = workbench.Tabs.Panes.Single(pane => pane.Title == "util.lua");
 
-				Assert.AreSame(opened, workbench.ActivePane);
+				Assert.AreSame(opened, workbench.Tabs.ActivePane);
 				Assert.AreEqual(6, opened.Editor.TextArea.Caret.Line);
 				Assert.AreEqual(10, opened.Editor.TextArea.Caret.Column);
 			}
@@ -455,15 +455,15 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				workbench.QuickPick.Controller.Open("edt ");
+				workbench.Commands.QuickPick.Controller.Open("edt ");
 
 				Assert.AreSequenceEqual([SampleFiles.LuaFileName, SampleFiles.SettingsFileName], LabelsOf(workbench));
-				Assert.AreSame(workbench.LuaPane, workbench.ActivePane);
+				Assert.AreSame(workbench.LuaPane(), workbench.Tabs.ActivePane);
 
-				Assert.IsTrue(workbench.QuickPick.Controller.MoveActive(1));
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
+				Assert.IsTrue(workbench.Commands.QuickPick.Controller.MoveActive(1));
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 
-				Assert.AreSame(workbench.SettingsPane, workbench.ActivePane);
+				Assert.AreSame(workbench.SettingsPane(), workbench.Tabs.ActivePane);
 			}
 		);
 	}
@@ -478,19 +478,19 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				TextEditor editor = workbench.LuaPane.Editor;
+				TextEditor editor = workbench.LuaPane().Editor;
 
 				editor.CaretOffset = 0;
-				workbench.QuickPick.OpenGoToLine();
+				workbench.Commands.QuickPick.OpenGoToLine();
 
 				Assert.AreEqual(1, editor.TextArea.Caret.Line);
 
-				workbench.QuickPick.Controller.Open(":3");
+				workbench.Commands.QuickPick.Controller.Open(":3");
 
 				Assert.AreEqual(3, editor.TextArea.Caret.Line);
 				Assert.AreEqual(1, editor.TextArea.Caret.Column);
 
-				workbench.QuickPick.Controller.Dismiss();
+				workbench.Commands.QuickPick.Controller.Dismiss();
 
 				Assert.AreEqual(1, editor.TextArea.Caret.Line);
 				Assert.AreEqual(0, editor.CaretOffset);
@@ -510,17 +510,17 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				TextEditor editor = workbench.LuaPane.Editor;
+				TextEditor editor = workbench.LuaPane().Editor;
 
-				workbench.QuickPick.Controller.Open(":2:999");
+				workbench.Commands.QuickPick.Controller.Open(":2:999");
 
 				Assert.AreEqual(2, editor.TextArea.Caret.Line);
 				Assert.AreEqual(editor.Document.GetLineByNumber(2).Length + 1, editor.TextArea.Caret.Column);
 
-				workbench.QuickPick.Controller.Open(":99999");
+				workbench.Commands.QuickPick.Controller.Open(":99999");
 
 				Assert.AreEqual(editor.Document.LineCount, editor.TextArea.Caret.Line);
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 				Assert.AreEqual(editor.Document.LineCount, editor.TextArea.Caret.Line);
 			}
 		);
@@ -536,15 +536,15 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				TextEditor editor = workbench.LuaPane.Editor;
+				TextEditor editor = workbench.LuaPane().Editor;
 
-				workbench.QuickPick.Controller.Open(":5:4");
+				workbench.Commands.QuickPick.Controller.Open(":5:4");
 
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 
 				Assert.AreEqual(5, editor.TextArea.Caret.Line);
 				Assert.AreEqual(4, editor.TextArea.Caret.Column);
-				Assert.IsFalse(workbench.QuickPick.Controller.State.IsOpen);
+				Assert.IsFalse(workbench.Commands.QuickPick.Controller.State.IsOpen);
 			}
 		);
 	}
@@ -559,13 +559,13 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				foreach (SamplePane pane in workbench.Panes.ToArray())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
+					await workbench.Persister.CloseAsync(pane);
 
-				workbench.QuickPick.Controller.Open(":3");
+				workbench.Commands.QuickPick.Controller.Open(":3");
 
-				Assert.IsFalse(workbench.QuickPick.Controller.State.Rows.Single().Item!.IsEnabled);
-				Assert.IsFalse(await workbench.QuickPick.Controller.AcceptAsync());
+				Assert.IsFalse(workbench.Commands.QuickPick.Controller.State.Rows.Single().Item!.IsEnabled);
+				Assert.IsFalse(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 			}
 		);
 	}
@@ -580,9 +580,9 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				workbench.QuickPick.Controller.Open("?");
+				workbench.Commands.QuickPick.Controller.Open("?");
 
-				QuickPickItem[] modes = [.. workbench.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>()];
+				QuickPickItem[] modes = [.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>()];
 
 				Assert.AreSequenceEqual(
 					[
@@ -615,12 +615,12 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				TextEditor editor = workbench.LuaPane.Editor;
+				TextEditor editor = workbench.LuaPane().Editor;
 
 				editor.CaretOffset = 0;
-				workbench.QuickPick.OpenSymbols();
+				workbench.Commands.QuickPick.OpenSymbols();
 
-				QuickPickPresentationState state = workbench.QuickPick.Controller.State;
+				QuickPickPresentationState state = workbench.Commands.QuickPick.Controller.State;
 				string[] labels = [.. state.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Label)];
 
 				Assert.Contains("greet", labels);
@@ -631,12 +631,12 @@ public sealed class SampleQuickPickTests
 				// The first symbol in the document is active, so its name is selected.
 				Assert.AreEqual("util", editor.SelectedText);
 
-				workbench.QuickPick.Controller.Open("@count_w");
+				workbench.Commands.QuickPick.Controller.Open("@count_w");
 
 				Assert.AreEqual("count_words", editor.SelectedText);
-				Assert.AreEqual("symbol-function", workbench.QuickPick.Controller.State.ActiveItem!.IconKey);
+				Assert.AreEqual("symbol-function", workbench.Commands.QuickPick.Controller.State.ActiveItem!.IconKey);
 
-				workbench.QuickPick.Controller.Dismiss();
+				workbench.Commands.QuickPick.Controller.Dismiss();
 
 				Assert.AreEqual(string.Empty, editor.SelectedText);
 				Assert.AreEqual(0, editor.CaretOffset);
@@ -656,12 +656,12 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				TextEditor editor = workbench.LuaPane.Editor;
+				TextEditor editor = workbench.LuaPane().Editor;
 
-				workbench.QuickPick.Controller.Open("@greet");
+				workbench.Commands.QuickPick.Controller.Open("@greet");
 
-				Assert.IsTrue(await workbench.QuickPick.Controller.AcceptAsync());
-				Assert.IsFalse(workbench.QuickPick.Controller.State.IsOpen);
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
+				Assert.IsFalse(workbench.Commands.QuickPick.Controller.State.IsOpen);
 				Assert.AreEqual("greet", editor.SelectedText);
 			}
 		);
@@ -677,9 +677,9 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				workbench.QuickPick.Controller.Open("@:");
+				workbench.Commands.QuickPick.Controller.Open("@:");
 
-				string[] separators = [.. workbench.QuickPick.Controller.State.Rows.Select(row => row.SeparatorLabel).OfType<string>()];
+				string[] separators = [.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.SeparatorLabel).OfType<string>()];
 
 				Assert.HasCount(2, separators);
 				Assert.AreEqual("functions (2)", separators[0]);
@@ -700,10 +700,10 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				workbench.ActivePane = workbench.SettingsPane;
-				workbench.QuickPick.OpenSymbols();
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
+				workbench.Commands.QuickPick.OpenSymbols();
 
-				QuickPickItem hint = workbench.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Single();
+				QuickPickItem hint = workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Single();
 
 				Assert.IsFalse(hint.IsEnabled);
 
@@ -722,11 +722,11 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				Assert.IsEmpty(workbench.WorkspaceSymbolProviders);
+				Assert.IsEmpty(workbench.Servers.WorkspaceSymbolProviders);
 
-				workbench.QuickPick.Controller.Open("#greet");
+				workbench.Commands.QuickPick.Controller.Open("#greet");
 
-				QuickPickPresentationState state = workbench.QuickPick.Controller.State;
+				QuickPickPresentationState state = workbench.Commands.QuickPick.Controller.State;
 
 				Assert.HasCount(1, state.Rows);
 				Assert.AreEqual("No matching workspace symbols", state.Rows[0].Message);
@@ -746,7 +746,7 @@ public sealed class SampleQuickPickTests
 
 			async workbench =>
 			{
-				TextEditor editor = workbench.LuaPane.Editor;
+				TextEditor editor = workbench.LuaPane().Editor;
 
 				int offset = editor.Text.IndexOf("count_words", StringComparison.Ordinal);
 				int line = editor.Text[..offset].Count(character => character == (char)10);
@@ -754,14 +754,15 @@ public sealed class SampleQuickPickTests
 
 				var range = new TextPositionRange(new TextPosition(line, column), new TextPosition(line, column + 11));
 
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				await SampleQuickPick.OpenSymbolAsync(
-					workbench,
+					workbench.Commands.OpenFromExplorerAsync,
+					workbench.Tabs,
 					new WorkspaceSymbol("count_words", DocumentSymbolKind.Function, new WorkspaceSymbolLocation(workbench.Files.LuaPath, range))
 				);
 
-				Assert.AreSame(workbench.LuaPane, workbench.ActivePane);
+				Assert.AreSame(workbench.LuaPane(), workbench.Tabs.ActivePane);
 				Assert.AreEqual(offset, editor.CaretOffset);
 			}
 		);
@@ -777,18 +778,18 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.GoToSymbol));
-				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.GoToWorkspaceSymbol));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.GoToSymbol));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.GoToWorkspaceSymbol));
 
-				workbench.RunCommand(SampleCommandIds.GoToSymbol);
+				workbench.Commands.RunCommand(SampleCommandIds.GoToSymbol);
 
-				Assert.AreEqual("@", workbench.QuickPick.Controller.State.Text);
+				Assert.AreEqual("@", workbench.Commands.QuickPick.Controller.State.Text);
 
-				workbench.RunCommand(SampleCommandIds.GoToWorkspaceSymbol);
+				workbench.Commands.RunCommand(SampleCommandIds.GoToWorkspaceSymbol);
 
-				Assert.AreEqual("#", workbench.QuickPick.Controller.State.Text);
+				Assert.AreEqual("#", workbench.Commands.QuickPick.Controller.State.Text);
 
-				workbench.QuickPick.Controller.Dismiss();
+				workbench.Commands.QuickPick.Controller.Dismiss();
 
 				return Task.CompletedTask;
 			}
@@ -807,21 +808,21 @@ public sealed class SampleQuickPickTests
 			{
 				PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
-				Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.KeyBindings.Dispatch(primary.Stroke(KeyCode.P)));
-				Assert.IsTrue(workbench.QuickPick.Controller.State.IsOpen);
-				Assert.AreEqual(string.Empty, workbench.QuickPick.Controller.State.Text);
+				Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.Commands.KeyBindings.Dispatch(primary.Stroke(KeyCode.P)));
+				Assert.IsTrue(workbench.Commands.QuickPick.Controller.State.IsOpen);
+				Assert.AreEqual(string.Empty, workbench.Commands.QuickPick.Controller.State.Text);
 
-				workbench.QuickPick.Controller.Dismiss();
+				workbench.Commands.QuickPick.Controller.Dismiss();
 
 				// The command acts on the active editor, so its stroke only runs while an editor has the keyboard focus.
-				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.GoToLine));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.GoToLine));
 
-				workbench.RunCommand(SampleCommandIds.GoToLine);
+				workbench.Commands.RunCommand(SampleCommandIds.GoToLine);
 
-				Assert.IsTrue(workbench.QuickPick.Controller.State.IsOpen);
-				Assert.AreEqual(":", workbench.QuickPick.Controller.State.Text);
+				Assert.IsTrue(workbench.Commands.QuickPick.Controller.State.IsOpen);
+				Assert.AreEqual(":", workbench.Commands.QuickPick.Controller.State.Text);
 
-				workbench.QuickPick.Controller.Dismiss();
+				workbench.Commands.QuickPick.Controller.Dismiss();
 
 				return Task.CompletedTask;
 			}

@@ -18,7 +18,7 @@ namespace Nickelony.Samples.Wpf;
 /// the lists of the workbench and a status bar.
 /// </summary>
 /// <remarks>
-/// The window lays out WPF controls over the workbench, which owns every feature, so the Avalonia head shows the same menus and rows.
+/// The window lays out WPF controls over the workbench, whose collaborators own every feature, so the Avalonia head shows the same menus and rows.
 /// The window chrome takes the Fluent light or dark theme of the editor theme.
 /// </remarks>
 internal sealed class SampleWindow : Window
@@ -85,13 +85,13 @@ internal sealed class SampleWindow : Window
 		_lists.Items.Add(new TabItem { Header = "Search results", Content = _searchResults });
 		_lists.Items.Add(new TabItem { Header = "Output", Content = _output });
 
-		Workbench.DecideSaveAsync = DecideSaveAsync;
-		Workbench.DecideSaveAllAsync = DecideSaveAllAsync;
+		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
+		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
 		Subscribe();
 
 		// The workbench may hold a notice from its start, which no event carried to this window.
-		if (Workbench.Status.Length > 0)
-			ShowStatus(Workbench.Status);
+		if (Workbench.StatusBar.Message.Length > 0)
+			ShowStatus(Workbench.StatusBar.Message);
 
 		var layout = new DockPanel();
 
@@ -106,7 +106,7 @@ internal sealed class SampleWindow : Window
 		layout.Children.Add(CreateBody());
 
 		Content = layout;
-		Workbench.QuickPick.Attach(layout, Workbench.Theme);
+		Workbench.Commands.QuickPick.Attach(layout, Workbench.Tabs.Theme);
 
 		_expandedFolders.Add(Path.Combine(workbench.Files.Root, "lib"));
 		ShowExplorer();
@@ -145,7 +145,7 @@ internal sealed class SampleWindow : Window
 
 		try
 		{
-			closes = await Workbench.ConfirmCloseAsync();
+			closes = await Workbench.Persister.ConfirmCloseAsync();
 
 			if (closes)
 			{
@@ -175,9 +175,9 @@ internal sealed class SampleWindow : Window
 	{
 		SamplePanels panels = Workbench.Panels;
 
-		Workbench.StatusChanged += (_, e) => ShowStatus(e.Message);
+		Workbench.StatusBar.StatusChanged += (_, e) => ShowStatus(e.Message);
 
-		Workbench.OutputChanged += (_, e) =>
+		Workbench.OutputLog.OutputChanged += (_, e) =>
 		{
 			// The output of a run comes to the front. The log of the commands that ran updates the panel without taking the tab from the list in use.
 			if (e.Reveal)
@@ -187,20 +187,20 @@ internal sealed class SampleWindow : Window
 
 			_output.ScrollToEnd();
 		};
-		Workbench.KeyBindings.BindingsChanged += (_, _) => ShowShortcuts();
+		Workbench.Commands.KeyBindings.BindingsChanged += (_, _) => ShowShortcuts();
 
-		Workbench.ThemeChanged += (_, _) =>
+		Workbench.Tabs.ThemeChanged += (_, _) =>
 		{
 			ApplyThemeMode();
-			Workbench.QuickPick.ApplyTheme(Workbench.Theme);
+			Workbench.Commands.QuickPick.ApplyTheme(Workbench.Tabs.Theme);
 		};
 
-		Workbench.LanguageServersChanged += (_, _) => ShowServers();
-		Workbench.IndentationChanged += (_, _) => ShowIndentation();
-		Workbench.FormatChanged += (_, _) => ShowFormat();
-		Workbench.DialogRequested += (_, e) => _ = OpenAsync(e.Dialog, e.Path);
-		Workbench.TabsChanged += (_, _) => SyncTabs();
-		Workbench.ActivePaneChanged += (_, _) => SelectActiveTab();
+		Workbench.Servers.Changed += (_, _) => ShowServers();
+		Workbench.StatusBar.IndentationChanged += (_, _) => ShowIndentation();
+		Workbench.StatusBar.FormatChanged += (_, _) => ShowFormat();
+		Workbench.Commands.DialogRequested += (_, e) => _ = OpenAsync(e.Dialog, e.Path);
+		Workbench.Tabs.TabsChanged += (_, _) => SyncTabs();
+		Workbench.Tabs.ActivePaneChanged += (_, _) => SelectActiveTab();
 		Workbench.Explorer.Changed += (_, _) => ShowExplorer();
 
 		panels.OutlineChanged += (_, _) => _outline.ItemsSource = panels.Outline;
@@ -228,7 +228,7 @@ internal sealed class SampleWindow : Window
 			{
 				// A selection change of a control inside a tab bubbles to the tabs, and only the tabs pick the pane.
 				if (e.OriginalSource == group && group.SelectedItem is TabItem { Tag: SamplePane pane })
-					Workbench.ActivePane = pane;
+					Workbench.Tabs.ActivePane = pane;
 			};
 		}
 
@@ -245,8 +245,8 @@ internal sealed class SampleWindow : Window
 		};
 
 		// The key bindings see every stroke of the window first, so a shortcut works in the explorer and the lists too.
-		PreviewKeyDown += (_, e) => e.Handled |= Workbench.KeyBindings.HandleKeyDown(e);
-		Deactivated += (_, _) => Workbench.KeyBindings.CancelPendingChords();
+		PreviewKeyDown += (_, e) => e.Handled |= Workbench.Commands.KeyBindings.HandleKeyDown(e);
+		Deactivated += (_, _) => Workbench.Commands.KeyBindings.CancelPendingChords();
 	}
 
 	private void Show(UIElement list, Action update)
@@ -258,7 +258,7 @@ internal sealed class SampleWindow : Window
 	private void NavigateToSelection(ListBox list)
 	{
 		if (list.SelectedItem is SampleLocation location)
-			_ = Workbench.NavigateToAsync(location);
+			_ = Workbench.Tabs.NavigateToAsync(location);
 	}
 
 	private void ApplyThemeMode()
@@ -267,7 +267,7 @@ internal sealed class SampleWindow : Window
 		if (Application.Current is not { } application)
 			return;
 
-		application.ThemeMode = Workbench.Theme.IsDark ? ThemeMode.Dark : ThemeMode.Light;
+		application.ThemeMode = Workbench.Tabs.Theme.IsDark ? ThemeMode.Dark : ThemeMode.Light;
 
 		// The Fluent rows are sized for touch, so the lists take a compact style based on the row style of the theme in force.
 		var rowStyle = new Style(typeof(ListBoxItem), application.TryFindResource(typeof(ListBoxItem)) as Style);
@@ -279,15 +279,15 @@ internal sealed class SampleWindow : Window
 			list.ItemContainerStyle = rowStyle;
 	}
 
-	private void ShowServers() => _servers.Text = $"{Workbench.LuaFeaturesDescription}    {Workbench.RoslynDescription}";
+	private void ShowServers() => _servers.Text = $"{Workbench.Servers.LuaFeaturesDescription}    {Workbench.Servers.RoslynDescription}";
 
 	private void ShowIndentation()
 	{
-		_indentation.Text = Workbench.IndentationDescription;
-		_indentation.ToolTip = Workbench.IndentationToolTip;
+		_indentation.Text = Workbench.Format.IndentationDescription;
+		_indentation.ToolTip = Workbench.Format.IndentationToolTip;
 
 		foreach ((bool insertSpaces, int size, MenuItem item) in _indentationSizes)
-			item.IsChecked = Workbench.UsesIndentation(insertSpaces, size);
+			item.IsChecked = Workbench.Format.UsesIndentation(insertSpaces, size);
 	}
 
 	// A click on the indentation in the status bar lists the sizes for spaces and for tabs, then the commands that convert the text.
@@ -297,7 +297,7 @@ internal sealed class SampleWindow : Window
 		_indentationMenu.Items.Add(CreateIndentationSizeMenu("Indent using _tabs", insertSpaces: false));
 		_indentationMenu.Items.Add(new Separator());
 
-		foreach (SampleCommand command in Workbench.IndentationCommands)
+		foreach (SampleCommand command in Workbench.Commands.IndentationCommands)
 			_indentationMenu.Items.Add(CreateMenuItem(command));
 
 		_indentation.MouseLeftButtonUp += (_, _) =>
@@ -311,11 +311,11 @@ internal sealed class SampleWindow : Window
 	{
 		var menu = new MenuItem { Header = caption };
 
-		foreach (int size in SampleWorkbench.IndentationSizes)
+		foreach (int size in SampleDocumentFormat.IndentationSizes)
 		{
 			MenuItem item = CreateCheckItem(
 				size.ToString(System.Globalization.CultureInfo.InvariantCulture),
-				() => Workbench.UseIndentation(insertSpaces, size)
+				() => Workbench.Format.UseIndentation(insertSpaces, size)
 			);
 
 			_indentationSizes.Add((insertSpaces, size, item));
@@ -329,25 +329,25 @@ internal sealed class SampleWindow : Window
 	// so the status shows it then and does not wait for the next change event of the document.
 	private void ShowFormatOfOtherView(SamplePane pane)
 	{
-		if (Workbench.ActivePane is { } active && active != pane && SampleDocuments.PathComparer.Equals(active.FilePath, pane.FilePath))
+		if (Workbench.Tabs.ActivePane is { } active && active != pane && SampleDocuments.PathComparer.Equals(active.FilePath, pane.FilePath))
 			ShowFormat();
 	}
 
 	private void ShowFormat()
 	{
-		_encoding.Text = Workbench.EncodingDescription;
-		_encoding.ToolTip = Workbench.EncodingToolTip;
-		_lineTerminator.Text = Workbench.LineTerminatorDescription;
-		_lineTerminator.ToolTip = Workbench.LineTerminatorToolTip;
+		_encoding.Text = Workbench.Format.EncodingDescription;
+		_encoding.ToolTip = Workbench.Format.EncodingToolTip;
+		_lineTerminator.Text = Workbench.Format.LineTerminatorDescription;
+		_lineTerminator.ToolTip = Workbench.Format.LineTerminatorToolTip;
 
 		foreach ((TextFileFormat format, MenuItem item) in _reopenEncodings)
-			item.IsChecked = Workbench.UsesEncoding(format.Encoding);
+			item.IsChecked = Workbench.Format.UsesEncoding(format.Encoding);
 
 		foreach ((TextFileFormat format, MenuItem item) in _saveEncodings)
-			item.IsChecked = Workbench.UsesFormat(format);
+			item.IsChecked = Workbench.Format.UsesFormat(format);
 
 		foreach ((LineTerminatorStyle style, MenuItem item) in _lineTerminators)
-			item.IsChecked = Workbench.UsesLineTerminator(style);
+			item.IsChecked = Workbench.Format.UsesLineTerminator(style);
 	}
 
 	// A click on the encoding in the status bar lists the encodings to reopen the file with and to save it with; a click on the line terminators
@@ -356,9 +356,9 @@ internal sealed class SampleWindow : Window
 	{
 		var reopen = new MenuItem { Header = "_Reopen with encoding" };
 
-		foreach (TextFileFormat format in SampleWorkbench.EncodingFormats.DistinctBy(format => format.Encoding))
+		foreach (TextFileFormat format in SampleEncodings.Formats.DistinctBy(format => format.Encoding))
 		{
-			MenuItem item = CreateCheckItem(format.Encoding.DisplayName, () => _ = Workbench.ReopenWithEncodingAsync(format));
+			MenuItem item = CreateCheckItem(format.Encoding.DisplayName, () => _ = Workbench.Format.ReopenWithEncodingAsync(format));
 
 			_reopenEncodings.Add((format, item));
 			reopen.Items.Add(item);
@@ -366,9 +366,9 @@ internal sealed class SampleWindow : Window
 
 		var save = new MenuItem { Header = "_Save with encoding" };
 
-		foreach (TextFileFormat format in SampleWorkbench.EncodingFormats)
+		foreach (TextFileFormat format in SampleEncodings.Formats)
 		{
-			MenuItem item = CreateCheckItem(format.EncodingDisplayName, () => _ = Workbench.SaveWithEncodingAsync(format));
+			MenuItem item = CreateCheckItem(format.EncodingDisplayName, () => _ = Workbench.Format.SaveWithEncodingAsync(format));
 
 			_saveEncodings.Add((format, item));
 			save.Items.Add(item);
@@ -383,9 +383,9 @@ internal sealed class SampleWindow : Window
 			_encodingMenu.IsOpen = true;
 		};
 
-		foreach (LineTerminatorStyle style in SampleWorkbench.LineTerminatorStyles)
+		foreach (LineTerminatorStyle style in SampleDocumentFormat.LineTerminatorStyles)
 		{
-			MenuItem item = CreateCheckItem(style.GetDisplayName(), () => _ = Workbench.UseLineTerminatorAsync(style));
+			MenuItem item = CreateCheckItem(style.GetDisplayName(), () => _ = Workbench.Format.UseLineTerminatorAsync(style));
 
 			_lineTerminators.Add((style, item));
 			_lineTerminatorMenu.Items.Add(item);
@@ -400,7 +400,7 @@ internal sealed class SampleWindow : Window
 
 	private void ShowCaret()
 	{
-		if (Workbench.ActivePane?.Editor.TextArea.Caret is { } caret)
+		if (Workbench.Tabs.ActivePane?.Editor.TextArea.Caret is { } caret)
 			_caret.Text = $"Ln {caret.Line}, Col {caret.Column}";
 		else
 			_caret.Text = string.Empty;
@@ -409,8 +409,8 @@ internal sealed class SampleWindow : Window
 	// The tabs follow the panes and previews of the workbench: a new one gets a tab at its place in its group, and a closed or replaced one loses its tab.
 	private void SyncTabs()
 	{
-		List<object> wanted = [.. Workbench.Panes, .. Workbench.Previews];
-		IReadOnlyList<object> beside = Workbench.TabsBeside;
+		List<object> wanted = [.. Workbench.Tabs.Panes, .. Workbench.Tabs.Previews];
+		IReadOnlyList<object> beside = Workbench.Tabs.TabsBeside;
 
 		foreach (object gone in _tabItems.Keys.Where(item => !wanted.Contains(item)).ToList())
 		{
@@ -495,7 +495,7 @@ internal sealed class SampleWindow : Window
 			pane.View.DirtyChanged += (_, _) => UpdateHeader(tab);
 
 			// Both groups show a selected tab, so a click into the editor of the other group makes its pane the active one.
-			pane.Editor.TextArea.GotKeyboardFocus += (_, _) => Workbench.ActivePane = pane;
+			pane.Editor.TextArea.GotKeyboardFocus += (_, _) => Workbench.Tabs.ActivePane = pane;
 		}
 		else if (item is MarkdownPreviewView preview)
 		{
@@ -542,14 +542,14 @@ internal sealed class SampleWindow : Window
 	private void CloseTab(TabItem tab)
 	{
 		if (tab.Tag is SamplePane pane)
-			_ = Workbench.CloseAsync(pane);
+			_ = Workbench.Persister.CloseAsync(pane);
 		else if (tab.Tag is MarkdownPreviewView preview)
-			Workbench.ClosePreview(preview);
+			Workbench.Tabs.ClosePreview(preview);
 	}
 
 	private void SelectActiveTab()
 	{
-		if (Workbench.ActivePane is { } pane)
+		if (Workbench.Tabs.ActivePane is { } pane)
 		{
 			if (_tabItems.TryGetValue(pane, out TabItem? tab))
 				(_tabsBeside.Items.Contains(tab) ? _tabsBeside : _tabs).SelectedItem = tab;
@@ -583,7 +583,7 @@ internal sealed class SampleWindow : Window
 		menu.Items.Add(CreateMenuItem("_Paste", editor.Paste));
 
 		// The context menu runs the same commands as the main menu, so the clipboard and the language commands share one list.
-		foreach (SampleCommand command in Workbench.ContextMenuCommands)
+		foreach (SampleCommand command in Workbench.Commands.ContextMenuCommands)
 		{
 			if (command.Id is SampleCommandIds.GoToDefinition or SampleCommandIds.ToggleComment or SampleCommandIds.Split)
 				menu.Items.Add(new Separator());
@@ -700,7 +700,7 @@ internal sealed class SampleWindow : Window
 		// A file that no candidate encoding decodes opens here, because the chosen encoding replaces the candidates for that file.
 		var openWith = new MenuItem { Header = "Open with _encoding" };
 
-		foreach (TextFileFormat format in SampleWorkbench.EncodingFormats.DistinctBy(format => format.Encoding))
+		foreach (TextFileFormat format in SampleEncodings.Formats.DistinctBy(format => format.Encoding))
 			openWith.Items.Add(CreateMenuItem(format.Encoding.DisplayName, () => OpenSelectedFileWith(format.Encoding)));
 
 		menu.Items.Add(openWith);
@@ -722,13 +722,13 @@ internal sealed class SampleWindow : Window
 	private void OpenSelectedFile()
 	{
 		if (SelectedEntry() is { IsFolder: false } node)
-			_ = Workbench.OpenFromExplorerAsync(node.Path);
+			_ = Workbench.Commands.OpenFromExplorerAsync(node.Path);
 	}
 
 	private void OpenSelectedFileWith(TextEncoding encoding)
 	{
 		if (SelectedEntry() is { IsFolder: false } node)
-			_ = Workbench.OpenWithEncodingAsync(node.Path, encoding);
+			_ = Workbench.Format.OpenWithEncodingAsync(node.Path, encoding);
 	}
 
 	private Task OpenSelectedAsync(SampleDialogKind dialog) => SelectedEntry() is { } node ? OpenAsync(dialog, node.Path) : Task.CompletedTask;
@@ -737,7 +737,7 @@ internal sealed class SampleWindow : Window
 	{
 		var menu = new Menu();
 
-		foreach (IGrouping<string, SampleCommand> group in Workbench.Commands.GroupBy(command => command.Menu))
+		foreach (IGrouping<string, SampleCommand> group in Workbench.Commands.MenuCommands.GroupBy(command => command.Menu))
 		{
 			var item = new MenuItem { Header = group.Key };
 
@@ -768,8 +768,8 @@ internal sealed class SampleWindow : Window
 
 	private MenuItem CreateMenuItem(SampleCommand command)
 	{
-		var item = new MenuItem { Header = command.Caption, InputGestureText = Workbench.KeyBindings.GetDisplayText(command.Id) };
-		item.Click += (_, _) => Workbench.RunCommand(command.Id);
+		var item = new MenuItem { Header = command.Caption, InputGestureText = Workbench.Commands.KeyBindings.GetDisplayText(command.Id) };
+		item.Click += (_, _) => Workbench.Commands.RunCommand(command.Id);
 		_menuItems.Add((command, item));
 
 		return item;
@@ -779,7 +779,7 @@ internal sealed class SampleWindow : Window
 	{
 		// The shortcut is the display text of the key bindings, so a rebinding shows in the menu at once.
 		foreach ((SampleCommand command, MenuItem item) in _menuItems)
-			item.InputGestureText = Workbench.KeyBindings.GetDisplayText(command.Id);
+			item.InputGestureText = Workbench.Commands.KeyBindings.GetDisplayText(command.Id);
 	}
 
 	private Grid CreateBody()
@@ -943,7 +943,7 @@ internal sealed class SampleWindow : Window
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
 			// A rename or a server start that fails is a message for the status line, not a crash of the window.
-			Workbench.Report($"Failed: {exception.Message}");
+			Workbench.StatusBar.Report($"Failed: {exception.Message}");
 		}
 	}
 
@@ -959,22 +959,22 @@ internal sealed class SampleWindow : Window
 					_findWindow.Show();
 				}
 
-				_findWindow.Prefill(Workbench.ActivePane?.Editor.SelectedText ?? string.Empty);
+				_findWindow.Prefill(Workbench.Tabs.ActivePane?.Editor.SelectedText ?? string.Empty);
 				_findWindow.Activate();
 				break;
 
-			case SampleDialogKind.Rename when Workbench.ActivePane is { } pane:
+			case SampleDialogKind.Rename when Workbench.Tabs.ActivePane is { } pane:
 				if (
 					new SampleInputWindow(
 						title: "Rename symbol",
 						prompt: "New name",
 						accept: "_Rename",
-						initialText: SampleWorkbench.GetSymbolAtCaret(pane)
+						initialText: SampleNavigation.GetSymbolAtCaret(pane)
 					).Ask(this) is
 					{ } newName
 				)
 				{
-					await Workbench.RenameSymbolAsync(newName);
+					await Workbench.Commands.RenameSymbolAsync(newName);
 				}
 
 				break;
@@ -993,7 +993,7 @@ internal sealed class SampleWindow : Window
 					{ } luaServer
 				)
 				{
-					await Workbench.UseLuaServerAsync(luaServer);
+					await Workbench.Servers.UseLuaServerAsync(luaServer);
 				}
 
 				break;
@@ -1004,7 +1004,7 @@ internal sealed class SampleWindow : Window
 					{ } roslynServer
 				)
 				{
-					await Workbench.UseRoslynServerAsync(roslynServer);
+					await Workbench.Servers.UseRoslynServerAsync(roslynServer);
 				}
 
 				break;
@@ -1015,7 +1015,7 @@ internal sealed class SampleWindow : Window
 					{ Length: > 0 } fileName
 				)
 				{
-					await Workbench.CreateFileAsync(path, fileName);
+					await Workbench.Entries.CreateFileAsync(path, fileName);
 				}
 
 				break;
@@ -1026,7 +1026,7 @@ internal sealed class SampleWindow : Window
 					{ Length: > 0 } folderName
 				)
 				{
-					Workbench.CreateFolder(path, folderName);
+					Workbench.Entries.CreateFolder(path, folderName);
 				}
 
 				break;
@@ -1042,7 +1042,7 @@ internal sealed class SampleWindow : Window
 					{ Length: > 0 } entryName
 				)
 				{
-					await Workbench.RenameEntryAsync(path, entryName);
+					await Workbench.Entries.RenameEntryAsync(path, entryName);
 				}
 
 				break;
@@ -1057,7 +1057,7 @@ internal sealed class SampleWindow : Window
 					) == MessageBoxResult.OK
 				)
 				{
-					await Workbench.DeleteEntryAsync(path);
+					await Workbench.Entries.DeleteEntryAsync(path);
 				}
 
 				break;

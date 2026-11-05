@@ -32,11 +32,11 @@ public sealed class SampleWindowServerEditTests
 			async window =>
 			{
 				SampleWorkbench workbench = window.Workbench;
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 				string before = pane.Editor.Text;
 
 				// The language server asks on a thread of its own, and the documents belong to the UI thread.
-				bool applied = await Task.Run(() => workbench.ApplyServerEditAsync(Insert(pane.FilePath, 0, "-- from the server\n")));
+				bool applied = await Task.Run(() => workbench.Servers.ApplyServerEditAsync(Insert(pane.FilePath, 0, "-- from the server\n")));
 
 				Assert.IsTrue(applied);
 				Assert.AreEqual("-- from the server\n" + before, pane.Editor.Text);
@@ -55,16 +55,16 @@ public sealed class SampleWindowServerEditTests
 			async window =>
 			{
 				SampleWorkbench workbench = window.Workbench;
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 				string before = pane.Editor.Text;
 
 				var reports = new List<string>();
 
-				workbench.StatusChanged += (_, e) => reports.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => reports.Add(e.Message);
 
 				// A document that does not exist is a plan issue, so nothing changes.
 				bool applied = await Task.Run(() =>
-					workbench.ApplyServerEditAsync(Insert(System.IO.Path.Combine(directory.Path, "missing.lua"), 0, "x"))
+					workbench.Servers.ApplyServerEditAsync(Insert(System.IO.Path.Combine(directory.Path, "missing.lua"), 0, "x"))
 				);
 
 				Assert.IsFalse(applied);
@@ -90,14 +90,14 @@ public sealed class SampleWindowServerEditTests
 			async window =>
 			{
 				SampleWorkbench workbench = window.Workbench;
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 				string before = pane.Editor.Text;
 
 				var reports = new List<string>();
 
-				workbench.StatusChanged += (_, e) => reports.Add(e.Message);
+				workbench.StatusBar.StatusChanged += (_, e) => reports.Add(e.Message);
 
-				bool applied = await Task.Run(() => workbench.ApplyServerEditAsync(Insert(outsideFile, 0, "-- written by a server\n")));
+				bool applied = await Task.Run(() => workbench.Servers.ApplyServerEditAsync(Insert(outsideFile, 0, "-- written by a server\n")));
 
 				// The edit reaches no file of the sample, and the status line says why.
 				Assert.IsFalse(applied);

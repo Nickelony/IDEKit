@@ -20,9 +20,9 @@ public sealed class SampleDocumentCommandTests
 	private const string Script = "local function greet(name)\n    return name\nend\n\nlocal count = 1\nprint(greet(count))";
 
 	private static Task<CommandRunResult> RunAsync<TArguments>(SampleWorkbench workbench, string id, TArguments arguments) =>
-		workbench.Runner.RunAsync(CommandRunRequest.Create(id, arguments));
+		workbench.Commands.Runner.RunAsync(CommandRunRequest.Create(id, arguments));
 
-	private static Task<CommandRunResult> RunAsync(SampleWorkbench workbench, string id) => workbench.Runner.RunAsync(new CommandRunRequest(id));
+	private static Task<CommandRunResult> RunAsync(SampleWorkbench workbench, string id) => workbench.Commands.Runner.RunAsync(new CommandRunRequest(id));
 
 	private static TAnswer Read<TAnswer>(CommandRunResult result)
 	{
@@ -47,13 +47,13 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				workbench.LuaPane.Editor.Document.Insert(0, "-- shout here too\n");
+				workbench.LuaPane().Editor.Document.Insert(0, "-- shout here too\n");
 
 				LocationsReading reading = Read<LocationsReading>(
 					await RunAsync(workbench, SampleCommandIds.FindInFiles, new FindInFilesArguments(new SampleSearchOptions("shout", MatchCase: true)))
 				);
 
-				LocationReading first = reading.Locations.First(location => location.Path == workbench.LuaPane.FilePath);
+				LocationReading first = reading.Locations.First(location => location.Path == workbench.LuaPane().FilePath);
 
 				Assert.AreEqual(2, reading.FileCount);
 				Assert.AreEqual(reading.Locations.Count, reading.Total);
@@ -75,6 +75,39 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task ReadLocations_AfterTheTextChanged_ReportsThePositionsOfTheTextThatTheSearchRead()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "total\nx total";
+				workbench.Tabs.ActivePane = pane;
+				workbench.FindAndReplace.Search = new SampleSearchOptions("total");
+				workbench.FindAndReplace.FindAll();
+
+				LocationsReading before = SampleQueries.ReadLocations(workbench.Panels.SearchResults, workbench.Panels.SearchResultLines, maxCount: 10);
+
+				pane.Editor.Text = "a\n\nb\nc\n";
+
+				LocationsReading after = SampleQueries.ReadLocations(workbench.Panels.SearchResults, workbench.Panels.SearchResultLines, maxCount: 10);
+
+				Assert.AreEqual(2, after.Total);
+				Assert.AreSequenceEqual(before.Locations, after.Locations);
+				Assert.AreSequenceEqual(["total", "x total"], after.Locations.Select(location => location.Line));
+				Assert.AreEqual(new SamplePosition(1, 2), after.Locations[1].Start);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task FindInFiles_WithNoSearch_TakesTheSearchOfTheFindAndReplaceWindow()
 	{
 		using var directory = new TemporaryDirectory("sample-");
@@ -84,7 +117,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				workbench.Search = new SampleSearchOptions("shout", MatchCase: true);
+				workbench.FindAndReplace.Search = new SampleSearchOptions("shout", MatchCase: true);
 
 				LocationsReading reading = Read<LocationsReading>(await RunAsync(workbench, SampleCommandIds.FindInFiles));
 
@@ -119,10 +152,10 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "total total total";
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				LocationsReading reading = Read<LocationsReading>(
 					await RunAsync(workbench, SampleCommandIds.FindAll, new FindAllArguments(new SampleSearchOptions("total"), pane.FilePath, MaxCount: 2))
@@ -148,7 +181,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 				var alpha = new FindArguments(new SampleSearchOptions("alpha"));
 
 				pane.Editor.Text = "alpha beta alpha";
@@ -183,7 +216,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				workbench.LuaPane.Editor.Text = new string('a', 60) + "!";
+				workbench.LuaPane().Editor.Text = new string('a', 60) + "!";
 
 				CommandRunResult result = await RunAsync(
 					workbench,
@@ -206,11 +239,11 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 				string onDisk = File.ReadAllText(pane.FilePath);
 
 				pane.Editor.Text = "one two one";
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				ReplacedText replaced = Read<ReplacedText>(
 					await RunAsync(workbench, SampleCommandIds.ReplaceAll, new ReplaceAllArguments(new SampleSearchOptions("one"), "1", pane.FilePath))
@@ -239,10 +272,10 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.ActivePane = pane;
-				workbench.ReplaceText = "X";
+				workbench.Tabs.ActivePane = pane;
+				workbench.FindAndReplace.ReplaceText = "X";
 				pane.Editor.Text = "one two one";
 
 				Assert.AreEqual(2, Read<ReplacedText>(await RunAsync(workbench, SampleCommandIds.ReplaceAll, new ReplaceAllArguments(new SampleSearchOptions("one")))).Replacements);
@@ -266,10 +299,10 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "a  \nb \n";
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				ChangedDocument changed = Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.TrimWhitespace, new DocumentArguments(pane.FilePath)));
 
@@ -291,7 +324,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "print(1)   ";
 
@@ -313,7 +346,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Session.ReplaceLanguage(SampleLanguageFeatures.CreateLua(openDocuments: () => []) with { Formatting = new FakeFormattingProvider() });
 				pane.Editor.Text = "print(1)   \nprint(2)  ";
@@ -336,7 +369,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				var overlapping = new WorkspaceEdit(
 					[new TextDocumentEdit(pane.FilePath, [new TextEdit(new(new(0, 0), new(0, 5)), "a"), new TextEdit(new(new(0, 3), new(0, 8)), "b")])]
@@ -361,7 +394,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "print(1)";
 				pane.Editor.CaretOffset = 0;
@@ -372,7 +405,7 @@ public sealed class SampleDocumentCommandTests
 				Assert.AreEqual(pane.Editor.Text.Length, changed.TextLength);
 
 				AssertUnavailable(
-					await RunAsync(workbench, SampleCommandIds.ToggleComment, new DocumentArguments(workbench.SettingsPane.FilePath)),
+					await RunAsync(workbench, SampleCommandIds.ToggleComment, new DocumentArguments(workbench.SettingsPane().FilePath)),
 					"has no line comments"
 				);
 			}
@@ -389,7 +422,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "function f()\n    x()\nend\n";
 
@@ -413,11 +446,11 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 				string onDisk = File.ReadAllText(pane.FilePath);
 
 				pane.Editor.Text = "typed";
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				ChangedDocument changed = Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.Revert, new DocumentArguments(pane.FilePath)));
 
@@ -438,13 +471,13 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.SettingsPane;
+				SamplePane pane = workbench.SettingsPane();
 
 				ClosedFile closed = Read<ClosedFile>(await RunAsync(workbench, SampleCommandIds.CloseTab, new DocumentArguments(pane.FilePath)));
 
 				Assert.AreEqual(pane.FilePath, closed.Path);
 				Assert.AreEqual("settings.json", closed.Title);
-				Assert.DoesNotContain(pane, workbench.Panes);
+				Assert.DoesNotContain(pane, workbench.Tabs.Panes);
 			}
 		);
 	}
@@ -459,13 +492,13 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "typed";
-				workbench.DecideSaveAsync = _ => Task.FromResult(SampleSaveDecision.Cancel);
+				workbench.Persister.DecideSaveAsync = _ => Task.FromResult(SampleSaveDecision.Cancel);
 
 				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.CloseTab, new DocumentArguments(pane.FilePath)), "stays open");
-				Assert.Contains(pane, workbench.Panes);
+				Assert.Contains(pane, workbench.Tabs.Panes);
 				Assert.AreEqual("typed", pane.Editor.Text);
 			}
 		);
@@ -481,16 +514,16 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "typed";
-				workbench.DecideSaveAsync = _ => Task.FromResult(SampleSaveDecision.Save);
+				workbench.Persister.DecideSaveAsync = _ => Task.FromResult(SampleSaveDecision.Save);
 				File.SetAttributes(pane.FilePath, FileAttributes.ReadOnly);
 
 				try
 				{
 					AssertUnavailable(await RunAsync(workbench, SampleCommandIds.CloseTab, new DocumentArguments(pane.FilePath)), "Could not save");
-					Assert.Contains(pane, workbench.Panes);
+					Assert.Contains(pane, workbench.Tabs.Panes);
 				}
 				finally
 				{
@@ -510,11 +543,11 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.LastIndexOf("greet", StringComparison.Ordinal) + 2;
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				SelectionReading moved = Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.GoToDefinition, new DocumentArguments(pane.FilePath)));
 
@@ -538,20 +571,20 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 				string utilPath = Path.Combine(directory.Path, "lib", "util.lua");
 				var location = new DefinitionLocation(new(new(1, 6), new(1, 10)), documentId: utilPath);
 
-				await workbench.OpenAsync(utilPath, activate: false);
+				await workbench.Tabs.OpenAsync(utilPath, activate: false);
 				pane.Session.ReplaceLanguage(SampleLanguageFeatures.CreateLua(openDocuments: () => []) with { Definitions = new StubDefinitionProvider(location) });
-				workbench.ActivePane = pane;
+				workbench.Tabs.ActivePane = pane;
 
 				SelectionReading moved = Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.GoToDefinition, new DocumentArguments(pane.FilePath)));
-				SamplePane util = workbench.Panes.Single(candidate => candidate.FilePath == utilPath);
+				SamplePane util = workbench.Tabs.Panes.Single(candidate => candidate.FilePath == utilPath);
 
 				Assert.AreEqual(utilPath, moved.Path);
 				Assert.AreEqual(util.Editor.CaretOffset, moved.CaretOffset);
-				Assert.AreSame(util, workbench.ActivePane);
+				Assert.AreSame(util, workbench.Tabs.ActivePane);
 			}
 		);
 	}
@@ -566,7 +599,7 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.IndexOf("count", StringComparison.Ordinal);
@@ -600,11 +633,11 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
 				pane.Editor.Text = "-- TODO first\nprnt(1)";
 				pane.Editor.CaretOffset = 0;
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				await SampleTestHost.WaitUntilAsync(
 					() => pane.Session.Language.Diagnostics?.Current.Any(diagnostic => diagnostic.Range.Offset == 14) == true,
@@ -620,7 +653,7 @@ public sealed class SampleDocumentCommandTests
 
 				string plain = Path.Combine(directory.Path, "plain.txt");
 				await File.WriteAllTextAsync(plain, "nothing to report\n");
-				await workbench.OpenAsync(plain);
+				await workbench.Tabs.OpenAsync(plain);
 
 				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.NextProblem, new DocumentArguments(plain)), "has no problems");
 			}
@@ -637,15 +670,15 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane pane = workbench.LuaPane;
+				SamplePane pane = workbench.LuaPane();
 
-				workbench.ActivePane = workbench.SettingsPane;
+				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
 				OpenedFile opened = Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.Split, new DocumentArguments(pane.FilePath)));
 
 				Assert.AreEqual(pane.FilePath, opened.Path);
 				Assert.AreEqual("sample.lua (2)", opened.Title);
-				Assert.AreEqual(opened.Title, workbench.ActivePane?.Title);
+				Assert.AreEqual(opened.Title, workbench.Tabs.ActivePane?.Title);
 			}
 		);
 	}
@@ -660,16 +693,16 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				SamplePane readme = await workbench.OpenAsync(workbench.Files.ReadmePath);
+				SamplePane readme = await workbench.Tabs.OpenAsync(workbench.Files.ReadmePath);
 
 				OpenedFile opened = Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.Preview, new DocumentArguments(readme.FilePath)));
 
 				Assert.AreEqual(readme.FilePath, opened.Path);
 				Assert.AreEqual("Preview README.md", opened.Title);
-				Assert.HasCount(1, workbench.Previews);
+				Assert.HasCount(1, workbench.Tabs.Previews);
 
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.Preview, new DocumentArguments(workbench.LuaPane.FilePath)), "only a Markdown file has a preview");
-				Assert.HasCount(1, workbench.Previews);
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.Preview, new DocumentArguments(workbench.LuaPane().FilePath)), "only a Markdown file has a preview");
+				Assert.HasCount(1, workbench.Tabs.Previews);
 			}
 		);
 	}
@@ -684,8 +717,8 @@ public sealed class SampleDocumentCommandTests
 
 			async workbench =>
 			{
-				foreach (SamplePane pane in workbench.Panes.ToArray())
-					await workbench.CloseAsync(pane);
+				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
+					await workbench.Persister.CloseAsync(pane);
 
 				var search = new SampleSearchOptions("x");
 				var onTheActiveDocument = new DocumentArguments();

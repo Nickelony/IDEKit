@@ -26,7 +26,7 @@ public sealed class SampleKeyBindingsFileTests
 
 			workbench =>
 			{
-				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.Save));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save));
 				return Task.CompletedTask;
 			}
 		);
@@ -45,7 +45,7 @@ public sealed class SampleKeyBindingsFileTests
 
 			workbench =>
 			{
-				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.Save));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save));
 				return Task.CompletedTask;
 			}
 		);
@@ -66,7 +66,7 @@ public sealed class SampleKeyBindingsFileTests
 
 			workbench =>
 			{
-				SampleKeyBindings keys = workbench.KeyBindings;
+				SampleKeyBindings keys = workbench.Commands.KeyBindings;
 				string before = keys.GetDisplayText(SampleCommandIds.FindNext);
 
 				string[] answers =
@@ -102,8 +102,8 @@ public sealed class SampleKeyBindingsFileTests
 
 			workbench =>
 			{
-				Assert.IsNull(workbench.KeyBindings.RejectionNotice);
-				Assert.Contains("is bound to", workbench.KeyBindings.Rebind(SampleCommandIds.FindNext, "Control+Shift+G"));
+				Assert.IsNull(workbench.Commands.KeyBindings.RejectionNotice);
+				Assert.Contains("is bound to", workbench.Commands.KeyBindings.Rebind(SampleCommandIds.FindNext, "Control+Shift+G"));
 				Assert.Contains(SampleCommandIds.FindNext, File.ReadAllText(path));
 
 				return Task.CompletedTask;

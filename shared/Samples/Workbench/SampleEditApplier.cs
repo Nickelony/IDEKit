@@ -1,0 +1,25 @@
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+
+namespace Nickelony.Samples;
+
+/// <summary>Applies the workspace edit that a code action or a language server produced to the documents it names, open or not.</summary>
+internal sealed class SampleEditApplier
+{
+	private readonly SampleDocuments _documents;
+	private readonly SampleStatusBar _statusBar;
+
+	/// <param name="documents">The store that changes the documents.</param>
+	/// <param name="statusBar">Receives how many documents changed.</param>
+	internal SampleEditApplier(SampleDocuments documents, SampleStatusBar statusBar)
+	{
+		_documents = documents;
+		_statusBar = statusBar;
+	}
+
+	/// <summary>Applies the edit and reports how many documents changed.</summary>
+	internal async Task ApplyAsync(WorkspaceEdit edit)
+	{
+		int changed = await _documents.ApplyEditAsync(edit);
+		_statusBar.Report($"The action changed {changed} document(s)");
+	}
+}

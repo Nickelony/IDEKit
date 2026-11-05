@@ -155,9 +155,6 @@ public sealed class RecordEqualityGuardTests
 			if (!record.Identifier.ValueText.EndsWith("Capabilities", StringComparison.Ordinal))
 				continue;
 
-			if (key.StartsWith("src/Lsp/Nickelony.Lsp.Protocol/", StringComparison.Ordinal))
-				continue;
-
 			if (!record.Modifiers.Any(SyntaxKind.PublicKeyword) || !HoldsCollection(record))
 				continue;
 

@@ -258,7 +258,7 @@ to see are `Query` commands, so it can check what it changed.
 A run of a `Query` opens no undo step. A query that changes state therefore escapes the undo history.
 
 A query answers with a bounded record, because an agent reads the answer into its context. The sample's
-[query commands](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.Queries.cs) read a
+[query commands](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleQueries.cs) read a
 document, its selection and its diagnostics: each takes the document as an optional path, cuts a long text or a long list
 to a parameter with a default, and sets a flag when it cut.
 
@@ -591,7 +591,7 @@ for a name that another process serves.
 
 An agent reads text better than it counts it, and an offset that is wrong but in range damages a file with no error.
 Give a command that edits a document a text to find that must occur exactly once, as
-[`edit.replaceText`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.Agent.cs)
+[`edit.replaceText`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleEdits.cs)
 of the samples does, and take an optional version so an edit fails when the document changed after the agent read it.
 
 ### Threat model

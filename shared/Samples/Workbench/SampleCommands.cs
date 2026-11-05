@@ -1,17 +1,17 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
-using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.Samples;
 
-// The command catalog, its runner and the log of every run, and the commands that the menus list.
-internal sealed partial class SampleWorkbench
+/// <summary>Lists the commands of the window, with the runner, the key bindings and the palette that run them.</summary>
+/// <remarks>
+/// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler on the UI thread and
+/// raises <see cref="CommandRunner.Ran"/> there, so the output panel is written from the thread it belongs to.
+/// </remarks>
+internal sealed partial class SampleCommands : IDisposable
 {
-	private const int MaxOutputLength = 20_000;
-
-	private const string NoDocumentReason = "Open a document first.";
-
 	private static readonly string[] s_contextMenuCommandIds =
 	[
 		SampleCommandIds.GoToDefinition,
@@ -24,8 +24,88 @@ internal sealed partial class SampleWorkbench
 		SampleCommandIds.Preview,
 	];
 
+	private readonly SampleFiles _files;
+	private readonly ILogger _logger;
+	private readonly SampleStatusBar _statusBar;
+	private readonly SampleOutputLog _outputLog;
+	private readonly SampleTabs _tabs;
+	private readonly SampleDocumentPersister _operations;
+	private readonly SampleEdits _edits;
+	private readonly SampleFindAndReplace _find;
+	private readonly SampleNavigation _navigation;
+	private readonly SampleServerSet _servers;
+	private readonly SampleEntries _entries;
+	private readonly SampleAgentBridge _agentBridge;
+
+	/// <param name="files">The files of the sample, which the key bindings and the palette store beside.</param>
+	/// <param name="logger">Receives the contained failures of the commands, the key bindings and the palette.</param>
+	/// <param name="dispatcher">The dispatcher of the UI thread, on which the runner starts every handler.</param>
+	/// <param name="statusBar">Receives the reason of a run that did not complete.</param>
+	/// <param name="outputLog">Logs every run.</param>
+	/// <param name="tabs">The tabs that the editing commands act on.</param>
+	/// <param name="operations">Saves, reverts and closes the documents.</param>
+	/// <param name="edits">Changes the text of the documents.</param>
+	/// <param name="find">Finds and replaces text.</param>
+	/// <param name="navigation">Moves the caret and renames symbols.</param>
+	/// <param name="servers">Starts and stops the language servers, and lists their symbols for the palette.</param>
+	/// <param name="entries">Creates, renames and deletes files and folders.</param>
+	/// <param name="agentBridge">Starts and stops the bridge that serves the commands to an agent.</param>
+	/// <param name="queries">Reads the state that a caller with no screen cannot see.</param>
+	internal SampleCommands(
+		SampleFiles files,
+		ILogger logger,
+		IUiDispatcher dispatcher,
+		SampleStatusBar statusBar,
+		SampleOutputLog outputLog,
+		SampleTabs tabs,
+		SampleDocumentPersister operations,
+		SampleEdits edits,
+		SampleFindAndReplace find,
+		SampleNavigation navigation,
+		SampleServerSet servers,
+		SampleEntries entries,
+		SampleAgentBridge agentBridge,
+		SampleQueries queries
+	)
+	{
+		_files = files;
+		_logger = logger;
+		_statusBar = statusBar;
+		_outputLog = outputLog;
+		_tabs = tabs;
+		_operations = operations;
+		_edits = edits;
+		_find = find;
+		_navigation = navigation;
+		_servers = servers;
+		_entries = entries;
+		_agentBridge = agentBridge;
+
+		CommandDescriptor openFile = CreateOpenFileCommand();
+		MenuCommands = CreateMenuCommands(openFile);
+
+		Catalog = new CommandCatalog(
+			[.. MenuCommands.Select(command => command.Descriptor), openFile, CreateRenameToCommand(), .. edits.CreateCommands(), .. queries.CreateCommands()]
+		);
+
+		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+		Runner.Ran += (_, e) => HandleCommandRan(e);
+
+		KeyBindings = CreateKeyBindings(files);
+		ThrowForUnknownCommands();
+
+		// No window listens yet, so the notice waits in the status bar.
+		if (KeyBindings.RejectionNotice is { } rejection)
+			statusBar.Report(rejection);
+
+		QuickPick = new SampleQuickPick(files, tabs, servers, Runner, KeyBindings, OpenFromExplorerAsync, dispatcher, logger);
+	}
+
+	/// <summary>Raised when a command needs a child window, which only the window can open.</summary>
+	internal event EventHandler<DialogRequestedEventArgs>? DialogRequested;
+
 	/// <summary>The commands that the menus list, in menu order.</summary>
-	internal IReadOnlyList<SampleCommand> Commands { get; }
+	internal IReadOnlyList<SampleCommand> MenuCommands { get; }
 
 	/// <summary>Every command of the sample: the ones the menus list, and the ones that take arguments.</summary>
 	internal CommandCatalog Catalog { get; }
@@ -35,7 +115,18 @@ internal sealed partial class SampleWorkbench
 
 	/// <summary>The commands of the editor's context menu, in menu order, after its clipboard commands.</summary>
 	internal IReadOnlyList<SampleCommand> ContextMenuCommands =>
-		[.. s_contextMenuCommandIds.Select(id => Commands.First(command => command.Id == id))];
+		[.. s_contextMenuCommandIds.Select(id => MenuCommands.First(command => command.Id == id))];
+
+	/// <summary>The commands that convert the indentation of the active pane, in menu order.</summary>
+	internal IReadOnlyList<SampleCommand> IndentationCommands =>
+		[
+			.. MenuCommands.Where(command =>
+				command.Id
+					is SampleCommandIds.ConvertIndentationToSpaces
+						or SampleCommandIds.ConvertIndentationToTabs
+						or SampleCommandIds.ReindentSpaces
+			),
+		];
 
 	/// <summary>The key bindings that run the commands.</summary>
 	internal SampleKeyBindings KeyBindings { get; }
@@ -43,31 +134,23 @@ internal sealed partial class SampleWorkbench
 	/// <summary>The command palette, which lists the commands with their shortcuts and runs the one the user picks.</summary>
 	internal SampleQuickPick QuickPick { get; }
 
-	/// <summary>Runs the command line of the settings file in the folder of the files and publishes its output.</summary>
-	internal async Task RunAsync()
-	{
-		if (_isRunning)
-		{
-			Report("A run is already in progress");
-			return;
-		}
+	/// <summary>Starts a command and returns, as a key press or a menu click does; <see cref="CommandRunner.Ran"/> reports how it ended.</summary>
+	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
+	internal void RunCommand(string commandId) => Runner.Start(new CommandRunRequest(commandId));
 
-		_isRunning = true;
+	/// <summary>The title of a command as the palette and the key bindings window list it, or its identifier when the catalog lacks the command.</summary>
+	internal string GetTitle(string commandId) => Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? descriptor.Title ?? commandId : commandId;
 
-		try
-		{
-			Report($"Running: {_settings.RunCommand}");
+	/// <summary>Shows a file in a tab as the explorer does, and reports a failure in the status line with the failure code of the store.</summary>
+	/// <param name="path">The file to show.</param>
+	internal Task OpenFromExplorerAsync(string path) => Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.OpenFile, new OpenFileArguments(path)));
 
-			string output = await _processRunner.RunAsync(_settings.RunCommand, Files.Root);
-			AppendOutput(output, reveal: true);
+	/// <summary>Runs the command that renames the symbol at the caret, which the rename window does once it has collected the new name.</summary>
+	internal Task RenameSymbolAsync(string newName) => Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.RenameTo, new RenameToArguments(newName)));
 
-			Report("Run finished");
-		}
-		finally
-		{
-			_isRunning = false;
-		}
-	}
+	public void Dispose() => QuickPick.Dispose();
+
+	private static string PlainText(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
 
 	// A keybindings.json that the store cannot read or that the service rejects, such as one of another schema version or with two commands on one
 	// chord, leaves the catalog defaults in force. The store then refuses every save, so the file stays as the user wrote it.
@@ -94,18 +177,11 @@ internal sealed partial class SampleWorkbench
 	private SampleKeyBindings CreateKeyBindings(JsonKeyBindingOverrideStore overridesStore) =>
 		new(
 			overridesStore,
-			isEditorFocused: () => ActivePane?.Editor.TextArea.IsKeyboardFocusWithin == true,
-			runsAnywhere: commandId => Commands.Any(command => command.Id == commandId && command.RunsAnywhere),
+			isEditorFocused: () => _tabs.ActivePane?.Editor.TextArea.IsKeyboardFocusWithin == true,
+			runsAnywhere: commandId => MenuCommands.Any(command => command.Id == commandId && command.RunsAnywhere),
 			canRun: Runner.CanRun,
 			run: RunCommand
 		);
-
-	/// <summary>Starts a command and returns, as a key press or a menu click does; <see cref="CommandRunner.Ran"/> reports how it ended.</summary>
-	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
-	internal void RunCommand(string commandId) => Runner.Start(new CommandRunRequest(commandId));
-
-	/// <summary>The title of a command as the palette and the key bindings window list it, or its identifier when the catalog lacks the command.</summary>
-	internal string GetTitle(string commandId) => Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? descriptor.Title ?? commandId : commandId;
 
 	// Every run ends here, whichever surface started it: a key, a menu item, the palette or a window. The output panel is the log of the runs,
 	// and the status line carries the reason of a run that did not complete, so the menu and the palette need no error handling of their own.
@@ -113,7 +189,7 @@ internal sealed partial class SampleWorkbench
 	{
 		CommandRunResult result = e.Result;
 
-		AppendOutput(result.Message is null ? $"{e.Request} -> {result.Outcome}" : $"{e.Request} -> {result.Outcome}: {result.Message}", reveal: false);
+		_outputLog.Append(result.Message is null ? $"{e.Request} -> {result.Outcome}" : $"{e.Request} -> {result.Outcome}: {result.Message}", reveal: false);
 
 		switch (result.Outcome)
 		{
@@ -123,28 +199,17 @@ internal sealed partial class SampleWorkbench
 
 			case CommandRunOutcome.Failed:
 				LogCommandFailed(_logger, result.Exception, e.Request.ToString());
-				Report($"Failed: {result.Message}");
+				_statusBar.Report($"Failed: {result.Message}");
 				break;
 
 			default:
-				Report(result.Message ?? result.Outcome.ToString());
+				_statusBar.Report(result.Message ?? result.Outcome.ToString());
 				break;
 		}
 	}
 
 	[LoggerMessage(Level = LogLevel.Warning, Message = "The command {Request} failed.")]
 	private static partial void LogCommandFailed(ILogger logger, Exception? exception, string request);
-
-	// The panel keeps the end of the log, so a long session does not grow the text box without bound.
-	private void AppendOutput(string text, bool reveal)
-	{
-		_output.AppendLine(text.TrimEnd());
-
-		if (_output.Length > MaxOutputLength)
-			_output.Remove(0, _output.Length - MaxOutputLength);
-
-		OutputChanged?.Invoke(this, new OutputChangedEventArgs(_output.ToString(), reveal));
-	}
 
 	// The key bindings and the commands are two catalogs of strings that the sample writes twice, so a mistyped id would bind a key to nothing.
 	private void ThrowForUnknownCommands()
@@ -166,12 +231,12 @@ internal sealed partial class SampleWorkbench
 
 				async (arguments, _, _) =>
 				{
-					string path = Path.GetFullPath(arguments.Path, Files.Root);
+					string path = Path.GetFullPath(arguments.Path, _files.Root);
 
 					if (!File.Exists(path))
 						throw new CommandUnavailableException($"{Path.GetFileName(path)} does not exist.");
 
-					SamplePane pane = await OpenAsync(path);
+					SamplePane pane = await _tabs.OpenAsync(path);
 
 					return new OpenedFile(pane.FilePath, pane.Title);
 				}
@@ -192,7 +257,7 @@ internal sealed partial class SampleWorkbench
 			.Create<RenameToArguments, RenamedSymbol>(
 				SampleCommandIds.RenameTo,
 				CommandKind.Action,
-				async (arguments, _, _) => new RenamedSymbol(await RenameAsync(RequirePane(), arguments.NewName))
+				async (arguments, _, _) => new RenamedSymbol(await _navigation.RenameAsync(_tabs.RequirePane(), arguments.NewName))
 			)
 			.WithTitle("Rename symbol to")
 			.WithCategory("Edit")
@@ -201,13 +266,6 @@ internal sealed partial class SampleWorkbench
 					+ "documents changed. Prefer it to edit.replaceText for a symbol, because it follows the references."
 			);
 	}
-
-	// A command that acts on the editor says why it cannot run when no tab is open, and Ran carries that reason to the status line.
-	private SamplePane RequirePane() => ActivePane ?? throw new CommandUnavailableException(NoDocumentReason);
-
-	private string? FindNoDocumentReason() => ActivePane is null ? NoDocumentReason : null;
-
-	private static string PlainText(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
 
 	private SampleCommand Command(
 		string id,
@@ -261,7 +319,7 @@ internal sealed partial class SampleWorkbench
 			descriptor = descriptor.WithDescription(description);
 
 		// A command that acts on the window applies at any time. One that acts on the editor needs a tab, and the keys, the menus and the palette ask.
-		Func<string?>? check = availability ?? (runsAnywhere ? null : FindNoDocumentReason);
+		Func<string?>? check = availability ?? (runsAnywhere ? null : _tabs.FindNoDocumentReason);
 
 		if (check is not null)
 			descriptor = descriptor.WithAvailability(check);
@@ -302,7 +360,7 @@ internal sealed partial class SampleWorkbench
 
 	// A command that opens a window or a popup waits for a person, so it is Interactive. Every other command is an Action. Each reads the
 	// active pane when it runs, so it acts on the editor that has the focus.
-	private List<SampleCommand> CreateCommands(CommandDescriptor openFile)
+	private List<SampleCommand> CreateMenuCommands(CommandDescriptor openFile)
 	{
 #pragma warning disable IDE0200
 		return
@@ -311,7 +369,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.NewFile,
 				"_New file...",
 				"_File",
-				() => RequestDialog(SampleDialogKind.NewFile, ActiveFolder()),
+				() => RequestDialog(SampleDialogKind.NewFile, _entries.ActiveFolder()),
 				CommandKind.Interactive,
 				runsAnywhere: true
 			),
@@ -320,7 +378,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.NewFolder,
 				"New f_older...",
 				"_File",
-				() => RequestDialog(SampleDialogKind.NewFolder, ActiveFolder()),
+				() => RequestDialog(SampleDialogKind.NewFolder, _entries.ActiveFolder()),
 				CommandKind.Interactive,
 				runsAnywhere: true
 			),
@@ -328,7 +386,7 @@ internal sealed partial class SampleWorkbench
 			// The menu runs a preset of the open command, which gives the command its argument.
 			new SampleCommand(
 				CommandDescriptor
-					.Preset(SampleCommandIds.OpenSettings, openFile, new OpenFileArguments(Files.SettingsPath))
+					.Preset(SampleCommandIds.OpenSettings, openFile, new OpenFileArguments(_files.SettingsPath))
 					.WithTitle("Open settings")
 					.WithCategory("File"),
 				"Open s_ettings",
@@ -336,54 +394,54 @@ internal sealed partial class SampleWorkbench
 				RunsAnywhere: true
 			),
 
-			new SampleCommand(CreateSaveCommand(), "_Save", "_File", BeginsGroup: true, RunsAnywhere: true),
-			new SampleCommand(CreateSaveAllCommand(), "Save _all", "_File", RunsAnywhere: true),
+			new SampleCommand(_operations.CreateSaveCommand(), "_Save", "_File", BeginsGroup: true, RunsAnywhere: true),
+			new SampleCommand(_operations.CreateSaveAllCommand(), "Save _all", "_File", RunsAnywhere: true),
 			Command<DocumentArguments, ChangedDocument>(
 				SampleCommandIds.Revert,
 				"_Revert",
 				"_File",
-				RevertDocumentAsync,
+				_operations.RevertDocumentAsync,
 				description: "Drops the unsaved changes of a document, in every tab that shows it, and keeps what is on disk. Answers the document after the revert. Prefer edit.undo to step back one change.",
 				runsAnywhere: true,
-				availability: FindNoDocumentReason
+				availability: _tabs.FindNoDocumentReason
 			),
 
 			Command<DocumentArguments, ClosedFile>(
 				SampleCommandIds.CloseTab,
 				"_Close tab",
 				"_File",
-				CloseTabAsync,
+				_operations.CloseTabAsync,
 				description: "Closes the tab of a document and answers the tab it closed. When no other tab shows the document and it has unsaved changes, the window asks the person what to do with them, so save with file.save first. A tab that stays open is unavailable, with the reason.",
 				beginsGroup: true,
 				runsAnywhere: true,
-				availability: FindNoDocumentReason
+				availability: _tabs.FindNoDocumentReason
 			),
 
 			Command(
 				SampleCommandIds.Complete,
 				"_Complete word",
 				"_Edit",
-				() => RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
+				() => _tabs.RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
 				CommandKind.Interactive
 			),
 
-			Command(SampleCommandIds.CodeActions, "_Quick fix", "_Edit", QuickFixAsync, CommandKind.Interactive),
+			Command(SampleCommandIds.CodeActions, "_Quick fix", "_Edit", _edits.QuickFixAsync, CommandKind.Interactive),
 
 			Command<DocumentArguments, ChangedDocument>(
 				SampleCommandIds.ToggleComment,
 				"Toggle line _comment",
 				"_Edit",
-				ToggleCommentAsync,
+				_edits.ToggleCommentAsync,
 				description: "Comments or uncomments the line at the caret, or the selected lines, of a document with the line comment of its language, and answers the document after the change. Only Lua, C# and Visual Basic documents have one.",
 				beginsGroup: true,
-				availability: () => ActivePane is { } pane ? FindLineCommentsReason(pane) : NoDocumentReason
+				availability: () => _tabs.ActivePane is { } pane ? SampleEdits.FindLineCommentsReason(pane) : SampleTabs.NoDocumentReason
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
 				SampleCommandIds.TrimWhitespace,
 				"_Trim trailing whitespace",
 				"_Edit",
-				TrimWhitespaceAsync,
+				_edits.TrimWhitespaceAsync,
 				description: "Removes the trailing whitespace of every line of a document as one undo step, and answers the document after the change. Prefer it to edit.replaceText for whitespace-only cleanup."
 			),
 
@@ -391,7 +449,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.Format,
 				"_Format document",
 				"_Edit",
-				FormatDocumentAsync,
+				_edits.FormatDocumentAsync,
 				description: "Formats a document with the formatting provider of its language, and answers the document after the change. A language with no provider has its trailing whitespace trimmed instead. A formatting that applied no edit because the document changed meanwhile, or because the edits conflict, is unavailable."
 			),
 
@@ -401,7 +459,7 @@ internal sealed partial class SampleWorkbench
 				"_Edit",
 
 				arguments =>
-					ChangeIndentationAsync(
+					_edits.ChangeIndentationAsync(
 						arguments,
 						editing => editing.ConvertIndentationToSpaces(),
 						"Converted the indentation to spaces",
@@ -418,7 +476,7 @@ internal sealed partial class SampleWorkbench
 				"_Edit",
 
 				arguments =>
-					ChangeIndentationAsync(
+					_edits.ChangeIndentationAsync(
 						arguments,
 						editing => editing.ConvertIndentationToTabs(),
 						"Converted the indentation to tabs",
@@ -434,7 +492,7 @@ internal sealed partial class SampleWorkbench
 				"_Edit",
 
 				arguments =>
-					ChangeIndentationAsync(
+					_edits.ChangeIndentationAsync(
 						arguments,
 						editing => editing.ReindentSpaces(),
 						"Resized the space indentation to the indent size",
@@ -460,7 +518,7 @@ internal sealed partial class SampleWorkbench
 
 				() =>
 				{
-					SamplePane pane = RequirePane();
+					SamplePane pane = _tabs.RequirePane();
 
 					pane.Session.LineStatus.ToggleBookmark(pane.Editor.CaretOffset);
 				},
@@ -481,7 +539,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.FindNext,
 				"Find _next",
 				"_Search",
-				arguments => Task.FromResult(FindNext(arguments)),
+				arguments => Task.FromResult(_find.FindNext(arguments)),
 				description: "Selects the next match of a search in a document, wrapping to the start of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find and replace window. A search with no match is unavailable.",
 				beginsGroup: true
 			),
@@ -490,7 +548,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.FindPrevious,
 				"Find _previous",
 				"_Search",
-				arguments => Task.FromResult(FindPrevious(arguments)),
+				arguments => Task.FromResult(_find.FindPrevious(arguments)),
 				description: "Selects the previous match of a search in a document, wrapping to the end of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find and replace window. A search with no match is unavailable."
 			),
 
@@ -498,7 +556,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.FindAll,
 				"Find _all",
 				"_Search",
-				arguments => Task.FromResult(FindAll(arguments)),
+				arguments => Task.FromResult(_find.FindAll(arguments)),
 				description: "Lists every match of a search in a document in the search results panel of the window, and answers the matches with their positions and lines. Pass search, or omit it to use the text and the options of the find and replace window. Offsets are zero-based UTF-16 code units."
 			),
 
@@ -506,7 +564,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.FindInFiles,
 				"Find in f_iles",
 				"_Search",
-				arguments => Task.FromResult(FindInFiles(arguments)),
+				arguments => Task.FromResult(_find.FindInFiles(arguments)),
 				description: "Lists every match of a search in every file of the open folder in the search results panel of the window, and answers the matches with their files, positions and lines. Pass search, or omit it to use the text and the options of the find and replace window. Offsets are zero-based UTF-16 code units.",
 				runsAnywhere: true
 			),
@@ -515,7 +573,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.ReplaceAll,
 				"_Replace all",
 				"_Search",
-				ReplaceAllAsync,
+				_find.ReplaceAllAsync,
 				description: "Replaces every match of a search in a document with the replacement text as one undo step, leaves the file unsaved, and answers how many matches it replaced and the document after the change. Pass search and replacementText, or omit them to use the find and replace window. Prefer edit.replaceText for one known edit."
 			),
 
@@ -544,7 +602,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.GoToDefinition,
 				"Go to _definition",
 				"_Navigate",
-				GoToDefinitionAsync,
+				_navigation.GoToDefinitionAsync,
 				description: "Moves the caret of a document to the definition of the symbol at the caret, when the language provider finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no definition is unavailable.",
 				beginsGroup: true
 			),
@@ -553,7 +611,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.FindReferences,
 				"Find all _references",
 				"_Navigate",
-				FindReferencesAsync,
+				_navigation.FindReferencesAsync,
 				description: "Lists the references of the symbol at the caret of a document in the references panel of the window, and answers them with their files, positions and lines. Offsets are zero-based UTF-16 code units."
 			),
 
@@ -561,7 +619,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.NextProblem,
 				"Next _problem",
 				"_Navigate",
-				arguments => Task.FromResult(GoToNextProblem(arguments)),
+				arguments => Task.FromResult(_navigation.GoToNextProblem(arguments)),
 				description: "Selects the first problem after the caret in a document, wrapping to the first one, and answers the selection. A document with no problems is unavailable. Read the problems themselves with diagnostics.read.",
 				beginsGroup: true
 			),
@@ -570,27 +628,27 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.Split,
 				"_Split editor",
 				"_View",
-				SplitTabAsync,
+				_tabs.SplitTabAsync,
 				description: "Opens a document in a second editor beside the first, and answers the new tab. Both show one document, so an edit in either one appears in both.",
 				runsAnywhere: true,
-				availability: FindNoDocumentReason
+				availability: _tabs.FindNoDocumentReason
 			),
 
 			Command<DocumentArguments, OpenedFile>(
 				SampleCommandIds.Preview,
 				"Open _preview",
 				"_View",
-				OpenPreviewTabAsync,
+				_tabs.OpenPreviewTabAsync,
 				description: "Opens the rendered Markdown of a document in a preview that follows each edit, and answers the new tab. Only a Markdown document has a preview; any other is unavailable.",
 				runsAnywhere: true,
-				availability: FindNoDocumentReason
+				availability: _tabs.FindNoDocumentReason
 			),
 
 			Command(
 				SampleCommandIds.ToggleTheme,
 				"Toggle _theme",
 				"_View",
-				ToggleTheme,
+				_tabs.ToggleTheme,
 				beginsGroup: true,
 				runsAnywhere: true,
 				description: "Switches the editors and the previews between the light and the dark theme."
@@ -627,7 +685,7 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.UseInProcessLua,
 				"Use the _in-process Lua providers",
 				"_Language",
-				() => UseLuaServerAsync(null),
+				() => _servers.UseLuaServerAsync(null),
 				runsAnywhere: true,
 				description: "Answers the Lua documents from the in-process providers instead of a Lua language server."
 			),
@@ -646,24 +704,33 @@ internal sealed partial class SampleWorkbench
 				SampleCommandIds.StopRoslynServer,
 				"St_op the Roslyn language server",
 				"_Language",
-				() => UseRoslynServerAsync(null),
+				() => _servers.UseRoslynServerAsync(null),
 				runsAnywhere: true,
 				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have highlighting only."
 			),
 
-			Command(SampleCommandIds.Run, "_Run command", "_Run", RunAsync, runsAnywhere: true),
-			Command(SampleCommandIds.StartAgentBridge, "Start the _agent bridge", "_Run", () => StartAgentBridge(), beginsGroup: true, runsAnywhere: true),
-			Command(SampleCommandIds.StopAgentBridge, "Sto_p the agent bridge", "_Run", StopAgentBridgeAsync, runsAnywhere: true),
+			Command(
+				SampleCommandIds.Run,
+				"_Run command",
+				"_Run",
+				() => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.Root),
+				runsAnywhere: true
+			),
+
+			Command(
+				SampleCommandIds.StartAgentBridge,
+				"Start the _agent bridge",
+				"_Run",
+				() => _agentBridge.Start(Runner),
+				beginsGroup: true,
+				runsAnywhere: true
+			),
+
+			Command(SampleCommandIds.StopAgentBridge, "Sto_p the agent bridge", "_Run", _agentBridge.StopAsync, runsAnywhere: true),
 		];
 #pragma warning restore IDE0200
 	}
 
 	private void RequestDialog(SampleDialogKind dialog, string? path = null) =>
 		DialogRequested?.Invoke(this, new DialogRequestedEventArgs(dialog, path));
-
-	private async Task QuickFixAsync()
-	{
-		if (ActivePane?.Session.Language.CodeActions is not { } codeActions || !await codeActions.OpenMenuAsync())
-			Report("No quick fix here");
-	}
 }
