@@ -308,7 +308,8 @@ visits only the inner tabstops. Once the snippet has ended, the editor handles T
   - A handler that runs later, such as a bubbling `KeyDown`, never sees these keys in snippet mode, because the
     snippet's handler marks them handled.
 - **A host with its own completion data** inserts snippets itself, and `CompletionInsertionResolver.ResolveSnippet`
-  returns the expansion it navigates.
+  returns the expansion it navigates. `SnippetPlanner.Plan` makes the decisions about replaceable tabstops, mirrors and
+  the caret that the bindings carry out, so a host that builds its own snippet elements reads the same plan.
 
 ## Typing triggers
 

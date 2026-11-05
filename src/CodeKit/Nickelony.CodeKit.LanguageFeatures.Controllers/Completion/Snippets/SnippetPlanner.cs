@@ -1,13 +1,4 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
-#if AVALONIAEDIT
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
-
-namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-
-#endif
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
 /// <summary>Plans the elements of the editor snippet that an expanded completion snippet becomes, with no engine type.</summary>
 /// <remarks>
@@ -22,7 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// so an expansion with touching tabstops has no plan.
 /// </para>
 /// </remarks>
-internal static class CompletionSnippetPlanner
+public static class SnippetPlanner
 {
 	/// <summary>Plans the snippet of an expansion.</summary>
 	/// <param name="expansion">The expansion of the snippet text that the commit inserts.</param>
@@ -31,8 +22,12 @@ internal static class CompletionSnippetPlanner
 	/// because the editor's elements are flat and cannot hold a placeholder inside another, or when two tabstops touch, because the editor's Tab
 	/// selects the first tabstop that starts after the caret, which is never the one that starts where the previous one ends.
 	/// </returns>
-	internal static CompletionSnippetPlan? Plan(SnippetExpansion expansion)
+	/// <exception cref="ArgumentNullException">The text or the placeholders of <paramref name="expansion"/> are <see langword="null"/>.</exception>
+	public static SnippetPlan? Plan(SnippetExpansion expansion)
 	{
+		ArgumentNullException.ThrowIfNull(expansion.Text);
+		ArgumentNullException.ThrowIfNull(expansion.Placeholders);
+
 		string text = expansion.Text;
 
 		List<SnippetPlaceholder> placeholders =
@@ -44,7 +39,7 @@ internal static class CompletionSnippetPlanner
 			return null;
 
 		Dictionary<int, int> targetOf = FindTargets(placeholders);
-		List<CompletionSnippetElementPlan> elements = [];
+		List<SnippetElementPlan> elements = [];
 
 		bool hasCaret = false;
 		int position = 0;
@@ -72,7 +67,7 @@ internal static class CompletionSnippetPlanner
 
 				if (!hasCaret)
 				{
-					elements.Add(new CompletionSnippetCaretPlan(MovesAfterInsertion: inserted == placeholderEnd));
+					elements.Add(new SnippetCaretPlan(MovesAfterInsertion: inserted == placeholderEnd));
 					hasCaret = true;
 				}
 
@@ -87,7 +82,7 @@ internal static class CompletionSnippetPlanner
 				if (inserted == editableEnd)
 					return null;
 
-				elements.Add(new CompletionSnippetReplaceablePlan(placeholder.Index, placeholderText));
+				elements.Add(new SnippetReplaceablePlan(placeholder.Index, placeholderText));
 
 				inserted += placeholderText.Length;
 				editableEnd = inserted;
@@ -95,7 +90,7 @@ internal static class CompletionSnippetPlanner
 			else
 			{
 				// A mirror holds no text of its own: the editor inserts its target's text, and the target may come later in the snippet.
-				elements.Add(new CompletionSnippetMirrorPlan(placeholder.Index));
+				elements.Add(new SnippetMirrorPlan(placeholder.Index));
 				inserted += placeholders[targetIndex].Range.Length;
 			}
 
@@ -106,9 +101,9 @@ internal static class CompletionSnippetPlanner
 		inserted += text.Length - position;
 
 		if (!hasCaret)
-			elements.Add(new CompletionSnippetCaretPlan(MovesAfterInsertion: inserted == placeholderEnd));
+			elements.Add(new SnippetCaretPlan(MovesAfterInsertion: inserted == placeholderEnd));
 
-		return new CompletionSnippetPlan(elements);
+		return new SnippetPlan(elements);
 	}
 
 	// The index in the text-ordered list of each tabstop's replaceable occurrence: the first one that has text, or the first one without.
@@ -146,9 +141,9 @@ internal static class CompletionSnippetPlanner
 		return true;
 	}
 
-	private static void AddText(List<CompletionSnippetElementPlan> elements, string text)
+	private static void AddText(List<SnippetElementPlan> elements, string text)
 	{
 		if (text.Length > 0)
-			elements.Add(new CompletionSnippetTextPlan(text));
+			elements.Add(new SnippetTextPlan(text));
 	}
 }

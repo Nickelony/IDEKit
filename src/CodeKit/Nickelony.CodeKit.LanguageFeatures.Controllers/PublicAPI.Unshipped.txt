@@ -230,6 +230,15 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.D
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.IsListVisible.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.IsTooltipVisible.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.TooltipContent.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.Deconstruct(out bool MovesAfterInsertion) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.MovesAfterInsertion.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.MovesAfterInsertion.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.SnippetCaretPlan(bool MovesAfterInsertion) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.SnippetElementPlan() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.SnippetElementPlan(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan! original) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.Deconstruct(out string! text, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>! placeholders) -> void
@@ -238,6 +247,12 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpans
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.SnippetExpansion() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.SnippetExpansion(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>! placeholders) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.Deconstruct(out int TabstopIndex) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.SnippetMirrorPlan(int TabstopIndex) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.TabstopIndex.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.TabstopIndex.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Choices.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Choices.init -> void
@@ -249,6 +264,28 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceh
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Range.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.SnippetPlaceholder() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.SnippetPlaceholder(int Index, Nickelony.CodeKit.Text.TextRange Range, System.Collections.Generic.IReadOnlyList<string!>? Choices) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan!>! Elements) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.Elements.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.Elements.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.SnippetPlan(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan!>! Elements) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlanner
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.Deconstruct(out int TabstopIndex, out string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.SnippetReplaceablePlan(int TabstopIndex, string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.TabstopIndex.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.TabstopIndex.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.Text.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.Deconstruct(out string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.SnippetTextPlan(string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.Text.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.Changed -> System.EventHandler?
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.Current.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!
@@ -532,6 +569,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQ
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.Prefix.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.QueryDebounceDelay.get -> System.TimeSpan?
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.WorkspaceSymbolQuickPickProvider(System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider!>!>! getProviders, System.Func<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! openAsync, Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
+abstract Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.GetHashCode() -> int
@@ -561,8 +599,30 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWin
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.ToString() -> string!
@@ -594,6 +654,10 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureH
 override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.ToString() -> string!
+override sealed Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? other) -> bool
+override sealed Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? other) -> bool
+override sealed Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? other) -> bool
+override sealed Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? other) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions!
@@ -642,11 +706,24 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindo
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander.Expand(string! snippet) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetMirrorPlan? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlanner.Plan(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion expansion) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlan?
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetReplaceablePlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetTextPlan? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? right) -> bool
@@ -695,6 +772,9 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.Workspace
 static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? right) -> bool
 virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionItemFilter.Invoke(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>! items, string! word) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!
 virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordLocator.Invoke(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan
+virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.EqualityContract.get -> System.Type!
+virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan? other) -> bool
+virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.Equals(object obj) -> bool

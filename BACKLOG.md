@@ -1369,18 +1369,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-36 - Plan snippet placeholders once
-**P4 · refactor**
-
-`CompletionSnippetPlanner` decides which placeholders are separate, which occurrence is each index's target, which tabstops
-touch and where the caret lands, and `CompletionSnippetBuilder` only emits the engine's snippet elements from its plan. The
-planner and its plan types are internal source that `shared/Editor.LanguageFeatures` links into each binding, so these
-engine-free decisions compile once per engine and their tests run once per engine. Move them into a public planner under
-`Controllers.Completion.Snippets`, public because the bindings are other assemblies and `InternalsVisibleTo` names test
-assemblies only. The move adds public types, so it is additive and ships in any minor release.
-
-Done when the planner is tested once in `LanguageFeatures.Controllers.Tests` and the binding folders hold no planner.
-
 ### INTEL-39 - Replace or drop the additional edits of a completion item
 **P3 · feature**
 

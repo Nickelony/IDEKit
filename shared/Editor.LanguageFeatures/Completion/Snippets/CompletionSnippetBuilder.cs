@@ -19,24 +19,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>Builds the editor's <see cref="Snippet"/> for an expanded completion snippet, so the commit can step through its tabstops.</summary>
 /// <remarks>
-/// <see cref="CompletionSnippetPlanner"/> makes every decision about the tabstops, and this type creates the engine's element for each element
-/// of the plan.
+/// <see cref="SnippetPlanner"/> makes every decision about the tabstops, and this type creates the engine's element for each element of the plan.
 /// </remarks>
 internal static class CompletionSnippetBuilder
 {
 	/// <summary>Builds the snippet of an expansion.</summary>
 	/// <param name="expansion">The expansion of the snippet text that the commit inserts.</param>
-	/// <returns>The snippet, or <see langword="null"/> when <see cref="CompletionSnippetPlanner.Plan"/> makes no plan for the expansion.</returns>
+	/// <returns>The snippet, or <see langword="null"/> when <see cref="SnippetPlanner.Plan"/> makes no plan for the expansion.</returns>
 	internal static Snippet? Build(SnippetExpansion expansion)
 	{
-		CompletionSnippetPlan? plan = CompletionSnippetPlanner.Plan(expansion);
+		SnippetPlan? plan = SnippetPlanner.Plan(expansion);
 
 		if (plan is null)
 			return null;
 
 		// A mirror may come before its replaceable element, so every replaceable element exists before the first mirror is emitted.
 		var replaceables = plan
-			.Elements.OfType<CompletionSnippetReplaceablePlan>()
+			.Elements.OfType<SnippetReplaceablePlan>()
 			.ToDictionary(
 				static replaceable => replaceable.TabstopIndex,
 				static replaceable => new SnippetReplaceableTextElement { Text = replaceable.Text }
@@ -44,14 +43,14 @@ internal static class CompletionSnippetBuilder
 
 		var snippet = new Snippet();
 
-		foreach (CompletionSnippetElementPlan elementPlan in plan.Elements)
+		foreach (SnippetElementPlan elementPlan in plan.Elements)
 		{
 			SnippetElement element = elementPlan switch
 			{
-				CompletionSnippetTextPlan text => new SnippetTextElement { Text = text.Text },
-				CompletionSnippetReplaceablePlan replaceable => replaceables[replaceable.TabstopIndex],
-				CompletionSnippetMirrorPlan mirror => new SnippetBoundElement { TargetElement = replaceables[mirror.TabstopIndex] },
-				CompletionSnippetCaretPlan caret => new CaretElement(caret.MovesAfterInsertion),
+				SnippetTextPlan text => new SnippetTextElement { Text = text.Text },
+				SnippetReplaceablePlan replaceable => replaceables[replaceable.TabstopIndex],
+				SnippetMirrorPlan mirror => new SnippetBoundElement { TargetElement = replaceables[mirror.TabstopIndex] },
+				SnippetCaretPlan caret => new CaretElement(caret.MovesAfterInsertion),
 				_ => throw new InvalidOperationException($"The snippet plan holds an element of the unknown kind {elementPlan.GetType().Name}."),
 			};
 

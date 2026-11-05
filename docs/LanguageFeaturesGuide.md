@@ -80,14 +80,18 @@ per-feature notes that do not belong on a signature.
 - The completion types sit in two packages: `LanguageFeatures.Completion` holds the item, request and provider
   contracts, and `LanguageFeatures.Controllers.Completion` holds the controller, the session kernel with its filters, the
   options and the presentation state, with `Commit` for the commit policy and planner, and `Snippets` for the
-  snippet expander and its model.
+  snippet expander, its model and the snippet planner.
 - Completion items carry the protocol ordering data (`SortText`, `IsPreselected`, `Priority`), and a
   snippet-format item keeps its insertion or edit text verbatim with raw tabstop syntax, which
   `SnippetExpander.Expand` turns into the visible text plus a flat placeholder model.
 - The library never rewrites snippet text on the wire. The editor bindings' default adapter inserts the
   expansion through the editor's snippet, which owns tabstop navigation and mirroring, while the commit's one
   document update groups the undo ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
-- `CompletionInsertionResolver.ResolveSnippet` gives a host with its own completion data the expansion to navigate.
+- `CompletionInsertionResolver.ResolveSnippet` gives a host with its own completion data the expansion to navigate,
+  whose `Placeholders` hold one `SnippetPlaceholder` per tabstop occurrence.
+- `SnippetPlanner.Plan` turns an expansion into a `SnippetPlan`: text, replaceable, mirror and caret elements in text
+  order, which a host or a binding creates its editor's snippet elements from. It returns `null` when the expansion
+  has no tabstop besides the final one, or when its tabstops nest or touch.
 - **The kernel keeps no per-call state and no completion cache**: every decision invokes the provider
   again, so a host that re-runs the kernel while typing re-queries the provider each time, whether or not
   the underlying protocol marked the list incomplete.

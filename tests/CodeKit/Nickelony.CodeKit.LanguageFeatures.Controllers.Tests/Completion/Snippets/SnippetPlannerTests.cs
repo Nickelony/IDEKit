@@ -1,16 +1,6 @@
-#if AVALONIAEDIT
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
-
-#else
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-
-namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
-
-#endif // AVALONIAEDIT
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>Verifies which elements an expanded completion snippet is planned as: text, replaceable text, a mirror, and the caret.</summary>
 /// <remarks>
@@ -18,7 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// and <c>C</c> for the caret, which reads <c>C&gt;</c> when it keeps its place after text inserted at it.
 /// </remarks>
 [TestClass]
-public sealed class CompletionSnippetPlannerTests
+public sealed class SnippetPlannerTests
 {
 	[TestMethod]
 	public void Plan_TwoParametersAndAFinalTabstop_PlansTextReplaceablesAndTheCaret() =>
@@ -65,13 +55,13 @@ public sealed class CompletionSnippetPlannerTests
 		Assert.AreEqual("R1[a] T[b] C T[c]", Describe("${1:a}${0:b}${0:c}"));
 
 	[TestMethod]
-	public void Plan_OnlyAFinalTabstop_PlansNothing() => Assert.IsNull(CompletionSnippetPlanner.Plan(SnippetExpander.Expand("f($0)")));
+	public void Plan_OnlyAFinalTabstop_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand("f($0)")));
 
 	[TestMethod]
-	public void Plan_NoPlaceholders_PlansNothing() => Assert.IsNull(CompletionSnippetPlanner.Plan(SnippetExpander.Expand("print")));
+	public void Plan_NoPlaceholders_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand("print")));
 
 	[TestMethod]
-	public void Plan_NestedPlaceholders_PlansNothing() => Assert.IsNull(CompletionSnippetPlanner.Plan(SnippetExpander.Expand("${1:foo ${2:bar}}")));
+	public void Plan_NestedPlaceholders_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand("${1:foo ${2:bar}}")));
 
 	[TestMethod]
 	[DataRow("${1:name}${2:args}")]
@@ -79,24 +69,27 @@ public sealed class CompletionSnippetPlannerTests
 	[DataRow("${1:a}$2")]
 	[DataRow("${1:a}$0${2:b}")]
 	public void Plan_TouchingTabstops_PlansNothing(string snippetText) =>
-		Assert.IsNull(CompletionSnippetPlanner.Plan(SnippetExpander.Expand(snippetText)));
+		Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand(snippetText)));
+
+	[TestMethod]
+	public void Plan_DefaultExpansion_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SnippetPlanner.Plan(default));
 
 	private static string Describe(string snippetText)
 	{
-		CompletionSnippetPlan plan =
-			CompletionSnippetPlanner.Plan(SnippetExpander.Expand(snippetText))
+		SnippetPlan plan =
+			SnippetPlanner.Plan(SnippetExpander.Expand(snippetText))
 			?? throw new AssertFailedException("The snippet has navigable tabstops.");
 
 		return string.Join(
 			" ",
 
-			plan.Elements.Select(element =>
+			plan.Elements.Select((SnippetElementPlan element) =>
 				element switch
 				{
-					CompletionSnippetTextPlan text => $"T[{text.Text}]",
-					CompletionSnippetReplaceablePlan replaceable => $"R{replaceable.TabstopIndex}[{replaceable.Text}]",
-					CompletionSnippetMirrorPlan mirror => $"M{mirror.TabstopIndex}",
-					CompletionSnippetCaretPlan caret => caret.MovesAfterInsertion ? "C>" : "C",
+					SnippetTextPlan text => $"T[{text.Text}]",
+					SnippetReplaceablePlan replaceable => $"R{replaceable.TabstopIndex}[{replaceable.Text}]",
+					SnippetMirrorPlan mirror => $"M{mirror.TabstopIndex}",
+					SnippetCaretPlan caret => caret.MovesAfterInsertion ? "C>" : "C",
 					_ => throw new AssertFailedException($"Unexpected element {element.GetType().Name}."),
 				}
 			)

@@ -2,7 +2,7 @@
 
 **The editor-side behavior of the language features**, independent of any editor engine: the controllers that drive
 hover, signature help, completion, code actions and diagnostics for one editor, and the engine-free machinery the
-controllers drive, such as the completion session kernel and commit planner, the snippet expander, and the
+controllers drive, such as the completion session kernel and commit planner, the snippet expander and planner, and the
 definition resolvers.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.LanguageFeatures.Controllers.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.LanguageFeatures.Controllers)
