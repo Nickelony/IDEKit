@@ -599,11 +599,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			$"Expected both tracked documents to be reopened on the replacement session. Reopened: {string.Join(", ", reopenedUris)}"
 		);
 
-		Assert.AreSequenceEqual(
-			[new Uri(s_filePath).AbsoluteUri, new Uri(secondFilePath).AbsoluteUri],
-			reopenedUris,
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual([new Uri(s_filePath).AbsoluteUri, new Uri(secondFilePath).AbsoluteUri], reopenedUris, SequenceOrder.InAnyOrder);
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
 	}

@@ -1,5 +1,4 @@
 using System.Globalization;
-
 using Nickelony.Toolkit.Commands.Mcp;
 
 // The relay tests start this assembly as a process, the way an agent's configuration starts the executable of a host with a flag.

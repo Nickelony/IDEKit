@@ -117,11 +117,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.IsTrue(result.Changes.HasChanges);
 		Assert.HasCount(2, result.TargetResults);
 
-		Assert.AreSequenceEqual(
-			["first.txt", "second.txt"],
-			[.. result.ChangedDocumentIds],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["first.txt", "second.txt"], [.. result.ChangedDocumentIds], SequenceOrder.InAnyOrder);
 
 		Assert.HasCount(2, requests);
 		Assert.AreEqual("after", requests[0].Content);

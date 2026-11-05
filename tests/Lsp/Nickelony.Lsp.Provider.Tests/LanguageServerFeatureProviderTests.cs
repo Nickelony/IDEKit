@@ -631,10 +631,9 @@ public sealed class LanguageServerFeatureProviderTests
 				)
 				.ConfigureAwait(false);
 
-			Func<FileChangeBatch, CancellationToken, Task> dispatch =
-				watchers.CreationsFor(workspaceRoot) is [.., var creation]
-					? creation.DispatchAsync
-					: throw new AssertFailedException("Expected the framework to create and start a workspace file watcher during startup.");
+			Func<FileChangeBatch, CancellationToken, Task> dispatch = watchers.CreationsFor(workspaceRoot) is [.., var creation]
+				? creation.DispatchAsync
+				: throw new AssertFailedException("Expected the framework to create and start a workspace file watcher during startup.");
 
 			string scriptFilePath = Path.Combine(workspaceRoot, "script.test");
 			string configurationFilePath = Path.Combine(workspaceRoot, ".testconfig");

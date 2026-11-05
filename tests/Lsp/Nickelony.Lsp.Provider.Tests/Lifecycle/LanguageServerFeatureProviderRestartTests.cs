@@ -373,11 +373,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		foreach (JsonElement didOpenParameters in client.GetNotificationParameters("textDocument/didOpen"))
 			openedUris.Add(didOpenParameters.GetProperty("textDocument").GetProperty("uri").GetString()!);
 
-		Assert.AreSequenceEqual(
-			[new Uri(openedFilePath).AbsoluteUri, new Uri(requestFilePath).AbsoluteUri],
-			openedUris,
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual([new Uri(openedFilePath).AbsoluteUri, new Uri(requestFilePath).AbsoluteUri], openedUris, SequenceOrder.InAnyOrder);
 
 		int requestOpenIndex = openedUris.IndexOf(new Uri(requestFilePath).AbsoluteUri);
 		int hoverIndex = Array.IndexOf(sentMethodNames, "textDocument/hover");

@@ -17,7 +17,7 @@ public sealed class RequestedDocumentIdReplacerTests
 	private static TextPositionRange RangeOf(int line, int start, int end) => new(new TextPosition(line, start), new TextPosition(line, end));
 
 	private static TextDocumentEdit EditOf(string documentId, long? version = null) =>
-		new TextDocumentEdit(documentId, [new TextEdit(RangeOf(1, 0, 3), "new text")]) { Version = version };
+		new(documentId, [new TextEdit(RangeOf(1, 0, 3), "new text")]) { Version = version };
 
 	[TestMethod]
 	public void Replace_ForANullDefinition_ReturnsNull() =>

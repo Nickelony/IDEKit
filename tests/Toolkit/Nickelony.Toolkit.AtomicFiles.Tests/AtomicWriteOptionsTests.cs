@@ -44,11 +44,12 @@ public sealed class AtomicWriteOptionsTests
 	[TestMethod]
 	public void Primitives_WithOneSubstitute_KeepsTheOtherDefaults()
 	{
-		static void replace(string _1, string _2) { }
+		static void Replace(string _1, string _2)
+		{ }
 
-		var primitives = new AtomicFilePrimitives { ReplaceFile = replace };
+		var primitives = new AtomicFilePrimitives { ReplaceFile = Replace };
 
-		Assert.AreSame(replace, primitives.ReplaceFile);
+		Assert.AreSame(Replace, primitives.ReplaceFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.MoveFile, primitives.MoveFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.DeleteFile, primitives.DeleteFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.FileExists, primitives.FileExists);

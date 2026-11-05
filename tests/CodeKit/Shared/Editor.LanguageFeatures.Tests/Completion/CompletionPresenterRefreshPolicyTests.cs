@@ -97,11 +97,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 
 					DispatcherTestHelpers.PumpUntil(() => GetVisibleItemTexts(completionWindow).Contains("sand"));
 
-					Assert.AreSequenceEqual(
-						["sand"],
-						GetVisibleItemTexts(completionWindow),
-						SequenceOrder.InAnyOrder
-					);
+					Assert.AreSequenceEqual(["sand"], GetVisibleItemTexts(completionWindow), SequenceOrder.InAnyOrder);
 				}
 			}
 		}

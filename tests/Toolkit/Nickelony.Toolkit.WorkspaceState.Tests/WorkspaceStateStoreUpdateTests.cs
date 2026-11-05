@@ -196,11 +196,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 		FakeEntriesDocument document = await ReadDocumentAsync(first);
 
-		Assert.AreSequenceEqual(
-			["from-first", "from-second", "again-first"],
-			[.. document.Entries.Keys],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["from-first", "from-second", "again-first"], [.. document.Entries.Keys], SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -268,11 +264,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, calls);
 
-		Assert.AreSequenceEqual(
-			["from-the-other-process", "mine"],
-			[.. document.Entries.Keys],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["from-the-other-process", "mine"], [.. document.Entries.Keys], SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -324,11 +316,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, calls, "The update must read the file the other process created and run its callback again.");
 
-		Assert.AreSequenceEqual(
-			["from-the-other-process", "mine"],
-			[.. document.Entries.Keys],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["from-the-other-process", "mine"], [.. document.Entries.Keys], SequenceOrder.InAnyOrder);
 
 		Assert.IsEmpty(Directory.GetFiles(plain.StateFolderPath, "*.tmp"));
 	}
@@ -441,11 +429,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 
-		Assert.AreSequenceEqual(
-			["kept", "after"],
-			[.. (await ReadDocumentAsync(store)).Entries.Keys],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["kept", "after"], [.. (await ReadDocumentAsync(store)).Entries.Keys], SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]

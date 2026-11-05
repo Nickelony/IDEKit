@@ -70,7 +70,7 @@ internal sealed record SampleLanguageFeatures(
 
 	/// <summary>The providers for the settings file, which is plain JSON: the regular-expression checks and the trailing-whitespace fix.</summary>
 	internal static SampleLanguageFeatures CreateSettings() =>
-		new SampleLanguageFeatures(CodeActions: new TrailingWhitespaceCodeActionProvider(), Diagnostics: new RegexDiagnosticsProvider());
+		new(CodeActions: new TrailingWhitespaceCodeActionProvider(), Diagnostics: new RegexDiagnosticsProvider());
 
 	/// <summary>The features of a language server provider: one object answers every contract and pushes diagnostics and semantic tokens.</summary>
 	internal static SampleLanguageFeatures FromServer(ILanguageServerFeatureProvider server)

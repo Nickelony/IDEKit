@@ -308,7 +308,8 @@ public sealed class StopGateTests
 	{
 		var gate = new StopGate<Task>(_syncRoot);
 
-		static void DoNothing() { }
+		static void DoNothing()
+		{ }
 
 		Assert.AreSame(DoNothing, gate.Carry(DoNothing));
 	}

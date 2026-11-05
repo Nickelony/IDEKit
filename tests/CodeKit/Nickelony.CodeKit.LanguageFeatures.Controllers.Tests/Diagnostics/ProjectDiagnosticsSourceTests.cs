@@ -41,11 +41,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.HasCount(1, host.Analyzer.Runs);
 
-		Assert.AreSequenceEqual(
-			[FirstId, SecondId],
-			[.. host.Updates.Select(update => update.DocumentId)],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual([FirstId, SecondId], [.. host.Updates.Select(update => update.DocumentId)], SequenceOrder.InAnyOrder);
 
 		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(FirstId)]);
 		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(SecondId)]);
@@ -88,11 +84,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.HasCount(2, host.Analyzer.Runs);
 
-		Assert.AreSequenceEqual(
-			[FirstId, SecondId],
-			[.. host.Updates.Skip(2).Select(update => update.DocumentId)],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual([FirstId, SecondId], [.. host.Updates.Skip(2).Select(update => update.DocumentId)], SequenceOrder.InAnyOrder);
 
 		Assert.AreSequenceEqual([s_firstChanged], [.. source.GetDiagnostics(FirstId)]);
 		Assert.AreSequenceEqual([s_secondChanged], [.. source.GetDiagnostics(SecondId)]);

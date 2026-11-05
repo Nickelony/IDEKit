@@ -26,11 +26,7 @@ public sealed class QueuedDiagnosticsTests
 		Assert.IsTrue(deliveredAny);
 		Assert.IsEmpty(pending);
 
-		Assert.AreSequenceEqual(
-			["untitled:First:first", "untitled:Second:second"],
-			[.. delivered],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["untitled:First:first", "untitled:Second:second"], [.. delivered], SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]

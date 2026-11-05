@@ -161,7 +161,10 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			SampleLanguageFeatures own =
 				SampleFiles.KindOf(path) == SampleDocumentKind.Markdown ? SampleLanguageFeatures.CreateMarkdown() : SampleLanguageFeatures.None;
 
-			return own with { DiagnosticsSource = _projectDiagnostics.Source };
+			return own with
+			{
+				DiagnosticsSource = _projectDiagnostics.Source,
+			};
 		}
 
 		return SampleFiles.KindOf(path) switch

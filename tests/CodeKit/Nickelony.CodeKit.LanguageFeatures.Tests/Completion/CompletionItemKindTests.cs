@@ -48,11 +48,7 @@ public sealed class CompletionItemKindTests
 			"Color",
 		];
 
-		Assert.AreSequenceEqual(
-			expectedIdentifiers,
-			[.. kinds.Select(kind => kind.Identifier)],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(expectedIdentifiers, [.. kinds.Select(kind => kind.Identifier)], SequenceOrder.InAnyOrder);
 
 		Assert.HasCount(kinds.Length, kinds.Select(kind => kind.Identifier).Distinct(StringComparer.Ordinal));
 

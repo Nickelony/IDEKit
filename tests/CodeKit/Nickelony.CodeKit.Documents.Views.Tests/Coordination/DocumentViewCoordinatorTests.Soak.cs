@@ -153,7 +153,13 @@ public sealed partial class DocumentViewCoordinatorTests
 		}
 	}
 
-	private static async Task ReplaceOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot, string token)
+	private static async Task ReplaceOwnAsync(
+		DocumentViewCoordinator coordinator,
+		RecordingSoakLog log,
+		SoakOwnDocument own,
+		DocumentSnapshot snapshot,
+		string token
+	)
 	{
 		var replace = new DocumentReplaceRequest(snapshot.Identity, token, snapshot.FileFormat);
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await coordinator.ReplaceAsync(replace);
@@ -170,7 +176,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		Expect(log, own.View.Text == token, $"The view of {own.Path} shows '{own.View.Text}' after the replacement to '{token}'.");
 	}
 
-	private static async Task CommitOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	private static async Task CommitOwnAsync(
+		DocumentViewCoordinator coordinator,
+		RecordingSoakLog log,
+		SoakOwnDocument own,
+		DocumentSnapshot snapshot
+	)
 	{
 		if (!snapshot.IsDirty)
 			return;
@@ -191,7 +202,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		own.Disk = own.Logical;
 	}
 
-	private static async Task ReloadOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	private static async Task ReloadOwnAsync(
+		DocumentViewCoordinator coordinator,
+		RecordingSoakLog log,
+		SoakOwnDocument own,
+		DocumentSnapshot snapshot
+	)
 	{
 		if (own.Disk is null)
 			return;
@@ -210,7 +226,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		}
 	}
 
-	private static async Task DiscardOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	private static async Task DiscardOwnAsync(
+		DocumentViewCoordinator coordinator,
+		RecordingSoakLog log,
+		SoakOwnDocument own,
+		DocumentSnapshot snapshot
+	)
 	{
 		DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discarded = await coordinator.DiscardAsync(
 			new DocumentDiscardRequest(snapshot.Identity)
@@ -229,7 +250,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		);
 	}
 
-	private static async Task RenameOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	private static async Task RenameOwnAsync(
+		DocumentViewCoordinator coordinator,
+		RecordingSoakLog log,
+		SoakOwnDocument own,
+		DocumentSnapshot snapshot
+	)
 	{
 		if (own.Disk is null)
 			return;
@@ -242,17 +268,18 @@ public sealed partial class DocumentViewCoordinatorTests
 		log.Record("Rename", renamed.StoreResult.Outcome, renamed.StoreResult.Failure);
 		log.Observe(renamed.StoreResult.Snapshot);
 
-		Expect(
-			log,
-			renamed.StoreResult.Outcome == DocumentRenameOutcome.Renamed,
-			$"The rename of {own.Path} ended {renamed.StoreResult.Outcome}."
-		);
+		Expect(log, renamed.StoreResult.Outcome == DocumentRenameOutcome.Renamed, $"The rename of {own.Path} ended {renamed.StoreResult.Outcome}.");
 
 		own.SwapPath();
 		Expect(log, own.View.DocumentId == own.Path, $"The view follows the document to '{own.View.DocumentId}', not to '{own.Path}'.");
 	}
 
-	private static async Task DeleteOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	private static async Task DeleteOwnAsync(
+		DocumentViewCoordinator coordinator,
+		RecordingSoakLog log,
+		SoakOwnDocument own,
+		DocumentSnapshot snapshot
+	)
 	{
 		if (own.Disk is null)
 			return;

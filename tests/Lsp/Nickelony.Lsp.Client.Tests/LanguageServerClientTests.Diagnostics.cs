@@ -165,11 +165,7 @@ public sealed partial class LanguageServerClientTests
 		await bothDelivered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 		await diagnosticsCoalescerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(
-			["Upper warning.", "Lower warning."],
-			publishedMessages,
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["Upper warning.", "Lower warning."], publishedMessages, SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -349,11 +345,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.AreEqual(2, publishedCount);
 
-		Assert.AreSequenceEqual(
-			["First warning.", "Second warning."],
-			publishedMessages,
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["First warning.", "Second warning."], publishedMessages, SequenceOrder.InAnyOrder);
 
 		Assert.Contains(
 			log =>
@@ -707,11 +699,7 @@ public sealed partial class LanguageServerClientTests
 		await bothDelivered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 		await diagnosticsCoalescerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(
-			["Upper warning.", "Lower warning."],
-			publishedMessages,
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["Upper warning.", "Lower warning."], publishedMessages, SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]

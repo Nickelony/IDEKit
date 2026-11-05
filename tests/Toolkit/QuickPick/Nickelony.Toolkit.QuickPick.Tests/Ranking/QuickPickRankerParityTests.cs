@@ -279,7 +279,7 @@ public sealed class QuickPickRankerParityTests
 			.. rows.Where(row => row.Item is not null)
 				.Select(row =>
 				{
-					FuzzyScorerTestHelpers.Item entry =corpus[int.Parse(row.Item!.Key, CultureInfo.InvariantCulture)];
+					FuzzyScorerTestHelpers.Item entry = corpus[int.Parse(row.Item!.Key, CultureInfo.InvariantCulture)];
 					return entry.Label + "|" + entry.Description;
 				}),
 		];

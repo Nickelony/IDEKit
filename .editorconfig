@@ -292,6 +292,11 @@ stanza_doc_weak_line_end_words = a, about, above, across, after, again, against,
 
 stanza_multiline_member_part = body
 
+# The list replaces the default, so it names `null` beside `true` and `false`.
+stanza_doc_langwords = null, true, false
+
+stanza_assignment_targets = split
+
 # The limits sit at the largest value the tree holds, so they stop growth, and a member at a limit waits for a refactor.
 # `stanza_max_logical_operators` also bounds how far ZA0602 merges nested `if` statements.
 stanza_max_member_statements = 80
@@ -654,6 +659,7 @@ stanza_doc_min_tail_words = 3
 stanza_doc_weak_line_end_words = a, about, above, across, after, again, against, all, almost, along, already, also, although, always, am, among, an, and, another, any, anybody, anyone, anything, are, around, as, at, atop, back, be, because, been, before, behind, being, below, beneath, beside, besides, between, beyond, both, but, by, can, cannot, could, did, do, does, doing, done, down, during, each, either, else, enough, even, ever, every, everybody, everyone, everything, except, few, for, from, further, had, has, have, having, he, her, here, hers, herself, him, himself, his, how, however, i, if, in, inside, instead, into, is, it, its, itself, just, least, less, like, many, may, me, might, mine, more, most, much, must, my, myself, near, neither, never, no, nobody, none, nor, not, nothing, now, of, off, on, once, one, only, onto, or, other, others, otherwise, our, ours, ourselves, out, outside, over, own, past, per, plus, rather, same, she, should, since, so, some, somebody, someone, something, still, such, than, that, the, their, theirs, them, themselves, then, there, therefore, these, they, this, those, though, through, throughout, thus, till, to, too, toward, towards, under, underneath, unless, until, up, upon, us, very, via, was, we, were, what, whatever, when, whenever, where, whereas, wherever, whether, which, while, who, whom, whose, why, will, with, within, without, would, yet, you, your, yours, yourself, yourselves
 stanza_doc_indent_size = 2
 stanza_doc_text_indent = nested
+stanza_doc_langwords = null, true, false
 
 # Member bodies are reprinted without a blank line between their elements, as the `///` comments they include are.
 stanza_markup_doc_reprint = members

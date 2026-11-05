@@ -198,8 +198,8 @@ JSON has no comments.
 
 - The Stanza rules `.editorconfig` enables lay out `///` comments, from the wrap width to the element order and
   the closing period. The owner's formatting pass applies them, so write the words and leave the layout to it.
-- Mark a language keyword with `<see langword="..."/>`. `ZA0912` does it for `null`; the others are written by
-  hand. A bare `null` stays only where it is a wire term.
+- Mark a language keyword with `<see langword="..."/>`. `ZA0912` does it for `null`, `true` and `false`; the
+  others are written by hand. A bare `null` stays only where it is a wire term.
 - Documentation elements follow the order `ZA0913` enforces.
 - An `<exception>` names the condition as a fragment, never with "Thrown when".
 - A `cancellationToken` parameter reads "A token that can cancel the {operation}." An event reads

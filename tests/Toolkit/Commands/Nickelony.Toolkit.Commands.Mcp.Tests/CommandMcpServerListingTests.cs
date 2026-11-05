@@ -53,10 +53,7 @@ public sealed class CommandMcpServerListingTests
 		string[] lines = result.Text().Split('\n');
 		Assert.AreEqual("Showing 1-10 of 10 commands.", lines[0]);
 
-		Assert.Contains(
-			"rooms.rotate | action | Rotate rooms | Rooms | Turns rooms by quarter turns. Prefer it to editing the sectors."
-, lines);
-
+		Assert.Contains("rooms.rotate | action | Rotate rooms | Rooms | Turns rooms by quarter turns. Prefer it to editing the sectors.", lines);
 		Assert.Contains("rooms.list | query | List rooms | Rooms | -", lines);
 		Assert.Contains("view.capture | query | - | - | -", lines);
 	}

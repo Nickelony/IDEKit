@@ -281,7 +281,8 @@ public static class AutoClosingPlanner
 
 		var probe = new EscapeRunProbe(escape);
 
-		for (int position = tokenStart; position > 0 && probe.Consume(snapshot.GetCharAt(position - 1)); position--) { }
+		for (int position = tokenStart; position > 0 && probe.Consume(snapshot.GetCharAt(position - 1)); position--)
+		{ }
 
 		return probe.IsEscaped;
 	}

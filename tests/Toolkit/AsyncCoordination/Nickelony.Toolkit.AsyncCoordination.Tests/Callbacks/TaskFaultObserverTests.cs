@@ -30,11 +30,7 @@ public sealed class TaskFaultObserverTests
 
 		AggregateException aggregate = Assert.IsInstanceOfType<AggregateException>(Assert.ContainsSingle(reported));
 
-		Assert.AreSequenceEqual(
-			[first, second],
-			aggregate.InnerExceptions.ToArray(),
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual([first, second], aggregate.InnerExceptions.ToArray(), SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -133,11 +129,7 @@ public sealed class TaskFaultObserverTests
 			TaskFaultObserver.GetFault(Task.WhenAll(Task.FromException(first), Task.FromException(second)))
 		);
 
-		Assert.AreSequenceEqual(
-			[first, second],
-			aggregate.InnerExceptions.ToArray(),
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual([first, second], aggregate.InnerExceptions.ToArray(), SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]

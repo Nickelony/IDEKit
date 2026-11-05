@@ -44,7 +44,8 @@ public sealed class WorkspaceWatchingFactoryTests
 
 		static Task DispatchAsync(FileChangeBatch batch, CancellationToken cancellationToken) => Task.CompletedTask;
 
-		static void OnWatcherFailed(IFileWatcher watcher, Exception? exception) { }
+		static void OnWatcherFailed(IFileWatcher watcher, Exception? exception)
+		{ }
 	}
 
 	[TestMethod]

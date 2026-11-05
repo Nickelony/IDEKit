@@ -38,7 +38,7 @@ public sealed class RequestAttemptRunnerTests
 	private static RequestSendPolicy PolicyOf(bool once) => once ? RequestSendPolicy.Once : RequestSendPolicy.Repeatable;
 
 	private static FakeLanguageServerClient ClientThatThrows(Exception exception) =>
-		new FakeLanguageServerClient { ConnectionGeneration = Generation, SendRequestHandler = (_, _, _) => throw exception };
+		new() { ConnectionGeneration = Generation, SendRequestHandler = (_, _, _) => throw exception };
 
 	private static Exception CreateFailure(Type failure)
 	{
