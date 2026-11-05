@@ -26,7 +26,7 @@ public sealed class AtomicWriteOptionsTests
 		File.WriteAllText(staged, "new");
 		File.WriteAllText(destination, "old");
 
-		AtomicFilePrimitives.Default.Replace(staged, destination);
+		AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
 
 		Assert.AreEqual("new", File.ReadAllText(destination));
 		Assert.IsFalse(File.Exists(staged));
@@ -46,18 +46,32 @@ public sealed class AtomicWriteOptionsTests
 	{
 		Action<string, string> replace = static (_, _) => { };
 
-		var primitives = new AtomicFilePrimitives { Replace = replace };
+		var primitives = new AtomicFilePrimitives { ReplaceFile = replace };
 
-		Assert.AreSame(replace, primitives.Replace);
+		Assert.AreSame(replace, primitives.ReplaceFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.MoveFile, primitives.MoveFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.DeleteFile, primitives.DeleteFile);
+		Assert.AreSame(AtomicFilePrimitives.Default.FileExists, primitives.FileExists);
 	}
 
 	[TestMethod]
 	public void Primitives_WithANullOperation_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFilePrimitives { Replace = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFilePrimitives { FileExists = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFilePrimitives { ReplaceFile = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFilePrimitives { MoveFile = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFilePrimitives { DeleteFile = null! });
+	}
+
+	[TestMethod]
+	public void Primitives_DefaultFileExists_IsTrueForAFileOnly()
+	{
+		using var temp = new TemporaryDirectory();
+		string file = temp.GetFilePath("file.txt");
+		File.WriteAllText(file, "content");
+
+		Assert.IsTrue(AtomicFilePrimitives.Default.FileExists(file));
+		Assert.IsFalse(AtomicFilePrimitives.Default.FileExists(temp.GetFilePath("missing.txt")));
+		Assert.IsFalse(AtomicFilePrimitives.Default.FileExists(temp.Path));
 	}
 }

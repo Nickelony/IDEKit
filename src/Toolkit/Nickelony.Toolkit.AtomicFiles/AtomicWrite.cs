@@ -5,8 +5,10 @@ public enum AtomicWriteMode
 {
 	/// <summary>Replaces the destination when a file exists there and creates it otherwise.</summary>
 	/// <remarks>
-	/// The choice is made from one existence probe, so a destination that is created or deleted between the probe and the publish
-	/// fails the write with the old content intact.
+	/// The choice is made from an existence probe. A destination that another writer created or deleted between the probe and the publish fails
+	/// the picked operation. The writer then runs the <see cref="AtomicWriteOptions.Precondition"/> again, so a check that compares the
+	/// destination with what the caller read sees that change, and picks the other operation once. A precondition that declines ends the write
+	/// as <see cref="AtomicWriteOutcome.Rejected"/> with the destination as the other writer left it.
 	/// </remarks>
 	ReplaceOrCreate = 0,
 
@@ -39,7 +41,8 @@ public sealed record AtomicWriteOptions
 	/// <see langword="null"/> publishes without a check.
 	/// </summary>
 	/// <remarks>
-	/// The writer calls it once the content is staged and again before each retry of a publish that met a sharing or lock violation. A rejection
+	/// The writer calls it once the content is staged, again before each retry of a publish that met a sharing or lock violation, and again
+	/// before the second pick of <see cref="AtomicWriteMode.ReplaceOrCreate"/> after a change at the destination. A rejection
 	/// ends the write as <see cref="AtomicWriteOutcome.Rejected"/> with the destination untouched, so a caller whose own record of the
 	/// destination went stale never overwrites a change it has not seen. An <see cref="IOException"/> or an
 	/// <see cref="UnauthorizedAccessException"/> that it throws ends the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception

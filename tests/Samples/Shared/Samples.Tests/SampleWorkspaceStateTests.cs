@@ -166,6 +166,75 @@ public sealed class SampleWorkspaceStateTests
 	}
 
 	[TestMethod]
+	public async Task DeleteEntry_OfAFile_ClearsItsBookmarks_SoADocumentThatTakesTheNameStartsWithNone()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string trash = $"{directory.Path}.Trash";
+
+		try
+		{
+			await SampleTestHost.RunWorkbenchAsync(
+				directory,
+
+				async workbench =>
+				{
+					string util = Path.Combine(directory.Path, "lib", "util.lua");
+					SamplePane pane = await workbench.Tabs.OpenAsync(util);
+
+					pane.Session.LineStatus.ToggleBookmark(0);
+
+					Assert.AreSequenceEqual([1], [.. StoredBookmarks(workbench, util)]);
+
+					await workbench.Entries.DeleteEntryAsync(util);
+
+					Assert.IsEmpty(StoredBookmarks(workbench, util));
+					Assert.DoesNotContain("util.lua", File.ReadAllText(StateFileOf(workbench, BookmarksFileName)));
+				}
+			);
+		}
+		finally
+		{
+			TemporaryDirectory.DeleteBestEffort(trash);
+		}
+	}
+
+	[TestMethod]
+	public async Task DeleteEntry_OfAFolder_ClearsTheBookmarksOfTheFilesItRemoved_AndKeepsTheOthers()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string trash = $"{directory.Path}.Trash";
+
+		try
+		{
+			await SampleTestHost.RunWorkbenchAsync(
+				directory,
+
+				async workbench =>
+				{
+					string util = Path.Combine(directory.Path, "lib", "util.lua");
+					string readme = Path.Combine(directory.Path, "README.md");
+					SamplePane utilPane = await workbench.Tabs.OpenAsync(util);
+					SamplePane readmePane = await workbench.Tabs.OpenAsync(readme);
+
+					utilPane.Session.LineStatus.ToggleBookmark(0);
+					readmePane.Session.LineStatus.ToggleBookmark(0);
+
+					Assert.IsTrue(await workbench.Persister.CloseAsync(utilPane));
+
+					await workbench.Entries.DeleteEntryAsync(Path.Combine(directory.Path, "lib"));
+
+					Assert.IsEmpty(StoredBookmarks(workbench, util));
+					Assert.AreSequenceEqual([1], [.. StoredBookmarks(workbench, readme)]);
+				}
+			);
+		}
+		finally
+		{
+			TemporaryDirectory.DeleteBestEffort(trash);
+		}
+	}
+
+	[TestMethod]
 	public async Task TheOpenTabs_AreRememberedInTheirOrderAndComeBackWithTheActiveTabActive()
 	{
 		using var directory = new TemporaryDirectory("sample-");
@@ -305,6 +374,10 @@ public sealed class SampleWorkspaceStateTests
 	[TestMethod]
 	[DataRow("{ this is not json", DisplayName = "NotJson")]
 	[DataRow("""{ "version": 2, "tabs": ["README.md"], "active": "README.md" }""", DisplayName = "UnknownVersion")]
+	[DataRow("""{ "version": 1, "tabs": null, "active": null }""", DisplayName = "NullTabs")]
+	[DataRow("""{ "version": 1, "active": null }""", DisplayName = "NoTabs")]
+	[DataRow("""{ "version": 1, "tabs": ["README.md", null], "active": null }""", DisplayName = "NullTab")]
+	[DataRow("""{ "version": 1, "tabs": ["README.md", "  "], "active": null }""", DisplayName = "BlankTab")]
 	public async Task Restore_OfAStateFileItCannotUse_OpensTheStartingTabs_AndNeverWritesOverTheFile(string content)
 	{
 		using var directory = new TemporaryDirectory("sample-");

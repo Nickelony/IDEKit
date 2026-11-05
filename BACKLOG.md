@@ -769,17 +769,6 @@ Additive: the coordinator keeps its members.
 Done when a test drives a batch through the helper into a coordinator over an in-memory file system, and the sample uses it
 in place of its own loop.
 
-### WS-67 - One home for the retry of a sharing violation
-**P4 · internals**
-
-`Nickelony.Toolkit.AtomicFiles` runs a publish again after short delays while it fails with a sharing or lock violation,
-and `Nickelony.CodeKit.Documents` keeps a second `TransientFailureRetry` with the same delays and Windows error codes
-for its file move and file delete. The architecture guide puts a helper that two packages need in the lowest package they
-reference, but a public retry is surface that the writer does not need, so the choice is to publish it from the
-`AtomicFiles` package, or to move the move and delete behind the writer's package.
-
-Done when one type owns the delays and the error codes of the retry.
-
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
 ### EDITOR-1 - Code-action document text copy
@@ -1818,6 +1807,33 @@ namespace.
 Done when a test of the key check fails on a key that does not resolve, a missing key is reported, `pt-BR` falls back
 to `pt` and then `en`, a Polish plural selects its form by the CLDR rules, a bad placeholder does not throw, and a
 pseudo-language run switches the language and keeps the layout in both adapters.
+
+## Nickelony.Toolkit.WorkspaceState
+
+### STATE-1 - Operations on the state folder beyond whole-file read, write and update
+**P4 · feature · trigger-gated**
+
+`WorkspaceStateStore` and `BookmarkWorkspaceStore` offer what their first two consumers need. A host asks for the
+members below next, and each is additive, so none waits for a breaking change:
+
+- **Delete a state file.** A host that resets its tabs or layout can only write empty content, and nothing cleans up
+  an orphan state folder. Add `DeleteAsync(fileName, cancellationToken)` to `WorkspaceStateStore`, reporting through an
+  `...Outcome` as the write does.
+- **List state files and bookmark keys.** A host cannot list the files of the state folder or the keys of
+  `bookmarks.json`, so it cannot show the bookmarks of a whole workspace or prune the entries of deleted documents. Add
+  a listing method to `WorkspaceStateStore` for the file names and one to `BookmarkWorkspaceStore` for the document
+  identifiers.
+- **A synchronous path.** `BookmarkWorkspaceStore` and the sidecar file system block on `GetAwaiter().GetResult()`
+  because `IBookmarkStore` is synchronous. Add `Write`, `Read` and `Update` overloads to `WorkspaceStateStore` and a
+  `Write` to `AtomicFileWriter`.
+- **A prefix rename.** A folder rename moves the bookmarks by one `TryRename` per file, and each call reads, decodes and
+  may publish `bookmarks.json`. Add a default interface member `TryRenameFolder(oldFolderId, newFolderId)` to
+  `IBookmarkStore` that `BookmarkWorkspaceStore` overrides with one publish.
+- **A choice of the bookmark file name.** `BookmarkWorkspaceStore` fixes `bookmarks.json`. Add a constructor overload
+  that takes the file name, validated as a state file name.
+
+Done when each member exists with a test, and the sample renames a folder through the prefix rename in one publish of
+the state file.
 
 ## Shell integration packages
 

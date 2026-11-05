@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
@@ -252,14 +253,14 @@ internal sealed class FileMover
 	{
 		if (!isCaseOnlyMove)
 		{
-			return await TransientFailureRetry
+			return await SharingViolationRetry
 				.RunAsync(() => move(sourcePath, destinationPath), checkPreconditionsAsync, cancellationToken)
 				.ConfigureAwait(false);
 		}
 
 		string intermediatePath = sourcePath + "." + Guid.NewGuid().ToString("N") + ".rename";
 
-		TResult? rejected = await TransientFailureRetry
+		TResult? rejected = await SharingViolationRetry
 			.RunAsync(() => move(sourcePath, intermediatePath), checkPreconditionsAsync, cancellationToken)
 			.ConfigureAwait(false);
 
@@ -268,9 +269,7 @@ internal sealed class FileMover
 
 		try
 		{
-			await TransientFailureRetry
-				.RunAsync<TResult>(() => move(intermediatePath, destinationPath), checkPreconditionsAsync: null, CancellationToken.None)
-				.ConfigureAwait(false);
+			await SharingViolationRetry.RunAsync(() => move(intermediatePath, destinationPath), CancellationToken.None).ConfigureAwait(false);
 
 			return null;
 		}
@@ -285,9 +284,7 @@ internal sealed class FileMover
 
 			try
 			{
-				await TransientFailureRetry
-					.RunAsync<TResult>(() => move(intermediatePath, sourcePath), checkPreconditionsAsync: null, CancellationToken.None)
-					.ConfigureAwait(false);
+				await SharingViolationRetry.RunAsync(() => move(intermediatePath, sourcePath), CancellationToken.None).ConfigureAwait(false);
 			}
 			catch (Exception rollbackException)
 			{

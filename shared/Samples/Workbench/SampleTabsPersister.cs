@@ -8,8 +8,8 @@ namespace Nickelony.Samples;
 /// <para>
 /// <see cref="RestoreAsync"/> opens the tabs that the state file lists and that still exist, in their order, and activates the remembered one.
 /// After <see cref="Start"/>, each change of the tabs writes the state again, and the writes follow the order of the changes. A state file that
-/// cannot be read, or that has a version this sample does not know, is left as it is and never written over, because a newer version of the
-/// sample may have written it.
+/// cannot be read, that has a version this sample does not know, or that lists no tabs or a blank tab, is left as it is and never written over,
+/// because a newer version of the sample or a hand edit may have written it.
 /// </para>
 /// <para>
 /// Every member runs on the UI thread, which the tabs require.
@@ -49,7 +49,7 @@ internal sealed class SampleTabsPersister
 
 		switch (read.Outcome)
 		{
-			case WorkspaceStateReadOutcome.Read when read.Value is { Version: SampleTabsState.CurrentVersion } state:
+			case WorkspaceStateReadOutcome.Read when read.Value is { Version: SampleTabsState.CurrentVersion } state && IsWellFormed(state):
 				await OpenAsync(state);
 				return true;
 
@@ -58,10 +58,18 @@ internal sealed class SampleTabsPersister
 
 			default:
 				_mayWrite = false;
-				_statusBar.Report($"The remembered tabs could not be read ({read.Exception?.Message ?? "unknown version"}); they stay as they are.");
+
+				_statusBar.Report(
+					$"The remembered tabs could not be read ({read.Exception?.Message ?? "unknown version or malformed list of tabs"}); they stay as they are."
+				);
+
 				return false;
 		}
 	}
+
+	// A hand edit can leave a form that decodes and still holds no list of tabs, or a blank entry, which is no workspace key. The file is then
+	// treated as unreadable, like one of another version, and never written over.
+	private static bool IsWellFormed(SampleTabsState state) => state.Tabs is not null && state.Tabs.All(key => !string.IsNullOrWhiteSpace(key));
 
 	/// <summary>Starts to write the state after each change of the tabs.</summary>
 	internal void Start()
@@ -123,7 +131,7 @@ internal sealed class SampleTabsPersister
 			SampleTabsSerialization.Default.SampleTabsState
 		);
 
-		if (result.Outcome is WorkspaceStateWriteOutcome.Failed)
+		if (result.Outcome is WorkspaceStateWriteOutcome.Failed or WorkspaceStateWriteOutcome.PublishStateUnknown)
 			_statusBar.Report($"The tabs could not be remembered: {result.Exception?.Message}");
 	}
 
@@ -138,7 +146,7 @@ internal sealed class SampleTabsPersister
 			{
 				await _tabs.OpenAsync(path, activate: false);
 			}
-			catch (IOException exception)
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
 				_statusBar.Report($"{key} could not be reopened: {exception.Message}");
 			}

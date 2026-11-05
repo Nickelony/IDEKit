@@ -41,15 +41,17 @@ public interface IBookmarkStore
 	/// <param name="oldDocumentId">The identifier the document had.</param>
 	/// <param name="newDocumentId">The identifier the document has now.</param>
 	/// <returns>
-	/// <see langword="true"/> when the stored bookmarks of the old identifier now sit under the new one and not under the old one, or when
-	/// nothing was stored for the old identifier, so the new identifier keeps whatever it held; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the new identifier now holds exactly what the old identifier held and the old identifier holds nothing;
+	/// otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="oldDocumentId"/> or <paramref name="newDocumentId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
 	/// Bookmarks that are stored for the new identifier are replaced by those of the old one, because a rename leaves the new identifier to the
-	/// renamed document. Two identifiers that name one document succeed and change nothing. A call that returns <see langword="false"/> leaves the
-	/// stored bookmarks of the old identifier as they were, so a caller can retry; the new identifier may then hold a copy.
+	/// renamed document. An old identifier with nothing stored clears the new identifier, so an entry that a deleted document left under the new
+	/// identifier does not come back with the renamed one; a host that deletes a document saves the empty set for its identifier to clear the
+	/// entry. Two identifiers that name one document succeed and change nothing. A call that returns <see langword="false"/> leaves the stored
+	/// bookmarks of the old identifier as they were, so a caller can retry; the new identifier may then hold a copy.
 	/// </para>
 	/// <para>
 	/// The member exists so that the rename of a document does not strand its bookmarks, which an implementation keyed by the identifier would

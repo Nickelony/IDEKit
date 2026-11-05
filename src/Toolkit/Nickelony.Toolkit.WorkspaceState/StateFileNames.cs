@@ -23,6 +23,18 @@ internal static class StateFileNames
 			throw new ArgumentException($"'{name}' is not a usable single file or folder name.", parameterName);
 	}
 
+	/// <summary>Throws when a name cannot be the name of a state file: it is no single portable name, or it is a recovery file name.</summary>
+	/// <param name="name">The name to check.</param>
+	/// <param name="parameterName">The parameter name that the exception reports.</param>
+	/// <exception cref="ArgumentException"><paramref name="name"/> is blank, not a portable single name, or ends in the recovery suffix.</exception>
+	internal static void ValidateFile(string? name, string parameterName)
+	{
+		Validate(name, parameterName);
+
+		if (name is not null && StateFileRecovery.IsRecoveryName(name))
+			throw new ArgumentException($"'{name}' ends in '{StateFileRecovery.Suffix}', which the store reserves for the recovery copy of a file.", parameterName);
+	}
+
 	private static bool HasControlCharacter(string name)
 	{
 		foreach (char character in name)

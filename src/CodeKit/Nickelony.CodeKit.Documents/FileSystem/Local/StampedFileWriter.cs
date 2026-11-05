@@ -20,7 +20,7 @@ internal sealed class StampedFileWriter
 		_writer = new AtomicFileWriter(
 			new AtomicFilePrimitives
 			{
-				Replace = primitives.Replace,
+				ReplaceFile = primitives.Replace,
 				MoveFile = primitives.MoveFile,
 				DeleteFile = primitives.DeleteFile,
 			}
@@ -152,7 +152,7 @@ internal sealed class StampedFileWriter
 			);
 		}
 
-		if (exception is IOException ioException && TransientFailureRetry.IsSharingFailure(ioException))
+		if (exception is IOException ioException && SharingViolationRetry.IsSharingViolation(ioException))
 		{
 			// Every attempt, or the precondition check's own capture, met a sharing or lock violation, which leaves both files under their
 			// own names, so nothing was published. The re-capture is evidence only: a holder that denies reading makes it fail, and the

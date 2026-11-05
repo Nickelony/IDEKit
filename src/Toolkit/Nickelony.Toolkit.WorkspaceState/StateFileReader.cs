@@ -1,29 +1,68 @@
 using Microsoft.Win32.SafeHandles;
+using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Reads the bytes of a state file and reports a missing file, an unreadable file and a canceled read as outcomes.</summary>
 internal static class StateFileReader
 {
+	/// <summary>Reads a state file, or its recovery file when the state file is missing and the recovery file exists.</summary>
+	/// <param name="filePath">The normalized path of the state file.</param>
+	/// <param name="cancellationToken">A token that can cancel the read.</param>
+	/// <remarks>
+	/// <para>
+	/// A recovery file exists only after a publish removed the state file and could not move the new content onto it, so it holds the newest
+	/// content. A read that finds the state file missing reads it instead, and a recovery file that cannot be read makes the read fail rather
+	/// than report the file as missing, so no caller builds on a state that omits the recovery file.
+	/// </para>
+	/// <para>
+	/// A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads the state
+	/// file once more.
+	/// </para>
+	/// </remarks>
+	internal static async Task<StateFileRead> ReadAsync(string filePath, CancellationToken cancellationToken)
+	{
+		WorkspaceStateReadResult<ReadOnlyMemory<byte>> file = await ReadFileAsync(filePath, cancellationToken).ConfigureAwait(false);
+
+		if (file.Outcome is not WorkspaceStateReadOutcome.Missing)
+			return new StateFileRead(file, FromRecovery: false);
+
+		WorkspaceStateReadResult<ReadOnlyMemory<byte>> recovery = await ReadFileAsync(StateFileRecovery.PathOf(filePath), cancellationToken)
+			.ConfigureAwait(false);
+
+		if (recovery.Outcome is not WorkspaceStateReadOutcome.Missing)
+			return new StateFileRead(recovery, FromRecovery: true);
+
+		return new StateFileRead(await ReadFileAsync(filePath, cancellationToken).ConfigureAwait(false), FromRecovery: false);
+	}
+
 	/// <summary>Reads a whole file.</summary>
 	/// <param name="filePath">The path of the file.</param>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <remarks>
-	/// The file is opened with write and delete sharing, so a read neither blocks nor fails a publish that replaces the file meanwhile.
+	/// The file is opened with write and delete sharing, so a read neither blocks nor fails a publish that replaces the file meanwhile. An open
+	/// that meets a sharing violation, such as a backup tool that holds the file without sharing, is retried.
 	/// </remarks>
-	internal static async Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadAsync(string filePath, CancellationToken cancellationToken)
+	private static async Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadFileAsync(string filePath, CancellationToken cancellationToken)
 	{
 		try
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			using SafeFileHandle handle = File.OpenHandle(
-				filePath,
-				FileMode.Open,
-				FileAccess.Read,
-				FileShare.ReadWrite | FileShare.Delete,
-				FileOptions.Asynchronous
-			);
+			SafeFileHandle? opened = null;
+
+			await SharingViolationRetry
+				.RunAsync(
+					() =>
+					{
+						opened = File.OpenHandle(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.Asynchronous);
+					},
+
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+
+			using SafeFileHandle handle = opened ?? throw new InvalidOperationException("The retry ran the open without producing a handle.");
 
 			byte[] buffer = new byte[RandomAccess.GetLength(handle)];
 			int total = 0;

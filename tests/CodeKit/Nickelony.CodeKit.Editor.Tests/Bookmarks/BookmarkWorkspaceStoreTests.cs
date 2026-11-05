@@ -327,16 +327,21 @@ public sealed class BookmarkWorkspaceStoreTests
 	}
 
 	[TestMethod]
-	public void TryRename_WhenNothingIsStoredForTheOldDocument_SucceedsAndKeepsWhatTheNewOneHolds()
+	public void TryRename_WhenNothingIsStoredForTheOldDocument_ClearsWhatTheNewOneHeld()
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 		string newId = directory.GetFilePath("new.lua");
+		string other = directory.GetFilePath("other.lua");
+
+		// The document that had these bookmarks was deleted without a store call, so its entry is stale when another document takes the name.
 		store.TrySave(newId, [7]);
+		store.TrySave(other, [2]);
 
 		Assert.IsTrue(store.TryRename(directory.GetFilePath("never-saved.lua"), newId));
 
-		Assert.AreSequenceEqual([7], [.. Load(store, newId)]);
+		Assert.IsEmpty(Load(store, newId));
+		Assert.AreSequenceEqual([2], [.. Load(store, other)]);
 	}
 
 	[TestMethod]

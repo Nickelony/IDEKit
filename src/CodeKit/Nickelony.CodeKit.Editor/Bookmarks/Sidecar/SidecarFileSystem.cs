@@ -1,5 +1,6 @@
 using System.Text;
 using Nickelony.Toolkit.AtomicFiles;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Bookmarks;
 
@@ -23,6 +24,11 @@ internal sealed class SidecarFileSystem : ISidecarFileSystem
 		_writer.WriteAsync(path, s_encoding.GetBytes(contents)).GetAwaiter().GetResult();
 
 	public void Delete(string path) => File.Delete(path);
+
+	public void Move(string sourcePath, string destinationPath) => File.Move(sourcePath, destinationPath, overwrite: true);
+
+	public bool SharesVolume(string firstPath, string secondPath) =>
+		LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(Path.GetPathRoot(Path.GetFullPath(firstPath)), Path.GetPathRoot(Path.GetFullPath(secondPath)));
 
 	public string[] ReadAllLines(string path) => File.ReadAllLines(path);
 }

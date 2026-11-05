@@ -29,8 +29,15 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 
 	public bool DirectoryExists(string path) => _inner.DirectoryExists(path);
 
-	public AtomicWriteResult WriteAllText(string path, string contents) =>
-		WriteOutcome is { } outcome ? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage)) : _inner.WriteAllText(path, contents);
+	/// <summary>The mutating operations in call order, each as the name of its member, so a test can tell a move from a write and a delete.</summary>
+	internal List<string> Operations { get; } = [];
+
+	public AtomicWriteResult WriteAllText(string path, string contents)
+	{
+		Operations.Add(nameof(WriteAllText));
+
+		return WriteOutcome is { } outcome ? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage)) : _inner.WriteAllText(path, contents);
+	}
 
 	/// <summary>
 	/// The message of the <see cref="IOException"/> that <see cref="Delete"/> throws instead of deleting the file; <see langword="null"/> deletes
@@ -40,11 +47,34 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 
 	public void Delete(string path)
 	{
+		Operations.Add(nameof(Delete));
+
 		if (DeleteFailureMessage is not null)
 			throw new IOException(DeleteFailureMessage);
 
 		_inner.Delete(path);
 	}
+
+	/// <summary>
+	/// The message of the <see cref="IOException"/> that <see cref="Move"/> throws instead of moving the file; <see langword="null"/> moves
+	/// normally.
+	/// </summary>
+	internal string? MoveFailureMessage { get; set; }
+
+	public void Move(string sourcePath, string destinationPath)
+	{
+		Operations.Add(nameof(Move));
+
+		if (MoveFailureMessage is not null)
+			throw new IOException(MoveFailureMessage);
+
+		_inner.Move(sourcePath, destinationPath);
+	}
+
+	/// <summary>What <see cref="SharesVolume"/> answers; <see langword="null"/> asks the real file system.</summary>
+	internal bool? SameVolume { get; set; }
+
+	public bool SharesVolume(string firstPath, string secondPath) => SameVolume ?? _inner.SharesVolume(firstPath, secondPath);
 
 	public string[] ReadAllLines(string path) =>
 		ReadFailureMessage is not null ? throw new IOException(ReadFailureMessage) : _inner.ReadAllLines(path);

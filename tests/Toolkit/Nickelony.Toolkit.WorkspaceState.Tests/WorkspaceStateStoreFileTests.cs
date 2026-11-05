@@ -88,18 +88,18 @@ public sealed class WorkspaceStateStoreFileTests
 	}
 
 	[TestMethod]
-	public async Task WriteAsync_WhereThePublishFails_ReportsItAndKeepsTheOldFile()
+	public async Task WriteAsync_WhereThePublishRaisesAnErrorOfUnknownEffect_ReportsItAsUnknown()
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore plain = Create(temp);
 		await plain.WriteAsync("tabs.txt", "old"u8.ToArray(), Token);
 
-		var failing = new AtomicFileWriter(new AtomicFilePrimitives { Replace = static (_, _) => throw new IOException("the replace failed") });
+		var failing = new AtomicFilePrimitives { ReplaceFile = static (_, _) => throw new IOException("the replace failed") };
 		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, failing);
 
 		WorkspaceStateWriteResult result = await store.WriteAsync("tabs.txt", "new"u8.ToArray(), Token);
 
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, result.Outcome);
+		Assert.AreEqual(WorkspaceStateWriteOutcome.PublishStateUnknown, result.Outcome);
 		Assert.AreEqual("the replace failed", result.Exception?.Message);
 		Assert.AreEqual("old", await File.ReadAllTextAsync(PathOf(plain, "tabs.txt"), Token));
 		Assert.IsEmpty(Directory.GetFiles(plain.StateFolderPath, "*.tmp"));

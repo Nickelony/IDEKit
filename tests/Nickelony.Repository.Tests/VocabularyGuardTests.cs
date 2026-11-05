@@ -42,7 +42,7 @@ public sealed class VocabularyGuardTests
 				"Extension", "File", "Group", "Hash", "Hunk", "Identity", "Indentation", "Insertion", "Json", "Kinds", "Language", "Layout", "Line",
 				"Link", "List", "Map", "Match", "Merge", "Message", "Messages", "Model", "Navigation", "Node", "Notification", "Observation",
 				"Operation", "Overrides", "Pair", "Path", "Piece", "Pipe", "Placeholder", "Placement", "Preparation", "Preselection",
-				"Reason", "Reference", "Refresh", "Retry", "Roots", "Row", "Rule", "Rules", "Scan", "Scope", "Scopes", "Search", "Segment",
+				"Read", "Reason", "Recovery", "Reference", "Refresh", "Retry", "Roots", "Row", "Rule", "Rules", "Scan", "Scope", "Scopes", "Search", "Segment",
 				"Selection", "Serialization", "Settlement", "Sizing", "Slice", "Slot", "Snapshots", "Span", "Stamp", "Start", "States",
 				"Step", "Stroke", "Styles", "Synchronization", "Syntax", "Table", "Terminators", "Text", "Token", "Tracking", "Traits",
 				"Truncation", "Viewport", "Vocabulary"

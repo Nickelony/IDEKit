@@ -14,7 +14,10 @@ internal sealed class RecordingBookmarkStore : IBookmarkStore
 	/// <summary>The load calls in call order.</summary>
 	public List<string> LoadedPaths { get; } = [];
 
-	/// <summary>The rename calls in call order, each with the identifier the document had and the one it has.</summary>
+	/// <summary>
+	/// The rename calls in call order, each with the identifier the document had and the one it has. The double keeps no bookmarks, so a rename
+	/// is only recorded and clears nothing under the new identifier, as a real store does.
+	/// </summary>
 	public List<(string OldFilePath, string NewFilePath)> RenamedEntries { get; } = [];
 
 	/// <summary>Indicates whether <see cref="TryRename"/> reports success (defaults to <see langword="true"/>).</summary>

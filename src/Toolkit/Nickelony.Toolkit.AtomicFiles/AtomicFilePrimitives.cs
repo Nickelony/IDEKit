@@ -1,19 +1,22 @@
 namespace Nickelony.Toolkit.AtomicFiles;
 
-/// <summary>Supplies the raw file operations that <see cref="AtomicFileWriter"/> publishes and cleans up with.</summary>
+/// <summary>Supplies the raw file operations that <see cref="AtomicFileWriter"/> probes, publishes and cleans up with.</summary>
 /// <remarks>
 /// <para>
 /// The default operations act on the local file system, and a caller substitutes one to make a race or a half-completed publish
-/// deterministic. A substitute keeps the contract of its default: <see cref="Replace"/> and <see cref="MoveFile"/> take the staged file and the
-/// destination, in that order.
+/// deterministic. A substitute keeps the contract of its default: <see cref="ReplaceFile"/> and <see cref="MoveFile"/> take the staged file and
+/// the destination, in that order.
 /// </para>
 /// <para>
-/// The record compares each delegate by reference, so two instances are equal only when they hold the same delegates.
+/// The record is public because a package that adapts the writer, such as the document store, maps its own file-operation seam onto it.
+/// It compares each delegate by reference, so two instances are equal only when they hold the same delegates.
 /// </para>
 /// </remarks>
 public sealed record AtomicFilePrimitives
 {
-	private readonly Action<string, string> _replace = static (stagedPath, destinationPath) => File.Replace(stagedPath, destinationPath, null);
+	private readonly Func<string, bool> _fileExists = static path => File.Exists(path);
+
+	private readonly Action<string, string> _replaceFile = static (stagedPath, destinationPath) => File.Replace(stagedPath, destinationPath, null);
 
 	// overwrite: false keeps a destination that appeared after the check intact on every platform instead of replacing it silently.
 	private readonly Action<string, string> _moveFile = static (stagedPath, destinationPath) => File.Move(stagedPath, destinationPath, overwrite: false);
@@ -23,12 +26,24 @@ public sealed record AtomicFilePrimitives
 	/// <summary>The operations that act on the local file system.</summary>
 	public static AtomicFilePrimitives Default { get; } = new();
 
+	/// <summary>Tells whether a file exists at the path, which is how the writer picks between a replace and a move.</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A substitute answers for a path that names a directory, and for one that cannot be probed, with <see langword="false"/>, as
+	/// <see cref="File.Exists(string)"/> does.
+	/// </remarks>
+	public Func<string, bool> FileExists
+	{
+		get => _fileExists;
+		init => _fileExists = value ?? throw new ArgumentNullException(nameof(FileExists));
+	}
+
 	/// <summary>Replaces the existing destination file with the staged file, and fails when the destination does not exist.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public Action<string, string> Replace
+	public Action<string, string> ReplaceFile
 	{
-		get => _replace;
-		init => _replace = value ?? throw new ArgumentNullException(nameof(Replace));
+		get => _replaceFile;
+		init => _replaceFile = value ?? throw new ArgumentNullException(nameof(ReplaceFile));
 	}
 
 	/// <summary>Moves the staged file to a destination that does not exist, and fails when the destination exists.</summary>

@@ -1,14 +1,18 @@
-using Nickelony.CodeKit.Documents.FileSystem;
-using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
-
-namespace Nickelony.CodeKit.Documents.Tests;
+namespace Nickelony.Toolkit.AtomicFiles.Tests;
 
 /// <summary>
-/// Covers the retry of a replace, a move or a delete directly: which failures it repeats, how often, and what it checks between attempts.
+/// Covers the retry of a replace, a move, a delete or an open directly: which failures it repeats, how often, and what it checks between attempts.
 /// </summary>
 [TestClass]
-public sealed class TransientFailureRetryTests
+public sealed class SharingViolationRetryTests
 {
+	private const int SharingViolation = unchecked((int)0x80070020);
+	private const int LockViolation = unchecked((int)0x80070021);
+	private const int UnableToRemoveReplaced = unchecked((int)0x80070497);
+	private const int UnableToMoveReplacement = unchecked((int)0x80070498);
+	private const int UnableToMoveReplacement2 = unchecked((int)0x80070499);
+	private const int GenericIOFailure = unchecked((int)0x80131620);
+
 	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
@@ -18,26 +22,47 @@ public sealed class TransientFailureRetryTests
 	[DataRow(UnableToMoveReplacement, false)]
 	[DataRow(UnableToMoveReplacement2, false)]
 	[DataRow(GenericIOFailure, false)]
-	public void IsSharingFailure_FollowsTheHResultOfTheFailure(int hResult, bool expected) =>
-		Assert.AreEqual(expected, TransientFailureRetry.IsSharingFailure(new IOException("The file is in use.", hResult)));
+	public void IsSharingViolation_FollowsTheHResultOfTheFailure(int hResult, bool expected) =>
+		Assert.AreEqual(expected, SharingViolationRetry.IsSharingViolation(new IOException("The file is in use.", hResult)));
+
+	[TestMethod]
+	public void IsSharingViolation_OfNull_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SharingViolationRetry.IsSharingViolation(null!));
 
 	[TestMethod]
 	public async Task RunAsync_AnOperationThatFailsOnce_RunsAgainAndReturnsNull()
 	{
 		int calls = 0;
 
-		string? rejected = await TransientFailureRetry.RunAsync<string>(
+		string? rejected = await SharingViolationRetry.RunAsync<string>(
 			() =>
 			{
 				if (++calls == 1)
 					throw new IOException("The file is in use.", SharingViolation);
 			},
 
-			checkPreconditionsAsync: null,
+			precondition: null,
 			TestContext.CancellationToken
 		);
 
 		Assert.IsNull(rejected);
+		Assert.AreEqual(2, calls);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WithoutAPrecondition_RunsAgainAfterASharingViolation()
+	{
+		int calls = 0;
+
+		await SharingViolationRetry.RunAsync(
+			() =>
+			{
+				if (++calls == 1)
+					throw new IOException("The file is in use.", SharingViolation);
+			},
+
+			TestContext.CancellationToken
+		);
+
 		Assert.AreEqual(2, calls);
 	}
 
@@ -47,14 +72,14 @@ public sealed class TransientFailureRetryTests
 		int calls = 0;
 
 		IOException exception = await Assert.ThrowsExactlyAsync<IOException>(() =>
-			TransientFailureRetry.RunAsync<string>(
+			SharingViolationRetry.RunAsync<string>(
 				() =>
 				{
 					calls++;
 					throw new IOException($"Attempt {calls}.", LockViolation);
 				},
 
-				checkPreconditionsAsync: null,
+				precondition: null,
 				TestContext.CancellationToken
 			)
 		);
@@ -69,14 +94,13 @@ public sealed class TransientFailureRetryTests
 		int calls = 0;
 
 		await Assert.ThrowsExactlyAsync<IOException>(() =>
-			TransientFailureRetry.RunAsync<string>(
+			SharingViolationRetry.RunAsync(
 				() =>
 				{
 					calls++;
 					throw new IOException("The replacement was removed.", UnableToMoveReplacement);
 				},
 
-				checkPreconditionsAsync: null,
 				TestContext.CancellationToken
 			)
 		);
@@ -85,13 +109,13 @@ public sealed class TransientFailureRetryTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_ChecksThePreconditionsBeforeEachRetry()
+	public async Task RunAsync_ChecksThePreconditionBeforeEachRetry()
 	{
 		int calls = 0;
 		int checks = 0;
 
 		await Assert.ThrowsExactlyAsync<IOException>(() =>
-			TransientFailureRetry.RunAsync(
+			SharingViolationRetry.RunAsync(
 				() =>
 				{
 					calls++;
@@ -113,11 +137,11 @@ public sealed class TransientFailureRetryTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_ARejectedPrecondition_EndsTheRetryWithTheRejection()
+	public async Task RunAsync_ADecliningPrecondition_EndsTheRetryWithItsAnswer()
 	{
 		int calls = 0;
 
-		string? rejected = await TransientFailureRetry.RunAsync(
+		string? rejected = await SharingViolationRetry.RunAsync(
 			() =>
 			{
 				calls++;
@@ -139,7 +163,7 @@ public sealed class TransientFailureRetryTests
 		int calls = 0;
 
 		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			TransientFailureRetry.RunAsync<string>(
+			SharingViolationRetry.RunAsync(
 				() =>
 				{
 					calls++;
@@ -147,11 +171,17 @@ public sealed class TransientFailureRetryTests
 					throw new IOException("The file is in use.", SharingViolation);
 				},
 
-				checkPreconditionsAsync: null,
 				cancellation.Token
 			)
 		);
 
 		Assert.AreEqual(1, calls);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_OfANullOperation_Throws()
+	{
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SharingViolationRetry.RunAsync(null!, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SharingViolationRetry.RunAsync<string>(null!, precondition: null, TestContext.CancellationToken));
 	}
 }

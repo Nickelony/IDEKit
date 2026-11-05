@@ -155,14 +155,20 @@ internal static class SidecarLineFile
 	/// <param name="sidecarExtension">The sidecar file extension, with or without a leading dot (for example <c>".bkmrk"</c>).</param>
 	/// <returns>
 	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone, when the old document had no
-	/// sidecar or none with a valid number, or when both paths name one sidecar; <see langword="false"/> when a path is blank or unusable or a file
-	/// operation fails.
+	/// sidecar or none with a valid number and the new path now has no sidecar, or when both paths name one sidecar; <see langword="false"/> when
+	/// a path is blank or unusable or a file operation fails.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="sidecarExtension"/> does not form a usable file extension.</exception>
 	/// <remarks>
-	/// The numbers are written to the new sidecar before the old one is deleted, so a failure leaves the old sidecar whole, and a delete that
-	/// fails after the write reports <see langword="false"/> with both sidecars in place. A sidecar that already sits at the new path is
-	/// replaced, and a document with nothing stored leaves it alone.
+	/// <para>
+	/// On one volume the old sidecar is moved onto the new name in one step that replaces a sidecar sitting there, so a crash leaves the numbers
+	/// under one name and never under both, and a failure leaves both sidecars as they were. Between volumes the numbers are written to the new
+	/// sidecar before the old one is deleted, so a failure leaves the old sidecar whole, and a delete that fails after the write reports
+	/// <see langword="false"/> with both sidecars in place.
+	/// </para>
+	/// <para>
+	/// A document with nothing stored deletes the sidecar at the new path, because the new path holds exactly what the old one held.
+	/// </para>
 	/// </remarks>
 	internal static bool Rename(string oldFilePath, string newFilePath, string sidecarExtension) =>
 		RenameWithFileSystem(oldFilePath, newFilePath, sidecarExtension, fileSystem: SidecarFileSystem.Default);
@@ -203,9 +209,41 @@ internal static class SidecarLineFile
 		if (!TryRestoreWithFileSystem(oldFilePath, sidecarExtension, out IReadOnlyList<int> lineNumbers, fileSystem))
 			return false;
 
-		if (lineNumbers.Count == 0)
-			return true;
+		try
+		{
+			// The old document held nothing, so the new one holds nothing: a sidecar that a deleted document left at the new path must not
+			// come back with the renamed one.
+			if (lineNumbers.Count == 0)
+			{
+				fileSystem.Delete(newSidecarPath);
+				return true;
+			}
 
+			// On one volume the move is one atomic step, so a crash leaves the numbers under the old name or the new one and never under both.
+			if (fileSystem.SharesVolume(oldSidecarPath, newSidecarPath))
+			{
+				fileSystem.Move(oldSidecarPath, newSidecarPath);
+				return true;
+			}
+		}
+		catch (Exception exception) when (IsRecoverableFileError(exception))
+		{
+			return false;
+		}
+
+		return WriteThenDeleteSidecar(oldSidecarPath, newFilePath, lineNumbers, sidecarExtension, fileSystem);
+	}
+
+	// The move between volumes copies and deletes, so the numbers are written to the new sidecar through the atomic writer and the old
+	// sidecar is deleted afterwards. A crash between the two steps leaves both sidecars.
+	private static bool WriteThenDeleteSidecar(
+		string oldSidecarPath,
+		string newFilePath,
+		IReadOnlyList<int> lineNumbers,
+		string sidecarExtension,
+		ISidecarFileSystem fileSystem
+	)
+	{
 		if (!SaveWithFileSystem(newFilePath, lineNumbers, sidecarExtension, fileSystem))
 			return false;
 

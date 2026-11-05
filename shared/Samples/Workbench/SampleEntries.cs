@@ -83,10 +83,17 @@ internal sealed class SampleEntries
 		_statusBar.Report($"Rename of {Path.GetFileName(path)}: {outcome}");
 	}
 
-	/// <summary>Moves a file or a folder into the trash through the store, and closes the tabs of every document it removes.</summary>
+	/// <summary>
+	/// Moves a file or a folder into the trash through the store, closes the tabs of every document it removes, and clears the bookmarks that
+	/// the store holds for them.
+	/// </summary>
 	internal async Task DeleteEntryAsync(string path)
 	{
-		string outcome = Directory.Exists(path) ? await _documents.DeleteFolderAsync(path) : await _documents.DeleteFileAsync(path);
+		bool isFolder = Directory.Exists(path);
+
+		// The files of a folder are listed before the delete moves them away, because their bookmark entries go with them.
+		List<string> removedFiles = isFolder ? [.. Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)] : [path];
+		string outcome = isFolder ? await _documents.DeleteFolderAsync(path) : await _documents.DeleteFileAsync(path);
 
 		if (outcome == "Deleted")
 		{
@@ -96,14 +103,29 @@ internal sealed class SampleEntries
 
 			foreach (MarkdownPreviewView preview in _tabs.Previews.Where(preview => !_documents.IsViewAttached(preview)).ToList())
 				_tabs.ClosePreview(preview);
+
+			if (!ClearBookmarks(removedFiles))
+				outcome += "; some bookmarks stayed";
 		}
 
 		_explorer.Refresh();
 		_statusBar.Report($"Delete of {Path.GetFileName(path)}: {outcome}");
 	}
 
-	// A document with nothing stored renames successfully in the store, so only a failed store call makes the result false. A folder carries the
-	// bookmarks of each file that it now holds, whether or not a tab shows the file.
+	// A deleted document leaves its entry in the store, and a document that later takes its name would inherit it, so the entry is cleared by
+	// saving the empty set. A file with no entry costs one read of the state file.
+	private bool ClearBookmarks(IEnumerable<string> removedFiles)
+	{
+		bool cleared = true;
+
+		foreach (string file in removedFiles)
+			cleared &= _bookmarks.TrySave(file, []);
+
+		return cleared;
+	}
+
+	// A document with nothing stored renames successfully in the store and leaves nothing under the new name, so only a failed store call makes
+	// the result false. A folder carries the bookmarks of each file that it now holds, whether or not a tab shows the file.
 	private bool MoveBookmarks(string path, string newPath, bool isFolder)
 	{
 		if (!isFolder)

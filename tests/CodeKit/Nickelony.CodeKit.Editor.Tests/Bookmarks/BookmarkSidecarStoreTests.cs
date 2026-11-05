@@ -220,19 +220,21 @@ public sealed class BookmarkSidecarStoreTests
 	}
 
 	[TestMethod]
-	public void TryRename_WhenNothingIsStoredForTheOldDocument_SucceedsAndKeepsWhatTheNewOneHolds()
+	public void TryRename_WhenNothingIsStoredForTheOldDocument_ClearsWhatTheNewOneHeld()
 	{
 		using var directory = new TemporaryDirectory("bookmark-sidecar-");
 		string oldPath = directory.GetFilePath("script.lua");
 		string newPath = directory.GetFilePath("renamed.lua");
 
+		// The document that had this sidecar was deleted and left the sidecar behind, so it is stale when another document takes the name.
 		var store = new BookmarkSidecarStore(Extension);
 		store.TrySave(newPath, [7]);
 
 		Assert.IsTrue(store.TryRename(oldPath, newPath));
 
-		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> kept));
-		Assert.AreSequenceEqual([7], [.. kept]);
+		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> cleared));
+		Assert.IsEmpty(cleared);
+		Assert.IsFalse(File.Exists(newPath + Extension));
 	}
 
 	[TestMethod]

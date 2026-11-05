@@ -3,7 +3,7 @@
 `Nickelony.Toolkit.WorkspaceState` keeps what an application remembers about a project folder in named files of one
 state folder, and maps each document of the folder to a key in them. A host with no code editor takes it alone to keep
 its open tabs or its layout, and the bookmark store of `Nickelony.CodeKit.Editor` keeps the bookmarks of every document
-in one of its files. The package references `Nickelony.Toolkit.AtomicFiles` and `Nickelony.Toolkit.LocalPaths` only.
+in one of its files. The package references no editor package.
 
 A sidecar file beside each document is the alternative, and it costs more than it gives: it clutters the folder and its
 version control, wakes file watchers and the workspace scans of language servers, stays behind when the document is
@@ -37,10 +37,12 @@ var inUserData = WorkspaceStateStore.CreateInUserData(rootFolder, userDataFolder
   workspaces writes that record itself.
 - **The folder in the user's data is named by a stable hash.** It is the first 16 bytes of the SHA-256 hash of the UTF-8
   bytes of the normalized root path, written as 32 lowercase hexadecimal characters. A standard defines SHA-256, so the
-  name is the same in every process, run and .NET version, which `string.GetHashCode` is not, and 16 bytes keep the name
+  name of one path is the same in every process, run and .NET version, which `string.GetHashCode` is not, and 16 bytes keep the name
   short enough for a folder and make a collision between two roots impossible in practice. Where the policy ignores
   case, the path is upper-cased with the invariant culture first, the way `StringComparison.OrdinalIgnoreCase`
   compares, so `C:\Maps`, `c:\maps` and `C:\Maps\` name one folder. Where it does not, they name different folders.
+  A character whose casing a later Unicode version adds can change the hash of a root that holds it, and the
+  workspace then starts with no state.
 - **Leave the state folder out of every list and watcher of the workspace.** Each save changes a file in it, so a file
   list, a file watcher, a project scan and a language server that index the root see the change. `StateFolderPath` names
   the folder.
@@ -85,14 +87,23 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
 | Member | What it does | Outcomes |
 | --- | --- | --- |
 | `ReadAsync` | Reads a file, as bytes or as a decoded document | `Read`, `Missing`, `Failed`, `Canceled` |
-| `WriteAsync` | Replaces a file whole and creates the state folder when it is missing | `Written`, `Failed`, `Canceled` |
-| `UpdateAsync` | Reads the document, lets a callback change it and publishes the result whole | `Written`, `Unchanged`, `Failed`, `Canceled` |
+| `WriteAsync` | Replaces a file whole and creates the state folder when it is missing | `Written`, `Failed`, `PublishStateUnknown`, `Canceled` |
+| `UpdateAsync` | Reads the document, lets a callback change it and publishes the result whole | `Written`, `Unchanged`, `Failed`, `PublishStateUnknown`, `Canceled` |
 
 - **A failure is a result and not an exception.** An unreadable file, a read-only folder and a canceled token end the
   call with the outcome and the exception, as `AtomicFileWriter` of `Nickelony.Toolkit.AtomicFiles` does. A name that
-  is not a single portable file name and a `null` argument throw.
+  is not a single portable file name, a name that ends in `.recovered`, and a `null` argument throw.
 - **A write publishes through `AtomicFileWriter`.** A reader sees the old file or the complete new one, and a failed
   write leaves the old file.
+- **A read waits out a brief hold.** A file that another process holds without sharing, as a backup tool can for a
+  moment, is opened again a bounded number of times before the read reports `Failed`.
+- **A publish of unknown effect keeps the content beside the file.** When the replace removed the old file and the new
+  content could not be moved onto it, the store retries the move, and otherwise moves the content to `{name}.recovered`
+  in the same folder and reports `PublishStateUnknown`. The exception names the file that holds the content. Every read
+  of the missing file, by any store or process, reads the recovery file instead, and the next update starts from its
+  entries and removes it once it has published the file, so no later save drops what it holds. A file that exists is
+  read in preference to its recovery file. Any other publish error of unknown effect reports `PublishStateUnknown` as
+  well, and a read tells what the file holds.
 - **A missing file is not a failure.** `ReadAsync` reports `Missing`, and `UpdateAsync` passes `null` to its callback.
 - **A damaged file is a failed read and is left untouched.** A file that is not valid JSON for the document, that holds
   the JSON value `null`, or that another version of the host wrote in a form this one does not know, reports `Failed`.
@@ -143,10 +154,15 @@ bookmarks.TryRename(oldFilePath, newFilePath); // when a rename gives the docume
 ```
 
 - **A rename carries the bookmarks along.** `TryRename` moves the numbers from the old document identifier to the new
-  one. The workspace store moves the key in one publish of the file, and the sidecar store writes the sidecar of the
-  new path and then deletes the old one. A failure leaves the numbers of the old identifier whole.
-- **A document with nothing stored renames successfully.** The new identifier then keeps whatever it held. When the old
-  identifier has bookmarks, they replace those of the new one.
+  one. The workspace store moves the key in one publish of the file. The sidecar store moves the old sidecar onto the
+  new name in one step on one volume, so a crash leaves the numbers under one name and never under both, and between
+  volumes it writes the new sidecar and then deletes the old one. A failure leaves the numbers of the old identifier
+  whole.
+- **The new identifier holds exactly what the old one held.** The bookmarks of the old identifier replace those of the
+  new one, and an old identifier with nothing stored clears the new one, so a rename never brings back the entry that
+  a deleted document left behind.
+- **A host that deletes a document clears its entry.** Saving the empty set through `TrySave` removes the entry, and
+  an entry that stays is loaded by the next document that takes the name.
 - **A file that does not parse, or has an unknown `version`, fails a load and a save and stays as it is.** Both report
   `false`, so a host that cannot read a newer file never overwrites it.
 - **To replace the sidecar store, import once.** Load from the workspace store, and when it holds nothing, load from

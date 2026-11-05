@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
@@ -24,7 +25,7 @@ internal sealed class FileDeleter
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			FileDeleteResult? rejectedOnRetry = await TransientFailureRetry
+			FileDeleteResult? rejectedOnRetry = await SharingViolationRetry
 				.RunAsync(
 					() =>
 					{

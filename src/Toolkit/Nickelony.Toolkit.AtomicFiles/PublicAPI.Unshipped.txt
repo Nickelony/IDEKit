@@ -5,10 +5,12 @@ Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.AtomicFilePrimitives() -> voi
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.DeleteFile.get -> System.Action<string!>!
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.DeleteFile.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Equals(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? other) -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.FileExists.get -> System.Func<string!, bool>!
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.FileExists.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.MoveFile.get -> System.Action<string!, string!>!
 Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.MoveFile.init -> void
-Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Replace.get -> System.Action<string!, string!>!
-Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Replace.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ReplaceFile.get -> System.Action<string!, string!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ReplaceFile.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter() -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives! primitives) -> void
@@ -43,6 +45,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.get -> Nickelony.Toolkit
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.get -> string?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.init -> void
+Nickelony.Toolkit.AtomicFiles.SharingViolationRetry
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Equals(object? obj) -> bool
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.GetHashCode() -> int
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ToString() -> string!
@@ -60,3 +63,6 @@ static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator !=(Nickelony.To
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.IsSharingViolation(System.IO.IOException! exception) -> bool
+static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync(System.Action! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync<TRejection>(System.Action! operation, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TRejection?>!>? precondition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TRejection?>!

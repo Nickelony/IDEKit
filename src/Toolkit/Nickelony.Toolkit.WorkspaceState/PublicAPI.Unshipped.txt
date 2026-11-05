@@ -31,6 +31,7 @@ Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WriteAsync<T>(string! fileN
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Canceled = 4 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Failed = 3 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.PublishStateUnknown = 5 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Unchanged = 2 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Unknown = 0 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Written = 1 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome

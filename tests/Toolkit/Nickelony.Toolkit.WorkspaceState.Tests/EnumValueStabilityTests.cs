@@ -20,7 +20,8 @@ public sealed class EnumValueStabilityTests
 			(WorkspaceStateWriteOutcome.Written, 1),
 			(WorkspaceStateWriteOutcome.Unchanged, 2),
 			(WorkspaceStateWriteOutcome.Failed, 3),
-			(WorkspaceStateWriteOutcome.Canceled, 4)
+			(WorkspaceStateWriteOutcome.Canceled, 4),
+			(WorkspaceStateWriteOutcome.PublishStateUnknown, 5)
 		);
 
 	/// <summary>

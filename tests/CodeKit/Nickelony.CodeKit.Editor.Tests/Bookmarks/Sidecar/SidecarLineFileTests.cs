@@ -505,16 +505,94 @@ public sealed class SidecarLineFileTests
 	}
 
 	[TestMethod]
-	public void Rename_OfADocumentWithNoSidecar_SucceedsAndLeavesTheSidecarAtTheNewPath()
+	public void Rename_OfADocumentWithNoSidecar_DeletesTheSidecarAtTheNewPath()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+
+		// A deleted document left this sidecar behind, and it must not come back with the document that takes the name.
+		SidecarLineFile.Save(newPath, [6], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+		Assert.IsEmpty(RestoreLines(newPath, SidecarExtension));
+		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(newPath, SidecarExtension)));
+	}
+
+	[TestMethod]
+	public void Rename_OfADocumentWithNoSidecar_WhenTheDeleteOfTheNewSidecarFails_ReturnsFalse()
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
 		SidecarLineFile.Save(newPath, [6], SidecarExtension);
 
-		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+		var fileSystem = new ThrowingSidecarFileSystem { DeleteFailureMessage = "The new sidecar is held open by another handle." };
+
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
 
 		Assert.AreSequenceEqual([6], [.. RestoreLines(newPath, SidecarExtension)]);
 	}
+
+	[TestMethod]
+	public void Rename_OnOneVolume_MovesTheSidecarInOneStepAndNeverHoldsBothNames()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [3, 1], SidecarExtension);
+		SidecarLineFile.Save(newPath, [9], SidecarExtension);
+
+		var fileSystem = new ThrowingSidecarFileSystem();
+
+		Assert.IsTrue(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+
+		Assert.AreSequenceEqual(["Move"], [.. fileSystem.Operations], "The rename on one volume must be a single move, never a write followed by a delete.");
+		Assert.AreSequenceEqual([1, 3], [.. RestoreLines(newPath, SidecarExtension)]);
+		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(oldPath, SidecarExtension)));
+	}
+
+	[TestMethod]
+	public void Rename_OnOneVolume_WhenTheMoveFails_ReturnsFalseAndLeavesBothSidecarsAsTheyWere()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [3, 1], SidecarExtension);
+		SidecarLineFile.Save(newPath, [9], SidecarExtension);
+
+		var fileSystem = new ThrowingSidecarFileSystem { MoveFailureMessage = "The sidecar is held open by another handle." };
+
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+
+		Assert.AreSequenceEqual([1, 3], [.. RestoreLines(oldPath, SidecarExtension)]);
+		Assert.AreSequenceEqual([9], [.. RestoreLines(newPath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Rename_BetweenVolumes_WritesTheNewSidecarAndThenDeletesTheOldOne()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [3, 1], SidecarExtension);
+
+		var fileSystem = new ThrowingSidecarFileSystem { SameVolume = false };
+
+		Assert.IsTrue(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+
+		Assert.AreSequenceEqual(["WriteAllText", "Delete"], [.. fileSystem.Operations]);
+		Assert.AreSequenceEqual([1, 3], [.. RestoreLines(newPath, SidecarExtension)]);
+		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(oldPath, SidecarExtension)));
+	}
+
+	[TestMethod]
+	public void FileSystemSharesVolume_IsTrueForTwoPathsOfOneFolder()
+	{
+		string path = CreateTempPath(out string directory);
+
+		Assert.IsTrue(SidecarFileSystem.Default.SharesVolume(path, Path.Combine(directory, "sub", "other.txt")));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void FileSystemSharesVolume_IsFalseForTwoDrives() => Assert.IsFalse(SidecarFileSystem.Default.SharesVolume(@"C:\one\a.txt", @"D:\two\b.txt"));
 
 	[TestMethod]
 	public void Rename_ToAnotherFolder_MovesTheSidecarAcross()
@@ -541,7 +619,7 @@ public sealed class SidecarLineFileTests
 		SidecarLineFile.Save(oldPath, [1, 2], SidecarExtension);
 		SidecarLineFile.Save(newPath, [7], SidecarExtension);
 
-		var fileSystem = new ThrowingSidecarFileSystem { WriteOutcome = outcome };
+		var fileSystem = new ThrowingSidecarFileSystem { SameVolume = false, WriteOutcome = outcome };
 
 		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
 
@@ -556,7 +634,7 @@ public sealed class SidecarLineFileTests
 		string newPath = Path.Combine(directory, "renamed.txt");
 		SidecarLineFile.Save(oldPath, [5], SidecarExtension);
 
-		var fileSystem = new ThrowingSidecarFileSystem { DeleteFailureMessage = "The old sidecar is held open by another handle." };
+		var fileSystem = new ThrowingSidecarFileSystem { SameVolume = false, DeleteFailureMessage = "The old sidecar is held open by another handle." };
 
 		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
 

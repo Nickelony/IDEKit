@@ -106,7 +106,8 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The entry of the old document is stored under the key of the new one and removed from the old key in one publish of the file, so a failure
-	/// leaves the entry where it was. An identifier that is not a fully qualified path reports <see langword="false"/>.
+	/// leaves the entry where it was. A document with no entry removes the entry of the new key, because the new key holds exactly what the old
+	/// one held. An identifier that is not a fully qualified path reports <see langword="false"/>.
 	/// </remarks>
 	public bool TryRename(string oldDocumentId, string newDocumentId)
 	{
@@ -122,7 +123,7 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 		return Update(entries =>
 		{
 			if (!entries.Remove(oldKey, out int[]? moved))
-				return false;
+				return entries.Remove(newKey);
 
 			entries[newKey] = moved;
 			return true;

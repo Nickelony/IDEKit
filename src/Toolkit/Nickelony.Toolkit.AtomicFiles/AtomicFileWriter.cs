@@ -26,6 +26,9 @@ public sealed class AtomicFileWriter
 	private const int UnableToMoveReplacementHResult = unchecked((int)0x80070498);
 	private const int UnableToMoveReplacement2HResult = unchecked((int)0x80070499);
 
+	// The answer of a precondition that declined, as the retry reports it.
+	private static readonly object s_declined = new();
+
 	private readonly AtomicFilePrimitives _primitives;
 
 	/// <summary>Creates a writer that acts on the local file system.</summary>
@@ -105,6 +108,10 @@ public sealed class AtomicFileWriter
 		{
 			return new AtomicWriteResult(AtomicWriteOutcome.Canceled);
 		}
+		catch (PreconditionException wrapped)
+		{
+			return new AtomicWriteResult(AtomicWriteOutcome.Failed, wrapped.InnerException);
+		}
 		catch (UnauthorizedAccessException exception)
 		{
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
@@ -114,7 +121,7 @@ public sealed class AtomicFileWriter
 			// A replace that finds no destination, or a staging or move into a missing directory, changed nothing.
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
 		}
-		catch (IOException exception) when (TransientFailureRetry.IsSharingFailure(exception))
+		catch (IOException exception) when (SharingViolationRetry.IsSharingViolation(exception))
 		{
 			// Every attempt met a sharing or lock violation, which leaves both files under their own names, so nothing was published.
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
@@ -141,18 +148,21 @@ public sealed class AtomicFileWriter
 		}
 	}
 
-	// Publishes the staged file by a replace or a move and returns false when the precondition declined a retry. A mode that names the state
-	// of the destination uses the matching operation. ReplaceOrCreate picks the operation from one existence probe, and a destination that
-	// was created or deleted since fails the picked operation in the way the other one cures, so the pick is made once more.
+	// Publishes the staged file by a replace or a move and returns false when the precondition declined. A mode that names the state of the
+	// destination uses the matching operation. ReplaceOrCreate picks the operation from one existence probe, and a destination that was
+	// created or deleted since fails the picked operation in the way the other one cures, so the pick is made once more. That failure
+	// witnessed a change at the destination, so the precondition runs again before the second pick, as it does before a retry.
 	private async Task<bool> PublishAsync(string stagedPath, string destinationPath, AtomicWriteOptions options, CancellationToken cancellationToken)
 	{
+		Func<CancellationToken, Task<object?>>? declines = AsDeclination(options.Precondition);
+
 		for (int attempt = 0; ; attempt++)
 		{
 			bool replacesExisting = options.Mode switch
 			{
 				AtomicWriteMode.ReplaceExisting => true,
 				AtomicWriteMode.CreateNew => false,
-				_ => File.Exists(destinationPath),
+				_ => _primitives.FileExists(destinationPath),
 			};
 
 			// The replacement is a new file, so the destination's file mode (for example the executable bit) is captured and re-applied on
@@ -160,40 +170,70 @@ public sealed class AtomicFileWriter
 			UnixFileMode? preservedMode = CaptureUnixFileMode(destinationPath, replacesExisting);
 
 			Action publish = replacesExisting
-				? () => _primitives.Replace(stagedPath, destinationPath)
+				? () => _primitives.ReplaceFile(stagedPath, destinationPath)
 				: () => _primitives.MoveFile(stagedPath, destinationPath);
 
 			try
 			{
-				if (!await TransientFailureRetry.RunAsync(publish, options.Precondition, cancellationToken).ConfigureAwait(false))
+				if (await SharingViolationRetry.RunAsync(publish, declines, cancellationToken).ConfigureAwait(false) is not null)
 					return false;
 
 				ApplyUnixFileMode(destinationPath, preservedMode);
 				return true;
 			}
-			catch (FileNotFoundException) when (attempt == 0 && options.Mode == AtomicWriteMode.ReplaceOrCreate && replacesExisting && !File.Exists(destinationPath))
+			catch (FileNotFoundException)
+				when (attempt == 0 && options.Mode == AtomicWriteMode.ReplaceOrCreate && replacesExisting && !_primitives.FileExists(destinationPath))
 			{
 				// The destination was deleted after the probe, so the next pick creates it.
 			}
-			catch (IOException) when (attempt == 0 && options.Mode == AtomicWriteMode.ReplaceOrCreate && !replacesExisting && File.Exists(destinationPath))
+			catch (IOException)
+				when (attempt == 0 && options.Mode == AtomicWriteMode.ReplaceOrCreate && !replacesExisting && _primitives.FileExists(destinationPath))
 			{
 				// The destination was created after the probe, so the next pick replaces it.
 			}
+
+			if (declines is not null && await declines(cancellationToken).ConfigureAwait(false) is not null)
+				return false;
+
+			cancellationToken.ThrowIfCancellationRequested();
 		}
 	}
 
+	// Presents the precondition to the retry, which reports a declination as a non-null answer. It runs again only after an attempt that
+	// published nothing, so an I/O error of its own is wrapped to reach the caller as a failed write and not as an unknown publish.
+	private static Func<CancellationToken, Task<object?>>? AsDeclination(Func<CancellationToken, Task<bool>>? precondition)
+	{
+		if (precondition is null)
+			return null;
+
+		return async token =>
+		{
+			try
+			{
+				return await precondition(token).ConfigureAwait(false) ? null : s_declined;
+			}
+			catch (IOException exception)
+			{
+				throw new PreconditionException(exception);
+			}
+		};
+	}
+
+	// Carries an I/O error of a precondition that ran again, past the catches that classify the publish's own errors.
+	private sealed class PreconditionException(IOException exception) : Exception(exception.Message, exception);
+
 	// A destination that already contradicts the mode fails before any byte is staged, with the exception a failed publish would carry. A
 	// directory contradicts every mode, because no staged file can replace or take the place of one.
-	private static IOException? CheckDestinationKind(string destinationPath, AtomicWriteMode mode)
+	private IOException? CheckDestinationKind(string destinationPath, AtomicWriteMode mode)
 	{
 		if (Directory.Exists(destinationPath))
 			return new IOException($"The destination '{destinationPath}' is a directory.");
 
 		return mode switch
 		{
-			AtomicWriteMode.CreateNew when File.Exists(destinationPath) => new IOException($"The destination '{destinationPath}' already exists."),
+			AtomicWriteMode.CreateNew when _primitives.FileExists(destinationPath) => new IOException($"The destination '{destinationPath}' already exists."),
 
-			AtomicWriteMode.ReplaceExisting when !File.Exists(destinationPath) => new FileNotFoundException(
+			AtomicWriteMode.ReplaceExisting when !_primitives.FileExists(destinationPath) => new FileNotFoundException(
 				$"The destination '{destinationPath}' does not exist.",
 				destinationPath
 			),
@@ -205,11 +245,11 @@ public sealed class AtomicFileWriter
 	// File.Replace without a backup reports ERROR_UNABLE_TO_MOVE_REPLACEMENT after it removed the replaced file, and
 	// ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 after it renamed the replaced file aside; either way the new content survives only in the staged
 	// file, and the destination path is free.
-	private static bool LeftTheReplacementUnmoved(IOException exception, string destinationPath, string stagedPath)
+	private bool LeftTheReplacementUnmoved(IOException exception, string destinationPath, string stagedPath)
 	{
 		return exception.HResult is UnableToMoveReplacementHResult or UnableToMoveReplacement2HResult
-			&& !File.Exists(destinationPath)
-			&& File.Exists(stagedPath);
+			&& !_primitives.FileExists(destinationPath)
+			&& _primitives.FileExists(stagedPath);
 	}
 
 	// Moves the staged file that a failed File.Replace left behind onto the free destination, so the new content is not deleted with the
@@ -224,15 +264,13 @@ public sealed class AtomicFileWriter
 	{
 		try
 		{
-			await TransientFailureRetry
-				.RunAsync(() => _primitives.MoveFile(stagedPath, destinationPath), precondition: null, CancellationToken.None)
-				.ConfigureAwait(false);
+			await SharingViolationRetry.RunAsync(() => _primitives.MoveFile(stagedPath, destinationPath), CancellationToken.None).ConfigureAwait(false);
 
 			return (new AtomicWriteResult(AtomicWriteOutcome.Written), false);
 		}
 		catch (Exception moveException) when (moveException is IOException or UnauthorizedAccessException)
 		{
-			bool destinationStillFree = !File.Exists(destinationPath);
+			bool destinationStillFree = !_primitives.FileExists(destinationPath);
 
 			return (
 				new AtomicWriteResult(
@@ -251,7 +289,7 @@ public sealed class AtomicFileWriter
 	{
 		try
 		{
-			await TransientFailureRetry.RunAsync(() => _primitives.DeleteFile(stagedPath), precondition: null, CancellationToken.None).ConfigureAwait(false);
+			await SharingViolationRetry.RunAsync(() => _primitives.DeleteFile(stagedPath), CancellationToken.None).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

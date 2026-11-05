@@ -81,22 +81,20 @@ public sealed class WorkspaceStateStoreUpdateTests
 		WorkspaceStateStore plain = Create(temp);
 		int publishes = 0;
 
-		var counting = new AtomicFileWriter(
-			new AtomicFilePrimitives
+		var counting = new AtomicFilePrimitives
+		{
+			ReplaceFile = (staged, destination) =>
 			{
-				Replace = (staged, destination) =>
-				{
-					publishes++;
-					AtomicFilePrimitives.Default.Replace(staged, destination);
-				},
+				publishes++;
+				AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
+			},
 
-				MoveFile = (staged, destination) =>
-				{
-					publishes++;
-					AtomicFilePrimitives.Default.MoveFile(staged, destination);
-				},
-			}
-		);
+			MoveFile = (staged, destination) =>
+			{
+				publishes++;
+				AtomicFilePrimitives.Default.MoveFile(staged, destination);
+			},
+		};
 
 		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, counting);
 
@@ -223,6 +221,99 @@ public sealed class WorkspaceStateStoreUpdateTests
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, calls);
 		CollectionAssert.AreEquivalent(new[] { "from-the-other-process", "mine" }, document.Entries.Keys.ToArray());
+	}
+
+	[TestMethod]
+	public async Task UpdateAsync_OfAMissingFile_WhenAnotherProcessCreatesItBeforeThePublish_KeepsItsEntry()
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore plain = Create(temp);
+		int calls = 0;
+		bool created = false;
+
+		// The other process creates the file after this update read it as missing, so the move onto the free name finds it occupied.
+		var racing = new AtomicFilePrimitives
+		{
+			MoveFile = (staged, destination) =>
+			{
+				if (!created)
+				{
+					created = true;
+					WriteAsAnotherProcess(plain, FakeEntriesDocument.With(null, "from-the-other-process", 9));
+				}
+
+				AtomicFilePrimitives.Default.MoveFile(staged, destination);
+			},
+		};
+
+		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, racing);
+
+		WorkspaceStateWriteResult result = await store.UpdateAsync(
+			FileName,
+			s_typeInfo,
+
+			current =>
+			{
+				calls++;
+				return FakeEntriesDocument.With(current, "mine", 1);
+			},
+
+			Token
+		);
+
+		FakeEntriesDocument document = await ReadDocumentAsync(plain);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
+		Assert.AreEqual(2, calls, "The update must read the file the other process created and run its callback again.");
+		CollectionAssert.AreEquivalent(new[] { "from-the-other-process", "mine" }, document.Entries.Keys.ToArray());
+		Assert.IsEmpty(Directory.GetFiles(plain.StateFolderPath, "*.tmp"));
+	}
+
+	[TestMethod]
+	public async Task UpdateAsync_WhenAnotherProcessDeletesTheFileBeforeTheReplace_DoesNotBringItsEntriesBack()
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore plain = Create(temp);
+		await plain.WriteAsync(FileName, FakeEntriesDocument.With(null, "forgotten", 1), s_typeInfo, Token);
+		int calls = 0;
+		bool deleted = false;
+
+		// The other process deletes the file to forget the state, after this update read it and before the replace.
+		var racing = new AtomicFilePrimitives
+		{
+			ReplaceFile = (staged, destination) =>
+			{
+				if (!deleted)
+				{
+					deleted = true;
+					File.Delete(destination);
+					throw new FileNotFoundException("The file was deleted.", destination);
+				}
+
+				AtomicFilePrimitives.Default.ReplaceFile(staged, destination);
+			},
+		};
+
+		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, racing);
+
+		WorkspaceStateWriteResult result = await store.UpdateAsync(
+			FileName,
+			s_typeInfo,
+
+			current =>
+			{
+				calls++;
+				return FakeEntriesDocument.With(current, "mine", 1);
+			},
+
+			Token
+		);
+
+		FakeEntriesDocument document = await ReadDocumentAsync(plain);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
+		Assert.AreEqual(2, calls, "The update must read the file as missing and run its callback again.");
+		CollectionAssert.AreEqual(new[] { "mine" }, document.Entries.Keys.ToArray());
 	}
 
 	[TestMethod]

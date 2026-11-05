@@ -182,10 +182,13 @@ Both follow one contract:
 - **The store holds a set, not a sequence.** The numbers are written sorted and de-duplicated, an empty set
   removes what is stored (the sidecar file, or the entry of the document), and a non-empty set with no number at or
   above one fails and leaves what is stored untouched.
-- **`TryRename` carries the numbers to a renamed document.** It returns `true` when the numbers of the old
-  identifier now sit under the new one and not under the old one, and when nothing was stored for the old
-  identifier, so the new identifier keeps what it held. Numbers stored for the new identifier are replaced by the
-  old one's. It returns `false` when the move failed, and then the numbers of the old identifier are whole.
+- **`TryRename` leaves the new identifier holding exactly what the old one held.** It returns `true` when the
+  numbers of the old identifier now sit under the new one and not under the old one, and when nothing was stored for
+  the old identifier and the new identifier now holds nothing. Numbers stored for the new identifier are replaced by
+  the old one's, or cleared when the old one had none. It returns `false` when the move failed, and then the numbers
+  of the old identifier are whole.
+- **A host that deletes a document clears its entry.** `TrySave` with an empty set removes the entry, and a deleted
+  document that leaves it behind hands its bookmarks to a new document of the same name, which loads them.
 - **A restore can land on a different line.** The bookmark model matches the numbers against the document when it
   restores them, so edits between a save and a restore can move a bookmark.
 - **The I/O is synchronous**, so keep the store off per-change handlers; the
@@ -207,7 +210,8 @@ Both follow one contract:
   system, and ownership and extended attributes are not carried across. A reader of a concurrently saved sidecar
   observes the old or the new contents, two processes that save one sidecar are not coordinated, and a save
   blocked by another process that holds the destination open without sharing is reported as a failed operation
-  after a bounded number of retries.
+  after a bounded number of retries. A rename moves the sidecar onto the new name in one step on one volume, so a
+  crash leaves the numbers under one name and never under both.
 - **`BookmarkWorkspaceStore` publishes its state file the same way.** The saves of one process take turns whichever
   store they go through, a save by another process that changed the file before the publish starts again from the new
   file, and a save by another process during the publish itself is lost. A file that does not parse, or that has a
