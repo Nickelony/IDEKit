@@ -264,7 +264,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		var holdSlot = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		Task<bool> blocker = fixture.Scheduler.EnqueuePerDocumentAsync(oldPath, _ => holdSlot.Task, CancellationToken.None);
 
-		// Both calls queue behind the blocker in the old path's slot, so the release starts from the old path and runs after the move.
+		// Both calls queue behind the blocker on the old path's lane, so the release starts from the old path and runs after the move.
 		fixture.Synchronizer.Rename(oldPath, newPath, "local a = 1");
 
 		Task release = fixture.ReleaseRunner.ReleaseAsync(requestLease, CancellationToken.None);
@@ -317,7 +317,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		var moves = new List<Task>();
 		int moveIndex = 0;
 
-		// The move queues in the exclusive lane before the completion of the close joins the slot of the path it leaves,
+		// The move queues in the exclusive lane before the completion of the close joins the lane of the path it leaves,
 		// so the record is already gone from that path when the completion runs.
 		void MoveToTheNextPath()
 		{
@@ -351,7 +351,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		var holdSlot = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		Task<bool> blocker = fixture.Scheduler.EnqueuePerDocumentAsync(firstPath, _ => holdSlot.Task, CancellationToken.None);
 
-		// The first move and the release queue behind the blocker in the first path's slot, so the release starts from the first path and runs
+		// The first move and the release queue behind the blocker on the first path's lane, so the release starts from the first path and runs
 		// after the move.
 		MoveToTheNextPath();
 

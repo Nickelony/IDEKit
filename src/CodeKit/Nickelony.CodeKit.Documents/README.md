@@ -1,9 +1,14 @@
 # Nickelony.CodeKit.Documents
 
-UI-framework-free document store and file-system coordination built on
-`Nickelony.CodeKit.Text`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, with nullable reference types. The package owns logical
-document content, its persistence state, and the file operations behind it; it contains no view, editor, or
-UI types.
+**The UI-framework-free document store and file-system coordination** built on `Nickelony.CodeKit.Text`,
+`Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, with nullable reference types.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package owns logical document content, its persistence state, and the file operations behind it; it contains no
+view, editor, or UI types.
 
 ## Getting started
 

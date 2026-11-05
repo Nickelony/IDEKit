@@ -1,8 +1,16 @@
 # Nickelony.CodeKit.LanguageFeatures.Avalonia
 
-The AvaloniaEdit binding of the `Nickelony.CodeKit` language features: it binds the language-feature controllers and services to an
-AvaloniaEdit editor, one feature per namespace, as the [feature slices](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#feature-slices) describe. It builds on the dependency-free `Nickelony.CodeKit.Editor`
-contracts, `Nickelony.CodeKit.LanguageFeatures`, `Nickelony.CodeKit.LanguageFeatures.Controllers` and the `Nickelony.CodeKit.Editor.Avalonia` document and editing
+**The AvaloniaEdit binding of the `Nickelony.CodeKit` language features**: it binds the language-feature controllers
+and services to an AvaloniaEdit editor, one feature per namespace, as the
+[feature slices](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#feature-slices)
+describe.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.LanguageFeatures.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.LanguageFeatures.Avalonia)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It builds on the dependency-free `Nickelony.CodeKit.Editor` contracts, `Nickelony.CodeKit.LanguageFeatures`,
+`Nickelony.CodeKit.LanguageFeatures.Controllers` and the `Nickelony.CodeKit.Editor.Avalonia` document and editing
 helpers. It targets `net8.0` and also depends on `Avalonia.AvaloniaEdit`.
 
 ## Getting started
@@ -15,7 +23,9 @@ A `CompletionPresenter` shows the answers in the completion window, and a contro
 `CompletionControllerFactory` asks the provider for them. Every hook is optional. Typed letters then open the
 window on their own, and so do the trigger characters of a provider that implements `ICompletionTriggerCharacters`.
 Without a `ScopeAt` hook every offset counts as code, so a letter in a comment opens the window too. The example
-sets one presenter hook and also asks at once:
+sets one presenter hook and also asks at once. Its provider is the `LanguageServerFeatureProvider` that
+[from an editor to a language server](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#from-an-editor-to-a-language-server)
+creates:
 
 ```csharp
 using AvaloniaEdit;
@@ -25,8 +35,8 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 var editor = new TextEditor { Text = "pri", CaretOffset = 3 };
 
-// For example, a LanguageServerFeatureProvider, which also names the server's trigger characters.
-ICompletionProvider provider = CreateCompletionProvider();
+// A LanguageServerFeatureProvider also names the trigger characters of the server.
+ICompletionProvider provider = languageServerProvider;
 
 // AvaloniaEdit hosts the completion list in a popup that carries no font of its own, so the
 // list gets the editor's font instead of the window.

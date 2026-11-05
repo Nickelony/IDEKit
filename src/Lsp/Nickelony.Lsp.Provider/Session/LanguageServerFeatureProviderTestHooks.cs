@@ -22,7 +22,7 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 	internal Action? StartupLockWaitObserver { get; set; }
 
 	/// <summary>
-	/// The observer invoked as a document slot reaches its local-commit decision, before it tries the startup lock, or <see langword="null"/>.
+	/// The observer invoked as a document operation reaches its local-commit decision, before it tries the startup lock, or <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// The decision runs concurrently with a recovering start, and the observer provides a deterministic point to run the start
@@ -35,7 +35,7 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 	/// there, or <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// The completion joins the scheduler slot of that path as the observer returns, so an operation the observer queues for the same path runs
+	/// The completion joins the lane of that path as the observer returns, so an operation the observer queues for the same path runs
 	/// before it. A test uses that point to move the record once more, which no behavior-level oracle can time.
 	/// </remarks>
 	internal Action<string>? PendingCloseFollowObserver { get; set; }

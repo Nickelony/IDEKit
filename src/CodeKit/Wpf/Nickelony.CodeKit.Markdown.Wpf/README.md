@@ -1,10 +1,16 @@
 # Nickelony.CodeKit.Markdown.Wpf
 
-Markdown rendering for AvalonEdit editors, built on AvalonEdit and Markdig: it parses a narrow
-CommonMark pipeline and emits tooltip-shaped WPF content or a `FlowDocument`. It targets
-`net8.0-windows` (WPF) and depends on `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and the neutral
-`Nickelony.CodeKit.Markdown` package (the Markdig parse, the toolkit-free content model, and the render theme
-and options). It references `Microsoft.Extensions.Logging.Abstractions` for the optional logger.
+**Markdown rendering for AvalonEdit editors**, built on AvalonEdit and Markdig: it parses a narrow CommonMark
+pipeline and emits tooltip-shaped WPF content or a `FlowDocument`.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Markdown.Wpf.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Markdown.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It targets `net8.0-windows` (WPF) and depends on `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor`,
+`Nickelony.CodeKit.Text` and the neutral `Nickelony.CodeKit.Markdown` package (the Markdig parse, the toolkit-free
+content model, and the render theme and options). It references `Microsoft.Extensions.Logging.Abstractions` for the
+optional logger.
 
 ## Getting started
 

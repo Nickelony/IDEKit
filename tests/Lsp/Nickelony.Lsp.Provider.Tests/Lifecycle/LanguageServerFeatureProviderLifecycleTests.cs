@@ -304,7 +304,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Unavailable, provider.State);
 
-		// The update entry point ensures the connection outside the document scheduler slot, so the restart
+		// The update entry point ensures the connection outside the document lane, so the restart
 		// replay can reopen the tracked document without violating the scheduler's reentrancy contract.
 		provider.UpdateDocument(s_filePath, "line two");
 
@@ -332,7 +332,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Unavailable, provider.State);
 
-		// The open entry point restarts the connection outside the per-document scheduler slot, replays the first
+		// The open entry point restarts the connection outside the per-document lane, replays the first
 		// document, and then opens the second one on the restarted connection.
 		provider.OpenDocument(secondFilePath, "line two");
 

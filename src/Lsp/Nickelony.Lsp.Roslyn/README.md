@@ -1,14 +1,16 @@
 # Nickelony.Lsp.Roslyn
 
-C# and Visual Basic language-server provider for the
-[`Nickelony.Lsp`](https://github.com/Nickelony/Toolkit) family, backed by Microsoft's **Roslyn language server**
-(`roslyn-language-server`), the LSP server that powers the C# and Visual Basic experience in editors. One
-profile factory, `RoslynLanguageServerProfileFactory`, configures the Provider package's
-`LanguageServerFeatureProvider` for either language, which then serves the `ILanguageServerFeatureProvider` surface of `Nickelony.Lsp`.
+**A C# and Visual Basic language-server provider** for the
+[`Nickelony.Lsp`](https://github.com/Nickelony/Toolkit) family, backed by Microsoft's Roslyn language server
+(`roslyn-language-server`), the LSP server that powers the C# and Visual Basic experience in editors.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Lsp.Roslyn.svg)](https://www.nuget.org/packages/Nickelony.Lsp.Roslyn)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+One profile factory, `RoslynLanguageServerProfileFactory`, configures the Provider package's
+`LanguageServerFeatureProvider` for either language, which then serves the `ILanguageServerFeatureProvider` surface
+of `Nickelony.Lsp`.
 
 There is no standalone C# or Visual Basic language server: the Roslyn language server serves both languages from one
 process. So the handshake and the server launch arguments are shared, and a `RoslynLanguage` (`RoslynLanguage.CSharp`
@@ -46,8 +48,9 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
 - **The provider asks the server to load the workspace's projects.** Each session start sends `solution/open`
   for a root that holds exactly one solution at its top level, and otherwise `project/open` with the language's
   project files under the roots; the [Roslyn guide](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#project-loading)
-  owns the rules. The walk is bounded by default, and loading a project can run code that the folder supplies, so
-  pass only [trusted](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#trust) roots.
+  owns the rules.
+- **Pass only [trusted](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#trust) roots.** The walk is
+  bounded by default, and loading a project can run code that the folder supplies.
 - **One profile serves one language.** A workspace that holds both languages uses two providers, one per profile, and each starts its own server process.
 - **Diagnostics are pull-oriented.** The server answers `textDocument/diagnostic` requests and asks the client
   to re-query through `workspace/diagnostic/refresh`; the framework's pull loop feeds the same cache and

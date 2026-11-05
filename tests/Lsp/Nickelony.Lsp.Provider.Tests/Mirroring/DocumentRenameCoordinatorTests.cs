@@ -200,7 +200,7 @@ public sealed class DocumentRenameCoordinatorTests
 		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		fixture.Client.SendNotificationHandler = (method, _, _) => method == "textDocument/didChange" ? gate.Task : Task.CompletedTask;
 
-		// The first update holds the slot of the old path while it waits for its send.
+		// The first update holds the lane of the old path while it waits for its send.
 		fixture.Synchronizer.Update(oldPath, "local a = 2");
 
 		await TestPolling.UntilAsync(

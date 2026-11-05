@@ -514,9 +514,13 @@ A completed run returns its `Value` as text, or `Completed.` for a command that 
 block for each attachment: an image or audio block for an `image/` or `audio/` media type, and an embedded blob for
 any other. An attachment goes out as base64, a third larger than its bytes, and a model service refuses an image above 5
 MB of base64, so `CommandMcpServerOptions.MaxAttachmentBytes` bounds one attachment, below that limit by default (`null`
-sets no bound). A run with a larger attachment has already run, and the agent gets a `TooLarge` error that names the
+sets no bound).
+
+A run with a larger attachment has already run, and the agent gets a `TooLarge` error that names the
 limit and none of its attachments, so a command that captures an image takes a size argument and keeps below the bound
-itself. Every other outcome is a tool error whose text starts with the outcome, so an agent tells a missing command
+itself.
+
+Every other outcome is a tool error whose text starts with the outcome, so an agent tells a missing command
 from an unavailable one and from arguments that do not bind:
 
 ```text

@@ -40,7 +40,7 @@ itself while it is still the newest reports `Canceled` too, so a controller tell
 for from one that it did not by the state it holds, not by the outcome alone.
 
 `KeyedLatestRequestGate<TKey>` applies the same rule per key. A comparer given to the constructor decides which
-keys share a slot, and `Begin` returns a lease whose token a newer request for the key, `Cancel` or the caller's
-token cancels, so a host awaits its work inside `using` and releases the slot when the request settles.
+keys share a request, and `Begin` returns a lease whose token a newer request for the key, `Cancel` or the caller's
+token cancels, so a host awaits its work inside `using` and releases the lease when the request settles.
 `CancelAll` closes the gate: a request that begins afterwards gets an already canceled lease. Closing never
 waits for a request in flight.

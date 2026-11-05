@@ -108,7 +108,7 @@ The owner also keeps the recovery baseline current:
 ## The snapshot tracker
 
 `FileSnapshotTracker` tracks the last known file set of a root so that a recovery reports a delta instead of a
-full rescan. A capture claims an ordering ticket before the walk, and an apply that claimed a later slot wins, so
+full rescan. A capture claims an ordering ticket before the walk, and an apply that claimed a later ticket wins, so
 a recovery capture cannot resurrect a stale entry over a concurrent apply's commit. A capture against a
 briefly-missing root keeps the previous snapshot instead of installing an empty one, which would make the next
 delta report every file as created.

@@ -1,9 +1,15 @@
 # Nickelony.Toolkit.AsyncCoordination.Wpf
 
-WPF adapter for the UI-dispatcher contract of
+**The WPF adapter for the UI-dispatcher contract** of
 [`Nickelony.Toolkit.AsyncCoordination`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/README.md):
-it wraps a WPF `Dispatcher` as an `IUiDispatcher`, so a package that takes one runs its callbacks on the UI thread of a
-host with no code editor. It depends on `Nickelony.Toolkit.AsyncCoordination` and WPF and targets `net8.0-windows`.
+it wraps a WPF `Dispatcher` as an `IUiDispatcher`, so a package that takes one runs its callbacks on the UI thread of
+a host with no code editor.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.AsyncCoordination.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.AsyncCoordination.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It depends on `Nickelony.Toolkit.AsyncCoordination` and WPF and targets `net8.0-windows`.
 
 ## Getting started
 

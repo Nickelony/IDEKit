@@ -1,8 +1,14 @@
 # Nickelony.CodeKit.LanguageFeatures
 
-Editor- and protocol-agnostic language-feature contracts and payload records for editor hosts and language
-tooling. It depends on `Nickelony.CodeKit.Text` for snapshots, ranges, and text primitives, and targets `net8.0`
-with nullable reference types. The behavior that drives these contracts in an editor lives in
+**Editor- and protocol-agnostic language-feature contracts and payload records** for editor hosts and language
+tooling.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.LanguageFeatures.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.LanguageFeatures)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It depends on `Nickelony.CodeKit.Text` for snapshots, ranges, and text primitives, and targets `net8.0` with nullable
+reference types. The behavior that drives these contracts in an editor lives in
 `Nickelony.CodeKit.LanguageFeatures.Controllers`, and the language-server provider lifecycle lives in
 `Nickelony.Lsp.Provider.Abstractions`.
 

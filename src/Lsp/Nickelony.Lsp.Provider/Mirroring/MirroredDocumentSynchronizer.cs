@@ -2,16 +2,16 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Mirrors the host's documents to the language server through one scheduler slot per document.</summary>
+/// <summary>Mirrors the host's documents to the language server through one lane per document.</summary>
 /// <remarks>
 /// <para>
-/// Every operation on one document runs in that document's scheduler slot, so the tracked record, the server copy and the temporary request leases
-/// never see two operations at once. A slot never starts the connection: each entry point ensures it before the slot runs and the slot only observes
+/// Every operation on one document runs in that document's lane, so the tracked record, the server copy and the temporary request leases
+/// never see two operations at once. An operation never starts the connection: each entry point ensures it before the operation runs and the operation only observes
 /// the readiness snapshot, because a restart replays the tracked documents through the same scheduler.
 /// </para>
 /// <para>
 /// Each entry point reserves its place among the calls on the document when the host makes the call, and only then waits
-/// for the connection, so the calls reach the document's slot in the order the host made them, whichever order their waits end in. A call completes
+/// for the connection, so the calls reach the document's lane in the order the host made them, whichever order their waits end in. A call completes
 /// its reservation on every exit path: an update when it has joined the scheduler, so a later update can still supersede it, and the other calls
 /// when they have finished.
 /// </para>
@@ -101,7 +101,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <summary>Tells the server in the background that the file of a tracked document was written.</summary>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <remarks>
-	/// The save takes its place among the calls on the document when the host makes it, and it runs in the document's slot, so it reaches the
+	/// The save takes its place among the calls on the document when the host makes it, and it runs on the document's lane, so it reaches the
 	/// server after every change the host made before it. It never starts the connection and does not refresh the document, because it changes no text.
 	/// </remarks>
 	internal void Save(string filePath)
@@ -162,7 +162,7 @@ internal sealed class MirroredDocumentSynchronizer
 		return result.Succeeded;
 	}
 
-	/// <summary>Ensures the connection outside the document's scheduler slot and then opens the document.</summary>
+	/// <summary>Ensures the connection outside the document's lane and then opens the document.</summary>
 	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
 	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
@@ -170,14 +170,14 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <param name="content">The initial document content.</param>
 	/// <remarks>
 	/// <para>
-	/// The connection must be ensured before a slot runs: a restart replay queues per-document scheduler operations,
-	/// and queueing them from inside a slot is rejected by the scheduler and can deadlock the slot's own lane while it waits on the startup lock.
-	/// A slot therefore never starts the connection itself; it only observes <see cref="ProviderLifecycleCoordinator.IsConnectionReady"/>
+	/// The connection must be ensured before an operation runs: a restart replay queues per-document scheduler operations,
+	/// and queueing them from inside an operation is rejected by the scheduler and can deadlock the operation's own lane while it waits on the startup lock.
+	/// An operation therefore never starts the connection itself; it only observes <see cref="ProviderLifecycleCoordinator.IsConnectionReady"/>
 	/// after this flow returns.
 	/// </para>
 	/// <para>
 	/// Unlike an update, an open cannot be re-established by a later operation that supplies content:
-	/// the open lease the host acquired must not be dropped. When the open's slot ran while a startup or a restart replay owned the tracked records,
+	/// the open lease the host acquired must not be dropped. When the open's operation ran while a startup or a restart replay owned the tracked records,
 	/// or while the provider had cleared its startup flag but the client was still ready, this flow retries the open while a new startup settles,
 	/// up to <see cref="MaxOpenDeferralRetries"/> retries. A retry whose start fails records the open locally for the next replay unless the client
 	/// is ready or a replay is pending, and a connection that keeps failing leaves the open unapplied like every other failed-startup operation.
@@ -238,7 +238,7 @@ internal sealed class MirroredDocumentSynchronizer
 		}
 	}
 
-	/// <summary>Ensures the connection outside the document's scheduler slot and then synchronizes the latest update.</summary>
+	/// <summary>Ensures the connection outside the document's lane and then synchronizes the latest update.</summary>
 	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
 	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
@@ -246,7 +246,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <param name="content">The latest content of the document.</param>
 	/// <remarks>
 	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/> for why the connection is ensured
-	/// outside the slot.
+	/// outside the lane.
 	/// </remarks>
 	private async Task UpdateDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
@@ -293,8 +293,8 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <remarks>
-	/// The slot sends nothing unless the tracker holds the document open on the server, so a save of a document the server does not hold, or of one a
-	/// restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text of the last change the slot sent.
+	/// The operation sends nothing unless the tracker holds the document open on the server, so a save of a document the server does not hold, or of one a
+	/// restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text of the last change the operation sent.
 	/// A send that fails with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks the connection unavailable, as a failed
 	/// open or change does; the tracked server copy stays as it is, because a save changes no text.
 	/// </remarks>
@@ -425,7 +425,7 @@ internal sealed class MirroredDocumentSynchronizer
 		try
 		{
 			// The latest-update node runs the synchronization as the scheduled operation itself. Queueing an inner
-			// per-document operation from inside the delegate would deadlock the document's lane, so the in-slot
+			// per-document operation from inside the delegate would deadlock the document's lane, so the in-operation
 			// synchronization must not enqueue again.
 			Task queued = _scheduler.EnqueueLatestUpdateAsync(
 				filePath,
@@ -460,7 +460,7 @@ internal sealed class MirroredDocumentSynchronizer
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
 			// The tracked synchronization was already invalidated by the send-site catch inside the operation;
-			// invalidating again here would run after the lane slot released and could mark the document closed
+			// invalidating again here would run after the lane released it and could mark the document closed
 			// after a queued operation already reopened it. A disposal race needs no unavailable transition, and
 			// TrySetState ignores one anyway.
 			if (!_context.Disposal.IsDisposed)
@@ -518,7 +518,7 @@ internal sealed class MirroredDocumentSynchronizer
 		}
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
-			// Already invalidated by the send-site catch inside the per-document scheduler slot; see
+			// Already invalidated by the send-site catch inside the per-document lane; see
 			// SynchronizeLatestDocumentAsync. A disposal race needs no unavailable transition.
 			if (!_context.Disposal.IsDisposed)
 				_lifecycle.MarkConnectionUnavailable();
@@ -528,7 +528,7 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>
-	/// Synchronizes one document while its scheduler slot is already held and refreshes the language-specific state after a sent notification
+	/// Synchronizes one document while its lane is already held and refreshes the language-specific state after a sent notification
 	/// that the mode refreshes.
 	/// </summary>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
@@ -543,7 +543,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <param name="cancellationToken">A token that can cancel the synchronization.</param>
 	/// <returns>The synchronization result: how far the synchronization got, and the tracked document when one remains.</returns>
 	/// <remarks>
-	/// The slot must not start or restart the connection; the entry points ensure it before the slot runs
+	/// The operation must not start or restart the connection; the entry points ensure it before the operation runs
 	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/>).
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentInSlotAsync(
@@ -631,8 +631,8 @@ internal sealed class MirroredDocumentSynchronizer
 		bool shouldTrackLocallyWhileUnavailable = mode.AcquiresOpenLease || _documents.IsTrackedNormalized(filePath);
 		bool includeChangeRange = _client?.NegotiatedCapabilities.TextDocumentSyncKind == TextDocumentSyncKind.Incremental;
 
-		// A slot never starts or restarts the connection: the entry points ensure it before the slot runs (see
-		// EnsureConnectionStartedAsync and OpenDocumentAsync), and the slot only observes the readiness snapshot.
+		// An operation never starts or restarts the connection: the entry points ensure it before the operation runs (see
+		// EnsureConnectionStartedAsync and OpenDocumentAsync), and the operation only observes the readiness snapshot.
 		if (!_lifecycle.IsConnectionReady)
 		{
 			// A restart attempt or a pending replay owns the tracked records, and a commit that lands after the replay

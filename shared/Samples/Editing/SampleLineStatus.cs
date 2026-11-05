@@ -34,8 +34,6 @@ internal sealed class SampleLineStatus : IDisposable
 		_bookmarks.Changed += (_, _) => SaveBookmarks();
 	}
 
-	/// <summary>The one-based numbers of the bookmarked lines.</summary>
-	/// <summary>The text of the file as it was last loaded or saved, which unsaved edits are measured against.</summary>
 	/// <summary>The one-based numbers of the lines that differ from the saved baseline.</summary>
 	internal IReadOnlyList<int> ChangedLines => _unsavedChanges.GetMarkedLineNumbers();
 

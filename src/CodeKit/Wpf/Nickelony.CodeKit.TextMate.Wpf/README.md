@@ -1,11 +1,16 @@
 # Nickelony.CodeKit.TextMate.Wpf
 
-TextMate syntax highlighting for AvalonEdit editors, built on `Nickelony.CodeKit.Editor.Wpf` and
-TextMateSharp. It is a thin layer over TextMateSharp: it ships no tokenizer, no grammar data, and no
-host-specific concepts - a host supplies the token theme and the grammar. It targets `net8.0-windows`
-(WPF), depends on the neutral `Nickelony.CodeKit.TextMate` package (the token theme model and the
-scope-ranking rule engine), and references TextMateSharp, `Nickelony.Toolkit.AsyncCoordination.Wpf` for the
-UI dispatcher and `Microsoft.Extensions.Logging.Abstractions` for the session's optional logger.
+**TextMate syntax highlighting for AvalonEdit editors**, built on `Nickelony.CodeKit.Editor.Wpf` and TextMateSharp.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.TextMate.Wpf.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.TextMate.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It is a thin layer over TextMateSharp: it ships no tokenizer, no grammar data, and no host-specific concepts - a host
+supplies the token theme and the grammar. It targets `net8.0-windows` (WPF), depends on the neutral
+`Nickelony.CodeKit.TextMate` package (the token theme model and the scope-ranking rule engine), and references
+TextMateSharp, `Nickelony.Toolkit.AsyncCoordination.Wpf` for the UI dispatcher and
+`Microsoft.Extensions.Logging.Abstractions` for the session's optional logger.
 
 ## Getting started
 

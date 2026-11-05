@@ -72,6 +72,21 @@ framework and owns these parts:
   guide](ArchitectureGuide.md#internals)).
 - Keep a new language package that small and raise members to public only when a host needs them.
 
+### What a new package touches
+
+A new language package is a project below `src/Lsp/` with a test project, a readme, both `PublicAPI` baselines and an
+entry in `Nickelony.slnx`. The guards of `tests/Nickelony.Repository.Tests` keep these lists in step with it:
+
+- `HostAgnosticPackageNames` in `Directory.Build.targets` names the package, so the build refuses a UI-framework
+  reference in it.
+- The dependency diagram of the root `README.md` gets a line for the package, and the import map of the
+  [consumer integration guide](ConsumerIntegration.md#packages-and-imports-by-feature) gets a row.
+- `ProjectReferenceGuardTests` lists what a language package may reference, so a reference outside that list is a
+  decision made there. The package needs no row of its own.
+- `FolderCycleGuardTests` lists a package whose source sits at the package root, as the Lua package's does.
+- `PublicSurfaceGuardTests` gives a public type that no other library or sample names a row with the reason it stays
+  public.
+
 ### Sharing a server across languages
 
 When several languages share one server binary, one factory serves them all. It takes a language selector (for
@@ -357,6 +372,12 @@ A feature the framework lacks is added to the framework as a slice of the same s
    member that guards its arguments and passes the call on. A request-to-wire mapping of one
    statement stays inline in the provider; a longer one is a static `{Feature}ContextConversion` beside the
    response parser, as `CompletionContextConversion` is, so the provider reads as a descriptor, a send and a parse.
+4. The aggregate member. The feature contract lives in `Nickelony.CodeKit.LanguageFeatures` and
+   `ILanguageServerFeatureProvider` inherits it, so the sealed `LanguageServerFeatureProvider` gains the public member
+   in `LanguageServerFeatureProvider.Features.cs`, which calls the internal provider.
+5. The composition. `ProviderComposition` creates the internal provider over the request pipeline and exposes it, as it
+   does `HoverProvider`.
+6. The baselines. Each new public member goes into the `PublicAPI.Unshipped.txt` of its package.
 
 The pipeline accepts a reference-type or value-type `TResponse`. It classifies the outcome from the
 request rather than the response value, so a value-type response needs no null check. A reference-type
@@ -511,10 +532,10 @@ one, and never let an event for generation N affect generation N+1.
 - A close deferred because a request lease was still active completes when that lease is released.
 - Forward `didClose` only when a server session is running: starting a server merely to close a document is
   wasteful and can race disposal.
-- Closes run in the document's own scheduler slot and recheck the tracked state, so a close that arrives
+- Closes run in the document's own lane and recheck the tracked state, so a close that arrives
   during a restart replay still closes a document the replay reopened instead of leaving a phantom
   server-open copy.
-- The calls on one document reach its scheduler slot in the order the host made them, also while an earlier call
+- The calls on one document reach its lane in the order the host made them, also while an earlier call
   waits for the connection to start. A close made after an open therefore closes the document that open opened,
   and a close or an open ends the updates of its document that still wait for the connection, so an update made
   before a close cannot recreate the record the close removed. A save likewise reaches the server after every change

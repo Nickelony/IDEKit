@@ -120,7 +120,7 @@ public sealed class LanguageServerFeatureProviderTests
 		provider.UpdateDocument(s_filePath, UpdatedContent);
 
 		// A request for the same document queues behind the skipped change, so its completion proves the
-		// skipped change's slot finished.
+		// skipped change's operation finished.
 		Assert.IsNull(
 			await provider
 				.GetHoverAsync(
@@ -163,7 +163,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		// Two skipped changes on the same connection generation. A request does not wait for the calls the host made before it, so the hover can
-		// return while the change before it still waits for its slot; the test waits for the log entry of the second skip instead.
+		// return while the change before it still waits for its turn on the lane; the test waits for the log entry of the second skip instead.
 		provider.UpdateDocument(s_filePath, UpdatedContent);
 
 		Assert.IsNull(

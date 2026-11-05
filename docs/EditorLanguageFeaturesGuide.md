@@ -35,6 +35,34 @@ observes an in-flight request through the task that `RequestAsync` returns. Sign
 popup, an in-flight request, or a scheduled request. Because the unions differ, neither controller exposes
 these flags as separate pass-through properties; a host reads `CurrentPresentation`.
 
+## From an editor to a language server
+
+The controllers ask the contracts of `Nickelony.CodeKit.LanguageFeatures`, and `LanguageServerFeatureProvider` of
+`Nickelony.Lsp.Provider` implements all of them over one language-server session. A host creates the provider for
+its language and hands it to the factories as the provider of each feature:
+
+```csharp
+using Nickelony.Lsp.Lua;
+using Nickelony.Lsp.Provider;
+
+// The provider starts the server lazily, on the first document or request, so constructing it never blocks.
+using var provider = new LanguageServerFeatureProvider(
+    LuaLanguageServerProfileFactory.Create(),
+    workspaceRootDirectoryPaths: [workspaceRoot],
+    serverExecutablePath: luaLanguageServerPath);
+
+provider.OpenDocument(documentId, editor.Text);
+
+// The provider is an ICompletionProvider, so it is the provider argument of CompletionControllerFactory.Create.
+```
+
+For C# or Visual Basic, `RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp)` replaces the Lua profile.
+The host calls `UpdateDocument` when the text changes and `CloseDocument` when it closes the file. A host with a
+document store lets a `DocumentSynchronizer` make those calls
+([mirroring documents](DocumentViewsGuide.md#mirroring-documents-to-a-language-server)), and the
+[consumer integration guide](ConsumerIntegration.md#construction-and-disposal) owns the lifecycle and disposal of the
+provider.
+
 ## Host wiring
 
 The controllers and presenters are hook-driven: they take hooks for the host's decisions, so a host wires them to
@@ -47,8 +75,21 @@ The controllers and their factories take their arguments in the order of
 controller takes the engine fact (a pointer source, a caret delegate) in place of the text area and its required
 dispatcher before the options. The hover, signature help and code-action controllers take the
 provider as a constructor argument, so a host does not rebuild the request in a callback; its hook builds the
-request record and may veto it. Completion takes its provider and the document identifier the same way, and
-its `CompletionSessionKernel` turns the provider's items into a decision.
+request record and may veto it.
+
+Gesture and popup-precedence policy stays in the host: "Ctrl+Space input", "F12 for go-to-definition", or
+"do not show hover while another popup is open" are a few lines of host code and are deliberately not part of
+the package. The Ctrl+click gesture is binding code, because it claims the press before the editor's selection
+handler sees it ([definition navigation](#definition-navigation)).
+
+The hover and signature-help presenters own the closes every popup shares, so a host decides precedence before
+a show: a `BuildDecision` hook declines a hover while another popup is open, and the host calls `Dismiss` on the
+signature-help controller when its own popup takes over.
+
+### Completion
+
+Completion takes its provider and the document identifier the same way, and its `CompletionSessionKernel` turns the
+provider's items into a decision.
 
 Completion is neutral the same way, with the window half in a presenter. `CompletionPresenter` takes the text area, a
 `CompletionPresentationOptions` bag (its window and tooltip themes, its `CompletionWindowOptions`, its
@@ -71,15 +112,6 @@ member, so a host passes each to the type that reads it.
 A host with another editor constructs `CompletionController` over a delegate that captures the document text and
 the caret as a `CompletionEditorContext` and an `ICompletionPresenter` that shows the decisions, and forwards
 each typed character to `HandleCharacterTyped` and the replacement of its document to `HandleDocumentReplaced`.
-
-Gesture and popup-precedence policy stays in the host: "Ctrl+Space input", "F12 for go-to-definition", or
-"do not show hover while another popup is open" are a few lines of host code and are deliberately not part of
-the package. The Ctrl+click gesture is binding code, because it claims the press before the editor's selection
-handler sees it ([definition navigation](#definition-navigation)).
-
-The hover and signature-help presenters own the closes every popup shares, so a host decides precedence before
-a show: a `BuildDecision` hook declines a hover while another popup is open, and the host calls `Dismiss` on the
-signature-help controller when its own popup takes over.
 
 `CompletionWindowOptions.PreventActivation` keeps the completion window from taking the editor's keyboard
 focus: the presenter makes the window non-activating and installs explicit click selection, so a click in
@@ -143,6 +175,8 @@ var hooks = new CompletionPresenterHooks
   navigable only while the result keeps the text it received ([snippet commits](#snippet-commits)).
 - The hooks reach only the default adapter, so a `CompletionItemFactory` that wraps its items in
   `CompletionItemAdapter` passes them to the adapter's constructor.
+
+### Hover and signature help
 
 The hover and signature help controllers are neutral: `HoverControllerFactory.Create` and
 `SignatureHelpControllerFactory.Create` take the text area they serve, the provider of the feature, and the

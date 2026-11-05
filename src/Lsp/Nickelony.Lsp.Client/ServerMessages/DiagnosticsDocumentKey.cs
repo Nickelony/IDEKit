@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Client;
 /// The identity and its comparer are shared by the pending-diagnostics coalescing of the server-message dispatcher,
 /// the diagnostics coalescer and each subscriber's pending-payload dictionary, so they coalesce the same logical document
 /// the same way. Carrying the key itself, rather than only its <see cref="Value"/>, lets each subscriber apply the same identity as the dispatcher
-/// and the coalescer, so two case variants of one path on a case-insensitive host cannot occupy two subscriber slots.
+/// and the coalescer, so two case variants of one path on a case-insensitive host cannot occupy two subscriber entries.
 /// </remarks>
 internal readonly record struct DiagnosticsDocumentKey(bool IsLocalPath, string Value)
 {

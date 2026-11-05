@@ -1,10 +1,16 @@
 # Nickelony.CodeKit.Editor.Wpf
 
-A WPF editor binding in the `Nickelony.CodeKit` family: it binds the dependency-free
-`Nickelony.CodeKit.Editor` contracts to an AvalonEdit `TextEditor`. The binding provides programmatic edits, line
-operations, configurable auto-closing, navigation, line comments, bookmarks, change markers, offset clamping,
-diagnostic underlines, and the navigation target that lets a quick-pick mode move the caret of the editor. It
-targets `net8.0-windows` (WPF) and depends on AvalonEdit, `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text`.
+**A WPF editor binding in the `Nickelony.CodeKit` family**: it binds the dependency-free
+`Nickelony.CodeKit.Editor` contracts to an AvalonEdit `TextEditor`.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Editor.Wpf.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Editor.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The binding provides programmatic edits, line operations, configurable auto-closing, navigation, line comments,
+bookmarks, change markers, offset clamping, diagnostic underlines, and the navigation target that lets a quick-pick
+mode move the caret of the editor. It targets `net8.0-windows` (WPF) and depends on AvalonEdit,
+`Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text`.
 
 ## Getting started
 

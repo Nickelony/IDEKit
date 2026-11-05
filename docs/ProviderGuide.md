@@ -35,7 +35,7 @@ a `with` expression; each property validates its value when it is assigned and t
 `ArgumentOutOfRangeException` for one outside its supported range.
 
 `PathComparison` is the one comparison under which the provider decides that two paths are one document: the
-tracked documents, the per-document scheduling and cancellation slots, the pending closes, and the workspace
+tracked documents, the per-document lanes and request keys, the pending closes, and the workspace
 change buffers all take it from the options. A host with a case-sensitive store sets
 `LocalPathComparisonPolicy.CaseSensitive`, because the platform default is an operating-system assumption, not
 a probe of the volume. The provider hands the value to the client it creates, which rejects duplicate workspace roots
@@ -131,10 +131,12 @@ code navigation. Wire DTOs follow the `*Response`/`*Payload` rule.
 The package uses one flat namespace (`Nickelony.Lsp.Provider`); folders express slice ownership
 only. A feature folder (`Completion/`, `Hover/`, `Navigation/` and so on) holds the internal provider of that
 feature, its response parser, and its converters, and `Markup/` and `Ranges/` hold only the rules several
-features share. The provider's cross-cutting partials sit at the project root, `Session/` holds the context and the services that
+features share.
+
+The provider's cross-cutting partials sit at the project root, `Session/` holds the context and the services that
 every collaborator shares, and the role folders that the slice guard lists keep role names. `ParsedDiagnostics`
-and the `DiagnosticEntry` it holds live in `Diagnostics/`; the document tracker caches them through a payload
-slot that the diagnostics slice declares. A file keeps one top-level type, except where
+and the `DiagnosticEntry` it holds live in `Diagnostics/`; the document tracker caches them through a
+`PayloadSlot` that the diagnostics slice declares. A file keeps one top-level type, except where
 [rule C9](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#contracts-and-shapes) lets a type
 share its file with the enum or record that describes one of its members, as `WindowMessage` does with
 `WindowMessageKind`. The [internals guide](LanguageServerInternals.md#provider-folder-order) lists the direction in

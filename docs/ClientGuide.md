@@ -38,8 +38,10 @@ standard streams. Its `StdioLanguageServerTransportOptions` hold the launch sett
 directory (the executable's directory unless set), the environment variables, and the child-process lifetime
 guard. The guard is an `IChildProcessLifetimeGuard` that `ChildProcessLifetimeGuardFactory` returns once per connect:
 on Windows the default joins the child to a shared kill-on-close job object and every other platform uses a no-op, so a
-host that owns a container or job of its own supplies a factory that binds the child to it. Supply a custom `ILanguageServerTransport` to reach a server over another channel, for example one the
-host already spawned, a local socket, or an in-memory pair; such a client names no executable at all.
+host that owns a container or job of its own supplies a factory that binds the child to it.
+
+Supply a custom `ILanguageServerTransport` to reach a server over another channel, for example one the host already
+spawned, a local socket, or an in-memory pair; such a client names no executable at all.
 
 A transport receives a `LanguageServerConnectRequest`, which carries the client's logger, and returns an
 `ILanguageServerConnection` (the read and write streams plus the optional server process). What to connect to
@@ -111,7 +113,9 @@ The `initialize` payload is normalized to the capabilities the client services:
 Every LSP DTO and its `JsonConverter` lives in the `Nickelony.Lsp.Protocol` package, one folder per feature, in
 the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
 `Nickelony.Lsp.Client` only; protocol-level code, such as a custom request sent through
-`SendRequestAsync`, imports the wire namespace as well. The wire model is the contract between the client and
+`SendRequestAsync`, imports the wire namespace as well.
+
+The wire model is the contract between the client and
 the provider framework, and it is a package of its own, so code that reads or writes the same messages takes it
 without taking the client. The converters are internal: `LspSerialization` is the one public entry point, and it
 builds the serializer options that read and write the messages. The conventions:

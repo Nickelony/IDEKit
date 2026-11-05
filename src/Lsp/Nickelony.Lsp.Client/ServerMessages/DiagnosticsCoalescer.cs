@@ -29,7 +29,7 @@ internal sealed class DiagnosticsCoalescer
 	private readonly DrainWorker _worker;
 
 	// The dictionary shares the document-key comparer: a file URI coalesces on its normalized local path under the client's path
-	// comparison - so a case-only path difference cannot produce duplicate coalescing slots on a case-insensitive host - while any
+	// comparison - so a case-only path difference cannot produce duplicate coalescing entries on a case-insensitive host - while any
 	// other URI compares ordinally.
 	private readonly ConcurrentDictionary<QueueKey, QueuedDiagnostics> _pendingDiagnostics;
 
@@ -113,7 +113,7 @@ internal sealed class DiagnosticsCoalescer
 		if (!string.IsNullOrWhiteSpace(parameters.Uri))
 			return new(connectionGeneration, DiagnosticsDocumentKey.FromUri(parameters.Uri));
 
-		// A payload without a URI has no document identity to coalesce on, so every one gets its own slot.
+		// A payload without a URI has no document identity to coalesce on, so every one gets its own entry.
 		return new(connectionGeneration, new DiagnosticsDocumentKey(false, "diagnostics:" + Interlocked.Increment(ref _fallbackSequence)));
 	}
 }

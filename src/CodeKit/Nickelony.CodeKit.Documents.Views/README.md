@@ -1,8 +1,23 @@
 # Nickelony.CodeKit.Documents.Views
 
-UI-framework-free document-view coordination for the `Nickelony.CodeKit.Documents` document store, with nullable reference types. It owns the document-view contract (`IDocumentView`), the editor view base that implements it (`DocumentTextViewBase`) and the coordinator (`DocumentViewCoordinator`, in the `Coordination` namespace) that synchronizes attached views with tracked documents.
+**UI-framework-free document-view coordination** for the `Nickelony.CodeKit.Documents` document store, with nullable
+reference types.
 
-It is the view slice of the document store, split out so a host that only needs the document store (a headless server, a tool, a service) can adopt the [document store](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md) without the view contracts. It depends on that package, on [Text](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Text/README.md) for the text primitives the snapshot content uses, and on the [language-feature contracts](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/README.md) for the `WorkspaceEdit` that `WorkspaceEditApplier` applies and the `IDocumentSynchronizationTarget` that `DocumentSynchronizer` mirrors documents to.
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It owns the document-view contract (`IDocumentView`), the editor view base that implements it
+(`DocumentTextViewBase`) and the coordinator (`DocumentViewCoordinator`, in the `Coordination` namespace) that
+synchronizes attached views with tracked documents.
+
+It is the view slice of the document store, split out so a host that only needs the document store (a headless server,
+a tool, a service) can adopt the [document store](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md)
+without the view contracts. It depends on that package, on [Text](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Text/README.md)
+for the text primitives the snapshot content uses, and on the
+[language-feature contracts](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/README.md)
+for the `WorkspaceEdit` that `WorkspaceEditApplier` applies and the `IDocumentSynchronizationTarget` that
+`DocumentSynchronizer` mirrors documents to.
 
 ## Getting started
 

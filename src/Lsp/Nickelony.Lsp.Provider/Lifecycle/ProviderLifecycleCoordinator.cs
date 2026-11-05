@@ -89,7 +89,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <remarks>
 	/// The connection is ready when a client is present and ready, its most recent startup succeeded on the current connection generation,
 	/// and the provider is not disposed. The start path reads the same rule through <see cref="IsStartReady"/>: the provider's availability adds
-	/// the state check on top, and the per-document scheduler slots observe this snapshot instead of starting the connection themselves. The
+	/// the state check on top, and the per-document operations observe this snapshot instead of starting the connection themselves. The
 	/// conjunction deliberately repeats conditions that look implied by the provider state, because <see cref="MarkConnectionUnavailable"/>
 	/// invalidates the startup-succeeded flag before the state transition runs, so availability must not be reported during that transient window.
 	/// </remarks>
@@ -107,9 +107,9 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <param name="cancellationToken">A token that can cancel the startup, unless a restart shields it.</param>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Run this outside a document scheduler slot: a restart replays tracked documents by queueing per-document scheduler operations,
-	/// and queueing scheduler work from inside a slot is rejected by the scheduler and would deadlock the slot's own lane while it waits
-	/// on the startup lock. Document slots observe the connection readiness snapshot instead of starting the connection themselves. A caller writes
+	/// Run this outside a document lane: a restart replays tracked documents by queueing per-document scheduler operations,
+	/// and queueing scheduler work from inside an operation is rejected by the scheduler and would deadlock the operation's own lane while it waits
+	/// on the startup lock. Document operations observe the connection readiness snapshot instead of starting the connection themselves. A caller writes
 	/// provider state only for an attempt it owns, which begins once the caller holds the startup lock and finds no completed start to join.
 	/// A caller canceled earlier writes nothing, so a start that completed while it waited stays ready. A canceled owner marks the provider
 	/// unavailable unless its own start had already completed.
@@ -213,7 +213,7 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Ensures the connection is running before an operation enters its per-document scheduler slot, containing the startup failure modes a slot
+	/// Ensures the connection is running before an operation enters its per-document lane, containing the startup failure modes an operation
 	/// cannot recover from.
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
@@ -258,7 +258,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <remarks>
 	/// The decision and the commit run under the startup lock, which a start holds from its replay snapshot to its completion,
 	/// so a start can neither snapshot nor finish between them. The lock is only tried, because a start replays through the document
-	/// slots and a slot that waited on it would deadlock its own lane. A ready client is skipped because only a start that finds the client
+	/// lanes and an operation that waited on it would deadlock its own lane. A ready client is skipped because only a start that finds the client
 	/// down takes a replay snapshot, so a commit made then would never be replayed and would leave the tracker claiming a copy that the live session
 	/// never received.
 	/// </remarks>

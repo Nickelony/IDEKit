@@ -12,8 +12,8 @@ dotnet run --project samples/Nickelony.Samples.Avalonia -- C:\path\to\a\folder
 
 The editor opens the folder that its first argument names, or the `Nickelony.Samples` folder of the temporary
 directory without one. It writes its starter files - a Lua script with a module in `lib`, a JSON settings file, a
-Markdown readme and a C# and a Visual Basic file - into the default folder, a new folder or an empty one, and
-leaves a folder of your own as it is. A starter file that is already there keeps its text, so delete it to get the
+Markdown readme and a C# and a Visual Basic file - into the default folder, a new folder or an empty one.
+It leaves a folder of your own as it is. A starter file that is already there keeps its text, so delete it to get the
 current template. A sample is not a package: nothing packs it and no library references it.
 
 ## How the source is laid out
@@ -116,11 +116,13 @@ executable as a server. The agent starts a second copy with `--mcp-relay`, which
 
 One window serves the bridge at a time, and a second one says so in the status line. The agent reads and edits through
 the commands of the window that `SampleWorkbench.IsExposedToAgents` allows, which are all of them except **Run > Run
-command**, because that command starts the program named in the settings, and an agent can edit the settings. Each
-command an agent can reach has a description that says what it does and when to prefer it, and `edit.replaceText` calls
-itself the safe way to edit. A command that finds, changes or moves answers with data, such as the matches of `find.inFiles` or
-the document after `edit.format`, and a command that cannot do its work ends as unavailable with the reason, so the status
-line is never the only place a failure shows. Each run shows in the **Output** tab, so you can watch what the agent does. The
+command**, because that command starts the program named in the settings, and an agent can edit the settings.
+
+Each command an agent can reach has a description that says what it does and when to prefer it, and `edit.replaceText`
+calls itself the safe way to edit. A command that finds, changes or moves answers with data, such as the matches of
+`find.inFiles` or the document after `edit.format`, and a command that cannot do its work ends as unavailable with the
+reason, so the status line is never the only place a failure shows. Each run shows in the **Output** tab, so you can
+watch what the agent does. The
 [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge) describes the
 bridge.
 
@@ -139,11 +141,12 @@ files have highlighting only until Roslyn starts. The status line names what ans
 - `NICKELONY_SAMPLE_ROSLYN_SERVER` names a Roslyn server to start with.
 
 An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the temporary directory, outside the
-workspace the server indexes, and each start restores a file of it that has gone missing, such as one a cleanup of the
-temporary directory removed, because a server that lacks one script rejects every request that needs it. A server starts when its provider first
-receives a document or a request, and one that fails to start reports it in the status line. The characters that open
-completion and signature help come from the server, so a `(` typed while it is still starting opens no signature popup,
-and the next one does. The build and the tests never need a server.
+workspace the server indexes. Each start restores a file of it that has gone missing, such as one a cleanup of the
+temporary directory removed, because a server that lacks one script rejects every request that needs it.
+
+A server starts when its provider first receives a document or a request, and one that fails to start reports it in the
+status line. The characters that open completion and signature help come from the server, so a `(` typed while it is
+still starting opens no signature popup, and the next one does. The build and the tests never need a server.
 
 A server also talks to the window besides its answers, through the `LanguageServerFeatureProviderHooks` that
 [`SampleLanguageServers`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs)

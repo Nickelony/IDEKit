@@ -250,8 +250,10 @@ names the package a common host references. Each package name links to its folde
   slices and the pieces each binding writes.
 - **The quick pick needs no editor.** `Nickelony.Toolkit.QuickPick*` and `Nickelony.Toolkit.FuzzyMatching` are
   `Toolkit` packages and reference no `CodeKit` package, so a host that wants a command palette in a view with no
-  editor takes `Nickelony.Toolkit.Commands`, `Nickelony.Toolkit.QuickPick*` and, for the shortcuts, `Nickelony.Toolkit.KeyBindings*`, and nothing from `CodeKit`. The
-  files mode lives in `Nickelony.Toolkit.QuickPick.Files`, the command mode in `Nickelony.Toolkit.QuickPick.Commands`, and the open editors, go to line and symbol modes live in
+  editor takes `Nickelony.Toolkit.Commands`, `Nickelony.Toolkit.QuickPick*` and, for the shortcuts,
+  `Nickelony.Toolkit.KeyBindings*`, and nothing from `CodeKit`.
+- **The modes of the quick pick live with what they list.** The files mode lives in `Nickelony.Toolkit.QuickPick.Files`,
+  the command mode in `Nickelony.Toolkit.QuickPick.Commands`, and the open editors, go to line and symbol modes live in
   the `CodeKit` packages that own what they list.
 - **Document views are optional.** The document packages split the document store
   (`Nickelony.CodeKit.Documents`, usable headless) from view coordination
@@ -275,8 +277,8 @@ names the package a common host references. Each package name links to its folde
 - **`Nickelony.Toolkit.Subprocess` is batch-scoped by design**: one request runs
   one process to completion, and its redirected output is captured while the process
   runs. The output-drain grace period bounds the wait for the pipes to close after the exit.
-  There is no standard-input piping or streaming support; hosts that need interactive processes
-  drive `System.Diagnostics.Process` directly, and the LSP client lives in
+- **`Nickelony.Toolkit.Subprocess` has no interactive mode.** There is no standard-input piping or streaming support;
+  hosts that need interactive processes drive `System.Diagnostics.Process` directly, and the LSP client lives in
   `Nickelony.Lsp.Client`.
 
 ### Dependency diagram

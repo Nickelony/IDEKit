@@ -61,7 +61,7 @@ internal sealed class PerDocumentRequestCoordinator
 	/// <param name="requestKind">The request kind named in failure logs, for example <c>diagnostics</c>.</param>
 	/// <param name="cachedNoun">The cached payload named in failure logs, for example <c>diagnostics</c>.</param>
 	/// <param name="providerDisplayName">The provider display name used in failure logs.</param>
-	/// <param name="options">The provider options whose path comparison decides which paths share a request slot.</param>
+	/// <param name="options">The provider options whose path comparison decides which paths share a request key.</param>
 	/// <param name="logger">The logger that records a failed request.</param>
 	internal PerDocumentRequestCoordinator(
 		MirroredDocumentTracker documents,

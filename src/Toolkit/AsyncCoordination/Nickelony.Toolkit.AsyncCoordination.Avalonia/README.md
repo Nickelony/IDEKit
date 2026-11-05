@@ -1,10 +1,16 @@
 # Nickelony.Toolkit.AsyncCoordination.Avalonia
 
-Avalonia adapter for the UI-dispatcher contract of
+**The Avalonia adapter for the UI-dispatcher contract** of
 [`Nickelony.Toolkit.AsyncCoordination`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/README.md):
-it wraps an Avalonia `Dispatcher` as an `IUiDispatcher`, so a package that takes one runs its callbacks on the UI thread
-of a host with no code editor. It depends on `Nickelony.Toolkit.AsyncCoordination` and `Avalonia` and targets `net8.0`,
-unlike the Windows-only `Nickelony.Toolkit.AsyncCoordination.Wpf` sibling.
+it wraps an Avalonia `Dispatcher` as an `IUiDispatcher`, so a package that takes one runs its callbacks on the UI
+thread of a host with no code editor.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.AsyncCoordination.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.AsyncCoordination.Avalonia)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It depends on `Nickelony.Toolkit.AsyncCoordination` and `Avalonia` and targets `net8.0`, unlike the Windows-only
+`Nickelony.Toolkit.AsyncCoordination.Wpf` sibling.
 
 ## Getting started
 

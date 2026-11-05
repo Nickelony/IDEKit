@@ -41,11 +41,11 @@ public sealed partial class DocumentOperationSchedulerTests
 
 			_ =>
 			{
-				// The pending slot runs only after the running update finished; checking the release point inside the
+				// The pending update runs only after the running update finished; checking the release point inside the
 				// delegate keeps the serialization assertion free of timing windows.
 				Assert.IsTrue(
 					allowFirstToFinish.Task.IsCompleted,
-					"A pending latest-update slot must wait for the running update before it executes."
+					"A pending latest update must wait for the running update before it executes."
 				);
 
 				Interlocked.Increment(ref thirdStarted);
@@ -366,7 +366,7 @@ public sealed partial class DocumentOperationSchedulerTests
 		Task secondTask = scheduler.EnqueueLatestUpdateAsync(TestPaths.Script("test.ext"), _ => Task.CompletedTask);
 		secondQueued.TrySetResult(true);
 
-		// The enqueue superseded the running update in the slot; the cancel must still reach it instead of only
+		// The enqueue superseded the running update on the lane; the cancel must still reach it instead of only
 		// skipping the newer pending update.
 		scheduler.CancelLatestUpdate(TestPaths.Script("test.ext"));
 

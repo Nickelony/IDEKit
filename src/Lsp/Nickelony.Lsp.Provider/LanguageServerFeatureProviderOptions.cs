@@ -160,7 +160,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// defaults to <see cref="LocalPathComparisonPolicy.ForCurrentPlatform"/>.
 	/// </summary>
 	/// <remarks>
-	/// Every collection the provider keys by path - the tracked documents, their scheduling and cancellation slots,
+	/// Every collection the provider keys by path - the tracked documents, their lanes and their request keys,
 	/// the pending closes, and the workspace change buffers and snapshots - compares paths through this one value, so a host with a case-sensitive
 	/// store sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/> and two paths that differ only by case stay two documents.
 	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this value to the client it

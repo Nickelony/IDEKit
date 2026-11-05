@@ -22,7 +22,9 @@ client when they run, not while the composition is built.
 at once for a ready client and starts no process. Otherwise it takes the single-permit start lock, and a caller that
 waits for the lock checks readiness again. When an earlier start succeeded, the waiting caller reuses that session and
 gets a ready result. When the earlier start failed, the waiting caller starts its own attempt and gets that attempt's
-result, so a result never carries the failure of another caller's attempt. An attempt that fails, is canceled or times
+result, so a result never carries the failure of another caller's attempt.
+
+An attempt that fails, is canceled or times
 out disposes the session it created, and an attempt that failed with an exception returns it as the `Failure` of its
 result. A caller that is canceled while it waits for the lock has no attempt, so it throws `OperationCanceledException`
 and leaves the active session alone, and disposal ends such a wait with a result that is not ready and has no failure.
@@ -107,7 +109,9 @@ No public member returns these lines. `ConnectionSession` is internal, so a host
 line break fails the read instead of growing one string. `ConnectionSessionFactory.CreateMessageHandler` wraps the
 read stream of the connection in a `FrameBoundedReadStream`, which tracks the header lines of each frame as the
 bytes pass and throws as soon as the announced size, header block included, passes `MaxFrameBytes`. The message
-handler has buffered the header block and one read by then, and no content. The stream reads one `Content-Length`
+handler has buffered the header block and one read by then, and no content.
+
+The stream reads one `Content-Length`
 line per frame, in its plain form: digits with optional spaces or tabs around them, under the name in any letter
 case. StreamJsonRpc also reads a sign and other whitespace, matches the name in one letter case only and keeps the
 last of several lines, so the stream fails any other form, a second line and a line past its tracked window instead of
@@ -159,7 +163,7 @@ diagnostics) that the server sends to the client's subscribers through a chain o
   to the subscribers of its kind, so the events add and remove their handlers there and the router only routes.
 - A subscriber set drains each subscriber on its own background work item, so a subscriber sees one callback
   at a time, and a handler that throws is logged without stopping the later subscribers.
-- A `DrainWorker` runs each loop and wakes it on a bounded single-slot channel,
+- A `DrainWorker` runs each loop and wakes it on a bounded channel of capacity one,
   so bursty notifications collapse to one wake-up instead of an ever-growing queue.
 - A pass takes its snapshot of the pending payloads through the dictionary's own `ToArray`, which stays correct while
   payloads are queued from other threads. A copy that sizes its array from the count would throw when a payload
@@ -212,6 +216,22 @@ The Windows child-process guard places the server process in a job object with k
 not strand the server. The guard is injectable
 (`StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`); non-Windows platforms are a documented
 no-op.
+
+### Client folder order
+
+The client has one flat namespace too, so its folders carry the structure and `FolderCycleGuardTests` fails a cycle
+between them. The layers read as the [provider folder order](#provider-folder-order) explains them: a folder names only
+folders on the lines above it, `(root)` holds the types that the folders name, and `(composition)` holds the facade,
+`ClientComposition` and `ClientTeardown`.
+
+```text
+Configuration, Session, Transport
+(root)
+Handshake, ServerMessages
+Connection
+Lifecycle
+(composition)
+```
 
 ## Provider machinery
 
@@ -283,10 +303,10 @@ with the client's readiness, and both the start path and the readiness snapshot 
 
 `ProviderLifecycleCoordinator` runs the provider's startup and restart replay. One startup lock serializes
 startup and restart, so concurrent callers share one recovery flow. It never starts from inside a document's
-scheduler slot: a restart replays the tracked documents through per-document scheduler operations, and a slot
+lane: a restart replays the tracked documents through per-document scheduler operations, and an operation
 that queued one from inside itself would deadlock its own lane while it waits on the startup lock.
 
-While the client is down, a document slot records a document locally only through the coordinator, which
+While the client is down, a document operation records a document locally only through the coordinator, which
 decides and commits under the startup lock. It skips the commit while a start holds the lock, the client is
 ready, the provider is starting or failed, or a replay owns the tracked records. A synchronization that only
 committed locally reports that outcome, so an open does not retry it and a request counts the document as not
@@ -295,7 +315,7 @@ synchronized.
 A start holds the lock from
 its replay snapshot to its completion, so it never snapshots between the decision and the commit. Only a start
 that finds the client down takes the snapshot, so a commit made while the client is ready would never be
-replayed. The slot only tries the lock and never waits on it.
+replayed. The operation only tries the lock and never waits on it.
 
 The startup lock is never disposed. The semaphore allocates a kernel handle only when its wait handle is
 requested, so skipping the disposal avoids racing a start that still releases it.
@@ -478,7 +498,7 @@ the nested work, and a caller queues follow-up work after the operation complete
 Provider-owned work that must be detached from the operation that started it runs through
 `RunDetachedFromActiveContext`, which hides the operation from the gate, so it does not inherit that operation's
 re-entrancy scope (this is how the semantic-token refresh and diagnostics pull run without inheriting their
-document slot).
+document operation).
 
 ### Newest wins and admit until closed
 
@@ -489,12 +509,12 @@ A newer request replaces an older one in several places, and the older one meets
   keeps its order.
 - `KeyedLatestRequestGate` in `Nickelony.Toolkit.AsyncCoordination.Requests` keeps one cancellation source per key, and the provider keys it by
   document path through `PerDocumentRequestCoordinator`. A newer request cancels the older one while it runs.
-- `LatestRequestGate` in `Nickelony.Toolkit.AsyncCoordination.Requests` keeps one slot with no key. A newer request cancels the older one, and
+- `LatestRequestGate` in `Nickelony.Toolkit.AsyncCoordination.Requests` keeps one current request with no key. A newer request cancels the older one, and
   only the newest request may publish. It has no per-path ordering, path exclusivity or coalescing, so it is
   not a substitute for the scheduler.
 
 A task queue and a cancellation differ in what the older request does, so the scheduler stays apart from the
-two gates. The two gates share the cancel-the-older-request behavior and differ in whether a key picks the slot.
+two gates. The two gates share the cancel-the-older-request behavior and differ in whether a key picks the request to replace.
 
 Two kinds of gate admit work until they close, and they differ in what a close does with work in flight:
 
@@ -634,13 +654,13 @@ id only while the tracked version still equals the snapshot version.
 
 A request takes a request lease while it synchronizes its document, which happens only when the connection is
 ready and the capability gate, if any, passes. A `finally` block releases the lease through
-`DocumentRequestReleaseRunner`, so a canceled request still releases it, in the document's scheduler slot and
+`DocumentRequestReleaseRunner`, so a canceled request still releases it, in the document's lane and
 with no cancellation token.
 
 The release comes first, so the record becomes eligible for the close it deferred
-and for the idle trim, and both run in that slot. The trim evicts idle records beyond
+and for the idle trim, and both run in that operation. The trim evicts idle records beyond
 `LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments`, and `DocumentCloser` closes the server copy of
-each open record it evicts, after the slot and while the client is ready.
+each open record it evicts, after that operation and while the client is ready.
 
 `MirroredDocumentTracker.Close` reports `DocumentCloseOutcome.BusyWithRequests` when a close releases the
 last open lease while a request lease remains. `DocumentCloser` then records the pending close and
@@ -655,7 +675,7 @@ hop read the path.
 `PendingCloseTracker` remembers the pending closes. It lives beside the synchronizer and the closer rather
 than inside `MirroredDocumentTracker`, because the tracker would otherwise depend on scheduling and connection policy,
 so the tracker reports only the `BusyWithRequests` outcome of `Close` and the release paths. A claim and the
-re-mark that can follow it are two calls, so a caller runs them inside the document's scheduler slot.
+re-mark that can follow it are two calls, so a caller runs them inside the document's lane.
 
 `DocumentNotificationSender` turns a synchronization directive into `textDocument/didOpen`, `didChange` or
 `didClose`. A change carries the computed range under incremental synchronization, and the whole content under
@@ -672,7 +692,7 @@ the document, because the server answers requests by its URI.
 
 A start that finds the client not ready calls `MirroredDocumentTracker.PrepareForRestart`, which marks every
 tracked record closed. Only records with an open lease are replayed, in the tracker's enumeration order, which
-the code does not sort. Each replay runs in its own scheduler slot, one record at a time, and skips a record
+the code does not sort. Each replay runs in its own lane, one record at a time, and skips a record
 that is untracked, has lost its open lease, or is already open. A record held only by request leases is not
 replayed; its next synchronization reopens it.
 

@@ -124,7 +124,7 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 		_editor.TextArea.ApplyLocation(saved.Location, EditorFocusMode.LeaveUnchanged);
 
 		// Applying the location scrolls its line into view, which can differ from where the editor was scrolled to.
-		EditingSeam.SetScrollOffset(_editor, saved.HorizontalOffset, saved.VerticalOffset);
+		ScrollOffsetRestorer.Restore(_editor, saved.HorizontalOffset, saved.VerticalOffset);
 
 		_saved = null;
 	}

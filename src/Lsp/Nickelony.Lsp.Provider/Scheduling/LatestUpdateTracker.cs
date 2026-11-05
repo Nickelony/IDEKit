@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// A newer update supersedes the registered one without canceling it while it runs: the older update stays in its lane and is skipped
 /// when it has not started by its turn. A canceled update that has not started is skipped the same way, because the cancellation clears
-/// the registered slot.
+/// the registration.
 /// </para>
 /// <para>
 /// The members that change a registration run inside the scheduler's critical sections, so they require the caller to hold the scheduler's lock;
@@ -53,7 +53,7 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 	/// <remarks>
 	/// The caller must hold the scheduler's lock. A superseded registration must not run even when its pending start races
 	/// the enqueue that replaced it. The running registration stays tracked so a cancellation can reach an update that a superseding enqueue removed
-	/// from the newest slot while it kept running.
+	/// from the newest registration while it kept running.
 	/// </remarks>
 	internal CancellationTokenSource? Start(string normalizedFilePath, UpdateHandle registration)
 	{
@@ -91,7 +91,7 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 	/// <summary>Cancels the running update of a document path and stops its pending update from starting.</summary>
 	/// <param name="normalizedFilePath">The normalized document path.</param>
 	/// <remarks>
-	/// A pending update is skipped and settles without running its delegate, because the cancellation clears the registered slot. The running update
+	/// A pending update is skipped and settles without running its delegate, because the cancellation clears the registration. The running update
 	/// is canceled even when a newer update superseded it, so an enqueue cannot hide it from this call.
 	/// </remarks>
 	internal void Cancel(string normalizedFilePath)

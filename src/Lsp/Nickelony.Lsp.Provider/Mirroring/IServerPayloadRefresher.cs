@@ -12,8 +12,8 @@ internal interface IServerPayloadRefresher
 	/// <remarks>
 	/// The refresh runs detached from the document-sync pipeline: a stalled round trip must not delay the next change notification or the replay
 	/// of the remaining documents after a restart. It starts through <see cref="DocumentOperationScheduler.RunDetachedFromActiveContext"/>
-	/// so it does not inherit the enclosing scheduler slot's re-entrancy scope: a refresh that fails over to the connection-start path legitimately
-	/// queues per-document operations, which the slot-scoped guard would otherwise reject and count as a startup failure. The per-document request
+	/// so it does not inherit the enclosing lane's re-entrancy scope: a refresh that fails over to the connection-start path legitimately
+	/// queues per-document operations, which the operation-scoped guard would otherwise reject and count as a startup failure. The per-document request
 	/// coordinator that the refresher runs its requests through arbitrates per-document supersession.
 	/// </remarks>
 	void Trigger(MirroredDocumentSnapshot document);

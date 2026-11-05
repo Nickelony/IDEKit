@@ -407,7 +407,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// casing cannot be expressed through this member.
 	/// </para>
 	/// <para>
-	/// The rename is evaluated asynchronously, so its outcome is resolved against the tracked state its exclusive slot observes:
+	/// The rename is evaluated asynchronously, so its outcome is resolved against the tracked state its exclusive operation observes:
 	/// a rename whose source is not tracked, or whose destination is already tracked, is a no-op that leaves every pending
 	/// update in place. Only a completed rename cancels a stale update queued for the vacated old path; updates for the destination path stay queued
 	/// because they were requested after this call and carry newer content for the document's new identity. A completed rename keeps the open leases

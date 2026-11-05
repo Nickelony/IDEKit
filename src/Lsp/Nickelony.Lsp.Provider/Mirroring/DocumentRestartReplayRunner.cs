@@ -1,6 +1,6 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Reopens the documents that a restart captured, each through its own per-document scheduler slot.</summary>
+/// <summary>Reopens the documents that a restart captured, each through its own per-document lane.</summary>
 /// <remarks>
 /// A document that was closed or retracked while the restart was in flight is skipped, so a replay never leaves a phantom
 /// server-open record behind. A reopen that fails invalidates the tracked server copy, and the unfinished documents are handed back so a later
@@ -33,7 +33,7 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 	}
 
 	/// <summary>
-	/// Reopens the tracked documents captured before a restart, each through its own per-document scheduler slot so a concurrent close or retracking
+	/// Reopens the tracked documents captured before a restart, each through its own per-document lane so a concurrent close or retracking
 	/// cannot race the reopen.
 	/// </summary>
 	/// <param name="documents">The snapshots captured by the document tracker before the restart.</param>

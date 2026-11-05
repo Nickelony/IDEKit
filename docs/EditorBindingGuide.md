@@ -411,9 +411,23 @@ Dependency-respecting order (each step builds on the previous):
    desktop-convention display text) or the
    host's own command code.
 
-**Files that would fork first.** Most shared files port as-is behind the `#if` header. A third binding
-forks the files whose bodies carry engine-shaped structure rather than a type-name alias or a localized
-call shape, and forking one is an expected porting step. The drawing and measurement margins and the
+**A third engine.** The `#if AVALONIAEDIT` header of a shared file selects between two values, the Avalonia branch
+and the WPF `#else`, so a shared file does not compile for a third engine as it stands. A third engine takes these
+steps:
+
+1. Add its binding and test projects. Each states its name once in `<EditorEngine>`, and `Directory.Build.targets`
+   defines a symbol for the new value, as it defines `AVALONIAEDIT` for `Avalonia`.
+2. Give every shared file a third branch: an `#elif` for the new symbol between the two branches of its header, or,
+   where the body diverges, an own file of the new project by the
+   [sharing order](EditorSharingGuide.md#2-the-shared-source-shape-lever-b).
+3. Write the seams, the forks and the partial halves of the new project with the member names of the existing ones,
+   so the shared code calls them unchanged.
+4. Add the engine to the lists the guards read, `ProjectGraph.Engines` and the families of `EngineParityGuardTests`.
+5. Follow the bring-up order and the test layering of this section.
+
+**Files that would fork first.** A third binding forks the files whose bodies carry engine-shaped structure rather
+than a type-name alias or a localized call shape, and forking one is an expected porting step. The drawing and
+measurement margins and the
 window and tooltip access pairs are listed under
 [what stays per-binding](EditorSharingGuide.md#4-what-stays-per-binding-and-why), and the Markdown facade,
 scroller, and emitter under [the optional-integration mirrors](EditorSharingGuide.md#6-the-optional-integration-mirrors).

@@ -183,6 +183,11 @@ Pair each `OpenDocument` call with one `CloseDocument` call, because an open hol
 update holds none; the [document lease semantics](ProviderAuthoring.md#document-lease-semantics) own the rules. Call
 `SaveDocument` after the host wrote the file, so a server that asked for `textDocument/didSave` learns of it.
 
+A host that keeps its documents in a document store with attached views makes none of these calls itself: a
+`DocumentSynchronizer` turns the changes of the tracked documents into them, because the provider is its
+`IDocumentSynchronizationTarget`. The [document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server)
+shows the wiring.
+
 Each request record carries the document identifier (a local file path for the providers of `Nickelony.Lsp`) and the
 current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked
 document to that content before issuing the request, so a request works even when no editor has the
@@ -285,8 +290,10 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
 - **The server executable is code the host picks.** `serverExecutablePath` becomes the file name of the process start
   as given, with no shell. A bare name is resolved by the operating system and the runtime, which search more than
   one place, among them `PATH` and the current directory of the process, and a name with no directory part also makes
-  that directory the working directory of the server unless the launch settings name one. The provider rejects only a null or blank path and never checks that the file exists, who wrote it or what
-  it is. Pass a fully qualified path that the host chose or its user installed, never one a workspace file names.
+  that directory the working directory of the server unless the launch settings name one.
+- **The provider checks almost nothing about the executable.** It rejects only a null or blank path and never checks
+  that the file exists, who wrote it or what it is, so pass a fully qualified path that the host chose or its user
+  installed, never one a workspace file names.
 - **A server chooses how much it sends.** A frame, a line of standard error and a message to log have no length
   of their own, so the client bounds each one and ends the session of a server that passes the bound of a frame or
   a line. The [client guide](ClientGuide.md#bounds-on-server-output) names the options, which a host raises
@@ -295,10 +302,11 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
   become the UNC path `\\server\share\a.lua` on Windows, and a UNC path can make Windows authenticate to the machine
   the server named. `LanguageServerFeatureProviderOptions.FileUriAuthority` therefore defaults to
   `FileUriAuthorityPolicy.LocalOnly`, so the provider drops a definition, reference, workspace symbol or edit target
-  that names another machine, as VS Code blocks UNC hosts unless the user allows them. A host whose workspace sits on a
-  network share sets `FileUriAuthorityPolicy.AllowRemote`, which turns such a URI into a UNC path on Windows and still
-  rejects it on other platforms. `DocumentUriConversion.TryGetLocalPath` is `LocalOnly` too unless a call passes the
-  policy. The empty and `localhost` authorities are local under either policy.
+  that names another machine, as VS Code blocks UNC hosts unless the user allows them.
+- **A host on a network share allows remote authorities.** A host whose workspace sits on a network share sets
+  `FileUriAuthorityPolicy.AllowRemote`, which turns such a URI into a UNC path on Windows and still rejects it on other
+  platforms. `DocumentUriConversion.TryGetLocalPath` is `LocalOnly` too unless a call passes the policy. The empty and
+  `localhost` authorities are local under either policy.
 - **A stream or a device is rejected, and nothing else is screened.** On Windows, `LocalPath.Normalize` throws
   `NotSupportedException` for a colon after the volume identifier (`a.lua:stream`) and for a path that the operating
   system resolves into the device namespace (`c:\NUL`). `DocumentUriConversion.TryGetLocalPath` returns `false` for

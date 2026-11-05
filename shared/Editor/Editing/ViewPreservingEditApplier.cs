@@ -55,6 +55,6 @@ internal static class ViewPreservingEditApplier
 			editor.CaretOffset = after.CaretOffset;
 		}
 
-		EditingSeam.SetScrollOffset(editor, scrollOffset.X, scrollOffset.Y);
+		ScrollOffsetRestorer.Restore(editor, scrollOffset.X, scrollOffset.Y);
 	}
 }

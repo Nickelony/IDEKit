@@ -3,7 +3,7 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Closes the server copy of a document once no lease keeps it open, deferring the close while a request lease keeps it tracked.</summary>
 /// <remarks>
 /// <para>
-/// Every close runs in the document's scheduler slot, so it never overlaps a synchronization of the same document. A close sends
+/// Every close runs in the document's lane, so it never overlaps a synchronization of the same document. A close sends
 /// <c>textDocument/didClose</c> only while the client is ready and never starts the connection.
 /// </para>
 /// <para>
@@ -45,7 +45,7 @@ internal sealed class DocumentCloser
 	}
 
 	/// <summary>
-	/// Closes one document through its per-document scheduler slot: releases the last open lease, defers the close while a request lease
+	/// Closes one document through its per-document lane: releases the last open lease, defers the close while a request lease
 	/// is still active, and forwards <c>textDocument/didClose</c> when a server session is running.
 	/// </summary>
 	/// <param name="filePath">The normalized document path to close.</param>
@@ -114,7 +114,7 @@ internal sealed class DocumentCloser
 	/// <summary>Closes the server copy of one document evicted by idle-document trimming.</summary>
 	/// <param name="document">The snapshot evicted by the document tracker.</param>
 	/// <remarks>
-	/// The close runs through the evicted document's own scheduler slot and re-checks the tracked state first, so a record that was recreated
+	/// The close runs through the evicted document's own lane and re-checks the tracked state first, so a record that was recreated
 	/// after the trim keeps its server copy open.
 	/// </remarks>
 	internal async Task CloseTrimmedDocumentAsync(MirroredDocumentSnapshot document)
@@ -161,7 +161,7 @@ internal sealed class DocumentCloser
 	/// <summary>Completes a close that was deferred while a temporary request lease kept the document tracked.</summary>
 	/// <param name="filePath">The normalized document path whose deferred close should be completed.</param>
 	/// <remarks>
-	/// The caller must hold the document's scheduler slot.
+	/// The caller must hold the document's lane.
 	/// </remarks>
 	internal async Task CompletePendingDocumentCloseAsync(string filePath)
 	{

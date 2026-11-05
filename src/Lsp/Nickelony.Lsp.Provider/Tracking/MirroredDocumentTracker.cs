@@ -200,7 +200,7 @@ internal sealed class MirroredDocumentTracker
 	/// <remarks>
 	/// Idle means the document has no open or request leases, so idle server-open records are also eligible. The snapshots of open evicted
 	/// records are returned so the caller can close the server copies; an evicted record that was already closed is removed without a snapshot.
-	/// Deliver each close through the same serialization the host uses for that document path (for example the path's per-document scheduler slot)
+	/// Deliver each close through the same serialization the host uses for that document path (for example the path's per-document lane)
 	/// and re-check the tracked state when it runs: a concurrent open can recreate the record, and an unguarded closing notification would close
 	/// a server document that the client considers open again.
 	/// </remarks>

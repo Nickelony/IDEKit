@@ -28,12 +28,19 @@ Done when the `linux` job passes on a push and the guide states what a ninth rel
 ### REPO-9 - Work the runs past the documentation aims down
 **P3 · docs**
 
-`DocumentationReportTests` reports the runs past the AGENTS.md aims without failing. The runs left to work down
-are in the Markdown files of `docs/`, the package READMEs, `README.md`, `samples/README.md`, `tests/TestSupport/README.md`,
-`CONVENTIONS.md`, `REVIEWING.md` and `BACKLOG.md`, and in the `///` and `//` comments of the source files, the
-`shared/docs` fragments, a project file and `Directory.Packages.props`, which the detailed report lists per file.
+`DocumentationReportTests` reports the runs past the AGENTS.md aims without failing. The package readmes, the root
+`README.md` and `samples/README.md` are worked down, and a run that holds one fact with its qualifiers stays whole,
+because a split would drop a qualifier or leave a list bullet without its lead-in. The runs left are in three places,
+which the detailed report lists per file:
 
-Work them down in a dedicated pass, or when a doc is next touched: split a run where the split reads better, and
+- The guides under `docs/` and `BACKLOG.md`, where `ConsumerIntegration.md`, `LanguageServerInternals.md` and
+  `ProviderAuthoring.md` hold the longest paragraphs and list items.
+- `tests/TestSupport/README.md`, whose list items each name every test that an environment condition gates.
+- The `///` blocks and `//` runs of the source files, the `shared/docs` fragments, a project file and
+  `Directory.Packages.props`. The line count of a `///` block follows the width that the Stanza pass wraps it at, so
+  these wait for the owner's format pass and for REPO-10.
+
+Work the guides in a dedicated pass, or when a guide is next touched: split a run where the split reads better, and
 move a fact to the guide that owns it. Never cut a fact to meet an aim. A member doc that restates its owning
 guide belongs to the same pass: move the duplicated detail to the guide and leave a one-line consequence plus a
 link, because the `///` aim is a guide, not a rule.
@@ -80,55 +87,6 @@ block wants an expression body), because the block fits on one line where the ex
 neither code fix is stable. The Stanza build reports each.
 
 Done when the build reports no `ZA0040` or `ZA0041`.
-
-### REPO-26 - Tighten when a shared file takes a seam
-**P4 · docs**
-
-Step 3 of the sharing order in `docs/EditorSharingGuide.md` admits a seam for a single divergence that needs no private state,
-which overlaps step 2, so `HoverSeam` and `PointerNavigationSeam` hold one member each. State two triggers instead: a subscription
-whose event or delegate type differs per engine, or a divergence at three or more sites.
-
-Done when the guide states the triggers and each seam in the bindings meets one of them or is folded into its caller.
-
-### REPO-28 - Give every package README the same header
-**P4 · docs**
-
-Eighteen package READMEs open with a summary line and the NuGet, license and .NET badges, and nineteen open with a
-prose paragraph instead: the neutral `CodeKit` packages (`Documents`, `Documents.Views`, `Editor`, `LanguageFeatures`,
-`LanguageFeatures.Controllers`, `Markdown`, `TextMate`), the eight `CodeKit` editor bindings, the three `KeyBindings`
-packages and `Subprocess`. A reader of the NuGet page sees two shapes for the same kind of file.
-
-Give the nineteen the header the others carry: the bold summary, the three badges, then the paragraph that says what
-the package does. Keep the existing prose and move no fact.
-
-Done when every package README below `src/` starts with the same summary line and badge block, which a
-`RepositoryReadmeGuardTests` check keeps.
-
-### REPO-35 - Add the pointers, checklists and sub-headings that the guides lack
-**P4 · docs**
-
-- `docs/EditorLanguageFeaturesGuide.md` keeps its host wiring under one heading that holds a quarter of the page; give each
-  feature its own sub-heading.
-- `docs/ConsumerIntegration.md` never names `DocumentSynchronizer`, the type that mirrors the tracked documents to the
-  server; link `docs/DocumentViewsGuide.md` where the host connects them.
-- `docs/EditorBindingGuide.md` says that most shared files port as they are, but the `#if AVALONIAEDIT` header takes two
-  values, so a third engine needs a third header; say that and list the steps of a third engine.
-- `docs/ProviderAuthoring.md` lists the payload, the parser and the provider of a new feature and not the aggregate member,
-  the composition or the baseline, and it has no checklist of what a new package touches: the `HostAgnosticPackageNames`
-  list, the README diagram, the import map of `docs/ConsumerIntegration.md`, `FolderCycleGuardTests` and the rows of
-  `PublicSurfaceGuardTests`.
-- `docs/LanguageServerInternals.md` gives the folder order of the provider and none for the client; add the client's.
-- `docs/DocumentViewsGuide.md` does not say when to use `TextEditorWorkspaceEditExtensions.ApplyDocumentEdits` and when
-  `WorkspaceEditApplier`; add the choice rule.
-- `RangeReplacementRequest` is internal and uses no engine type, yet it sits under `shared/Editor`, and
-  `docs/EditorSharingGuide.md` is silent on it; say why it stays there.
-- `docs/EditorUsageGuide.md` shows no `global using` block for a host.
-- The READMEs of `Nickelony.CodeKit.LanguageFeatures.Wpf` and `.Avalonia` call `CreateCompletionProvider()`, which no page
-  defines; show one recipe from an editor to the Lua or Roslyn provider, and let the READMEs link it.
-- The remarks of `FileWatchSupervisorSpecification` do not say that it carries two factories beside the inputs of one
-  root.
-
-Done when each page above holds its sentence or section and the Repository guards pass.
 
 ### REPO-36 - One stop sequence in `StopGate`
 **P4 · refactor**
@@ -387,16 +345,6 @@ one needs a server-specific request, designed with the per-feature providers rat
 
 Done when a language package sends such a request through the route, covered by a test.
 
-### PROVIDER-54 - One meaning for "slot" in the provider docs
-**P4 · docs**
-
-The provider comments and `docs/LanguageServerInternals.md` use "slot" in about 85 places for at least four things: a
-document's operation lane, a node of that lane (which `OperationLaneTracker` calls a node), a registration of
-`LatestUpdateTracker`, a `PayloadSlot`, and a channel position of `DrainWorker`. Read each sentence and give each concept
-one word, keeping "slot" for at most one of them.
-
-Done when "slot" names one concept across the provider package and its guide.
-
 ### PROVIDER-58 - A declarative configuration-file rule on the profile
 **P3 · feature**
 
@@ -519,7 +467,7 @@ Done when a span-delegate factory exists beside the unchanged string constructor
 scan through it allocates no per-line string.
 
 ### CORE-2 - Stateful backward search for `FindReplaceOperations`
-**P3 · perf**
+**P3 · perf · trigger-gated**
 
 `FindPreviousMatch` rescans the document prefix and materializes matches on every call. Hosts that navigate matches in reverse repeatedly
 (Tomb's find/replace view) should cache one `FindAllMatches` enumeration or consume a stateful search helper. Revisit with the next
@@ -652,7 +600,7 @@ decision and that one coordinator coordinates one store). An additive overload t
 considered if such a host adopts the package.
 
 ### WS-26 - Remaining peer-copy allocations
-**P4 · perf**
+**P4 · perf · trigger-gated**
 
 `ViewTracker.GetPeers` still copies for each phase of a delete (blocking check, guard capture, sweep, report) and once
 per document of a directory delete and a directory rename. Capture once per operation if a hot host profile shows it.
@@ -807,7 +755,7 @@ in place of its own loop.
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
 ### EDITOR-1 - Code-action document text copy
-**P2 · perf**
+**P2 · perf · measurement-gated**
 
 `CodeActionSelection` carries a document snapshot, so a settled request whose builder reads no text copies
 nothing. A builder that builds a `CodeActionRequest` reads the text with `GetText`, which copies the whole
@@ -934,7 +882,7 @@ in the shared editor test tree.
 
 A host sees diagnostics, unsaved changes, bookmarks and search hits only for the lines on screen. Add an overview ruler that
 draws a mark for each marked line over the height of the whole document and a band for the viewport, and scrolls the editor on
-a click or a drag through `EditingSeam.SetScrollOffset`. The ruler reads its marks from `ILineStatusSource`, so the change and
+a click or a drag to an exact offset, as `ScrollOffsetRestorer` does. The ruler reads its marks from `ILineStatusSource`, so the change and
 bookmark trackers feed it unchanged, and diagnostics and find results each need an adapter onto that contract. The line to
 pixel mapping comes from the engine's `TextView` (the visual top of a document line over the document height), so folding and
 word wrap need no rule of their own. Keep the mapping and the mark merge engine-free in a shared body, with a thin drawing half
@@ -1020,7 +968,7 @@ member of `MarkdownRenderOptions` whose default keeps today's clipping. Its rema
 later strategy is a new member and not a second option.
 
 ### EDITOR-29 - Optional document cache
-**P4 · perf**
+**P4 · perf · measurement-gated**
 
 Every entry point re-parses and re-builds the document. Hosts that re-render identical content could benefit from a small bounded cache
 keyed by content identity plus theme and options identity. Measure first.
@@ -1032,13 +980,13 @@ Embedded blocks are never focusable, so keyboard copy is unavailable; the host p
 an opt-in only with a concrete host requirement.
 
 ### EDITOR-34 - Highlighting-name scan
-**P4 · perf**
+**P4 · perf · measurement-gated**
 
 `FindDefinitionByName` linear-scans the registered definitions for definitions AvalonEdit's case-sensitive name lookup misses. Negligible
 per code block; add a cache only if a host renders many unresolved-language blocks and measures the cost.
 
 ### EDITOR-39 - Code-block pre-measure cost
-**P4 · perf**
+**P4 · perf · trigger-gated**
 
 `MarkdownCodeBlockFactory.CreateCodeBlockElement` lays out the editor's text view at creation to pin the
 clamped height, and a single extremely long wrapped line is fully formatted by that measure. Measure lazily,
@@ -1046,14 +994,14 @@ keeping the clamped height a host sees, if a host feeds pathological single-line
 height changes that height, so it would be an opt-in option whose default keeps today's measure.
 
 ### EDITOR-44 - Snapshot through a document snapshot plus line ranges
-**P3 · perf**
+**P3 · perf · trigger-gated**
 
 The line list keeps a full copy of every line text so the tokenizer thread never reads the UI-thread document; the established
 AvaloniaEdit.TextMate integration stores per-line ranges and reads text through `TextDocument.CreateSnapshot()`, avoiding the extra full
 copy at the cost of per-read allocations. Worth revisiting only if a host reports snapshot memory pressure on very large documents.
 
 ### EDITOR-47 - Viewport-priority tokenization
-**P3 · perf**
+**P3 · perf · trigger-gated**
 
 Coloring follows the model's background pass in document order, so a region scrolled into view can stay base-styled until the pass reaches
 it. Prioritizing the viewport needs a scheduler change in TextMateSharp (`ForceTokenization` must not race the tokenizer thread); revisit if
@@ -1580,22 +1528,22 @@ overload returning a record, or an `out` owner parameter, on `KeyBindingService`
 it, through a new overload or an options type and never an optional parameter of the existing methods.
 
 ### KEYS-13 - Prefix-lookup trie for very large catalogs
-**P4 · perf**
+**P4 · perf · measurement-gated**
 
 A prefix probe is a frozen-set hit, but `BindingClaimRules.HasPrefixRelationship` scans every bound chord per
 proposed binding; a trie would make it O(key length). Measure before changing.
 
 ### KEYS-17 - Allocation-free dispatch
-**P4 · perf**
+**P4 · perf · measurement-gated**
 
 `KeyBindingDispatcher.Dispatch` builds a `KeyChord` for every stroke, and the `KeyChord` constructor copies the strokes.
 Measure before changing a path this small.
 
 ### KEYS-18 - A lighter `Validate` dry run
-**P4 · perf**
+**P4 · perf · measurement-gated**
 
 A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
-the common "the chord is free" case.
+the common "the chord is free" case. Measure the dry run on a large catalog before changing it.
 
 ### KEYS-22 - Localized display text
 **P3 · feature**

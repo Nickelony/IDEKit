@@ -1,8 +1,14 @@
 # Nickelony.Toolkit.Subprocess
 
-Run-to-completion external-process execution for compiler, formatter, linter, and generator integration,
-targeting `net8.0` with nullable reference types. It references no other package of this repository, so a host
-adopts process execution without an editor or UI-framework dependency.
+**Run-to-completion external-process execution** for compiler, formatter, linter, and generator integration,
+targeting `net8.0` with nullable reference types.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Subprocess.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Subprocess)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It references no other package of this repository, so a host adopts process execution without an editor or
+UI-framework dependency.
 
 ## Getting started
 

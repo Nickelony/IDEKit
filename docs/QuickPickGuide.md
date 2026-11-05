@@ -394,6 +394,7 @@ Two tabs of one document, such as the views of a split, share a `DocumentId` and
 `GoToLineQuickPickProvider` in `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation` reads the text after `:` as `line` or
 `line:column`, the way `LineColumnQuery.TryParse` of `Nickelony.Toolkit.QuickPick` does, which the files mode uses for the position
 after a name. The separator between the line and the column is `:`, `,` or `#`, so `12:5`, `12,5` and `12#5` name one position.
+
 The numbers are one-based, the whitespace around them is ignored, and a column is optional. A negative line counts from the end of
 the document, so `-1` is the last line and `-3` the third from the end. A line past the end of the document clamps to the last line,
 a negative line past the start clamps to the first line, a column past the end of the line clamps to the position after its last

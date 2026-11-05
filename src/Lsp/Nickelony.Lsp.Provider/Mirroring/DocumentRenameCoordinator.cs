@@ -1,6 +1,6 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Renames the tracked record of a document to a new path and its server copy with it, through the exclusive slot of both paths.</summary>
+/// <summary>Renames the tracked record of a document to a new path and its server copy with it, through an exclusive operation on both paths.</summary>
 /// <remarks>
 /// A rename cancels the update queued for the vacated path, announces both identities as invalidated, and renames a close deferred by a request lease
 /// with the document. A server copy that was open is closed under the old identity and opened under the new one when a server session is running.
@@ -95,7 +95,7 @@ internal sealed class DocumentRenameCoordinator
 		// disposal-driven and stays with the observed background task (the observer treats it as expected teardown).
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
-			// Already invalidated by the send-site catch inside the exclusive rename slot. A disposal race needs no
+			// Already invalidated by the send-site catch inside the exclusive rename operation. A disposal race needs no
 			// unavailable transition.
 			if (!_context.Disposal.IsDisposed)
 				_lifecycle.MarkConnectionUnavailable();
@@ -117,7 +117,7 @@ internal sealed class DocumentRenameCoordinator
 	/// <param name="cancellationToken">A token that can cancel the sends.</param>
 	/// <returns>The rename request when the document's path is renamed; otherwise, <see langword="null"/>.</returns>
 	/// <remarks>
-	/// The caller must hold the exclusive rename slot.
+	/// The caller must run inside the exclusive rename operation.
 	/// </remarks>
 	private async Task<DocumentRenameDirective?> RenameCoreAsync(
 		string oldFilePath,
@@ -136,7 +136,7 @@ internal sealed class DocumentRenameCoordinator
 		if (result.Directive is not { } renameRequest)
 			return null;
 
-		// The rename vacated the old identity; cancel an update queued behind this exclusive rename slot for it so
+		// The rename vacated the old identity; cancel an update queued behind this exclusive rename operation for it so
 		// the update cannot recreate a tracked record under the old path. Destination updates are deliberately
 		// left queued: they were requested after the rename call and carry newer content for the new identity.
 		_scheduler.CancelLatestUpdate(oldFilePath);

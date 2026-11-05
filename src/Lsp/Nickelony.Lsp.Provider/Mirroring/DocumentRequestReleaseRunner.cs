@@ -4,8 +4,8 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// The release comes first: it makes the record the lease held eligible for the close it deferred and for the idle trim.
-/// The deferred close of the released path and the choice of the evicted records run in that path's scheduler slot, so no synchronization
-/// of the path interleaves. The server copies of the evicted records close after the slot, each in its own slot, because a queued operation
+/// The deferred close of the released path and the choice of the evicted records run in that path's lane, so no synchronization
+/// of the path interleaves. The server copies of the evicted records close after that operation, each in an operation of its own, because a queued operation
 /// cannot enqueue another, and a close that follows a moved record runs last, through the record's current path.
 /// </para>
 /// <para>
@@ -43,7 +43,7 @@ internal sealed class DocumentRequestReleaseRunner
 	}
 
 	/// <summary>
-	/// Releases one request lease inside the record's per-document scheduler slot, completes a close that was deferred while the lease was active,
+	/// Releases one request lease inside the record's per-document lane, completes a close that was deferred while the lease was active,
 	/// and closes the server copies of the idle records the release evicts.
 	/// </summary>
 	/// <param name="requestLease">The lease bound to the tracked record.</param>
@@ -69,7 +69,7 @@ internal sealed class DocumentRequestReleaseRunner
 						_documents.ReleaseRequestByLease(requestLease);
 
 						// A rename that landed before this release ran carried any deferred close to the record's current
-						// path; completing it needs that path's own scheduler slot, so the follow-up loop handles it.
+						// path; completing it needs that path's own lane, so the follow-up loop handles it.
 						if (
 							requestLease.CurrentFilePath is { } currentPath
 							&& _context.Options.PathComparison.Comparer.Equals(currentPath, releasePath)
@@ -102,7 +102,7 @@ internal sealed class DocumentRequestReleaseRunner
 	/// current path.
 	/// </summary>
 	/// <param name="requestLease">The released lease bound to the record.</param>
-	/// <param name="releasePath">The document path whose scheduler slot the release already went through.</param>
+	/// <param name="releasePath">The document path whose lane the release already went through.</param>
 	/// <remarks>
 	/// The follow repeats for every rename that lands while it runs, so a record that is renamed often during one release still gets its close.
 	/// A hop needs a rename that landed after the previous hop read the path, so the follow ends once the record stops moving or no close is

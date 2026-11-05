@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// The marker lets the lease's release complete the close, so the server copy does not stay open indefinitely. Each member is safe
-/// on its own, but a claim and the re-mark that follows it are two calls, so a caller runs them inside the document's scheduler slot to keep
+/// on its own, but a claim and the re-mark that follows it are two calls, so a caller runs them inside the document's lane to keep
 /// other flows for the same path out between them.
 /// </para>
 /// <para>

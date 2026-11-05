@@ -61,6 +61,10 @@ Placement rules a new binding follows:
 - The render planner and the plan nodes it builds are public API of that package as well, because the emitters of
   both bindings read them; the block-layout metrics stay internal to the package, so a visual tweak is not a
   contract.
+- `RangeReplacementRequest` names no engine type, yet it stays shared source under `shared/Editor/` as an internal
+  type of each binding, because only shared binding code reads it. A neutral package would have to make it public
+  for the bindings to see it, and a type no host needs does not join the surface
+  ([internals](ArchitectureGuide.md#internals)).
 - The block-text normalization stays inside the model package and reaches the code-block factory through
   `MarkdownCodeBlock.NormalizedCode`.
 - The shared Markdown binding tree holds only the files that name an engine type, because each Markdown `.csproj`
@@ -130,9 +134,11 @@ The header is one of several mechanisms. Take the first of these that fits, in t
    holds the engine `using`, the aliases and the file-scoped namespace.
 2. One or two isolated differences: a body `#if`. A site is at most 8 lines, and a file holds at most 15 lines
    of body `#if` in all; `StructureReportTests` lists the files past 15.
-3. The same divergence repeats (more than twice in one file), or the engine code needs no private state of the
-   shared type, has the same members in both engines and is called only from shared code: a seam, an
-   internal static `{Feature}Seam` per binding.
+3. The engine code needs no private state of the shared type, has the same members in both engines and is called
+   only from shared code, and it either subscribes to an event or a delegate whose type differs per engine, or
+   serves a divergence at three or more sites: a seam, an internal static `{Feature}Seam` per binding. A
+   divergence at one or two sites stays a body `#if` (step 2), and a divergence that one helper serves is a
+   shared internal helper with the `#if` written once (`ScrollOffsetRestorer`).
 4. The engine code needs the shared type's private state: a partial half, an own file in each binding
    project, never under `shared/`.
 5. Some members read the same in both engines, in a type whose other members diverge: a shared partial half,
@@ -161,8 +167,7 @@ Rules for a shared file:
 - A difference in a **call or a shape**, not a name (a null-returning translation, a hosting check, a
   font-weight constant), stays at its call site behind a body `#if` (step 2 above). A file whose body needs
   `#if` scattered through it past that bound is a fork per binding instead (step 7).
-- A divergence that **repeats at several call sites** moves behind a per-binding seam rather than a
-  block at every site.
+- A divergence that meets a trigger of step 3 moves behind a per-binding seam rather than a block at every site.
 - A *seam* is an `internal static` class with the same members in each binding, written twice (once per engine)
   and called only from shared code; this section is the one home of the term.
 - `CompletionSeam` is the worked example: it wraps the engines' text-input stages, list-box click events and
@@ -170,8 +175,6 @@ Rules for a shared file:
   code it serves.
 - A seam that creates a subscription returns it as an `IDisposable`, so the shared body never names an
   engine event or delegate type.
-- Reach for a seam when the same divergence occurs more than twice in one file or one site outgrows the 8-line
-  bound of step 2; a smaller single site stays a `#if`.
 - A **public member that only one engine has** goes into a partial half of its type, as an own file in that
   binding.
 - A sealed options or hooks record cannot take a partial property before C# 13, so it declares the

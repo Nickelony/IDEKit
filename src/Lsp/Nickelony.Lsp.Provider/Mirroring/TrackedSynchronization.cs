@@ -9,13 +9,13 @@ internal static class TrackedSynchronization
 	/// <param name="filePath">The document whose tracked server synchronization should be invalidated.</param>
 	/// <remarks>
 	/// Unlike <see cref="ProviderLifecycleCoordinator.MarkConnectionUnavailable"/> this only touches tracked state, so callers can run
-	/// it while the per-document scheduler slot is still held; that keeps the invalidation ordered before any operation queued behind a failed send,
+	/// it while the per-document lane is still held; that keeps the invalidation ordered before any operation queued behind a failed send,
 	/// which then observes the invalidated state and reopens the document instead of trusting a server copy that never received the change.
 	/// </remarks>
 	internal static void Invalidate(MirroredDocumentTracker documents, DocumentSignals signals, string filePath)
 	{
 		// Deliberately no cancellation of the latest update here: this runs while the update that failed still
-		// holds the document's scheduler slot, and any still-pending update is the newest one for the path.
+		// holds the document's lane, and any still-pending update is the newest one for the path.
 		// It waits for the failed update to complete, so it observes the invalidated state and reopens the
 		// document; canceling it would drop that recovery.
 		documents.InvalidateServerSynchronization(filePath);

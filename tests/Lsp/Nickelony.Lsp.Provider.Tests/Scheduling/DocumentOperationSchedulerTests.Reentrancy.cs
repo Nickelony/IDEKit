@@ -87,7 +87,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			async _ =>
 			{
 				// Start detached work through the helper; it enqueues while this operation is still running. Without the
-				// detach, the enqueue would inherit this slot's re-entrancy scope and throw instead of completing.
+				// detach, the enqueue would inherit this operation's re-entrancy scope and throw instead of completing.
 				scheduler.RunDetachedFromActiveContext(() => StartDetachedEnqueue(scheduler, detachedEnqueueCompleted));
 
 				Assert.IsTrue(

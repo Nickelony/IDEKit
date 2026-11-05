@@ -1,10 +1,16 @@
 # Nickelony.CodeKit.Markdown.Avalonia
 
-Markdown rendering for AvaloniaEdit editors, built on AvaloniaEdit and Markdig: it parses a narrow
-CommonMark pipeline and emits tooltip-shaped Avalonia controls or a plain block panel. It targets
-`net8.0` and depends on `Nickelony.CodeKit.Editor.Avalonia`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and the neutral
-`Nickelony.CodeKit.Markdown` package (the Markdig parse, the toolkit-free content model, and the render theme
-and options). It references `Microsoft.Extensions.Logging.Abstractions` for the optional logger.
+**Markdown rendering for AvaloniaEdit editors**, built on AvaloniaEdit and Markdig: it parses a narrow CommonMark
+pipeline and emits tooltip-shaped Avalonia controls or a plain block panel.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Markdown.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Markdown.Avalonia)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It targets `net8.0` and depends on `Nickelony.CodeKit.Editor.Avalonia`, `Nickelony.CodeKit.Editor`,
+`Nickelony.CodeKit.Text` and the neutral `Nickelony.CodeKit.Markdown` package (the Markdig parse, the toolkit-free
+content model, and the render theme and options). It references `Microsoft.Extensions.Logging.Abstractions` for the
+optional logger.
 
 ## Getting started
 

@@ -60,7 +60,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentIdTests
 
 		provider.OpenDocument(secondDocumentId, "local value = 1");
 
-		// The second open sends nothing, because the content is unchanged, so a request through the same slot marks
+		// The second open sends nothing, because the content is unchanged, so a request through the same lane marks
 		// the point where its synchronization has run.
 		await provider.GetHoverAsync(
 			filePath: firstDocumentId,

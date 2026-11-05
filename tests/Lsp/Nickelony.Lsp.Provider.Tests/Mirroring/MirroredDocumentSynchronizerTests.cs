@@ -437,7 +437,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		{
 			fixture.Synchronizer.Open(filePath, "local a = 1");
 
-			// The open's own start failed, so its slot is parked at the decision with the connection still down.
+			// The open's own start failed, so its operation is parked at the decision with the connection still down.
 			await decisionReached.Task.WaitAsync(s_waitTimeout);
 
 			client.StartResult = true;
@@ -470,7 +470,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 
 		// The server session stays up, but the provider loses its startup flag and the next start fails, so the
-		// update's slot reaches the decision with the connection down and no replay pending.
+		// update's operation reaches the decision with the connection down and no replay pending.
 		fixture.Lifecycle.MarkConnectionUnavailable();
 		client.EnsureStartedAsyncHandler = static _ => Task.FromResult(false);
 
@@ -520,7 +520,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		var holdSlot = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		// The open's own start succeeds first, then the open waits in the document's slot behind this operation.
+		// The open's own start succeeds first, then the open waits on the document's lane behind this operation.
 		Task<bool> blocker = fixture.Scheduler.EnqueuePerDocumentAsync(filePath, _ => holdSlot.Task, CancellationToken.None);
 
 		try
@@ -539,7 +539,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		await blocker;
 
-		// The slot skipped instead of recording the open locally, and the retry after its start opens the document.
+		// The operation skipped instead of recording the open locally, and the retry after its start opens the document.
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 		Assert.AreEqual(1, CountSent(client, "textDocument/didOpen"));

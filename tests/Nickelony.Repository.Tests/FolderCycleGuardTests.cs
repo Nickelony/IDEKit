@@ -32,6 +32,8 @@ public sealed class FolderCycleGuardTests
 
 	private const string ProviderProject = RepositoryModel.ProviderPackage;
 
+	private const string ClientProject = "Nickelony.Lsp.Client";
+
 	// A package with folders has at least this many folder nodes, so a graph that found none fails instead of passing empty.
 	private const int MinimumFolders = 1;
 
@@ -152,22 +154,26 @@ public sealed class FolderCycleGuardTests
 	}
 
 	[TestMethod]
-	public void TheInternalsGuideListsTheFolderOrderOfTheProvider()
+	public void TheInternalsGuideListsTheFolderOrderOfTheClientAndTheProvider()
 	{
-		FolderGraph folders = Folders(ProviderProject);
-
-		// A cycle that the known list holds closes no layer of the order, so the order is read over the edges that remain.
-
-		string order = string.Join("\n", folders.Graph.Layers(folders.Nodes).Select(layer => string.Join(", ", layer)));
 		string guide = File.ReadAllText(RepositoryPaths.Below("docs", "LanguageServerInternals.md")).ReplaceLineEndings("\n");
 
-		// An empty order is a substring of every guide, so a provider with no folder nodes would pass.
-		Assert.IsGreaterThan(0, order.Length, $"{ProviderProject} has no folder node, so the guard has no folder order to compare with the guide.");
+		foreach (string project in new[] { ClientProject, ProviderProject })
+		{
+			FolderGraph folders = Folders(project);
 
-		Assert.IsTrue(
-			guide.Contains(order, StringComparison.Ordinal),
-			$"docs/LanguageServerInternals.md lists the provider folders, one layer per line, lowest first. It holds no block that reads:{Environment.NewLine}{order}"
-		);
+			// A cycle that the known list holds closes no layer of the order, so the order is read over the edges that remain.
+
+			string order = string.Join("\n", folders.Graph.Layers(folders.Nodes).Select(layer => string.Join(", ", layer)));
+
+			// An empty order is a substring of every guide, so a package with no folder nodes would pass.
+			Assert.IsGreaterThan(0, order.Length, $"{project} has no folder node, so the guard has no folder order to compare with the guide.");
+
+			Assert.IsTrue(
+				guide.Contains(order, StringComparison.Ordinal),
+				$"docs/LanguageServerInternals.md lists the folders of {project}, one layer per line, lowest first. It holds no block that reads:{Environment.NewLine}{order}"
+			);
+		}
 	}
 
 	private static string Short(string project) => project["Nickelony.".Length..];

@@ -349,7 +349,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		Assert.AreEqual(1, client.StartCallCount);
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didOpen"));
 
-		// StartupFailed fires before the open's slot records the document locally, so the recovery can begin before the
+		// StartupFailed fires before the open's operation records the document locally, so the recovery can begin before the
 		// record exists. Either the recovery replays the recorded document, or the open applies itself once the recovery settles.
 		client.StartResult = true;
 
@@ -404,7 +404,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		// Tracks the document without an open lease and then parks its lane inside a blocked change
-		// notification, so the open below queues behind that slot and cannot run before the change is released.
+		// notification, so the open below queues behind that operation and cannot run before the change is released.
 		provider.UpdateDocument(trackedFilePath, firstContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
@@ -431,7 +431,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		Assert.AreSame(startupFailed.Task, failedCompletedTask);
 		Assert.AreEqual(2, client.StartCallCount);
 
-		// The recovery start is held at its gate: when the parked change releases the lane, the open's slot is
+		// The recovery start is held at its gate: when the parked change releases the lane, the open's operation is
 		// guaranteed to observe the startup window instead of racing it.
 		client.StartResult = true;
 		client.BlockNextEnsureStartedAsync();
@@ -457,7 +457,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 
 		client.ReleaseChangeNotification();
 
-		// The open's slot now runs while the recovery startup is still held: the connection is not ready and the
+		// The open's operation now runs while the recovery startup is still held: the connection is not ready and the
 		// startup owns the tracked records, so the operation is deferred instead of dropped, and its retry reaches
 		// the held start lock. Observing that lock wait proves the deferral happened before the startup window is
 		// closed, instead of relying on a fixed settle.

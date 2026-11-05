@@ -1,10 +1,15 @@
 # Nickelony.CodeKit.TextMate
 
-Engine-neutral TextMate theme model and scope-ranking rule engine: a token theme made of selector rules, and a
-resolver that turns a token's scope stack into a color and font traits the way VS Code ranks theme rules. The
-`Nickelony.CodeKit.TextMate.Wpf` and `Nickelony.CodeKit.TextMate.Avalonia` convert the result to WPF and Avalonia brushes and text decorations,
-and a host can do the same for its own toolkit. The package depends on `Nickelony.CodeKit.Editor` and
-`Microsoft.Extensions.Logging.Abstractions`; it ships no tokenizer and no grammar data.
+**The engine-neutral TextMate theme model and scope-ranking rule engine**: a token theme made of selector rules, and a
+resolver that turns a token's scope stack into a color and font traits the way VS Code ranks theme rules.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.TextMate.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.TextMate)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The `Nickelony.CodeKit.TextMate.Wpf` and `Nickelony.CodeKit.TextMate.Avalonia` convert the result to WPF and Avalonia
+brushes and text decorations, and a host can do the same for its own toolkit. The package depends on
+`Nickelony.CodeKit.Editor` and `Microsoft.Extensions.Logging.Abstractions`; it ships no tokenizer and no grammar data.
 
 ## Getting started
 

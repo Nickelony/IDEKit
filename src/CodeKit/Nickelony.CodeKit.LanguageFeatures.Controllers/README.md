@@ -1,11 +1,17 @@
 # Nickelony.CodeKit.LanguageFeatures.Controllers
 
-The editor-side behavior of the language features, independent of any editor engine: the controllers that drive
+**The editor-side behavior of the language features**, independent of any editor engine: the controllers that drive
 hover, signature help, completion, code actions and diagnostics for one editor, and the engine-free machinery the
 controllers drive, such as the completion session kernel and commit planner, the snippet expander, and the
-definition resolvers. The completion window names engine types, so it ships in the binding packages as
-`CompletionPresenter`. It depends on `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.LanguageFeatures` for the contracts
-it drives, `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.QuickPick` for the quick-pick modes,
+definition resolvers.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.LanguageFeatures.Controllers.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.LanguageFeatures.Controllers)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The completion window names engine types, so it ships in the binding packages as `CompletionPresenter`. It depends on
+`Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.LanguageFeatures` for the contracts it
+drives, `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.QuickPick` for the quick-pick modes,
 `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, and
 `Microsoft.Extensions.Logging.Abstractions` for the logger a host supplies, and targets `net8.0` with nullable
 reference types.
