@@ -16,10 +16,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\TestSupport\RecordingWorkspaceSymbolProvider.cs" Link="TestSupport\RecordingWorkspaceSymbolProvider.cs" />
 		<Compile Include="..\TestSupport\TestDiscriminator.cs" Link="TestSupport\TestDiscriminator.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.CodeKit.Testing" />
 	</ItemGroup>
 </Project>

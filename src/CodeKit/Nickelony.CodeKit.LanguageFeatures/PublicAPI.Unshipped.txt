@@ -393,12 +393,36 @@ Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Kind.get -> 
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Location.get -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.Name.get -> string!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.WorkspaceSymbol(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation! location) -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider! Provider, out Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol! Symbol, out string! Identity) -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Equals(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Identity.get -> string!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Identity.init -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Provider.get -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Provider.init -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Symbol.get -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Symbol.init -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.WorkspaceSymbolEntry(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider! Provider, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol! Symbol, string! Identity) -> void
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.DocumentId.get -> string!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.Equals(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.Range.get -> Nickelony.CodeKit.Text.TextPositionRange?
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.WorkspaceSymbolLocation(string! documentId, Nickelony.CodeKit.Text.TextPositionRange? range = null) -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry!>! Entries, out System.Collections.Generic.IReadOnlyList<System.Exception!>! Faults) -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry!>!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.Entries.init -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.Equals(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.Faults.get -> System.Collections.Generic.IReadOnlyList<System.Exception!>!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.Faults.init -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.WorkspaceSymbolMergeResult(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry!>! Entries, System.Collections.Generic.IReadOnlyList<System.Exception!>! Faults) -> void
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMerger
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMerger.GetWorkspaceSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMerger.MergeAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult!>!
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMerger.WorkspaceSymbolMerger(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider!>! providers, System.Collections.Generic.IEqualityComparer<string!>? documentComparer = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.Equals(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest? other) -> bool
@@ -515,9 +539,15 @@ override Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParamet
 override Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.ToString() -> string!
@@ -623,8 +653,12 @@ static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameter
 static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.operator ==(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection left, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest? left, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest? left, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.operator !=(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry.operator ==(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolEntry? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.operator !=(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation.operator ==(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolLocation? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.operator !=(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult.operator ==(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolMergeResult? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest? left, Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest? right) -> bool
 virtual Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator.EqualityContract.get -> System.Type!

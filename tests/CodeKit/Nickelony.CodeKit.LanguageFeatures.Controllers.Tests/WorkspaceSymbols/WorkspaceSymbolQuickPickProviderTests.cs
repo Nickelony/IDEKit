@@ -225,19 +225,6 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_ASymbolThatOneServerListsTwice_IsListedOnce()
-	{
-		var server = new RecordingWorkspaceSymbolProvider(
-			Symbol(name: "helperRun", kind: DocumentSymbolKind.Variable, path: InRoot("main.lua"), line: 4),
-			Symbol(name: "helperRun", kind: DocumentSymbolKind.Variable, path: InRoot("main.lua"), line: 4)
-		);
-
-		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([server]), "helper", TestContext.CancellationToken);
-
-		Assert.HasCount(1, items);
-	}
-
-	[TestMethod]
 	public async Task GetItemsAsync_SymbolsThatDifferInTheStartTheKindTheContainerOrTheDocument_AreNotDuplicates()
 	{
 		var server = new RecordingWorkspaceSymbolProvider(
@@ -251,6 +238,30 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([server]), "u", TestContext.CancellationToken);
 
 		Assert.HasCount(5, items.Select(item => item.Key).Distinct());
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ThePathComparisonOfTheOptionsDecidesWhichDocumentsAreTheSame()
+	{
+		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("Util.lua"), line: 3));
+		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), line: 3));
+
+		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
+
+		IReadOnlyList<QuickPickItem> ignoringCase = await ListAsync(
+			ProviderOver([upper, lower], options: options with { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }),
+			"u",
+			TestContext.CancellationToken
+		);
+
+		IReadOnlyList<QuickPickItem> matchingCase = await ListAsync(
+			ProviderOver([upper, lower], options: options with { PathComparison = LocalPathComparisonPolicy.CaseSensitive }),
+			"u",
+			TestContext.CancellationToken
+		);
+
+		Assert.HasCount(1, ignoringCase);
+		Assert.HasCount(2, matchingCase);
 	}
 
 	[TestMethod]
@@ -282,24 +293,6 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		Assert.AreSequenceEqual(["Util"], Labels(items));
 		Assert.HasCount(1, faults);
 		Assert.AreEqual("The server fell over.", faults[0].Message);
-	}
-
-	[TestMethod]
-	public async Task GetItemsAsync_APrivateCancellationOfAProviderIsAFailureOfThatProviderOnly()
-	{
-		var timedOut = new RecordingWorkspaceSymbolProvider { Failure = new OperationCanceledException("The request timed out.") };
-		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, InRoot("util.lua")));
-
-		List<Exception> faults = [];
-
-		IReadOnlyList<QuickPickItem> items = await ListAsync(
-			ProviderOver([timedOut, healthy], reportFault: faults.Add),
-			"u",
-			TestContext.CancellationToken
-		);
-
-		Assert.HasCount(1, items);
-		Assert.HasCount(1, faults);
 	}
 
 	[TestMethod]

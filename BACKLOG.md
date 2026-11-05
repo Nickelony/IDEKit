@@ -1333,17 +1333,6 @@ of `QuickPickItem`. Additive.
 Done when a test lists a deprecated symbol from a captured Roslyn answer for a method that carries `[Obsolete]`, the item carries the flag,
 and the window of each binding draws the label struck through.
 
-### INTEL-34 - An engine-free merge of the workspace symbols of several providers
-**P3 · feature**
-
-`WorkspaceSymbolQuickPickProvider` asks the providers in parallel, drops the duplicates, merges in provider order and contains a failing
-provider, and a consumer without a quick pick, such as the workspace-symbols command of AGENT-3, would repeat that. Move the asking, the merge, the
-duplicate rule and the containment into an engine-free type below the quick pick in `Nickelony.CodeKit.LanguageFeatures` that implements
-`IWorkspaceSymbolProvider` over a list of providers, and let the quick-pick provider call it. Additive.
-
-Done when the tests of the merge, the duplicate rule, the order and the containment run against that type without a quick pick, and the
-quick-pick tests keep passing over it.
-
 ### INTEL-35 - Workspace symbols while a server loads its projects
 **P3 · feature**
 

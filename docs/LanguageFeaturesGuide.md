@@ -307,6 +307,12 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 
 - `IWorkspaceSymbolProvider` answers a query with the symbols of a whole workspace. The provider owns the matching
   rule, so a host ranks symbols that the provider already chose and hides none of them.
+- `WorkspaceSymbolMerger` is an `IWorkspaceSymbolProvider` over a list of providers, for a host that searches the
+  workspaces of several languages. It asks them in parallel with one token and lists the symbols of the first provider
+  first. It lists a symbol that two providers give alike (the same document, kind, container, name and start) once, and
+  a provider that throws costs only its own symbols. `MergeAsync` answers with the provider of each symbol, so the host
+  resolves a symbol with the provider that listed it, and with the failures, which `GetWorkspaceSymbolsAsync` hands to
+  the `reportFault` callback instead.
 - A `WorkspaceSymbol` is flat. It names the symbol that contains it in `ContainerName` and carries no children, and
   it classifies itself with `DocumentSymbolKind`, the one symbol vocabulary of the library.
 - `WorkspaceSymbolLocation.Range` is `null` while the provider has not computed it, as when a language server lists

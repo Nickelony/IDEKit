@@ -1,4 +1,3 @@
-using System.Globalization;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.Toolkit.LocalPaths;
@@ -11,13 +10,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The providers filter, as VS Code lets its servers filter: the mode sends the first word of the typed
-/// query to every provider that <c>getProviders</c> returns, and lists the symbols that come back, the ones of the first provider first, in the order
-/// each provider gave them. A symbol that two providers list alike (the same document, kind, container, name and start) is listed once, and the first
-/// provider keeps it. The words after the first one must match the container or the path of the document, and the controller ranks
-/// the rows by the first word without hiding one. A blank query sends nothing and lists nothing, because a server may answer it with every symbol
-/// of its workspace, as LuaLS does. The request of every provider carries the token of the query, so a query that a newer one supersedes cancels
-/// them all.
+/// The providers filter, as VS Code lets its servers filter: the mode sends the first word of the typed query to every provider
+/// that <c>getProviders</c> returns, and lists the symbols that come back as <see cref="WorkspaceSymbolMerger"/> merges them, with the path policy
+/// of the options deciding which document ids are the same. The words after the first one must match the container or the path of the document,
+/// and the controller ranks the rows by the first word without hiding one. A blank query sends nothing and lists nothing, because a server may answer
+/// it with every symbol of its workspace, as LuaLS does. The request of every provider carries the token of the query, so a query that a newer
+/// one supersedes cancels them all.
 /// </para>
 /// <para>
 /// A provider that throws costs its own symbols, and the symbols of the other providers still list. The failures of one listing
@@ -104,22 +102,15 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		if (name.Length == 0)
 			return [];
 
-		IReadOnlyList<IWorkspaceSymbolProvider> providers = _getProviders();
-		var asks = new Task<Answer>[providers.Count];
-
-		for (int index = 0; index < providers.Count; index++)
-			asks[index] = AskAsync(providers[index], name, cancellationToken);
+		var merger = new WorkspaceSymbolMerger(_getProviders(), _options.PathComparison.Comparer);
 
 		// The wait resumes on the dispatcher thread, so the failures below reach the host there, one after another and in the order of the providers.
-		Answer[] answers = await Task.WhenAll(asks).ConfigureAwait(true);
+		WorkspaceSymbolMergeResult merged = await merger.MergeAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(true);
 
-		foreach (Answer answer in answers)
-		{
-			if (answer.Fault is not null)
-				_reportFault?.Invoke(answer.Fault);
-		}
+		foreach (Exception fault in merged.Faults)
+			_reportFault?.Invoke(fault);
 
-		return CreateItems(providers, answers, new SymbolQueryMatcher(request.Query));
+		return CreateItems(merged.Entries, new SymbolQueryMatcher(request.Query));
 	}
 
 	/// <inheritdoc/>
@@ -152,66 +143,29 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		await _openAsync(symbol, cancellationToken).ConfigureAwait(true);
 	}
 
-	private static async Task<Answer> AskAsync(IWorkspaceSymbolProvider provider, string name, CancellationToken cancellationToken)
-	{
-		try
-		{
-			return new Answer(
-				await provider.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(false) ?? [],
-				null
-			);
-		}
-		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-		{
-			throw;
-		}
-		catch (Exception exception)
-		{
-			return new Answer([], exception);
-		}
-	}
-
-	private List<QuickPickItem> CreateItems(IReadOnlyList<IWorkspaceSymbolProvider> providers, Answer[] answers, SymbolQueryMatcher matcher)
+	private List<QuickPickItem> CreateItems(IReadOnlyList<WorkspaceSymbolEntry> entries, SymbolQueryMatcher matcher)
 	{
 		var items = new List<QuickPickItem>();
-		var seen = new Dictionary<string, HashSet<string>>(_options.PathComparison.Comparer);
 
-		for (int index = 0; index < answers.Length; index++)
+		foreach (WorkspaceSymbolEntry entry in entries)
 		{
-			foreach (WorkspaceSymbol symbol in answers[index].Symbols)
-			{
-				string description = Describe(symbol);
+			WorkspaceSymbol symbol = entry.Symbol;
+			string description = Describe(symbol);
 
-				if (!matcher.MatchesContainerWords(symbol.Name, description))
-					continue;
+			if (!matcher.MatchesContainerWords(symbol.Name, description))
+				continue;
 
-				// Two providers, or one server that lists a symbol twice, give one row.
-				string identity = IdentityOf(symbol);
-
-				if (!seen.TryGetValue(symbol.Location.DocumentId, out HashSet<string>? identities))
-					seen[symbol.Location.DocumentId] = identities = new HashSet<string>(StringComparer.Ordinal);
-
-				if (!identities.Add(identity))
-					continue;
-
-				items.Add(
-					new QuickPickItem($"{symbol.Location.DocumentId}|{identity}", symbol.Name)
-					{
-						Description = description,
-						IconKey = symbol.Kind.ToIconKey(),
-						Tag = new WorkspaceSymbolEntry(providers[index], symbol),
-					}
-				);
-			}
+			items.Add(
+				new QuickPickItem($"{symbol.Location.DocumentId}|{entry.Identity}", symbol.Name)
+				{
+					Description = description,
+					IconKey = symbol.Kind.ToIconKey(),
+					Tag = entry,
+				}
+			);
 		}
 
 		return items;
-	}
-
-	private static string IdentityOf(WorkspaceSymbol symbol)
-	{
-		string start = symbol.Location.Range is { } range ? $"{range.Start.Line}:{range.Start.Character}" : "?";
-		return string.Create(CultureInfo.InvariantCulture, $"{(int)symbol.Kind}|{symbol.ContainerName}|{symbol.Name}|{start}");
 	}
 
 	private string Describe(WorkspaceSymbol symbol)
@@ -236,7 +190,4 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 
 		return string.IsNullOrEmpty(described) ? fileName : $"{described}/{fileName}";
 	}
-
-	// What one provider answered: its symbols, or the failure that cost them.
-	private readonly record struct Answer(IReadOnlyList<WorkspaceSymbol> Symbols, Exception? Fault);
 }

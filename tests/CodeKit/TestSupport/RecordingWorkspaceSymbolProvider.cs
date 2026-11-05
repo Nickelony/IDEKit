@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
+namespace Nickelony.CodeKit.Testing;
 
 /// <summary>Answers every query with one list of workspace symbols and resolves a symbol with a configured answer, and records both calls.</summary>
 /// <param name="symbols">The symbols to answer every query with.</param>

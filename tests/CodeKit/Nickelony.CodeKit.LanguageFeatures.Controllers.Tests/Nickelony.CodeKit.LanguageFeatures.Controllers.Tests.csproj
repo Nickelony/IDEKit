@@ -18,6 +18,7 @@
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<Compile Include="..\TestSupport\TestDiscriminator.cs" Link="TestSupport\TestDiscriminator.cs" />
+		<Compile Include="..\TestSupport\RecordingWorkspaceSymbolProvider.cs" Link="TestSupport\RecordingWorkspaceSymbolProvider.cs" />
 		<Compile Include="..\TestSupport\ScriptedCompletionProvider.cs" Link="TestSupport\ScriptedCompletionProvider.cs" />
 		<Compile Include="..\..\TestSupport\FakePumpedUiThread.cs" Link="TestSupport\FakePumpedUiThread.cs" />
 		<Compile Include="..\..\TestSupport\QuickPickTestHost.cs" Link="TestSupport\QuickPickTestHost.cs" />

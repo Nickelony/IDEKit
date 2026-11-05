@@ -1,0 +1,340 @@
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Tests;
+
+[TestClass]
+public sealed class WorkspaceSymbolMergerTests
+{
+	private static WorkspaceSymbol Symbol(string name, DocumentSymbolKind kind, string path, string? container = null, int? line = null)
+	{
+		return new(
+			name,
+			kind,
+
+			new WorkspaceSymbolLocation(
+				path,
+				line is { } at ? new TextPositionRange(new TextPosition(at, 2), new TextPosition(at, 2 + name.Length)) : null
+			)
+		)
+		{
+			ContainerName = container,
+		};
+	}
+
+	private static string[] Names(WorkspaceSymbolMergeResult merged) => [.. merged.Entries.Select(entry => entry.Symbol.Name)];
+
+	private Task<WorkspaceSymbolMergeResult> MergeAsync(WorkspaceSymbolMerger merger, string query = "u") =>
+		merger.MergeAsync(new WorkspaceSymbolRequest(query), TestContext.CancellationToken);
+
+	[TestMethod]
+	public async Task MergeAsync_ListsTheSymbolsOfSeveralProvidersInProviderOrder()
+	{
+		var lua = new RecordingWorkspaceSymbolProvider(
+			Symbol("fromLua", DocumentSymbolKind.Function, "a.lua"),
+			Symbol("alsoLua", DocumentSymbolKind.Variable, "a.lua")
+		);
+
+		var csharp = new RecordingWorkspaceSymbolProvider(Symbol("FromCSharp", DocumentSymbolKind.Class, "A.cs"));
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([csharp, lua]), "from");
+
+		Assert.AreSequenceEqual(["FromCSharp", "fromLua", "alsoLua"], Names(merged));
+		Assert.AreSame(csharp, merged.Entries[0].Provider);
+		Assert.AreSame(lua, merged.Entries[1].Provider);
+		Assert.AreSame(lua, merged.Entries[2].Provider);
+		Assert.IsEmpty(merged.Faults);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_SendsTheSameRequestToEveryProvider()
+	{
+		var first = new RecordingWorkspaceSymbolProvider();
+		var second = new RecordingWorkspaceSymbolProvider();
+
+		await MergeAsync(new WorkspaceSymbolMerger([first, second]), "util");
+
+		Assert.AreSequenceEqual(["util"], [.. first.Queries]);
+		Assert.AreSequenceEqual(["util"], [.. second.Queries]);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_WithNoProviders_ListsNothing()
+	{
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([]));
+
+		Assert.IsEmpty(merged.Entries);
+		Assert.IsEmpty(merged.Faults);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_ListsASymbolThatTwoProvidersListAlikeOnceUnderTheFirstProvider()
+	{
+		var first = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", container: "Core"));
+		var second = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", container: "Core"));
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([first, second]));
+
+		Assert.HasCount(1, merged.Entries);
+		Assert.AreSame(first, merged.Entries[0].Provider);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_ASymbolThatOneProviderListsTwice_IsListedOnce()
+	{
+		var server = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "helperRun", kind: DocumentSymbolKind.Variable, path: "main.lua", line: 4),
+			Symbol(name: "helperRun", kind: DocumentSymbolKind.Variable, path: "main.lua", line: 4)
+		);
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server]), "helper");
+
+		Assert.HasCount(1, merged.Entries);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_SymbolsThatDifferInTheStartTheKindTheContainerOrTheDocument_AreNotDuplicates()
+	{
+		var server = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 3),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 9),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Function, path: "util.lua", line: 3),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", container: "Core", line: 3),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "other.lua", line: 3)
+		);
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server]));
+
+		Assert.HasCount(5, merged.Entries);
+		Assert.HasCount(4, merged.Entries.Where(entry => entry.Symbol.Location.DocumentId == "util.lua").Select(entry => entry.Identity).Distinct());
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_TwoSymbolsWithoutARange_AreDuplicatesWhenTheyAreAlikeOtherwise()
+	{
+		var server = new RecordingWorkspaceSymbolProvider(
+			Symbol("Util", DocumentSymbolKind.Class, "util.lua"),
+			Symbol("Util", DocumentSymbolKind.Class, "util.lua"),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 0)
+		);
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server]));
+
+		Assert.HasCount(2, merged.Entries);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_AnIdentityStaysTheSameFromRequestToRequest()
+	{
+		var server = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 3));
+		var merger = new WorkspaceSymbolMerger([server]);
+
+		WorkspaceSymbolEntry first = (await MergeAsync(merger, "u")).Entries.Single();
+		WorkspaceSymbolEntry second = (await MergeAsync(merger, "ut")).Entries.Single();
+
+		Assert.AreEqual("5||Util|3:2", first.Identity);
+		Assert.AreEqual(first.Identity, second.Identity);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_TheComparerOfTheConstructorDecidesWhichDocumentIdsAreTheSameDocument()
+	{
+		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "C:\\WS\\Util.lua", line: 3));
+		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "c:\\ws\\util.lua", line: 3));
+
+		WorkspaceSymbolMergeResult ordinal = await MergeAsync(new WorkspaceSymbolMerger([upper, lower]));
+		WorkspaceSymbolMergeResult ignoringCase = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], StringComparer.OrdinalIgnoreCase));
+
+		Assert.HasCount(2, ordinal.Entries);
+		Assert.HasCount(1, ignoringCase.Entries);
+		Assert.AreSame(upper, ignoringCase.Entries[0].Provider);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_AProviderThatThrows_CostsOnlyItsOwnSymbols()
+	{
+		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
+		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([broken, healthy]));
+
+		Assert.AreSequenceEqual(["Util"], Names(merged));
+		Assert.HasCount(1, merged.Faults);
+		Assert.AreEqual("The server fell over.", merged.Faults[0].Message);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_APrivateCancellationOfAProvider_IsAFailureOfThatProviderOnly()
+	{
+		var timedOut = new RecordingWorkspaceSymbolProvider { Failure = new OperationCanceledException("The request timed out.") };
+		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([timedOut, healthy]));
+
+		Assert.HasCount(1, merged.Entries);
+		Assert.HasCount(1, merged.Faults);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_ListsTheFailuresInProviderOrderWhateverTheOrderOfTheAnswers()
+	{
+		// The first provider answers last, so a list in the order of the answers would put the second failure first.
+		var slowest = new RecordingWorkspaceSymbolProvider { Delay = TimeSpan.FromMilliseconds(120), Failure = new InvalidOperationException("first") };
+		var fastest = new RecordingWorkspaceSymbolProvider { Delay = TimeSpan.FromMilliseconds(5), Failure = new InvalidOperationException("second") };
+
+		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"))
+		{
+			Delay = TimeSpan.FromMilliseconds(30),
+		};
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([slowest, fastest, healthy]));
+
+		Assert.AreSequenceEqual(["first", "second"], [.. merged.Faults.Select(fault => fault.Message)]);
+		Assert.AreSequenceEqual(["Util"], Names(merged));
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_AProviderThatAnswersNull_ListsNothing()
+	{
+		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([new NullAnsweringProvider(), healthy]));
+
+		Assert.AreSequenceEqual(["Util"], Names(merged));
+		Assert.IsEmpty(merged.Faults);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_CancelsTheRequestOfEveryProviderWithTheToken()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var first = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var merger = new WorkspaceSymbolMerger([first, second]);
+
+		using var source = new CancellationTokenSource();
+
+		Task<WorkspaceSymbolMergeResult> merging = merger.MergeAsync(new WorkspaceSymbolRequest("u"), source.Token);
+
+		Assert.IsFalse(first.Tokens[0].IsCancellationRequested);
+
+		await source.CancelAsync();
+
+		Assert.IsTrue(first.Tokens[0].IsCancellationRequested);
+		Assert.IsTrue(second.Tokens[0].IsCancellationRequested);
+		await Assert.ThrowsAsync<OperationCanceledException>(() => merging);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_AsksEveryProviderBeforeTheFirstOneAnswers()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var first = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
+
+		Task<WorkspaceSymbolMergeResult> merging = MergeAsync(new WorkspaceSymbolMerger([first, second]));
+
+		Assert.HasCount(1, first.Queries);
+		Assert.HasCount(1, second.Queries);
+		Assert.IsFalse(merging.IsCompleted);
+
+		gate.SetResult(true);
+		await merging;
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_KeepsTheProvidersThatTheMergerWasCreatedWith()
+	{
+		var first = new RecordingWorkspaceSymbolProvider(Symbol("One", DocumentSymbolKind.Class, "a.lua"));
+		var second = new RecordingWorkspaceSymbolProvider(Symbol("Two", DocumentSymbolKind.Class, "b.lua"));
+
+		List<IWorkspaceSymbolProvider> providers = [first];
+		var merger = new WorkspaceSymbolMerger(providers);
+
+		providers.Add(second);
+
+		Assert.AreSequenceEqual(["One"], Names(await MergeAsync(merger, "o")));
+	}
+
+	[TestMethod]
+	public async Task GetWorkspaceSymbolsAsync_AnswersTheMergedSymbolsInProviderOrder()
+	{
+		var first = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 3),
+			Symbol("Other", DocumentSymbolKind.Class, "other.lua")
+		);
+
+		var second = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 3),
+			Symbol("Extra", DocumentSymbolKind.Class, "extra.lua")
+		);
+
+		IWorkspaceSymbolProvider merger = new WorkspaceSymbolMerger([first, second]);
+
+		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("u"), TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual(["Util", "Other", "Extra"], [.. symbols.Select(symbol => symbol.Name)]);
+	}
+
+	[TestMethod]
+	public async Task GetWorkspaceSymbolsAsync_ReportsEachFailureInProviderOrderAfterAllProvidersAnswered()
+	{
+		var slowest = new RecordingWorkspaceSymbolProvider { Delay = TimeSpan.FromMilliseconds(80), Failure = new InvalidOperationException("first") };
+		var fastest = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("second") };
+		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+
+		List<string> faults = [];
+		var merger = new WorkspaceSymbolMerger([slowest, fastest, healthy], reportFault: fault => faults.Add(fault.Message));
+
+		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("u"), TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual(["first", "second"], faults);
+		Assert.AreSequenceEqual(["Util"], [.. symbols.Select(symbol => symbol.Name)]);
+	}
+
+	[TestMethod]
+	public async Task GetWorkspaceSymbolsAsync_WithoutACallback_DropsTheFailures()
+	{
+		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
+		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
+		var merger = new WorkspaceSymbolMerger([broken, healthy]);
+
+		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("u"), TestContext.CancellationToken);
+
+		Assert.HasCount(1, symbols);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_NeverCallsTheCallbackOfTheConstructor()
+	{
+		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
+		List<Exception> faults = [];
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([broken], reportFault: faults.Add));
+
+		Assert.HasCount(1, merged.Faults);
+		Assert.IsEmpty(faults);
+	}
+
+	[TestMethod]
+	public async Task Members_RejectNullArguments()
+	{
+		var merger = new WorkspaceSymbolMerger([]);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolMerger(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolMerger([null!]));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => merger.MergeAsync(null!, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => merger.GetWorkspaceSymbolsAsync(null!, TestContext.CancellationToken));
+	}
+
+	public TestContext TestContext { get; set; } = null!;
+
+	private sealed class NullAnsweringProvider : IWorkspaceSymbolProvider
+	{
+		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+			WorkspaceSymbolRequest request,
+			CancellationToken cancellationToken = default
+		) => Task.FromResult<IReadOnlyList<WorkspaceSymbol>>(null!);
+	}
+}
