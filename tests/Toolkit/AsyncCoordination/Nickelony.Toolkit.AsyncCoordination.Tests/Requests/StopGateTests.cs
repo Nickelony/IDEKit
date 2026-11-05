@@ -6,6 +6,9 @@ public sealed class StopGateTests
 {
 	private readonly object _syncRoot = new();
 
+	private IReadOnlyList<Task> _builtFrom = [];
+	private int _builds;
+
 	[TestMethod]
 	public void Admit_TracksTheOperationUntilItCompletes()
 	{
@@ -109,6 +112,131 @@ public sealed class StopGateTests
 			Assert.AreSame(stopTask, memoized);
 			Assert.IsEmpty(operations);
 		}
+	}
+
+	[TestMethod]
+	public void TryStop_FirstCall_BuildsTheStopTaskFromTheInFlightOperationsAndMemoizesIt()
+	{
+		var gate = new StopGate<Task>(_syncRoot);
+
+		Task operation = NewOperation();
+		Task stopTask = Task.FromResult(1);
+
+		AdmitFromAnotherFlow(gate, operation);
+
+		lock (_syncRoot)
+		{
+			bool began = gate.TryStop(operations => CountBuild(operations, stopTask), out Task result);
+
+			Assert.IsTrue(began);
+			Assert.AreSame(stopTask, result);
+			Assert.IsTrue(gate.IsStopping);
+		}
+
+		Assert.AreEqual(1, _builds);
+		Assert.AreSame(operation, _builtFrom.Single());
+	}
+
+	[TestMethod]
+	public void TryStop_SecondCall_ReturnsTheFirstStopTaskAndDoesNotRunTheBuilder()
+	{
+		var gate = new StopGate<Task>(_syncRoot);
+		Task stopTask = NewOperation();
+
+		lock (_syncRoot)
+		{
+			gate.TryStop(operations => CountBuild(operations, stopTask), out _);
+
+			bool began = gate.TryStop(operations => CountBuild(operations, Task.CompletedTask), out Task second);
+
+			Assert.IsFalse(began);
+			Assert.AreSame(stopTask, second);
+		}
+
+		Assert.AreEqual(1, _builds);
+	}
+
+	[TestMethod]
+	public void TryStop_AfterTheRawPairBegan_ReturnsTheRecordedTask()
+	{
+		var gate = new StopGate<Task>(_syncRoot);
+		Task stopTask = NewOperation();
+
+		lock (_syncRoot)
+		{
+			gate.TryBeginStop(out _, out _);
+			gate.RecordStopTask(stopTask);
+
+			Assert.IsFalse(gate.TryStop(_ => Task.CompletedTask, out Task result));
+			Assert.AreSame(stopTask, result);
+		}
+	}
+
+	[TestMethod]
+	public void TryStop_WhenTheBuilderThrows_RethrowsKeepsRefusingOperationsAndMemoizesTheFailure()
+	{
+		var gate = new StopGate<Task>(_syncRoot);
+		var failure = new FormatException("builder failed");
+
+		lock (_syncRoot)
+		{
+			FormatException thrown = Assert.ThrowsExactly<FormatException>(() => gate.TryStop(_ => throw failure, out _));
+
+			Assert.AreSame(failure, thrown);
+			Assert.IsTrue(gate.IsStopping);
+			Assert.ThrowsExactly<ObjectDisposedException>(() => gate.Admit(NewOperation(), owner: this));
+
+			Assert.IsFalse(gate.TryStop(_ => Task.CompletedTask, out Task memoized));
+			Assert.IsTrue(memoized.IsFaulted);
+			Assert.AreSame(failure, memoized.Exception!.InnerException);
+		}
+	}
+
+	[TestMethod]
+	public void TryStop_WhenTheBuilderReturnsNull_ThrowsAndMemoizesTheFailure()
+	{
+		var gate = new StopGate<Task>(_syncRoot);
+
+		lock (_syncRoot)
+		{
+			Assert.ThrowsExactly<InvalidOperationException>(() => gate.TryStop(_ => null!, out _));
+
+			Assert.IsFalse(gate.TryStop(_ => Task.CompletedTask, out Task memoized));
+			Assert.IsTrue(memoized.IsFaulted);
+		}
+	}
+
+	[TestMethod]
+	public void TryStop_FromTheFlowOfAnOperationInFlight_ThrowsAndRunsNoBuilder()
+	{
+		var gate = new StopGate<Task>(_syncRoot);
+		Task operation = NewOperation();
+
+		Task.Run(() =>
+			{
+				lock (_syncRoot)
+				{
+					gate.Admit(operation, owner: this);
+					Assert.ThrowsExactly<InvalidOperationException>(() => gate.TryStop(operations => CountBuild(operations, Task.CompletedTask), out _));
+				}
+			})
+			.GetAwaiter()
+			.GetResult();
+
+		lock (_syncRoot)
+			Assert.IsFalse(gate.IsStopping);
+
+		Assert.AreEqual(0, _builds);
+	}
+
+	[TestMethod]
+	public void TryStop_WithoutTheOwnersLock_ThrowsAndRunsNoBuilder()
+	{
+		var gate = new StopGate<Task>(_syncRoot);
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => gate.TryStop(operations => CountBuild(operations, Task.CompletedTask), out _));
+
+		Assert.AreEqual(0, _builds);
 	}
 
 	[TestMethod]
@@ -423,6 +551,7 @@ public sealed class StopGateTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => new StopGate<Task>(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => gate.Carry(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => gate.TryStop(null!, out _));
 
 		lock (_syncRoot)
 		{
@@ -469,6 +598,15 @@ public sealed class StopGateTests
 		}
 
 		return null;
+	}
+
+	private Task CountBuild(IReadOnlyList<Task> operations, Task stopTask)
+	{
+		_builds++;
+
+		_builtFrom = operations;
+
+		return stopTask;
 	}
 
 	private static Task NewOperation() => new TaskCompletionSource().Task;

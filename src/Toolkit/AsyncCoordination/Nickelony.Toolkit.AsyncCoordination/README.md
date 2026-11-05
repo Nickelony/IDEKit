@@ -62,7 +62,9 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
   `Nickelony.Toolkit.AsyncCoordination.Avalonia` instead, and any other host implements `IUiDispatcher` over
   its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.
 - **`StopGate<TOperation>` tracks the operations in flight until its owner stops**, and it refuses a stop
-  requested from inside one of them, because that stop would wait for itself.
+  requested from inside one of them, because that stop would wait for itself. `TryStop` begins the stop and
+  memoizes the task that its callback builds from the operations in flight, so a second stop returns the first
+  stop's task.
 - **`CallbackContainment` runs a host callback and reports its exception to a delegate of the caller**, so the
   package needs no logger and every host keeps its own log text. `CallbackContainment.TryCancel` cancels a
   `CancellationTokenSource` the same way, so a callback registered on its token that throws is reported and

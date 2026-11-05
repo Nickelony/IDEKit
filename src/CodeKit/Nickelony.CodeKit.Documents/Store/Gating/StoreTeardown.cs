@@ -39,16 +39,13 @@ internal sealed class StoreTeardown
 
 		lock (_syncRoot)
 		{
-			if (!_stopGate.TryBeginStop(out Task? existingStopTask, out IReadOnlyList<OperationLease> activeOperations))
-				return new ValueTask(existingStopTask);
-
-			var operations = new Task[activeOperations.Count];
-
-			for (int index = 0; index < activeOperations.Count; index++)
-				operations[index] = activeOperations[index].Completion.Task;
-
-			stopTask = StopCoreAsync(_tracker.GetOpenReservationTasks(), operations, lifetimeCanceled.Task);
-			_stopGate.RecordStopTask(stopTask);
+			if (!_stopGate.TryStop(
+				activeOperations => StopCoreAsync(_tracker.GetOpenReservationTasks(), GetCompletionTasks(activeOperations), lifetimeCanceled.Task),
+				out stopTask
+			))
+			{
+				return new ValueTask(stopTask);
+			}
 		}
 
 		// The lifetime is canceled only after the state lock is released. Its cancellation callbacks are
@@ -70,6 +67,16 @@ internal sealed class StoreTeardown
 		}
 
 		return new ValueTask(stopTask);
+	}
+
+	private static Task[] GetCompletionTasks(IReadOnlyList<OperationLease> operations)
+	{
+		var completions = new Task[operations.Count];
+
+		for (int index = 0; index < operations.Count; index++)
+			completions[index] = operations[index].Completion.Task;
+
+		return completions;
 	}
 
 	private async Task StopCoreAsync(Task[] reservations, Task[] operations, Task lifetimeCanceled)

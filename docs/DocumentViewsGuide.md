@@ -629,5 +629,5 @@ member while it holds that lock. The coordinator validates its arguments and han
 - **`CoordinatorOperationRunner`** registers each operation with the `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Requests` under the same
   lock, so a stop waits for it, and raises the attached-document changes the operation queued before it completes.
   The gate memoizes the stop task and rejects a stop requested from inside an active operation.
-- **`CoordinatorTeardown`** runs the stop: it waits for the active operations, closes the registered views and
-  raises the close of their documents.
+- **`CoordinatorTeardown`** runs the stop: it begins it through `StopGate.TryStop`, waits for the active operations,
+  closes the registered views and raises the close of their documents.

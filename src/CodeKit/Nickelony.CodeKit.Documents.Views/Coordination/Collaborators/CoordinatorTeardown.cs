@@ -43,20 +43,28 @@ internal sealed class CoordinatorTeardown
 	/// <exception cref="InvalidOperationException">The call runs inside an active operation.</exception>
 	internal Task StopAsync()
 	{
-		TaskCompletionSource completion;
-		IReadOnlyList<Task> activeOperations;
+		Task stopTask;
+		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		IReadOnlyList<Task> activeOperations = [];
 
 		lock (_syncRoot)
 		{
-			if (!_stopGate.TryBeginStop(out Task? stopTask, out activeOperations))
-				return stopTask;
+			if (!_stopGate.TryStop(
+				operations =>
+				{
+					activeOperations = operations;
+					return completion.Task;
+				},
 
-			completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-			_stopGate.RecordStopTask(completion.Task);
+				out stopTask
+			))
+			{
+				return stopTask;
+			}
 		}
 
 		_ = StopCoreAsync(activeOperations, completion);
-		return completion.Task;
+		return stopTask;
 	}
 
 	private async Task StopCoreAsync(IReadOnlyList<Task> activeOperations, TaskCompletionSource completion)

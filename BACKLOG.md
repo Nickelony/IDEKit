@@ -79,18 +79,6 @@ package can publish stale content. The spot-check comes after the repack.
 
 Done when the feed holds one fresh package set built from the settled tree, and the owner has checked it.
 
-### REPO-36 - One stop sequence in `StopGate`
-**P4 · refactor**
-
-`StoreTeardown` and `CoordinatorTeardown` write the same stop sequence under the owner's lock: `TryBeginStop`, return the
-memoized task when a stop already began, build the stop task from the operations in flight, and `RecordStopTask`.
-`StopGate` can hold that sequence once, for example in a member that takes the function that builds the stop task from the
-operations in flight. `StopGate` is public, so the member is a public addition to `Nickelony.Toolkit.AsyncCoordination`, an
-additive change that ships in any minor release.
-
-Done when `StopGate` holds the stop sequence that both teardowns write and its own suite covers the new member, with the
-teardown suites passing unchanged.
-
 ## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration

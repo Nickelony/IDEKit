@@ -189,6 +189,49 @@ public sealed class StopGate<TOperation>
 		_stopTask = stopTask;
 	}
 
+	/// <summary>Begins the stop unless one already began, and memoizes the task that <paramref name="createStopTask"/> builds.</summary>
+	/// <param name="createStopTask">Builds the stop task from the operations in flight. Runs at most once, under the owner's lock.</param>
+	/// <param name="stopTask">Receives the new stop task when this call began the stop; otherwise, the memoized one.</param>
+	/// <returns><see langword="true"/> when this call began the stop; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="InvalidOperationException">
+	/// The caller does not hold the owner's lock, the calling flow runs inside an operation that is still in flight,
+	/// or <paramref name="createStopTask"/> returned <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The call is <see cref="TryBeginStop"/> followed by <see cref="RecordStopTask"/> in one critical section. A caller that returns the task
+	/// to its own caller does the rest of the teardown after it releases the lock.
+	/// </para>
+	/// <para>
+	/// An exception from <paramref name="createStopTask"/> reaches the caller, and the gate keeps refusing new operations. A later call returns
+	/// a task that faults with the same exception, so a failed stop is never started a second time.
+	/// </para>
+	/// </remarks>
+	public bool TryStop(Func<IReadOnlyList<TOperation>, Task> createStopTask, out Task stopTask)
+	{
+		ArgumentNullException.ThrowIfNull(createStopTask);
+
+		if (!TryBeginStop(out Task? memoized, out IReadOnlyList<TOperation> operations))
+		{
+			stopTask = memoized;
+			return false;
+		}
+
+		try
+		{
+			stopTask = createStopTask(operations) ?? throw new InvalidOperationException("The stop task builder returned null.");
+		}
+		catch (Exception exception)
+		{
+			RecordStopTask(Task.FromException(exception));
+			throw;
+		}
+
+		RecordStopTask(stopTask);
+
+		return true;
+	}
+
 	private void ThrowIfCalledFromAnOperation()
 	{
 		for (OperationScope? scope = _scope.Value; scope is not null; scope = scope.Outer)
