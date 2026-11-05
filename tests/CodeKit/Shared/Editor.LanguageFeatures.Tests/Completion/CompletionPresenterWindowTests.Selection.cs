@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
@@ -46,7 +47,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.CompletionData.Clear();
@@ -76,7 +77,7 @@ public sealed partial class CompletionPresenterWindowTests
 					// empties the filtered list and the automatic close path must close the empty window.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("zeta")], TextRange.FromBounds(0, 6)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// The initial selection is posted at context-idle priority; pumping below that priority lets
@@ -110,7 +111,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("zeta")], TextRange.FromBounds(0, 6)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					ListBox listBox = completionWindow.CompletionList.ListBox;
@@ -140,7 +141,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// The initial selection is posted at context-idle priority so it applies after the window's
@@ -179,7 +180,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 1)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					AssertOpenPathPreselection(hosted.Presenter, completionWindow, items[1]);
@@ -210,7 +211,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 1)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					AssertOpenPathPreselection(hosted.Presenter, completionWindow, items[1]);
@@ -245,7 +246,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					AssertPreselectedItemScrolledIntoView(presenter: hosted.Presenter, window: completionWindow, items, preselectedIndex: 59);

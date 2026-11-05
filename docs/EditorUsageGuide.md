@@ -4,9 +4,8 @@ This guide is for a host consuming a `Nickelony.CodeKit` editor binding. The WPF
 `Nickelony.CodeKit.Editor.Wpf`; the cross-platform binding is `Nickelony.CodeKit.Editor.Avalonia`. Both
 expose the same surface over their engine's editor control, except where the engine forces a difference.
 
-Two examples are the completion tooltip, which only the WPF binding exposes (query
-`CompletionPresenter.IsTooltipSupported`; see
-[tooltip availability](EditorLanguageFeaturesGuide.md#tooltip-availability)), and
+Two examples are the completion tooltip, which only the WPF binding exposes (see
+[the completion tooltip](EditorLanguageFeaturesGuide.md#the-completion-tooltip)), and
 `TextEditorNavigationExtensions.TryMoveCaretToMousePosition`, which reads the ambient mouse position in WPF and takes
 the `PointerEventArgs` that carries the position in Avalonia. Both move the caret only for a position inside the text
 view, so a pointer over a margin or a scroll bar leaves it. The wiring below reads the same in either.

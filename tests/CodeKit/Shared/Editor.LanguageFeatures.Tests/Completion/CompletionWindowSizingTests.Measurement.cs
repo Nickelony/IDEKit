@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -46,7 +47,7 @@ public sealed partial class CompletionWindowSizingTests
 			ICompletionData[] items = [new StubCompletionData("a very long item name")];
 
 			double defaultFontWidth = ApplyAndGetWidth(textArea, options, items);
-			double largerFontWidth = ApplyAndGetWidth(textArea, options, items, configureWindow: window => GetFrameElement(window).FontSize = 30.0);
+			double largerFontWidth = ApplyAndGetWidth(textArea, options, items, configureWindow: window => SetFontSize(window, 30.0));
 
 			// The width follows the font that the window shows its items in, not the font of the editor.
 			Assert.IsGreaterThan(defaultFontWidth, largerFontWidth);
@@ -165,10 +166,10 @@ public sealed partial class CompletionWindowSizingTests
 		TextArea textArea,
 		CompletionWindowOptions options,
 		ICompletionData[] items,
-		Action<CompletionWindow>? configureWindow = null
+		Action<CompletionPopup>? configureWindow = null
 	)
 	{
-		var window = new CompletionWindow(textArea);
+		var window = new CompletionPopup(textArea);
 
 		try
 		{

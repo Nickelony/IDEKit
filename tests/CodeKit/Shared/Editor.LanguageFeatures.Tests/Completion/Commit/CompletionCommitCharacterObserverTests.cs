@@ -2,6 +2,7 @@
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionInputTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
@@ -61,7 +62,7 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionWindow window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
+			(CompletionPopup window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
 
 			// The window stays reachable after it closes, so a second stage that repeated the check would request the insertion again.
 			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
@@ -81,7 +82,7 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionWindow window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
+			(CompletionPopup window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
 
 			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
 
@@ -99,7 +100,7 @@ public sealed class CompletionCommitCharacterObserverTests
 
 		using (hostWindow)
 		{
-			(CompletionWindow window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
+			(CompletionPopup window, Func<int> getRequestCount) = CreateWindowWithCommitItem(editor);
 
 			using var observer = new CompletionCommitCharacterObserver(editor.TextArea, () => window, acceptOnCommitCharacters: true);
 
@@ -110,12 +111,12 @@ public sealed class CompletionCommitCharacterObserverTests
 		}
 	}
 
-	private static (CompletionWindow Window, Func<int> GetRequestCount) CreateWindowWithCommitItem(TextEditor editor)
+	private static (CompletionPopup Window, Func<int> GetRequestCount) CreateWindowWithCommitItem(TextEditor editor)
 	{
 		editor.CaretOffset = 2;
 
 		var item = new StubCompletionData("print", commitCharacters: ["("]);
-		var window = new CompletionWindow(editor.TextArea) { StartOffset = 0, EndOffset = 2 };
+		var window = new CompletionPopup(editor.TextArea) { StartOffset = 0, EndOffset = 2 };
 
 		window.CompletionList.CompletionData.Add(item);
 		window.Show();

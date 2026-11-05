@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
@@ -106,7 +107,7 @@ public sealed class CompletionPresenterDisposalTests
 						hosted.Completion.OpenOrRefresh([new StubCompletionData("sample", "Sample documentation.")], TextRange.FromBounds(0, 5))
 					);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// Arm both debounces: the request timer, and, when the engine exposes a tooltip, the tooltip
@@ -151,7 +152,7 @@ public sealed class CompletionPresenterDisposalTests
 
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// Closing the window without going through the controller models a window that closes itself, for
@@ -262,7 +263,7 @@ public sealed class CompletionPresenterDisposalTests
 						hosted.Completion.OpenOrRefresh([new StubCompletionData("sample", "Sample documentation.")], TextRange.FromBounds(0, 5))
 					);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					AwaitPopulatedList(completionWindow);

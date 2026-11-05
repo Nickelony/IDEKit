@@ -90,41 +90,6 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_ActivatableWindowOption_DoesNotInstallTheExplicitClickSelection()
-	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CompletionTestHelpers.CreateHostedController(
-				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { PreventActivation = false })
-			);
-
-		using (hosted.HostWindow)
-		{
-			using (hosted.Completion)
-			{
-				using (hosted.Controller)
-				{
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
-
-					CompletionWindow completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
-
-					ListBox listBox = completionWindow.CompletionList.ListBox;
-					object? selectionBeforeClick = listBox.SelectedItem;
-
-					CompletionWindowTestHelpers.RaiseItemContainerPointerReleased(completionWindow, 1);
-
-					// With an activatable window the controller installs neither the activation hook nor the
-					// explicit click selection; a synthetic left-button release cannot change the selection
-					// (AvaloniaEdit's selection runs on the pointer-press stage), so it stays as it was. (The
-					// non-activating default selects the clicked item; its click path is pinned by
-					// CompletionListClick_OnAnItemContainer_SelectsTheClickedItem.)
-					Assert.AreSame(selectionBeforeClick, listBox.SelectedItem);
-				}
-			}
-		}
-	}
-
-	[TestMethod]
 	public void OpenOrRefresh_BareTextAreaHost_OpensWindow()
 	{
 		// A TextArea-only host - no TextEditor wrapper - can drive the completion window directly: the

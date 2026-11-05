@@ -7,6 +7,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using PointerClickArgs = Avalonia.Input.PointerReleasedEventArgs;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -34,7 +35,7 @@ internal static class CompletionListSelection
 	/// <param name="listBox">The completion-list list box that received the click.</param>
 	/// <param name="e">The click event.</param>
 	/// <remarks>
-	/// The non-activatable window keeps the text area's keyboard focus, so the click selects the item explicitly; selecting a different
+	/// The completion list keeps the text area's keyboard focus, so the click selects the item explicitly; selecting a different
 	/// item raises SelectionChanged, which schedules the tooltip update.
 	/// </remarks>
 	internal static void SelectClickedItem(ListBox listBox, PointerClickArgs e)
@@ -53,7 +54,7 @@ internal static class CompletionListSelection
 	/// <summary>Replaces the items of the window's list.</summary>
 	/// <param name="completionWindow">The window whose list receives the items.</param>
 	/// <param name="items">The items the list shows afterwards.</param>
-	internal static void ReplaceItems(CompletionWindow completionWindow, ICompletionData[] items)
+	internal static void ReplaceItems(CompletionPopup completionWindow, ICompletionData[] items)
 	{
 		IList<ICompletionData> completionData = completionWindow.CompletionList.CompletionData;
 		completionData.Clear();
@@ -65,7 +66,7 @@ internal static class CompletionListSelection
 	/// <summary>Selects the best match for the typed word and applies the provider's preselection.</summary>
 	/// <param name="completionWindow">The window whose list is selected.</param>
 	/// <param name="textArea">The text area whose document holds the typed word.</param>
-	internal static void SelectInitialItem(CompletionWindow completionWindow, TextArea textArea)
+	internal static void SelectInitialItem(CompletionPopup completionWindow, TextArea textArea)
 	{
 		completionWindow.CompletionList.SelectItem(GetQuery(completionWindow, textArea));
 		ApplyPreselection(completionWindow);
@@ -81,7 +82,7 @@ internal static class CompletionListSelection
 	/// so it can neither match an item nor extend the memoized query - invalidates that memo, and the real query then re-filters the replaced items.
 	/// Both behaviors are the engine's own, not a documented contract: re-check the sequence against the engine source.
 	/// </remarks>
-	internal static void RefreshFilter(CompletionWindow completionWindow, TextArea textArea)
+	internal static void RefreshFilter(CompletionPopup completionWindow, TextArea textArea)
 	{
 		CompletionList completionList = completionWindow.CompletionList;
 		string query = GetQuery(completionWindow, textArea);
@@ -98,7 +99,7 @@ internal static class CompletionListSelection
 	// adapter and custom host data follow the same policy. The hint is re-applied on an in-place refresh too,
 	// because a refresh replaces the item set and a replaced set cannot carry the prior selection. The
 	// selection is scrolled in explicitly because the engine's selected-item setter does not scroll.
-	private static void ApplyPreselection(CompletionWindow completionWindow)
+	private static void ApplyPreselection(CompletionPopup completionWindow)
 	{
 		ItemCollection items = completionWindow.CompletionList.ListBox.Items;
 
@@ -117,7 +118,7 @@ internal static class CompletionListSelection
 		}
 	}
 
-	private static string GetQuery(CompletionWindow completionWindow, TextArea textArea)
+	private static string GetQuery(CompletionPopup completionWindow, TextArea textArea)
 	{
 		// A detached document has no text to query, so the query is empty; otherwise, both offsets are
 		// clamped to the current document so an edit between the window update and this query cannot

@@ -74,11 +74,8 @@ bool opened = await completion.RequestAsync();
   restyles with `CompletionPresentationOptions.Default with { WindowTheme = ... }`.
 - This binding builds no completion tooltip pipeline, because AvaloniaEdit publishes no completion tooltip
   member: it declares no `TooltipTheme` option, no `ConfigureTooltip`, `ResolveDescriptionAsync` or
-  `BuildMarkdownContent` hook, and no `IsTooltipSupported` query. AvaloniaEdit shows an item's `Description` in its own tooltip, so a
+  `BuildMarkdownContent` hook. AvaloniaEdit shows an item's `Description` in its own tooltip, so a
   Markdown documentation shows there as raw text.
-- `CompletionWindowOptions.PreventActivation` does not change activation here, because the completion window is a
-  popup inside the editor's own window. The option still decides whether the presenter installs the explicit click
-  selection: `true`, the default, installs it, and `false` installs nothing.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature
   payload and would otherwise force the base package to reference `LanguageFeatures`.
 - The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)

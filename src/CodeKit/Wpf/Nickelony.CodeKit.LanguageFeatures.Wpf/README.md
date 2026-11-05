@@ -41,7 +41,7 @@ ICompletionProvider provider = languageServerProvider;
 using var presenter = new CompletionPresenter(
     editor.TextArea,
     CompletionPresentationOptions.Default,
-    new CompletionPresenterHooks { ConfigureWindow = window => window.FontSize = editor.FontSize });
+    new CompletionPresenterHooks { ConfigureWindow = window => window.CompletionList.FontSize = editor.FontSize });
 
 using CompletionController completion = CompletionControllerFactory.Create(
     editor.TextArea,
@@ -68,8 +68,10 @@ bool opened = await completion.RequestAsync();
 - A presenter that draws a window, a menu or a popup takes its look as one `presentation` argument, the
   `...PresentationOptions` record of its feature, which holds the themes and the settings of the presenter; a host
   restyles with `CompletionPresentationOptions.Default with { WindowTheme = ... }`.
-- `CompletionPresenter.IsTooltipSupported` reports whether the running editor exposes a styleable
-  tooltip; this binding resolves the completion window's private tooltip field by reflection.
+- The completion list is a `CompletionPopup`, a WPF `Popup` that never takes the keyboard focus from the editor, and
+  `ConfigureWindow` hands it to the host. The
+  [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup)
+  lists its keys and the rules that close it.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature
   payload and would otherwise force the base package to reference `LanguageFeatures`.
 - The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)

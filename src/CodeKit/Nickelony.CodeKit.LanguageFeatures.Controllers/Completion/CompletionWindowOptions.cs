@@ -61,14 +61,6 @@ public sealed record CompletionWindowOptions
 		init => _maxHeight = NumericValidation.FiniteNonNegative(value, nameof(MaxHeight));
 	}
 
-	/// <summary>Whether the completion window is kept from activating when it is clicked; defaults to <see langword="true"/>.</summary>
-	/// <remarks>
-	/// With the default, the presenter applies the binding's non-activation policy to the created window and installs explicit click selection,
-	/// so a click in the list never takes focus from the editor. A host that wants the completion list to activate and take focus normally -
-	/// for example an embedded editor - sets this option to <see langword="false"/>, and the presenter then installs neither.
-	/// </remarks>
-	public bool PreventActivation { get; init; } = true;
-
 	/// <summary>
 	/// Whether the completion window is closed when its filtered list becomes empty, instead of showing the editor's empty list template;
 	/// defaults to <see langword="true"/>.

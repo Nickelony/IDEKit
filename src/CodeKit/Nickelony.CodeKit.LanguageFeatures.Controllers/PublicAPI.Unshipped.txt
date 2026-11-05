@@ -201,8 +201,6 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOption
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxWidth.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinWidth.get -> double
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinWidth.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.PreventActivation.get -> bool
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.PreventActivation.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Validate(string! parameterName) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordLocator
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan

@@ -12,27 +12,21 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>
-/// Owns the completion tooltip pipeline: tooltip access and chrome styling, the debounced description resolution, and the tooltip reporting
-/// that feeds the completion presentation state.
+/// Owns the completion tooltip pipeline: tooltip chrome styling, the debounced description resolution, and the tooltip reporting that feeds
+/// the completion presentation state.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The presenter is created and used on the editor thread: its resolve timer runs on the editor dispatcher, and the tooltip it styles belongs
-/// to the editor's completion window.
+/// to the completion popup.
 /// </para>
 /// <para>
-/// The completion window does not expose its tooltip publicly, so the tooltip is resolved through <see cref="CompletionTooltipResolver"/>.
-/// When the running editor provides no tooltip, tooltip styling and description resolution are disabled, and the first failure is logged once.
+/// The presenter is the only writer of the tooltip of a popup. A selection change shows the description of the selected
+/// item at once, and the debounced pass that follows resolves the description and replaces the content.
 /// </para>
 /// <para>
-/// The tooltip is decorated rather than replaced, because the editor's stock selection-changed handler owns that tooltip
-/// instance and cannot be disabled without touching the private field. The stock writer and this presenter must therefore render strings identically;
-/// that parity is a permanent constraint of sharing an engine-owned surface.
-/// </para>
-/// <para>
-/// A Markdown documentation is shown as the element the host's Markdown builder returns. The stock handler writes the documentation's text first,
-/// so the presenter replaces it in the same selection change, before the frame that would show the raw Markdown. The element is built
-/// once per documentation, and the debounced pass that follows reuses it.
+/// A Markdown documentation is shown as the element the host's Markdown builder returns. The element is built once per documentation,
+/// and the debounced pass that follows reuses it.
 /// </para>
 /// <para>
 /// Without a host resolver, the debounced pass resolves the selected item of the default adapter through its own resolve callback,
@@ -55,21 +49,10 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	)]
 	private static partial void LogTooltipResolutionFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(
-		EventId = 1002,
-		EventName = "TooltipAccessUnsupported",
-		Level = LogLevel.Warning,
-		Message = "The editor does not expose its completion window tooltip, so completion tooltip styling and "
-			+ "description resolution are disabled. This is reported once so a missing, renamed, or "
-			+ "unsupported tooltip member stays visible to the host."
-	)]
-	private static partial void LogTooltipAccessUnsupported(ILogger logger, Exception? exception);
-
 	private readonly ILogger _logger;
 	private readonly IUiDispatcher _dispatcher;
-	private readonly Func<CompletionWindow?> _getActiveWindow;
+	private readonly Func<CompletionPopup?> _getActiveWindow;
 	private readonly Action<object?, bool> _setTooltipState;
-	private readonly Func<CompletionWindow, ToolTip?> _tryGetTooltip;
 	private readonly Func<ICompletionData, CancellationToken, Task<object?>>? _resolveDescriptionAsync;
 	private readonly Action<ToolTip>? _configureTooltip;
 	private readonly Func<string, UIElement?>? _buildMarkdownContent;
@@ -84,7 +67,9 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	// The element the builder returned last and the Markdown it was built from: the selection change builds it and the debounced pass reuses it.
 	private (string Markdown, UIElement Element)? _builtMarkdown;
 
-	private bool _isAccessWarningLogged;
+	// The item and the description that the selection change showed, so the debounced pass that follows does not write the same description again.
+	private (ICompletionData Item, object Description)? _shown;
+
 	private bool _isDisposed;
 
 	/// <param name="context">The dispatcher and callbacks the presenter runs against.</param>
@@ -110,7 +95,6 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		_dispatcher = context.Dispatcher;
 		_getActiveWindow = context.GetActiveWindow;
 		_setTooltipState = context.SetTooltipState;
-		_tryGetTooltip = context.TryGetTooltip;
 		_resolveDescriptionAsync = hooks?.ResolveDescriptionAsync;
 		_configureTooltip = hooks?.ConfigureTooltip;
 		_buildMarkdownContent = hooks?.BuildMarkdownContent;
@@ -131,25 +115,20 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	internal CompletionTooltipTheme Theme { get; set; }
 
 	/// <summary>
-	/// Applies the tooltip theme to a newly created completion window and wires the list selection changes that schedule debounced tooltip updates.
+	/// Applies the tooltip theme to the tooltip of a newly created completion popup and wires the list selection changes that schedule debounced
+	/// tooltip updates.
 	/// </summary>
-	/// <param name="completionWindow">The completion window to style.</param>
+	/// <param name="completionWindow">The completion popup to style.</param>
 	/// <remarks>
-	/// The configuration hook supplied to the constructor runs after the theme, so a host can override any of the theme's values; a throwing hook
-	/// propagates to the completion presenter's window rollback scope together with the window hook. When the editor provides no tooltip,
-	/// the theme and the hook are skipped and the one-time warning is logged. Each call subscribes the window's list box once: a subscription left
-	/// over from an earlier window is detached first, and the completion presenter detaches this window's subscription through <see cref="Detach"/>
-	/// when the window closes.
+	/// The configuration hook supplied to the constructor runs after the theme, so a host can override any of the theme's values;
+	/// a throwing hook propagates to the completion presenter's window rollback scope together with the window hook. Each call subscribes
+	/// the popup's list once: a subscription left over from an earlier popup is detached first, and the completion presenter detaches this popup's
+	/// subscription through <see cref="Detach"/> when the popup closes.
 	/// </remarks>
-	internal void ApplyTheme(CompletionWindow completionWindow)
+	internal void ApplyTheme(CompletionPopup completionWindow)
 	{
 		ListBox listBox = completionWindow.CompletionList.ListBox;
-
-		if (_tryGetTooltip(completionWindow) is not ToolTip tooltip)
-		{
-			LogAccessUnsupportedOnce();
-			return;
-		}
+		ToolTip tooltip = completionWindow.Tooltip;
 
 		if (Theme.Background is not null)
 			tooltip.Background = Theme.Background;
@@ -170,13 +149,10 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		// shows at most one window at a time, so this reset is defensive and keeps the subscription single.
 		Detach();
 
-		// The editor's stock selection-changed handler already opens the tooltip for any non-null description
-		// (wrapping only strings in a TextBlock) and fires immediately. This subscription adds a debounced
-		// pass that can await ResolveDescriptionAsync and report the tooltip content through the completion
-		// presentation state. The handler is a named member so it can be detached when the window closes, and
-		// the update it schedules re-checks that this window is still the tracked one before it writes. It
-		// listens on the completion list, which the editor's handler subscribed to before this one, so a
-		// Markdown documentation replaces the stock handler's text in the same selection change.
+		// A selection change shows the description of the selected item at once, and schedules a debounced pass that can await
+		// ResolveDescriptionAsync and report the tooltip content through the completion presentation state. The handler is a named member so
+		// it can be detached when the popup closes, and the update it schedules re-checks that this popup is still the tracked one before
+		// it writes.
 		_subscription = new WindowSubscription(completionWindow, completionWindow.CompletionList, tooltip);
 		completionWindow.CompletionList.SelectionChanged += HandleCompletionListSelectionChanged;
 	}
@@ -197,18 +173,6 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		CancelUpdate();
 	}
 
-	/// <summary>Closes the tooltip of the given completion window when the tooltip is accessible.</summary>
-	/// <param name="completionWindow">The completion window whose tooltip is closed.</param>
-	/// <remarks>
-	/// The editor's own window close also closes the tooltip; closing it here keeps the tracked tooltip state consistent before the window is closed
-	/// and untracked.
-	/// </remarks>
-	internal void CloseTooltip(CompletionWindow completionWindow)
-	{
-		if (_tryGetTooltip(completionWindow) is ToolTip tooltip)
-			tooltip.IsOpen = false;
-	}
-
 	/// <summary>Cancels a pending or in-flight tooltip update.</summary>
 	/// <remarks>
 	/// A running resolver observes the cancellation through the token passed to it; a result it produces after the cancellation is discarded
@@ -216,6 +180,8 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	/// </remarks>
 	internal void CancelUpdate()
 	{
+		_shown = null;
+
 		_updates.Invalidate();
 		_updates.CancelPendingRequest();
 		_updateDebouncer.Cancel();
@@ -232,30 +198,35 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		_updateDebouncer.Dispose();
 	}
 
-	// A selection change on the subscribed list shows a Markdown documentation at once and schedules one debounced update for that window's tooltip.
+	// A selection change on the subscribed list shows the description of the selected item at once and schedules one debounced update for that
+	// popup's tooltip.
 	private void HandleCompletionListSelectionChanged(object? sender, SelectionChangedEventArgs e)
 	{
 		if (_subscription is not WindowSubscription subscription)
 			return;
 
-		ShowMarkdownDescription(subscription);
+		ShowDescription(subscription);
 		ScheduleUpdate(subscription.Window, subscription.Tooltip);
 	}
 
-	// The editor's handler showed the selected item's description as text, which for Markdown is raw source, so the rendered content replaces it
-	// before the next frame. Any other description keeps the editor's rendering until the debounced update.
-	private void ShowMarkdownDescription(WindowSubscription subscription)
+	// The description of the selected item shows before the debounced pass resolves it, so moving through the list does not wait for the delay.
+	private void ShowDescription(WindowSubscription subscription)
 	{
 		ListBox listBox = subscription.List.ListBox;
 
-		// The window opens its list before it is tracked, and the tooltip of an untracked window is not this presenter's to write.
-		if (
-			ReferenceEquals(_getActiveWindow(), subscription.Window)
-			&& listBox.SelectedItem is ICompletionData item
-			&& DescriptionOf(item) is MarkupContent { Kind: MarkupKind.Markdown } documentation
-		)
+		// The popup opens its list before it is tracked, and the tooltip of an untracked popup is not this presenter's to write.
+		if (!ReferenceEquals(_getActiveWindow(), subscription.Window) || listBox.SelectedItem is not ICompletionData item)
+			return;
+
+		if (DescriptionOf(item) is { } description)
 		{
-			ApplyContent(subscription.Tooltip, listBox, documentation);
+			ApplyContent(subscription.Tooltip, listBox, description);
+			_shown = (item, description);
+		}
+		else
+		{
+			subscription.Tooltip.IsOpen = false;
+			_shown = null;
 		}
 	}
 
@@ -309,13 +280,13 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	// A selection change schedules one debounced update; starting a new update supersedes the previous one and cancels a
 	// resolver that is still running. The debouncer callback is synchronous, so it discards the returned task deliberately:
 	// UpdateAsync contains every failure, and the discarded task never faults.
-	private void ScheduleUpdate(CompletionWindow completionWindow, ToolTip tooltip)
+	private void ScheduleUpdate(CompletionPopup completionWindow, ToolTip tooltip)
 	{
 		RequestHandle update = _updates.Begin();
 		_updateDebouncer.Arm(() => _ = UpdateAsync(completionWindow, tooltip, update));
 	}
 
-	private async Task UpdateAsync(CompletionWindow completionWindow, ToolTip tooltip, RequestHandle update)
+	private async Task UpdateAsync(CompletionPopup completionWindow, ToolTip tooltip, RequestHandle update)
 	{
 		try
 		{
@@ -343,7 +314,8 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 			if (description is not null)
 			{
-				ApplyContent(tooltip, listBox, description);
+				if (_shown is not { } shown || !ReferenceEquals(shown.Item, item) || !ReferenceEquals(shown.Description, description))
+					ApplyContent(tooltip, listBox, description);
 			}
 			else
 			{
@@ -415,7 +387,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	// Applies or drops a resolved description after the update was checked against the latest one.
 	// Runs on the editor thread so the tooltip access and the presentation-state callback stay thread-affine.
 	private void ApplyResolvedDescription(
-		CompletionWindow completionWindow,
+		CompletionPopup completionWindow,
 		ToolTip tooltip,
 		RequestHandle update,
 		ICompletionData item,
@@ -492,18 +464,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		}
 	}
 
-	// The tooltip accessor fails when the editor does not expose its tooltip; the first failure per
-	// presenter is logged once so an engine upgrade becomes visible to the host.
-	private void LogAccessUnsupportedOnce()
-	{
-		if (_isAccessWarningLogged)
-			return;
-
-		_isAccessWarningLogged = true;
-		LogTooltipAccessUnsupported(_logger, null);
-	}
-
-	// The window, completion list, and tooltip that ApplyTheme subscribed to; the list raises the selection
+	// The popup, completion list, and tooltip that ApplyTheme subscribed to; the list raises the selection
 	// changes that update and schedule updates for that tooltip.
-	private sealed record WindowSubscription(CompletionWindow Window, CompletionList List, ToolTip Tooltip);
+	private sealed record WindowSubscription(CompletionPopup Window, CompletionList List, ToolTip Tooltip);
 }

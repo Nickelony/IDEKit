@@ -6,6 +6,7 @@ using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
@@ -48,7 +49,7 @@ public sealed class CompletionPresenterWindowRefreshTests
 					// candidate instead of filtering them.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 0)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					ListBox listBox = completionWindow.CompletionList.ListBox;
@@ -89,7 +90,7 @@ public sealed class CompletionPresenterWindowRefreshTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 1)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// Let the posted initial selection reach its steady state before the refresh replaces the set.
@@ -195,7 +196,7 @@ public sealed class CompletionPresenterWindowRefreshTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("sampler")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow firstWindow =
+					CompletionPopup firstWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// A visible tooltip describes the earlier selection, so a refresh must not leave its content in place.
@@ -210,7 +211,7 @@ public sealed class CompletionPresenterWindowRefreshTests
 						)
 					);
 
-					CompletionWindow refreshedWindow =
+					CompletionPopup refreshedWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The refreshed completion window was not tracked.");
 
 					Assert.AreSame(firstWindow, refreshedWindow);
@@ -244,14 +245,14 @@ public sealed class CompletionPresenterWindowRefreshTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow firstWindow =
+					CompletionPopup firstWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// The replacement end moved while the start stayed anchored: the refreshed window must adopt
 					// the new range so the commit replaces the text the user actually typed over.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("sampler")], TextRange.FromBounds(0, 4)));
 
-					CompletionWindow refreshedWindow =
+					CompletionPopup refreshedWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The refreshed completion window was not tracked.");
 
 					Assert.AreSame(firstWindow, refreshedWindow);
@@ -275,14 +276,14 @@ public sealed class CompletionPresenterWindowRefreshTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow firstWindow =
+					CompletionPopup firstWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// A different replacement start starts a new session: the old window is closed and a new one
 					// is opened for the new range.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("pawn")], TextRange.FromBounds(1, 5)));
 
-					CompletionWindow replacementWindow =
+					CompletionPopup replacementWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The replacement completion window was not tracked.");
 
 					Assert.AreNotSame(firstWindow, replacementWindow);

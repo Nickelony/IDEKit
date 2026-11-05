@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -38,7 +39,7 @@ public sealed partial class CompletionControllerFactoryTests
 		host.Type("re");
 		host.Answer();
 
-		CompletionWindow window = host.OpenWindow();
+		CompletionPopup window = host.OpenWindow();
 
 		// The window spans the typed word, so the list filters by it and selects its best match, as a list opened before the typing would.
 		Assert.AreEqual(MemberAccess.Length, window.StartOffset);
@@ -54,7 +55,7 @@ public sealed partial class CompletionControllerFactoryTests
 
 		host.Answer();
 
-		CompletionWindow window = host.OpenWindow();
+		CompletionPopup window = host.OpenWindow();
 
 		Assert.AreEqual(MemberAccess.Length, window.StartOffset);
 		Assert.AreEqual(MemberAccess.Length, window.EndOffset);
@@ -69,7 +70,7 @@ public sealed partial class CompletionControllerFactoryTests
 		host.Type("re");
 		host.Answer();
 
-		CompletionWindow window = host.OpenWindow();
+		CompletionPopup window = host.OpenWindow();
 		window.CompletionList.RequestInsertion(EventArgs.Empty);
 
 		// The item's own range ends where the request was made, and the typed word is part of the replaced text.
@@ -129,11 +130,11 @@ public sealed partial class CompletionControllerFactoryTests
 		}
 
 		/// <summary>Returns the window the answer opened, after the initial selection ran.</summary>
-		internal CompletionWindow OpenWindow()
+		internal CompletionPopup OpenWindow()
 		{
 			Assert.IsTrue(Request.GetAwaiter().GetResult());
 
-			CompletionWindow window = Hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The answer opened no window.");
+			CompletionPopup window = Hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The answer opened no window.");
 
 			// The initial selection is posted at context-idle priority after the window opens.
 			DispatcherTestHelpers.PumpUntil(

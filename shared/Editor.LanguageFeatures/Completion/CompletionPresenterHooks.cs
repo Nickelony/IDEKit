@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using System.Windows;
@@ -61,15 +62,14 @@ public sealed class CompletionPresenterHooks
 	/// after the window is closed and the tracked state is reset, whereas <see cref="CompletionController.RequestAsync"/> contains and logs it.
 	/// </para>
 	/// </remarks>
-	public Action<CompletionWindow>? ConfigureWindow { get; init; }
+	public Action<CompletionPopup>? ConfigureWindow { get; init; }
 
 #if !AVALONIAEDIT
 	/// <summary>The hook that configures the completion tooltip after the presenter applies its theme.</summary>
 	/// <remarks>
-	/// The presenter applies the <see cref="CompletionPresentationOptions.TooltipTheme"/> chrome before invoking this hook, so a host
-	/// can override any of those values for its own theme; the editor's own selection handler still opens the tooltip. An exception the hook throws
-	/// is handled like one from <see cref="ConfigureWindow"/>. The hook runs only when a window is opened, not when an open window is refreshed,
-	/// and it is not invoked when the editor's tooltip cannot be resolved.
+	/// The presenter applies the <see cref="CompletionPresentationOptions.TooltipTheme"/> chrome before invoking this hook, so a host can override
+	/// any of those values for its own theme. An exception the hook throws is handled like one from <see cref="ConfigureWindow"/>. The hook runs
+	/// only when a window is opened, not when an open window is refreshed.
 	/// </remarks>
 	public Action<ToolTip>? ConfigureTooltip { get; init; }
 #endif

@@ -7,6 +7,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -68,7 +69,7 @@ internal static class CompletionTestHelpers
 	/// <summary>Creates a window presenter bound to the editor's text area with a fixed test theme.</summary>
 	/// <param name="editor">The editor whose text area the presenter serves.</param>
 	/// <param name="showWindow">The action that replaces showing a created window, or <see langword="null"/> to show it.</param>
-	internal static CompletionWindowPresenter CreateWindowPresenter(TextEditor editor, Action<CompletionWindow>? showWindow = null) =>
+	internal static CompletionWindowPresenter CreateWindowPresenter(TextEditor editor, Action<CompletionPopup>? showWindow = null) =>
 		showWindow is null ? new(editor.TextArea, CreateTheme()) : new(editor.TextArea, CreateTheme(), showWindow);
 
 	/// <summary>
@@ -205,12 +206,7 @@ internal static class CompletionTestHelpers
 
 #if !AVALONIAEDIT
 	/// <summary>Resolves the editor's completion tooltip of a window for tooltip-state assertions.</summary>
-	internal static ToolTip GetCompletionTooltip(CompletionWindow completionWindow)
-	{
-		return CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip)
-			? tooltip
-			: throw new InvalidOperationException("The completion window has no tooltip.");
-	}
+	internal static ToolTip GetCompletionTooltip(CompletionPopup completionWindow) => completionWindow.Tooltip;
 #endif
 
 	/// <summary>

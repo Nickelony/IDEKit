@@ -46,11 +46,6 @@
 			<returns>The created window, which is not shown yet.</returns>
 		</member>
 
-		<member name="EnsureNonActivatable">
-			<summary>Keeps a click on the completion window from taking focus from the editor.</summary>
-			<param name="window">The completion window to keep non-activatable.</param>
-		</member>
-
 		<member name="MeasureRequiredWidth">
 			<summary>
 			  Measures the width that the completion window needs to show the items without clipping them, under the item template, the font and the

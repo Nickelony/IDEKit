@@ -36,7 +36,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					(ListBox listBox, Run run) = CompletionWindowTestHelpers.PrepareInlineTemplateClick(completionWindow);
@@ -52,46 +52,6 @@ public sealed partial class CompletionPresenterWindowTests
 					// The click selected the clicked item instead of throwing from the non-visual original source.
 					Assert.AreEqual("second", (listBox.SelectedItem as ICompletionData)?.Text);
 					Assert.IsFalse(eventArgs.Handled);
-				}
-			}
-		}
-	}
-
-	[TestMethod]
-	public void OpenOrRefresh_ActivatableWindowOption_DoesNotInstallTheExplicitClickSelection()
-	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CompletionTestHelpers.CreateHostedController(
-				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { PreventActivation = false })
-			);
-
-		using (hosted.HostWindow)
-		{
-			using (hosted.Completion)
-			{
-				using (hosted.Controller)
-				{
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
-
-					CompletionWindow completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
-
-					(ListBox listBox, Run run) = CompletionWindowTestHelpers.PrepareInlineTemplateClick(completionWindow);
-					object? selectionBeforeClick = listBox.SelectedItem;
-
-					var eventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
-					{
-						RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent,
-						Source = run,
-					};
-
-					listBox.RaiseEvent(eventArgs);
-
-					// With an activatable window the controller installs neither the activation hook nor the
-					// explicit click selection; a synthetic click cannot change the selection, so it stays as it
-					// was. (The non-activating default selects the clicked item; its click path is pinned by
-					// CompletionListClick_InlineBasedItemTemplate_SelectsTheClickedItem.)
-					Assert.AreSame(selectionBeforeClick, listBox.SelectedItem);
 				}
 			}
 		}
@@ -158,6 +118,82 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
+	public void LeftClickOnAnItem_SelectsItAndLeavesTheKeyboardFocusInTheEditor()
+	{
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CreateHostedController();
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("beta")], TextRange.FromBounds(0, 0)));
+
+					CompletionPopup completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					CompletionWindowTestHelpers.HoldFocus(completionWindow);
+					completionWindow.Frame.UpdateLayout();
+
+					ListBox listBox = completionWindow.CompletionList.ListBox;
+					DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(1) is not null);
+
+					var item = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromIndex(1);
+
+					// The pointer presses and releases the item the way the input system reports it: a tunneling and a bubbling event for each.
+					foreach (RoutedEvent routedEvent in new[] { Mouse.PreviewMouseDownEvent, Mouse.MouseDownEvent, Mouse.PreviewMouseUpEvent, Mouse.MouseUpEvent })
+						item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = routedEvent, Source = item });
+
+					Assert.AreSame(item.DataContext, listBox.SelectedItem);
+					Assert.IsTrue(completionWindow.TextArea.IsKeyboardFocused);
+					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void TypingWhileTheListIsOpen_FiltersTheListAndKeepsTheKeyboardFocusInTheEditor()
+	{
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionWindowPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted = CreateHostedEditorController(text: "al");
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					hosted.Editor.CaretOffset = 2;
+
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("alto"), CreateItem("beta")], TextRange.FromBounds(0, 2)));
+
+					CompletionPopup completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					CompletionWindowTestHelpers.HoldFocus(completionWindow);
+
+					CompletionInputTestHelpers.TypeThroughInputRoute(hosted.Editor, "p");
+
+					// The typed letter went to the editor, the list followed it, and the popup never took the focus.
+					Assert.AreEqual("alp", hosted.Editor.Text);
+					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+					Assert.AreEqual(1, completionWindow.CompletionList.ListBox.Items.Count);
+					Assert.IsTrue(hosted.Editor.TextArea.IsKeyboardFocused);
+					Assert.AreSame(hosted.Editor.TextArea, Keyboard.FocusedElement);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
 	public void OpenOrRefresh_NullEntries_AreDropped()
 	{
 		(
@@ -178,7 +214,7 @@ public sealed partial class CompletionPresenterWindowTests
 					// passed to AvalonEdit's filtering and rendering.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), null!, CreateItem("second")], TextRange.FromBounds(0, 3)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					Assert.HasCount(2, completionWindow.CompletionList.CompletionData);

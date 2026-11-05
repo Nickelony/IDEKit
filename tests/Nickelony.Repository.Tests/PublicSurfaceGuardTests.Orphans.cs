@@ -104,6 +104,11 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it (EditorLanguageFeaturesGuide)."
 		),
 
+		(
+			"CodeKit.LanguageFeatures.Wpf: CompletionPopup",
+			"adopter: tomb-gate4 TextCompletionWindowStyle styles the popup that the ConfigureWindow hook hands over, and its tests close it."
+		),
+
 		("CodeKit.LanguageFeatures.Wpf: CompletionWindowPresenter", "adopter: tomb-gate4 TextEditorBase holds one to show the completion window."),
 
 		(

@@ -44,11 +44,10 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
-					Assert.IsNotNull(tooltip);
+					ToolTip tooltip = completionWindow.Tooltip;
 					Assert.AreSame(tooltip, configuredTooltip);
 
 					// The hook runs after the theme, so it can override it; the properties it does not touch keep the
@@ -84,10 +83,11 @@ public sealed partial class CompletionPresenterTooltipTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
+					ToolTip tooltip = completionWindow.Tooltip;
+
 					Assert.AreSame(theme, hosted.Completion.TooltipTheme);
 					Assert.AreSame(Brushes.Pink, tooltip?.Background);
 					Assert.AreSame(Brushes.Purple, tooltip?.BorderBrush);
@@ -110,11 +110,10 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
-					Assert.IsNotNull(tooltip);
+					ToolTip tooltip = completionWindow.Tooltip;
 
 					// The default theme styles placement, offset, and thickness but leaves the brushes to the WPF
 					// theme, so the presenter must not set local brush values on the tooltip.
@@ -127,13 +126,5 @@ public sealed partial class CompletionPresenterTooltipTests
 				}
 			}
 		}
-	}
-
-	[TestMethod]
-	public void IsTooltipSupported_PinsTheAvalonEditTooltipFieldAvailability()
-	{
-		// The public flag reports whether AvalonEdit exposes its private tooltip field; the canary fails
-		// visibly when an AvalonEdit upgrade removes the field the controller decorates.
-		Assert.IsTrue(CompletionPresenter.IsTooltipSupported, "The referenced AvalonEdit version no longer exposes the completion tooltip field.");
 	}
 }

@@ -1032,17 +1032,6 @@ corner radius, border, quote-bar thickness, list indent, and table/inline-code p
 opinionated ones as init-only members of `MarkdownRenderTheme`, which both bindings share and whose defaults equal
 today's constants, so a host can restyle the content without forking the emitter.
 
-### EDITOR-68 - Non-activating completion popup via a WPF `Popup`/`ToolTip` host
-**P3 · refactor**
-
-`CompletionWindowInterop` hooks `WM_MOUSEACTIVATE` and the controller manually routes list clicks; a
-`Popup`-hosted (non-activating) list would remove both the interop and the click handler. It would also
-replace the `CompletionWindow` that the public `CompletionPresenterHooks.ConfigureWindow` hands to a host, so
-it is an opt-in presenter beside today's window, which stays the default.
-
-Done when a host that opts into the `Popup` presenter gets a non-activating list without the interop, and a
-host that does not still receives the `CompletionWindow` through `ConfigureWindow`.
-
 ### EDITOR-79 - `DocumentLineStateCache` incremental line map
 **P3 · perf · watch**
 
@@ -1065,23 +1054,21 @@ order; if it does, add an option on `MarkdownRenderOptions`.
 The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip member; the window shows an item's
 `Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text. When the engine
 exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, `CompletionTooltipTheme`,
-`CompletionTooltipResolver`, the `TooltipTheme` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
-`BuildMarkdownContent` hooks, and `CompletionPresenter.IsTooltipSupported`, `CancelTooltipUpdate()` and `TooltipTheme`, and drop their
+the `TooltipTheme` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
+`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()` and `TooltipTheme`, and drop their
 rows from the parity allow-list. The presenter shows a Markdown documentation of the
 default adapter as the element that `BuildMarkdownContent` builds, as the WPF presenter does, and it does so in the selection change that
 follows the engine's own handler, so the raw Markdown is never drawn. Without a `ResolveDescriptionAsync` hook it also resolves the selected
 item of the default adapter through the item's own resolve callback, and it builds the element once per documentation. The `CompletionPresenter` engine halves already
 route every tooltip call through partial methods that the Avalonia half leaves empty.
 
-AvalonEdit has the same constraint for its own tooltip, which is shared through the
-`CompletionTooltipPresenter` remarks. When AvalonEdit exposes its tooltip publicly or upstream a public
-details member, add a single-owner design in which the presenter owns the content, as an opt-in option:
-`Description` keeps its value unless a host opts in, and only then is it `null` while a resolver is
-configured.
+The engine's own tooltip competes with the content of the presenter, so the presenter owns the content as an
+opt-in option: `Description` keeps its value unless a host opts in, and only then is it `null` while a resolver
+is configured.
 
 Done when the Avalonia binding shows a completion tooltip through the members above, a Markdown documentation
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
-host that does not select it, covered in both bindings.
+host that does not select it.
 
 ### EDITOR-139 - A hover popup the pointer can enter, and a pointer anchor
 **P3 · feature**

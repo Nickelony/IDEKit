@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
@@ -61,7 +62,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow window =
+					CompletionPopup window =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					Assert.AreSame(theme, hosted.Completion.WindowTheme);
@@ -96,7 +97,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow smallWindow =
+					CompletionPopup smallWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					CompletionWindowOptions defaultOptions = CompletionWindowOptions.Default;
@@ -113,7 +114,7 @@ public sealed partial class CompletionPresenterWindowTests
 					// refreshing the open one in place.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(tallItemSet, TextRange.FromBounds(1, 5)));
 
-					CompletionWindow tallWindow =
+					CompletionPopup tallWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The replacement completion window was not tracked.");
 
 					Assert.AreNotSame(smallWindow, tallWindow);
@@ -189,7 +190,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem(new string('m', 80))], TextRange.FromBounds(0, 0)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					Assert.AreEqual(333.0, GetFrameElement(completionWindow).Width);
@@ -216,7 +217,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					AwaitPopulatedList(completionWindow);
@@ -232,7 +233,7 @@ public sealed partial class CompletionPresenterWindowTests
 	public void OpenOrRefresh_ConfigureWindowHook_RunsBeforeSizingSoTheFontOfTheHookReachesTheWidth()
 	{
 		double defaultFontWidth = OpenAndGetWidth(hooks: null);
-		double largerFontWidth = OpenAndGetWidth(new CompletionPresenterHooks { ConfigureWindow = window => GetFrameElement(window).FontSize = 30.0 });
+		double largerFontWidth = OpenAndGetWidth(new CompletionPresenterHooks { ConfigureWindow = window => SetFontSize(window, 30.0) });
 
 		Assert.IsGreaterThan(defaultFontWidth, largerFontWidth);
 	}
@@ -263,7 +264,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("mm")], TextRange.FromBounds(0, 0)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					double narrowWidth = GetFrameElement(completionWindow).Width;
@@ -283,7 +284,7 @@ public sealed partial class CompletionPresenterWindowTests
 	{
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
-				hooks: new CompletionPresenterHooks { ConfigureWindow = window => GetFrameElement(window).FontSize = 42.0 }
+				hooks: new CompletionPresenterHooks { ConfigureWindow = window => SetFontSize(window, 42.0) }
 			);
 
 		using (hosted.HostWindow)
@@ -294,11 +295,11 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// The successful configuration path leaves the host's customizations in place.
-					Assert.AreEqual(42.0, GetFrameElement(completionWindow).FontSize);
+					Assert.AreEqual(42.0, GetFontSize(completionWindow));
 				}
 			}
 		}
@@ -355,7 +356,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("a very long item name")], TextRange.FromBounds(0, 0)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					return GetFrameElement(completionWindow).Width;

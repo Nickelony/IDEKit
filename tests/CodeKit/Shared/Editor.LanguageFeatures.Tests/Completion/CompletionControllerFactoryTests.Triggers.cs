@@ -8,6 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionInputTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
@@ -261,7 +262,7 @@ public sealed partial class CompletionControllerFactoryTests
 					var item = new CompletionItemAdapter(new CompletionItem("print") { InsertText = "print", CommitCharacters = ["."] });
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([item], TextRange.FromBounds(0, 2)));
 
-					CompletionWindow window =
+					CompletionPopup window =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					window.CompletionList.SelectedItem = item;

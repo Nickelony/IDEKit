@@ -1,5 +1,3 @@
-using System.Windows.Controls;
-using ICSharpCode.AvalonEdit.CodeCompletion;
 using Microsoft.Extensions.Logging;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
@@ -7,14 +5,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 public sealed partial class CompletionPresenter
 {
 	private CompletionTooltipPresenter? _tooltipPresenter;
-
-	/// <summary>Whether the running editor assembly exposes the completion tooltip this presenter styles and resolves descriptions for.</summary>
-	/// <remarks>
-	/// The value is constant for the process, and the property reports whether the tooltip is reachable through the binding's tooltip access;
-	/// a host can query it before relying on description tooltips. When the tooltip is unavailable, description tooltips degrade
-	/// (one warning is logged) while every other feature keeps working. AvaloniaEdit has no tooltip pipeline, so the binding declares no such member.
-	/// </remarks>
-	public static bool IsTooltipSupported => CompletionTooltipResolver.IsTooltipAvailable;
 
 	/// <summary>The chrome of the completion tooltip; it starts as <see cref="CompletionPresentationOptions.TooltipTheme"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
@@ -59,8 +49,7 @@ public sealed partial class CompletionPresenter
 			context: new CompletionTooltipPresenterContext(
 				Dispatcher: _dispatcher,
 				GetActiveWindow: () => WindowPresenter.ActiveWindow,
-				SetTooltipState,
-				TryGetTooltip: static window => CompletionTooltipResolver.TryGetTooltip(window, out ToolTip? tooltip) ? tooltip : null
+				SetTooltipState
 			),
 
 			theme: presentation.TooltipTheme,
@@ -70,9 +59,9 @@ public sealed partial class CompletionPresenter
 		);
 	}
 
-	private partial void ApplyTooltipTheme(CompletionWindow completionWindow) => _tooltipPresenter?.ApplyTheme(completionWindow);
+	private partial void ApplyTooltipTheme(CompletionPopup completionWindow) => _tooltipPresenter?.ApplyTheme(completionWindow);
 
-	private partial void CloseTooltip(CompletionWindow completionWindow) => _tooltipPresenter?.CloseTooltip(completionWindow);
+	private static partial void CloseTooltip(CompletionPopup completionWindow) => completionWindow.Tooltip.IsOpen = false;
 
 	private partial void CancelTooltipUpdateCore() => _tooltipPresenter?.CancelUpdate();
 

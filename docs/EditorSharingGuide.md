@@ -271,11 +271,11 @@ causes:
   go through `DiagnosticsGeometrySeam`: that seam draws the renderer's open polylines, the margins fill and
   close their figures, and the bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot
   reach an internal seam of `Editor`, so a second seam would repeat the figure calls for one use.
-- **An engine window access model** (`CompletionSeam`): the code *is* the difference - WPF installs a Win32
-  activation hook through `CompletionWindowInterop`, while Avalonia does nothing for activation, because the
-  engine owns the popup.
-- **The tooltip pipeline is not shared at all**: `CompletionTooltipResolver` and the presenter live in the WPF
-  binding only, because AvaloniaEdit exposes no tooltip member.
+- **An engine window model** (`CompletionSeam`): the code *is* the difference - WPF builds its own `CompletionPopup`
+  over a toolkit `Popup`, while Avalonia shows the popup of AvaloniaEdit's own window. The shared code names the
+  window type `CompletionPopup` in both, through a header alias in the Avalonia branch.
+- **The tooltip pipeline is not shared at all**: the tooltip presenter lives in the WPF binding only, because
+  AvaloniaEdit's window shows its own tooltip.
 
 The engine-typed **public** members that stay on purpose are the engine-typed themes (for example
 `CompletionWindowTheme`), the margin `*Property` fields, the diagnostics renderer, the Markdown facade, and

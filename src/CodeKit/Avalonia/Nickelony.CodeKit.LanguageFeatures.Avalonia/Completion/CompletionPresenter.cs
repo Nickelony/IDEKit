@@ -23,8 +23,7 @@ public sealed partial class CompletionPresenter
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceHalfJustification)]
 	private partial void ApplyTooltipTheme(CompletionWindow completionWindow) { }
 
-	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceHalfJustification)]
-	private partial void CloseTooltip(CompletionWindow completionWindow) { }
+	private static partial void CloseTooltip(CompletionWindow completionWindow) { }
 
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceHalfJustification)]
 	private partial void CancelTooltipUpdateCore() { }

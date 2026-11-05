@@ -32,7 +32,7 @@ internal static class CompletionTooltipTestHelpers
 	{
 		return new()
 		{
-			ConfigureWindow = window => CompletionWindowTestHelpers.GetFrameElement(window).FontSize = editor.FontSize,
+			ConfigureWindow = window => CompletionWindowTestHelpers.SetFontSize(window, editor.FontSize),
 			GetDisplayInfo = item => (item.Text, null),
 			ResolveDescriptionAsync = (item, _) => Task.FromResult<object?>(item.Description),
 		};
@@ -57,14 +57,11 @@ internal static class CompletionTooltipTestHelpers
 	/// <param name="window">The completion window.</param>
 	/// <returns>An action that asserts the stale content is gone.</returns>
 	/// <remarks>
-	/// AvalonEdit's own selection handler can reopen the tooltip for the new selection, so the invariant is that the stale content is gone,
-	/// not that nothing is open.
+	/// The selection of the refreshed list can reopen the tooltip, so the invariant is that the stale content is gone, not that nothing is open.
 	/// </remarks>
-	internal static Action ArmStaleTooltip(CompletionWindow window)
+	internal static Action ArmStaleTooltip(CompletionPopup window)
 	{
-		ToolTip tooltip = CompletionTooltipResolver.TryGetTooltip(window, out ToolTip? found)
-			? found
-			: throw new InvalidOperationException("The completion window has no tooltip.");
+		ToolTip tooltip = window.Tooltip;
 
 		var staleContent = new TextBlock { Text = "old tooltip" };
 

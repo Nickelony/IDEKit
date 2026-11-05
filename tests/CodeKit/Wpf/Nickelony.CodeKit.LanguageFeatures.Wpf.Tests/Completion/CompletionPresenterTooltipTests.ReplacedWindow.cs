@@ -35,7 +35,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					// The description is null, so only the controller's own debounced path would resolve one.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow replacedWindow =
+					CompletionPopup replacedWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The first completion window was not tracked.");
 
 					ToolTip replacedTooltip = GetCompletionTooltip(replacedWindow);

@@ -8,6 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionInputTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
@@ -503,7 +504,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 		}
 	}
 
-	private static CompletionWindow OpenWindowWithSelection(
+	private static CompletionPopup OpenWindowWithSelection(
 		CompletionPresenter completion,
 		CompletionWindowPresenter presenter,
 		ICompletionData item,
@@ -513,7 +514,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 	{
 		Assert.IsTrue(completion.OpenOrRefresh([item], TextRange.FromBounds(startOffset, endOffset)));
 
-		CompletionWindow window = presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+		CompletionPopup window = presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 		window.CompletionList.SelectedItem = item;
 

@@ -75,6 +75,16 @@ public sealed class BindingParityGuardTests
 			"Only the WPF gesture formatter converts modifiers to the toolkit's modifier type; the Avalonia adapter ships no formatter."
 		),
 
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Close", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Closed", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.CompletionList.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.EndOffset.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.IsOpen.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.StartOffset.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.TextArea.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
+		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Tooltip.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
+
 		(
 			"LanguageFeatures: Wpf only: Completion.CompletionTooltipTheme",
 			"AvaloniaEdit's completion window publishes no tooltip member, so the binding builds no tooltip pipeline and no theme for it."
@@ -83,11 +93,6 @@ public sealed class BindingParityGuardTests
 		(
 			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.CancelTooltipUpdate",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip update to cancel."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.IsTooltipSupported",
-			"The tooltip pipeline is WPF only; the Avalonia binding has nothing to report."
 		),
 
 		(

@@ -17,6 +17,7 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -76,7 +77,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	private readonly IUiDispatcher _dispatcher;
 
 	private readonly CompletionWindowOptions _windowOptions;
-	private readonly Action<CompletionWindow>? _configureWindow;
+	private readonly Action<CompletionPopup>? _configureWindow;
 	private readonly Func<CompletionItem, ICompletionData>? _completionItemFactory;
 	private readonly CompletionItemAdapterHooks? _itemAdapterHooks;
 
@@ -204,7 +205,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	{
 		// A tracked window's tooltip is closed while the window is still tracked; the window presenter then raises
 		// WindowClosed once and the handler runs the shared cleanup, so the cleanup is not duplicated here.
-		if (WindowPresenter.ActiveWindow is CompletionWindow completionWindow)
+		if (WindowPresenter.ActiveWindow is CompletionPopup completionWindow)
 		{
 			CloseTooltip(completionWindow);
 			WindowPresenter.Close();
@@ -314,7 +315,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 		// A refresh keeps the open window while the replacement start is unchanged; the window re-anchors its
 		// start on edits, so a shifted anchor falls back to a complete reopen.
-		if (WindowPresenter.ActiveWindow is CompletionWindow activeWindow && activeWindow.StartOffset == clampedStartOffset)
+		if (WindowPresenter.ActiveWindow is CompletionPopup activeWindow && activeWindow.StartOffset == clampedStartOffset)
 			return RefreshWindow(activeWindow, completionItems, clampedEndOffset);
 
 		return OpenWindow(completionItems, clampedStartOffset, clampedEndOffset);
@@ -351,12 +352,12 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	private bool OpenWindow(ICompletionData[] completionItems, int startOffset, int endOffset)
 	{
 		Dismiss();
-		CompletionWindow completionWindow = WindowPresenter.Create(maxHeight: _windowOptions.MaxHeight);
+		CompletionPopup completionWindow = WindowPresenter.Create(maxHeight: _windowOptions.MaxHeight);
 
 		try
 		{
 			ApplyTooltipTheme(completionWindow);
-			ConfigureNonActivatingWindow(completionWindow);
+			ConfigureItemClick(completionWindow);
 
 			completionWindow.StartOffset = startOffset;
 			completionWindow.EndOffset = endOffset;
@@ -382,7 +383,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		return true;
 	}
 
-	private bool RefreshWindow(CompletionWindow completionWindow, ICompletionData[] completionItems, int endOffset)
+	private bool RefreshWindow(CompletionPopup completionWindow, ICompletionData[] completionItems, int endOffset)
 	{
 		try
 		{
@@ -412,16 +413,11 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		return true;
 	}
 
-	// The click handler selects the clicked item explicitly; the selection change is also what schedules the
-	// tooltip update. The handler is harmless when the native input path already selected the item, and it is
-	// skipped when the host opts into an activatable window, where the native selection path applies.
-	private void ConfigureNonActivatingWindow(CompletionWindow completionWindow)
+	// The click handler selects the clicked item explicitly, because the list never takes the keyboard focus from the editor and so cannot
+	// select an item by itself; the selection change is also what schedules the tooltip update. The handler is harmless when the native
+	// input path already selected the item.
+	private void ConfigureItemClick(CompletionPopup completionWindow)
 	{
-		if (!_windowOptions.PreventActivation)
-			return;
-
-		CompletionSeam.EnsureNonActivatable(completionWindow);
-
 		ListBox listBox = completionWindow.CompletionList.ListBox;
 		_itemClickSubscription?.Dispose();
 		_itemClickSubscription = CompletionSeam.SubscribeItemClick(listBox, CompletionListSelection.SelectClickedItem);
@@ -552,11 +548,11 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 	/// <summary>Applies the tooltip chrome to a window the presenter created.</summary>
 	/// <param name="completionWindow">The created window.</param>
-	private partial void ApplyTooltipTheme(CompletionWindow completionWindow);
+	private partial void ApplyTooltipTheme(CompletionPopup completionWindow);
 
 	/// <summary>Hides the tooltip of a window.</summary>
 	/// <param name="completionWindow">The window whose tooltip is hidden.</param>
-	private partial void CloseTooltip(CompletionWindow completionWindow);
+	private static partial void CloseTooltip(CompletionPopup completionWindow);
 
 	/// <summary>Cancels the pending tooltip update.</summary>
 	private partial void CancelTooltipUpdateCore();
@@ -584,7 +580,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 	// Applies the host window hook and the content sizing in the order both window paths rely on: the hook runs first, so the
 	// sizing measures the item template, the font and the chrome that the hook set, and the presenter sizes the window last.
-	private void ApplyWindowConfiguration(CompletionWindow completionWindow, ICompletionData[] completionItems)
+	private void ApplyWindowConfiguration(CompletionPopup completionWindow, ICompletionData[] completionItems)
 	{
 		_configureWindow?.Invoke(completionWindow);
 		_sizeApplier.Apply(completionWindow, completionItems);
@@ -594,7 +590,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 	private void SelectInitialItem()
 	{
-		if (WindowPresenter.ActiveWindow is not CompletionWindow completionWindow)
+		if (WindowPresenter.ActiveWindow is not CompletionPopup completionWindow)
 			return;
 
 		CompletionListSelection.SelectInitialItem(completionWindow, _textArea);
@@ -606,7 +602,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		if (!_windowOptions.DismissWhenEmpty)
 			return;
 
-		if (WindowPresenter.ActiveWindow is not CompletionWindow completionWindow)
+		if (WindowPresenter.ActiveWindow is not CompletionPopup completionWindow)
 			return;
 
 		if (completionWindow.CompletionList.ListBox.Items.Count > 0)

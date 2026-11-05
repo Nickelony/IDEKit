@@ -23,10 +23,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <summary>Describes the default chrome applied to a created completion window.</summary>
 /// <remarks>
 /// <para>
-/// The theme supplies the window chrome - its border thickness and colors; item templates keep their own styling.
-/// The window is never user-resizable and keeps the editor's borderless frame style, so a host that wants a different frame shape overrides
-/// it in the <see cref="CompletionPresenterHooks.ConfigureWindow"/> hook. The brushes are assigned to the window when it is created and are expected
-/// not to be mutated afterwards.
+/// The theme supplies the window chrome - its border thickness and colors; item templates keep their own styling, which a host sets
+/// in the <see cref="CompletionPresenterHooks.ConfigureWindow"/> hook. The window is never user-resizable. The brushes are assigned to the window
+/// when it is created and are expected not to be mutated afterwards.
 /// </para>
 /// <para>
 /// Every member is an init-only property rather than a positional parameter, like the other themes of the binding:

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
@@ -8,14 +9,13 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>
-/// Gives the completion presenter its WPF calls: the text-input and completion-list subscriptions, the window activation policy,
-/// and the width measurement.
+/// Gives the completion presenter its WPF calls: the text-input and completion-list subscriptions, the popup construction, and the width measurement.
 /// </summary>
 /// <remarks>
 /// The completion presenter is shared binding source, and these are the spots where the engines disagree on names and shapes: WPF raises the preview
-/// text-input stage and the previewed mouse-up, a completion window is a separate top-level window that a Win32 hook keeps from activating,
-/// and an unshown window lays out its content, so a list box measures the items without a host. This type is the WPF half of that seam;
-/// the bindings declare the same members, so the shared presenter reads one set of names.
+/// text-input stage and the previewed mouse-up, a completion popup draws its own frame, and an unshown popup lays out its content, so a list box
+/// measures the items without a host. This type is the WPF half of that seam; the bindings declare the same members, so the shared presenter reads
+/// one set of names.
 /// </remarks>
 internal static class CompletionSeam
 {
@@ -54,38 +54,36 @@ internal static class CompletionSeam
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='SetContentWidth']/*"/>
-	internal static void SetContentWidth(CompletionWindow window, double width) => window.Width = width;
+	/// <remarks>
+	/// The width goes on the frame of the popup, which draws the border, so it includes the border.
+	/// </remarks>
+	internal static void SetContentWidth(CompletionPopup window, double width) => window.Frame.Width = width;
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
-	/// The window is a separate top-level window that draws its own frame, so the theme and the height cap go on the window.
+	/// The popup draws its own frame, so the theme and the height cap go on the frame, and the foreground goes there for the list to inherit.
 	/// </remarks>
-	internal static CompletionWindow CreateWindow(TextArea textArea, CompletionWindowTheme theme, double maxHeight)
+	internal static CompletionPopup CreateWindow(TextArea textArea, CompletionWindowTheme theme, double maxHeight)
 	{
-		return new(textArea)
-		{
-			ResizeMode = ResizeMode.NoResize,
-			BorderThickness = new Thickness(theme.BorderThickness),
-			Background = theme.Background,
-			Foreground = theme.Foreground,
-			BorderBrush = theme.BorderBrush,
-			MaxHeight = maxHeight,
-		};
-	}
+		var popup = new CompletionPopup(textArea);
 
-	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='EnsureNonActivatable']/*"/>
-	/// <remarks>
-	/// Installs the Win32 activation hook; see <see cref="CompletionWindowInterop"/>.
-	/// </remarks>
-	internal static void EnsureNonActivatable(CompletionWindow window) => CompletionWindowInterop.EnsureNonActivatable(window);
+		popup.Frame.BorderThickness = new Thickness(theme.BorderThickness);
+		popup.Frame.Background = theme.Background;
+		popup.Frame.BorderBrush = theme.BorderBrush;
+		popup.Frame.MaxHeight = maxHeight;
+
+		TextElement.SetForeground(popup.Frame, theme.Foreground);
+
+		return popup;
+	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='MeasureRequiredWidth']/*"/>
 	/// <remarks>
 	/// The probe is an unattached list box that takes the template, the item template, the item container style, the font,
 	/// the flow direction, the padding, the border and the scroll bar rules of the window's list box, and it shows the items without virtualization.
-	/// The window's own border thickness is added to the width of the probe.
+	/// The border thickness of the popup frame is added to the width of the probe.
 	/// </remarks>
-	internal static double MeasureRequiredWidth(CompletionWindow window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
+	internal static double MeasureRequiredWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
 	{
 		_ = textArea;
 
@@ -118,7 +116,7 @@ internal static class CompletionSeam
 			probe.ItemsSource = items;
 			probe.Measure(new Size(double.PositiveInfinity, maxHeight));
 
-			return probe.DesiredSize.Width + window.BorderThickness.Left + window.BorderThickness.Right;
+			return probe.DesiredSize.Width + window.Frame.BorderThickness.Left + window.Frame.BorderThickness.Right;
 		}
 		finally
 		{

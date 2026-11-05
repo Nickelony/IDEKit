@@ -16,7 +16,6 @@ public sealed class CompletionWindowOptionsTests
 		Assert.AreEqual(420.0, options.MinWidth);
 		Assert.AreEqual(920.0, options.MaxWidth);
 		Assert.AreEqual(300.0, options.MaxHeight);
-		Assert.IsTrue(options.PreventActivation);
 		Assert.IsTrue(options.DismissWhenEmpty);
 	}
 

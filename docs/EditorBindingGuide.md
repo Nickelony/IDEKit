@@ -261,8 +261,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   binding's pointer source, so a host that targets both bindings names one type; `CompletionControllerOptions`
   (`Controllers.Completion`) is another.
 - **Window and menu options are plain numbers and flags.** `CompletionWindowOptions` and `CodeActionMenuOptions`
-  hold geometry as plain numbers and the activation policy as a flag, and the binding applies them with its own
-  toolkit.
+  hold geometry as plain numbers and flags, and the binding applies them with its own toolkit.
 - **The presentation options stay per binding**, because they also carry the themes. The window and menu options
   reach the completion presenter and the code-action presenter through them
   (`CompletionPresentationOptions.WindowOptions`, `CodeActionPresentationOptions.MenuOptions`).
@@ -276,10 +275,11 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Shared engine-free helpers are not binding types.** One that several packages need is public API of the
   lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
   sets out.
-- **The completion tooltip exists in the WPF binding only.** AvaloniaEdit's completion window publishes no tooltip
-  member, so the Avalonia binding declares no TooltipTheme option, no ConfigureTooltip, ResolveDescriptionAsync or
-  BuildMarkdownContent hook, and no IsTooltipSupported query; the parity allow-list names each. The [language-features
-  guide](EditorLanguageFeaturesGuide.md#tooltip-availability) describes the WPF query.
+- **The completion popup and its tooltip exist in the WPF binding only.** The WPF binding builds its own
+  `CompletionPopup` and owns its tooltip, while AvaloniaEdit's window shows its own tooltip. So the Avalonia binding
+  declares no TooltipTheme option, no ConfigureTooltip, ResolveDescriptionAsync or BuildMarkdownContent hook, and no
+  `CompletionPopup`; the parity allow-list names each. The [language-features
+  guide](EditorLanguageFeaturesGuide.md#the-completion-popup) describes the popup and its tooltip.
 - **Markdown documentation shows as raw text in the Avalonia tooltip.** AvaloniaEdit shows an item's Description in
   its own tooltip, so a Markdown documentation shows there as raw text until the engine exposes the tooltip to
   render it.

@@ -113,14 +113,11 @@ A host with another editor constructs `CompletionController` over a delegate tha
 the caret as a `CompletionEditorContext` and an `ICompletionPresenter` that shows the decisions, and forwards
 each typed character to `HandleCharacterTyped` and the replacement of its document to `HandleDocumentReplaced`.
 
-`CompletionWindowOptions.PreventActivation` keeps the completion window from taking the editor's keyboard
-focus: the presenter makes the window non-activating and installs explicit click selection, so a click in
-the list selects an item without taking focus. A host that wants the window to activate normally sets
-`PreventActivation = false` in the presentation's `WindowOptions`.
-
-On the Avalonia binding the window is a popup hosted in the editor's own window, so the activation part
-of the policy is a no-op there. The click-selection handler still installs when the option is `true`, and
-`false` installs neither part.
+The completion list never takes the editor's keyboard focus, so typing goes on while it is open. The presenter
+installs explicit click selection on the list, so a click selects an item without moving the focus. On WPF the
+list is a `CompletionPopup` that `ConfigureWindow` hands to the host, and [the completion popup](#the-completion-popup)
+describes how it keeps the focus in the editor. On Avalonia the window is a popup of AvaloniaEdit's own, hosted in
+the editor's window.
 
 The presenter installs the commit-character input policy while it is alive. When the selected item's
 completion data declares commit characters (`ICompletionCommitCharacters`, which the default adapter
@@ -420,6 +417,43 @@ for the tooltip, which the presenter debounces. The hover delay is
 `HoverPointerOptions.RestDelay` of `Nickelony.CodeKit.LanguageFeatures.Controllers.Hover`, because the binding's
 pointer source decides when the pointer rests, and the hover controller has no options record.
 
+## The completion popup
+
+On WPF the completion list is shown in a `CompletionPopup`, a WPF `Popup` that stays open until the presenter closes
+it. The popup refuses the keyboard focus, so the text area keeps it; a click on an item selects it, a double click
+inserts it, and the mouse wheel over the editor scrolls the list. `ConfigureWindow` hands the host the popup, and its
+`CompletionList` carries the font, the item template and the other list settings
+(`window.CompletionList.FontSize = editor.FontSize`). A popup closes once and is never shown again.
+
+The popup sits below the line that holds the start of the replaced text, with its left edge at that start. It sits
+above the line when it does not fit below within the work area of the monitor that holds the line, and it moves left
+when it would pass the right edge of that work area, so a window on a second monitor, at any scaling, is placed
+against its own monitor. The popup does not follow its window, so it places itself again when the window moves, and
+checks its line again when the window resizes.
+
+While the popup is open, the text area offers each preview key press to its list before any command binding runs:
+
+- Up, Down, Page Up, Page Down, Home and End move the selection, and Enter and Tab insert the selected item.
+- Esc closes the popup.
+- Every other key, typed characters and Backspace included, reaches the editor, and the caret it moves filters the
+  list by the text between the start of the range and the caret.
+
+The commit characters of the selected item insert it as the character is typed, through the policy that
+`CompletionPresentationOptions.AcceptOnCommitCharacters` turns on.
+
+The popup closes by these rules:
+
+| Rule | Owner |
+| --- | --- |
+| Esc, or the text area popping its stack of input handlers, as it does when the host sets another active input handler | `CompletionPopupInputHandler` |
+| The caret leaves the range from the start offset to the end offset | `CompletionPopupSession` |
+| A removal ends where the range starts, such as Backspace after the character that opened completion | `CompletionPopupSession` |
+| The text area replaces its document; the controller dismisses the presenter for the same event | `CompletionPopupSession` |
+| The text area loses the keyboard focus, or its window deactivates or minimizes, checked after the pending input | `CompletionPopupSession` |
+| The text area unloads, or the line scrolls out of view | `CompletionPopupSession` |
+| An item is inserted by Enter, Tab, a double click or a commit character; the popup closes before the item completes | `CompletionPopup` |
+| The filtered list is empty and `DismissWhenEmpty` is on | `CompletionPresenter` |
+
 ## Completion window sizing and tooltips
 
 The completion window sizes to its items under its own item template, font and chrome, and the
@@ -442,10 +476,11 @@ template, a font or a border that the hook sets reaches the width, and a host th
 `MinWidth` and `MaxWidth` to it. On Avalonia the probe sits in the overlay layer of the editor's visual root
 for the duration of the measurement, because a list lays out its items only while it is attached.
 
-Where the running engine exposes a tooltip (see below), the tooltip resolve debouncer is created at
-construction and each selection change arms it, so `ResolveDescriptionAsync` descriptions work even
-when nothing schedules a request. String descriptions render in a wrapping
-`TextBlock`, matching the engine's stock tooltip, and null descriptions keep the tooltip hidden.
+On WPF the presenter owns the tooltip of the popup (see [the completion tooltip](#the-completion-tooltip)). Its
+resolve debouncer is created at construction and each selection change arms it, so `ResolveDescriptionAsync`
+descriptions work even when nothing schedules a request. A selection change shows the description of the selected
+item at once, without waiting for the debounce. String descriptions render in a wrapping `TextBlock`, and null
+descriptions keep the tooltip hidden.
 
 Without a `ResolveDescriptionAsync` hook, the tooltip resolves the selected item of the default
 `CompletionItemAdapter` itself, so the documentation that a language server sends with `completionItem/resolve`
@@ -492,8 +527,7 @@ Its placement, offset, border, and padding apply unconditionally, and only the n
 (`Background` and `BorderBrush`) leave the theme's tooltip colors in place.
 
 `ConfigureTooltip` runs after the theme is applied, so a host can make a final change to the tooltip. It runs
-only when a window opens, not when an open window refreshes in place, and it does not run when the editor's
-tooltip cannot be resolved (see [Tooltip availability](#tooltip-availability)).
+only when a window opens, not when an open window refreshes in place.
 
 After an open, the best-matching item is selected. A preselected item (LSP's `preselect`) that survived
 filtering wins and is scrolled into view, because the engine's selected-item setter does not scroll. The
@@ -602,20 +636,16 @@ call still reports `true`, because the refresh was applied.
 A different start offset starts a new session: the old window closes (reporting the closure) and a new
 one opens for the new range.
 
-## Tooltip availability
+## The completion tooltip
 
-`CompletionPresenter.IsTooltipSupported` is a static query that reports whether the running editor
-exposes a styleable tooltip, and the tooltip-aware paths (`ResolveDescriptionAsync` tooltips and tooltip
-styling) run only when it does.
+The WPF `CompletionPopup` creates the tooltip that shows the documentation of the selected item and exposes it as
+`Tooltip`, and the presenter is its only writer: it styles the tooltip from `CompletionTooltipTheme`, shows a
+description when the selection changes, and replaces it with the resolved documentation when the debounce settles.
+The tooltip closes with the popup.
 
-The WPF binding resolves the completion window's private tooltip field by reflection and decorates the
-existing tooltip; when the field is absent it reports `false` and skips those paths (logged once). The
-Avalonia binding publishes no such member, so it declares no tooltip theme, hooks or query and builds no
-tooltip pipeline, while everything else keeps working. Its engine shows an item's `Description` in its own
-tooltip, so a Markdown documentation shows there as raw text.
-
-The WPF binding owns no second tooltip, because a replacement would render the same content twice and
-lose the engine's own show/hide bookkeeping.
+The Avalonia binding builds no tooltip pipeline, so it declares no tooltip theme and no tooltip hooks. AvaloniaEdit's
+completion window shows an item's `Description` in its own tooltip, so a Markdown documentation shows there as raw
+text.
 
 ## Diagnostics
 

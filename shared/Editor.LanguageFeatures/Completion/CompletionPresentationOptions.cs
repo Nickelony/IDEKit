@@ -53,11 +53,8 @@ public sealed record CompletionPresentationOptions
 	/// <summary>The theme applied to the completion tooltip; defaults to <see cref="CompletionTooltipTheme.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The theme describes the chrome
-	/// the presenter applies to the editor's completion tooltip; <see cref="CompletionPresenterHooks.ConfigureTooltip"/> runs after the theme
-	/// and can override any value the theme applied. The theme is applied only when the running editor exposes a styleable tooltip
-	/// (<see cref="CompletionPresenter.IsTooltipSupported"/> is <see langword="true"/>); otherwise, the engine-owned tooltip is used unchanged
-	/// and this value has no effect.
+	/// The theme describes the chrome the presenter applies to the tooltip of the completion window;
+	/// <see cref="CompletionPresenterHooks.ConfigureTooltip"/> runs after the theme and can override any value the theme applied.
 	/// </remarks>
 	public CompletionTooltipTheme TooltipTheme
 	{

@@ -5,6 +5,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -29,32 +30,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CompletionSeamTests
 {
 	[TestMethod]
-	public void EnsureNonActivatable_CalledTwiceBeforeShow_LeavesTheWindowOpenAndClosable()
-	{
-		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
-
-		using (hostWindow)
-		{
-			var completionWindow = new CompletionWindow(editor.TextArea);
-
-			// Calling twice must stay harmless: the WPF hook installs once, and the Avalonia popup needs no hook.
-			CompletionSeam.EnsureNonActivatable(completionWindow);
-			CompletionSeam.EnsureNonActivatable(completionWindow);
-
-			completionWindow.Show();
-
-			try
-			{
-				Assert.IsTrue(IsShown(completionWindow));
-			}
-			finally
-			{
-				completionWindow.Close();
-			}
-		}
-	}
-
-	[TestMethod]
 	public void CreateWindow_AppliesTheThemeAndTheHeightCapToTheElementThatDrawsTheFrame()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
@@ -63,7 +38,7 @@ public sealed class CompletionSeamTests
 		{
 			CompletionWindowTheme theme = CompletionWindowTheme.Default with { BorderThickness = 3.0 };
 
-			CompletionWindow completionWindow = CompletionSeam.CreateWindow(editor.TextArea, theme, maxHeight: 123.0);
+			CompletionPopup completionWindow = CompletionSeam.CreateWindow(editor.TextArea, theme, maxHeight: 123.0);
 
 			var frame = GetFrameElement(completionWindow);
 
@@ -80,7 +55,7 @@ public sealed class CompletionSeamTests
 
 		using (hostWindow)
 		{
-			var completionWindow = new CompletionWindow(editor.TextArea);
+			var completionWindow = new CompletionPopup(editor.TextArea);
 
 			CompletionSeam.SetContentWidth(completionWindow, 222.0);
 
@@ -96,7 +71,7 @@ public sealed class CompletionSeamTests
 		using (hostWindow)
 		{
 			TextArea textArea = editor.TextArea;
-			var window = new CompletionWindow(textArea);
+			var window = new CompletionPopup(textArea);
 
 			double shortWidth = MeasureWidth(window, textArea, [new StubCompletionData("ab")]);
 			double longWidth = MeasureWidth(window, textArea, [new StubCompletionData("abababab")]);
@@ -114,7 +89,7 @@ public sealed class CompletionSeamTests
 		using (hostWindow)
 		{
 			TextArea textArea = editor.TextArea;
-			var window = new CompletionWindow(textArea);
+			var window = new CompletionPopup(textArea);
 			StubCompletionData[] items = [new("ab"), new("abababab")];
 
 			double first = MeasureWidth(window, textArea, items);
@@ -133,7 +108,7 @@ public sealed class CompletionSeamTests
 		using (hostWindow)
 		{
 			TextArea textArea = editor.TextArea;
-			var window = new CompletionWindow(textArea);
+			var window = new CompletionPopup(textArea);
 			StubCompletionData[] items = [.. Enumerable.Range(0, 30).Select(_ => new StubCompletionData("item"))];
 
 			double tall = MeasureWidth(window, textArea, items, maxHeight: 1000.0);
@@ -152,7 +127,7 @@ public sealed class CompletionSeamTests
 		using (hostWindow)
 		{
 			TextArea textArea = editor.TextArea;
-			var window = new CompletionWindow(textArea);
+			var window = new CompletionPopup(textArea);
 
 			OverlayLayer overlayLayer = OverlayLayer.GetOverlayLayer(textArea) ?? throw new InvalidOperationException("The editor has no overlay layer.");
 			int childCount = overlayLayer.Children.Count;
@@ -170,7 +145,7 @@ public sealed class CompletionSeamTests
 
 		using (hostWindow)
 		{
-			var window = new CompletionWindow(editor.TextArea);
+			var window = new CompletionPopup(editor.TextArea);
 			TextArea detachedTextArea = TestHost.CreateEditor("detached").TextArea;
 
 			// A list lays out its items only while it is attached, and a detached text area has no overlay layer to host the probe.
@@ -189,7 +164,7 @@ public sealed class CompletionSeamTests
 		using (hostWindow)
 		{
 			TextArea textArea = editor.TextArea;
-			var window = new CompletionWindow(textArea);
+			var window = new CompletionPopup(textArea);
 			StubCompletionData[] items = [.. Enumerable.Range(0, 30).Select(_ => new StubCompletionData("item"))];
 
 			double tall = MeasureWidth(window, textArea, items, maxHeight: 1000.0);
@@ -201,6 +176,6 @@ public sealed class CompletionSeamTests
 	}
 #endif // AVALONIAEDIT
 
-	private static double MeasureWidth(CompletionWindow window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight = 300.0) =>
+	private static double MeasureWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight = 300.0) =>
 		CompletionSeam.MeasureRequiredWidth(window, textArea, items, maxHeight);
 }

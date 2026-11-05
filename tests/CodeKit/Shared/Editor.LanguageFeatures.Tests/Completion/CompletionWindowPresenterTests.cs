@@ -6,6 +6,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -36,7 +37,7 @@ public sealed class CompletionWindowPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 
 			// A created but not yet shown window is not tracked.
 			Assert.IsFalse(presenter.IsWindowOpen);
@@ -46,7 +47,6 @@ public sealed class CompletionWindowPresenterTests
 			// width from the measured items before showing the window, so the initial width is the engine's
 			// metadata (deliberately not pinned here, because this package does not own it).
 			Assert.AreEqual(300.0, GetFrameElement(window).MaxHeight);
-			AssertHasNoWindowStyle(window);
 
 			presenter.Show();
 
@@ -77,16 +77,14 @@ public sealed class CompletionWindowPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 
 			// The theme is the only source of these values; the border thickness comes from the theme.
 			var frame = GetFrameElement(window);
 
-			AssertIsNotResizable(window);
-
 			Assert.AreEqual(new Thickness(2.0), frame.BorderThickness);
 			Assert.AreSame(theme.Background, frame.Background);
-			Assert.AreSame(theme.Foreground, frame.Foreground);
+			Assert.AreSame(theme.Foreground, GetForeground(window));
 			Assert.AreSame(theme.BorderBrush, frame.BorderBrush);
 		}
 	}
@@ -129,7 +127,7 @@ public sealed class CompletionWindowPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 
 			Assert.IsFalse(presenter.IsWindowOpen);
 
@@ -154,7 +152,7 @@ public sealed class CompletionWindowPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 			presenter.Show();
 
 			presenter.Close();
@@ -172,10 +170,10 @@ public sealed class CompletionWindowPresenterTests
 
 		using (hostWindow)
 		{
-			CompletionWindow first = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup first = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 			Func<bool> firstClosed = ObserveClosure(first);
 
-			CompletionWindow second = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup second = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 
 			// The created-but-unshown window is closed by the replacement instead of being stranded
 			// untracked, and the replacement stays usable.
@@ -202,11 +200,11 @@ public sealed class CompletionWindowPresenterTests
 		{
 			int firstClosedCalls = 0;
 			presenter.WindowClosed += (_, _) => firstClosedCalls++;
-			CompletionWindow first = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup first = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 			presenter.Show();
 
 			// Replacing the tracked window closes it and raises the event for it exactly once.
-			CompletionWindow second = presenter.Create(250.0);
+			CompletionPopup second = presenter.Create(250.0);
 
 			Assert.IsFalse(IsShown(first));
 			Assert.AreEqual(1, firstClosedCalls, "Replacing a window raises the window-closed event exactly once.");
@@ -227,7 +225,7 @@ public sealed class CompletionWindowPresenterTests
 		{
 			int closedCalls = 0;
 			presenter.WindowClosed += (_, _) => closedCalls++;
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 			presenter.Show();
 
 			window.Close();
@@ -246,7 +244,7 @@ public sealed class CompletionWindowPresenterTests
 		{
 			int closedCalls = 0;
 			presenter.WindowClosed += (_, _) => closedCalls++;
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 			presenter.Show();
 
 			presenter.Close();
@@ -298,7 +296,7 @@ public sealed class CompletionWindowPresenterTests
 			Assert.IsNull(presenter.ActiveWindow);
 
 			// A second show with the same window still tracked keeps it tracked and reports nothing.
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 
 			presenter.Show();
 			presenter.Show();
@@ -322,7 +320,7 @@ public sealed class CompletionWindowPresenterTests
 		{
 			int closedCalls = 0;
 			presenter.WindowClosed += (_, _) => closedCalls++;
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 			presenter.Show();
 
 			window.Close();
@@ -423,7 +421,7 @@ public sealed class CompletionWindowPresenterTests
 			int closedEvents = 0;
 			presenter.WindowClosed += (_, _) => closedEvents++;
 
-			CompletionWindow window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+			CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
 
 			// A window that was created but never shown does not raise the closure event when it is closed.
 			presenter.Close();
@@ -434,7 +432,7 @@ public sealed class CompletionWindowPresenterTests
 		}
 	}
 
-	private static (CompletionWindowPresenter Presenter, HostWindow HostWindow) CreateHostedPresenter(Action<CompletionWindow>? showWindow = null)
+	private static (CompletionWindowPresenter Presenter, HostWindow HostWindow) CreateHostedPresenter(Action<CompletionPopup>? showWindow = null)
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor();
 		return (CompletionTestHelpers.CreateWindowPresenter(editor, showWindow), hostWindow);

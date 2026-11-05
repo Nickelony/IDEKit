@@ -12,7 +12,7 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 /// <summary>
-/// Gives the completion presenter its Avalonia calls: the text-input and completion-list subscriptions, the window activation policy,
+/// Gives the completion presenter its Avalonia calls: the text-input and completion-list subscriptions, the window construction,
 /// and the width measurement.
 /// </summary>
 /// <remarks>
@@ -23,8 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 /// </para>
 /// <para>
 /// A completion window is a <c>Popup</c> hosted inside the editor's window, so a click in the list cannot activate a separate top-level window
-/// and take focus from the editor. No platform hook is needed or available, so <see cref="EnsureNonActivatable"/> does nothing; the completion list
-/// installs its own pointer-accept handling.
+/// and take focus from the editor; the completion list installs its own pointer-accept handling.
 /// </para>
 /// </remarks>
 internal static class CompletionSeam
@@ -97,12 +96,6 @@ internal static class CompletionSeam
 
 		return window;
 	}
-
-	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='EnsureNonActivatable']/*"/>
-	/// <remarks>
-	/// Does nothing, because the popup cannot activate a separate window.
-	/// </remarks>
-	internal static void EnsureNonActivatable(CompletionWindow window) => _ = window;
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='MeasureRequiredWidth']/*"/>
 	/// <remarks>

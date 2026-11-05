@@ -6,6 +6,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -49,7 +50,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// The replacement range still spells "sample"; the refreshed item set matches nothing, so
@@ -85,7 +86,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 2)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					DispatcherTestHelpers.PumpUntil(() => GetVisibleItemTexts(completionWindow).Count == 1);
@@ -103,7 +104,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 		}
 	}
 
-	private static List<string> GetVisibleItemTexts(CompletionWindow completionWindow) =>
+	private static List<string> GetVisibleItemTexts(CompletionPopup completionWindow) =>
 		[.. completionWindow.CompletionList.ListBox.Items.Cast<ICompletionData>().Select(item => item.Text)];
 
 	[TestMethod]
@@ -125,7 +126,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 6)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// The document is edited before the posted initial selection runs, so the window performs

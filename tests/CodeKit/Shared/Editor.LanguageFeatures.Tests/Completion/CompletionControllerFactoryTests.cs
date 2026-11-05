@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -80,7 +81,7 @@ public sealed partial class CompletionControllerFactoryTests
 					// The automatic pipeline uses the same single item-mapping hook as the manual ApplyDirective path.
 					Assert.IsTrue(request.GetAwaiter().GetResult());
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					Assert.AreSame(mappedItem, completionWindow.CompletionList.CompletionData[0]);

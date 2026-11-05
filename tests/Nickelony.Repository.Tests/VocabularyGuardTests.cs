@@ -70,6 +70,7 @@ public sealed class VocabularyGuardTests
 				"Counters",
 				"Object",
 				"Peer",
+				"Popup",
 				"Priority",
 				"Stream",
 				"Viewer"

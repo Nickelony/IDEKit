@@ -6,12 +6,13 @@ using Avalonia;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using ClosedHandler = System.EventHandler<System.EventArgs>;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
 using System.Windows;
 using ClosedHandler = System.EventHandler;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -27,10 +28,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// Creates, shows, and closes the completion windows of a single text area with the default theme, so at most one window is tracked at a time.
 /// </summary>
 /// <remarks>
-/// Creating a new window closes the window created or tracked by an earlier call, and a window is tracked only while it is shown.
-/// The presenter is owned by the <see cref="CompletionPresenter"/> of its text area, which creates and shows windows through it, so every shown
-/// window went through the presenter's configuration pipeline (sizing, tooltip theme, window hook, and non-activation policy)
-/// and the reported presentation state stays truthful. A host observes the tracked window through <see cref="IsWindowOpen"/>,
+/// Creating a new window closes the window created or tracked by an earlier call, and a window
+/// is tracked only while it is shown. The presenter is owned by the <see cref="CompletionPresenter"/> of its text area, which creates and shows
+/// windows through it, so every shown window went through the presenter's configuration pipeline (sizing, tooltip theme, window hook,
+/// and click selection) and the reported presentation state stays truthful. A host observes the tracked window through <see cref="IsWindowOpen"/>,
 /// learns about closures through <see cref="WindowClosed"/>, and can close the window with <see cref="Close"/>; window creation and showing
 /// are not part of the public surface. The presenter must be created and used on the thread that owns <see cref="TextArea"/>,
 /// because it creates and shows the editor's completion windows and subscribes to their events directly. It holds only the window
@@ -40,10 +41,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 public sealed class CompletionWindowPresenter
 {
 	private readonly TextArea _textArea;
-	private readonly Action<CompletionWindow> _showWindow;
+	private readonly Action<CompletionPopup> _showWindow;
 
 	private ClosedHandler? _closedHandler;
-	private CompletionWindow? _createdWindow;
+	private CompletionPopup? _createdWindow;
 
 	/// <param name="textArea">The text area completion windows are created for.</param>
 	/// <param name="defaultTheme">The default theme applied to created windows.</param>
@@ -53,7 +54,7 @@ public sealed class CompletionWindowPresenter
 	/// when it is shown again.
 	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
-	internal CompletionWindowPresenter(TextArea textArea, CompletionWindowTheme defaultTheme, Action<CompletionWindow>? showWindow = null)
+	internal CompletionWindowPresenter(TextArea textArea, CompletionWindowTheme defaultTheme, Action<CompletionPopup>? showWindow = null)
 	{
 		// The presenter creates and shows the text area's completion windows and subscribes to their events
 		// directly, so creating it off the text area's thread is a caller error.
@@ -80,7 +81,7 @@ public sealed class CompletionWindowPresenter
 	/// closes are not reported. The owning <see cref="CompletionPresenter"/>'s disposal closes the tracked window, so this is <see langword="null"/>
 	/// afterwards as well. This is the engine-typed accessor used internally; a host observes the neutral <see cref="IsWindowOpen"/>.
 	/// </remarks>
-	internal CompletionWindow? ActiveWindow { get; private set; }
+	internal CompletionPopup? ActiveWindow { get; private set; }
 
 	/// <summary>Indicates whether a completion window is currently tracked; a window is tracked only after a successful show.</summary>
 	public bool IsWindowOpen => ActiveWindow is not null;
@@ -100,7 +101,7 @@ public sealed class CompletionWindowPresenter
 	/// until it is shown through <see cref="Show"/>. The default chrome goes on the element that draws the frame of the engine's completion window
 	/// (<see cref="CompletionSeam.CreateWindow"/> names it). The caller sizes that element before showing the window.
 	/// </remarks>
-	internal CompletionWindow Create(double maxHeight)
+	internal CompletionPopup Create(double maxHeight)
 	{
 		if (!NumericValidation.IsFiniteNonNegative(maxHeight))
 			throw new ArgumentOutOfRangeException(nameof(maxHeight), maxHeight, "The maximum window height must be finite and non-negative.");
@@ -120,7 +121,7 @@ public sealed class CompletionWindowPresenter
 	/// </remarks>
 	internal void Show()
 	{
-		if (_createdWindow is not CompletionWindow window)
+		if (_createdWindow is not CompletionPopup window)
 			return;
 
 		TrackWindow(window);
@@ -142,7 +143,7 @@ public sealed class CompletionWindowPresenter
 	/// <summary>Closes the currently tracked completion window, or the window created by <see cref="Create"/> when it has not been shown.</summary>
 	public void Close()
 	{
-		CompletionWindow? window = ActiveWindow ?? _createdWindow;
+		CompletionPopup? window = ActiveWindow ?? _createdWindow;
 
 		if (window is null)
 			return;
@@ -157,7 +158,7 @@ public sealed class CompletionWindowPresenter
 			WindowClosed?.Invoke(this, EventArgs.Empty);
 	}
 
-	private void TrackWindow(CompletionWindow completionWindow)
+	private void TrackWindow(CompletionPopup completionWindow)
 	{
 		ActiveWindow = completionWindow;
 
@@ -170,7 +171,7 @@ public sealed class CompletionWindowPresenter
 		completionWindow.Closed += _closedHandler;
 	}
 
-	private void UntrackWindow(CompletionWindow? completionWindow)
+	private void UntrackWindow(CompletionPopup? completionWindow)
 	{
 		if (completionWindow is null || _closedHandler is null || !ReferenceEquals(completionWindow, ActiveWindow))
 			return;

@@ -32,14 +32,13 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("sample");
 					PumpPastTooltipDebounce(hosted.Completion);
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
-					Assert.IsNotNull(tooltip);
+					ToolTip tooltip = completionWindow.Tooltip;
 
 					// A failing resolver closes the tooltip instead of escaping the timer callback, and reports the
 					// documented tooltip event id.
@@ -69,11 +68,10 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
-					Assert.IsNotNull(tooltip);
+					ToolTip tooltip = completionWindow.Tooltip;
 
 					completionWindow.CompletionList.SelectItem("sample");
 					PumpPastTooltipDebounce(hosted.Completion);
@@ -121,7 +119,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("sample");
@@ -175,11 +173,10 @@ public sealed partial class CompletionPresenterTooltipTests
 						)
 					);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
-					Assert.IsNotNull(tooltip);
+					ToolTip tooltip = completionWindow.Tooltip;
 
 					// Selecting the first item starts a resolve that remains in flight.
 					completionWindow.CompletionList.SelectItem("sample");
@@ -248,11 +245,10 @@ public sealed partial class CompletionPresenterTooltipTests
 						)
 					);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
-					Assert.IsNotNull(tooltip);
+					ToolTip tooltip = completionWindow.Tooltip;
 
 					completionWindow.CompletionList.SelectItem("sample");
 					PumpPastTooltipDebounce(hosted.Completion);
@@ -317,11 +313,10 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					Assert.IsTrue(CompletionTooltipResolver.TryGetTooltip(completionWindow, out ToolTip? tooltip));
-					Assert.IsNotNull(tooltip);
+					ToolTip tooltip = completionWindow.Tooltip;
 
 					completionWindow.CompletionList.SelectItem("sample");
 					PumpPastTooltipDebounce(hosted.Completion);
@@ -365,7 +360,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					ToolTip tooltip = GetCompletionTooltip(completionWindow);
@@ -420,7 +415,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", description: null)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow firstWindow =
+					CompletionPopup firstWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					ToolTip firstTooltip = GetCompletionTooltip(firstWindow);

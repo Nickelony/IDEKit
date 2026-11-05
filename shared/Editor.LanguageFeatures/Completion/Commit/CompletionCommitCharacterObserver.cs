@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
@@ -34,14 +35,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </remarks>
 internal sealed class CompletionCommitCharacterObserver : IDisposable
 {
-	private readonly Func<CompletionWindow?> _getActiveWindow;
+	private readonly Func<CompletionPopup?> _getActiveWindow;
 	private readonly bool _acceptOnCommitCharacters;
 	private readonly IDisposable _subscription;
 
 	/// <param name="textArea">The text area whose text input the observer watches.</param>
 	/// <param name="getActiveWindow">Returns the shown completion window, or <see langword="null"/> when none is shown.</param>
 	/// <param name="acceptOnCommitCharacters">Whether a typed commit character commits the selected item.</param>
-	internal CompletionCommitCharacterObserver(TextArea textArea, Func<CompletionWindow?> getActiveWindow, bool acceptOnCommitCharacters)
+	internal CompletionCommitCharacterObserver(TextArea textArea, Func<CompletionPopup?> getActiveWindow, bool acceptOnCommitCharacters)
 	{
 		_getActiveWindow = getActiveWindow;
 		_acceptOnCommitCharacters = acceptOnCommitCharacters;
@@ -53,7 +54,7 @@ internal sealed class CompletionCommitCharacterObserver : IDisposable
 
 	private void HandleTextInput(TextInputEventArgs e)
 	{
-		if (_getActiveWindow() is not CompletionWindow completionWindow)
+		if (_getActiveWindow() is not CompletionPopup completionWindow)
 			return;
 
 		var selected = completionWindow.CompletionList.SelectedItem as ICompletionCommitCharacters;

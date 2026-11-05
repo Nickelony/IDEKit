@@ -57,6 +57,15 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.Can
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.CompletionItemAdapterHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.ImageFor.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!, System.Windows.Media.ImageSource?>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks.ImageFor.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.Close() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.Closed -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.CompletionList.get -> ICSharpCode.AvalonEdit.CodeCompletion.CompletionList!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.EndOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.IsOpen.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.StartOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.TextArea.get -> ICSharpCode.AvalonEdit.Editing.TextArea!
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup.Tooltip.get -> System.Windows.Controls.ToolTip!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.AcceptOnCommitCharacters.get -> bool
@@ -92,7 +101,7 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.Compl
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.CompletionPresenterHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureTooltip.get -> System.Action<System.Windows.Controls.ToolTip!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureTooltip.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureWindow.get -> System.Action<ICSharpCode.AvalonEdit.CodeCompletion.CompletionWindow!>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureWindow.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopup!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ConfigureWindow.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.GetDisplayInfo.get -> System.Func<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!, (string! Text, string? Detail)>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.GetDisplayInfo.init -> void
@@ -227,7 +236,6 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionControllerFac
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? right) -> bool
-static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.IsTooltipSupported.get -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? left, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme? right) -> bool

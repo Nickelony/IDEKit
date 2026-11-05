@@ -29,6 +29,7 @@ public sealed class TypeNameGuardTests
 	// A product type whose last word the vocabulary retires, keyed by the type name.
 	private static readonly AllowList s_retiredTypes = new(
 		"retired role words",
+		("CompletionPopupInputHandler", "The type derives from a framework type and keeps the framework's word."),
 		("TolerantHeaderDelimitedMessageHandler", "The type derives from a framework type and keeps the framework's word.")
 	);
 

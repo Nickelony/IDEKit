@@ -27,19 +27,20 @@ internal static class CompletionWindowTestHelpers
 	/// <returns><see langword="true"/> when the popup is open.</returns>
 	internal static bool IsShown(CompletionWindow window) => window.IsOpen;
 
-	/// <summary>Asserts that the window carries no window style.</summary>
+	/// <summary>Gets the foreground that the window gives its items.</summary>
 	/// <param name="window">The completion window.</param>
-	/// <remarks>
-	/// The popup carries no window style to assert.
-	/// </remarks>
-	internal static void AssertHasNoWindowStyle(CompletionWindow window) { }
+	/// <returns>The foreground of the completion list.</returns>
+	internal static object? GetForeground(CompletionWindow window) => window.CompletionList.Foreground;
 
-	/// <summary>Asserts that the user cannot resize the window.</summary>
+	/// <summary>Sets the font size of the items of the window, as a host does in the window hook.</summary>
 	/// <param name="window">The completion window.</param>
-	/// <remarks>
-	/// The popup is not user-resizable, so there is no resize mode to assert.
-	/// </remarks>
-	internal static void AssertIsNotResizable(CompletionWindow window) { }
+	/// <param name="fontSize">The font size.</param>
+	internal static void SetFontSize(CompletionWindow window, double fontSize) => window.CompletionList.FontSize = fontSize;
+
+	/// <summary>Gets the font size of the items of the window.</summary>
+	/// <param name="window">The completion window.</param>
+	/// <returns>The font size of the completion list.</returns>
+	internal static double GetFontSize(CompletionWindow window) => window.CompletionList.FontSize;
 
 	/// <summary>Observes the closure of a window that was created but not shown yet.</summary>
 	/// <param name="window">The completion window to observe.</param>

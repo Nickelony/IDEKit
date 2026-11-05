@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -74,7 +75,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					// standard scenario needs no host glue.
 					Assert.IsTrue(hosted.Completion.ApplyDirective(decision));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					CompletionItemAdapter[] adapters = [.. completionWindow.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
@@ -144,7 +145,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					var item = new CompletionItem("sample") { InsertText = "sample_insert" };
 					Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 6))));
 
-					CompletionWindow window =
+					CompletionPopup window =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					CompletionItemAdapter[] adapters = [.. window.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
@@ -228,7 +229,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 			{
 				Assert.IsTrue(hosted.Completion.OpenOrRefresh([new StubCompletionData("sample")], TextRange.FromBounds(0, 5)));
 
-				CompletionWindow oldWindow =
+				CompletionPopup oldWindow =
 					hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 				// A decision can both close and open; the close is applied first, so the previous window is
@@ -241,17 +242,12 @@ public sealed class CompletionPresenterApplyDirectiveTests
 
 				Assert.IsTrue(hosted.Completion.ApplyDirective(decision));
 
-				CompletionWindow newWindow =
+				CompletionPopup newWindow =
 					hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The replacement completion window was not tracked.");
 
 				Assert.AreNotSame(oldWindow, newWindow);
-#if AVALONIAEDIT
 				Assert.IsFalse(oldWindow.IsOpen);
 				Assert.IsTrue(newWindow.IsOpen);
-#else
-				Assert.IsFalse(oldWindow.IsVisible);
-				Assert.IsTrue(newWindow.IsVisible);
-#endif
 			}
 		}
 	}
@@ -300,7 +296,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					// window displays.
 					Assert.IsTrue(hosted.Completion.ApplyDirective(decision));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					Assert.HasCount(1, completionWindow.CompletionList.CompletionData);

@@ -31,7 +31,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");
@@ -63,7 +63,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");
@@ -103,7 +103,7 @@ public sealed partial class CompletionPresenterTooltipTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([plain], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("print");
@@ -135,7 +135,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");
@@ -168,7 +168,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");
@@ -197,7 +197,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([MarkdownItem("format", FormatMarkdown)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");
@@ -232,7 +232,7 @@ public sealed partial class CompletionPresenterTooltipTests
 						)
 					);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");
@@ -266,7 +266,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample", FormatMarkdown)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("sample");
@@ -303,7 +303,7 @@ public sealed partial class CompletionPresenterTooltipTests
 						hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("format"))], TextRange.FromBounds(0, 5))
 					);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");
@@ -345,7 +345,7 @@ public sealed partial class CompletionPresenterTooltipTests
 						hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("format"))], TextRange.FromBounds(0, 5))
 					);
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					completionWindow.CompletionList.SelectItem("format");

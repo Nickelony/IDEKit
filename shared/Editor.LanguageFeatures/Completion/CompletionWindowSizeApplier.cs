@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
@@ -43,7 +44,7 @@ internal sealed class CompletionWindowSizeApplier
 	/// <summary>Sets the width of the window to the width its items require, within the configured limits.</summary>
 	/// <param name="completionWindow">The window to size.</param>
 	/// <param name="completionItems">The items the window shows.</param>
-	internal void Apply(CompletionWindow completionWindow, ICompletionData[] completionItems)
+	internal void Apply(CompletionPopup completionWindow, ICompletionData[] completionItems)
 	{
 		ICompletionData[] widestItems = CompletionWindowSizing.SelectWidestItems(completionItems, _getDisplayInfo);
 

@@ -11,48 +11,13 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Covers the tooltip presenter's lifecycle branches: the degraded access path (an AvalonEdit upgrade without the reflected field,
-/// which skips styling and logs the unsupported access once per presenter) and the stale-window guards that keep an update or a late resolve
+/// Covers the tooltip presenter's lifecycle branches: the stale-window guards that keep an update or a late resolve
 /// from writing into a tooltip whose window is not the tracked one.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class CompletionTooltipPresenterTests
 {
-	[TestMethod]
-	public void ApplyTheme_WhenTooltipAccessFails_SkipsStylingAndLogsTheWarningOnce()
-	{
-		var logger = new RecordingLogger();
-
-		TextEditor editor = WpfTestHost.CreateEditor("sample");
-
-		var completionWindow = new CompletionWindow(editor.TextArea);
-
-		var context = new CompletionTooltipPresenterContext(
-			Dispatcher: UiDispatcher.FromCurrent(),
-			GetActiveWindow: static () => null,
-			SetTooltipState: static (_, _) => { },
-			TryGetTooltip: static _ => null
-		);
-
-		using var presenter = new CompletionTooltipPresenter(
-			context,
-			theme: CompletionTooltipTheme.Default,
-			hooks: null,
-			resolveDelay: TimeSpan.FromMilliseconds(120.0),
-			logger
-		);
-
-		presenter.ApplyTheme(completionWindow);
-		presenter.ApplyTheme(completionWindow);
-
-		// The degraded path must not throw, and the access failure is reported exactly once so an
-		// AvalonEdit upgrade becomes visible without spamming every opened window.
-		Assert.HasCount(1, logger.Entries);
-		Assert.AreEqual(1002, logger.Entries[0].EventId.Id);
-		Assert.IsFalse(presenter.IsUpdatePending);
-	}
-
 	[TestMethod]
 	public void RunUpdate_WhenTheActiveWindowIsNoLongerTracked_DoesNotWriteTheTooltip()
 	{
@@ -61,11 +26,11 @@ public sealed class CompletionTooltipPresenterTests
 
 		using (hostWindow)
 		{
-			var completionWindow = new CompletionWindow(editor.TextArea);
+			var completionWindow = new CompletionPopup(editor.TextArea);
 			completionWindow.CompletionList.CompletionData.Add(new StubCompletionData("sample", "description"));
 			completionWindow.Show();
 
-			CompletionWindow? activeWindow = completionWindow;
+			CompletionPopup? activeWindow = completionWindow;
 			var tooltipStates = new List<(object? Content, bool Visible)>();
 			CompletionTooltipPresenterContext context = CreateContext(editor, () => activeWindow, tooltipStates);
 
@@ -82,16 +47,14 @@ public sealed class CompletionTooltipPresenterTests
 			completionWindow.CompletionList.SelectItem("sample");
 			Assert.IsTrue(presenter.IsUpdatePending, "Selecting an item must schedule the debounced tooltip update.");
 
-			// The tracked window vanishes before the debounce runs; the update must not write into its tooltip.
+			// The selection change showed the description at once. The tracked window vanishes before the debounce runs, and the update must
+			// not write into its tooltip.
+			(object? Content, bool Visible)[] shownAtOnce = [.. tooltipStates];
 			activeWindow = null;
 
 			DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 
-			Assert.AreSequenceEqual(
-				Array.Empty<(object?, bool)>(),
-				tooltipStates,
-				"An update whose window is no longer tracked must not report tooltip state."
-			);
+			Assert.AreSequenceEqual(shownAtOnce, tooltipStates, "An update whose window is no longer tracked must not report tooltip state.");
 		}
 	}
 
@@ -103,7 +66,7 @@ public sealed class CompletionTooltipPresenterTests
 
 		using (hostWindow)
 		{
-			var completionWindow = new CompletionWindow(editor.TextArea);
+			var completionWindow = new CompletionPopup(editor.TextArea);
 
 			completionWindow.CompletionList.CompletionData.Add(
 				new CompletionItemAdapter(new CompletionItem("sample") { Documentation = new MarkupContent("**docs**", MarkupKind.Markdown) })
@@ -113,7 +76,7 @@ public sealed class CompletionTooltipPresenterTests
 
 			var markdownInputs = new List<string>();
 
-			CompletionWindow? activeWindow = null;
+			CompletionPopup? activeWindow = null;
 			CompletionTooltipPresenterContext context = CreateContext(editor, () => activeWindow, []);
 
 			using var presenter = new CompletionTooltipPresenter(
@@ -161,16 +124,16 @@ public sealed class CompletionTooltipPresenterTests
 		{
 			using (replacementHostWindow)
 			{
-				var completionWindow = new CompletionWindow(editor.TextArea);
+				var completionWindow = new CompletionPopup(editor.TextArea);
 				completionWindow.CompletionList.CompletionData.Add(new StubCompletionData("sample", description: null));
 				completionWindow.Show();
 
 				// The replacement window only needs to be a distinct tracked window; the guard short-circuits on
 				// the identity comparison before it reads anything from it.
-				var replacementWindow = new CompletionWindow(replacementEditor.TextArea);
+				var replacementWindow = new CompletionPopup(replacementEditor.TextArea);
 
 				var resolution = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
-				CompletionWindow? activeWindow = completionWindow;
+				CompletionPopup? activeWindow = completionWindow;
 				var tooltipStates = new List<(object? Content, bool Visible)>();
 				CompletionTooltipPresenterContext context = CreateContext(editor, () => activeWindow, tooltipStates);
 
@@ -211,7 +174,7 @@ public sealed class CompletionTooltipPresenterTests
 
 		using (hostWindow)
 		{
-			var completionWindow = new CompletionWindow(editor.TextArea);
+			var completionWindow = new CompletionPopup(editor.TextArea);
 			var plain = new CompletionItemAdapter(new CompletionItem("plain") { Documentation = "Plain text." });
 
 			var resolvable = new CompletionItemAdapter(
@@ -264,15 +227,14 @@ public sealed class CompletionTooltipPresenterTests
 
 	private static CompletionTooltipPresenterContext CreateContext(
 		ICSharpCode.AvalonEdit.TextEditor editor,
-		Func<CompletionWindow?> getActiveWindow,
+		Func<CompletionPopup?> getActiveWindow,
 		List<(object? Content, bool Visible)> tooltipStates
 	)
 	{
 		return new(
 			Dispatcher: UiDispatcher.From(editor.TextArea.Dispatcher),
 			getActiveWindow,
-			SetTooltipState: (content, visible) => tooltipStates.Add((content, visible)),
-			TryGetTooltip: static window => CompletionTooltipResolver.TryGetTooltip(window, out ToolTip? tooltip) ? tooltip : null
+			SetTooltipState: (content, visible) => tooltipStates.Add((content, visible))
 		);
 	}
 }
