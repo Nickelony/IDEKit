@@ -117,14 +117,14 @@ Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.RootFolderMissing = 4 -> 
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Started = 1 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.StartupFailed = 5 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult
-Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Deconstruct(out Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome Outcome, out System.Exception? StartupException) -> void
+Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Deconstruct(out Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome Outcome, out System.Exception? Exception) -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Equals(Nickelony.Toolkit.FileWatching.FileWatcherStartResult other) -> bool
+Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Exception.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.FileWatcherStartResult() -> void
-Nickelony.Toolkit.FileWatching.FileWatcherStartResult.FileWatcherStartResult(Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome Outcome, System.Exception? StartupException) -> void
+Nickelony.Toolkit.FileWatching.FileWatcherStartResult.FileWatcherStartResult(Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome Outcome, System.Exception? Exception) -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Outcome.get -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Outcome.init -> void
-Nickelony.Toolkit.FileWatching.FileWatcherStartResult.StartupException.get -> System.Exception?
-Nickelony.Toolkit.FileWatching.FileWatcherStartResult.StartupException.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Succeeded.get -> bool
 Nickelony.Toolkit.FileWatching.IFileSnapshotTracker
 Nickelony.Toolkit.FileWatching.IFileSnapshotTracker.ApplyChanges(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>! changes) -> void

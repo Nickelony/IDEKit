@@ -7,14 +7,19 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// The archive extracts outside the folder of the sample files, because the server indexes its workspace folder and would otherwise read
 /// its own scripts. A stamp file records which archive the folder holds, so a changed archive extracts again. The stamp cannot show
-/// that the folder is whole, because a cleanup of the temporary directory can remove files of it while the stamp stays, and a server that lacks
-/// one script rejects every request that needs it. So each call also restores the files that the archive holds and the folder lacks or holds
-/// at another size, and leaves every other file alone.
+/// that the folder is whole, because a cleanup of the user's data can remove files of it while the stamp stays, and a server that lacks one script
+/// rejects every request that needs it. So each call also restores the files that the archive holds and the folder lacks or holds at another size,
+/// and leaves every other file alone.
 /// </remarks>
 internal static class LuaServerArchive
 {
-	/// <summary>The default folder an archive extracts into.</summary>
-	internal static string DefaultExtractionRoot { get; } = Path.Combine(Path.GetTempPath(), "Nickelony.Samples.LuaLS");
+	/// <summary>The default folder an archive extracts into, in the application data folder of the user.</summary>
+	/// <remarks>
+	/// The folder is private to the user, because the sample runs the executable it finds there and trusts the stamp beside it. A shared temporary
+	/// folder would let another local user plant both.
+	/// </remarks>
+	internal static string DefaultExtractionRoot { get; } =
+		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nickelony.Samples.LuaLS");
 
 	/// <summary>Returns the executable of an archive, or the path itself when it names no archive.</summary>
 	/// <param name="path">The path of a <c>.zip</c> archive or of a server executable.</param>

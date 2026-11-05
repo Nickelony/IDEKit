@@ -172,7 +172,7 @@ list of `docs/ClientGuide.md`.
 **P2 · feature**
 
 The payload stays closed to `locale`, `clientInfo`, `trace` and extra members. Add an
-`InitializeParametersProvider`-style hook plus optional `Locale`/`ClientInfo` options when a host needs them.
+`InitializeParametersFactory`-style hook plus optional `Locale`/`ClientInfo` options when a host needs them.
 `InitializeParamsBuilder` builds the `InitializeParams` record, so the hook joins it and the record gains the members as
 init-only properties that the wire omits when unset. The hook and the options go on `LanguageServerClientOptions`.
 
@@ -1759,33 +1759,31 @@ exposed on the guard, and the default guard is unchanged.
 **P3 · feature**
 
 Tomb Editor's localization (`Localizer`, `LocalizeExtension`, `ILocalizationService` and `LocalizationService` in
-`TombLib.WPF`, 570 lines) becomes `Nickelony.Toolkit.Localization` with `.Wpf` and `.Avalonia` adapters. Only
+`TombLib.WPF`) becomes `Nickelony.Toolkit.Localization` with `.Wpf` and `.Avalonia` adapters. Only
 `LocalizeExtension` touches WPF. Nothing is fixed in Tomb Editor before the port, so the findings below wait for it.
 
 The design is sound and close to common practice, so the port keeps it: per-language folders with JSON files as
 namespaces match i18next, keys scoped by type match `IStringLocalizer<T>`, and `{Localize Title}` is about as short as
 a key gets.
 
-A static check of the real `Localizer.cs` found that 70 of the 1,064 lookups it can check do not resolve, and the
-silent fallback hides them:
+A static check of the real `Localizer.cs` found lookups that do not resolve, and the silent fallback hides them:
 
-- 43 fail because `Localizer` trims `Window`, `View`, `Page` or `Dialog` from the second key segment, while nine JSON
-  sections keep that suffix. `TombLib.GeometryIOSettingsWindow.SwapXYAxes` returns `SwapXYAxes` and not
-  `Swap X / Y axes`. Those sections hold 260 strings that no key can reach, 158 of them in `MainWindow`.
-- 18 name keys that do not exist, such as `~Generic.Browse` and `~Common.Close`. They read correctly in English only
-  because the fallback shows the last key segment, so they would never be translated.
-- 9 lack their file prefix: `~LevelSettings.ColumnFlipUV` should be `~TombEditor.LevelSettings.ColumnFlipUV`.
+- Some fail because `Localizer` trims `Window`, `View`, `Page` or `Dialog` from the second key segment, while some
+  JSON sections keep that suffix. `TombLib.GeometryIOSettingsWindow.SwapXYAxes` returns `SwapXYAxes` and not
+  `Swap X / Y axes`. No key can reach the strings of those sections.
+- Some name keys that do not exist, such as `~Generic.Browse` and `~Common.Close`. They read correctly in English
+  only because the fallback shows the last key segment, so they would never be translated.
+- Some lack their file prefix: `~LevelSettings.ColumnFlipUV` should be `~TombEditor.LevelSettings.ColumnFlipUV`.
 
 The view-model tests mock the service, so they cannot see any of this. The port must:
 
-- Report a missing key, and ship a key check that compares the keys in use against the files. A throwaway check took
-  about 60 lines.
+- Report a missing key, and ship a key check that compares the keys in use against the files.
 - Use class names as written, trimming only `ViewModel`, and drop the suffix rule that caused the defect.
-- Replace the 50 `WithKeysFor(this)` calls with a scope taken from the type, as `IStringLocalizer<T>` does, and
+- Replace the `WithKeysFor(this)` calls with a scope taken from the type, as `IStringLocalizer<T>` does, and
   implement that interface. `WithKeysFor` changes its own instance today, which is safe only because the service is
   transient.
 - Honor the `~` rule in `LocalizationService`, which its interface documents and its code ignores.
-- Take from the host what `Localizer` hard-codes: the five preloaded file names, the folder beside the executing
+- Take from the host what `Localizer` hard-codes: the preloaded file names, the folder beside the executing
   assembly, and the suffixes.
 - Turn the `Lazy` singleton (`Localizer.Instance`) into an instance, with a default that the markup extension reads.
 - Flatten the JSON into a dictionary at load, which removes the lock and the file reads inside an indexer getter.
@@ -1798,8 +1796,7 @@ The view-model tests mock the service, so they cannot see any of this. The port 
 
 English is the only language this system has loaded, and nothing switches the language at run time, so a
 pseudo-language test proves switching, fallback and layout before the API is called stable. TombIDE's older XML system
-holds real Polish strings to test with. Tomb Editor takes 838 markup uses in 62 XAML files, mostly by changing a
-namespace.
+holds real Polish strings to test with. Tomb Editor takes the port in its markup mostly by changing a namespace.
 
 Done when a test of the key check fails on a key that does not resolve, a missing key is reported, `pt-BR` falls back
 to `pt` and then `en`, a Polish plural selects its form by the CLDR rules, a bad placeholder does not throw, and a

@@ -38,7 +38,8 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
 
 ## Remarks
 
-- **Avalonia 12 is required.** The [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name the minimum version.
+- **Only the Avalonia major that the requirements name is supported.** The
+  [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) give the range.
 - **Handled events are skipped.** An event another handler already marked handled is never dispatched.
 - **Auto-repeat needs a gate.** Avalonia's `KeyEventArgs` exposes no auto-repeat flag, so the adapter tracks held keys
   in a `KeyRepeatGate`, which you create over the element that routes the key events (`new KeyRepeatGate(window)`) and

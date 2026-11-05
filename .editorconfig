@@ -648,7 +648,7 @@ dotnet_diagnostic.CA2201.severity = none
 
 # The shared sources, shared test trees and shared test helpers compile into both engine or toolkit views, and these fixes would
 # break the other view: an explicit type can name a type of one toolkit, and a member can read state in one view only.
-[{shared/**,tests/CodeKit/Shared/**,tests/CodeKit/TestSupport/**,tests/Toolkit/QuickPick/Shared/**,tests/Samples/Shared/**,tests/TestSupport/**}]
+[{shared/**,tests/CodeKit/Shared/**,tests/CodeKit/TestSupport/**,tests/Toolkit/AsyncCoordination/Shared/**,tests/Toolkit/QuickPick/Shared/**,tests/Toolkit/QuickPick/TestSupport/**,tests/Samples/Shared/**,tests/TestSupport/**}]
 dotnet_diagnostic.IDE0008.severity = none
 dotnet_diagnostic.CA1822.severity = none
 

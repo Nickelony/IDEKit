@@ -89,16 +89,24 @@ public sealed class QueuedDiagnosticsTests
 		QueuedDiagnostics queued = Queued(1, "warning");
 
 		using var stopWriter = new CancellationTokenSource();
+		using var writerStarted = new ManualResetEventSlim();
 
 		Task writer = Task.Factory.StartNew(
 			() =>
 			{
 				for (int next = 0; !stopWriter.IsCancellationRequested; next++)
+				{
 					pending[documents[next % DocumentCount]] = queued;
+					writerStarted.Set();
+				}
 			},
 
 			TaskCreationOptions.LongRunning
 		);
+
+		// A loaded machine can start the writer's thread after every pass has run over an empty dictionary, so the passes wait for its
+		// first payload.
+		writerStarted.Wait();
 
 		int delivered = 0;
 

@@ -633,7 +633,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.IsFalse(result.Succeeded);
 		Assert.IsFalse(client.IsReady);
-		Assert.IsInstanceOfType<OperationCanceledException>(result.Failure);
+		Assert.IsInstanceOfType<OperationCanceledException>(result.Exception);
 	}
 
 	[TestMethod]
@@ -663,7 +663,7 @@ public sealed partial class LanguageServerClientTests
 			.ConfigureAwait(false);
 
 		Assert.IsTrue(secondResult.Succeeded);
-		Assert.IsNull(secondResult.Failure);
+		Assert.IsNull(secondResult.Exception);
 		Assert.HasCount(1, attempts);
 		Assert.AreEqual(1L, client.ConnectionGeneration);
 		Assert.AreEqual(1, CountSentMethods(attempts[0].Recording.GetWrittenText(), "initialize"));
@@ -711,7 +711,7 @@ public sealed partial class LanguageServerClientTests
 		LanguageServerStartupResult keptResult = await keptWaiterStartTask.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
 		Assert.IsTrue(keptResult.Succeeded);
-		Assert.IsNull(keptResult.Failure);
+		Assert.IsNull(keptResult.Exception);
 		Assert.IsTrue(client.IsReady);
 		Assert.HasCount(1, attempts);
 		Assert.AreEqual(1L, client.ConnectionGeneration);
@@ -757,7 +757,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerStartupResult failedResult = await failedStartTask.ConfigureAwait(false);
 
-		Assert.IsNotNull(failedResult.Failure);
+		Assert.IsNotNull(failedResult.Exception);
 
 		Task<LanguageServerStartupResult> retryStartTask = client.EnsureStartedAsync(CancellationToken.None);
 
@@ -765,8 +765,8 @@ public sealed partial class LanguageServerClientTests
 			.ConfigureAwait(false);
 
 		// A result reports its own call, so the successful retry carries no failure and the failed result keeps its own.
-		Assert.IsNull((await retryStartTask.ConfigureAwait(false)).Failure);
-		Assert.IsNotNull(failedResult.Failure);
+		Assert.IsNull((await retryStartTask.ConfigureAwait(false)).Exception);
+		Assert.IsNotNull(failedResult.Exception);
 	}
 
 	[TestMethod]
@@ -815,9 +815,9 @@ public sealed partial class LanguageServerClientTests
 
 		// A caller that waited behind a failed start makes its own attempt and reports that attempt's failure, not the earlier one.
 		Assert.IsFalse(firstResult.Succeeded);
-		Assert.AreSame(firstFailure, firstResult.Failure);
+		Assert.AreSame(firstFailure, firstResult.Exception);
 		Assert.IsFalse(secondResult.Succeeded);
-		Assert.AreSame(secondFailure, secondResult.Failure);
+		Assert.AreSame(secondFailure, secondResult.Exception);
 		Assert.AreEqual(2, transport.ConnectCount);
 	}
 

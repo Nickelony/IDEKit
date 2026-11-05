@@ -37,7 +37,8 @@ controller.Dispose();
 
 ## Remarks
 
-- **Avalonia 12 is required.** The [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name the minimum version.
+- **Only the Avalonia major that the requirements name is supported.** The
+  [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) give the range.
 - **The window follows the session.** It opens when the controller opens a session and closes when it ends, and disposing the presenter closes the window without ending the session.
 - **A lost focus ends the session.** The session also ends when the host window deactivates, and the focus returns to the control that held it.
 - **The look is a `QuickPickTheme`.** The default is a fixed light palette, and `ItemTemplate` replaces the row template.

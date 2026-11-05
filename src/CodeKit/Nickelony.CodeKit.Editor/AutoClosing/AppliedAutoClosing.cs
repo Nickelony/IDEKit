@@ -7,6 +7,6 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// <param name="DidWrapSelection">Whether the applied insert wrapped a non-empty selection instead of inserting at the caret.</param>
 public readonly record struct AppliedAutoClosing(AutoClosingAction Action, bool DidWrapSelection)
 {
-	/// <summary>The result for no applied action.</summary>
+	/// <summary>The value for no applied action.</summary>
 	public static AppliedAutoClosing None => default;
 }

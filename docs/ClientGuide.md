@@ -291,7 +291,7 @@ A server decides how long its lines and its frames are, so `ServerOutputOptions`
   handler reads some of them differently from the client, so the client lets none through.
 - A session that a bound ends fails with a message that names the option and its value. The failure reaches the
   host in the error log, as the inner exception of each request the loss fails (a
-  `LanguageServerConnectionUnavailableException`), and as the `Failure` of a start it ends.
+  `LanguageServerConnectionUnavailableException`), and as the `Exception` of a start it ends.
 - The client truncates no line and no frame in silence: it never answers a request with half of a frame, and it
   keeps no half of a line.
 - The next startup attempt creates a new session, so a server that always exceeds a bound ends each one. A host
@@ -366,6 +366,6 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Completion snippets stay raw.** The client forwards `insertTextFormat` and the snippet text untouched, so
   tabstop expansion stays the consuming host's commit-time concern.
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A
-  startup failure is the `Failure` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
+  startup failure is the `Exception` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
   caller whose attempt failed.
 - **`EnsureStartedAsync` requires a cancellation token.** No overload without one exists.

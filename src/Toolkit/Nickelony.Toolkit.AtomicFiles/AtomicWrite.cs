@@ -16,6 +16,10 @@ public enum AtomicWriteMode
 	ReplaceExisting,
 
 	/// <summary>Creates the destination and fails when anything exists there, so a file that appeared meanwhile stays intact.</summary>
+	/// <remarks>
+	/// A write that loses the race to another writer, because the destination appeared between the check and the publish,
+	/// ends as <see cref="AtomicWriteOutcome.Failed"/> with the other writer's file untouched, the same as a destination that existed beforehand.
+	/// </remarks>
 	CreateNew,
 }
 

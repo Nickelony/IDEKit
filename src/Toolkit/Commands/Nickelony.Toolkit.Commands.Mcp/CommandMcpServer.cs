@@ -116,6 +116,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		await _lifetime.CancelAsync().ConfigureAwait(false);
 
+		// The accept loop starts every session, so the sessions are final once it has ended and none can start after the snapshot below.
+		await Task.WhenAny(_acceptLoop, Task.Delay(s_shutdownGrace)).ConfigureAwait(false);
+
 		foreach (Session session in _sessions.Values)
 			session.Pipe.Dispose();
 

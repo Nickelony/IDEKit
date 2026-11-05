@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Text.Diffing;
 
 /// <summary>Describes the changed lines between two line-split texts.</summary>
 /// <remarks>
-/// <see cref="ChangedLineNumbers"/> is an immutable frozen set with unspecified enumeration order, unaffected by later changes to the input lists.
-/// Equality has value semantics, so a host can cache the last result and skip re-rendering when a diff repeats. The result is a marker diff:
+/// <see cref="ChangedLineNumbers"/> is an immutable frozen set with unspecified enumeration order, unaffected by later changes
+/// to the input lists. Equality has value semantics, so a host can cache the last diff and skip re-rendering when a diff repeats. A diff is a marker:
 /// it reports which current lines changed, not hunks with added/removed classification.
 /// </remarks>
 public sealed record LineDiff
@@ -21,7 +21,7 @@ public sealed record LineDiff
 	/// </param>
 	/// <param name="isApproximate">
 	/// <see langword="true"/> when the bounded search gave up - its work budget or recursion-depth bound was exhausted, or it could not make progress
-	/// on a split - and reported the whole affected section as changed; otherwise, <see langword="false"/>. An approximate result still contains
+	/// on a split - and reported the whole affected section as changed; otherwise, <see langword="false"/>. An approximate diff still contains
 	/// every changed line (it is a superset), and can additionally contain lines that did not change.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="changedLineNumbers"/> is <see langword="null"/>.</exception>
@@ -34,10 +34,10 @@ public sealed record LineDiff
 	/// <summary>The one-based line numbers in the current text that were inserted or modified relative to the baseline.</summary>
 	public IReadOnlySet<int> ChangedLineNumbers { get; }
 
-	/// <summary>Whether the bounded search gave up and reported the whole affected section as changed instead of the exact minimal result.</summary>
+	/// <summary>Whether the bounded search gave up and reported the whole affected section as changed instead of the exact minimal diff.</summary>
 	public bool IsApproximate { get; }
 
-	/// <summary>Determines whether the other result carries the same changed lines and the same approximation flag.</summary>
+	/// <summary>Determines whether another diff carries the same changed lines and the same approximation flag.</summary>
 	/// <remarks>
 	/// The set member is compared with <see cref="IReadOnlySet{T}.SetEquals"/>,
 	/// because <see cref="System.Collections.Frozen.FrozenSet{T}"/> (the production representation) does not implement value equality,

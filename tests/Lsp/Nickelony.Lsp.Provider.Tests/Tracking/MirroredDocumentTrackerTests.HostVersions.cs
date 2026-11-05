@@ -19,7 +19,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void GetHostVersion_ForATextTheHostStatedNoVersionFor_ReturnsNull()
+	public void GetHostVersion_ForATextTheHostStatedNoVersionFor_ReturnsTheUnmappedVersion()
 	{
 		string filePath = TestPaths.Script("host-versions-none.ext");
 
@@ -31,11 +31,25 @@ public sealed partial class MirroredDocumentTrackerTests
 		Assert.AreEqual(2, tracker.Synchronize(filePath, "return 2")?.Document.Version);
 
 		Assert.AreEqual(10L, tracker.GetHostVersion(filePath, version: 1));
+		Assert.AreEqual(TrackedDocumentState.UnmappedHostVersion, tracker.GetHostVersion(filePath, version: 2));
+	}
+
+	[TestMethod]
+	public void GetHostVersion_ForADocumentTheHostNeverNumbered_ReturnsNull()
+	{
+		string filePath = TestPaths.Script("host-versions-never.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open);
+		tracker.Synchronize(filePath, "return 2");
+
+		Assert.IsNull(tracker.GetHostVersion(filePath, version: 1));
 		Assert.IsNull(tracker.GetHostVersion(filePath, version: 2));
 	}
 
 	[TestMethod]
-	public void GetHostVersion_ForAVersionTheTrackerNeverHeldOrADocumentItDoesNotTrack_ReturnsNull()
+	public void GetHostVersion_ForAVersionTheTrackerNeverHeldOrADocumentItDoesNotTrack_ReturnsTheUnmappedVersionOrNull()
 	{
 		string filePath = TestPaths.Script("host-versions-unknown.ext");
 
@@ -45,7 +59,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 
-		Assert.IsNull(tracker.GetHostVersion(filePath, version: 7));
+		Assert.AreEqual(TrackedDocumentState.UnmappedHostVersion, tracker.GetHostVersion(filePath, version: 7));
 	}
 
 	[TestMethod]

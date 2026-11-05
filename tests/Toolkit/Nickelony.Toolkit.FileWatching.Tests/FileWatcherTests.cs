@@ -134,7 +134,7 @@ public sealed class FileWatcherTests
 		FileWatcherStartResult startResult = watcher.Start();
 
 		Assert.AreEqual(FileWatcherStartOutcome.RootFolderMissing, startResult.Outcome);
-		Assert.IsNull(startResult.StartupException);
+		Assert.IsNull(startResult.Exception);
 		Assert.AreEqual(0, watcher.ActiveWatcherCount);
 	}
 
@@ -154,7 +154,7 @@ public sealed class FileWatcherTests
 		FileWatcherStartResult startResult = watcher.Start();
 
 		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, startResult.Outcome);
-		Assert.IsNotNull(startResult.StartupException);
+		Assert.IsNotNull(startResult.Exception);
 		Assert.IsTrue(watcher.IsDisposed);
 	}
 
@@ -174,7 +174,7 @@ public sealed class FileWatcherTests
 		FileWatcherStartResult startResult = watcher.Start();
 
 		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, startResult.Outcome);
-		Assert.IsNotNull(startResult.StartupException);
+		Assert.IsNotNull(startResult.Exception);
 		Assert.IsTrue(watcher.IsDisposed);
 	}
 
@@ -256,9 +256,9 @@ public sealed class FileWatcherTests
 		FileWatcherStartResult retryResult = watcher.Start();
 
 		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, firstStartResult.Outcome);
-		Assert.IsNotNull(firstStartResult.StartupException);
+		Assert.IsNotNull(firstStartResult.Exception);
 		Assert.AreEqual(FileWatcherStartOutcome.Disposed, retryResult.Outcome);
-		Assert.IsNull(retryResult.StartupException);
+		Assert.IsNull(retryResult.Exception);
 		Assert.IsTrue(watcher.IsDisposed);
 	}
 

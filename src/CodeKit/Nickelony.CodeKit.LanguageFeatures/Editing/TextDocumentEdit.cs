@@ -34,8 +34,10 @@ public sealed record TextDocumentEdit
 	/// <remarks>
 	/// A provider that answers for the text of a <see cref="Synchronization.IDocumentSynchronizationTarget"/> states the version the host
 	/// passed for the text the edits were computed for. An applier that tracks versions applies the edits only to that version of the document.
-	/// The version is <see langword="null"/> for text the host passed no version for, such as a file that is not open, so the edits apply
-	/// to whatever text the document holds.
+	/// The version is <see langword="null"/> for a document the host passes no versions for, such as a file that is not open, so the edits
+	/// apply to whatever text the document holds. For a document the host does number, a text that the host passed no version for, or one older
+	/// than the provider remembers, has no version to state, so the edit carries <see cref="long.MinValue"/>, which no text holds, and an applier
+	/// that checks versions refuses it.
 	/// </remarks>
 	public long? Version { get; init; }
 

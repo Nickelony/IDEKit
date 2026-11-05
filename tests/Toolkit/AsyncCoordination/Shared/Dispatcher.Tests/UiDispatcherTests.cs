@@ -31,11 +31,8 @@ public sealed class UiDispatcherTests
 #endif
 
 	[TestMethod]
-	public void Constructor_NullDispatcher_ThrowsArgumentNullException()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new UiDispatcher(null!));
+	public void From_NullDispatcher_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => UiDispatcher.From(null!));
-	}
 
 	[TestMethod]
 	public void FromCurrent_AdaptsTheCurrentThreadsDispatcher()
@@ -299,6 +296,30 @@ public sealed class UiDispatcherTests
 		PumpUntil(() => ran);
 
 		handle.Dispose();
+	}
+
+	[TestMethod]
+	public void Schedule_WhenTheCallbackDisposesItsOwnHandle_RunsOnce()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+
+		int runCount = 0;
+		IDisposable? handle = null;
+
+		handle = dispatcher.Schedule(
+			TimeSpan.FromMilliseconds(1.0),
+
+			() =>
+			{
+				runCount++;
+				handle?.Dispose();
+			}
+		);
+
+		PumpUntil(() => runCount >= 1);
+		PumpFor(TimeSpan.FromMilliseconds(30.0));
+
+		Assert.AreEqual(1, runCount);
 	}
 
 	private static void PumpUntil(Func<bool> condition) => PumpUntil(condition, DispatcherPriority.Background);

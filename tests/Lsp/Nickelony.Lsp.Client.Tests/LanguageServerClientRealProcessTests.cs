@@ -50,7 +50,7 @@ public sealed class LanguageServerClientRealProcessTests
 			Assert.IsTrue(client.IsReady);
 			Assert.AreEqual(1L, client.ConnectionGeneration);
 			Assert.AreEqual(TextDocumentSyncKind.None, client.NegotiatedCapabilities.TextDocumentSyncKind);
-			Assert.IsNull(result.Failure);
+			Assert.IsNull(result.Exception);
 
 			await WaitForLogAsync(logger, "fake-server stderr marker", TimeSpan.FromSeconds(10)).ConfigureAwait(false);
 		}
@@ -102,7 +102,7 @@ public sealed class LanguageServerClientRealProcessTests
 			Assert.IsTrue(result.Succeeded, $"The scripted-capability handshake should complete. Logs: {string.Join("; ", logger.Logs)}");
 			Assert.IsTrue(client.IsReady);
 			Assert.AreEqual(TextDocumentSyncKind.Incremental, client.NegotiatedCapabilities.TextDocumentSyncKind);
-			Assert.IsNull(result.Failure);
+			Assert.IsNull(result.Exception);
 		}
 		finally
 		{
@@ -197,7 +197,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			Assert.IsFalse(result.Succeeded);
 			Assert.IsFalse(client.IsReady);
-			Assert.IsNotNull(result.Failure);
+			Assert.IsNotNull(result.Exception);
 
 			// The crash output written before the exit must still be captured for diagnostics.
 			await WaitForLogAsync(logger, "fake-server exiting immediately by request", TimeSpan.FromSeconds(10)).ConfigureAwait(false);
@@ -230,7 +230,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			Assert.IsFalse(result.Succeeded);
 			Assert.IsFalse(client.IsReady);
-			Assert.IsNotNull(result.Failure);
+			Assert.IsNotNull(result.Exception);
 		}
 		finally
 		{

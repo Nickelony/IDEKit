@@ -163,7 +163,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 
 			Unregister(index, watcher);
 			DisposeWatcher(watcher);
-			ReportStartFailure(index, started.Outcome.ToString(), started.StartupException);
+			ReportStartFailure(index, started.Outcome.ToString(), started.Exception);
 
 			return false;
 		}

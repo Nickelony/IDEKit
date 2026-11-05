@@ -238,7 +238,7 @@ the shape differs.
   - `SendRequestAsync`, `SendNotificationAsync` and `PushSettingsAsync` may be called concurrently.
   - `EnsureStartedAsync` serializes concurrent startup attempts, and each caller gets the
     `LanguageServerStartupResult` of its own call. A caller that waited behind a start that succeeded gets a ready
-    result, and one that waited behind a failed start makes its own attempt and reads that attempt's `Failure`.
+    result, and one that waited behind a failed start makes its own attempt and reads that attempt's `Exception`.
 - **The client never restarts itself.**
   - A connection failure marks the current connection unhealthy and raises `ConnectionUnavailable`
     (reporting the generation that was active immediately before the loss).
@@ -306,7 +306,8 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
 - **A host on a network share allows remote authorities.** A host whose workspace sits on a network share sets
   `FileUriAuthorityPolicy.AllowRemote`, which turns such a URI into a UNC path on Windows and still rejects it on other
   platforms. `FileUriConversion.TryGetPath` is `LocalOnly` too unless a call passes the policy. The empty and
-  `localhost` authorities are local under either policy.
+  `localhost` authorities are local under either policy. `TryGetPath` takes only text with the `file:` scheme, so a
+  bare path returns `false`.
 - **A stream or a device is rejected, and nothing else is screened.** On Windows, `LocalPath.Normalize` throws
   `NotSupportedException` for a colon after the volume identifier (`a.lua:stream`) and for a path that the operating
   system resolves into the device namespace (`c:\NUL`). `FileUriConversion.TryGetPath` returns `false` for

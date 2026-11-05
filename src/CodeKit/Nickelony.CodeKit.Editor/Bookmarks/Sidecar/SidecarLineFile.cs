@@ -211,10 +211,12 @@ internal static class SidecarLineFile
 		try
 		{
 			// The old document held nothing, so the new one holds nothing: a sidecar that a deleted document left at the new path must not
-			// come back with the renamed one.
+			// come back with the renamed one, and an old sidecar with no valid number goes, because the old path holds nothing either.
 			if (lineNumbers.Count == 0)
 			{
 				fileSystem.Delete(newSidecarPath);
+				fileSystem.Delete(oldSidecarPath);
+
 				return true;
 			}
 

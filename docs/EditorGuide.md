@@ -172,7 +172,8 @@ host:
   host's choice. The [workspace state guide](WorkspaceStateGuide.md) describes the places, the keys and the concurrent
   saves.
 - **`BookmarkSidecarStore` for a host with no workspace.** It writes the numbers to a sidecar file next to each
-  document.
+  document, one decimal line number per line in ascending order, and a reader skips a line that does not hold a
+  whole number of at least one.
 
 Both follow one contract:
 

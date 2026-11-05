@@ -302,6 +302,49 @@ public sealed class FileUriConversionTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file:///%5C%5Cserver%5Cshare%5Ca.lua", DisplayName = "Two escaped backslashes behind the slash")]
+	[DataRow("file:///%5C%5C%5Cserver%5Cshare%5Ca.lua", DisplayName = "Three escaped backslashes")]
+	[DataRow("file:///%5C%5C%5C%5Cserver%5Cshare%5Ca.lua", DisplayName = "Four escaped backslashes")]
+	public void TryGetPath_OnWindows_ForAPathWithThreeLeadingSeparators_ReturnsFalseUnderEitherPolicy(string uri)
+	{
+		Assert.IsFalse(FileUriConversion.TryGetPath(uri, FileUriAuthorityPolicy.AllowRemote, out string filePath), filePath);
+		Assert.AreEqual(string.Empty, filePath);
+
+		Assert.IsFalse(FileUriConversion.TryGetPath(uri, FileUriAuthorityPolicy.LocalOnly, out filePath), filePath);
+		Assert.AreEqual(string.Empty, filePath);
+	}
+
+	[TestMethod]
+	[DataRow(@"C:\a\b.lua")]
+	[DataRow("C:/a/b.lua")]
+	[DataRow("/etc/hosts")]
+	[DataRow(@"\\server\share\a.lua")]
+	[DataRow("//server/share/a.lua")]
+	[DataRow("a/b.lua")]
+	[DataRow("lua:///a.lua")]
+	[DataRow("fileserver:///a.lua")]
+	public void TryGetPath_ForTextWithoutTheFileScheme_ReturnsFalseUnderEveryPolicy(string text)
+	{
+		Assert.IsFalse(FileUriConversion.TryGetPath(text, out string filePath), filePath);
+		Assert.AreEqual(string.Empty, filePath);
+
+		Assert.IsFalse(FileUriConversion.TryGetPath(text, FileUriAuthorityPolicy.LocalOnly, out filePath), filePath);
+		Assert.IsFalse(FileUriConversion.TryGetPath(text, FileUriAuthorityPolicy.AllowRemote, out filePath), filePath);
+		Assert.AreEqual(string.Empty, filePath);
+	}
+
+	[TestMethod]
+	public void TryGetPath_ForTheFileSchemeInAnyCaseAfterLeadingWhitespace_ReturnsThePath()
+	{
+		string path = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "a.lua"));
+		string uri = FileUriConversion.FromPath(path);
+
+		Assert.IsTrue(FileUriConversion.TryGetPath("  " + uri.Replace("file:", "FILE:", StringComparison.Ordinal), out string filePath));
+		Assert.AreEqual(path, filePath);
+	}
+
+	[TestMethod]
 	public void TryGetPath_WithLocalOnly_AcceptsTheEmptyAndLocalhostAuthorities()
 	{
 		string path = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Path Helper", "a.lua"));

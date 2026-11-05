@@ -257,6 +257,27 @@ public sealed class CommandMcpServerLifetimeTests
 	}
 
 	[TestMethod]
+	public async Task DisposeAsync_RightAfterAnAgentConnected_LeavesNoSessionRunningOrLoggingAfterItReturns()
+	{
+		for (int attempt = 0; attempt < 40; attempt++)
+		{
+			string name = McpTestHost.UniqueName();
+			using var logger = new RecordingLogger();
+			CommandMcpServer server = StartServer(name, new RecordingMcpCommands(), logger);
+
+			await using NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+			await pipe.ConnectAsync(5000);
+
+			await server.DisposeAsync();
+
+			int entriesAtReturn = logger.Entries.Count;
+			await Task.Delay(25);
+
+			Assert.HasCount(entriesAtReturn, logger.Entries, $"Attempt {attempt}: a session that started during the disposal logged after DisposeAsync returned.");
+		}
+	}
+
+	[TestMethod]
 	public async Task DisposeAsync_CalledTwice_DoesNothingTheSecondTime()
 	{
 		CommandMcpServer server = StartServer(McpTestHost.UniqueName(), new RecordingMcpCommands());

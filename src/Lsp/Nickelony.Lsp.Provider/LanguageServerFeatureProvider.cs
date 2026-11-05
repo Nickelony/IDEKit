@@ -300,13 +300,16 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <para>
 	/// The provider remembers the version a host states for each recent text of a document. A rename or code action edit for a version the server
 	/// computed it for carries the host's version of that text as <see cref="TextDocumentEdit.Version"/>. A text that a request synchronized,
-	/// such as typing the host has not published yet, has no host version until an update states one for the same text.
+	/// such as typing the host has not published yet, has no host version until an update states one for the same text, and an edit for it states
+	/// a version that no document text holds, so an applier that checks versions refuses it.
 	/// </para>
 	/// </remarks>
 	public void OpenDocument(string documentId, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentId);
 		ArgumentNullException.ThrowIfNull(documentText);
+
+		ThrowIfReservedDocumentVersion(documentVersion);
 
 		if (IsDisposed)
 			return;
@@ -336,6 +339,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	{
 		ArgumentNullException.ThrowIfNull(documentId);
 		ArgumentNullException.ThrowIfNull(documentText);
+
+		ThrowIfReservedDocumentVersion(documentVersion);
 
 		if (IsDisposed)
 			return;
@@ -421,6 +426,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		ArgumentNullException.ThrowIfNull(newDocumentId);
 		ArgumentNullException.ThrowIfNull(documentText);
 
+		ThrowIfReservedDocumentVersion(documentVersion);
+
 		if (IsDisposed)
 			return;
 
@@ -442,6 +449,13 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			newDocumentId,
 			hostVersion: documentVersion
 		);
+	}
+
+	// The lowest long stands for a text without a host version in an edit, so a host cannot number a text with it.
+	private static void ThrowIfReservedDocumentVersion(long? documentVersion)
+	{
+		if (documentVersion == TrackedDocumentState.UnmappedHostVersion)
+			throw new ArgumentOutOfRangeException(nameof(documentVersion), documentVersion, "The version is reserved for a text that has no host version.");
 	}
 
 	/// <summary>Creates the client of a provider that launches its server, or <see langword="null"/> when no executable is configured.</summary>

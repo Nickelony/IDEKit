@@ -66,7 +66,7 @@ public sealed class StartupCoordinatorTests
 		LanguageServerStartupResult result = await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.IsNull(result.Failure);
+		Assert.IsNull(result.Exception);
 		Assert.AreEqual(0, transport.ConnectCount);
 	}
 
@@ -96,7 +96,7 @@ public sealed class StartupCoordinatorTests
 		Assert.IsFalse(host.State.IsReady);
 		Assert.IsNull(host.State.ActiveSession);
 
-		InvalidOperationException cause = Assert.IsInstanceOfType<InvalidOperationException>(result.Failure);
+		InvalidOperationException cause = Assert.IsInstanceOfType<InvalidOperationException>(result.Exception);
 
 		Assert.Contains("returned no connection", cause.Message);
 	}
@@ -156,7 +156,7 @@ public sealed class StartupCoordinatorTests
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
-		Assert.IsNull(result.Failure, "A disposal that cancels the connect is no startup failure.");
+		Assert.IsNull(result.Exception, "A disposal that cancels the connect is no startup failure.");
 		Assert.IsFalse(host.State.IsReady);
 	}
 
@@ -193,7 +193,7 @@ public sealed class StartupCoordinatorTests
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
-		Assert.IsNull(result.Failure, "A caller that waited at the gate has no attempt whose failure it could report.");
+		Assert.IsNull(result.Exception, "A caller that waited at the gate has no attempt whose failure it could report.");
 
 		scenario.AssertStartStateUntouched();
 	}
@@ -212,7 +212,7 @@ public sealed class StartupCoordinatorTests
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
-		Assert.IsNull(result.Failure);
+		Assert.IsNull(result.Exception);
 
 		scenario.AssertStartStateUntouched();
 	}

@@ -7,9 +7,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// only for an invalid argument.
 /// </para>
 /// <para>
-/// A caller that numbers its document texts passes the number as <c>documentVersion</c>. A target that answers with edits stamps an edit
-/// with the number of the text it computed the edit for, as <see cref="Editing.TextDocumentEdit.Version"/> says, so the caller can refuse an edit
-/// whose document moved on.
+/// A caller that numbers its document texts passes the number as <c>documentVersion</c> on every call for a document, because an edit for a text
+/// that has no number states <see cref="long.MinValue"/>. That value is reserved, so a target rejects it as a version. A target that answers
+/// with edits stamps an edit with the number of the text it computed the edit for, as <see cref="Editing.TextDocumentEdit.Version"/> says,
+/// so the caller can refuse an edit whose document moved on.
 /// </para>
 /// </remarks>
 public interface IDocumentSynchronizationTarget
@@ -23,6 +24,7 @@ public interface IDocumentSynchronizationTarget
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="documentVersion"/> is <see cref="long.MinValue"/>.</exception>
 	void OpenDocument(string documentId, string documentText, long? documentVersion = null);
 
 	/// <summary>Replaces the tracked text of a document.</summary>
@@ -34,6 +36,7 @@ public interface IDocumentSynchronizationTarget
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="documentVersion"/> is <see cref="long.MinValue"/>.</exception>
 	void UpdateDocument(string documentId, string documentText, long? documentVersion = null);
 
 	/// <summary>Renames an open document to a new id after its file moved.</summary>
@@ -46,6 +49,7 @@ public interface IDocumentSynchronizationTarget
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="oldDocumentId"/>, <paramref name="newDocumentId"/>, or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="documentVersion"/> is <see cref="long.MinValue"/>.</exception>
 	/// <remarks>
 	/// The open moves with the document, so the close that balances it names <paramref name="newDocumentId"/>.
 	/// </remarks>

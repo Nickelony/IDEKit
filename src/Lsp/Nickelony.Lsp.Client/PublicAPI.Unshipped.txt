@@ -96,7 +96,7 @@ Nickelony.Lsp.Client.LanguageServerRequestRejectedException
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException.ErrorCode.get -> int
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException.LanguageServerRequestRejectedException(int errorCode, string? message, System.Exception? innerException) -> void
 Nickelony.Lsp.Client.LanguageServerStartupResult
-Nickelony.Lsp.Client.LanguageServerStartupResult.Failure.get -> System.Exception?
+Nickelony.Lsp.Client.LanguageServerStartupResult.Exception.get -> System.Exception?
 Nickelony.Lsp.Client.LanguageServerStartupResult.Succeeded.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
@@ -207,7 +207,7 @@ static Nickelony.Lsp.Client.LanguageServerClientOptions.operator !=(Nickelony.Ls
 static Nickelony.Lsp.Client.LanguageServerClientOptions.operator ==(Nickelony.Lsp.Client.LanguageServerClientOptions? left, Nickelony.Lsp.Client.LanguageServerClientOptions? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator !=(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator ==(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
-static Nickelony.Lsp.Client.LanguageServerStartupResult.Failed(System.Exception! failure) -> Nickelony.Lsp.Client.LanguageServerStartupResult!
+static Nickelony.Lsp.Client.LanguageServerStartupResult.Failed(System.Exception! exception) -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.LanguageServerStartupResult.NotReady.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.LanguageServerStartupResult.Ready.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.None.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!

@@ -13,7 +13,7 @@ namespace Nickelony.Lsp.Client;
 /// </para>
 /// <para>
 /// A connection attempt that fails is reported by the client as a failed startup, and the thrown exception
-/// is the <c>Failure</c> of the <c>LanguageServerStartupResult</c> that <c>ILanguageServerClient.EnsureStartedAsync</c> returns to the caller
+/// is the <c>Exception</c> of the <c>LanguageServerStartupResult</c> that <c>ILanguageServerClient.EnsureStartedAsync</c> returns to the caller
 /// whose attempt it was. The client's startup-failure log names the transport through its <see cref="object.ToString"/>. Implementations may run
 /// on a background thread during startup and must be thread-safe when one instance is shared by several clients.
 /// </para>

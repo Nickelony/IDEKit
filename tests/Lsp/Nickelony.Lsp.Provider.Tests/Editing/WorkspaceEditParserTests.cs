@@ -485,6 +485,55 @@ public sealed class WorkspaceEditParserTests
 	}
 
 	[TestMethod]
+	public void Parse_AVersionOfATextThatARequestSynchronizedInANumberedDocument_StatesAVersionNoTextHolds()
+	{
+		(string uri, string filePath) = CreateTarget("versioned-request-text.lua");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(filePath, content: "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+
+		// A request carries the text of the editor, which the host has not published or numbered yet.
+		tracker.Synchronize(filePath, "local a = 2");
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: 2),
+			TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
+
+		Assert.AreEqual(long.MinValue, Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
+	public void Parse_AVersionOlderThanTheTrackerRemembers_StatesAVersionNoTextHolds()
+	{
+		(string uri, string filePath) = CreateTarget("versioned-forgotten.lua");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(filePath, content: "local a = 0", leases: DocumentLeaseKinds.Open, hostVersion: 100);
+
+		for (int version = 1; version <= 200; version++)
+			tracker.Synchronize(filePath, $"local a = {version}", hostVersion: 100 + version);
+
+		WorkspaceEdit? forgotten = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: 1),
+			TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
+
+		WorkspaceEdit? recent = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: 200),
+			TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
+
+		Assert.AreEqual(long.MinValue, Assert.ContainsSingle(forgotten?.DocumentEdits ?? []).Version);
+		Assert.AreEqual(299L, Assert.ContainsSingle(recent?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
 	public void Parse_AVersionOfATextTheHostStatedNoVersionFor_StatesNoVersion()
 	{
 		(string uri, string filePath) = CreateTarget("versioned-unnumbered.lua");

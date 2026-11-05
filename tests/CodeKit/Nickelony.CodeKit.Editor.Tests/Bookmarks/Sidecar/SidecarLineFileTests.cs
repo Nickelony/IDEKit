@@ -527,6 +527,22 @@ public sealed class SidecarLineFileTests
 	}
 
 	[TestMethod]
+	public void Rename_OfADocumentWhoseSidecarHoldsNoValidNumber_DeletesBothSidecars()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		string oldSidecarPath = SidecarLineFile.GetSidecarPath(oldPath, SidecarExtension);
+
+		File.WriteAllText(oldSidecarPath, "text\n0\n-4\n");
+		SidecarLineFile.Save(newPath, [6], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+		Assert.IsFalse(File.Exists(oldSidecarPath));
+		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(newPath, SidecarExtension)));
+	}
+
+	[TestMethod]
 	public void Rename_OfADocumentWithNoSidecar_WhenTheDeleteOfTheNewSidecarFails_ReturnsFalse()
 	{
 		string oldPath = CreateTempPath(out string directory);

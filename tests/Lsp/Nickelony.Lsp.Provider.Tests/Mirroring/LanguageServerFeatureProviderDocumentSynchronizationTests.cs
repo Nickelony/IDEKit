@@ -13,6 +13,37 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 {
 	[TestMethod]
+	public void DocumentCalls_WithTheReservedHostVersion_ThrowArgumentOutOfRangeExceptionNamingTheParameter()
+	{
+		string filePath = TestPaths.Script("test.test");
+		string renamedFilePath = TestPaths.Script("renamed.test");
+
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		Action[] calls =
+		[
+			() => provider.OpenDocument(filePath, "local value = 1", long.MinValue),
+			() => provider.UpdateDocument(filePath, "local value = 1", long.MinValue),
+
+			() => provider.RenameDocument(
+				oldDocumentId: filePath,
+				newDocumentId: renamedFilePath,
+				documentText: "local value = 1",
+				documentVersion: long.MinValue
+			),
+		];
+
+		foreach (Action call in calls)
+		{
+			var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(call);
+			Assert.AreEqual("documentVersion", exception.ParamName);
+		}
+
+		provider.OpenDocument(filePath, "local value = 1", long.MinValue + 1);
+	}
+
+	[TestMethod]
 	public async Task UpdateDocument_SendsFullTextChangeWhenServerAdvertisesFullSync()
 	{
 		string workspaceRoot = TestPaths.Root;

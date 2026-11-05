@@ -280,9 +280,10 @@ public static class AutoClosingPlanner
 			return false;
 
 		var probe = new EscapeRunProbe(escape);
+		int position = tokenStart;
 
-		for (int position = tokenStart; position > 0 && probe.Consume(snapshot.GetCharAt(position - 1)); position--)
-		{ }
+		while (position > 0 && probe.Consume(snapshot.GetCharAt(position - 1)))
+			position--;
 
 		return probe.IsEscaped;
 	}

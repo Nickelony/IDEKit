@@ -441,6 +441,28 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
+	public async Task ApplyAsync_AnEditThatStatesTheVersionOfALostText_IsADocumentChangedIssue_UnlessTheCheckIsOff()
+	{
+		await using var host = new TestHost();
+		await host.AttachAsync(host.First, "first");
+
+		// The language server computed the edit for a text whose host version the provider has lost.
+		WorkspaceEdit edit = RenameFirst(host, version: long.MinValue);
+
+		WorkspaceEditApplyResult refused = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(edit, TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentChanged, Assert.ContainsSingle(refused.Plan.Issues).Kind);
+		Assert.IsNull(refused.Replacement);
+		Assert.AreEqual("local value = 1\nprint(value)", host.ContentOf(host.First));
+
+		var unchecking = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { ChecksDocumentVersions = false });
+		WorkspaceEditApplyResult applied = await unchecking.ApplyAsync(edit, TestContext.CancellationToken);
+
+		Assert.IsTrue(applied.Plan.Succeeded);
+		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
 	public async Task ApplyAsync_AnEditThatStatesNoVersion_AppliesToTheTextTheDocumentHolds()
 	{
 		await using var host = new TestHost();

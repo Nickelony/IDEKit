@@ -18,6 +18,12 @@ internal sealed class TrackedDocumentState
 	// The number of tracked versions back from the current one that keep the host's number for their text.
 	private const int HostVersionHistoryLength = 64;
 
+	/// <summary>
+	/// The host version that stands for a text whose host version is lost. The provider rejects the lowest <see langword="long"/> as a host version,
+	/// so an edit that states it matches no version of any document.
+	/// </summary>
+	internal const long UnmappedHostVersion = long.MinValue;
+
 	private readonly object _stateSyncRoot = new();
 
 	private string _filePath;
@@ -36,6 +42,9 @@ internal sealed class TrackedDocumentState
 	// host's number for that text. A version without an entry carries text the host stated no version for.
 	private readonly Dictionary<int, long> _hostVersions = [];
 
+	// Whether the host ever stated a version for this document, which tells a document the host numbers from one it does not.
+	private bool _hostStatedVersion;
+
 	/// <summary>Initializes a new instance of the <see cref="TrackedDocumentState"/> class from an initial-state payload.</summary>
 	/// <param name="initialState">The initial tracked-document state.</param>
 	internal TrackedDocumentState(TrackedDocumentDescriptor initialState)
@@ -50,8 +59,7 @@ internal sealed class TrackedDocumentState
 
 		Leases = new DocumentLeaseCounts(initialState.OpenLeaseCount, initialState.RequestLeaseCount);
 
-		if (initialState.HostVersion is { } hostVersion)
-			_hostVersions[_version] = hostVersion;
+		RecordHostVersion(initialState.HostVersion);
 	}
 
 	/// <summary>The normalized file path.</summary>
@@ -245,12 +253,23 @@ internal sealed class TrackedDocumentState
 	/// <summary>Returns the host's version of the text that a tracked version held.</summary>
 	/// <param name="version">The tracked version, as the server states it.</param>
 	/// <returns>
-	/// The host's version, or <see langword="null"/> when the host stated none for it or the version is older than the record remembers.
+	/// The host's version; <see langword="null"/> when the host never stated a version for the document,
+	/// so there is nothing to map to; otherwise, <see cref="UnmappedHostVersion"/> when the host stated none for that text or the version is older
+	/// than the record remembers.
 	/// </returns>
+	/// <remarks>
+	/// A document the host numbers answers every version it cannot map with <see cref="UnmappedHostVersion"/>, because an edit that addresses a text
+	/// the host has not numbered, or one the record forgot, would otherwise plan unchecked against the text the document holds now.
+	/// </remarks>
 	internal long? GetHostVersion(int version)
 	{
 		lock (_stateSyncRoot)
-			return _hostVersions.TryGetValue(version, out long hostVersion) ? hostVersion : null;
+		{
+			if (_hostVersions.TryGetValue(version, out long hostVersion))
+				return hostVersion;
+
+			return _hostStatedVersion ? UnmappedHostVersion : null;
+		}
 	}
 
 	// Called under _stateSyncRoot after the version advanced or when the host restates the current one.
@@ -259,6 +278,7 @@ internal sealed class TrackedDocumentState
 		if (hostVersion is not { } value)
 			return;
 
+		_hostStatedVersion = true;
 		_hostVersions[_version] = value;
 
 		if (_hostVersions.Count <= HostVersionHistoryLength)

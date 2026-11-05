@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.KeyBindings;
 
 namespace Nickelony.Samples;
@@ -7,11 +8,14 @@ namespace Nickelony.Samples;
 /// <summary>Keeps the key-binding overrides of the sample in a JSON file next to the documents.</summary>
 /// <remarks>
 /// A file that cannot be read as a key-binding document is rejected: the store reports no overrides, refuses every save, and leaves the file
-/// as the user wrote it, so a hand edit survives until the user fixes or removes it.
+/// as the user wrote it, so a hand edit survives until the user fixes or removes it. A save goes through <see cref="AtomicFileWriter"/>, so a crash
+/// during it leaves the previous file whole and never a truncated one.
 /// </remarks>
 internal sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 {
 	private static readonly JsonSerializerOptions s_writeOptions = new() { WriteIndented = true };
+
+	private static readonly AtomicFileWriter s_writer = new();
 
 	private readonly string _path;
 
@@ -50,14 +54,10 @@ internal sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 		if (RejectionReason is not null)
 			return false;
 
-		try
-		{
-			File.WriteAllText(_path, JsonSerializer.Serialize(snapshot, s_writeOptions));
-			return true;
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-		{
-			return false;
-		}
+		byte[] content = JsonSerializer.SerializeToUtf8Bytes(snapshot, s_writeOptions);
+
+		// The service saves synchronously. The writer awaits with ConfigureAwait(false) throughout, so blocking on it from a thread that owns
+		// a synchronization context cannot deadlock.
+		return s_writer.WriteAsync(_path, content).GetAwaiter().GetResult().Outcome is AtomicWriteOutcome.Written;
 	}
 }

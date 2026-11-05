@@ -452,7 +452,9 @@ additive ones, and a patch version holds the fixes that the table classes as a p
   exactly that version, so a host that mixes versions fails at restore and not at run time.
 - **Persisted formats.** A document that a release writes loads in every later release of the same major version.
   The key binding overrides document carries a schema version and reads only the current one, so a release that
-  raises the version reads the one it replaces too, or waits for a major version.
+  raises the version reads the one it replaces too, or waits for a major version. The `bookmarks.json` state file
+  of `BookmarkWorkspaceStore` follows the same rule, and the bookmark sidecar has no version, so a release adds to
+  its [format](EditorGuide.md#bookmarks) only with a line that an older reader skips.
 - **Log event ids.** An event id of the [table above](#log-event-ids) keeps its event and its name, and a new event
   takes an unused id of the block of its package.
 - **Dependencies.** A dependency whose types appear in the public surface of a package, such as an editor engine,

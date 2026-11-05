@@ -6,7 +6,6 @@ Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.Invoke<TResult>(System
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
-Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.UiDispatcher(Avalonia.Threading.Dispatcher! dispatcher) -> void
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.VerifyAccess() -> void
 static Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.From(Avalonia.Threading.Dispatcher! dispatcher) -> Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher!
 static Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.FromCurrent() -> Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher!

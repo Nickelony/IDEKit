@@ -46,7 +46,8 @@ public static class FileUriConversion
 	/// a server named. An empty authority and the <c>localhost</c> authority are local on every platform; a host that accepts a path on a network
 	/// share passes <see cref="FileUriAuthorityPolicy.AllowRemote"/> to <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
 	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream name or a device on Windows,
-	/// is not a local path either, so the method returns <see langword="false"/> and never throws.
+	/// is not a local path either, so the method returns <see langword="false"/> and never throws. Text without the <c>file:</c> scheme
+	/// is no file URI, so a bare path such as <c>C:\a\b.lua</c> or <c>/etc/hosts</c> returns <see langword="false"/>.
 	/// </remarks>
 	public static bool TryGetPath(string? uriText, out string normalizedFilePath) =>
 		TryGetPath(uriText, FileUriAuthorityPolicy.LocalOnly, out normalizedFilePath);
@@ -61,13 +62,23 @@ public static class FileUriConversion
 	/// that wants no path on another machine never receives one, and that includes a URI whose escaped separators decode to a UNC or extended-length
 	/// path (<c>file:///%5C%5Cserver%5Cshare%5Ca.lua</c>). The empty and <c>localhost</c> authorities are local under either policy.
 	/// A caller that only matches the result against a document it already tracks, and never opens it, may accept a remote authority.
+	/// Under either policy, text without the <c>file:</c> scheme is no file URI, and a path that decodes to three or more leading separators
+	/// is no UNC path, so both return <see langword="false"/>.
 	/// </remarks>
 	public static bool TryGetPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
 	{
 		normalizedFilePath = string.Empty;
 
-		if (string.IsNullOrWhiteSpace(uriText) || !Uri.TryCreate(uriText, UriKind.Absolute, out Uri? uri) || uri?.IsFile != true)
+		// Uri.TryCreate reads a bare local path such as C:\a\b.lua or /etc/hosts as an implicit file URI, so the scheme is required in the text.
+		if (
+			string.IsNullOrWhiteSpace(uriText)
+			|| !uriText.AsSpan().TrimStart().StartsWith("file:", StringComparison.OrdinalIgnoreCase)
+			|| !Uri.TryCreate(uriText, UriKind.Absolute, out Uri? uri)
+			|| uri?.IsFile != true
+		)
+		{
 			return false;
+		}
 
 		try
 		{
@@ -158,6 +169,11 @@ public static class FileUriConversion
 				nameof(uri)
 			);
 		}
+
+		// Three leading separators are no UNC path under any policy: the server of such a path would be empty or a separator, and Windows
+		// would resolve the rest unpredictably.
+		if (localPath.Length >= 3 && localPath[0] is '\\' or '/' && localPath[1] is '\\' or '/' && localPath[2] is '\\' or '/')
+			throw new ArgumentException("The file URI decodes to a path that starts with three or more separators.", nameof(uri));
 
 		return LocalPath.Normalize(localPath);
 	}

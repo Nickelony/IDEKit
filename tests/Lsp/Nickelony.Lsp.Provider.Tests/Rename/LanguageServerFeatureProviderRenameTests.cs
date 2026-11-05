@@ -195,7 +195,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 	}
 
 	[TestMethod]
-	public async Task GetRenameEditsAsync_ForTextTheRequestSynchronizedWithoutAHostVersion_StatesNoVersion()
+	public async Task GetRenameEditsAsync_ForTextTheRequestSynchronizedWithoutAHostVersion_StatesAVersionNoTextHolds()
 	{
 		using FakeLanguageServerClient client = CreateVersionedClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_versionedWorkspaceRoot], client);
@@ -206,7 +206,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		// The editor holds typing that the host has not published, so the request sends text that has no host version.
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(VersionedRequest(TypedContent), CancellationToken.None);
 
-		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
+		Assert.AreEqual(long.MinValue, Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
 
 	[TestMethod]

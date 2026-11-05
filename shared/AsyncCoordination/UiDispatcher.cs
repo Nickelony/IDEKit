@@ -17,20 +17,14 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 /// <summary>Adapts the <see cref="Dispatcher"/> of the UI toolkit to the toolkit-neutral <see cref="IUiDispatcher"/> interface.</summary>
 /// <remarks>
-/// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes it to the constructor
-/// or to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
+/// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes it to <see cref="From"/>.
+/// The adapter holds no state beyond the wrapped dispatcher and is safe to share.
 /// </remarks>
 public sealed class UiDispatcher : IUiDispatcher
 {
 	private readonly Dispatcher _dispatcher;
 
-	/// <param name="dispatcher">The dispatcher to adapt; must not be <see langword="null"/>.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> is <see langword="null"/>.</exception>
-	public UiDispatcher(Dispatcher dispatcher)
-	{
-		ArgumentNullException.ThrowIfNull(dispatcher);
-		_dispatcher = dispatcher;
-	}
+	private UiDispatcher(Dispatcher dispatcher) => _dispatcher = dispatcher;
 
 	/// <summary>An adapter over the current UI thread's dispatcher.</summary>
 #if AVALONIAASYNCCOORDINATION
@@ -42,7 +36,11 @@ public sealed class UiDispatcher : IUiDispatcher
 	/// <summary>Returns an adapter over the given dispatcher.</summary>
 	/// <param name="dispatcher">The dispatcher to adapt; must not be <see langword="null"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> is <see langword="null"/>.</exception>
-	public static UiDispatcher From(Dispatcher dispatcher) => new(dispatcher);
+	public static UiDispatcher From(Dispatcher dispatcher)
+	{
+		ArgumentNullException.ThrowIfNull(dispatcher);
+		return new UiDispatcher(dispatcher);
+	}
 
 	/// <inheritdoc/>
 	public bool CheckAccess() => _dispatcher.CheckAccess();
@@ -139,7 +137,7 @@ public sealed class UiDispatcher : IUiDispatcher
 		private readonly DispatcherTimer _timer;
 		private readonly Action _callback;
 
-		private bool _isCompleted;
+		private int _completed;
 
 		internal ScheduledTimer(DispatcherTimer timer, Action callback)
 		{
@@ -149,10 +147,9 @@ public sealed class UiDispatcher : IUiDispatcher
 
 		internal void HandleTick(object? sender, EventArgs e)
 		{
-			if (_isCompleted)
+			if (Interlocked.Exchange(ref _completed, 1) != 0)
 				return;
 
-			_isCompleted = true;
 			_timer.Stop();
 			_timer.Tick -= HandleTick;
 			_callback();
@@ -160,10 +157,9 @@ public sealed class UiDispatcher : IUiDispatcher
 
 		public void Dispose()
 		{
-			if (_isCompleted)
+			if (Interlocked.Exchange(ref _completed, 1) != 0)
 				return;
 
-			_isCompleted = true;
 			_timer.Stop();
 			_timer.Tick -= HandleTick;
 		}

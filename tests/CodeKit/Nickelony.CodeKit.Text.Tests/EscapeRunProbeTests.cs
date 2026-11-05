@@ -56,9 +56,10 @@ public sealed class EscapeRunProbeTests
 	private static bool IsEscaped(string precedingText, char escapeCharacter)
 	{
 		var probe = new EscapeRunProbe(escapeCharacter);
+		int index = precedingText.Length - 1;
 
-		for (int index = precedingText.Length - 1; index >= 0 && probe.Consume(precedingText[index]); index--)
-		{ }
+		while (index >= 0 && probe.Consume(precedingText[index]))
+			index--;
 
 		return probe.IsEscaped;
 	}

@@ -156,8 +156,9 @@ internal sealed class MirroredDocumentTracker
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <param name="version">The tracked version, which is the version the server states for the text it computed an answer for.</param>
 	/// <returns>
-	/// The version the host stated for that text, or <see langword="null"/> when the document is not tracked, the host stated none for that text,
-	/// or the version is older than the tracker remembers.
+	/// The version the host stated for that text; <see langword="null"/> when the document is not tracked or the host never stated
+	/// a version for it; otherwise, <see cref="TrackedDocumentState.UnmappedHostVersion"/> when the host stated none for that text or the version
+	/// is older than the tracker remembers.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">

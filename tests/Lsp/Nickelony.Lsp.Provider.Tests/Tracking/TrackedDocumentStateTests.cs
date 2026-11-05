@@ -46,7 +46,7 @@ public sealed class TrackedDocumentStateTests
 	}
 
 	[TestMethod]
-	public void GetHostVersion_ForAVersionFarOlderThanTheCurrentOne_ReturnsNullAndKeepsTheRecentOnes()
+	public void GetHostVersion_ForAVersionFarOlderThanTheCurrentOne_ReturnsTheUnmappedVersionAndKeepsTheRecentOnes()
 	{
 		var state = new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
@@ -66,7 +66,7 @@ public sealed class TrackedDocumentStateTests
 		for (int version = 2; version <= 500; version++)
 			state.ReplaceContent($"return {version}", hostVersion: 1000 + version - 1);
 
-		Assert.IsNull(state.GetHostVersion(1));
+		Assert.AreEqual(TrackedDocumentState.UnmappedHostVersion, state.GetHostVersion(1));
 		Assert.AreEqual(1000L + 498, state.GetHostVersion(499));
 		Assert.AreEqual(1000L + 499, state.GetHostVersion(500));
 	}

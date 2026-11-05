@@ -531,7 +531,8 @@ public sealed class AtomicFileWriterTests
 			cancellationToken: Token
 		);
 
-		Assert.AreEqual(AtomicWriteOutcome.PublishStateUnknown, result.Outcome);
+		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
+		Assert.IsInstanceOfType<IOException>(result.Exception);
 		Assert.AreEqual("someone else's", await File.ReadAllTextAsync(destination, Token));
 		Assert.IsEmpty(StagedFiles(temp));
 	}
@@ -838,6 +839,61 @@ public sealed class AtomicFileWriterTests
 
 	[TestMethod]
 	public void Constructor_WithNullPrimitives_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFileWriter(null!));
+
+	[TestMethod]
+	public async Task WriteAsync_OfANewFileThatLosesTheRaceToAnotherWriter_FailsAndKeepsTheOtherFile()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = temp.GetFilePath("raced.txt");
+
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives
+			{
+				MoveFile = (staged, target) =>
+				{
+					File.WriteAllText(target, "someone else's");
+					AtomicFilePrimitives.Default.MoveFile(staged, target);
+				},
+			}
+		);
+
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "mine"u8.ToArray(),
+			options: new AtomicWriteOptions { Mode = AtomicWriteMode.CreateNew },
+			cancellationToken: Token
+		);
+
+		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
+		Assert.IsInstanceOfType<IOException>(result.Exception);
+		Assert.AreEqual("someone else's", await File.ReadAllTextAsync(destination, Token));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_WhenTheMoveFindsADestinationThatTheProbeMissed_FailsWithoutOverwritingIt()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = temp.GetFilePath("raced.txt");
+
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives
+			{
+				FileExists = _ => false,
+
+				MoveFile = (staged, target) =>
+				{
+					File.WriteAllText(target, "someone else's");
+					AtomicFilePrimitives.Default.MoveFile(staged, target);
+				},
+			}
+		);
+
+		AtomicWriteResult result = await writer.WriteAsync(destination, "mine"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
+		Assert.AreEqual("someone else's", await File.ReadAllTextAsync(destination, Token));
+	}
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]

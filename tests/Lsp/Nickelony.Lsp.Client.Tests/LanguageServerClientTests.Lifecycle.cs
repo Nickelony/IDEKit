@@ -321,7 +321,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsFalse(result.Succeeded);
 		Assert.IsFalse(client.IsReady);
 		Assert.IsNull(client.Composition.State.ActiveSession);
-		Assert.AreSame(expectedException, result.Failure);
+		Assert.AreSame(expectedException, result.Exception);
 
 		Assert.Contains(
 			log =>

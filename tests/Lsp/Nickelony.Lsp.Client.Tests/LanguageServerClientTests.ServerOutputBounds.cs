@@ -78,8 +78,8 @@ public sealed partial class LanguageServerClientTests
 		LanguageServerStartupResult result = await start.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
-		Assert.IsInstanceOfType<ServerOutputLimitException>(result.Failure);
-		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), result.Failure.Message);
+		Assert.IsInstanceOfType<ServerOutputLimitException>(result.Exception);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), result.Exception.Message);
 	}
 
 	[TestMethod]

@@ -34,9 +34,7 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 				return NoSynchronization;
 
 			default:
-				using (var ignored = JsonDocument.ParseValue(ref reader))
-				{ }
-
+				reader.Skip();
 				return NoSynchronization;
 		}
 	}

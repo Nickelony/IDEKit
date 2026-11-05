@@ -19,9 +19,10 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// A <c>documentChanges</c> entry that states the version of its document, as the server numbered the texts
 /// the provider synchronized, becomes the host's version of that text, so <see cref="TextDocumentEdit.Version"/> is in the host's numbering.
-/// An entry whose version is <see langword="null"/>, whose document the provider does not track, or whose text the host stated
-/// no version for, states none. Entries of one document that state different versions keep the lowest, because they cannot all address the text
-/// the document holds.
+/// An entry whose version is <see langword="null"/>, whose document the provider does not track, or whose document the host
+/// never numbered states none. A version that the host numbered the document for but the provider cannot map, because the text had no host version
+/// or the record of it is gone, stays a stated version that matches no text, so the applier refuses the edit instead of planning it unchecked.
+/// Entries of one document that state different versions keep the lowest, because they cannot all address the text the document holds.
 /// </para>
 /// </remarks>
 internal static class WorkspaceEditParser
@@ -31,8 +32,9 @@ internal static class WorkspaceEditParser
 	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
 	/// <param name="hostVersionOf">
-	/// Maps a document path and the version the server states for it to the host's version of that text, or to <see langword="null"/>
-	/// when there is none; <see langword="null"/> itself states no version.
+	/// Maps a document path and the version the server states for it to the host's version of that text, to <see cref="long.MinValue"/> when the host
+	/// numbers the document but not that text, or to <see langword="null"/> when the document has no host versions;
+	/// <see langword="null"/> itself states no version.
 	/// </param>
 	/// <param name="authority">What a document URI with a remote authority becomes, where the edit fails closed when the URI is rejected.</param>
 	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>

@@ -216,6 +216,58 @@ public sealed class WorkspaceStateStoreFileTests
 	}
 
 	[TestMethod]
+	[DataRow("console")]
+	[DataRow("com10")]
+	[DataRow("com")]
+	[DataRow("lpt")]
+	[DataRow("auxiliary.json")]
+	[DataRow("nul2.json")]
+	public async Task WriteAsync_OfANameThatOnlyStartsLikeADeviceName_IsAccepted(string fileName)
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore store = Create(temp);
+
+		WorkspaceStateWriteResult written = await store.WriteAsync(fileName, new byte[] { 1 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, written.Outcome);
+	}
+
+	[TestMethod]
+	public async Task ReadAsync_OfAFileThatStartsWithAUtf8ByteOrderMark_DecodesItAndAWriteLeavesNoMark()
+	{
+		using var temp = new TemporaryDirectory();
+
+		WorkspaceStateStore store = Create(temp);
+		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
+
+		Directory.CreateDirectory(store.StateFolderPath);
+
+		await File.WriteAllBytesAsync(
+			PathOf(store, "entries.json"),
+			[0xEF, 0xBB, 0xBF, .. "{\"Entries\":{\"a\":1}}"u8.ToArray()],
+			Token
+		);
+
+		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync("entries.json", typeInfo, cancellationToken: Token);
+
+		Assert.AreEqual(WorkspaceStateReadOutcome.Read, read.Outcome);
+		Assert.AreEqual(1, read.Value?.Entries["a"]);
+
+		WorkspaceStateWriteResult updated = await store.UpdateAsync(
+			fileName: "entries.json",
+			typeInfo,
+			update: current => FakeEntriesDocument.With(current, "b", 2),
+			cancellationToken: Token
+		);
+
+		byte[] bytes = await File.ReadAllBytesAsync(PathOf(store, "entries.json"), Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, updated.Outcome);
+		Assert.AreEqual((byte)'{', bytes[0]);
+		Assert.Contains("\"a\":1", Encoding.UTF8.GetString(bytes));
+	}
+
+	[TestMethod]
 	public async Task ReadAsync_OfAFileThatIsADirectory_IsFailed()
 	{
 		using var temp = new TemporaryDirectory();
@@ -255,6 +307,15 @@ public sealed class WorkspaceStateStoreFileTests
 	[DataRow("a/b.json")]
 	[DataRow("a\\b.json")]
 	[DataRow("a:b.json")]
+	[DataRow("con")]
+	[DataRow("CON")]
+	[DataRow("Prn.json")]
+	[DataRow("aux.tar.gz")]
+	[DataRow("NUL")]
+	[DataRow("com0")]
+	[DataRow("COM1")]
+	[DataRow("lpt9.log")]
+	[DataRow("con .txt")]
 	public async Task AMember_WithAFileNameThatIsNoSingleName_Throws(string fileName)
 	{
 		using var temp = new TemporaryDirectory();

@@ -33,8 +33,8 @@
 - `src/Lsp/` - the packages that speak the Language Server Protocol (`Nickelony.Lsp.*`): the message types, the
   client, the provider framework and the language packages.
 - `src/Toolkit/` - the packages that any application can take, with or without a code editor
-  (`Nickelony.Toolkit.*`). A group of several packages has a folder of its own, `Commands/`, `KeyBindings/` or `QuickPick/`, and a
-  host without an editor can take either. A package that stands alone sits directly below `src/Toolkit/`.
+  (`Nickelony.Toolkit.*`). A group of several packages has a folder of its own, and a host without an editor can take
+  any package of a group. A package that stands alone sits directly below `src/Toolkit/`.
 - `samples/` - the runnable sample hosts, one per editor engine, over the source they share in `shared/Samples/`. A sample
   is neither packed nor referenced by a library.
 - `shared/` - product source that more than one project compiles. `docs/` - the guides, published as a DocFX
@@ -106,9 +106,9 @@ The same editor feature exists in every editor binding, so keep it single-source
   each binding, with an `#if AVALONIAEDIT` header selecting the engine `using` and the file-scoped namespace.
   A binding project and its test project state their engine once, as `<EditorEngine>Wpf</EditorEngine>` or
   `<EditorEngine>Avalonia</EditorEngine>`, and `Directory.Build.targets` defines `AVALONIAEDIT` for Avalonia, so
-  no project defines it by hand. The Avalonia key-binding adapter defines `AVALONIAKEYBINDINGS`, which selects the
-  namespace of `shared/KeyBindings` the same way, and the Avalonia quick-pick package defines `AVALONIAQUICKPICK`
-  for `shared/QuickPick`.
+  no project defines it by hand. A toolkit adapter and its test project state `<AdapterEngine>Wpf</AdapterEngine>`
+  or `<AdapterEngine>Avalonia</AdapterEngine>` the same way, and `Directory.Build.targets` defines `AVALONIA` plus the
+  capitalized name of the group folder, so no adapter defines it by hand. `shared/README.md` lists the groups.
 - Where the presentation layer genuinely differs (Avalonia has no `FlowDocument`), share the engine-neutral
   half behind an internal model and let each binding keep a thin emitter.
 - Documentation that repeats across bindings is shared from one home: `<inheritdoc/>` from a

@@ -273,9 +273,10 @@ internal ref struct StringLiteralScanner
 	private readonly bool IsEscapedQuote(int quoteIndex)
 	{
 		var probe = new EscapeRunProbe('\\');
+		int index = quoteIndex - 1;
 
-		for (int i = quoteIndex - 1; i >= 0 && probe.Consume(_text[i]); i--)
-		{ }
+		while (index >= 0 && probe.Consume(_text[index]))
+			index--;
 
 		return probe.IsEscaped;
 	}

@@ -95,6 +95,25 @@ public sealed class SampleKeyBindingsFileTests
 	}
 
 	[TestMethod]
+	public void Save_ReplacesTheFileWholeInsteadOfRewritingItInPlace()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
+		File.WriteAllText(path, "previous");
+
+		// A reader that holds the file open keeps seeing the previous bytes when the save swaps in a new file, and sees a rewrite in place.
+		using var reader = new FileStream(path, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.ReadWrite | FileShare.Delete);
+
+		var store = new JsonKeyBindingOverrideStore(path);
+
+		Assert.IsTrue(store.Save(new KeyBindingOverrides()));
+
+		Assert.AreEqual("previous", new StreamReader(reader).ReadToEnd());
+		Assert.Contains("\"version\"", File.ReadAllText(path));
+		Assert.IsEmpty(Directory.GetFiles(directory.Path, "*.tmp"));
+	}
+
+	[TestMethod]
 	public async Task AFileTheServiceAccepts_TakesTheFirstRebinding()
 	{
 		using var directory = new TemporaryDirectory("sample-");

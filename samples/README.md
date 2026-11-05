@@ -144,9 +144,10 @@ files have highlighting only until Roslyn starts. The status line names what ans
   `NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE`, the variable of the Lua integration tests, so one setting serves both.
 - `NICKELONY_SAMPLE_ROSLYN_SERVER` names a Roslyn server to start with.
 
-An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the temporary directory, outside the
-workspace the server indexes. Each start restores a file of it that has gone missing, such as one a cleanup of the
-temporary directory removed, because a server that lacks one script rejects every request that needs it.
+An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the user's local application data
+directory, outside the workspace the server indexes. Each start restores a file of it that has gone missing, such
+as one a cleanup of the user's data removed, because a server that lacks one script rejects every request that
+needs it.
 
 A server starts when its provider first receives a document or a request, and one that fails to start reports it in the
 status line. The characters that open completion and signature help come from the server, so a `(` typed while it is

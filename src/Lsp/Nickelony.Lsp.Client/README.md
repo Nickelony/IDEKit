@@ -59,7 +59,7 @@ channel, such as one the host already spawned.
   [`Nickelony.Lsp.Provider.Abstractions`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider.Abstractions/README.md)
   contracts on top of this client.
 - **Connection failures are classified by one base type.** Every connection-usability failure derives from `LanguageServerConnectionException` (itself an `IOException`), so one `catch` covers "no ready session yet", "became unavailable", and "superseded"; a server error response surfaces as `LanguageServerRequestRejectedException` carrying the JSON-RPC `ErrorCode`. The client never restarts itself.
-- **A start reports its own result.** A failed start carries its exception in `Failure`, and a caller that waited behind another caller's failed start makes its own attempt and reads that attempt's `Failure`.
+- **A start reports its own result.** A failed start carries its exception in `Exception`, and a caller that waited behind another caller's failed start makes its own attempt and reads that attempt's `Exception`.
 - **Sends are concurrent** and capability reads are lock-free snapshot reads; re-read `NegotiatedCapabilities` after `EnsureStartedAsync`. The client raises diagnostics, semantic-token refresh, pull-diagnostics refresh, and connection-unavailable events, each of which may arrive on a background thread.
 - **Server messages that answer no request reach the host through a `LanguageServerClientHooks` constructor argument.** Set
   `ShowMessage`, `ShowMessageRequest`, `Progress` or `ApplyWorkspaceEdit` to receive `window/showMessage`,

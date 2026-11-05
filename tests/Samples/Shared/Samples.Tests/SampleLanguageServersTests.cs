@@ -149,6 +149,16 @@ public sealed class SampleLanguageServersTests
 	}
 
 	[TestMethod]
+	public void LuaServerArchive_DefaultExtractionRoot_SitsInTheApplicationDataFolderOfTheUser()
+	{
+		string applicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+		Assert.IsNotEmpty(applicationData);
+		Assert.StartsWith(applicationData, LuaServerArchive.DefaultExtractionRoot, StringComparison.OrdinalIgnoreCase);
+		Assert.DoesNotStartWith(Path.GetTempPath(), LuaServerArchive.DefaultExtractionRoot, StringComparison.OrdinalIgnoreCase);
+	}
+
+	[TestMethod]
 	public void LuaServerArchive_ExtractsOnce_AndReturnsTheExecutable()
 	{
 		using var directory = new TemporaryDirectory("sample-");

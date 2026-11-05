@@ -36,12 +36,14 @@ var inUserData = WorkspaceStateStore.CreateInUserData(rootFolder, userDataFolder
   path. The user's folder keeps no record of which workspace a hash belongs to, so a host that cleans up after deleted
   workspaces writes that record itself.
 - **The folder in the user's data is named by a stable hash.** It is the first 16 bytes of the SHA-256 hash of the UTF-8
-  bytes of the normalized root path, written as 32 lowercase hexadecimal characters. A standard defines SHA-256, so the
-  name of one path is the same in every process, run and .NET version, which `string.GetHashCode` is not, and 16 bytes keep the name
-  short enough for a folder and make a collision between two roots impossible in practice. Where the policy ignores
-  case, the path is upper-cased with the invariant culture first, the way `StringComparison.OrdinalIgnoreCase`
-  compares, so `C:\Maps`, `c:\maps` and `C:\Maps\` name one folder. Where it does not, they name different folders.
-  A character whose casing a later Unicode version adds can change the hash of a root that holds it, and the
+  bytes of the normalized root path, written as 32 lowercase hexadecimal characters.
+- **The name of one path is the same in every process, run and .NET version.** A standard defines SHA-256, and
+  `string.GetHashCode` has no such guarantee. Sixteen bytes keep the name short enough for a folder and make a
+  collision between two roots impossible in practice.
+- **The comparison policy decides which roots share a folder.** Where the policy ignores case, the path is
+  upper-cased with the invariant culture first, the way `StringComparison.OrdinalIgnoreCase` compares, so
+  `C:\Maps`, `c:\maps` and `C:\Maps\` name one folder. Where it does not, they name different folders. A
+  character whose casing a later Unicode version adds can change the hash of a root that holds it, and the
   workspace then starts with no state.
 - **Leave the state folder out of every list and watcher of the workspace.** Each save changes a file in it, so a file
   list, a file watcher, a project scan and a language server that index the root see the change. `StateFolderPath` names

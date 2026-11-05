@@ -25,7 +25,7 @@ gets a ready result. When the earlier start failed, the waiting caller starts it
 result, so a result never carries the failure of another caller's attempt.
 
 An attempt that fails, is canceled or times
-out disposes the session it created, and an attempt that failed with an exception returns it as the `Failure` of its
+out disposes the session it created, and an attempt that failed with an exception returns it as the `Exception` of its
 result. A caller that is canceled while it waits for the lock has no attempt, so it throws `OperationCanceledException`
 and leaves the active session alone, and disposal ends such a wait with a result that is not ready and has no failure.
 
@@ -121,7 +121,7 @@ counting a length the handler does not read. All of these failures are a `Server
 `ConnectionSession.ServerOutputFailure` keeps the first such failure, and the stream records it before it throws,
 so a request or a startup attempt that fails with the loss of the connection reports the bound as its cause:
 `ProtocolSender` passes it as the inner exception of the `LanguageServerConnectionUnavailableException`, and
-`StartupCoordinator` returns it as the `Failure` of the start. A frame failure arrives at the supervisor as the
+`StartupCoordinator` returns it as the `Exception` of the start. A frame failure arrives at the supervisor as the
 JSON-RPC disconnect that carries it, and a line failure as `HandleServerOutputLimit`, which detaches and disposes
 the session as a disconnect does. Both log at error level. `LoggedServerText.Cut` cuts the server text of a log line
 to `MaxLoggedTextCharacters` and appends the length it cut.
@@ -586,7 +586,9 @@ server did not send.
 - A workspace edit prefers `documentChanges` over `changes`, and falls back to `changes` when the list yields no
   usable edit.
 - A `documentChanges` entry that states a version becomes the host's version of that text through the
-  [tracker](#documenttracker), and an entry that states none, or whose text the host numbered nothing for, states none.
+  [tracker](#mirroreddocumenttracker). An entry that states none, or whose document the host never numbered,
+  states none; one for a numbered document whose text the host numbered nothing for states `long.MinValue`,
+  which no text holds.
 - An unresolvable URI or a resource operation (create, rename, or delete) fails the whole edit closed, because a
   partial rename must not be applied. A text edit that cannot be mapped or has no `newText` is skipped, never
   turned into a deletion.

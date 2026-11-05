@@ -25,6 +25,12 @@ public sealed class AtomicFileWriter
 	private const int UnableToMoveReplacementHResult = unchecked((int)0x80070498);
 	private const int UnableToMoveReplacement2HResult = unchecked((int)0x80070499);
 
+	// The Windows error codes ERROR_ALREADY_EXISTS and ERROR_FILE_EXISTS as HRESULT values, and the Unix errno EEXIST, which the runtime
+	// reports as the exception's HResult on a Unix-like system.
+	private const int AlreadyExistsHResult = unchecked((int)0x800700B7);
+	private const int FileExistsHResult = unchecked((int)0x80070050);
+	private const int UnixAlreadyExistsErrno = 17;
+
 	// The answer of a precondition that declined, as the retry reports it.
 	private static readonly object s_declined = new();
 
@@ -125,6 +131,11 @@ public sealed class AtomicFileWriter
 			// Every attempt met a sharing or lock violation, which leaves both files under their own names, so nothing was published.
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
 		}
+		catch (DestinationExistsException exception)
+		{
+			// A move onto a destination that another writer created meanwhile published nothing and left that writer's file intact.
+			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception.InnerException);
+		}
 		catch (IOException exception) when (LeftTheReplacementUnmoved(exception, destinationPath, stagedPath))
 		{
 			(AtomicWriteResult result, keepsStagedFile) = await PublishUnmovedReplacementAsync(stagedPath, destinationPath, exception)
@@ -170,7 +181,7 @@ public sealed class AtomicFileWriter
 
 			Action publish = replacesExisting
 				? () => _primitives.ReplaceFile(stagedPath, destinationPath)
-				: () => _primitives.MoveFile(stagedPath, destinationPath);
+				: () => MoveOntoAbsentDestination(stagedPath, destinationPath);
 
 			try
 			{
@@ -198,6 +209,26 @@ public sealed class AtomicFileWriter
 		}
 	}
 
+	// Moves the staged file to a destination that is expected to be absent. A move that fails because the destination exists is reported as
+	// such, because it published nothing, where any other error of a publish leaves its state unknown.
+	private void MoveOntoAbsentDestination(string stagedPath, string destinationPath)
+	{
+		try
+		{
+			_primitives.MoveFile(stagedPath, destinationPath);
+		}
+		catch (IOException exception) when (IsAlreadyExists(exception))
+		{
+			throw new DestinationExistsException(exception);
+		}
+	}
+
+	private static bool IsAlreadyExists(IOException exception)
+	{
+		return exception.HResult is AlreadyExistsHResult or FileExistsHResult
+			|| !OperatingSystem.IsWindows() && exception.HResult == UnixAlreadyExistsErrno;
+	}
+
 	// Presents the precondition to the retry, which reports a declination as a non-null answer. It runs again only after an attempt that
 	// published nothing, so an I/O error of its own is wrapped to reach the caller as a failed write and not as an unknown publish.
 	private static Func<CancellationToken, Task<object?>>? AsDeclination(Func<CancellationToken, Task<bool>>? precondition)
@@ -220,6 +251,9 @@ public sealed class AtomicFileWriter
 
 	// Carries an I/O error of a precondition that ran again, past the catches that classify the publish's own errors.
 	private sealed class PreconditionException(IOException exception) : Exception(exception.Message, exception);
+
+	// Carries the exception of a move that found its destination present, past the catches that classify the other errors of a publish.
+	private sealed class DestinationExistsException(IOException exception) : IOException(exception.Message, exception);
 
 	// A destination that already contradicts the mode fails before any byte is staged, with the exception a failed publish would carry. A
 	// directory contradicts every mode, because no staged file can replace or take the place of one.

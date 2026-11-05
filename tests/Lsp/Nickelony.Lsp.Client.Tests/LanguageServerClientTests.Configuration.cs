@@ -310,7 +310,7 @@ public sealed partial class LanguageServerClientTests
 		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
-		Assert.IsInstanceOfType<ArgumentNullException>(result.Failure);
+		Assert.IsInstanceOfType<ArgumentNullException>(result.Exception);
 		Assert.IsFalse(client.IsReady);
 	}
 }

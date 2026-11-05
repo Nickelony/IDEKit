@@ -154,8 +154,8 @@ public sealed partial class LanguageServerClientTests
 		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
-		Assert.IsInstanceOfType<NotSupportedException>(result.Failure);
-		Assert.IsNotNull(result.Failure);
-		Assert.IsTrue(result.Failure.Message.Contains("server capabilities", StringComparison.OrdinalIgnoreCase));
+		Assert.IsInstanceOfType<NotSupportedException>(result.Exception);
+		Assert.IsNotNull(result.Exception);
+		Assert.IsTrue(result.Exception.Message.Contains("server capabilities", StringComparison.OrdinalIgnoreCase));
 	}
 }

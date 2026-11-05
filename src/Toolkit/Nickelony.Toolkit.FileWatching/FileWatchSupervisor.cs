@@ -181,7 +181,7 @@ public sealed class FileWatchSupervisor : IDisposable
 			);
 
 			if (!watcherStarted && !settlement.SupervisorDisposed && startResult.Outcome == FileWatcherStartOutcome.StartupFailed)
-				ReportFileWatchStartFailure(startResult.StartupException);
+				ReportFileWatchStartFailure(startResult.Exception);
 
 			return;
 		}
@@ -399,7 +399,7 @@ public sealed class FileWatchSupervisor : IDisposable
 			{
 				startupFailed = startResult.Outcome == FileWatcherStartOutcome.StartupFailed;
 				rootFolderUnavailable = startResult.Outcome == FileWatcherStartOutcome.RootFolderMissing;
-				startupException = startResult.StartupException;
+				startupException = startResult.Exception;
 				replacementWatcherToDispose = replacementWatcher;
 			}
 		}

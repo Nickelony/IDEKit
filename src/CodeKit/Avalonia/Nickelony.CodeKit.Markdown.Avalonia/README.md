@@ -54,7 +54,8 @@ activation into the host.
 
 ## Remarks
 
-- The package needs Avalonia 12 and `Avalonia.AvaloniaEdit` 12, as the [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) say.
+- The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the
+  [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
 - The parser is a deliberately narrow Markdig pipeline - CommonMark plus pipe tables, strikethrough,
   autolinks, task lists, and footnotes; raw HTML and unenabled extensions render as literal text, so authored
   content is never dropped.
