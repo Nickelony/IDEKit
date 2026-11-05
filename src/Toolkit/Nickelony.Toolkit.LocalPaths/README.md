@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.LocalPaths
 
-**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, and test whether a path lies below a folder.
+**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, and find the casing a path has on disk.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.LocalPaths.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.LocalPaths)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -27,6 +27,13 @@ bool inside = LocalPath.IsDirectoryOrDescendant(map, @"C:\Maps", policy);   // t
 string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy); // "Rooms"
 ```
 
+A path written in another casing, such as one typed on Windows, fails to open on a case-sensitive file system. `LocalPathResolver` lists the folders on the way and returns each segment as the disk spells it:
+
+```csharp
+string onDisk = LocalPathResolver.Uncached.Resolve("/data/maps/LEVEL.MAP");          // /data/Maps/Level.map
+string entry = LocalPathResolver.Uncached.ResolveEntry("/data/Maps", "LEVEL.MAP");  // /data/Maps/Level.map
+```
+
 ## Remarks
 
 - **A path must be fully qualified.** A relative path resolves against the current directory of the process, which would make its identity depend on ambient state, so `Normalize` throws for it and `TryNormalize` returns `false`.
@@ -35,6 +42,8 @@ string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy)
 - **Normalizing keeps the casing.** The result has unified separators and no trailing separator, and it keeps the input casing, so compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`.
 - **The case rule is an assumption.** `ForCurrentPlatform` ignores case on Windows and macOS and compares ordinally elsewhere. It never probes the volume, and it does not normalize Unicode, so the NFC and NFD spellings of one macOS file are two paths.
 - **Every component that compares paths needs the same policy.** Pass one `LocalPathComparisonPolicy` to all of them.
+- **Resolving reads the disk; `LocalPath` never does.** Where a folder holds several spellings of a name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in. A segment that does not exist keeps its casing, and so does everything below it.
+- **`Uncached` sees every change and is safe to share.** `new LocalPathResolver()` lists each folder once and keeps the listing, so it never sees a file created after that, and it is not safe to share between threads; use one for a phase that writes no file.
 
 ## License
 

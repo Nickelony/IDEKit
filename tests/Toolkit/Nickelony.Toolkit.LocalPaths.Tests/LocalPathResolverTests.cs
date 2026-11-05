@@ -1,0 +1,250 @@
+namespace Nickelony.Toolkit.LocalPaths.Tests;
+
+/// <summary>
+/// Covers how a path is resolved to the casing on disk: the spelling named wins, a missing segment keeps its casing, and a resolver that
+/// keeps listings reads each folder once. Where a test needs two names that differ only in case, it runs in a case-sensitive directory.
+/// </summary>
+[TestClass]
+public sealed class LocalPathResolverTests
+{
+	private static LocalPathResolver CreateResolver(bool cached) => cached ? new LocalPathResolver() : LocalPathResolver.Uncached;
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void Resolve_PathInAnotherCasing_IsTheSpellingOnDisk(bool cached)
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+		string actualFolder = Path.Combine(folder.Path, "EngineX", "SubDir");
+
+		Directory.CreateDirectory(actualFolder);
+		File.WriteAllText(Path.Combine(actualFolder, "Script.txt"), string.Empty);
+
+		LocalPathResolver resolver = CreateResolver(cached);
+
+		string resolvedFolder = resolver.Resolve(Path.Combine(folder.Path, "enginex", "SUBDIR"));
+		string resolvedFile = resolver.Resolve(Path.Combine(folder.Path, "ENGINEX", "subdir", "script.TXT"));
+
+		Assert.EndsWith(Path.Combine("EngineX", "SubDir"), resolvedFolder);
+		Assert.EndsWith(Path.Combine("SubDir", "Script.txt"), resolvedFile);
+		Assert.IsTrue(File.Exists(resolvedFile), resolvedFile);
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void Resolve_SegmentThatDoesNotExist_KeepsItsCasingWhileTheParentsAreResolved(bool cached)
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+
+		Directory.CreateDirectory(Path.Combine(folder.Path, "EngineX", "SubDir"));
+
+		string resolved = CreateResolver(cached).Resolve(Path.Combine(folder.Path, "enginex", "subdir", "MISSING.DAT", "Deeper.txt"));
+
+		Assert.EndsWith(Path.Combine("EngineX", "SubDir", "MISSING.DAT", "Deeper.txt"), resolved);
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void Resolve_HiddenFolder_IsTheSpellingOnDisk(bool cached)
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+		DirectoryInfo hidden = Directory.CreateDirectory(Path.Combine(folder.Path, "HiddenDir"));
+
+		hidden.Attributes |= FileAttributes.Hidden;
+
+		Assert.EndsWith(Path.DirectorySeparatorChar + "HiddenDir", CreateResolver(cached).Resolve(Path.Combine(folder.Path, "hiddendir")));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void Resolve_SegmentWithAWildcard_MatchesOnlyItself(bool cached)
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+
+		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), string.Empty);
+
+		string resolved = CreateResolver(cached).Resolve(Path.Combine(folder.Path, "*"));
+
+		Assert.EndsWith(Path.DirectorySeparatorChar + "*", resolved);
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void Resolve_FolderThatHoldsTwoSpellings_TakesTheOneNamed(bool cached)
+	{
+		using TemporaryDirectory folder = TemporaryDirectory.CreateCaseSensitive("resolver-");
+
+		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), "upper");
+		File.WriteAllText(Path.Combine(folder.Path, "script.txt"), "lower");
+
+		LocalPathResolver resolver = CreateResolver(cached);
+
+		Assert.AreEqual("script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "script.txt"))));
+		Assert.AreEqual("Script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "Script.txt"))));
+		Assert.AreEqual("Script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "SCRIPT.TXT"))), "The ordinal-first spelling wins.");
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void Resolve_EmptyOrWhitespacePath_IsReturnedUnchanged(bool cached)
+	{
+		LocalPathResolver resolver = CreateResolver(cached);
+
+		Assert.AreEqual(string.Empty, resolver.Resolve(string.Empty));
+		Assert.AreEqual("   ", resolver.Resolve("   "));
+	}
+
+	[TestMethod]
+	public void Resolve_NullPath_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathResolver.Uncached.Resolve(null!));
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void ResolveEntry_NameInAnotherCasing_IsThePathOfTheEntryOnDisk(bool cached)
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+
+		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), string.Empty);
+
+		Assert.AreEqual(Path.Combine(folder.Path, "Script.txt"), CreateResolver(cached).ResolveEntry(folder.Path, "SCRIPT.txt"));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void ResolveEntry_NameNoEntryHas_KeepsTheNameAsWritten(bool cached)
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+
+		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), string.Empty);
+
+		Assert.AreEqual(Path.Combine(folder.Path, "Other.txt"), CreateResolver(cached).ResolveEntry(folder.Path, "Other.txt"));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void ResolveEntry_FolderThatDoesNotExist_KeepsTheNameAsWritten(bool cached)
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+		string missing = Path.Combine(folder.Path, "Missing");
+
+		Assert.AreEqual(Path.Combine(missing, "a.txt"), CreateResolver(cached).ResolveEntry(missing, "a.txt"));
+	}
+
+	[TestMethod]
+	public void ResolveEntry_NullArgument_ThrowsArgumentNullException()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathResolver.Uncached.ResolveEntry(null!, "a.txt"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathResolver.Uncached.ResolveEntry("folder", null!));
+	}
+
+	[TestMethod]
+	public void Resolve_SeveralPathsBelowOneFolder_ListsEachFolderOnce()
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+
+		Directory.CreateDirectory(Path.Combine(folder.Path, "sub"));
+		Directory.CreateDirectory(Path.Combine(folder.Path, "other"));
+
+		File.WriteAllText(Path.Combine(folder.Path, "sub", "A.txt"), string.Empty);
+		File.WriteAllText(Path.Combine(folder.Path, "sub", "B.txt"), string.Empty);
+		File.WriteAllText(Path.Combine(folder.Path, "Top.txt"), string.Empty);
+		File.WriteAllText(Path.Combine(folder.Path, "other", "C.txt"), string.Empty);
+
+		var resolver = new LocalPathResolver();
+
+		string first = resolver.Resolve(Path.Combine(folder.Path, "SUB", "a.txt"));
+		int listedForFirst = resolver.ListingCount;
+
+		string second = resolver.Resolve(Path.Combine(folder.Path, "sub", "B.TXT"));
+		string third = resolver.Resolve(Path.Combine(folder.Path, "top.txt"));
+
+		Assert.AreEqual(listedForFirst, resolver.ListingCount, "Paths below folders already listed read no listing.");
+
+		string fourth = resolver.Resolve(Path.Combine(folder.Path, "OTHER", "c.txt"));
+
+		Assert.AreEqual(listedForFirst + 1, resolver.ListingCount, "A path below a new folder lists that folder alone.");
+
+		Assert.EndsWith(Path.Combine("sub", "A.txt"), first);
+		Assert.EndsWith(Path.Combine("sub", "B.txt"), second);
+		Assert.EndsWith(Path.DirectorySeparatorChar + "Top.txt", third);
+		Assert.EndsWith(Path.Combine("other", "C.txt"), fourth);
+	}
+
+	[TestMethod]
+	public void Resolve_FolderThatCannotBeListed_IsTriedOnce()
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+		var resolver = new LocalPathResolver();
+
+		string first = resolver.Resolve(Path.Combine(folder.Path, "Missing", "A.txt"));
+		int listedForFirst = resolver.ListingCount;
+
+		string second = resolver.Resolve(Path.Combine(folder.Path, "Missing", "B.txt"));
+
+		Assert.AreEqual(listedForFirst, resolver.ListingCount, "A folder that cannot be listed is remembered as such.");
+		Assert.EndsWith(Path.Combine("Missing", "A.txt"), first);
+		Assert.EndsWith(Path.Combine("Missing", "B.txt"), second);
+	}
+
+	[TestMethod]
+	public void ListingCount_OfTheUncachedResolver_StaysZero()
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+
+		File.WriteAllText(Path.Combine(folder.Path, "a.txt"), string.Empty);
+
+		LocalPathResolver.Uncached.Resolve(Path.Combine(folder.Path, "A.TXT"));
+
+		Assert.AreEqual(0, LocalPathResolver.Uncached.ListingCount);
+	}
+
+	[TestMethod]
+	public void Resolve_FileCreatedAfterTheListing_IsSeenOnlyByANewResolverAndByTheUncachedOne()
+	{
+		using var folder = new TemporaryDirectory("resolver-");
+		string requested = Path.Combine(folder.Path, "data.txt");
+
+		var resolver = new LocalPathResolver();
+
+		Assert.AreEqual("data.txt", Path.GetFileName(resolver.Resolve(requested)));
+
+		File.WriteAllText(Path.Combine(folder.Path, "Data.txt"), string.Empty);
+
+		Assert.AreEqual(
+			"data.txt",
+			Path.GetFileName(resolver.Resolve(requested)),
+			"The resolver keeps the listing it read before the file existed."
+		);
+
+		Assert.AreEqual("Data.txt", Path.GetFileName(new LocalPathResolver().Resolve(requested)), "Resolvers share no listing.");
+		Assert.AreEqual("Data.txt", Path.GetFileName(LocalPathResolver.Uncached.Resolve(requested)), "The uncached resolver lists on every call.");
+	}
+
+	[TestMethod]
+	public void ChooseEntry_PrefersTheSpellingNamed()
+	{
+		string[] names = ["SCRIPT.TXT", "script.txt", "Script.txt"];
+
+		Assert.AreEqual("script.txt", LocalPathResolver.ChooseEntry(names, "script.txt"));
+	}
+
+	[TestMethod]
+	public void ChooseEntry_WithoutTheSpellingNamed_TakesTheFirstVariantInOrdinalOrder()
+	{
+		string[] names = ["script.TXT", "Other.txt", "SCRIPT.txt"];
+
+		Assert.AreEqual("SCRIPT.txt", LocalPathResolver.ChooseEntry(names, "Script.txt"));
+		Assert.AreEqual("SCRIPT.txt", LocalPathResolver.ChooseEntry(names.Reverse(), "Script.txt"), "The order of the listing does not change the choice.");
+	}
+
+	[TestMethod]
+	public void ChooseEntry_NameNoEntryHas_IsNull() => Assert.IsNull(LocalPathResolver.ChooseEntry(["script.txt", "Other.txt"], "Missing.txt"));
+}

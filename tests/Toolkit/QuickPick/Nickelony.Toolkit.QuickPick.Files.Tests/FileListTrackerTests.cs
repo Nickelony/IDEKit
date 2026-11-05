@@ -205,6 +205,48 @@ public sealed class FileListTrackerTests
 	}
 
 	[TestMethod]
+	[DataRow("script.txt")]
+	[DataRow("Script.txt")]
+	public async Task DeliverAsync_AFileWhoseNameHasTwoSpellingsOnDisk_IsListedWithTheSpellingTheReportNamed(string reportedName)
+	{
+		using var host = new FileListTestHost();
+		using TemporaryDirectory root = TemporaryDirectory.CreateCaseSensitive("quickpick-spelling-");
+
+		FileListTracker tracker = host.CreateTracker(roots: [root.Path]);
+
+		await tracker.EnsureStartedAsync(CancellationToken.None);
+
+		string upper = root.GetFilePath("Script.txt");
+		string lower = root.GetFilePath("script.txt");
+
+		File.WriteAllText(upper, "upper");
+		File.WriteAllText(lower, "lower");
+
+		string reported = root.GetFilePath(reportedName);
+
+		await host.DeliverAsync(root.Path, new FileChange(reported, FileChangeKind.Created));
+
+		Assert.AreSequenceEqual([reported], FileListTestHost.PathsOf(tracker));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows | OperatingSystems.OSX)]
+	public async Task DeliverAsync_AFileReportedInAnotherCasing_IsListedWithTheSpellingOnDisk()
+	{
+		using var host = new FileListTestHost();
+
+		FileListTracker tracker = host.CreateTracker();
+
+		await tracker.EnsureStartedAsync(CancellationToken.None);
+
+		string created = host.Write("Sub/Actual.txt");
+
+		await host.DeliverAsync(new FileChange(host.PathOf("Sub/ACTUAL.TXT"), FileChangeKind.Created));
+
+		Assert.AreSequenceEqual([created], FileListTestHost.PathsOf(tracker));
+	}
+
+	[TestMethod]
 	public async Task DeliverAsync_ADeletedFile_GoesAwayWithoutAWalk()
 	{
 		using var host = new FileListTestHost();

@@ -415,6 +415,8 @@ internal sealed class FileListTracker : IDisposable
 	}
 
 	// A report spells the path as the change named it, which after a rename that only changed the casing is the old spelling, so the name on disk wins.
+	// The uncached resolver lists on every call, so it sees the rename and is safe to share between threads; where a folder holds several
+	// spellings of the name, it takes the one the report named.
 	private string ToSpellingOnDisk(string path)
 	{
 		if (!PathComparison.IgnoreCase)
@@ -426,22 +428,7 @@ internal sealed class FileListTracker : IDisposable
 		if (parent is null || name.Length == 0)
 			return path;
 
-		try
-		{
-			foreach (string entry in Directory.EnumerateFileSystemEntries(parent, name))
-			{
-				string entryName = Path.GetFileName(entry);
-
-				if (string.Equals(entryName, name, StringComparison.OrdinalIgnoreCase))
-					return Path.Combine(parent, entryName);
-			}
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
-		{
-			// The folder cannot be listed now, so the spelling of the report stands until the next report.
-		}
-
-		return path;
+		return LocalPathResolver.Uncached.ResolveEntry(parent, name);
 	}
 
 	private bool AddTree(int index, string folder)

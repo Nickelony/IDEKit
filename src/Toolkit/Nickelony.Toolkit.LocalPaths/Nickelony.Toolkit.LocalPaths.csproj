@@ -3,7 +3,7 @@
 		<RootNamespace>Nickelony.Toolkit.LocalPaths</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.LocalPaths</AssemblyName>
 		<PackageId>Nickelony.Toolkit.LocalPaths</PackageId>
-		<Description>Dependency-free normalization and comparison of local file-system paths, so one file has one spelling and one identity in any application.</Description>
+		<Description>Dependency-free normalization, comparison and on-disk casing of local file-system paths, so one file has one spelling and one identity in any application.</Description>
 		<PackageTags>path;file-system;normalization;case-sensitivity;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

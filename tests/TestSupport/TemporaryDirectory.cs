@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 
 namespace Nickelony.Testing;
@@ -14,6 +16,30 @@ namespace Nickelony.Testing;
 internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 {
 	public string Path { get; } = CreateDirectory(prefix);
+
+	/// <summary>
+	/// Creates a directory in which two names that differ only in case are two entries, or ends the test as inconclusive when the file system
+	/// cannot hold them apart.
+	/// </summary>
+	/// <param name="prefix">The directory name prefix, which keeps related fixtures grouped.</param>
+	/// <remarks>
+	/// On Windows, <c>fsutil</c> marks the empty directory case-sensitive and the folders created below it inherit the mark.
+	/// </remarks>
+	public static TemporaryDirectory CreateCaseSensitive(string prefix = "test-")
+	{
+		var directory = new TemporaryDirectory(prefix);
+
+		if (OperatingSystem.IsWindows())
+			MarkCaseSensitive(directory.Path);
+
+		if (!HoldsCaseVariantsApart(directory.Path))
+		{
+			directory.Dispose();
+			Assert.Inconclusive("This file system does not hold apart two names that differ only in case.");
+		}
+
+		return directory;
+	}
 
 	/// <summary>Returns the absolute path of <paramref name="fileName"/> inside the directory.</summary>
 	/// <param name="fileName">The file name, without a directory part.</param>
@@ -44,6 +70,45 @@ internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 		catch (UnauthorizedAccessException)
 		{
 			// Best-effort cleanup only; the operating system reaps the temporary directory.
+		}
+	}
+
+	private static void MarkCaseSensitive(string emptyDirectory)
+	{
+		var startInfo = new ProcessStartInfo("fsutil.exe") { CreateNoWindow = true, UseShellExecute = false };
+
+		foreach (string argument in new[] { "file", "setCaseSensitiveInfo", emptyDirectory, "enable" })
+			startInfo.ArgumentList.Add(argument);
+
+		try
+		{
+			using var process = Process.Start(startInfo);
+
+			if (process is not null && !process.WaitForExit(15000))
+				process.Kill(entireProcessTree: true);
+		}
+		catch (Win32Exception)
+		{
+			// Without fsutil the directory stays case-insensitive, which the probe of the caller reports.
+		}
+	}
+
+	private static bool HoldsCaseVariantsApart(string directoryPath)
+	{
+		string lower = System.IO.Path.Combine(directoryPath, "probe.txt");
+		string upper = System.IO.Path.Combine(directoryPath, "PROBE.TXT");
+
+		try
+		{
+			File.WriteAllText(lower, string.Empty);
+			File.WriteAllText(upper, string.Empty);
+
+			return Directory.GetFiles(directoryPath).Length == 2;
+		}
+		finally
+		{
+			File.Delete(lower);
+			File.Delete(upper);
 		}
 	}
 

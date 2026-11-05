@@ -1638,21 +1638,6 @@ is a binary break of `IProcessRunner`, so the override goes on the request.
 
 Done when a per-call grace-period override exists as request members and a test covers it.
 
-## Nickelony.Toolkit.LocalPaths
-
-### PATH-1 - The on-disk casing of a path
-**P3 · feature**
-
-`PathResolver` in NG_Scripter.NET finds the real casing of a path, so a path written on Windows opens on a
-case-sensitive file system. The spelling named wins, then the ordinal-first match, a missing segment keeps its casing,
-and one resolver lists each folder once. Port it beside `LocalPath`, which stays free of disk access, with its tests.
-`FileListTracker` in `Nickelony.Toolkit.QuickPick.Files` takes it up, because its `ToSpellingOnDisk` returns the first
-match in listing order. `HaveSameFileName` and `EnumerateFilesInsensitive` of NG_Scripter.NET stay behind, because the
-base library covers them. Additive.
-
-Done when the resolver and its ported tests run in the LocalPaths test project, a test resolves a path written in
-another casing to its spelling on disk, and `FileListTracker` picks the entry that the resolver picks.
-
 ## Nickelony.Toolkit.FuzzyMatching
 
 ### FUZZY-1 - A typo-tolerant matcher
