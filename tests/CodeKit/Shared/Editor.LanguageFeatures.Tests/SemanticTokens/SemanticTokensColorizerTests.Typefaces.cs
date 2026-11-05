@@ -53,7 +53,7 @@ public sealed partial class SemanticTokensColorizerTests
 			}
 
 			// Both tokens and every pass share the one typeface derived for the base typeface of the view.
-			Assert.AreEqual(1, colorizer.DerivedTypefaceCount);
+			AssertSameTypeface(first, GetElementPropertiesAtOffset(editor, 6).Typeface);
 		}
 	}
 
@@ -78,23 +78,26 @@ public sealed partial class SemanticTokensColorizerTests
 				new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Function),
 			]);
 
+			editor.TextArea.TextView.Redraw();
+
+			Typeface bold = GetElementPropertiesAtOffset(editor, 0).Typeface;
+			Typeface italic = GetElementPropertiesAtOffset(editor, 6).Typeface;
+
+			Assert.AreEqual(FontWeights.Bold, bold.Weight);
+			Assert.AreEqual(FontStyles.Italic, italic.Style);
+
 			for (int pass = 0; pass < 3; pass++)
 			{
 				editor.TextArea.TextView.Redraw();
 
-				Typeface bold = GetElementPropertiesAtOffset(editor, 0).Typeface;
-				Typeface italic = GetElementPropertiesAtOffset(editor, 6).Typeface;
-
-				Assert.AreEqual(FontWeights.Bold, bold.Weight);
-				Assert.AreEqual(FontStyles.Italic, italic.Style);
+				AssertSameTypeface(bold, GetElementPropertiesAtOffset(editor, 0).Typeface);
+				AssertSameTypeface(italic, GetElementPropertiesAtOffset(editor, 6).Typeface);
 			}
-
-			Assert.AreEqual(2, colorizer.DerivedTypefaceCount);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_NoBoldOrItalicToken_DerivesNoTypeface()
+	public void ApplyTokens_NoBoldOrItalicToken_KeepsTheBaseTypeface()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		resolver.SetStyle(Brushes.Red);
@@ -105,9 +108,10 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
 
-			_ = GetFirstElementProperties(editor);
+			Typeface typeface = GetFirstElementProperties(editor).Typeface;
 
-			Assert.AreEqual(0, colorizer.DerivedTypefaceCount);
+			Assert.AreEqual(FontWeights.Normal, typeface.Weight);
+			Assert.AreEqual(FontStyles.Normal, typeface.Style);
 		}
 	}
 

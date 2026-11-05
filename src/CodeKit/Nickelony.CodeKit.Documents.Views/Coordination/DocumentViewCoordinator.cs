@@ -32,12 +32,17 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The coordinator runs every action that touches a view member through <see cref="IUiDispatcher.InvokeAsync"/>,
-	/// except the event subscription, and never blocks while waiting. A view fault is reported through the operation
-	/// result where the operation reports one and is recorded as unsynchronized view state otherwise; a fault raised by the dispatcher
-	/// itself surfaces as a failure of the operation (the open path reports it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher">document views guide</see> states
-	/// what the dispatcher must do.
+	/// <para>
+	/// The coordinator runs every action that touches a view member through <see cref="IUiDispatcher.InvokeAsync"/>, except the event subscription,
+	/// and never blocks while waiting. A view fault is reported through the operation result where the operation reports one and is recorded
+	/// as unsynchronized view state otherwise; a fault raised by the dispatcher itself surfaces as a failure of the operation (the open path reports
+	/// it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+	/// </para>
+	/// <para>
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher">document views guide</see>
+	/// states what the dispatcher must do. The coordinator gives no ordering guarantee between concurrent operations, and a second coordinator
+	/// over the same store tracks only its own views.
+	/// </para>
 	/// </remarks>
 	public DocumentViewCoordinator(IDocumentStore store, IUiDispatcher dispatcher)
 	{

@@ -230,6 +230,45 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
+	public void OpenOrRefresh_WindowWidth_MatchesTheListThatShowsALongLabelBehindAThickBorder()
+	{
+		CompletionPresentationOptions presentation =
+			CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
+			with
+			{
+				WindowTheme = new CompletionWindowTheme
+				{
+					BorderBrush = Brushes.Gray,
+					Background = Brushes.Black,
+					Foreground = Brushes.White,
+					BorderThickness = 8.0,
+				},
+			};
+
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(presentation: presentation);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem(new string('m', 40)), CreateItem("b")], TextRange.FromBounds(0, 0)));
+
+					CompletionPopup completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					AwaitPopulatedList(completionWindow);
+
+					// The border of the frame is part of the width, so the label is not cut however thick the border is.
+					Assert.AreEqual(GetNaturalWidth(completionWindow), GetFrameElement(completionWindow).Width, 0.5);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
 	public void OpenOrRefresh_ConfigureWindowHook_RunsBeforeSizingSoTheFontOfTheHookReachesTheWidth()
 	{
 		double defaultFontWidth = OpenAndGetWidth(hooks: null);

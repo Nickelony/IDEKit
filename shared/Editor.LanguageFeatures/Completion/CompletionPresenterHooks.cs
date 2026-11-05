@@ -63,9 +63,10 @@ public sealed class CompletionPresenterHooks
 #if !AVALONIAEDIT
 	/// <summary>The hook that configures the completion tooltip after the presenter applies its theme.</summary>
 	/// <remarks>
-	/// The presenter applies the <see cref="CompletionPresentationOptions.TooltipTheme"/> chrome before invoking this hook, so a host can override
-	/// any of those values for its own theme. An exception the hook throws is handled like one from <see cref="ConfigureWindow"/>. The hook runs
-	/// only when a window is opened, not when an open window is refreshed.
+	/// The presenter applies the <see cref="CompletionPresentationOptions.TooltipTheme"/> chrome before invoking this hook, so a host
+	/// can override any of those values for its own theme. The hook runs only when a window is opened, not when an open window is refreshed.
+	/// An exception it throws is handled as the remarks of the class describe for a host hook: the window being opened is closed and the exception
+	/// propagates to the caller of the open, unless the request pipeline contains and logs it.
 	/// </remarks>
 	public Action<ToolTip>? ConfigureTooltip { get; init; }
 #endif

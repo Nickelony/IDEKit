@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -7,6 +8,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPopupTestHelpers;
 
@@ -193,6 +195,28 @@ public sealed class CompletionPopupTests
 	}
 
 	[TestMethod]
+	public void Close_AfterTheListShowedADeprecatedItem_MakesThePopupCollectable()
+	{
+		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
+
+		using (hostWindow)
+		{
+			WeakReference popupReference = ShowAndCloseWithADeprecatedItem(editor);
+
+			// The deprecated item caches an element that the closed list still holds, so a binding that registered the item in a static table
+			// would keep the item, the element, the list and the popup reachable.
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+			DispatcherTestHelpers.PumpUntilIdle();
+			GC.Collect();
+
+			Assert.IsFalse(popupReference.IsAlive);
+
+			GC.KeepAlive(editor);
+		}
+	}
+
+	[TestMethod]
 	public void Frame_TakesTheThemeFromTheSeam()
 	{
 		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
@@ -237,5 +261,26 @@ public sealed class CompletionPopupTests
 
 		Assert.IsFalse(shown.Popup.IsOpen);
 		Assert.AreEqual("al", shown.Editor.Text);
+	}
+
+	// The popup is created in a frame of its own, so no local of the calling test keeps it reachable.
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference ShowAndCloseWithADeprecatedItem(ICSharpCode.AvalonEdit.TextEditor editor)
+	{
+		var popup = new CompletionPopup(editor.TextArea);
+
+		popup.CompletionList.CompletionData.Add(new CompletionItemAdapter(new CompletionItem("old") { Tags = [CompletionItemTag.Deprecated] }));
+		popup.Show();
+
+		ListBox listBox = popup.CompletionList.ListBox;
+
+		// The item template binds the content of the item once the container is realized.
+		DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(0) is not null);
+		popup.Frame.UpdateLayout();
+
+		popup.Close();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		return new WeakReference(popup);
 	}
 }

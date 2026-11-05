@@ -76,9 +76,8 @@ like `.luarc.json~` does not trigger a reload.
     resolve round trip.
 - **Diagnostics** are per document, with their server messages (trimmed; a blank message becomes
   `Unknown Lua diagnostic.`) and the protocol `source`/`code` attribution preserved, delivered through
-  `DiagnosticsUpdated` and cached for on-demand reads.
-  - A diagnostic without a severity is presented as an error and an unknown severity as a warning, because the
-    protocol defines no severity default.
+  `DiagnosticsUpdated` and cached for on-demand reads. A diagnostic without a severity is presented as an error and
+  an unknown severity as a warning, because the protocol defines no severity default.
 - **Hover** carries rich markdown content.
 - **Navigation** covers go-to-definition and find-references.
 - **Document symbols** map the hierarchical outline tree (names, kinds, full and selection ranges, nested

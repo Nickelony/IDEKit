@@ -24,12 +24,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 public sealed class DerivedTypefaceCache
 {
 	/// <summary>The number of entries at which the cache is cleared before it adds another one.</summary>
-	public static int MaxEntryCount { get; } = 64;
+	internal static int MaxEntryCount { get; } = 64;
 
 	private readonly Dictionary<(bool IsBold, bool IsItalic, Typeface BaseTypeface), Typeface> _entries = [];
 
 	/// <summary>The number of cached typefaces; never exceeds <see cref="MaxEntryCount"/>.</summary>
-	public int Count => _entries.Count;
+	internal int Count => _entries.Count;
 
 	/// <summary>Returns the typeface for a style and a base typeface, deriving and caching it on first use.</summary>
 	/// <param name="style">The style whose bold and italic settings are applied.</param>

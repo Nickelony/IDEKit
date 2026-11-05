@@ -7,7 +7,10 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 /// <see cref="MarkdownRenderPlanner"/> builds the tree from the content model, and an emitter creates one toolkit element per node. The nodes carry
 /// no toolkit type, brush or font; the emitter resolves those from the theme.
 /// </remarks>
-public abstract record MarkdownInlinePlan;
+public abstract record MarkdownInlinePlan
+{
+	private protected MarkdownInlinePlan() { }
+}
 
 /// <summary>Literal text shown with the surrounding block's style.</summary>
 /// <param name="Text">The text to show.</param>

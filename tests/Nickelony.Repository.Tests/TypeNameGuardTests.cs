@@ -624,6 +624,10 @@ public sealed class TypeNameGuardTests
 
 					break;
 
+				// An explicit interface implementation keeps the delegate type that the interface declares, as INotifyPropertyChanged does.
+				case EventDeclarationSyntax { ExplicitInterfaceSpecifier: not null }:
+					break;
+
 				case EventDeclarationSyntax declaration:
 					yield return new LibraryEvent(
 						Path: node.SyntaxTree.FilePath,

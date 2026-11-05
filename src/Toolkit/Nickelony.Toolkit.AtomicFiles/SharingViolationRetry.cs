@@ -52,7 +52,8 @@ public static class SharingViolationRetry
 	/// <exception cref="ArgumentNullException"><paramref name="operation"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">The token was canceled during a delay or while the precondition ran.</exception>
 	/// <remarks>
-	/// The precondition does not run before the first attempt, so a caller checks the state it depends on before it calls.
+	/// The precondition does not run before the first attempt, so a caller checks the state it depends on before it calls. The token is observed
+	/// after the precondition, so a cancellation that arrives while it runs ends the loop before the next attempt.
 	/// </remarks>
 	public static async Task<TRejection?> RunAsync<TRejection>(
 		Action operation,

@@ -44,10 +44,7 @@ public sealed class ViewTrackerTests
 		internal void BeginStop()
 		{
 			lock (SyncRoot)
-			{
-				Gate.TryBeginStop(out _, out _);
-				Gate.RecordStopTask(Task.CompletedTask);
-			}
+				Gate.TryStop(static _ => Task.CompletedTask, out _);
 		}
 	}
 
@@ -209,8 +206,7 @@ public sealed class ViewTrackerTests
 			// lock until the stop has drained; whichever side reaches the lock first, the stop check inside the lock must see the stop.
 			Assert.IsTrue(registering.Wait(TestPolling.DefaultTimeout), "The registrar must reach the Register call.");
 
-			fixture.Gate.TryBeginStop(out _, out _);
-			fixture.Gate.RecordStopTask(Task.CompletedTask);
+			fixture.Gate.TryStop(static _ => Task.CompletedTask, out _);
 			fixture.Tracker.Drain();
 		}
 

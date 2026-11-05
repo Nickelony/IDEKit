@@ -249,7 +249,9 @@ The coordinator owns no thread or message loop. Every action that touches a view
   deadlocks.
 - Actions may arrive from arbitrary threads, from concurrent operations, and re-entrantly from inside a
   dispatched action (a view raising `ApplyRequested`). A dispatcher whose views are not thread-safe or
-  reentrancy-safe must serialize or queue the actions itself. One coordinator coordinates one store.
+  reentrancy-safe must serialize or queue the actions itself. The coordinator promises no order between concurrent
+  operations. One coordinator coordinates one store, and a second coordinator over the same store tracks only its own
+  views.
 - The subscription itself is never dispatched: the add runs on the thread that resumes the attach after its
   dispatched action completes - not necessarily the caller's thread or the dispatch thread, because the store
   open between them is asynchronous.

@@ -1,3 +1,4 @@
+using System.Reflection;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -13,6 +14,17 @@ public sealed class SnippetPlannerTests
 	[TestMethod]
 	public void Plan_TwoParametersAndAFinalTabstop_PlansTextReplaceablesAndTheCaret() =>
 		Assert.AreEqual("T[rep(] R1[s] T[, ] R2[n] T[)] C", Describe("rep(${1:s}, ${2:n})$0"));
+
+	[TestMethod]
+	public void SnippetElementPlan_Constructor_IsClosedToTypesOfOtherAssemblies()
+	{
+		ConstructorInfo constructor =
+			typeof(SnippetElementPlan).GetConstructor(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, Type.EmptyTypes)
+			?? throw new AssertFailedException("The element base has no parameterless constructor.");
+
+		// A host element kind would reach an emitter that handles only the kinds of this package.
+		Assert.IsTrue(constructor.IsFamilyAndAssembly);
+	}
 
 	[TestMethod]
 	public void Plan_WithoutAFinalTabstop_EndsWithTheCaret() => Assert.AreEqual("T[f(] R1[x] T[)] C", Describe("f(${1:x})"));

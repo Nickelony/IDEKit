@@ -239,7 +239,6 @@ Nickelony.CodeKit.Markdown.Model.MarkdownThematicBreak.Equals(Nickelony.CodeKit.
 Nickelony.CodeKit.Markdown.Model.MarkdownThematicBreak.MarkdownThematicBreak() -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownBlockFallback
 Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan.MarkdownBlockPlan() -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan.MarkdownBlockPlan(Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan! original) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan.SourceText.get -> string?
 Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan.SourceText.init -> void
@@ -318,7 +317,6 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownImagePlaceholderPlan.MarkdownImagePl
 Nickelony.CodeKit.Markdown.Planning.MarkdownImagePlaceholderPlan.Text.get -> string!
 Nickelony.CodeKit.Markdown.Planning.MarkdownImagePlaceholderPlan.Text.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan.MarkdownInlinePlan() -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan.MarkdownInlinePlan(Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan! original) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownLineBreakPlan
 Nickelony.CodeKit.Markdown.Planning.MarkdownLineBreakPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownLineBreakPlan? other) -> bool

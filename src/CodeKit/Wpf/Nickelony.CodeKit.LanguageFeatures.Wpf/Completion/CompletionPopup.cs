@@ -20,6 +20,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// popup is not shown again.
 /// </para>
 /// <para>
+/// The list draws in the system message font, not in the font of the text area. A host that wants another font sets
+/// it on <see cref="CompletionList"/> in the hook, and the presenter sizes the popup to that font.
+/// </para>
+/// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
 /// lists the keys the popup consumes and the rules that close it.
 /// </para>
@@ -36,12 +40,24 @@ public sealed class CompletionPopup
 
 	private CompletionPopupSession? _session;
 	private bool _isClosed;
+	private double _tooltipNudge = RepositionNudge;
 
 	internal CompletionPopup(TextArea textArea)
 	{
 		TextArea = textArea;
 
-		CompletionList = new CompletionList { Focusable = false };
+		// A popup that is not open yet inherits nothing from its placement target, and an open one inherits the font of the text view, so the
+		// list sets the system message font itself: the width measured before the show is then the width of the list that is drawn.
+		CompletionList = new CompletionList
+		{
+			Focusable = false,
+			FontFamily = SystemFonts.MessageFontFamily,
+			FontSize = SystemFonts.MessageFontSize,
+			FontStyle = SystemFonts.MessageFontStyle,
+			FontWeight = SystemFonts.MessageFontWeight,
+			FontStretch = FontStretches.Normal,
+		};
+
 		Frame = new Border { Child = CompletionList };
 
 		// The list builds its list box once the frame holds it.
@@ -164,16 +180,35 @@ public sealed class CompletionPopup
 		);
 
 		if (CompletionPopupPlacement.IsInView(lineTop, lineBottom, visibleArea))
+		{
 			Popup.PlacementRectangle = CompletionPopupPlacement.GetAnchor(lineTop, lineBottom, TextArea.TextView.ScrollOffset);
+			NudgeTooltip();
+		}
 		else
+		{
 			Close();
+		}
 	}
 
-	/// <summary>Makes the open popup compute its position again, for a window that moved without the line moving in its text view.</summary>
+	/// <summary>Makes the open popup and tooltip place themselves again, for a window that moved without the line moving in its text view.</summary>
 	internal void Reposition()
 	{
-		if (Popup.IsOpen)
-			Popup.HorizontalOffset = Popup.HorizontalOffset == 0.0 ? RepositionNudge : 0.0;
+		if (!Popup.IsOpen)
+			return;
+
+		Popup.HorizontalOffset = Popup.HorizontalOffset == 0.0 ? RepositionNudge : 0.0;
+		NudgeTooltip();
+	}
+
+	// The tooltip places itself against the frame when it opens and when its offset changes, so a list that moved takes its open tooltip along by a
+	// shift that a pixel never shows.
+	private void NudgeTooltip()
+	{
+		if (!Tooltip.IsOpen)
+			return;
+
+		Tooltip.HorizontalOffset += _tooltipNudge;
+		_tooltipNudge = -_tooltipNudge;
 	}
 
 	private bool TryGetStartLine(out Point lineTop, out Point lineBottom)

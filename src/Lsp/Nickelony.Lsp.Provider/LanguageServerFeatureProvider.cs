@@ -321,6 +321,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// against the affected document and can reopen or update the resulting tracked document.
 	/// </para>
 	/// <para>
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#document-lease-semantics">document lease semantics</see>
+	/// own the ordering rules. The update applies after every earlier call on the document, also while one of them waits for the connection to start,
+	/// and a later close or open of the document ends an update that still waits.
+	/// </para>
+	/// <para>
 	/// While the connection is starting or a restart replay owns the tracked records, an update is skipped: the tracked content is not committed
 	/// and nothing is sent, so the next operation that supplies document content (every request does) re-establishes the change.
 	/// </para>
@@ -402,6 +407,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// queued for the vacated old path; updates for the destination path stay queued because they were requested after this call and carry newer
 	/// content for the document's new identity. A completed rename keeps the open leases and the supplied content, and it keeps cached results valid
 	/// for unchanged content; a content change invalidates them.
+	/// </para>
+	/// <para>
+	/// The rename applies after every earlier call on either document, also while one of them waits for the connection to start.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#document-lease-semantics">document lease semantics</see>
+	/// own these ordering rules.
 	/// </para>
 	/// </remarks>
 	public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null)

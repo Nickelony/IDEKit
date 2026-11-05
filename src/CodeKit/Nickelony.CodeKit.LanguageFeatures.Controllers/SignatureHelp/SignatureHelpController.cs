@@ -32,7 +32,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// </para>
 /// <para>
 /// Requests follow the latest-wins rule of the shared <see cref="LatestRequestGate"/>: starting a request cancels the previous request's token
-/// and discards its result, and an immediate request supersedes a scheduled one.
+/// and discards its result even when the provider ignores the token, and an immediate request supersedes a scheduled one.
 /// </para>
 /// <para>
 /// Host callbacks should not throw: failures inside the request, show, and dismiss callbacks, and in the caret read of a debounced request, are

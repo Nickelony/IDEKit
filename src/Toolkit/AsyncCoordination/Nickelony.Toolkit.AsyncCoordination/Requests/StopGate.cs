@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>
@@ -19,7 +17,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// </para>
 /// <para>
 /// A stop waits for every in-flight operation, so a stop requested from inside one of them can never complete.
-/// <see cref="Admit"/> marks the asynchronous flow of the operation, and <see cref="TryBeginStop"/> throws for a caller whose flow
+/// <see cref="Admit"/> marks the asynchronous flow of the operation, and <see cref="TryStop"/> throws for a caller whose flow
 /// carries the mark of an operation still in flight. The mark reaches everything the operation starts, a <see cref="Task.Run(Action)"/> included,
 /// and everything that runs on a thread while the marked code is on its stack. A stop requested after the operation completed is not affected.
 /// An owner that hands work to a dispatcher that may not flow the execution context wraps it with <see cref="Carry"/>.
@@ -139,68 +137,19 @@ public sealed class StopGate<TOperation>
 		_operations.Remove(operation);
 	}
 
-	/// <summary>Begins the stop unless one already began.</summary>
-	/// <param name="stopTask">Receives the memoized stop task when a stop already began.</param>
-	/// <param name="operations">Receives the operations in flight when this call began the stop.</param>
-	/// <returns>
-	/// <see langword="true"/> when this call began the stop and the caller must record its stop task; otherwise, <see langword="false"/>.
-	/// </returns>
-	/// <exception cref="InvalidOperationException">
-	/// The caller does not hold the owner's lock, or the calling flow runs inside an operation that is still in flight.
-	/// </exception>
-	/// <remarks>
-	/// A new operation cannot be admitted after this call returns <see langword="true"/>, so the returned operations are the complete
-	/// set to wait for. The caller records its stop task with <see cref="RecordStopTask"/> in the same critical section. The exception applies
-	/// to a repeated stop as well, because the memoized stop task waits for the same operation.
-	/// </remarks>
-	public bool TryBeginStop([NotNullWhen(false)] out Task? stopTask, out IReadOnlyList<TOperation> operations)
-	{
-		RequireLockHeld();
-
-		ThrowIfCalledFromAnOperation();
-
-		if (_stopping)
-		{
-			// The first stop records its task in the same critical section, so a missing task means the owner skipped RecordStopTask;
-			// starting a second stop would be worse than failing.
-			stopTask = _stopTask ?? throw new InvalidOperationException("The first stop did not record its stop task.");
-			operations = [];
-
-			return false;
-		}
-
-		_stopping = true;
-
-		stopTask = null;
-		operations = [.. _operations];
-
-		return true;
-	}
-
-	/// <summary>Memoizes the stop task so a later stop call observes the same completion.</summary>
-	/// <param name="stopTask">The owner's stop task.</param>
-	/// <exception cref="InvalidOperationException">The caller does not hold the owner's lock.</exception>
-	public void RecordStopTask(Task stopTask)
-	{
-		ArgumentNullException.ThrowIfNull(stopTask);
-
-		RequireLockHeld();
-
-		_stopTask = stopTask;
-	}
-
 	/// <summary>Begins the stop unless one already began, and memoizes the task that <paramref name="createStopTask"/> builds.</summary>
 	/// <param name="createStopTask">Builds the stop task from the operations in flight. Runs at most once, under the owner's lock.</param>
 	/// <param name="stopTask">Receives the new stop task when this call began the stop; otherwise, the memoized one.</param>
 	/// <returns><see langword="true"/> when this call began the stop; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller does not hold the owner's lock, the calling flow runs inside an operation that is still in flight,
-	/// or <paramref name="createStopTask"/> returned <see langword="null"/>.
+	/// <paramref name="createStopTask"/> returned <see langword="null"/>, or <paramref name="createStopTask"/> requested a stop itself.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The call is <see cref="TryBeginStop"/> followed by <see cref="RecordStopTask"/> in one critical section. A caller that returns the task
-	/// to its own caller does the rest of the teardown after it releases the lock.
+	/// A new operation cannot be admitted once this call began the stop, so the operations handed to <paramref name="createStopTask"/>
+	/// are the complete set to wait for. The exception for a flow inside an operation applies to a repeated stop as well, because the memoized stop
+	/// task waits for the same operation. A caller that returns the task to its own caller does the rest of the teardown after it releases the lock.
 	/// </para>
 	/// <para>
 	/// An exception from <paramref name="createStopTask"/> reaches the caller, and the gate keeps refusing new operations. A later call returns
@@ -211,23 +160,31 @@ public sealed class StopGate<TOperation>
 	{
 		ArgumentNullException.ThrowIfNull(createStopTask);
 
-		if (!TryBeginStop(out Task? memoized, out IReadOnlyList<TOperation> operations))
+		RequireLockHeld();
+
+		ThrowIfCalledFromAnOperation();
+
+		if (_stopping)
 		{
-			stopTask = memoized;
+			// A stop that completed recorded its task before it returned, so a missing task means the builder of the first stop requested a
+			// stop itself; starting a second stop would be worse than failing.
+			stopTask = _stopTask ?? throw new InvalidOperationException("A stop task builder cannot request a stop.");
 			return false;
 		}
 
+		_stopping = true;
+
 		try
 		{
-			stopTask = createStopTask(operations) ?? throw new InvalidOperationException("The stop task builder returned null.");
+			stopTask = createStopTask([.. _operations]) ?? throw new InvalidOperationException("The stop task builder returned null.");
 		}
 		catch (Exception exception)
 		{
-			RecordStopTask(Task.FromException(exception));
+			_stopTask = Task.FromException(exception);
 			throw;
 		}
 
-		RecordStopTask(stopTask);
+		_stopTask = stopTask;
 
 		return true;
 	}

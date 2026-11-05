@@ -227,7 +227,6 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretP
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.MovesAfterInsertion.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetCaretPlan.SnippetCaretPlan(bool MovesAfterInsertion) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.SnippetElementPlan() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan.SnippetElementPlan(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetElementPlan! original) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion

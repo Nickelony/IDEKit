@@ -6,11 +6,11 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// Scores candidates against one query as a subsequence match and reports the matched characters, as the quick open of VS Code does.
 /// </summary>
 /// <remarks>
-/// The scores are those of the fuzzy
-/// scorer of VS Code, with these differences. A description joins the label with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/>
-/// and directly in <see cref="FuzzyMatchMode.Text"/>, whatever the platform. The query keeps a trailing <c>#</c>, which VS Code's scorer drops,
-/// because a host removes the prefix of a mode before it passes the query. A candidate is compared one UTF-16 unit at a time,
-/// with the invariant lower case. A pair of query piece and candidate whose product of lengths exceeds about four million characters never matches.
+/// The scores are those of the fuzzy scorer of VS Code, with these differences.
+/// A description joins the label with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/> and directly in <see cref="FuzzyMatchMode.Text"/>,
+/// whatever the platform. The query keeps a trailing <c>#</c>, which VS Code's scorer drops, because a host removes the prefix of a mode
+/// before it passes the query. A candidate is compared one UTF-16 unit at a time, with the invariant lower case. A pair of query piece and candidate
+/// whose product of lengths exceeds about four million characters never matches. The matcher is immutable and safe to call from several threads.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md">fuzzy matching guide</see> describes the bonuses,
 /// the preparation of the query and the order that breaks a tie.
 /// </remarks>

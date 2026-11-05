@@ -1,7 +1,13 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
 /// <summary>One element of a snippet plan, which an emitter turns into the engine's snippet element of that kind.</summary>
-public abstract record SnippetElementPlan;
+/// <remarks>
+/// Only this package derives from the type, so an emitter handles every element kind there is.
+/// </remarks>
+public abstract record SnippetElementPlan
+{
+	private protected SnippetElementPlan() { }
+}
 
 /// <summary>Text that the snippet inserts as it stands.</summary>
 /// <param name="Text">The text to insert; never empty.</param>

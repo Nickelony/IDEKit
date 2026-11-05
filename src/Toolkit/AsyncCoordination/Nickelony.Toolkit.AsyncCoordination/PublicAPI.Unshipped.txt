@@ -50,10 +50,8 @@ Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.Admit(TOperati
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.Carry(System.Action! action) -> System.Action!
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.Complete(TOperation! operation) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.IsStopping.get -> bool
-Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.RecordStopTask(System.Threading.Tasks.Task! stopTask) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.StopGate(object! syncRoot) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
-Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.TryBeginStop(out System.Threading.Tasks.Task? stopTask, out System.Collections.Generic.IReadOnlyList<TOperation!>! operations) -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.TryStop(System.Func<System.Collections.Generic.IReadOnlyList<TOperation!>!, System.Threading.Tasks.Task!>! createStopTask, out System.Threading.Tasks.Task! stopTask) -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback) -> void

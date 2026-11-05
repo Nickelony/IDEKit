@@ -248,8 +248,7 @@ public sealed class OperationGateTests
 					lockHeld.Set();
 					releaseLock.Wait(TestContext.CancellationToken);
 
-					fixture.Gate.TryBeginStop(out _, out _);
-					fixture.Gate.RecordStopTask(Task.CompletedTask);
+					fixture.Gate.TryStop(static _ => Task.CompletedTask, out _);
 				}
 			},
 
@@ -297,7 +296,7 @@ public sealed class OperationGateTests
 		fixture.OperationGate.Begin(TestHost.IdentityOf(document), captureSnapshot: false);
 
 		lock (fixture.SyncRoot)
-			Assert.ThrowsExactly<InvalidOperationException>(() => fixture.Gate.TryBeginStop(out _, out _));
+			Assert.ThrowsExactly<InvalidOperationException>(() => fixture.Gate.TryStop(static _ => Task.CompletedTask, out _));
 	}
 
 	[TestMethod]

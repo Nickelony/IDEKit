@@ -97,8 +97,7 @@ public sealed class KeyedLatestRequestGate<TKey>
 
 		lock (_sync)
 		{
-			if (_admission.TryBeginStop(out _, out _))
-				_admission.RecordStopTask(Task.CompletedTask);
+			_ = _admission.TryStop(static _ => Task.CompletedTask, out _);
 
 			if (_requests.Count == 0)
 				return;

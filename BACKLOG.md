@@ -1731,8 +1731,8 @@ pseudo-language test proves switching, fallback and layout before the API is cal
 holds real Polish strings to test with. Tomb Editor takes the port in its markup mostly by changing a namespace.
 
 Done when a test of the key check fails on a key that does not resolve, a missing key is reported, `pt-BR` falls back
-to `pt` and then `en`, and a Polish plural selects its form by the CLDR rules. It is also done when a bad placeholder
-does not throw and a pseudo-language run switches the language and keeps the layout in both adapters.
+to `pt` and then `en`, a Polish plural selects its form by the CLDR rules, a bad placeholder does not throw, and a
+pseudo-language run switches the language and keeps the layout in both adapters.
 
 ## Nickelony.Toolkit.WorkspaceState
 
@@ -1821,9 +1821,9 @@ Add three parts:
 An external write to an open document with no unsaved changes becomes a reviewable change against the text before the
 reload; a document with unsaved changes keeps the existing conflict path.
 
-Done when a test keeps one hunk and undoes another in a change set over two files and a revert of the whole set
-restores both files byte for byte. It is also done when an external write to an open saved document shows as a
-reviewable change and a live drive of both sample heads reviews a change.
+Done when a test keeps one hunk and undoes another in a change set over two files, a revert of the whole set
+restores both files byte for byte, an external write to an open saved document shows as a reviewable change, and a
+live drive of both sample heads reviews a change.
 
 ### AGENT-3 - Code editor commands for the agent bridge
 **P3 · feature**

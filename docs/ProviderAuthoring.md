@@ -374,10 +374,9 @@ A feature the framework lacks is added to the framework as a slice of the same s
 3. An internal `{Feature}Provider` that implements the feature's language-feature contract:
    build a `DocumentRequestDescriptor` (the capability gate and the request), send it through
    `IDocumentRequestPipeline`, and map the response with the parser. The provider exposes it as a public
-   member that guards its arguments and passes the call on.
-   - A request-to-wire mapping of one statement stays inline. A longer one is a static `{Feature}ContextConversion`
-     beside the response parser, as `CompletionContextConversion` is, so the provider reads as a descriptor, a send
-     and a parse.
+   member that guards its arguments and passes the call on. A request-to-wire mapping of one statement stays inline.
+   A longer one is a static `{Feature}ContextConversion` beside the response parser, as `CompletionContextConversion`
+   is, so the provider reads as a descriptor, a send and a parse.
 4. The aggregate member. The feature contract lives in `Nickelony.CodeKit.LanguageFeatures` and
    `ILanguageServerFeatureProvider` inherits it, so the sealed `LanguageServerFeatureProvider` gains the public member
    in `LanguageServerFeatureProvider.Features.cs`, which calls the internal provider.
@@ -547,6 +546,8 @@ one, and never let an event for generation N affect generation N+1.
   waits for the connection to start. A close made after an open therefore closes the document that open opened.
 - A close or an open ends the updates of its document that still wait for the connection, so an update made
   before a close cannot recreate the record the close removed.
+- A rename takes the place of a call on both of its documents, so it applies after every earlier call on either
+  document, also while one of them waits for the connection to start.
 - A save reaches the server after every change the host made before it, and a call on another document never waits
   for it.
 

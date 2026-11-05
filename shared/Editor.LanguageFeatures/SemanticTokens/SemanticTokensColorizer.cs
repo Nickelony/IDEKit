@@ -68,9 +68,6 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 		_styleResolver = styleResolver;
 	}
 
-	/// <summary>The number of derived typefaces the colorizer holds for its bold and italic styles.</summary>
-	internal int DerivedTypefaceCount => _typefaceCache.Count;
-
 	/// <summary>Replaces the semantic tokens currently applied to the text view.</summary>
 	/// <param name="tokens">The semantic tokens to render; an empty collection clears the current tokens.</param>
 	/// <returns>

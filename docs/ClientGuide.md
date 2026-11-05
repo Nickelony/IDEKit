@@ -368,8 +368,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
   `Nickelony.Lsp.Provider`/`Nickelony.Lsp.Lua`). `LspMethodNames` holds the method strings
   those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
   methods and handles every server-to-client method itself.
-  - A payload a host builds itself must be serialized with `LspSerialization.ForPayloads()`, because the client
-    normalizes only the payloads it builds (capabilities, initialization options, settings).
+- **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only
+  the payloads it builds (capabilities, initialization options, settings).
 - **There is no restart or orderly stop method.** A restart is `EnsureStartedAsync` again after the connection was marked
   unhealthy (the documented restart contract), and stopping is disposal.
 - **Completion snippets stay raw.** The client forwards `insertTextFormat` and the snippet text untouched, so

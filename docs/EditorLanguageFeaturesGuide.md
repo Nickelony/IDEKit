@@ -154,7 +154,10 @@ after the final tabstop's text when the snippet carries one.
 The adapter applies no protocol sort text and renders no detail layout, so a host that styles its items or maps more
 protocol fields supplies its own `ICompletionData` through `CompletionPresenterHooks.CompletionItemFactory`.
 
-A deprecated item's label renders struck through without changing selection or committing.
+A deprecated item's label renders struck through without changing selection or committing. On WPF the adapter implements
+`INotifyPropertyChanged` and never raises it, because without the interface the list's binding keeps an item whose
+`Content` is an element, and the popup that shows it, alive for the life of the process; a host's own `ICompletionData`
+with element content does the same.
 
 The item's commit characters drive the input policy, and the item's `FilterText` (falling back to the
 label) is the filter key while the label stays the displayed content.
@@ -434,11 +437,13 @@ pointer source decides when the pointer rests, and the hover controller has no o
 
 ## The completion popup
 
-On WPF the completion list is shown in a `CompletionPopup`, a WPF `Popup` that stays open until the presenter closes
-it. The popup refuses the keyboard focus, so the text area keeps it; a click on an item selects it, a double click
-inserts it, and the mouse wheel over the editor scrolls the list. `ConfigureWindow` hands the host the popup, and its
-`CompletionList` carries the font, the item template and the other list settings
-(`window.CompletionList.FontSize = editor.FontSize`). A popup closes once and is never shown again.
+On WPF the completion list is shown in a `CompletionPopup`, a WPF `Popup` that stays open when the user clicks
+elsewhere. The rules below close it, each applied by the owner the table names. The popup refuses the keyboard focus,
+so the text area keeps it; a click on an item selects it, a double click inserts it, and the mouse wheel over the
+editor scrolls the list. `ConfigureWindow` hands the host the popup, and its `CompletionList` carries the font, the
+item template and the other list settings (`window.CompletionList.FontSize = editor.FontSize`). The list draws in the
+system message font, not in the font of the text area, so a host that wants the editor's font sets it there. A popup
+closes once and is never shown again.
 
 The popup sits below the line that holds the start of the replaced text, with its left edge at that start. It sits
 above the line when it does not fit below within the work area of the monitor that holds the line. It moves left
@@ -472,7 +477,9 @@ The popup closes by these rules:
 ## Completion window sizing and tooltips
 
 The completion window sizes to its items under its own item template, font and chrome, and the
-`CompletionWindowOptions` of the presentation set the limits:
+`CompletionWindowOptions` of the presentation set the limits. The font is the one the list carries when the presenter
+measures it, and a host sets it in `ConfigureWindow`. On WPF the list carries the system message font, not the font of
+the editor, so the first open measures the font that the open popup draws:
 
 - The presenter lays the items out in a probe list that copies the item template, the item container style,
   the font, the border and the scroll bar rules of the window's list, so each of them is part of the width.

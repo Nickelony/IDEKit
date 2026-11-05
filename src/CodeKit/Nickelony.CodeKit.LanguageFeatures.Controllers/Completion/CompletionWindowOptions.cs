@@ -31,8 +31,9 @@ public sealed record CompletionWindowOptions
 	/// <summary>The minimum width of the completion window, including its chrome; defaults to 420.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	/// <remarks>
-	/// A list whose items need less width than this value still gets a window of this width. The presenter rejects an options record
-	/// whose <see cref="MaxWidth"/> is smaller than this value, because the window could never honor this floor.
+	/// A list whose items need less width than this value still gets a window of this width. The value is the width of the whole window, so the list
+	/// inside it is narrower by the chrome. The presenter rejects an options record whose <see cref="MaxWidth"/> is smaller than this value,
+	/// because the window could never honor this floor.
 	/// </remarks>
 	public double MinWidth
 	{

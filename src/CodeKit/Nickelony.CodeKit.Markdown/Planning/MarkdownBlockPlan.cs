@@ -11,6 +11,8 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 /// </remarks>
 public abstract record MarkdownBlockPlan
 {
+	private protected MarkdownBlockPlan() { }
+
 	/// <summary>
 	/// Whether the element drops its top and bottom margin, because a tight list item or a table cell supplies the spacing around its blocks.
 	/// </summary>

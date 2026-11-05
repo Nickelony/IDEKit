@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
@@ -205,13 +206,48 @@ public sealed class CompletionPopupClosingTests
 	{
 		using ShownPopup shown = Show();
 
+		ToolTip tooltip = OpenTooltip(shown.Popup);
+
 		double before = shown.Popup.Popup.HorizontalOffset;
+
+		Point listBefore = shown.Popup.Frame.PointToScreen(default);
+		Point tooltipBefore = tooltip.PointToScreen(default);
 
 		shown.HostWindow.Left += 20.0;
 
 		// A popup does not follow its window, so the session changes the offset by a shift that no pixel shows, and the toolkit places the popup again.
 		DispatcherTestHelpers.PumpUntil(() => shown.Popup.Popup.HorizontalOffset != before);
 		Assert.IsTrue(shown.Popup.IsOpen);
+
+		Vector listMoved = shown.Popup.Frame.PointToScreen(default) - listBefore;
+		Assert.IsGreaterThan(0.0, listMoved.X, "The premise: the list moved with its window.");
+
+		// The tooltip is a popup of its own, so it moves with the list only when the session places it again too.
+		DispatcherTestHelpers.PumpUntil(() => IsSameMove(tooltip.PointToScreen(default) - tooltipBefore, listMoved));
+		Assert.IsTrue(tooltip.IsOpen);
+	}
+
+	[TestMethod]
+	public void LineScrolledWithinView_MovesTheOpenTooltipWithTheList()
+	{
+		string text = string.Join('\n', Enumerable.Range(0, 200).Select(index => "line " + index));
+		int startOffset = text.IndexOf("line 5", StringComparison.Ordinal);
+
+		using ShownPopup shown = Show(text, startOffset, endOffset: startOffset + 4);
+
+		ToolTip tooltip = OpenTooltip(shown.Popup);
+
+		Point listBefore = shown.Popup.Frame.PointToScreen(default);
+		Point tooltipBefore = tooltip.PointToScreen(default);
+
+		shown.Editor.ScrollToVerticalOffset(20.0);
+
+		DispatcherTestHelpers.PumpUntil(() => shown.Popup.Frame.PointToScreen(default) != listBefore);
+		Vector listMoved = shown.Popup.Frame.PointToScreen(default) - listBefore;
+		Assert.IsLessThan(0.0, listMoved.Y, "The premise: the list followed its line up.");
+
+		DispatcherTestHelpers.PumpUntil(() => IsSameMove(tooltip.PointToScreen(default) - tooltipBefore, listMoved));
+		Assert.IsTrue(tooltip.IsOpen);
 	}
 
 	[TestMethod]
@@ -242,4 +278,19 @@ public sealed class CompletionPopupClosingTests
 		Assert.AreEqual(0, shown.Popup.StartOffset);
 		Assert.IsTrue(shown.Editor.TextArea.StackedInputHandlers.IsEmpty);
 	}
+
+	// The tooltip is placed once it is loaded, so the positions a test reads come after the wait.
+	private static ToolTip OpenTooltip(CompletionPopup popup)
+	{
+		ToolTip tooltip = popup.Tooltip;
+
+		tooltip.Content = new TextBlock { Text = "documentation" };
+		tooltip.IsOpen = true;
+
+		DispatcherTestHelpers.PumpUntil(() => tooltip.IsLoaded);
+
+		return tooltip;
+	}
+
+	private static bool IsSameMove(Vector actual, Vector expected) => Math.Abs(actual.X - expected.X) < 0.5 && Math.Abs(actual.Y - expected.Y) < 0.5;
 }

@@ -14,6 +14,7 @@ using ImageSource = Avalonia.Media.IImage;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -45,7 +46,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <c>foo(a, b)</c> with the filter text <c>foo</c>, therefore matches a query for <c>foo</c>. The decorated label stays the displayed content.
 /// </para>
 /// </remarks>
+#if AVALONIAEDIT
 public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection
+#else
+public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection, INotifyPropertyChanged
+#endif
 {
 	private readonly bool _isDeprecated;
 	private readonly CompletionItemAdapterHooks? _hooks;
@@ -114,6 +119,15 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	/// <inheritdoc/>
 	public bool IsPreselected => Item.IsPreselected;
+
+#if !AVALONIAEDIT
+	// Never raised, because no property changes; WPF's binding otherwise keeps a deprecated item and its closed popup alive in a static table.
+	event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
+	{
+		add { }
+		remove { }
+	}
+#endif // !AVALONIAEDIT
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException">

@@ -100,8 +100,15 @@ internal class StoreTestHost
 					{
 						lock (syncRoot)
 						{
-							gate.TryBeginStop(out _, out _operations);
-							gate.RecordStopTask(Task.CompletedTask);
+							gate.TryStop(
+								operations =>
+								{
+									_operations = operations;
+									return Task.CompletedTask;
+								},
+
+								out _
+							);
 						}
 					}
 					catch (Exception exception)
