@@ -28,7 +28,7 @@ internal static class ReferenceResponseParser
 			LocationPayload referenceLocation = response[i];
 
 			if (
-				!DocumentUriConversion.TryGetLocalPath(referenceLocation.Uri, authority, out string filePath)
+				!FileUriConversion.TryGetPath(referenceLocation.Uri, authority, out string filePath)
 				|| !ProtocolRangeConversion.TryGetTextPositionRange(referenceLocation.Range, out TextPositionRange range)
 			)
 			{

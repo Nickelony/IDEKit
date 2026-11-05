@@ -37,7 +37,7 @@ internal readonly record struct DiagnosticsDocumentKey(bool IsLocalPath, string 
 	/// A remote authority becomes a UNC path here because the key only identifies a document and never opens it.
 	/// </remarks>
 	internal static DiagnosticsDocumentKey FromUri(string uri) =>
-		DocumentUriConversion.TryGetLocalPath(uri, FileUriAuthorityPolicy.AllowRemote, out string filePath) ? new(true, filePath) : new(false, uri);
+		FileUriConversion.TryGetPath(uri, FileUriAuthorityPolicy.AllowRemote, out string filePath) ? new(true, filePath) : new(false, uri);
 
 	private sealed class DiagnosticsDocumentKeyComparer(StringComparer pathComparer) : IEqualityComparer<DiagnosticsDocumentKey>
 	{

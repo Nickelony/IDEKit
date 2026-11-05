@@ -131,7 +131,7 @@ public sealed class DocumentSymbolResponseParserTests
 
 						location = new
 						{
-							uri = Nickelony.Lsp.Client.DocumentUriConversion.CreateFileUri(filePath),
+							uri = FileUriConversion.FromPath(filePath),
 							range = Range(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 11),
 						},
 					},
@@ -143,7 +143,7 @@ public sealed class DocumentSymbolResponseParserTests
 
 						location = new
 						{
-							uri = Nickelony.Lsp.Client.DocumentUriConversion.CreateFileUri(TestPaths.Script("other.lua")),
+							uri = FileUriConversion.FromPath(TestPaths.Script("other.lua")),
 							range = Range(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5),
 						},
 					},
@@ -188,7 +188,7 @@ public sealed class DocumentSymbolResponseParserTests
 
 						location = new
 						{
-							uri = Nickelony.Lsp.Client.DocumentUriConversion.CreateFileUri(TestPaths.Script("CASE.lua")),
+							uri = FileUriConversion.FromPath(TestPaths.Script("CASE.lua")),
 							range = Range(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 11),
 						},
 					},

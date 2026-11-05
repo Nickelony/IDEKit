@@ -18,8 +18,8 @@ public sealed class WorkspaceRootsTests
 
 		Assert.AreSequenceEqual([primary, secondary], roots.Paths);
 		Assert.HasCount(2, roots.Folders);
-		Assert.AreEqual(new WorkspaceFolder(DocumentUriConversion.CreateFileUri(primary), "Workspace"), roots.Folders[0]);
-		Assert.AreEqual(new WorkspaceFolder(DocumentUriConversion.CreateFileUri(secondary), "Secondary"), roots.Folders[1]);
+		Assert.AreEqual(new WorkspaceFolder(FileUriConversion.FromPath(primary), "Workspace"), roots.Folders[0]);
+		Assert.AreEqual(new WorkspaceFolder(FileUriConversion.FromPath(secondary), "Secondary"), roots.Folders[1]);
 		Assert.AreEqual(primary + ", " + secondary, roots.DisplayText);
 	}
 

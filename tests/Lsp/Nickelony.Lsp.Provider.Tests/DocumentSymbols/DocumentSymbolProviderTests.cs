@@ -110,7 +110,7 @@ public sealed class DocumentSymbolProviderTests
 
 						location = new
 						{
-							uri = DocumentUriConversion.CreateFileUri(filePath),
+							uri = FileUriConversion.FromPath(filePath),
 							range = new { start = new { line = 0, character = 6 }, end = new { line = 0, character = 11 } },
 						},
 					},
@@ -122,7 +122,7 @@ public sealed class DocumentSymbolProviderTests
 
 						location = new
 						{
-							uri = DocumentUriConversion.CreateFileUri(TestPaths.Script("other.lua")),
+							uri = FileUriConversion.FromPath(TestPaths.Script("other.lua")),
 							range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 5 } },
 						},
 					},

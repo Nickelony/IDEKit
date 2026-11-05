@@ -132,7 +132,7 @@ internal static class WorkspaceEditParser
 
 		foreach ((string uri, IReadOnlyList<TextEditPayload>? edits) in changes)
 		{
-			if (!DocumentUriConversion.TryGetLocalPath(uri, authority, out string filePath))
+			if (!FileUriConversion.TryGetPath(uri, authority, out string filePath))
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a change-map URI could not be resolved to a local file path (uri: '{Uri}').",
@@ -178,7 +178,7 @@ internal static class WorkspaceEditParser
 				return false; // Resource operations cannot be represented by the shared edit model (see WorkspaceEdit), so fail closed.
 			}
 
-			if (!DocumentUriConversion.TryGetLocalPath(documentChange.TextDocument?.Uri, authority, out string filePath))
+			if (!FileUriConversion.TryGetPath(documentChange.TextDocument?.Uri, authority, out string filePath))
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a document-change URI could not be resolved to a local file path (uri: '{Uri}').",

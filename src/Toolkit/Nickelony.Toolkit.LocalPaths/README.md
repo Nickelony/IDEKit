@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.LocalPaths
 
-**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, and find the casing a path has on disk.
+**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, find the casing a path has on disk, and convert a path to a `file:` URI and back.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.LocalPaths.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.LocalPaths)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -35,6 +35,15 @@ string entry = LocalPathResolver.Uncached.ResolveEntry(Path.Combine(projectFolde
 // both: <projectFolder>/Maps/Level.map
 ```
 
+A dropped file, a saved project or an agent's resource names a file as a `file:` URI. `FileUriConversion` builds one from a fully qualified path and reads one back with the same guards as `LocalPath`:
+
+```csharp
+string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");   // file:///C:/Maps/Level%201.map
+
+bool local = FileUriConversion.TryGetPath(uri, out string path);   // true, path is C:\Maps\Level 1.map
+bool remote = FileUriConversion.TryGetPath("file://server/share/a.map", out _); // false
+```
+
 ## Remarks
 
 - **A path must be fully qualified.** A relative path resolves against the current directory of the process, which would make its identity depend on ambient state, so `Normalize` and `LocalPathResolver` throw for it and `TryNormalize` returns `false`.
@@ -47,6 +56,8 @@ string entry = LocalPathResolver.Uncached.ResolveEntry(Path.Combine(projectFolde
 - **On a case-sensitive file system an existing entry wins.** A name that differs from an entry only in case resolves to that entry, so a path about to be created in another casing names the file that exists.
 - **`Resolve` lists every folder on the way.** The cost grows with the entry count of each ancestor, so a caller that holds the resolved folder calls `ResolveEntry`, and one that resolves many paths uses a new instance.
 - **`Uncached` sees every change and is safe to share.** `new LocalPathResolver()` lists each folder once and keeps the listing, so it never sees a file created after that, and it is not safe to share between threads; use one for a phase that writes no file.
+- **A remote authority is not a local path.** `TryGetPath` returns `false` for `file://server/share/a.map`, because a UNC path can make Windows authenticate to the machine the URI names. A call that passes `FileUriAuthorityPolicy.AllowRemote` gets the UNC path on Windows, and other platforms still return `false`. The empty and `localhost` authorities are local under either policy.
+- **`TryGetPath` never throws, and `FromPath` throws like `LocalPath.Normalize`.** A URI whose path the rules reject, such as a stream name or a device on Windows, returns `false`. `FromPath` escapes `%`, `#` and `?` itself, so a file name such as `a%41b.txt` survives the round trip.
 
 ## License
 

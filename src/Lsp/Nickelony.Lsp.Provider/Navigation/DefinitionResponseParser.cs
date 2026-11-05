@@ -29,7 +29,7 @@ internal static class DefinitionResponseParser
 			DefinitionTargetPayload target = targets[i];
 
 			if (
-				!DocumentUriConversion.TryGetLocalPath(target.Uri, authority, out string filePath)
+				!FileUriConversion.TryGetPath(target.Uri, authority, out string filePath)
 				|| !ProtocolRangeConversion.TryGetTextPositionRange(target.TargetRange, out TextPositionRange targetRange)
 			)
 			{

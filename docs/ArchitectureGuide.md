@@ -302,8 +302,8 @@ A rule that two families need lives in a package both reference, never in two ha
 Where one family must not reference the other (the client takes no `CodeKit` package, so it cannot take
 `Editor`, and a `Toolkit` package takes none either), the rule lives in a `Toolkit` leaf that references nothing:
 
-- The local-path identity rules are in `Nickelony.Toolkit.LocalPaths`, and `DocumentUriConversion` in the client
-  presents their file-URI side.
+- The local-path identity rules and the conversion between a path and a file URI (`FileUriConversion`) are in
+  `Nickelony.Toolkit.LocalPaths`.
 - The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is in
   `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation (`SharingViolationRetry`).
   The document store and the bookmark sidecar write through it, the document store's move and delete and the workspace

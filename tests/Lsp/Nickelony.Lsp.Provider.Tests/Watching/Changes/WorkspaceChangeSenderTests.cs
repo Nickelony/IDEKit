@@ -90,7 +90,7 @@ public sealed class WorkspaceChangeSenderTests
 		JsonElement changes = fixture.Client.GetLastNotificationParameters(WatchedFiles).GetProperty("changes");
 
 		Assert.AreEqual(3, changes.GetArrayLength());
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(TestPaths.Script("a.lua")), changes[0].GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(TestPaths.Script("a.lua")), changes[0].GetProperty("uri").GetString());
 		Assert.AreEqual((int)FileChangeType.Created, changes[0].GetProperty("type").GetInt32());
 		Assert.AreEqual((int)FileChangeType.Changed, changes[1].GetProperty("type").GetInt32());
 		Assert.AreEqual((int)FileChangeType.Deleted, changes[2].GetProperty("type").GetInt32());

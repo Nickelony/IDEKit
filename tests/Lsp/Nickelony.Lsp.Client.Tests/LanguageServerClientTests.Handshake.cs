@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client.Tests;
 
@@ -68,7 +69,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsTrue(initializeParameters.TryGetProperty("processId", out JsonElement processIdElement));
 		Assert.AreEqual(JsonValueKind.Number, processIdElement.ValueKind);
 		Assert.AreEqual(Environment.ProcessId, processIdElement.GetInt32());
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(TestPaths.Root), initializeParameters.GetProperty("rootUri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(TestPaths.Root), initializeParameters.GetProperty("rootUri").GetString());
 		Assert.AreEqual(JsonValueKind.Object, initializeParameters.GetProperty("capabilities").ValueKind);
 
 		(string? Method, string BodyJson) configurationMessage = writtenMessages.Single(message =>

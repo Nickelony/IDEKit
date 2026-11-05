@@ -109,7 +109,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 				state = new TrackedDocumentState(
 					new TrackedDocumentDescriptor(
 						FilePath: normalizedFilePath,
-						Uri: DocumentUriConversion.CreateFileUri(normalizedFilePath),
+						Uri: FileUriConversion.FromPath(normalizedFilePath),
 						content,
 						Version: 1,
 						IsOpen: true,

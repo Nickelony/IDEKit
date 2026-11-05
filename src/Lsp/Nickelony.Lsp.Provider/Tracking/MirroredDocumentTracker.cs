@@ -313,7 +313,7 @@ internal sealed class MirroredDocumentTracker
 			// The URI conversion is the one step that can throw, so it runs before the entry leaves the set: the
 			// invariant that an entry's key always equals its state's path (trimming removes entries by state.FilePath)
 			// then holds on every path.
-			string newUri = DocumentUriConversion.CreateFileUri(normalizedNewFilePath);
+			string newUri = FileUriConversion.FromPath(normalizedNewFilePath);
 
 			_documents.Remove(normalizedOldFilePath);
 			state.RenameDocument(normalizedNewFilePath, newUri, newDocumentId);

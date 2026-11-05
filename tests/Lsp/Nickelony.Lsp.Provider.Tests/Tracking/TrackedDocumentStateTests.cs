@@ -144,7 +144,7 @@ public sealed class TrackedDocumentStateTests
 		}
 	}
 
-	private static string FileUri(string fileName) => DocumentUriConversion.CreateFileUri(TestPaths.Script(fileName));
+	private static string FileUri(string fileName) => FileUriConversion.FromPath(TestPaths.Script(fileName));
 
 	public required TestContext TestContext { get; set; }
 }

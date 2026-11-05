@@ -628,7 +628,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 			reopenedDocumentUris.Add(didOpenNotifications[i].GetProperty("textDocument").GetProperty("uri").GetString()!);
 
 		Assert.AreSequenceEqual(
-			[DocumentUriConversion.CreateFileUri(primaryFilePath), DocumentUriConversion.CreateFileUri(secondaryFilePath)],
+			[FileUriConversion.FromPath(primaryFilePath), FileUriConversion.FromPath(secondaryFilePath)],
 			reopenedDocumentUris,
 			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);

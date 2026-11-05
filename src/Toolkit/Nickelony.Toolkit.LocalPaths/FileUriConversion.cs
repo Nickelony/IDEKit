@@ -1,15 +1,13 @@
-using Nickelony.Toolkit.LocalPaths;
+namespace Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.Lsp.Client;
-
-/// <summary>Converts between local file paths and the file URIs of the LSP's <c>DocumentUri</c>.</summary>
+/// <summary>Converts between local file paths and <c>file:</c> URIs, such as a dropped file or a resource an agent names.</summary>
 /// <remarks>
-/// The path side follows the shared local-path rules, which are fully qualified paths only: a relative path is rejected instead of being resolved
-/// against the process's current directory. A host that compares the resulting paths applies its own case policy.
+/// The path side follows the rules of <see cref="LocalPath"/>, which are fully qualified paths only: a relative path is rejected instead of being
+/// resolved against the process's current directory. A host that compares the resulting paths applies its own case policy.
 /// </remarks>
-public static class DocumentUriConversion
+public static class FileUriConversion
 {
-	/// <summary>Converts a fully qualified local file path into a normalized file URI for language-server requests.</summary>
+	/// <summary>Converts a fully qualified local file path into a normalized file URI.</summary>
 	/// <param name="filePath">The fully qualified local file path to convert.</param>
 	/// <returns>The absolute file URI.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
@@ -32,7 +30,7 @@ public static class DocumentUriConversion
 	/// exactly three slashes.
 	/// </para>
 	/// </remarks>
-	public static string CreateFileUri(string filePath)
+	public static string FromPath(string filePath)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
 		return BuildFileUri(LocalPath.Normalize(filePath));
@@ -46,12 +44,12 @@ public static class DocumentUriConversion
 	/// A file URI with a remote authority (<c>file://server/share/...</c>) is rejected, as <see cref="FileUriAuthorityPolicy.LocalOnly"/> says,
 	/// because a UNC path can make Windows authenticate to the machine a server named. An empty authority and the <c>localhost</c> authority
 	/// are local on every platform; a host that accepts a path on a network share passes <see cref="FileUriAuthorityPolicy.AllowRemote"/> to
-	/// <see cref="TryGetLocalPath(string?, FileUriAuthorityPolicy, out string)"/>.
+	/// <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
 	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream name or a device on Windows, is not a local path
 	/// either, so the method returns <see langword="false"/> and never throws.
 	/// </remarks>
-	public static bool TryGetLocalPath(string? uriText, out string normalizedFilePath) =>
-		TryGetLocalPath(uriText, FileUriAuthorityPolicy.LocalOnly, out normalizedFilePath);
+	public static bool TryGetPath(string? uriText, out string normalizedFilePath) =>
+		TryGetPath(uriText, FileUriAuthorityPolicy.LocalOnly, out normalizedFilePath);
 
 	/// <summary>Tries to extract and normalize a local file path from a file URI under a policy for its authority.</summary>
 	/// <param name="uriText">The file URI text.</param>
@@ -64,7 +62,7 @@ public static class DocumentUriConversion
 	/// (<c>file:///%5C%5Cserver%5Cshare%5Ca.lua</c>). The empty and <c>localhost</c> authorities are local under either policy. A caller that only
 	/// matches the result against a document it already tracks, and never opens it, may accept a remote authority.
 	/// </remarks>
-	public static bool TryGetLocalPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
+	public static bool TryGetPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
 	{
 		normalizedFilePath = string.Empty;
 
@@ -91,7 +89,7 @@ public static class DocumentUriConversion
 	/// <returns>The absolute file URI.</returns>
 	/// <remarks>
 	/// Internal so the platform-shaped URI construction can be tested with POSIX and UNC inputs on every platform; the production entry point
-	/// is <see cref="CreateFileUri"/>.
+	/// is <see cref="FromPath"/>.
 	/// </remarks>
 	internal static string BuildFileUri(string normalizedPath)
 	{
@@ -124,7 +122,7 @@ public static class DocumentUriConversion
 	/// </exception>
 	/// <remarks>
 	/// Internal so the authority policy can be tested with POSIX and UNC inputs on every platform; the production entry point
-	/// is <see cref="TryGetLocalPath(string?, FileUriAuthorityPolicy, out string)"/>.
+	/// is <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
 	/// </remarks>
 	internal static string NormalizeLocalPath(Uri uri, bool supportsUncAuthority)
 	{

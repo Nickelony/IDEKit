@@ -161,8 +161,8 @@ public sealed class InitializeParamsBuilderTests
 		Assert.HasCount(1, workspaceFolders);
 		Assert.AreEqual(expectedWorkspaceRoot, initializationOptions.GetProperty("workspace").GetString());
 		Assert.AreEqual(1, initializationOptions.GetProperty("rootCount").GetInt32());
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(expectedWorkspaceRoot), initializeParams.RootUri);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(expectedWorkspaceRoot), workspaceFolders[0].Uri);
+		Assert.AreEqual(FileUriConversion.FromPath(expectedWorkspaceRoot), initializeParams.RootUri);
+		Assert.AreEqual(FileUriConversion.FromPath(expectedWorkspaceRoot), workspaceFolders[0].Uri);
 		Assert.AreEqual("Workspace", workspaceFolders[0].Name);
 	}
 
@@ -177,10 +177,10 @@ public sealed class InitializeParamsBuilderTests
 		string expectedSecondaryRoot = LocalPath.Normalize(TestPaths.SecondaryRoot);
 
 		Assert.HasCount(2, workspaceFolders);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(expectedPrimaryRoot), initializeParams.RootUri);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(expectedPrimaryRoot), workspaceFolders[0].Uri);
+		Assert.AreEqual(FileUriConversion.FromPath(expectedPrimaryRoot), initializeParams.RootUri);
+		Assert.AreEqual(FileUriConversion.FromPath(expectedPrimaryRoot), workspaceFolders[0].Uri);
 		Assert.AreEqual("Workspace", workspaceFolders[0].Name);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(expectedSecondaryRoot), workspaceFolders[1].Uri);
+		Assert.AreEqual(FileUriConversion.FromPath(expectedSecondaryRoot), workspaceFolders[1].Uri);
 		Assert.AreEqual("Secondary", workspaceFolders[1].Name);
 	}
 

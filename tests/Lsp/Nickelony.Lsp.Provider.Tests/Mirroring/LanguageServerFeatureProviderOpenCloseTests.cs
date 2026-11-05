@@ -37,7 +37,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 
 		JsonElement textDocument = client.GetLastRequestParameters(SemanticTokensMethod).GetProperty("textDocument");
 
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(s_filePath), textDocument.GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(s_filePath), textDocument.GetProperty("uri").GetString());
 	}
 
 	[TestMethod]
@@ -88,7 +88,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 
 		JsonElement parameters = client.GetLastNotificationParameters(DidChangeMethod);
 
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(s_filePath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(s_filePath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
 	}
 
 	[TestMethod]
@@ -117,7 +117,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 
 		JsonElement textDocument = client.GetLastRequestParameters(HoverMethod).GetProperty("textDocument");
 
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(s_filePath), textDocument.GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(s_filePath), textDocument.GetProperty("uri").GetString());
 	}
 
 	[TestMethod]

@@ -33,7 +33,7 @@ A language package sits on the framework packages:
   lifecycle rules a provider honors. The feature contracts it inherits live in
   `Nickelony.CodeKit.LanguageFeatures`.
 - `Nickelony.Lsp.Client` holds the LSP connection: process launch and JSON-RPC hosting, the initialize
-  handshake, the capability snapshot and the file-URI conversion (`DocumentUriConversion`).
+  handshake and the capability snapshot.
 - `Nickelony.Lsp.Protocol` holds the protocol payloads, one folder per feature, and the serializer options that
   read and write them.
 
@@ -426,8 +426,8 @@ disposed after the provider stopped listening to it.
 - Normalize every host-supplied path at the public boundary with `LocalPath.TryNormalize`; an unusable path,
   which includes a relative one, is a no-op or empty result, never a throw. Work with normalized paths
   internally (dictionary keys, routing, comparisons).
-- Convert to protocol URIs with `DocumentUriConversion.CreateFileUri(normalizedPath)` and back with
-  `DocumentUriConversion.TryGetLocalPath`, which rejects a remote authority unless the call passes
+- Convert to protocol URIs with `FileUriConversion.FromPath(normalizedPath)` and back with
+  `FileUriConversion.TryGetPath`, which rejects a remote authority unless the call passes
   `FileUriAuthorityPolicy.AllowRemote`. The framework compares document paths through
   `LanguageServerFeatureProviderOptions.PathComparison`, which defaults to
   `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive). A language package

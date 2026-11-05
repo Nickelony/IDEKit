@@ -50,7 +50,7 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/documentSymbol");
 
 		Assert.AreEqual(
-			Nickelony.Lsp.Client.DocumentUriConversion.CreateFileUri(filePath),
+			FileUriConversion.FromPath(filePath),
 			parameters.GetProperty("textDocument").GetProperty("uri").GetString()
 		);
 

@@ -227,7 +227,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		JsonElement lastClose = fixture.Client.GetLastNotificationParameters(DidClose).GetProperty("textDocument");
 
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(newPath), lastClose.GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(newPath), lastClose.GetProperty("uri").GetString());
 		Assert.IsFalse(fixture.PendingCloses.IsPending(newPath));
 		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(newPath));
 	}
@@ -276,7 +276,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		JsonElement lastClose = fixture.Client.GetLastNotificationParameters(DidClose).GetProperty("textDocument");
 
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(newPath), lastClose.GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(newPath), lastClose.GetProperty("uri").GetString());
 		Assert.IsFalse(fixture.PendingCloses.IsPending(newPath));
 		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(newPath));
 	}
@@ -461,7 +461,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		JsonElement close = fixture.Client.GetLastNotificationParameters(DidClose).GetProperty("textDocument");
 
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(olderPath), close.GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(olderPath), close.GetProperty("uri").GetString());
 		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(olderPath));
 		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newerPath));
 	}

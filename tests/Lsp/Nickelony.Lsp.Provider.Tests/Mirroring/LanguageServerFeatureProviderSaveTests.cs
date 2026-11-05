@@ -29,7 +29,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		JsonElement parameters = client.GetLastNotificationParameters(DidSaveMethod);
 
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(s_filePath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(s_filePath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
 		Assert.IsFalse(parameters.TryGetProperty("text", out _));
 	}
 
@@ -279,6 +279,6 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		JsonElement parameters = client.GetLastNotificationParameters(DidSaveMethod);
 
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(renamedPath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.AreEqual(FileUriConversion.FromPath(renamedPath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
 	}
 }

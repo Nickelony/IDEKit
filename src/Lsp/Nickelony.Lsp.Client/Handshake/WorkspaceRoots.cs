@@ -37,7 +37,7 @@ internal sealed class WorkspaceRoots
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
 
 		for (int i = 0; i < normalizedPaths.Length; i++)
-			folders[i] = new WorkspaceFolder(DocumentUriConversion.CreateFileUri(normalizedPaths[i]), GetFolderName(normalizedPaths[i]));
+			folders[i] = new WorkspaceFolder(FileUriConversion.FromPath(normalizedPaths[i]), GetFolderName(normalizedPaths[i]));
 
 		return new WorkspaceRoots(Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders));
 	}

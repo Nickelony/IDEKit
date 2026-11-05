@@ -54,7 +54,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/codeAction");
 
 		Assert.AreEqual(
-			Nickelony.Lsp.Client.DocumentUriConversion.CreateFileUri(filePath),
+			FileUriConversion.FromPath(filePath),
 			parameters.GetProperty("textDocument").GetProperty("uri").GetString()
 		);
 

@@ -121,7 +121,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	private static FileChange Change(string root, string fileName, FileChangeKind kind = FileChangeKind.Changed) =>
 		new(Path.Combine(root, fileName), kind);
 
-	private static string Uri(FileChange change) => DocumentUriConversion.CreateFileUri(change.FilePath);
+	private static string Uri(FileChange change) => FileUriConversion.FromPath(change.FilePath);
 
 	[TestMethod]
 	public async Task EnsureWorkspaceFileWatcherStartedAsync_StartsTheWatcherOfEveryRootInOrderAndCapturesEachBaseline()

@@ -17,7 +17,7 @@ public sealed class DocumentNotificationSenderTests
 	private static MirroredDocumentSnapshot CreateDocument(string content = "local a = 1", int version = 1)
 	{
 		string filePath = TestPaths.Script("a.lua");
-		return new MirroredDocumentSnapshot(filePath, uri: DocumentUriConversion.CreateFileUri(filePath), content, version);
+		return new MirroredDocumentSnapshot(filePath, uri: FileUriConversion.FromPath(filePath), content, version);
 	}
 
 	private static Task<bool> SendChangeAsync(

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
@@ -20,7 +21,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		);
 
 		Assert.AreEqual("solution/open", notification.Method);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(solutionPath), ReadParameters(notification)["solution"]?.GetValue<string>());
+		Assert.AreEqual(FileUriConversion.FromPath(solutionPath), ReadParameters(notification)["solution"]?.GetValue<string>());
 	}
 
 	[TestMethod]
@@ -43,7 +44,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		Assert.AreEqual("project/open", notification.Method);
 
-		Assert.AreSequenceEqual([DocumentUriConversion.CreateFileUri(app), DocumentUriConversion.CreateFileUri(library)], ReadProjects(notification));
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(app), FileUriConversion.FromPath(library)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -61,7 +62,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		);
 
 		Assert.AreEqual("project/open", notification.Method);
-		Assert.AreSequenceEqual([DocumentUriConversion.CreateFileUri(app)], ReadProjects(notification));
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(app)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -80,7 +81,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			)
 		);
 
-		Assert.AreSequenceEqual([DocumentUriConversion.CreateFileUri(legacy)], ReadProjects(notification));
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(legacy)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -100,7 +101,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [first.Path, second.Path], CancellationToken.None)
 		);
 
-		Assert.AreSequenceEqual([DocumentUriConversion.CreateFileUri(shallow)], ReadProjects(notification));
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(shallow)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -143,7 +144,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None)
 		);
 
-		Assert.AreSequenceEqual([DocumentUriConversion.CreateFileUri(first), DocumentUriConversion.CreateFileUri(second)], ReadProjects(notification));
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(first), FileUriConversion.FromPath(second)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -169,7 +170,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None)
 		);
 
-		Assert.AreSequenceEqual([DocumentUriConversion.CreateFileUri(deep)], ReadProjects(notification));
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(deep)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -188,7 +189,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [first.Path, second.Path], CancellationToken.None)
 		);
 
-		Assert.AreSequenceEqual([DocumentUriConversion.CreateFileUri(inFirst)], ReadProjects(notification));
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(inFirst)], ReadProjects(notification));
 	}
 
 	[TestMethod]
@@ -234,7 +235,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		SessionStartNotification notification = Assert.ContainsSingle(profile.Hooks.BuildSessionStartNotifications([root.Path], CancellationToken.None));
 
 		Assert.AreEqual("solution/open", notification.Method);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(solutionPath), ReadParameters(notification)["solution"]?.GetValue<string>());
+		Assert.AreEqual(FileUriConversion.FromPath(solutionPath), ReadParameters(notification)["solution"]?.GetValue<string>());
 	}
 
 	private static string CreateFile(string root, params string[] relativeParts)

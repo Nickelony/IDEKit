@@ -1,4 +1,4 @@
-namespace Nickelony.Lsp.Client;
+namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>Chooses what a file URI with a remote authority (<c>file://server/share/a.lua</c>) becomes.</summary>
 /// <remarks>

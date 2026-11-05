@@ -78,7 +78,7 @@ internal static class DocumentSymbolResponseParser
 		{
 			// The path is only compared with the outlined document and is never opened.
 			if (
-				!DocumentUriConversion.TryGetLocalPath(location.Uri, FileUriAuthorityPolicy.AllowRemote, out string locationFilePath)
+				!FileUriConversion.TryGetPath(location.Uri, FileUriAuthorityPolicy.AllowRemote, out string locationFilePath)
 				|| !pathComparison.Comparer.Equals(locationFilePath, normalizedFilePath)
 			)
 			{

@@ -305,11 +305,11 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
   that names another machine, as VS Code blocks UNC hosts unless the user allows them.
 - **A host on a network share allows remote authorities.** A host whose workspace sits on a network share sets
   `FileUriAuthorityPolicy.AllowRemote`, which turns such a URI into a UNC path on Windows and still rejects it on other
-  platforms. `DocumentUriConversion.TryGetLocalPath` is `LocalOnly` too unless a call passes the policy. The empty and
+  platforms. `FileUriConversion.TryGetPath` is `LocalOnly` too unless a call passes the policy. The empty and
   `localhost` authorities are local under either policy.
 - **A stream or a device is rejected, and nothing else is screened.** On Windows, `LocalPath.Normalize` throws
   `NotSupportedException` for a colon after the volume identifier (`a.lua:stream`) and for a path that the operating
-  system resolves into the device namespace (`c:\NUL`). `DocumentUriConversion.TryGetLocalPath` returns `false` for
+  system resolves into the device namespace (`c:\NUL`). `FileUriConversion.TryGetPath` returns `false` for
   such a URI, so the provider drops that location, symbol or edit as it drops any URI it cannot map. The library keeps
   no list of reserved device names, because which names are devices depends on the Windows version: a name that the
   running version treats as an ordinary file name, such as `CON` on a recent one, reaches the host as a local path.
@@ -336,7 +336,7 @@ imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `
 | Fuzzy matching, word matching and approximate matching | `Nickelony.Toolkit.FuzzyMatching` | `Nickelony.Toolkit.FuzzyMatching` |
 | Latest-wins request gates, request lifetimes, debouncing, the stop gate, callback containment and the UI-dispatcher contract | `Nickelony.Toolkit.AsyncCoordination` | `Nickelony.Toolkit.AsyncCoordination.Requests`, `Nickelony.Toolkit.AsyncCoordination.Threading`, `Nickelony.Toolkit.AsyncCoordination.Callbacks` |
 | The UI-dispatcher contract over the UI thread of WPF or Avalonia, for a host with no code editor | `Nickelony.Toolkit.AsyncCoordination.{Engine}`; NuGet brings `Nickelony.Toolkit.AsyncCoordination` | `Nickelony.Toolkit.AsyncCoordination.{Engine}` and `Nickelony.Toolkit.AsyncCoordination.Threading` |
-| Local path normalization, comparison and on-disk casing | `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.LocalPaths` |
+| Local path normalization, comparison, on-disk casing and file-URI conversion | `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.LocalPaths` |
 | Writing a file so that a crash or a failed write leaves the old file or the complete new one | `Nickelony.Toolkit.AtomicFiles` | `Nickelony.Toolkit.AtomicFiles` |
 | The state of a project folder: where it lives, a key for each document, and named state files that are read and written whole | `Nickelony.Toolkit.WorkspaceState`; NuGet brings `Nickelony.Toolkit.AtomicFiles` and `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.WorkspaceState` |
 | Quick pick, command palette and quick open | `Nickelony.Toolkit.QuickPick`, and `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`; `Nickelony.Toolkit.QuickPick.Files` for the file list, `Nickelony.Toolkit.QuickPick.Commands` for the command mode and `Nickelony.CodeKit.LanguageFeatures.Controllers` for the go to line, open editors and symbol modes | `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`, `Nickelony.Toolkit.QuickPick.Files`, `Nickelony.Toolkit.QuickPick.Commands`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation`, `Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols` and `Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols` |

@@ -18,7 +18,7 @@ payload machinery. It references no editor or IDE package, so a protocol-only ho
 StreamJsonRpc, the logging abstractions and `Nickelony.Toolkit.LocalPaths`.
 
 The client takes the local-path rules of `LocalPath` from `Nickelony.Toolkit.LocalPaths`, which references
-nothing, and `DocumentUriConversion` converts between those paths and file URIs. `TryGetLocalPath` returns `false`
+nothing, and its `FileUriConversion` converts between those paths and file URIs. `TryGetPath` returns `false`
 instead of throwing for a URI whose path the rules reject, and for a file URI with a remote authority
 (`file://server/share/a.lua`) unless the call passes `FileUriAuthorityPolicy.AllowRemote`, because a UNC path can make
 Windows authenticate to the machine a server named. A host whose workspace sits on a network share opts back in with

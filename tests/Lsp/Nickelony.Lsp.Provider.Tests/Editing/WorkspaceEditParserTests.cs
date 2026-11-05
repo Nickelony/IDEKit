@@ -235,12 +235,12 @@ public sealed class WorkspaceEditParserTests
 		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
-				[DocumentUriConversion.CreateFileUri(firstPath)] =
+				[FileUriConversion.FromPath(firstPath)] =
 				[
 					CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: "first"),
 				],
 
-				[DocumentUriConversion.CreateFileUri(secondPath)] =
+				[FileUriConversion.FromPath(secondPath)] =
 				[
 					CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: "second"),
 				],
@@ -586,9 +586,9 @@ public sealed class WorkspaceEditParserTests
 	private static (string Uri, string FilePath) CreateTarget(string fileName)
 	{
 		string filePath = Path.Combine(Path.GetTempPath(), fileName);
-		string uri = DocumentUriConversion.CreateFileUri(filePath);
+		string uri = FileUriConversion.FromPath(filePath);
 
-		DocumentUriConversion.TryGetLocalPath(uri, out string normalizedPath);
+		FileUriConversion.TryGetPath(uri, out string normalizedPath);
 
 		return (uri, normalizedPath);
 	}

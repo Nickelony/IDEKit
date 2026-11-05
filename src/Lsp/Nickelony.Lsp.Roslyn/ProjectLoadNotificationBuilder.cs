@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Roslyn;
 
@@ -77,7 +78,7 @@ internal static class ProjectLoadNotificationBuilder
 				notifications.Add(
 					new SessionStartNotification(
 						SolutionOpenMethod,
-						new JsonObject { ["solution"] = DocumentUriConversion.CreateFileUri(solutionFilePath) }
+						new JsonObject { ["solution"] = FileUriConversion.FromPath(solutionFilePath) }
 					)
 				);
 
@@ -100,7 +101,7 @@ internal static class ProjectLoadNotificationBuilder
 			var projects = new JsonArray();
 
 			for (int i = 0; i < projectFilePaths.Count; i++)
-				projects.Add(DocumentUriConversion.CreateFileUri(projectFilePaths[i]));
+				projects.Add(FileUriConversion.FromPath(projectFilePaths[i]));
 
 			notifications.Add(new SessionStartNotification(ProjectOpenMethod, new JsonObject { ["projects"] = projects }));
 		}

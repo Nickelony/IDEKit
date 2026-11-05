@@ -74,7 +74,7 @@ internal sealed class DocumentRequestPipeline(
 			// response value: a non-nullable struct response never compares equal to null, so a null check would
 			// silently parse a default value instead of returning the fallback value.
 			var document = new RequestedDocument(normalizedFilePath, documentText);
-			var textDocument = new TextDocumentIdentifier(DocumentUriConversion.CreateFileUri(normalizedFilePath));
+			var textDocument = new TextDocumentIdentifier(FileUriConversion.FromPath(normalizedFilePath));
 
 			// A document-scoped request has no offset and sends the default position, which its parameter builder ignores.
 			TextPosition position = request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default;

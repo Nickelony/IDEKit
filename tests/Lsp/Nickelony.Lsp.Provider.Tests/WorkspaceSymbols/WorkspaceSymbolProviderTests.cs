@@ -10,7 +10,7 @@ public sealed class WorkspaceSymbolProviderTests
 {
 	private const long Generation = 5;
 
-	private static string UriOf(string name) => DocumentUriConversion.CreateFileUri(TestPaths.Script(name));
+	private static string UriOf(string name) => FileUriConversion.FromPath(TestPaths.Script(name));
 
 	private static object RangeOf(int line, int start, int end) =>
 		new { start = new { line, character = start }, end = new { line, character = end } };

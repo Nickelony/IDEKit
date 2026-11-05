@@ -70,7 +70,7 @@ internal sealed class WorkspaceChangeSender
 				shouldRefreshConfiguration = RequiresConfigurationRefresh(change.FilePath);
 
 			payloads.Add(
-				new FileEventPayload(DocumentUriConversion.CreateFileUri(change.FilePath), ProtocolFileChangeConversion.ToProtocol(change.Kind))
+				new FileEventPayload(FileUriConversion.FromPath(change.FilePath), ProtocolFileChangeConversion.ToProtocol(change.Kind))
 			);
 		}
 

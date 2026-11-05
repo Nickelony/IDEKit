@@ -1,4 +1,8 @@
 #nullable enable
+Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
+Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.AllowRemote = 1 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
+Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.LocalOnly = 0 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
+Nickelony.Toolkit.LocalPaths.FileUriConversion
 Nickelony.Toolkit.LocalPaths.LocalPath
 Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Comparer.get -> System.StringComparer!
@@ -14,6 +18,9 @@ Nickelony.Toolkit.LocalPaths.LocalPathResolver.LocalPathResolver() -> void
 Nickelony.Toolkit.LocalPaths.LocalPathResolver.Resolve(string! path) -> string!
 Nickelony.Toolkit.LocalPaths.LocalPathResolver.ResolveEntry(string! folderPath, string! name) -> string!
 override Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.GetHashCode() -> int
+static Nickelony.Toolkit.LocalPaths.FileUriConversion.FromPath(string! filePath) -> string!
+static Nickelony.Toolkit.LocalPaths.FileUriConversion.TryGetPath(string? uriText, Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy authority, out string! normalizedFilePath) -> bool
+static Nickelony.Toolkit.LocalPaths.FileUriConversion.TryGetPath(string? uriText, out string! normalizedFilePath) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.DescribeFolder(System.Collections.Generic.IReadOnlyList<string!>! normalizedRoots, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> string?
 static Nickelony.Toolkit.LocalPaths.LocalPath.IsDirectoryOrDescendant(string! normalizedPath, string! normalizedDirectory, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.Normalize(string! path) -> string!

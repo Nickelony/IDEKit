@@ -1,4 +1,4 @@
-namespace Nickelony.Lsp.Client.Tests;
+namespace Nickelony.Toolkit.LocalPaths.Tests;
 
 [TestClass]
 public sealed class EnumValueStabilityTests

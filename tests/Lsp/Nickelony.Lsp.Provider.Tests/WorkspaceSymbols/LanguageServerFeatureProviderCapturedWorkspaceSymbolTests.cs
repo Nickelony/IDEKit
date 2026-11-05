@@ -42,7 +42,7 @@ public sealed class LanguageServerFeatureProviderCapturedWorkspaceSymbolTests
 
 	private async Task<IReadOnlyList<WorkspaceSymbol>> ListAsync(string answer)
 	{
-		using var client = new FakeStatefulLanguageServerClient { WorkspaceSymbolResponse = JsonDocument.Parse(answer.Replace("WORKSPACE_URI", DocumentUriConversion.CreateFileUri(TestPaths.Root), StringComparison.Ordinal)).RootElement.Clone() };
+		using var client = new FakeStatefulLanguageServerClient { WorkspaceSymbolResponse = JsonDocument.Parse(answer.Replace("WORKSPACE_URI", FileUriConversion.FromPath(TestPaths.Root), StringComparison.Ordinal)).RootElement.Clone() };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		return await provider.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("spawn"), TestContext.CancellationToken);

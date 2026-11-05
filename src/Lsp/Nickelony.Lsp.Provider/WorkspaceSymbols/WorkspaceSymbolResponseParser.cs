@@ -69,7 +69,7 @@ internal static class WorkspaceSymbolResponseParser
 		if (string.IsNullOrWhiteSpace(payload.Name) || payload.Location is not WorkspaceSymbolLocationPayload location)
 			return null;
 
-		if (!DocumentUriConversion.TryGetLocalPath(location.Uri, authority, out string filePath))
+		if (!FileUriConversion.TryGetPath(location.Uri, authority, out string filePath))
 		{
 			logger.LogDebug("Dropping workspace symbol '{Name}' because its URI '{Uri}' is no local file.", LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters), LoggedServerText.Cut(location.Uri, maxLoggedTextCharacters));
 			return null;

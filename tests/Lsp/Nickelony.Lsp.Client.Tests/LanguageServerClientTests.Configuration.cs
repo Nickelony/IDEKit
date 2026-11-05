@@ -143,7 +143,7 @@ public sealed partial class LanguageServerClientTests
 		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
 
 		Assert.HasCount(1, workspaceFolders);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(@"C:\"), workspaceFolders[0].Uri);
+		Assert.AreEqual(FileUriConversion.FromPath(@"C:\"), workspaceFolders[0].Uri);
 
 		// A drive root has no file name; the folder name is the root path itself, not the misleading "C:".
 		Assert.AreEqual(@"C:\", workspaceFolders[0].Name);
@@ -201,9 +201,9 @@ public sealed partial class LanguageServerClientTests
 		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
 
 		Assert.HasCount(2, workspaceFolders);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(LocalPath.Normalize(TestPaths.Root)), workspaceFolders[0].Uri);
+		Assert.AreEqual(FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.Root)), workspaceFolders[0].Uri);
 		Assert.AreEqual("Workspace", workspaceFolders[0].Name);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(LocalPath.Normalize(TestPaths.SecondaryRoot)), workspaceFolders[1].Uri);
+		Assert.AreEqual(FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.SecondaryRoot)), workspaceFolders[1].Uri);
 		Assert.AreEqual("Secondary", workspaceFolders[1].Name);
 	}
 
