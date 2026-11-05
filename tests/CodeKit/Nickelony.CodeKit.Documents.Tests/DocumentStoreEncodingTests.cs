@@ -1,7 +1,9 @@
+using System.Reflection;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -18,8 +20,9 @@ public sealed class DocumentStoreEncodingTests
 
 	private static TextEncoding ShiftJis => TextEncoding.FromCodePage(932);
 
-	// No provider serves this code page, so the process cannot resolve it whichever providers the test assembly registered.
-	private static TextEncoding Unresolvable => new(4242);
+	// No provider serves this code page, so the process cannot resolve it whichever providers the test assembly registered. Only an internal
+	// constructor of the encoding names a code page without resolving it, so the test reaches it by reflection.
+	private static TextEncoding Unresolvable { get; } = (TextEncoding)typeof(TextEncoding).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [typeof(int)])!.Invoke([4242]);
 
 	public required TestContext TestContext { get; set; }
 

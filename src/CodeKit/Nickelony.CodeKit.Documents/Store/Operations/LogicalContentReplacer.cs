@@ -32,7 +32,7 @@ internal sealed class LogicalContentReplacer
 	{
 		// The shared codec validation rejects a byte-order mark that the encoding has none of here so an
 		// unencodable format never reaches the tracked document, where every later commit would fail.
-		DocumentTextCodec.EnsureEncodable(request.FileFormat, "request.FileFormat");
+		request.FileFormat.EnsureEncodable("request.FileFormat");
 
 		lock (_syncRoot)
 		{

@@ -1,21 +1,20 @@
 using System.Buffers;
 using System.Collections.Concurrent;
 using System.Text;
-using Nickelony.CodeKit.Documents.Failures;
 
-namespace Nickelony.CodeKit.Documents.FileSystem;
+namespace Nickelony.Toolkit.TextFiles;
 
-/// <summary>Identifies the text encoding that decodes or persists a document, by code page.</summary>
+/// <summary>Identifies the text encoding that decodes or persists a text file, by code page.</summary>
 /// <remarks>
 /// <para>
-/// Two values are equal when their code pages are, and the default value is UTF-8, so a default <see cref="TextFileFormat"/> reads and writes UTF-8.
+/// Two values are equal when their code pages are, and the default value is UTF-8, so a default value reads and writes UTF-8.
 /// UTF-32 and UTF-7 are not text-file encodings, and <see cref="FromCodePage"/> does not accept them.
 /// </para>
 /// <para>
 /// An encoding that the runtime does not build in, such as Windows-1252 or Shift-JIS, needs the host
 /// to call <c>Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)</c> once at startup. The library never registers a provider,
 /// because that is a process-wide side effect. <see cref="FromCodePage"/> throws when the process cannot resolve the encoding, whereas a preset
-/// resolves at its first decode or encode, where the failure is the <c>EncodingUnavailable</c> failure code of the operation, so a host can name
+/// resolves at its first decode or encode, where the failure is an <see cref="EncodingUnavailableException"/>, so a host can name
 /// <see cref="Windows1252"/> before it registers the provider. Nothing is cached for an encoding that failed to resolve, so the operation succeeds
 /// once the host registers the provider.
 /// </para>
@@ -36,10 +35,14 @@ public readonly struct TextEncoding : IEquatable<TextEncoding>
 	private const string ProviderHint =
 		"The encoding needs a registered code-page provider: call Encoding.RegisterProvider(CodePagesEncodingProvider.Instance) during startup.";
 
+	private static readonly byte[] s_utf8ByteOrderMark = [0xEF, 0xBB, 0xBF];
+	private static readonly byte[] s_utf16LittleEndianByteOrderMark = [0xFF, 0xFE];
+	private static readonly byte[] s_utf16BigEndianByteOrderMark = [0xFE, 0xFF];
+
 	// The resolved data of each code page. A failed resolution adds nothing, so a host that registers the provider later recovers.
 	private static readonly ConcurrentDictionary<int, Profile> s_profiles = new();
 
-	// Zero stands for UTF-8, so default(TextEncoding), and with it a default TextFileFormat, is UTF-8.
+	// Zero stands for UTF-8, so default(TextEncoding) is UTF-8.
 	private readonly int _codePage;
 
 	internal TextEncoding(int codePage) => _codePage = codePage == Utf8CodePage ? 0 : codePage;
@@ -86,6 +89,25 @@ public readonly struct TextEncoding : IEquatable<TextEncoding>
 				return $"Windows-{CodePage}";
 
 			return s_profiles.TryGetValue(CodePage, out Profile? profile) ? profile.Strict.EncodingName : $"Code page {CodePage}";
+		}
+	}
+
+	/// <summary>Whether a file in this encoding can start with a byte-order mark.</summary>
+	/// <remarks>UTF-8 and UTF-16 can, and no other encoding has a byte-order mark.</remarks>
+	public bool SupportsByteOrderMark => ByteOrderMark is not null;
+
+	/// <summary>The bytes of the byte-order mark; <see langword="null"/> for an encoding that has none.</summary>
+	internal byte[]? ByteOrderMark
+	{
+		get
+		{
+			if (this == Utf8)
+				return s_utf8ByteOrderMark;
+
+			if (this == Utf16LittleEndian)
+				return s_utf16LittleEndianByteOrderMark;
+
+			return this == Utf16BigEndian ? s_utf16BigEndianByteOrderMark : null;
 		}
 	}
 

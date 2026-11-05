@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -15,7 +16,7 @@ public sealed class DocumentStoreRoundTripTests
 		string filePath = Path.Combine(temp.Path, "script.lua");
 		TextFileFormat format = new(TextEncoding.Utf8, true, LineTerminatorStyle.Lf);
 
-		File.WriteAllBytes(filePath, DocumentTextCodec.Encode("one", format));
+		File.WriteAllBytes(filePath, TextFileCodec.Encode("one", format.Encoding, format.HasBom));
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
@@ -47,7 +48,7 @@ public sealed class DocumentStoreRoundTripTests
 		Assert.AreEqual((byte)0xEF, bytes[0]);
 		Assert.AreEqual((byte)0xBB, bytes[1]);
 		Assert.AreEqual((byte)0xBF, bytes[2]);
-		Assert.AreEqual("two", DocumentTextCodec.Decode(bytes, [TextEncoding.Utf8], out _));
+		Assert.AreEqual("two", TextFileCodec.Decode(bytes, [TextEncoding.Utf8], out _, out _));
 	}
 
 	[TestMethod]

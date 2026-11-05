@@ -1,6 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -120,7 +121,7 @@ internal sealed class StampedFileWorker
 		// The write destination is the normalized document id rather than the caller-supplied display
 		// spelling, so the write stays on the document's volume regardless of how the host spelled the
 		// path; the file-system implementation chooses how to stage the bytes.
-		byte[] bytes = DocumentTextCodec.Encode(content, fileFormat);
+		byte[] bytes = TextFileCodec.Encode(content, fileFormat.Encoding, fileFormat.HasBom);
 
 		FileReplacementResult replacement = await _fileSystem
 			.WriteFileAsync(destinationPath: documentId, content: bytes, expectedStamp, cancellationToken)

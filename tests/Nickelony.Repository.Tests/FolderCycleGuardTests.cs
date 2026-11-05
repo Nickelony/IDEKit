@@ -55,6 +55,7 @@ public sealed class FolderCycleGuardTests
 		("Nickelony.Toolkit.Commands", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.Commands.Mcp", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.AtomicFiles", "The leaf holds its source at the package root."),
+		("Nickelony.Toolkit.TextFiles", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.WorkspaceState", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.FuzzyMatching", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.FileWatching", "The leaf holds its source at the package root."),

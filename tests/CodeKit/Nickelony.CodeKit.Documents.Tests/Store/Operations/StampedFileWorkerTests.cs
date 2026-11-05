@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -279,7 +280,7 @@ public sealed class StampedFileWorkerTests
 
 		await fixture.WriteAsync("h\u00e9llo", expected).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(DocumentTextCodec.Encode("h\u00e9llo", TestSnapshots.FileFormat), written);
+		Assert.AreSequenceEqual(TextFileCodec.Encode("h\u00e9llo", TestSnapshots.FileFormat.Encoding, TestSnapshots.FileFormat.HasBom), written);
 
 		Assert.AreEqual(expected, writtenExpectation);
 		Assert.AreSequenceEqual(["Write:document"], fixture.FileSystem.Calls);

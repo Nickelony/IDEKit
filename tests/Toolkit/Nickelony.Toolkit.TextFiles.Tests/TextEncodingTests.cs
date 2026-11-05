@@ -1,7 +1,6 @@
 using System.Text;
-using Nickelony.CodeKit.Documents.FileSystem;
 
-namespace Nickelony.CodeKit.Documents.Tests;
+namespace Nickelony.Toolkit.TextFiles.Tests;
 
 [TestClass]
 public sealed class TextEncodingTests
@@ -22,11 +21,24 @@ public sealed class TextEncodingTests
 	}
 
 	[TestMethod]
-	public void Default_IsUtf8SoADefaultFormatIsUtf8()
+	public void Default_IsUtf8()
 	{
 		Assert.AreEqual(TextEncoding.Utf8, default);
-		Assert.AreEqual(TextEncoding.Utf8, default(TextFileFormat).Encoding);
 		Assert.AreEqual(65001, default(TextEncoding).CodePage);
+	}
+
+	[TestMethod]
+	public void SupportsByteOrderMark_IsTrueForUtf8AndUtf16AndFalseForEveryOtherEncoding()
+	{
+		Assert.IsTrue(TextEncoding.Utf8.SupportsByteOrderMark);
+		Assert.IsTrue(TextEncoding.Utf16LittleEndian.SupportsByteOrderMark);
+		Assert.IsTrue(TextEncoding.Utf16BigEndian.SupportsByteOrderMark);
+		Assert.IsTrue(default(TextEncoding).SupportsByteOrderMark);
+		Assert.IsTrue(TextEncoding.FromCodePage(65001).SupportsByteOrderMark);
+
+		Assert.IsFalse(TextEncoding.Windows1252.SupportsByteOrderMark);
+		Assert.IsFalse(TextEncoding.FromCodePage(932).SupportsByteOrderMark);
+		Assert.IsFalse(TextEncoding.FromCodePage(28591).SupportsByteOrderMark);
 	}
 
 	[TestMethod]

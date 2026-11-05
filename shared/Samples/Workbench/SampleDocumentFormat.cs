@@ -2,6 +2,7 @@ using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 #else

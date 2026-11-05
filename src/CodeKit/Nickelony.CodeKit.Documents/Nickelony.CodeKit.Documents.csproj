@@ -18,6 +18,7 @@
 		<ProjectReference Include="..\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.AtomicFiles\Nickelony.Toolkit.AtomicFiles.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
 		<ProjectReference Include="..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<None Include="README.md" Pack="true" PackagePath="\" />
 		<None Include="..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />

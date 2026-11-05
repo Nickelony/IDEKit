@@ -304,8 +304,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Documents: FileReplacementOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
 		("CodeKit.Documents: FileReplacementResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteFileAsync."),
 
-		("CodeKit.Documents: DocumentTextCodec", "adopter: tomb-gate4 EditorDocumentController decodes file bytes with it."),
-
 		(
 			"Toolkit.KeyBindings.Avalonia: KeyCodeConversion",
 			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do (KeyBindingsGuide)."

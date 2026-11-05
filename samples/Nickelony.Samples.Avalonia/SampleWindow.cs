@@ -17,6 +17,7 @@ using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples.Avalonia;
 

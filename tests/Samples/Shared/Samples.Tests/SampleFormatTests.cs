@@ -2,6 +2,7 @@ using System.IO;
 using System.Text;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.TextFiles;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -28,7 +29,7 @@ public sealed class SampleFormatTests
 	}
 
 	private static byte[] Encode(string text, TextEncoding encoding, bool hasBom = false) =>
-		DocumentTextCodec.Encode(text, new TextFileFormat(encoding, hasBom, LineTerminatorStyle.Lf));
+		TextFileCodec.Encode(text, encoding, hasBom);
 
 	private static TextFileFormat FormatOf(TextEncoding encoding, bool hasBom = false) => new(encoding, hasBom, LineTerminatorStyle.None);
 

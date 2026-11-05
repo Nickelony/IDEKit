@@ -166,7 +166,7 @@ public sealed class DocumentReplacementApplier
 			if (string.IsNullOrWhiteSpace(target.Identity.DocumentId))
 				throw new ArgumentException("A prepared replacement target must carry a non-blank document id in its identity.", nameof(targets));
 
-			DocumentTextCodec.EnsureEncodable(target.AfterFileFormat, $"targets[{index}].AfterFileFormat");
+			target.AfterFileFormat.EnsureEncodable($"targets[{index}].AfterFileFormat");
 		}
 	}
 

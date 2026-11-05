@@ -1,0 +1,175 @@
+using System.Text;
+
+namespace Nickelony.Toolkit.TextFiles;
+
+/// <summary>Decodes and encodes the bytes of a text file strictly, and reports the byte-order mark that the file had.</summary>
+/// <remarks>
+/// Both directions are strict: an invalid sequence fails the decode, and a character the encoding cannot represent fails the encode, so a
+/// file that was read writes back byte for byte. A UTF-32 byte-order mark is rejected, so a UTF-32 file is a decode failure.
+/// </remarks>
+public static class TextFileCodec
+{
+	private static readonly byte[] s_utf32LittleEndianByteOrderMark = [0xFF, 0xFE, 0x00, 0x00];
+	private static readonly byte[] s_utf32BigEndianByteOrderMark = [0x00, 0x00, 0xFE, 0xFF];
+
+	// The encodings whose byte-order mark decides the decode.
+	private static readonly TextEncoding[] s_markedEncodings = [TextEncoding.Utf8, TextEncoding.Utf16LittleEndian, TextEncoding.Utf16BigEndian];
+
+	/// <summary>Decodes bytes and reports the encoding that decoded them and whether they started with a byte-order mark.</summary>
+	/// <param name="bytes">The encoded bytes to decode.</param>
+	/// <param name="noBomEncodings">The candidate encodings, in order of preference, for bytes that carry no recognized byte-order mark.</param>
+	/// <param name="encoding">Receives the encoding that decoded the bytes.</param>
+	/// <param name="hasBom">Receives <see langword="true"/> when the bytes started with a byte-order mark; otherwise, <see langword="false"/>.</param>
+	/// <returns>The decoded text, without the byte-order mark.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="noBomEncodings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="noBomEncodings"/> is empty or lists an encoding twice.</exception>
+	/// <exception cref="DecoderFallbackException">
+	/// The bytes contain a UTF-32 mark, a sequence that is invalid for the encoding that the mark names, or a sequence that is invalid
+	/// for every candidate.
+	/// </exception>
+	/// <exception cref="EncodingUnavailableException">
+	/// A candidate, or the encoding that a mark names, cannot be resolved by the process, typically because no code-page provider is registered;
+	/// the message names the provider. Registering the provider recovers, because nothing is cached for the failure.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// A recognized UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the candidates are, and an invalid sequence after the mark fails
+	/// the decode instead of trying a candidate. The UTF-32 check runs first, so a UTF-16 little-endian mark followed by a NUL character is rejected
+	/// as UTF-32 instead of decoding that character.
+	/// </para>
+	/// <para>
+	/// Bytes without a mark decode with the first candidate that accepts them, and <paramref name="encoding"/> is that candidate.
+	/// A candidate accepts bytes only when its strict decoder does, so a UTF-8 candidate before a code page falls
+	/// through for a file that is not valid UTF-8, whereas a single-byte code page accepts every byte sequence except one that holds a byte it leaves
+	/// undefined (see <see cref="TextEncoding"/>), so it ends the search.
+	/// </para>
+	/// </remarks>
+	public static string Decode(ReadOnlySpan<byte> bytes, IReadOnlyList<TextEncoding> noBomEncodings, out TextEncoding encoding, out bool hasBom)
+	{
+		ArgumentNullException.ThrowIfNull(noBomEncodings);
+		ValidateCandidates(noBomEncodings, nameof(noBomEncodings));
+
+		if (bytes.StartsWith(s_utf32LittleEndianByteOrderMark) || bytes.StartsWith(s_utf32BigEndianByteOrderMark))
+			throw new DecoderFallbackException("UTF-32 input is not supported.");
+
+		foreach (TextEncoding marked in s_markedEncodings)
+		{
+			if (marked.ByteOrderMark is not { } mark || !bytes.StartsWith(mark))
+				continue;
+
+			string markedText = DecodeStrict(marked, bytes[mark.Length..]);
+
+			encoding = marked;
+			hasBom = true;
+			return markedText;
+		}
+
+		DecoderFallbackException? lastFailure = null;
+
+		for (int index = 0; index < noBomEncodings.Count; index++)
+		{
+			TextEncoding candidate = noBomEncodings[index];
+
+			try
+			{
+				string text = DecodeStrict(candidate, bytes);
+
+				encoding = candidate;
+				hasBom = false;
+				return text;
+			}
+			catch (DecoderFallbackException exception)
+			{
+				lastFailure = exception;
+			}
+		}
+
+		string names = string.Join(", ", noBomEncodings.Select(candidate => candidate.DisplayName));
+		throw new DecoderFallbackException($"The bytes are not valid in any candidate encoding ({names}).", lastFailure);
+	}
+
+	/// <summary>Encodes text using the specified encoding and byte-order-mark setting.</summary>
+	/// <param name="content">The text to encode.</param>
+	/// <param name="encoding">The encoding of the output.</param>
+	/// <param name="hasBom"><see langword="true"/> to start the output with the byte-order mark of <paramref name="encoding"/>.</param>
+	/// <returns>The encoded bytes.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="hasBom"/> is <see langword="true"/> for an encoding that has no byte-order mark.</exception>
+	/// <exception cref="EncoderFallbackException">
+	/// The content contains a character that the encoding cannot represent, such as an unpaired surrogate, a character outside a code page,
+	/// or a character that a Windows single-byte code page leaves undefined (see <see cref="TextEncoding"/>).
+	/// </exception>
+	/// <exception cref="EncodingUnavailableException">
+	/// The encoding cannot be resolved by the process, typically because no code-page provider is registered; the message names
+	/// the provider.
+	/// </exception>
+	/// <remarks>
+	/// The content is encoded as supplied, and line terminators are not normalized. Only UTF-8 and UTF-16 have a byte-order mark
+	/// (<see cref="TextEncoding.SupportsByteOrderMark"/>). The characters that a Windows single-byte code page leaves undefined are rejected
+	/// because their byte values are rejected again when the file is decoded.
+	/// </remarks>
+	public static byte[] Encode(string content, TextEncoding encoding, bool hasBom)
+	{
+		ArgumentNullException.ThrowIfNull(content);
+
+		if (hasBom && !encoding.SupportsByteOrderMark)
+			throw new ArgumentException($"{encoding.DisplayName} does not support a BOM.", nameof(hasBom));
+
+		int undefinedIndex = encoding.IndexOfUndefinedCharacter(content);
+
+		if (undefinedIndex >= 0)
+		{
+			throw new EncoderFallbackException(
+				$"The content contains the control character U+{(int)content[undefinedIndex]:X4}, which {encoding.DisplayName} cannot round-trip."
+			);
+		}
+
+		Encoding encoder = encoding.Strict;
+		byte[]? preamble = hasBom ? encoding.ByteOrderMark : null;
+
+		if (preamble is null)
+			return encoder.GetBytes(content);
+
+		// The body is encoded directly into the result buffer after the preamble, so the bytes are
+		// copied once instead of encoding into a temporary array and copying it again.
+		byte[] result = new byte[preamble.Length + encoder.GetByteCount(content)];
+
+		Buffer.BlockCopy(src: preamble, srcOffset: 0, dst: result, dstOffset: 0, count: preamble.Length);
+		encoder.GetBytes(s: content, charIndex: 0, charCount: content.Length, bytes: result, byteIndex: preamble.Length);
+		return result;
+	}
+
+	/// <summary>Checks that a candidate list can drive <see cref="Decode"/>: it holds at least one encoding and lists none twice.</summary>
+	/// <param name="candidates">The candidate encodings to check.</param>
+	/// <param name="paramName">The name that the exception reports for the argument or property that holds the list.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="candidates"/> or <paramref name="paramName"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="candidates"/> is empty or lists an encoding twice.</exception>
+	/// <remarks>A host that accepts a candidate list from a setting calls this where it receives the list, so a bad list fails there and not at the first decode.</remarks>
+	public static void ValidateCandidates(IReadOnlyList<TextEncoding> candidates, string paramName)
+	{
+		ArgumentNullException.ThrowIfNull(candidates);
+		ArgumentNullException.ThrowIfNull(paramName);
+
+		if (candidates.Count == 0)
+			throw new ArgumentException("At least one candidate encoding is required.", paramName);
+
+		for (int index = 1; index < candidates.Count; index++)
+		{
+			for (int earlier = 0; earlier < index; earlier++)
+			{
+				if (candidates[index] == candidates[earlier])
+					throw new ArgumentException($"The candidate encoding {candidates[index].DisplayName} is listed twice.", paramName);
+			}
+		}
+	}
+
+	private static string DecodeStrict(TextEncoding encoding, ReadOnlySpan<byte> content)
+	{
+		int undefinedIndex = encoding.IndexOfUndefinedByte(content);
+
+		if (undefinedIndex >= 0)
+			throw new DecoderFallbackException($"Undefined {encoding.DisplayName} byte 0x{content[undefinedIndex]:X2}.");
+
+		return encoding.Strict.GetString(content);
+	}
+}

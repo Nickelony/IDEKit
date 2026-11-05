@@ -1,7 +1,8 @@
 # Nickelony.CodeKit.Documents
 
 **The UI-framework-free document store and file-system coordination** built on `Nickelony.CodeKit.Text`,
-`Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, with nullable reference types.
+`Nickelony.Toolkit.AsyncCoordination`, `Nickelony.Toolkit.AtomicFiles`, `Nickelony.Toolkit.LocalPaths` and
+`Nickelony.Toolkit.TextFiles`, with nullable reference types.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

@@ -1,0 +1,22 @@
+#nullable enable
+Nickelony.Toolkit.TextFiles.EncodingUnavailableException
+Nickelony.Toolkit.TextFiles.TextEncoding
+Nickelony.Toolkit.TextFiles.TextEncoding.CodePage.get -> int
+Nickelony.Toolkit.TextFiles.TextEncoding.DisplayName.get -> string!
+Nickelony.Toolkit.TextFiles.TextEncoding.Equals(Nickelony.Toolkit.TextFiles.TextEncoding other) -> bool
+Nickelony.Toolkit.TextFiles.TextEncoding.SupportsByteOrderMark.get -> bool
+Nickelony.Toolkit.TextFiles.TextEncoding.TextEncoding() -> void
+Nickelony.Toolkit.TextFiles.TextFileCodec
+override Nickelony.Toolkit.TextFiles.TextEncoding.Equals(object? obj) -> bool
+override Nickelony.Toolkit.TextFiles.TextEncoding.GetHashCode() -> int
+override Nickelony.Toolkit.TextFiles.TextEncoding.ToString() -> string!
+static Nickelony.Toolkit.TextFiles.TextEncoding.FromCodePage(int codePage) -> Nickelony.Toolkit.TextFiles.TextEncoding
+static Nickelony.Toolkit.TextFiles.TextEncoding.Utf16BigEndian.get -> Nickelony.Toolkit.TextFiles.TextEncoding
+static Nickelony.Toolkit.TextFiles.TextEncoding.Utf16LittleEndian.get -> Nickelony.Toolkit.TextFiles.TextEncoding
+static Nickelony.Toolkit.TextFiles.TextEncoding.Utf8.get -> Nickelony.Toolkit.TextFiles.TextEncoding
+static Nickelony.Toolkit.TextFiles.TextEncoding.Windows1252.get -> Nickelony.Toolkit.TextFiles.TextEncoding
+static Nickelony.Toolkit.TextFiles.TextEncoding.operator !=(Nickelony.Toolkit.TextFiles.TextEncoding left, Nickelony.Toolkit.TextFiles.TextEncoding right) -> bool
+static Nickelony.Toolkit.TextFiles.TextEncoding.operator ==(Nickelony.Toolkit.TextFiles.TextEncoding left, Nickelony.Toolkit.TextFiles.TextEncoding right) -> bool
+static Nickelony.Toolkit.TextFiles.TextFileCodec.Decode(System.ReadOnlySpan<byte> bytes, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! noBomEncodings, out Nickelony.Toolkit.TextFiles.TextEncoding encoding, out bool hasBom) -> string!
+static Nickelony.Toolkit.TextFiles.TextFileCodec.Encode(string! content, Nickelony.Toolkit.TextFiles.TextEncoding encoding, bool hasBom) -> byte[]!
+static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateCandidates(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! candidates, string! paramName) -> void

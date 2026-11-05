@@ -311,6 +311,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation (`SharingViolationRetry`).
   The document store and the bookmark sidecar write through it, the document store's move and delete and the workspace
   state's read use the retry, and a host with no code editor takes the package alone.
+- The strict decode and encode of a text file, which a byte-order mark and an ordered list of candidate encodings (UTF-8,
+  then an ANSI code page) drive, is in `Nickelony.Toolkit.TextFiles` (`TextFileCodec` and `TextEncoding`). The document
+  store reads and writes through it and adds the line terminator style to its own `TextFileFormat`, and a host with no
+  code editor takes the package alone.
 - The state of a workspace, which is the place of its state files, the key of each document in them and the whole-file
   read and write of a named file, is in `Nickelony.Toolkit.WorkspaceState`. The bookmark store of
   `Nickelony.CodeKit.Editor` keeps its numbers there, and a host with no code editor takes it alone to keep its tabs or

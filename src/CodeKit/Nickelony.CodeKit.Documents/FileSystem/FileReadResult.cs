@@ -1,3 +1,6 @@
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Contains the content or the raw bytes captured while reading a path, together with the metadata of that read.</summary>
@@ -77,16 +80,16 @@ public sealed class FileReadResult
 	/// <paramref name="noBomEncodings"/> is empty or lists an encoding twice, and the read holds raw bytes.
 	/// </exception>
 	/// <exception cref="System.Text.DecoderFallbackException">
-	/// Raw bytes do not decode, as <see cref="DocumentTextCodec.Decode"/> describes.
+	/// Raw bytes do not decode, as <see cref="TextFileCodec.Decode"/> describes.
 	/// </exception>
-	/// <exception cref="NotSupportedException">
-	/// Raw bytes need an encoding that the process cannot resolve, as <see cref="DocumentTextCodec.Decode"/> describes.
+	/// <exception cref="EncodingUnavailableException">
+	/// Raw bytes need an encoding that the process cannot resolve, as <see cref="TextFileCodec.Decode"/> describes.
 	/// </exception>
 	/// <remarks>
 	/// A decoded read returns <see cref="Content"/> and reports <see cref="FileFormat"/>
 	/// when the file exists, or <paramref name="fallbackFileFormat"/> when it does not (a missing file has no on-disk format to adopt),
 	/// and it ignores <paramref name="noBomEncodings"/>. A raw-bytes read decodes the bytes with <paramref name="noBomEncodings"/> and reports
-	/// the format detected during decoding.
+	/// the encoding and byte-order mark that decoding found, with the line terminator style of the decoded text.
 	/// </remarks>
 	public string ResolveContent(TextFileFormat fallbackFileFormat, IReadOnlyList<TextEncoding> noBomEncodings, out TextFileFormat fileFormat)
 	{
@@ -98,6 +101,9 @@ public sealed class FileReadResult
 			return Content;
 		}
 
-		return DocumentTextCodec.Decode(rawBytes.Span, noBomEncodings, out fileFormat);
+		string content = TextFileCodec.Decode(rawBytes.Span, noBomEncodings, out TextEncoding encoding, out bool hasBom);
+
+		fileFormat = new TextFileFormat(encoding, hasBom, LineTerminatorDetector.Detect(content));
+		return content;
 	}
 }

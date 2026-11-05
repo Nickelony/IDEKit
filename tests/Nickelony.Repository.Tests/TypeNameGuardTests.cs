@@ -153,6 +153,7 @@ public sealed class TypeNameGuardTests
 		("TextEdit", "Text is the subject: an edit of text."),
 		("TextEditor", "Begins with the engine's TextEditor, which the type extends or adapts."),
 		("TextEncoding", "Describes the encoding of a text file."),
+		("TextFileCodec", "Converts the bytes of a text file to text and back."),
 		("TextFileFormat", "Describes the format of a text file."),
 		("TextIncrementalEdit", "Text is the subject: an edit of text computed as a difference."),
 		("TextLine", "Text is the subject: a line of text."),

@@ -214,7 +214,7 @@ Nickelony.CodeKit.Documents.DocumentOpenOptions.DocumentOpenOptions() -> void
 Nickelony.CodeKit.Documents.DocumentOpenOptions.Equals(Nickelony.CodeKit.Documents.DocumentOpenOptions? other) -> bool
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.get -> Nickelony.CodeKit.Documents.FileSystem.TextFileFormat
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.init -> void
-Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.FileSystem.TextEncoding>!
+Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>!
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenOutcome
 Nickelony.CodeKit.Documents.DocumentOpenOutcome.AlreadyOpen = 1 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
@@ -274,9 +274,9 @@ Nickelony.CodeKit.Documents.DocumentReloadOutcome.Unchanged = 1 -> Nickelony.Cod
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.UnsavedChanges = 9 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadRequest
 Nickelony.CodeKit.Documents.DocumentReloadRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentReloadRequest!
-Nickelony.CodeKit.Documents.DocumentReloadRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.TextEncoding? Encoding) -> void
-Nickelony.CodeKit.Documents.DocumentReloadRequest.DocumentReloadRequest(Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, Nickelony.CodeKit.Documents.FileSystem.TextEncoding? Encoding = null) -> void
-Nickelony.CodeKit.Documents.DocumentReloadRequest.Encoding.get -> Nickelony.CodeKit.Documents.FileSystem.TextEncoding?
+Nickelony.CodeKit.Documents.DocumentReloadRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.Toolkit.TextFiles.TextEncoding? Encoding) -> void
+Nickelony.CodeKit.Documents.DocumentReloadRequest.DocumentReloadRequest(Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, Nickelony.Toolkit.TextFiles.TextEncoding? Encoding = null) -> void
+Nickelony.CodeKit.Documents.DocumentReloadRequest.Encoding.get -> Nickelony.Toolkit.TextFiles.TextEncoding?
 Nickelony.CodeKit.Documents.DocumentReloadRequest.Encoding.init -> void
 Nickelony.CodeKit.Documents.DocumentReloadRequest.Equals(Nickelony.CodeKit.Documents.DocumentReloadRequest? other) -> bool
 Nickelony.CodeKit.Documents.DocumentReloadRequest.Identity.get -> Nickelony.CodeKit.Documents.DocumentRequestIdentity
@@ -465,7 +465,6 @@ Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes
 Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator
 Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.DocumentFileSystemDecorator(Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem! inner) -> void
 Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.Inner.get -> Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem!
-Nickelony.CodeKit.Documents.FileSystem.DocumentTextCodec
 Nickelony.CodeKit.Documents.FileSystem.FileDeleteOutcome
 Nickelony.CodeKit.Documents.FileSystem.FileDeleteOutcome.Canceled = 4 -> Nickelony.CodeKit.Documents.FileSystem.FileDeleteOutcome
 Nickelony.CodeKit.Documents.FileSystem.FileDeleteOutcome.DeleteFailed = 3 -> Nickelony.CodeKit.Documents.FileSystem.FileDeleteOutcome
@@ -508,7 +507,7 @@ Nickelony.CodeKit.Documents.FileSystem.FileReadResult.FileFormat.get -> Nickelon
 Nickelony.CodeKit.Documents.FileSystem.FileReadResult.IsDirectory.get -> bool
 Nickelony.CodeKit.Documents.FileSystem.FileReadResult.OnDiskStamp.get -> Nickelony.CodeKit.Documents.FileSystem.FileStamp
 Nickelony.CodeKit.Documents.FileSystem.FileReadResult.RawBytes.get -> System.ReadOnlyMemory<byte>?
-Nickelony.CodeKit.Documents.FileSystem.FileReadResult.ResolveContent(Nickelony.CodeKit.Documents.FileSystem.TextFileFormat fallbackFileFormat, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.FileSystem.TextEncoding>! noBomEncodings, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat fileFormat) -> string!
+Nickelony.CodeKit.Documents.FileSystem.FileReadResult.ResolveContent(Nickelony.CodeKit.Documents.FileSystem.TextFileFormat fallbackFileFormat, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! noBomEncodings, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat fileFormat) -> string!
 Nickelony.CodeKit.Documents.FileSystem.FileReplacementOutcome
 Nickelony.CodeKit.Documents.FileSystem.FileReplacementOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.FileSystem.FileReplacementOutcome
 Nickelony.CodeKit.Documents.FileSystem.FileReplacementOutcome.DestinationExists = 3 -> Nickelony.CodeKit.Documents.FileSystem.FileReplacementOutcome
@@ -560,14 +559,9 @@ Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.MoveAsync(string!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.MoveDirectoryAsync(string! sourcePath, string! destinationPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileMoveResult!>!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.ReadAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileReadResult!>!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.WriteFileAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileReplacementResult!>!
-Nickelony.CodeKit.Documents.FileSystem.TextEncoding
-Nickelony.CodeKit.Documents.FileSystem.TextEncoding.CodePage.get -> int
-Nickelony.CodeKit.Documents.FileSystem.TextEncoding.DisplayName.get -> string!
-Nickelony.CodeKit.Documents.FileSystem.TextEncoding.Equals(Nickelony.CodeKit.Documents.FileSystem.TextEncoding other) -> bool
-Nickelony.CodeKit.Documents.FileSystem.TextEncoding.TextEncoding() -> void
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat
-Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.Deconstruct(out Nickelony.CodeKit.Documents.FileSystem.TextEncoding Encoding, out bool HasBom, out Nickelony.CodeKit.Text.LineTerminatorStyle LineTerminatorStyle) -> void
-Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.Encoding.get -> Nickelony.CodeKit.Documents.FileSystem.TextEncoding
+Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.Deconstruct(out Nickelony.Toolkit.TextFiles.TextEncoding Encoding, out bool HasBom, out Nickelony.CodeKit.Text.LineTerminatorStyle LineTerminatorStyle) -> void
+Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.Encoding.get -> Nickelony.Toolkit.TextFiles.TextEncoding
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.Encoding.init -> void
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.EncodingDisplayName.get -> string!
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.Equals(Nickelony.CodeKit.Documents.FileSystem.TextFileFormat other) -> bool
@@ -576,7 +570,7 @@ Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.HasBom.init -> void
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.LineTerminatorStyle.get -> Nickelony.CodeKit.Text.LineTerminatorStyle
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.LineTerminatorStyle.init -> void
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.TextFileFormat() -> void
-Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.TextFileFormat(Nickelony.CodeKit.Documents.FileSystem.TextEncoding Encoding, bool HasBom, Nickelony.CodeKit.Text.LineTerminatorStyle LineTerminatorStyle) -> void
+Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.TextFileFormat(Nickelony.Toolkit.TextFiles.TextEncoding Encoding, bool HasBom, Nickelony.CodeKit.Text.LineTerminatorStyle LineTerminatorStyle) -> void
 Nickelony.CodeKit.Documents.IDocumentReader
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshotsUnderDirectory(string? directoryPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
@@ -800,9 +794,6 @@ override Nickelony.CodeKit.Documents.FileSystem.FileReplacementResult.Equals(obj
 override Nickelony.CodeKit.Documents.FileSystem.FileReplacementResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.FileSystem.FileReplacementResult.ToString() -> string!
 override Nickelony.CodeKit.Documents.FileSystem.FileStamp.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.FileSystem.TextEncoding.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.FileSystem.TextEncoding.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.FileSystem.TextEncoding.ToString() -> string!
 override Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions.GetHashCode() -> int
@@ -874,8 +865,6 @@ static Nickelony.CodeKit.Documents.DocumentStoreOptions.operator !=(Nickelony.Co
 static Nickelony.CodeKit.Documents.DocumentStoreOptions.operator ==(Nickelony.CodeKit.Documents.DocumentStoreOptions? left, Nickelony.CodeKit.Documents.DocumentStoreOptions? right) -> bool
 static Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.operator !=(Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? left, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? right) -> bool
 static Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.operator ==(Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? left, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? right) -> bool
-static Nickelony.CodeKit.Documents.FileSystem.DocumentTextCodec.Decode(System.ReadOnlySpan<byte> bytes, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.FileSystem.TextEncoding>! noBomEncodings, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat fileFormat) -> string!
-static Nickelony.CodeKit.Documents.FileSystem.DocumentTextCodec.Encode(string! content, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat fileFormat) -> byte[]!
 static Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? left, Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.operator ==(Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? left, Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileMoveResult.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileMoveResult? left, Nickelony.CodeKit.Documents.FileSystem.FileMoveResult? right) -> bool
@@ -890,13 +879,6 @@ static Nickelony.CodeKit.Documents.FileSystem.FileStamp.Directory.get -> Nickelo
 static Nickelony.CodeKit.Documents.FileSystem.FileStamp.Missing.get -> Nickelony.CodeKit.Documents.FileSystem.FileStamp
 static Nickelony.CodeKit.Documents.FileSystem.FileStamp.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileStamp left, Nickelony.CodeKit.Documents.FileSystem.FileStamp right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileStamp.operator ==(Nickelony.CodeKit.Documents.FileSystem.FileStamp left, Nickelony.CodeKit.Documents.FileSystem.FileStamp right) -> bool
-static Nickelony.CodeKit.Documents.FileSystem.TextEncoding.FromCodePage(int codePage) -> Nickelony.CodeKit.Documents.FileSystem.TextEncoding
-static Nickelony.CodeKit.Documents.FileSystem.TextEncoding.Utf16BigEndian.get -> Nickelony.CodeKit.Documents.FileSystem.TextEncoding
-static Nickelony.CodeKit.Documents.FileSystem.TextEncoding.Utf16LittleEndian.get -> Nickelony.CodeKit.Documents.FileSystem.TextEncoding
-static Nickelony.CodeKit.Documents.FileSystem.TextEncoding.Utf8.get -> Nickelony.CodeKit.Documents.FileSystem.TextEncoding
-static Nickelony.CodeKit.Documents.FileSystem.TextEncoding.Windows1252.get -> Nickelony.CodeKit.Documents.FileSystem.TextEncoding
-static Nickelony.CodeKit.Documents.FileSystem.TextEncoding.operator !=(Nickelony.CodeKit.Documents.FileSystem.TextEncoding left, Nickelony.CodeKit.Documents.FileSystem.TextEncoding right) -> bool
-static Nickelony.CodeKit.Documents.FileSystem.TextEncoding.operator ==(Nickelony.CodeKit.Documents.FileSystem.TextEncoding left, Nickelony.CodeKit.Documents.FileSystem.TextEncoding right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.operator !=(Nickelony.CodeKit.Documents.FileSystem.TextFileFormat left, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.operator ==(Nickelony.CodeKit.Documents.FileSystem.TextFileFormat left, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat right) -> bool
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions.Default.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions!

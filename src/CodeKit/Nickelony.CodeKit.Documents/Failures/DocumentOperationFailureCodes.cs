@@ -1,4 +1,5 @@
 using System.Text;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Failures;
 

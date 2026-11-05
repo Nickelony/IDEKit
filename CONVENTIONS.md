@@ -99,7 +99,7 @@ as a test-double prefix, so a role word is written with its dots (`...Set`).
 | `...Builder` | turns one input structure, an options record included, into a derived structure through `Build` | `MarkdownDocumentModelBuilder` |
 | `...Parser`, `...Decoder` | a mapping type's suffix follows its entry verb: `Parse` makes a Parser and `Decode` a Decoder | `WorkspaceEditParser`, `SemanticTokensDecoder` |
 | `...Conversion` | a conversion between two models; a same-meaning enum pair maps through an explicit `switch` in one Conversion, never a cast; it takes the `Protocol` stem when what it converts belongs to no one feature (a position, a range, a file change), and the name of the feature type otherwise | `ProtocolRangeConversion`, `CompletionContextConversion` |
-| `...Codec` | converts one model to and from its serialized form in both directions | `DocumentTextCodec`, `KeyBindingOverrideCodec` |
+| `...Codec` | converts one model to and from its serialized form in both directions | `TextFileCodec`, `KeyBindingOverrideCodec` |
 | `...Converter` | a serializer converter; the word is reserved for that | `CompletionResponseJsonConverter` |
 | `...Normalizer` | returns the canonical form of a value | `LineTerminatorNormalizer` |
 | `...Mapper` | maps positions or offsets through a change | `EditorSelectionMapper` |

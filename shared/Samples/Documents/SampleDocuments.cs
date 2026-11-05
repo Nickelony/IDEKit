@@ -9,6 +9,7 @@ using Nickelony.CodeKit.Documents.Reloading;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;
 

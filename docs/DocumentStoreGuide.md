@@ -377,8 +377,8 @@ before it releases its gate.
 `DocumentStore` is the one implementation of `IDocumentStore`. A host that needs other storage
 implements `IDocumentFileSystem`, which the store calls for every disk operation.
 
-`LocalDocumentFileSystem` is the `IDocumentFileSystem` for local disk paths; text encoding is provided
-separately by the stateless `DocumentTextCodec`.
+`LocalDocumentFileSystem` is the `IDocumentFileSystem` for local disk paths; the store decodes and encodes the
+bytes with the stateless `TextFileCodec`.
 
 Hosts override individual members with `DocumentFileSystemDecorator`, which forwards every member to an
 inner implementation. `LocalDocumentFileSystem` is the intended inner implementation; a decorator that
@@ -467,11 +467,13 @@ operation again a bounded number of times after short delays:
 ### Encoding
 
 A document records the `TextEncoding` it was read with in its `TextFileFormat`, and a save writes that encoding.
-A `TextEncoding` is a value keyed by code page. The presets, such as `TextEncoding.Utf8`, need no factory;
-`TextEncoding.FromCodePage(932)` makes any other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and
-UTF-7 are rejected.
+`TextEncoding` and the codec belong to the
+[`Nickelony.Toolkit.TextFiles`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/README.md)
+package, which an application with no document store takes alone. A `TextEncoding` is a value keyed by
+code page. The presets, such as `TextEncoding.Utf8`, need no factory; `TextEncoding.FromCodePage(932)` makes any
+other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and UTF-7 are rejected.
 
-The stateless `DocumentTextCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
+The stateless `TextFileCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
 character the encoding cannot represent fails a save, both with the `InvalidEncoding` failure code. A Windows
 single-byte code page also refuses the bytes and characters it leaves undefined, which the runtime would otherwise
 pass through as a control or private-use character; the remarks of `TextEncoding` state the rule and the set. The
@@ -567,13 +569,13 @@ The library never registers the code-page provider, because that is a process-wi
 `NotSupportedException` that names the provider when the process cannot resolve the encoding. An open, a reload, a conflict resolution or a save that needs an encoding the process has not
 resolved reports the `EncodingUnavailable` failure code and changes nothing. `TextEncoding.Windows1252` is such an
 encoding before the host registers the provider, and registering recovers, because nothing is cached for the
-failure. A direct call of `DocumentTextCodec.Decode` or `Encode` throws the `NotSupportedException` instead.
+failure. A direct call of `TextFileCodec.Decode` or `Encode` throws `EncodingUnavailableException`, a `NotSupportedException`, instead.
 
 ### Line terminators
 
-`TextFileFormat.LineTerminatorStyle` records the style that the codec found on read: `Lf`, `CrLf`, `Cr`, `Mixed` for
-a text with more than one, and `None` for a text without a line terminator. The store never recomputes it and the
-codec never applies it, so a host that changes the terminators replaces the content and the style together:
+`TextFileFormat.LineTerminatorStyle` records the style that the store found in the decoded text on read: `Lf`, `CrLf`,
+`Cr`, `Mixed` for a text with more than one, and `None` for a text without a line terminator. The store never
+recomputes it and the codec never detects or applies it, so a host that changes the terminators replaces the content and the style together:
 
 ```csharp
 string converted = LineTerminatorNormalizer.NormalizeToLineFeeds(snapshot.Content);

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -89,7 +90,7 @@ public sealed record DocumentOpenOptions
 
 	private static ReadOnlyCollection<TextEncoding> ValidateNoBomEncodings(IReadOnlyList<TextEncoding> value)
 	{
-		DocumentTextCodec.EnsureCandidates(value, nameof(NoBomEncodings));
+		TextFileCodec.ValidateCandidates(value, nameof(NoBomEncodings));
 
 		TextEncoding[] copy = [.. value];
 		return Array.AsReadOnly(copy);
@@ -97,7 +98,7 @@ public sealed record DocumentOpenOptions
 
 	private static TextFileFormat ValidateNewFileFormat(TextFileFormat value)
 	{
-		DocumentTextCodec.EnsureEncodable(value, nameof(NewFileFormat));
+		value.EnsureEncodable(nameof(NewFileFormat));
 		return value;
 	}
 }

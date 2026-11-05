@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<RootNamespace>Nickelony.Toolkit.TextFiles</RootNamespace>
+		<AssemblyName>Nickelony.Toolkit.TextFiles</AssemblyName>
+		<PackageId>Nickelony.Toolkit.TextFiles</PackageId>
+		<Description>Dependency-free strict text-file encoding for any application: a byte-order mark decides the encoding, an ordered list of candidates (such as UTF-8, then an ANSI code page) decides the rest, and a write reproduces the bytes that were read.</Description>
+		<PackageTags>text-encoding;code-page;byte-order-mark;bom;file-system;nickelony</PackageTags>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.TextFiles.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
+	</ItemGroup>
+</Project>

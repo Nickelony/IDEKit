@@ -1,0 +1,53 @@
+# Nickelony.Toolkit.TextFiles
+
+**Strict text-file encoding** for any application: a byte-order mark decides the encoding, an ordered list of
+candidates such as UTF-8 and then an ANSI code page decides the rest, and a write reproduces the bytes that were read.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TextFiles.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TextFiles)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+`StreamReader` detects a byte-order mark but does not say which encoding it chose, and `File.WriteAllText` writes
+UTF-8 whatever the file held. A script, a map description or a log in Windows-1252 needs the encoding it had, with or
+without its mark, and an application with no editor takes this package as it is, because it references nothing.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.TextFiles --prerelease
+```
+
+```csharp
+using System.Text;
+using Nickelony.Toolkit.TextFiles;
+
+Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); // once, during startup
+
+TextEncoding[] candidates = [TextEncoding.Utf8, TextEncoding.Windows1252];
+
+string text = TextFileCodec.Decode(File.ReadAllBytes(path), candidates, out TextEncoding encoding, out bool hasBom);
+
+// A file that is not valid UTF-8 decodes as Windows-1252, and the encoding and the mark come back with the text.
+File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
+```
+
+## Remarks
+
+- **A byte-order mark decides first.** UTF-8 and UTF-16 marks win over the candidates, and a UTF-32 mark fails the
+  decode. Bytes without a mark decode with the first candidate that accepts them strictly, so list UTF-8 before a code
+  page, and expect a single-byte code page to end the search because it accepts nearly every sequence.
+- **Both directions are strict.** An invalid sequence throws `DecoderFallbackException`, and a character the encoding
+  cannot represent throws `EncoderFallbackException`, so a write never turns a character into `?`.
+- **A Windows single-byte code page refuses its undefined bytes.** The runtime would decode such a byte to a control or
+  private-use character and encode it back, so the codec refuses it in both directions and a file that decoded always
+  encodes again.
+- **The package never registers a code-page provider**, because that is process-wide state. `TextEncoding.FromCodePage`
+  throws, and a decode or an encode with a preset such as `Windows1252` throws `EncodingUnavailableException` (a
+  `NotSupportedException`), when the process cannot resolve the code page. Registering the provider recovers.
+- **`TextEncoding.SupportsByteOrderMark` says whether a mark exists.** `Encode` rejects `hasBom: true` for any other
+  encoding.
+- **Line terminators are untouched.** The text keeps the terminators it had.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

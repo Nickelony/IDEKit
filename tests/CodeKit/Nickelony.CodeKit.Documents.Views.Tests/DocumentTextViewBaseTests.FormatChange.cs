@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -171,7 +172,7 @@ public sealed partial class DocumentTextViewBaseTests
 		);
 
 		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
-		Assert.AreSequenceEqual(DocumentTextCodec.Encode("one\r\ntwo", format), File.ReadAllBytes(host.DocumentPath));
+		Assert.AreSequenceEqual(TextFileCodec.Encode("one\r\ntwo", format.Encoding, format.HasBom), File.ReadAllBytes(host.DocumentPath));
 		Assert.IsFalse(view.IsDirty);
 	}
 

@@ -57,7 +57,7 @@ jobs:
             10.0.x
 
       # A test project builds the product projects it references, so these lines cover the Protocol, Client, Lua, Roslyn, Provider,
-      # Provider.Abstractions, LocalPaths, AtomicFiles, WorkspaceState, FileWatching, Commands, Commands.Mcp and Documents packages. The Roslyn test project compiles here
+      # Provider.Abstractions, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, FileWatching, Commands, Commands.Mcp and Documents packages. The Roslyn test project compiles here
       # and its suites run on the Windows job. The runner has no sibling Stanza checkout, so the ZA rules do not run, as on the Windows job.
       - name: Build
         run: |
@@ -69,6 +69,7 @@ jobs:
           dotnet build tests/Lsp/Nickelony.Lsp.Protocol.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests
@@ -94,6 +95,10 @@ jobs:
       - name: Test AtomicFiles
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test TextFiles
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test WorkspaceState
         if: success() || failure()
