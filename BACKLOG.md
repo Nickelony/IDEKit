@@ -1638,19 +1638,6 @@ is a binary break of `IProcessRunner`, so the override goes on the request.
 
 Done when a per-call grace-period override exists as request members and a test covers it.
 
-## Nickelony.Toolkit.FuzzyMatching
-
-### FUZZY-1 - A typo-tolerant matcher
-**P3 · feature**
-
-Tomb Editor's `Levenshtein.DistanceSubstring` finds the best approximate occurrence of a query inside a longer string:
-a start after whitespace costs 0, a start inside a word costs 1, and the end is free. `FuzzyMatcher` needs each typed
-character in order, so this fills a real gap, and it replaces two copies in Tomb Editor. Port it with those costs
-unchanged, because a different cost shifts a threshold such as `< 2`. Additive.
-
-Done when tests pin a cost of 0 for a start after whitespace, 1 for a start inside a word and a free end, and a query
-with a typo matches where `FuzzyMatcher` does not.
-
 ## Nickelony.Toolkit.Localization
 
 ### LOC-1 - A localization package that reports its own defects

@@ -1,8 +1,8 @@
 # Fuzzy matching guide
 
 `Nickelony.Toolkit.FuzzyMatching` scores text against a query for any list that filters as the user types. `FuzzyMatcher` is the
-subsequence matcher of the quick open of VS Code, and `WordMatcher` is the word matcher of its command palette. The
-package references nothing, and the [quick pick](QuickPickGuide.md) builds its filter modes on it.
+subsequence matcher of the quick open of VS Code, `WordMatcher` is the word matcher of its command palette, and
+`ApproximateMatcher` finds a query that has a typo. The package references nothing, and the [quick pick](QuickPickGuide.md) builds its filter modes on it.
 
 ## Score a list
 
@@ -70,3 +70,37 @@ returns the matched characters as ranges. A match is the first of three forms th
 
 The search for word starts backtracks, so a step budget bounds it. A text that exhausts the budget has no
 word-start match, and the substring form can still match it.
+
+## Match a query with a typo
+
+`FuzzyMatcher` and `WordMatcher` need every character of the query to appear in the candidate, so a mistyped
+or an extra character in the query finds nothing. `ApproximateMatcher.Find` instead returns the best approximate
+occurrence of the query inside the text, with its distance and the range it covers, and the host decides how far
+off an occurrence may be:
+
+```csharp
+ApproximateMatch best = ApproximateMatcher.Find("lexel", "level map", StringComparison.OrdinalIgnoreCase);
+
+bool close = best.Distance < 2;                                  // true: one substitution
+MatchRange where = best.Range;                                   // offset 0, length 5: "level"
+```
+
+- **The distance counts edits.** Substituting a character, deleting one from the text and inserting one of the
+  query each cost 1.
+- **Where the occurrence starts matters.** A start at the beginning of the text or right after a whitespace
+  character is free, and a start inside a word costs 1, so `map` in `level map` is at distance 0 and `ap` is at
+  distance 1. The text after the occurrence is free, so `lev` in `level map` is at distance 0.
+- **The best occurrence always exists.** `Find` never reports "no match": a query with nothing in common with the
+  text is at a distance of about its length, so the host compares the distance with its threshold. An empty query
+  is at distance 0, and an empty text is at the length of the query, both with an empty range at offset 0.
+- **The first end wins.** Where several end positions share the lowest distance, the earliest is the end of the
+  range, so `ab` in `ab ab` is the first word.
+- **The last start wins.** Where several alignments that end there share the distance, the range starts at the
+  latest start, which is the shortest range. `abc` in `aabc` is at distance 1 as the range `abc`, not as `aabc`
+  with its first character deleted.
+- **The case choice is the host's.** `Find` takes `StringComparison.Ordinal` or
+  `StringComparison.OrdinalIgnoreCase`, which compares the invariant upper case of each UTF-16 unit, and throws for
+  a culture-sensitive value, so the result never depends on the culture of the thread.
+- **The search is quadratic in time and linear in the query in memory.** It allocates nothing for a query of
+  ordinary length, and a host that searches a very long text with a very long query pays the product of the two
+  lengths.
