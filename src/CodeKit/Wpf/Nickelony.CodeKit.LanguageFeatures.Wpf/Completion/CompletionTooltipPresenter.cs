@@ -104,9 +104,10 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		ILogger logger
 	)
 	{
+		Theme = theme;
+
 		_logger = logger;
 		_dispatcher = context.Dispatcher;
-		Theme = theme;
 		_getActiveWindow = context.GetActiveWindow;
 		_setTooltipState = context.SetTooltipState;
 		_tryGetTooltip = context.TryGetTooltip;

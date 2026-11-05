@@ -103,6 +103,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		ArgumentNullException.ThrowIfNull(item);
 
 		Item = item;
+
 		_hooks = hooks;
 		_isDeprecated = ContainsDeprecatedTag(item.Tags);
 	}

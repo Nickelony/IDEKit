@@ -64,6 +64,7 @@ public sealed class WorkspaceStateStore
 		RootFolderPath = normalizedRootFolderPath;
 		StateFolderPath = normalizedStateFolderPath;
 		PathComparison = pathComparison;
+
 		_writer = new StateFileWriter(primitives);
 	}
 

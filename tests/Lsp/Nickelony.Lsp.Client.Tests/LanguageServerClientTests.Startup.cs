@@ -208,6 +208,7 @@ public sealed partial class LanguageServerClientTests
 			Client = client;
 			StartTask = startTask;
 			Attempts = attempts;
+
 			_release = release;
 		}
 

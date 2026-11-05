@@ -68,6 +68,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	{
 		_textArea = textArea;
 		_closesOnTextChange = closesOnTextChange;
+
 		Popup = PopupSeam.CreatePopup(textArea, _frame);
 
 		// A popup the toolkit closes by itself counts as a close on its own.
@@ -152,6 +153,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		}
 
 		IsOpen = true;
+
 		_closing = PopupSeam.SubscribeClosing(_textArea, CloseOnItsOwn);
 		_document = document;
 
@@ -199,6 +201,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		_document = null;
 		_anchor = null;
+
 		Popup.IsOpen = false;
 		_frame.Child = null;
 

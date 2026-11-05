@@ -18,6 +18,7 @@ public readonly struct KeyedRequestLease<TKey> : IDisposable
 		_gate = gate;
 		_key = key;
 		_source = source;
+
 		CancellationToken = cancellationToken;
 	}
 

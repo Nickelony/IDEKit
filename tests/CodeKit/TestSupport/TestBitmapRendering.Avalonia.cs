@@ -175,6 +175,7 @@ internal static class TestBitmapRendering
 		private Pixels(byte[] data, int width, int height)
 		{
 			_data = data;
+
 			Width = width;
 			Height = height;
 		}

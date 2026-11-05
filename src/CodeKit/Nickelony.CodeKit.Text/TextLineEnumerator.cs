@@ -21,10 +21,11 @@ public ref struct TextLineEnumerator
 	{
 		_text = text;
 		_position = 0;
-		StartOffset = 0;
 		_contentLength = 0;
 		_terminatorLength = 0;
 		_finished = false;
+
+		StartOffset = 0;
 	}
 
 	/// <summary>The zero-based offset of the current line within the text.</summary>

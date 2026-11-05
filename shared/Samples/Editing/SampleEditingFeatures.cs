@@ -155,6 +155,7 @@ internal sealed class SampleEditingFeatures
 	{
 		_editor.Options.ConvertTabsToSpaces = insertSpaces;
 		_editor.Options.IndentationSize = size;
+
 		_isIndentationChosen = true;
 	}
 

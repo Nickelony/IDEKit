@@ -72,8 +72,10 @@ internal sealed class SampleTabs
 	)
 	{
 		Panes = panes;
-		_root = root;
 		Settings = settings;
+		Theme = SampleThemes.Catalog.GetTheme(settings.Theme);
+
+		_root = root;
 		_logger = logger;
 		_bookmarkStore = bookmarkStore;
 		_documents = documents;
@@ -83,7 +85,6 @@ internal sealed class SampleTabs
 		_projectDiagnostics = projectDiagnostics;
 		_servers = servers;
 		_editApplier = editApplier;
-		Theme = SampleThemes.Catalog.GetTheme(settings.Theme);
 	}
 
 	/// <summary>Raised after a tab opened, closed or took the place of another, so the window updates its tabs.</summary>

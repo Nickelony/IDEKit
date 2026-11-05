@@ -65,8 +65,10 @@ internal sealed class FakePumpedUiThread : IDisposable
 	public FakePumpedUiThread(bool installSynchronizationContext)
 	{
 		_previousContext = SynchronizationContext.Current;
+
 		Context = new PumpedSynchronizationContext(this);
 		TimeProvider = new VirtualTimeProvider(this);
+
 		_installedContext = installSynchronizationContext ? Context : null;
 
 		SynchronizationContext.SetSynchronizationContext(_installedContext);

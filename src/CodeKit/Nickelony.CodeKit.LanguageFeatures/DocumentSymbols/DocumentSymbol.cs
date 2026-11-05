@@ -42,6 +42,7 @@ public sealed class DocumentSymbol
 		Kind = kind;
 		Range = range ?? selectionRange;
 		SelectionRange = selectionRange;
+
 		_children = CollectionSnapshots.Empty<DocumentSymbol>();
 	}
 

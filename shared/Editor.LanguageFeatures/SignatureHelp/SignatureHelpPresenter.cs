@@ -65,6 +65,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 
 		_textArea = textArea;
 		_buildContent = buildContent;
+
 		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: false);
 		Popup.Dismissed += HandlePopupDismissed;
 		_theme = (presentation ?? SignatureHelpPresentationOptions.Default).Theme;

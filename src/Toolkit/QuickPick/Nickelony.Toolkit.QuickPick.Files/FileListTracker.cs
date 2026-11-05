@@ -71,11 +71,12 @@ internal sealed class FileListTracker : IDisposable
 		Action<Exception> reportFault
 	)
 	{
+		PathComparison = pathComparison;
+
 		_roots = [.. LocalPath.NormalizeRoots(rootPaths, pathComparison)];
 		_filter = filter;
 		_maxFileCount = maxFileCount;
 		_enumerate = enumerate;
-		PathComparison = pathComparison;
 		_fileGroup = fileGroup;
 		_reportFault = reportFault;
 		_lifetimeToken = _lifetime.Token;
@@ -248,10 +249,11 @@ internal sealed class FileListTracker : IDisposable
 					if (_isDisposed)
 						return;
 
+					held = _pending ?? [];
+
 					_items = items;
 					_folders = folders;
 					_snapshot = null;
-					held = _pending ?? [];
 					_pending = null;
 					_walkCount++;
 				}

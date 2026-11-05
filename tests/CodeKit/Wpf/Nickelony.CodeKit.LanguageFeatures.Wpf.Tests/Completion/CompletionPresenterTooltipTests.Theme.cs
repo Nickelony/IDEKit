@@ -23,6 +23,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					ConfigureTooltip = tooltip =>
 					{
 						configuredTooltip = tooltip;
+
 						tooltip.Placement = System.Windows.Controls.Primitives.PlacementMode.Left;
 						tooltip.StaysOpen = false;
 					},

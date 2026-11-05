@@ -49,6 +49,7 @@ internal sealed class TextMateColorizerTestHost : IDisposable
 		Model = model;
 		Editor = editor;
 		Colorizer = colorizer;
+
 		_window = window;
 		_transformerAttached = transformerAttached;
 	}

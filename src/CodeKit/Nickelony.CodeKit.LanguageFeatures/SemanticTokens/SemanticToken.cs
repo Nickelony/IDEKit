@@ -38,6 +38,7 @@ public sealed class SemanticToken : IEquatable<SemanticToken>
 
 		Range = range;
 		Type = type.Trim();
+
 		_modifiers = CaptureModifiers(modifiers);
 	}
 

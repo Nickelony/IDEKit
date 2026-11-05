@@ -74,6 +74,7 @@ internal ref struct CommentScanner
 		_delimiterConsumed = false;
 		_blockDepth = 0;
 		_delimiterRemaining = 0;
+
 		LineCommentStartIndex = -1;
 		LineCommentEndIndex = -1;
 		BlockCommentStartIndex = -1;
@@ -127,6 +128,7 @@ internal ref struct CommentScanner
 		LineCommentEndIndex = -1;
 		BlockCommentStartIndex = -1;
 		BlockCommentEndIndex = -1;
+
 		_delimiterConsumed = false;
 
 		if (_position >= _text.Length)

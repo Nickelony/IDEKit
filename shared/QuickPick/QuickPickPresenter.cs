@@ -84,6 +84,7 @@ public sealed class QuickPickPresenter : IDisposable
 		_controller = controller;
 		_theme = theme ?? QuickPickTheme.Default;
 		_hooks = hooks ?? new QuickPickPresenterHooks();
+
 		List = QuickPickSeam.CreateList(row => QuickPickRowEmitter.Emit(row, _theme, _hooks.ResolveIcon));
 
 		Placeholder.IsHitTestVisible = false;
@@ -285,6 +286,7 @@ public sealed class QuickPickPresenter : IDisposable
 
 		Popup.IsOpen = false;
 		List.ItemsSource = null;
+
 		_shownRows = null;
 
 		_isSyncingText = true;

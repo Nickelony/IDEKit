@@ -53,11 +53,12 @@ public sealed class CompletionItem
 	internal CompletionItem(CompletionItem source)
 	{
 		Label = source.Label;
+		IsPreselected = source.IsPreselected;
+
 		_insertText = source._insertText;
 		_documentation = source._documentation;
 		_priority = source._priority;
 		_sortText = source._sortText;
-		IsPreselected = source.IsPreselected;
 		_kind = source._kind;
 		_detail = source._detail;
 		_filterText = source._filterText;

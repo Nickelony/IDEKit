@@ -38,6 +38,7 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 	{
 		_documentProvider = documentProvider;
 		_lineNumbers = [.. lineNumbers];
+
 		NotifiesChanges = notifiesChanges;
 	}
 

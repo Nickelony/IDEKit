@@ -91,6 +91,7 @@ public sealed class TextEditorEditTarget : ITextEditVersionTarget
 		{
 			_trackedDocument = document;
 			_trackedVersion = document?.Version;
+
 			Version++;
 
 			return;

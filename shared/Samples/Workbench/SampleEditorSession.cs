@@ -50,6 +50,7 @@ internal sealed class SampleEditorSession : IDisposable
 		Editor = editor;
 		Kind = SampleFiles.KindOf(documentId);
 		DocumentId = documentId;
+
 		_applyEditAsync = applyEditAsync;
 		_navigateToDocumentAsync = navigateToDocumentAsync;
 		_logger = logger;

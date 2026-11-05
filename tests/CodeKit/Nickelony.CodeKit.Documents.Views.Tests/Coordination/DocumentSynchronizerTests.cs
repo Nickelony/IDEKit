@@ -390,6 +390,7 @@ public sealed class DocumentSynchronizerTests
 		internal TestHost(bool queued = false)
 		{
 			_queue = queued ? new() : null;
+
 			Store = new DocumentStore(new LocalDocumentFileSystem());
 			Coordinator = new DocumentViewCoordinator(Store, new ScriptedUiDispatcher(queued ? Enqueue : RunInline));
 		}

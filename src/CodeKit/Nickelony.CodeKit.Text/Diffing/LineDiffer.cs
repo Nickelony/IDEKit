@@ -337,6 +337,7 @@ public static class LineDiffer
 			matches?.Add((baselineStart + baselineCount - index, currentStart + currentCount - index));
 
 		state.Work += prefix + suffix;
+
 		baselineCount -= suffix;
 		currentCount -= suffix;
 

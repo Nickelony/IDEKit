@@ -179,6 +179,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 			replaced = TakeOutline();
 			source = new TaskCompletionSource<IReadOnlyList<OutlineEntry>>(TaskCreationOptions.RunContinuationsAsynchronously);
 			cancellation = new CancellationTokenSource();
+
 			_outline = (document, source.Task, cancellation);
 		}
 

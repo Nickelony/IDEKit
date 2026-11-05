@@ -542,6 +542,7 @@ public sealed partial class DocumentTextViewBaseTests
 		public CoordinatorTestHost(QueuedDispatch? queue = null)
 		{
 			_queue = queue;
+
 			DirectoryPath = _directory.Path;
 			DocumentPath = Path.Combine(DirectoryPath, "document.txt");
 

@@ -106,6 +106,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	)
 	{
 		RecentGroup = new QuickPickGroup("recent", options.RecentGroupLabel, order: 0);
+
 		_tracker = tracker;
 		_openFileAsync = openFileAsync;
 		_listOpenTabs = listOpenTabs;

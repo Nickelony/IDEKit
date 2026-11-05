@@ -37,6 +37,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	)
 	{
 		_tempDirectory = new TemporaryDirectory();
+
 		DirectoryPath = _tempDirectory.Path;
 		DocumentPath = Path.Combine(DirectoryPath, "document.txt");
 

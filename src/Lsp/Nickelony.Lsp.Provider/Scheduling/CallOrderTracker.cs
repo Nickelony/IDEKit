@@ -160,6 +160,7 @@ internal sealed class CallOrderTracker(object syncRoot, LocalPathComparisonPolic
 		internal CallReservation(CallOrderTracker owner, string[] normalizedFilePaths)
 		{
 			_owner = owner;
+
 			Paths = normalizedFilePaths;
 			Done = _completion.Task;
 		}

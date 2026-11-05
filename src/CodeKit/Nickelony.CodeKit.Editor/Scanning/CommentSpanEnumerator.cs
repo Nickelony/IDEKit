@@ -28,6 +28,7 @@ public ref struct CommentSpanEnumerator
 		_text = text;
 		_scanner = new CommentScanner(text, syntax);
 		_floor = 0;
+
 		Current = default;
 	}
 

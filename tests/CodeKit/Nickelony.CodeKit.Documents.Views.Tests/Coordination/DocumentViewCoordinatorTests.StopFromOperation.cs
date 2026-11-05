@@ -44,6 +44,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.OnRefresh = () =>
 		{
 			fixture.View.OnRefresh = null;
+
 			actionThreadId = Environment.CurrentManagedThreadId;
 			thrown = Assert.ThrowsExactly<InvalidOperationException>(() => fixture.Coordinator.StopAsync());
 		};

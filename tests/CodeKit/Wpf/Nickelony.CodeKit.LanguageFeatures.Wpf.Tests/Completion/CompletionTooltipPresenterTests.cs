@@ -141,6 +141,7 @@ public sealed class CompletionTooltipPresenterTests
 			Assert.IsEmpty(markdownInputs);
 
 			activeWindow = completionWindow;
+
 			completionWindow.CompletionList.ListBox.SelectedItem = null;
 			completionWindow.CompletionList.ListBox.SelectedItem = completionWindow.CompletionList.CompletionData[0];
 

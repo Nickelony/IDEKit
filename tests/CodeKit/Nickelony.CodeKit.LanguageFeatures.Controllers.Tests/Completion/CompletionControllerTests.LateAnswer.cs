@@ -118,6 +118,7 @@ public sealed partial class CompletionControllerTests
 			};
 
 			Host.Provider.Answer = _answer.AnswerAsync;
+
 			_controller = Host.CreateController();
 			_request = _controller.RequestAsync();
 

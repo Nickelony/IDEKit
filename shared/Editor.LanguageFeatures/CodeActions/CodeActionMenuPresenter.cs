@@ -67,6 +67,7 @@ internal sealed class CodeActionMenuPresenter : IDisposable
 	{
 		_textArea = textArea;
 		Theme = presentation.MenuTheme;
+
 		_maxHeight = presentation.MenuOptions.MaxHeight;
 		_configureMenu = configureMenu;
 		_configureMenuItem = configureMenuItem;

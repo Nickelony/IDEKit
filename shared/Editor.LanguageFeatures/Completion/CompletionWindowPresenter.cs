@@ -177,6 +177,7 @@ public sealed class CompletionWindowPresenter
 
 		completionWindow.Closed -= _closedHandler;
 		_closedHandler = null;
+
 		ActiveWindow = null;
 	}
 }

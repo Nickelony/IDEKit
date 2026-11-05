@@ -27,6 +27,7 @@ internal static class TextLineIndexBuilder
 		{
 			startOffsets[index] = enumerator.StartOffset;
 			lengths[index] = enumerator.Content.Length;
+
 			index++;
 		}
 

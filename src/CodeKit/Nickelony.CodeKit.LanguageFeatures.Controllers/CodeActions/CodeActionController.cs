@@ -267,6 +267,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		Actions = [];
 		HasActions = false;
+
 		_publishedSelection = null;
 
 		_markedLines.Clear();
@@ -579,6 +580,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		// creates a new wrapper, so a presenter tells a replaced set from the one it shows by reference.
 		Actions = usable.AsReadOnly();
 		HasActions = true;
+
 		_publishedSelection = selection;
 		_indicatorLineNumber = _selectionSource.CaretLineNumber ?? 0;
 
@@ -596,6 +598,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		Actions = [];
 		HasActions = false;
+
 		_publishedSelection = null;
 		_indicatorLineNumber = 0;
 

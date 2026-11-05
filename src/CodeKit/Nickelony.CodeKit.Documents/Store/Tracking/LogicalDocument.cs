@@ -32,6 +32,7 @@ internal sealed class LogicalDocument
 	)
 	{
 		_syncRoot = syncRoot;
+
 		DocumentKey = documentKey;
 		DocumentId = documentId;
 		DisplayPath = displayPath;

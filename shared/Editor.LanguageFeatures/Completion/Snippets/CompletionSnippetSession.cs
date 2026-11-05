@@ -44,10 +44,12 @@ internal sealed class CompletionSnippetSession
 		_context = context;
 
 		_start = context.Document.CreateAnchor(startOffset);
+
 		_start.MovementType = AnchorMovementType.BeforeInsertion;
 		_start.SurviveDeletion = true;
 
 		_end = context.Document.CreateAnchor(endOffset);
+
 		_end.MovementType = AnchorMovementType.AfterInsertion;
 		_end.SurviveDeletion = true;
 

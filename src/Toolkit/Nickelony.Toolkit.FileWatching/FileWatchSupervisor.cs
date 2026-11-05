@@ -93,9 +93,10 @@ public sealed class FileWatchSupervisor : IDisposable
 		ArgumentNullException.ThrowIfNull(hooks.ReportFailure);
 		ArgumentNullException.ThrowIfNull(hooks.DispatchAsync);
 
+		RootFolderPath = specification.RootFolderPath;
+
 		_logger = logger ?? NullLogger.Instance;
 		_displayName = specification.DisplayName;
-		RootFolderPath = specification.RootFolderPath;
 		_fileWatcherFactory = specification.FileWatcherFactory;
 		_isEnabled = hooks.IsEnabled;
 		_isDisposed = hooks.IsDisposed;

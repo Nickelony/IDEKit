@@ -43,6 +43,7 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 		_hooks = hooks ?? new CommandQuickPickHooks();
 		_options = options ?? CommandQuickPickOptions.Default;
 		_otherGroup = new QuickPickGroup("other", _options.OtherGroupLabel);
+
 		RecentGroup = new QuickPickGroup("recent", _options.RecentGroupLabel);
 	}
 

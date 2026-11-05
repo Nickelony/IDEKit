@@ -62,6 +62,7 @@ public sealed class TextMateHighlightingSession : IDisposable
 		_textView = textView;
 		_theme = theme;
 		_logger = logger;
+
 		LineList = lineList;
 		Model = model;
 		StyleResolver = styleResolver;

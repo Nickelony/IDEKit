@@ -40,6 +40,7 @@ public sealed class TextDocumentSnapshot : ITextSnapshot
 		ArgumentNullException.ThrowIfNull(document);
 
 		DocumentId = document.FileName;
+
 		_sourceDocument = new WeakReference<TextDocument>(document);
 		_snapshot = document.CreateSnapshot();
 	}

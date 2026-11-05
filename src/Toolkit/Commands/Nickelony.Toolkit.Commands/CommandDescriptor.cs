@@ -29,6 +29,7 @@ public sealed class CommandDescriptor
 		Title = title;
 		Category = category;
 		Description = description;
+
 		_invoker = invoker;
 		_availability = availability;
 	}

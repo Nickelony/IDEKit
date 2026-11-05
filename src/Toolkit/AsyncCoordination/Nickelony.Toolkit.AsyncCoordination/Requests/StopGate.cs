@@ -170,6 +170,7 @@ public sealed class StopGate<TOperation>
 		}
 
 		_stopping = true;
+
 		stopTask = null;
 		operations = [.. _operations];
 

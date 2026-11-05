@@ -46,6 +46,7 @@ internal sealed class FileFilter
 		_nameGlobs = [.. names];
 		_pathGlobs = [.. paths];
 		_ignoreCase = pathComparison.IgnoreCase;
+
 		PathComparison = pathComparison;
 	}
 

@@ -87,6 +87,7 @@ internal sealed class AutoClosingInsertionTracker
 		internal DocumentTracking(TextDocument document)
 		{
 			_document = document;
+
 			Anchors = [];
 			IsTrackedClosingText = IsTrackedAt;
 		}

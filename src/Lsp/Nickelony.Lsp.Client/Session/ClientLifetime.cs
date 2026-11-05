@@ -42,6 +42,7 @@ internal sealed class ClientLifetime
 	{
 		DisposeWaitTimeout = disposeWaitTimeout;
 		Token = _cancellation.Token;
+
 		_workspaceDisplayText = workspaceDisplayText;
 		_logger = logger;
 	}
