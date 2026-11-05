@@ -1,7 +1,6 @@
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
-using static Nickelony.CodeKit.Documents.DocumentPath;
 using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
@@ -271,9 +270,7 @@ internal sealed class DirectoryOperationRunner
 
 		foreach (LogicalDocument document in documents)
 		{
-			destinationIds.Add(
-				RebasePath(documentId: document.DocumentId, sourceDirectoryId, destinationDirectoryId, pathComparison: _pathComparison)
-			);
+			destinationIds.Add(LocalPath.Rebase(document.DocumentId, sourceDirectoryId, destinationDirectoryId, _pathComparison));
 		}
 
 		return destinationIds;
@@ -631,9 +628,9 @@ internal sealed class DirectoryOperationRunner
 			for (int index = 0; index < documents.Count; index++)
 			{
 				LogicalDocument document = documents[index];
-				string relativePath = GetRelativePathUnderDirectory(document.DocumentId, sourceDirectoryId, _pathComparison);
+				string destinationPath = LocalPath.Rebase(document.DocumentId, sourceDirectoryId, request.DestinationDirectoryPath, _pathComparison);
 
-				document.Retarget(destinationIds[index], Path.Combine(request.DestinationDirectoryPath, relativePath), movedStamps[index]);
+				document.Retarget(destinationIds[index], destinationPath, movedStamps[index]);
 				rebasedDocuments[document.DocumentId] = document;
 			}
 

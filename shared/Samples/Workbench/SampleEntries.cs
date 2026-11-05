@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -134,7 +135,7 @@ internal sealed class SampleEntries
 		bool moved = true;
 
 		foreach (string file in Directory.EnumerateFiles(newPath, "*", SearchOption.AllDirectories))
-			moved &= _bookmarks.TryRename(Path.Combine(path, Path.GetRelativePath(newPath, file)), file);
+			moved &= _bookmarks.TryRename(LocalPath.Rebase(file, newPath, path, SampleDocuments.Options.PathComparison), file);
 
 		return moved;
 	}

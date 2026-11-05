@@ -1,4 +1,5 @@
 using System.IO.Enumeration;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
@@ -10,6 +11,9 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// </remarks>
 internal static class FileWalker
 {
+	// The folders come out of the walk of the root, so each one spells the root as the root does and the policy decides nothing.
+	private static readonly LocalPathComparisonPolicy s_pathComparison = LocalPathComparisonPolicy.ForCurrentPlatform;
+
 	private static readonly EnumerationOptions s_options = new()
 	{
 		IgnoreInaccessible = true,
@@ -35,7 +39,10 @@ internal static class FileWalker
 
 			foreach ((string path, string name, bool isDirectory) in ReadEntries(folders.Pop()))
 			{
-				if (filter.Excludes(name, Path.GetRelativePath(root, path).Replace('\\', '/')))
+				if (!LocalPath.TryGetRelativePathWithSlashes(path, root, s_pathComparison, out string relativePath))
+					throw new ArgumentException($"The folder '{directory}' is not '{root}' or beneath it.", nameof(directory));
+
+				if (filter.Excludes(name, relativePath))
 					continue;
 
 				if (isDirectory)

@@ -386,8 +386,14 @@ internal sealed class FileListTracker : IDisposable
 	{
 		int index = IndexOfRoot(path);
 
-		if (index < 0 || _filter.ExcludesPath(Path.GetRelativePath(_roots[index], path).Replace('\\', '/')))
+		if (
+			index < 0
+			|| !LocalPath.TryGetRelativePathWithSlashes(path, _roots[index], PathComparison, out string relativePath)
+			|| _filter.ExcludesPath(relativePath)
+		)
+		{
 			return false;
+		}
 
 		FileAttributes attributes;
 

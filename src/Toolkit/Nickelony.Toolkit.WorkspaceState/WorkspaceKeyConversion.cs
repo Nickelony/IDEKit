@@ -25,18 +25,16 @@ internal static class WorkspaceKeyConversion
 		if (!LocalPath.TryNormalize(filePath, out string normalized))
 			return false;
 
-		if (!LocalPath.IsDirectoryOrDescendant(normalized, normalizedRootFolderPath, comparison))
+		if (!LocalPath.TryGetRelativePathWithSlashes(normalized, normalizedRootFolderPath, comparison, out string below))
 		{
 			key = normalized;
 			return true;
 		}
 
-		string below = normalized[normalizedRootFolderPath.Length..].TrimStart(Path.DirectorySeparatorChar);
-
 		if (below.Length == 0)
 			return false;
 
-		key = Path.DirectorySeparatorChar == '/' ? below : below.Replace(Path.DirectorySeparatorChar, '/');
+		key = below;
 		return true;
 	}
 

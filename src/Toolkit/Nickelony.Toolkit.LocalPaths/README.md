@@ -27,6 +27,13 @@ bool inside = LocalPath.IsDirectoryOrDescendant(map, @"C:\Maps", policy);   // t
 string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy); // "Rooms"
 ```
 
+The part of a path below a folder comes from the same rule, so a key or a glob does not strip the folder by hand. `Path.GetRelativePath` cannot stand in for it, because it compares ordinally on a Unix-like system and answers `..` for a path outside:
+
+```csharp
+bool below = LocalPath.TryGetRelativePathWithSlashes(@"C:\Maps\Rooms\A.map", @"C:\Maps", policy, out string key); // true, key is "Rooms/A.map"
+string moved = LocalPath.Rebase(@"C:\Maps\Rooms\A.map", @"C:\Maps", @"D:\Backup", policy);                       // D:\Backup\Rooms\A.map
+```
+
 A path written in another casing, such as one typed on Windows, fails to open on a case-sensitive file system. `LocalPathResolver` lists the folders on the way and returns each segment as the disk spells it. Both calls take a fully qualified path, here a folder `projectFolder` that holds `Maps/Level.map`:
 
 ```csharp

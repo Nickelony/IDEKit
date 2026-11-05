@@ -89,6 +89,115 @@ public static class LocalPath
 			|| normalizedPath[normalizedDirectory.Length] == Path.DirectorySeparatorChar;
 	}
 
+	/// <summary>Gets the part of a normalized path below a normalized directory, written with the separators of the platform.</summary>
+	/// <param name="normalizedPath">The normalized path to measure.</param>
+	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <param name="relativePath">
+	/// The path below the directory, which is empty when the path is the directory itself and when the method returns <see langword="false"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the path equals the directory or lies beneath it, as <see cref="IsDirectoryOrDescendant"/> decides;
+	/// otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// The policy decides which paths lie beneath the directory, whereas <see cref="Path.GetRelativePath(string, string)"/> compares ordinally
+	/// on a Unix-like system and walks up with <c>..</c> instead of reporting a path outside. The remainder keeps the casing of the path.
+	/// </remarks>
+	public static bool TryGetRelativePath(
+		string normalizedPath,
+		string normalizedDirectory,
+		LocalPathComparisonPolicy comparison,
+		out string relativePath
+	)
+	{
+		ArgumentNullException.ThrowIfNull(normalizedPath);
+		ArgumentNullException.ThrowIfNull(normalizedDirectory);
+
+		relativePath = string.Empty;
+
+		if (!IsDirectoryOrDescendant(normalizedPath, normalizedDirectory, comparison))
+			return false;
+
+		if (normalizedPath.Length > normalizedDirectory.Length)
+		{
+			int start = Path.EndsInDirectorySeparator(normalizedDirectory) ? normalizedDirectory.Length : normalizedDirectory.Length + 1;
+			relativePath = normalizedPath[start..];
+		}
+
+		return true;
+	}
+
+	/// <summary>Gets the part of a normalized path below a normalized directory, written with slashes on every platform.</summary>
+	/// <param name="normalizedPath">The normalized path to measure.</param>
+	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <param name="relativePath">
+	/// The path below the directory, which is empty when the path is the directory itself and when the method returns <see langword="false"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the path equals the directory or lies beneath it; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// The slash form suits a key or a glob that must read the same on every platform. Only the directory separator turns into a slash, so on
+	/// a Unix-like system a backslash stays part of a file name.
+	/// </remarks>
+	public static bool TryGetRelativePathWithSlashes(
+		string normalizedPath,
+		string normalizedDirectory,
+		LocalPathComparisonPolicy comparison,
+		out string relativePath
+	)
+	{
+		bool isBelow = TryGetRelativePath(normalizedPath, normalizedDirectory, comparison, out relativePath);
+
+		if (Path.DirectorySeparatorChar != '/')
+			relativePath = relativePath.Replace(Path.DirectorySeparatorChar, '/');
+
+		return isBelow;
+	}
+
+	/// <summary>Moves a normalized path from one directory onto another, keeping the part below the directory.</summary>
+	/// <param name="normalizedPath">The normalized path to move, which is the source directory or lies beneath it.</param>
+	/// <param name="normalizedSourceDirectory">The normalized directory that the path lies beneath.</param>
+	/// <param name="destinationDirectory">The directory that takes its place, which is used as given.</param>
+	/// <param name="comparison">The policy that decides whether the path lies beneath the source directory.</param>
+	/// <returns>The destination directory joined with the part of the path below the source directory.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="normalizedPath"/>, <paramref name="normalizedSourceDirectory"/> or <paramref name="destinationDirectory"/> is
+	/// <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="normalizedPath"/> is neither <paramref name="normalizedSourceDirectory"/> nor beneath it.
+	/// </exception>
+	public static string Rebase(
+		string normalizedPath,
+		string normalizedSourceDirectory,
+		string destinationDirectory,
+		LocalPathComparisonPolicy comparison
+	)
+	{
+		ArgumentNullException.ThrowIfNull(normalizedPath);
+		ArgumentNullException.ThrowIfNull(normalizedSourceDirectory);
+		ArgumentNullException.ThrowIfNull(destinationDirectory);
+
+		if (!TryGetRelativePath(normalizedPath, normalizedSourceDirectory, comparison, out string relativePath))
+		{
+			throw new ArgumentException(
+				$"The path '{normalizedPath}' is neither '{normalizedSourceDirectory}' nor beneath it.",
+				nameof(normalizedPath)
+			);
+		}
+
+		return Path.Combine(destinationDirectory, relativePath);
+	}
+
 	/// <summary>Describes a folder by its path below the root folder that holds it, for a list that shows where a file lives.</summary>
 	/// <param name="normalizedRoots">The normalized root folders.</param>
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
@@ -110,14 +219,8 @@ public static class LocalPath
 		{
 			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
 
-			if (!IsDirectoryOrDescendant(normalizedFolder, root, comparison))
+			if (!TryGetRelativePathWithSlashes(normalizedFolder, root, comparison, out string below))
 				continue;
-
-			string below =
-				normalizedFolder.Length == root.Length ? string.Empty : normalizedFolder[root.Length..].TrimStart(Path.DirectorySeparatorChar);
-
-			if (Path.DirectorySeparatorChar != '/')
-				below = below.Replace(Path.DirectorySeparatorChar, '/');
 
 			if (normalizedRoots.Count > 1)
 			{

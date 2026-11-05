@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 #else
@@ -172,7 +173,9 @@ internal sealed class SamplePanels
 		return new SampleLocation($"{DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {line}", path, range);
 	}
 
-	private string DisplayName(string path) => Path.GetRelativePath(_root, path).Replace('\\', '/');
+	// A file outside the sample folder keeps its full path.
+	private string DisplayName(string path) =>
+		LocalPath.TryGetRelativePathWithSlashes(path, _root, SampleDocuments.Options.PathComparison, out string relativePath) ? relativePath : path;
 
 	private void WatchLanguage(SamplePane pane)
 	{

@@ -25,6 +25,9 @@ static Nickelony.Toolkit.LocalPaths.LocalPath.DescribeFolder(System.Collections.
 static Nickelony.Toolkit.LocalPaths.LocalPath.IsDirectoryOrDescendant(string! normalizedPath, string! normalizedDirectory, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.Normalize(string! path) -> string!
 static Nickelony.Toolkit.LocalPaths.LocalPath.NormalizeRoots(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison, string? rootPathsExpression = null) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Nickelony.Toolkit.LocalPaths.LocalPath.Rebase(string! normalizedPath, string! normalizedSourceDirectory, string! destinationDirectory, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> string!
+static Nickelony.Toolkit.LocalPaths.LocalPath.TryGetRelativePath(string! normalizedPath, string! normalizedDirectory, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison, out string! relativePath) -> bool
+static Nickelony.Toolkit.LocalPaths.LocalPath.TryGetRelativePathWithSlashes(string! normalizedPath, string! normalizedDirectory, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison, out string! relativePath) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPath.TryNormalize(string? path, out string! normalizedPath) -> bool
 static Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.CaseInsensitive.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 static Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.CaseSensitive.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
