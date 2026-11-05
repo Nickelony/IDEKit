@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 

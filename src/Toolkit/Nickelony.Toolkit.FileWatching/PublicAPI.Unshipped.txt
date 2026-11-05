@@ -85,7 +85,7 @@ Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.IsDisposed.get -> System
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.IsDisposed.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.IsEnabled.get -> System.Func<bool>!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.IsEnabled.init -> void
-Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.ObserveBackgroundTask.get -> System.Action<System.Threading.Tasks.Task!, string!>!
+Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.ObserveBackgroundTask.get -> System.Action<System.Threading.Tasks.Task!, string!>?
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.ObserveBackgroundTask.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.ReportFailure.get -> System.Action<Nickelony.Toolkit.FileWatching.FileWatchFailure!>!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.ReportFailure.init -> void

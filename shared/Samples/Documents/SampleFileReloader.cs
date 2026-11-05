@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.CodeKit.Documents;
@@ -83,7 +84,8 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 				},
 
 				DispatchAsync = DispatchAsync,
-				ObserveBackgroundTask = (task, description) => _ = ObserveBackgroundTaskAsync(task, description),
+				ObserveBackgroundTask = (task, description) =>
+					_ = TaskFaultObserver.ObserveAsync(task, exception => _ = _reportAsync($"{description} failed: {exception.Message}")),
 			}
 		);
 
@@ -147,18 +149,6 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 
 	private bool IsIgnored(string filePath) =>
 		_ignoredFolderPath is not null && LocalPath.IsDirectoryOrDescendant(filePath, _ignoredFolderPath, _documents.Options.PathComparison);
-
-	private async Task ObserveBackgroundTaskAsync(Task task, string description)
-	{
-		try
-		{
-			await task.ConfigureAwait(false);
-		}
-		catch (Exception exception) when (exception is not OutOfMemoryException)
-		{
-			await _reportAsync($"{description} failed: {exception.Message}");
-		}
-	}
 
 	private async Task RunPassAsync()
 	{

@@ -303,13 +303,14 @@ justifies it.
 Forwarding and snapshot application resolve the owning scope by scanning every root per path. A prefix index would keep that flat per path
 if host configurations grow many roots.
 
-### PROVIDER-15 - Cross-package helper consolidation
+### PROVIDER-15 - Event-raising handler isolation
 **P3 · refactor · trigger-gated**
 
-Event-raising policy exists in Provider (`ProviderEvents`) and Client (`SequentialSignalSubscriberSet`);
-background-task observation exists in Provider (`ProviderContext.ObserveBackgroundTask`) and in Client (its own
-`BackgroundTaskObserver`). Consolidation waits for a shared neutral home, and for a fourth consumer in either
-package.
+`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log it, and
+the client also isolates a throwing logger callback. `CallbackContainment.TryRun` is the shared home for the catch.
+The two delivery models differ, because the provider raises synchronously and stops at a handler boundary once it is
+disposed, while the client queues one drain per subscriber, so the move waits for a change that touches one of the
+raise paths.
 
 ### PROVIDER-18 - Document-identity redesign
 **P3 · feature · trigger-gated**

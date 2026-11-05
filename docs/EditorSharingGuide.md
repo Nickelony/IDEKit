@@ -30,12 +30,12 @@ Lever A extends to shared helpers:
   can hold it; `Nickelony.CodeKit.Markdown` is the worked example
   ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
-  with a direct test: `NumericValidation` is `CodeKit.Text.Validation`, `TextMatchProbe` is `CodeKit.Text`, and
-  `ActionSubscription` is `Editor.Notifications`. The internal helpers that `Editor` reads from the text model,
+  with a direct test: `NumericValidation` is `CodeKit.Text.Validation` and `TextMatchProbe` is `CodeKit.Text`.
+  The internal helpers that `Editor` reads from the text model,
   such as `LineTerminators` and `TextLineEnumerator`, are public API of `Nickelony.CodeKit.Text` for the same reason.
 - A helper that a package outside `CodeKit` needs as well lives in a `Nickelony.Toolkit.*` package that both
-  reference, with its own tests: `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
-  `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
+  reference, with its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and `StopGate`
+  are in `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
 - A helper that only the language-features bindings use, such as `CompletionWindowSizing`, is editor source of its
   slice: it sits in `shared/Editor.LanguageFeatures/Completion/` and declares the binding namespace in its `#if`
   header.

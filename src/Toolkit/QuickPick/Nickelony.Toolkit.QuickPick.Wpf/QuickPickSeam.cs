@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
@@ -205,7 +206,7 @@ internal static class QuickPickSeam
 		list.PreviewMouseLeftButtonDown += pressHandler;
 		list.PreviewMouseLeftButtonUp += releaseHandler;
 
-		return new QuickPickSubscription(() =>
+		return new ActionSubscription(() =>
 		{
 			input.PreviewKeyDown -= keyHandler;
 			input.TextChanged -= textHandler;
@@ -240,7 +241,7 @@ internal static class QuickPickSeam
 		if (frame is not null)
 			frame.IsKeyboardFocusWithinChanged += focusHandler;
 
-		return new QuickPickSubscription(() =>
+		return new ActionSubscription(() =>
 		{
 			popup.Closed -= closedHandler;
 

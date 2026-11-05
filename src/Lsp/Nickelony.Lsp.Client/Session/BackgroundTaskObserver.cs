@@ -7,6 +7,10 @@ namespace Nickelony.Lsp.Client;
 /// while the client is still active logs a warning once and marks the connection unhealthy, because a client without that loop cannot deliver server
 /// messages or diagnostics. The record of logged loops lets disposal skip a second warning for a loop that was already reported.
 /// </para>
+/// <para>
+/// The fault of an abandoned task goes through <see cref="TaskFaultObserver"/>. A loop is observed here instead, because its success and
+/// its cancellation are unexpected too while the client is active, and a fault-only helper would not report them.
+/// </para>
 /// </remarks>
 internal sealed class BackgroundTaskObserver
 {
@@ -31,26 +35,8 @@ internal sealed class BackgroundTaskObserver
 	/// Observes a task that a caller stopped waiting for, so its late failure is logged instead of surfacing as an unobserved exception.
 	/// </summary>
 	/// <param name="task">The abandoned task.</param>
-	internal void ObserveAbandoned(Task task)
-	{
-		task.ContinueWith(
-			continuationAction: static (completedTask, state) =>
-			{
-				if (completedTask.IsCompletedSuccessfully)
-					return;
-
-				if (completedTask.Exception is not { } aggregateException || state is not ILogger logger)
-					return;
-
-				logger.LogDebug(FlattenForLogging(aggregateException), "An abandoned language server connection task later failed.");
-			},
-
-			state: _logger,
-			cancellationToken: CancellationToken.None,
-			continuationOptions: TaskContinuationOptions.ExecuteSynchronously,
-			scheduler: TaskScheduler.Default
-		);
-	}
+	internal void ObserveAbandoned(Task task) =>
+		_ = TaskFaultObserver.ObserveAsync(task, exception => _logger.LogDebug(exception, "An abandoned language server connection task later failed."));
 
 	/// <summary>Starts one background loop and observes it so that an unexpected end is reported while the client is still active.</summary>
 	/// <param name="backgroundLoop">The loop delegate.</param>

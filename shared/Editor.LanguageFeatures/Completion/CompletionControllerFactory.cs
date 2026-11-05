@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT

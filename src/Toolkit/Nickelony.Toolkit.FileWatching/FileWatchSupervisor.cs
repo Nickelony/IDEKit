@@ -70,7 +70,7 @@ public sealed class FileWatchSupervisor : IDisposable
 
 	/// <param name="specification">The root, the display name, the watch patterns and the watcher and tracker factories.</param>
 	/// <param name="hooks">
-	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and the background-task observer.
+	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
@@ -90,7 +90,6 @@ public sealed class FileWatchSupervisor : IDisposable
 		ArgumentNullException.ThrowIfNull(hooks.IsDisposed);
 		ArgumentNullException.ThrowIfNull(hooks.ReportFailure);
 		ArgumentNullException.ThrowIfNull(hooks.DispatchAsync);
-		ArgumentNullException.ThrowIfNull(hooks.ObserveBackgroundTask);
 
 		_logger = logger ?? NullLogger.Instance;
 		_displayName = specification.DisplayName;
@@ -100,7 +99,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		_isDisposed = hooks.IsDisposed;
 		_reportFailure = hooks.ReportFailure;
 		_dispatchAsync = hooks.DispatchAsync;
-		_observeBackgroundTask = hooks.ObserveBackgroundTask;
+		_observeBackgroundTask = hooks.ObserveBackgroundTask ?? LogBackgroundFault;
 
 		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() =>
 			specification.FileSnapshotTrackerFactory(specification.RootFolderPath, specification.WatchSpecifications)
@@ -541,6 +540,12 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		await _dispatchAsync(this, batch, cancellationToken).ConfigureAwait(false);
 	}
+
+	/// <summary>Logs the fault of a background task as a warning, which is what an owner without an observer hook gets.</summary>
+	/// <param name="task">The background task of the supervisor.</param>
+	/// <param name="description">What the task does, as the owner reads it in a log line.</param>
+	private void LogBackgroundFault(Task task, string description) =>
+		_ = TaskFaultObserver.ObserveAsync(task, exception => _logger.LogWarning(exception, "{Description} failed.", description));
 
 	/// <summary>
 	/// Attempts to create and start a file watcher, classifying a throwing factory or start call as a startup failure instead of letting

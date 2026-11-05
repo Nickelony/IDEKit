@@ -1,5 +1,9 @@
 #nullable enable
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription.ActionSubscription(System.Action! unsubscribe) -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription.Dispose() -> void
 Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment
+Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Begin(TKey key, System.Threading.CancellationToken cancellationToken) -> Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Cancel(TKey key) -> void
@@ -75,6 +79,7 @@ static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.Invoke<
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryCancel(System.Threading.CancellationTokenSource! source, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun(System.Action! callback, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun<TResult>(System.Func<TResult>! callback, System.Action<System.Exception!>! reportFault, out TResult result) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver.ObserveAsync(System.Threading.Tasks.Task! task, System.Action<System.Exception!>! reportFault) -> System.Threading.Tasks.Task!
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.None.get -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.operator !=(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle left, Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle right) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.operator ==(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle left, Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle right) -> bool

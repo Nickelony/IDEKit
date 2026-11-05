@@ -311,9 +311,6 @@ Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.ScrollLine.init -> vo
 Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Selection.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Selection.init -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlanner
-Nickelony.CodeKit.Editor.Notifications.ActionSubscription
-Nickelony.CodeKit.Editor.Notifications.ActionSubscription.ActionSubscription(System.Action! unsubscribe) -> void
-Nickelony.CodeKit.Editor.Notifications.ActionSubscription.Dispose() -> void
 Nickelony.CodeKit.Editor.Notifications.IChangeNotificationSource
 Nickelony.CodeKit.Editor.Notifications.IChangeNotificationSource.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax

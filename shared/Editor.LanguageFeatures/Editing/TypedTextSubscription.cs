@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using Avalonia.Interactivity;

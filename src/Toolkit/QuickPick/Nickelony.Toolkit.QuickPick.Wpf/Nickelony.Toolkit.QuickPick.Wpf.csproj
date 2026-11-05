@@ -17,6 +17,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FuzzyMatching\Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
 	</ItemGroup>

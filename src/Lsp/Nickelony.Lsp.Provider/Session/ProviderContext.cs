@@ -93,18 +93,18 @@ internal sealed class ProviderContext(
 	{
 		try
 		{
-			await observedTask.ConfigureAwait(false);
-		}
-		catch (OperationCanceledException) { }
-		catch (Exception exception)
-		{
-			if (BackgroundFailurePolicy.LevelOf(exception, Disposal) is { } level)
-				Logger.Log(level, exception, "Background operation '{Operation}' failed.", observedOperation);
+			await TaskFaultObserver.ObserveAsync(observedTask, exception => LogBackgroundFailure(exception, observedOperation)).ConfigureAwait(false);
 		}
 		finally
 		{
 			Interlocked.Decrement(ref _pendingBackgroundTasks);
 		}
+	}
+
+	private void LogBackgroundFailure(Exception exception, string operation)
+	{
+		if (BackgroundFailurePolicy.LevelOf(exception, Disposal) is { } level)
+			Logger.Log(level, exception, "Background operation '{Operation}' failed.", operation);
 	}
 
 	/// <summary>Logs a best-effort notification failure at the level that <see cref="BackgroundFailurePolicy"/> gives it.</summary>

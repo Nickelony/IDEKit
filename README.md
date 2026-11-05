@@ -328,8 +328,8 @@ Toolkit key-binding packages:
 
 Toolkit quick-pick packages:
   Toolkit.QuickPick                     -> Toolkit.FuzzyMatching, Toolkit.AsyncCoordination (UI-framework-free)
-  Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.FuzzyMatching (WPF)
-  Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Avalonia
+  Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination (WPF)
+  Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Avalonia
   Toolkit.QuickPick.Files               -> Toolkit.FileWatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   Toolkit.QuickPick.Commands            -> Toolkit.Commands, Toolkit.QuickPick
 

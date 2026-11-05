@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.AsyncCoordination
 
-**Coordination of asynchronous work** for any application: latest-wins request gates, a debouncer, a stop gate, the containment of host callbacks, and a UI-dispatcher contract.
+**Coordination of asynchronous work** for any application: latest-wins request gates, a debouncer, a stop gate, the containment of host callbacks, the observation of a task nobody awaits, and a UI-dispatcher contract.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.AsyncCoordination.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.AsyncCoordination)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -47,6 +47,8 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 - **`IUiDispatcher` has no implementation in this package.** A host implements it over its UI scheduler, or takes `UiDispatcher` from `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, which wrap the dispatcher of those toolkits. `DispatcherDebouncer` calls `Schedule` and nothing else.
 - **`StopGate<TOperation>` tracks the operations in flight until its owner stops**, and it refuses a stop requested from inside one of them, because that stop would wait for itself.
 - **`CallbackContainment` runs a host callback and reports its exception to a delegate of the caller**, so the package needs no logger and every host keeps its own log text. `CallbackContainment.TryCancel` cancels a `CancellationTokenSource` the same way, so a callback registered on its token that throws is reported and the later callbacks still run.
+- **`TaskFaultObserver.ObserveAsync` reports the fault of a task nobody awaits to a delegate of the caller**, so a fire-and-forget call does not surface as an unobserved task exception. A cancellation is not reported, and the returned task completes after the delegate returned and never faults.
+- **`ActionSubscription` is a single-shot `IDisposable` over an unsubscribe action.** The first dispose runs the action, from any thread, and later calls do nothing.
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request rules, and the [architecture guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule) for why the package stands alone.
 

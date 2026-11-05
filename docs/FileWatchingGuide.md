@@ -92,6 +92,10 @@ The supervisor runs `IsEnabled` and `IsDisposed` under its own lock, so they mus
 never call back into the supervisor. The watcher factory and the start of the watcher run outside the lock.
 `ReportFailure` and `ObserveBackgroundTask` can run inside the watcher's failure callback, which holds the
 watcher's notification lock, so they must return promptly and leave long work to a background task.
+`ObserveBackgroundTask` is optional: without it, the supervisor logs the fault of a background task to its own
+logger as a warning. A host that reports the fault elsewhere supplies the hook and passes the task to
+`TaskFaultObserver.ObserveAsync` from `Nickelony.Toolkit.AsyncCoordination`, which calls a delegate with the fault of
+a task nobody awaits.
 `DispatchAsync` runs on a thread of the watcher or the thread pool, never under the supervisor's lock.
 
 The owner also keeps the recovery baseline current:
@@ -180,7 +184,6 @@ var supervisor = new FileWatchSupervisor(
 
             return Task.CompletedTask;
         },
-        ObserveBackgroundTask = (task, description) => _ = LogFaultAsync(task, description),
     });
 
 await supervisor.EnsureWatcherStartedAsync(lifetime);

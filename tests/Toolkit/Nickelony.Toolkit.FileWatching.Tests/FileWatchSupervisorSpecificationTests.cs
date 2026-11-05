@@ -95,7 +95,6 @@ public sealed class FileWatchSupervisorSpecificationTests
 	[DataRow(1, "IsDisposed")]
 	[DataRow(2, "ReportFailure")]
 	[DataRow(3, "DispatchAsync")]
-	[DataRow(4, "ObserveBackgroundTask")]
 	public void Constructor_WithANullCallbackOfTheHooks_Throws(int member, string name)
 	{
 		FileWatchSupervisorHooks complete = CreateHooks();
@@ -106,7 +105,6 @@ public sealed class FileWatchSupervisorSpecificationTests
 			IsDisposed = member == 1 ? null! : complete.IsDisposed,
 			ReportFailure = member == 2 ? null! : complete.ReportFailure,
 			DispatchAsync = member == 3 ? null! : complete.DispatchAsync,
-			ObserveBackgroundTask = member == 4 ? null! : complete.ObserveBackgroundTask,
 		};
 
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(CreateSpecification(), invalid));

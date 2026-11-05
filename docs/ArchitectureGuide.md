@@ -289,9 +289,11 @@ code-action controller each implement and no one of them owns. A public type sit
 with feature namespaces only when every namespace of the package uses it and its name carries the package concept;
 the root namespace of `Nickelony.CodeKit.Text` is the exception, because it is the text model itself.
 
-`Nickelony.Toolkit.AsyncCoordination.Callbacks` holds one type, `CallbackContainment`, because the containment of a
-host callback's fault concerns neither request ordering (`Requests`) nor dispatcher marshaling (`Threading`), and the
-controllers, the provider and the command runner all call it.
+`Nickelony.Toolkit.AsyncCoordination.Callbacks` holds the plumbing around a delegate or a task that nobody awaits:
+`CallbackContainment` contains a host callback's fault, `TaskFaultObserver` hands the fault of a task nobody awaits
+to a delegate, and `ActionSubscription` detaches a handler on dispose. None concerns request ordering (`Requests`)
+or dispatcher marshaling (`Threading`), and the editor bindings, the quick-pick windows, the client, the provider,
+the file watcher and the command runner all use them.
 
 `Editor.Media` mirrors the namespace of the same name in the editor bindings on purpose, because it holds the neutral
 counterpart of a binding type (`ArgbColor`), and the namespace tells a reader which side a file uses.

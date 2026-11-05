@@ -805,6 +805,62 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task HandleWatcherFailure_WithoutAnObserveBackgroundTaskHook_LogsAFaultOfTheReconciliationAsAWarning()
+	{
+		using var logger = new RecordingLogger();
+
+		string changedPath = TestPaths.Script("changed.test");
+
+		var watchers = new RecordingFileWatcherFactory();
+
+		var tracker = new RecordingFileSnapshotTracker
+		{
+			TrackedSnapshot = new Dictionary<string, FileSnapshotEntry> { [changedPath] = s_entry },
+			CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [changedPath] = s_entry with { LastWriteUtcTicks = 2 } },
+		};
+
+		var hooks = new FileWatchSupervisorHooks
+		{
+			IsEnabled = static () => true,
+			IsDisposed = static () => false,
+			ReportFailure = static _ => { },
+			DispatchAsync = static (_, _, _) => Task.FromException(new InvalidOperationException("The dispatch failed.")),
+		};
+
+		using var supervisor = new FileWatchSupervisor(
+			new FileWatchSupervisorSpecification(
+				RootFolderPath: TestPaths.Root,
+				DisplayName: "Test",
+				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
+				FileWatcherFactory: watchers.Factory,
+				FileSnapshotTrackerFactory: (_, _) => tracker
+			),
+
+			hooks,
+			logger
+		);
+
+		StubFileWatcher failed = watchers.Enqueue(TestPaths.Root, new StubFileWatcher());
+
+		await supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+
+		await TestPolling
+			.UntilAsync(
+				() => logger.Entries.Any(entry => entry.Message.Contains("reconciliation failed", StringComparison.Ordinal)),
+				TestPolling.DefaultTimeout
+			)
+			.ConfigureAwait(false);
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries.Where(logged => logged.Message.Contains("reconciliation failed", StringComparison.Ordinal)));
+
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.Contains("Test file watcher recovery reconciliation failed.", entry.Message);
+		Assert.AreEqual("The dispatch failed.", entry.ExceptionMessage);
+	}
+
+	[TestMethod]
 	public async Task RescanAsync_DispatchesWhatTheTrackedSnapshotLacksAndKeepsTheWatcher()
 	{
 		using var fixture = new TestHost();

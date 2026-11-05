@@ -12,6 +12,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
@@ -169,7 +170,7 @@ internal static class QuickPickSeam
 		list.AddHandler(InputElement.PointerPressedEvent, pressHandler, RoutingStrategies.Tunnel);
 		list.AddHandler(InputElement.PointerReleasedEvent, releaseHandler, RoutingStrategies.Tunnel);
 
-		return new QuickPickSubscription(() =>
+		return new ActionSubscription(() =>
 		{
 			input.RemoveHandler(InputElement.KeyDownEvent, keyHandler);
 			input.TextChanged -= textHandler;
@@ -205,7 +206,7 @@ internal static class QuickPickSeam
 		if (frame is not null)
 			frame.PropertyChanged += focusHandler;
 
-		return new QuickPickSubscription(() =>
+		return new ActionSubscription(() =>
 		{
 			popup.Closed -= closedHandler;
 
