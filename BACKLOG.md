@@ -11,6 +11,17 @@ rewritten to name the additive form.
 
 ## Repository, packaging and process
 
+### REPO-37 - Look through the `///` blocks past the length aim
+**P1 · docs**
+
+`DocumentationReportTests` lists the `///` blocks past the 8-line aim of AGENTS.md "Documentation shape", and about
+765 of them have not been read for what they repeat. Many hold one fact per tag, such as a member with several
+`<param>` and `<exception>` tags, and stay long, because no fact is cut to meet an aim. Read each of them, and cut or
+move what it repeats from the signature or from the guide that owns the topic.
+
+Done when every block the report lists has been read, and each one left past the aim holds only facts its signature
+and its guide do not carry.
+
 ### REPO-1 - Confirm the Linux leg and widen it
 **P2 · platform**
 

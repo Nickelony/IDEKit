@@ -109,7 +109,7 @@ dotnet test .\Nickelony.slnx --filter TestCategory=Repository
 - `DocumentationGuardTests` fails the run on a banned phrase or a British spelling. `DocumentationReportTests`
   reports the runs past an aim without failing; to list them, run `--filter TestCategory=RepositoryReport`
   with `--logger "console;verbosity=detailed"`.
-- Rewording a `///` block can trip `warning ZA0901`. The owner's formatting pass lays it out, so never
-  hand-wrap a doc comment.
+- Rewording a `///` block can trip `warning ZA0901`, the documentation layout rule. Re-wrap the block by hand
+  until the build stops reporting it.
 - No formatter touches Markdown, so a README or a guide is wrapped by hand, and the guard checks its wording
   but not its facts or its links.

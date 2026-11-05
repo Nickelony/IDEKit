@@ -197,7 +197,7 @@ JSON has no comments.
 ### Code comments
 
 - The Stanza rules `.editorconfig` enables lay out `///` comments, from the wrap width to the element order and
-  the closing period. The owner's formatting pass applies them, so write the words and leave the layout to it.
+  the closing period. A reworded `///` block is re-wrapped by hand until `ZA0901` stops reporting it.
 - Mark a language keyword with `<see langword="..."/>`. `ZA0912` does it for `null`, `true` and `false`; the
   others are written by hand. A bare `null` stays only where it is a wire term.
 - Documentation elements follow the order `ZA0913` enforces.
@@ -270,7 +270,7 @@ the few facts the signature does not carry. Install and a first successful comma
 ### Shape
 
 - New and rewritten Markdown is wrapped by hand at 110 columns; text a change does not touch is reflowed when it
-  is next edited. `///` comments wrap at `stanza_max_line_length`, and the tooling does the wrapping.
+  is next edited. `///` comments wrap at `stanza_max_line_length`, by hand where `ZA0901` reports a block.
 - A hand-wrapped run flows clause to clause: a line carries the clause that fills it even when that overshoots
   the width, and the mark closing the clause stays on the line. A wrapped line opens on a word, never on a mark
   or a list bullet.
