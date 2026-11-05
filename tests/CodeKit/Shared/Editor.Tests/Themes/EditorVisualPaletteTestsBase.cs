@@ -1,0 +1,138 @@
+#if AVALONIAEDIT
+using Avalonia.Media;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
+using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
+using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>The shared <see cref="EditorVisualPalette"/> scenarios that run identically across the editor bindings.</summary>
+public abstract class EditorVisualPaletteTestsBase
+{
+	[TestMethod]
+	public void Apply_ToARenderer_AssignsEachPenOfThePalette()
+	{
+		EditorVisualPalette palette = new()
+		{
+			ErrorPen = CreatePen(Colors.Red),
+			WarningPen = CreatePen(Colors.Orange),
+			InformationPen = CreatePen(Colors.Blue),
+			HintPen = CreatePen(Colors.Gray),
+		};
+
+		var renderer = new DiagnosticsRenderer(new TextView());
+
+		palette.Apply(renderer);
+
+		Assert.AreSame(palette.ErrorPen, renderer.ErrorPen);
+		Assert.AreSame(palette.WarningPen, renderer.WarningPen);
+		Assert.AreSame(palette.InformationPen, renderer.InformationPen);
+		Assert.AreSame(palette.HintPen, renderer.HintPen);
+	}
+
+	[TestMethod]
+	public void Apply_ToABookmarkMargin_AssignsTheBookmarkBrush()
+	{
+		EditorVisualPalette palette = new() { BookmarkBrush = new SolidColorBrush(Colors.Green) };
+		BookmarkMargin margin = CreateBookmarkMargin();
+
+		palette.Apply(margin);
+
+		Assert.AreSame(palette.BookmarkBrush, margin.IconBrush);
+	}
+
+	[TestMethod]
+	public void Apply_ToAChangeMarkerMargin_AssignsTheChangeMarkerBrush()
+	{
+		EditorVisualPalette palette = new() { ChangeMarkerBrush = new SolidColorBrush(Colors.Purple) };
+		ChangeMarkerMargin margin = CreateChangeMarkerMargin();
+
+		palette.Apply(margin);
+
+		Assert.AreSame(palette.ChangeMarkerBrush, margin.MarkerBrush);
+	}
+
+	[TestMethod]
+	public void Apply_APartlyFilledPalette_LeavesTheOtherPensOfTheRendererAlone()
+	{
+		EditorVisualPalette palette = new() { WarningPen = CreatePen(Colors.Orange) };
+		var renderer = new DiagnosticsRenderer(new TextView());
+
+		palette.Apply(renderer);
+
+		Assert.AreSame(palette.WarningPen, renderer.WarningPen);
+		Assert.AreSame(DiagnosticsRenderer.SampleErrorPen, renderer.ErrorPen);
+		Assert.AreSame(DiagnosticsRenderer.SampleInformationPen, renderer.InformationPen);
+		Assert.AreSame(DiagnosticsRenderer.SampleHintPen, renderer.HintPen);
+	}
+
+	[TestMethod]
+	public void Apply_APaletteWithoutTheBrushOfAMargin_LeavesTheSampleBrushOfThatMargin()
+	{
+		EditorVisualPalette palette = new() { ErrorPen = CreatePen(Colors.Red) };
+		BookmarkMargin bookmarks = CreateBookmarkMargin();
+		ChangeMarkerMargin changes = CreateChangeMarkerMargin();
+
+		palette.Apply(bookmarks);
+		palette.Apply(changes);
+
+		Assert.AreSame(BookmarkMargin.SampleIconBrush, bookmarks.IconBrush);
+		Assert.AreSame(ChangeMarkerMargin.SampleMarkerBrush, changes.MarkerBrush);
+	}
+
+	[TestMethod]
+	public void Apply_AnEmptyPalette_LeavesEveryVisualWithItsSampleColors()
+	{
+		var renderer = new DiagnosticsRenderer(new TextView());
+
+		BookmarkMargin bookmarks = CreateBookmarkMargin();
+		ChangeMarkerMargin changes = CreateChangeMarkerMargin();
+
+		EditorVisualPalette palette = new();
+
+		palette.Apply(renderer);
+		palette.Apply(bookmarks);
+		palette.Apply(changes);
+
+		Assert.AreSame(DiagnosticsRenderer.SampleErrorPen, renderer.ErrorPen);
+		Assert.AreSame(DiagnosticsRenderer.SampleWarningPen, renderer.WarningPen);
+		Assert.AreSame(DiagnosticsRenderer.SampleInformationPen, renderer.InformationPen);
+		Assert.AreSame(DiagnosticsRenderer.SampleHintPen, renderer.HintPen);
+		Assert.AreSame(BookmarkMargin.SampleIconBrush, bookmarks.IconBrush);
+		Assert.AreSame(ChangeMarkerMargin.SampleMarkerBrush, changes.MarkerBrush);
+	}
+
+	[TestMethod]
+	public void Apply_ANullVisual_IsRejected()
+	{
+		EditorVisualPalette palette = new();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => palette.Apply((DiagnosticsRenderer)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => palette.Apply((BookmarkMargin)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => palette.Apply((ChangeMarkerMargin)null!));
+	}
+
+	private static Pen CreatePen(Color color) => new(new SolidColorBrush(color), 1.5);
+
+	private static BookmarkMargin CreateBookmarkMargin()
+	{
+		var source = new StubLineStatusSource(() => null, []);
+		return new BookmarkMargin(source, source);
+	}
+
+	private static ChangeMarkerMargin CreateChangeMarkerMargin() => new(new StubLineStatusSource(() => null, []));
+}

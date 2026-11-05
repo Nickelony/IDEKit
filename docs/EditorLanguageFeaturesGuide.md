@@ -621,7 +621,8 @@ lose the engine's own show/hide bookkeeping.
 `DiagnosticsControllerFactory.Create` underlines the diagnostics of one document. It installs a
 `DiagnosticsRenderer` in the text view, asks an `IDiagnosticsProvider` once the edits settle, and shows what an
 `IDiagnosticsSource` pushes, such as the diagnostics of a language server. Disposing the controller removes the
-renderer.
+renderer. The `palette` below is the host's `EditorVisualPalette`, which gives the renderer the pens of the host's
+theme (see the [editor usage guide](EditorUsageGuide.md#theming-the-visuals)).
 
 ```csharp
 using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
@@ -629,7 +630,7 @@ using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
     documentId,
     provider: null,
     source: languageServerProvider,
-    configureRenderer: renderer => renderer.ErrorPen = errorPen);
+    configureRenderer: palette.Apply);
 
 // The diagnostic under the pointer, found where its text is now.
 Diagnostic? diagnostic = diagnostics.FindAt(offset);

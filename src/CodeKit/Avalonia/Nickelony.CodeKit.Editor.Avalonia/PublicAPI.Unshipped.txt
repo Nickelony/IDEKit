@@ -151,6 +151,25 @@ Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.LineCount.get -> int
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.TextDocumentSnapshot(AvaloniaEdit.Document.TextDocument! document) -> void
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.TextLength.get -> int
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.<Clone>$() -> Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette!
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin! margin) -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer! renderer) -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin! margin) -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BookmarkBrush.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BookmarkBrush.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ChangeMarkerBrush.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ChangeMarkerBrush.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.EditorVisualPalette() -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Equals(Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette? other) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ErrorPen.get -> Avalonia.Media.IPen?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ErrorPen.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.HintPen.get -> Avalonia.Media.IPen?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.HintPen.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.get -> Avalonia.Media.IPen?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.get -> Avalonia.Media.IPen?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.init -> void
 abstract Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
 abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DrawMarker(Avalonia.Media.DrawingContext! drawingContext, AvaloniaEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
 abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
@@ -164,6 +183,9 @@ override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.Measu
 override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.OnTextViewChanged(AvaloniaEdit.Rendering.TextView? oldTextView, AvaloniaEdit.Rendering.TextView? newTextView) -> void
 override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.Render(Avalonia.Media.DrawingContext! context) -> void
 override Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ToString() -> string!
 static Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.SampleIconBrush.get -> Avalonia.Media.IBrush!
 static Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.SampleIconGeometry.get -> Avalonia.Media.Geometry!
 static Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.SampleErrorPen.get -> Avalonia.Media.IPen!
@@ -205,6 +227,8 @@ static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(Ava
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.CreateTypeface(Avalonia.Media.Typeface baseTypeface, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style) -> Avalonia.Media.Typeface
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ClampOffset(this AvaloniaEdit.Document.TextDocument! document, int offset) -> int
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.GetLiveLine(this AvaloniaEdit.Document.TextDocument! document, AvaloniaEdit.Document.DocumentLine! line) -> AvaloniaEdit.Document.DocumentLine!
+static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.operator !=(Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette? left, Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette? right) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.operator ==(Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette? left, Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette? right) -> bool
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin.MarkerBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconGeometryProperty -> Avalonia.StyledProperty<Avalonia.Media.Geometry!>!

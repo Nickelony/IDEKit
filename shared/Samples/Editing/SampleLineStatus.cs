@@ -3,10 +3,12 @@ using Nickelony.CodeKit.Editor.Bookmarks;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 #endif
 
 namespace Nickelony.Samples;
@@ -19,6 +21,8 @@ internal sealed class SampleLineStatus : IDisposable
 	private readonly BookmarkTracker _bookmarks;
 	private readonly UnsavedChangesTracker _unsavedChanges;
 	private readonly IBookmarkStore _store;
+	private readonly BookmarkMargin _bookmarkMargin;
+	private readonly ChangeMarkerMargin _changeMarkerMargin;
 
 	private string? _filePath;
 
@@ -30,8 +34,11 @@ internal sealed class SampleLineStatus : IDisposable
 		_bookmarks = new BookmarkTracker(() => editor.Document);
 		_unsavedChanges = new UnsavedChangesTracker(() => editor.Document);
 
-		editor.TextArea.LeftMargins.Add(new BookmarkMargin(_bookmarks, _bookmarks));
-		editor.TextArea.LeftMargins.Add(new ChangeMarkerMargin(_unsavedChanges));
+		_bookmarkMargin = new BookmarkMargin(_bookmarks, _bookmarks);
+		_changeMarkerMargin = new ChangeMarkerMargin(_unsavedChanges);
+
+		editor.TextArea.LeftMargins.Add(_bookmarkMargin);
+		editor.TextArea.LeftMargins.Add(_changeMarkerMargin);
 
 		_bookmarks.Changed += (_, _) => SaveBookmarks();
 	}
@@ -50,6 +57,15 @@ internal sealed class SampleLineStatus : IDisposable
 		_filePath = filePath;
 		_unsavedChanges.SetBaseline(savedText);
 		_bookmarks.RestoreFrom(_store, filePath);
+	}
+
+	/// <summary>Gives the bookmark icons and the change markers the colors of the theme.</summary>
+	internal void ApplyTheme(SampleTheme theme)
+	{
+		EditorVisualPalette palette = SampleVisualPalettes.Create(theme);
+
+		palette.Apply(_bookmarkMargin);
+		palette.Apply(_changeMarkerMargin);
 	}
 
 	/// <summary>Follows the document to the path a rename gave it, so the next save stores the bookmarks under that path.</summary>

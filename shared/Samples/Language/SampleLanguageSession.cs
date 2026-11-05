@@ -4,8 +4,10 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 #endif
 
 namespace Nickelony.Samples;
@@ -18,6 +20,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	private readonly string _documentId;
 	private readonly ILogger? _logger;
 
+	private DiagnosticsRenderer? _diagnosticsRenderer;
 	private SampleTheme _theme;
 
 	/// <param name="editor">The editor control the session serves.</param>
@@ -47,7 +50,17 @@ internal sealed class SampleLanguageSession : IDisposable
 		_theme = theme;
 		_logger = logger;
 
-		Diagnostics = SampleDiagnostics.Create(editor, features, documentId);
+		Diagnostics = SampleDiagnostics.Create(
+			editor,
+			features,
+			documentId,
+
+			configureRenderer: renderer =>
+			{
+				_diagnosticsRenderer = renderer;
+				SampleVisualPalettes.Create(theme).Apply(renderer);
+			}
+		);
 
 		if (features.Completion is { } completion)
 		{
@@ -143,6 +156,14 @@ internal sealed class SampleLanguageSession : IDisposable
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_theme = theme;
+
+		if (_diagnosticsRenderer is not null)
+		{
+			SampleVisualPalettes.Create(theme).Apply(_diagnosticsRenderer);
+
+			// A pen assigned to the renderer does not redraw the view.
+			_editor.TextArea.TextView.Redraw();
+		}
 
 		Completion?.ApplyTheme(theme);
 		Hover?.ApplyTheme(theme);

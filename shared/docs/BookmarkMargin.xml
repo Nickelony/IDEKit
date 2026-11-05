@@ -9,7 +9,8 @@
 			  The press requests the toggle through <see cref="OnBookmarkToggleRequested" />, and the horizontal press position is not inspected.
 			  The margin invalidates itself after a toggle. The margin installs an amber-flag sample icon so it is visible without configuration;
 			  a host replaces it through <see cref="LineStatusIconMarginBase.IconBrush" />, <see cref="LineStatusIconMarginBase.IconGeometry" />,
-			  or a <see cref="LineStatusIconMarginBase.DrawMarker" /> override.
+			  or a <see cref="LineStatusIconMarginBase.DrawMarker" /> override. An <c>EditorVisualPalette</c> assigns the brush together with
+			  the other themed visuals.
 			</remarks>
 		</member>
 

@@ -7,7 +7,8 @@
 			  The source is queried on every render pass; a source that does not notify requires the host to invalidate
 			  the margin when its marked lines change. The margin draws a narrow bar in <see cref="MarkerBrush" />, sized like a diff-view
 			  change bar and narrower than the default reserved width of the base class, and its sample brush keeps it visible without configuration.
-			  A host assigns <see cref="MarkerBrush" /> and <see cref="LineStatusMarginBase.MarginWidth" /> for its own identity. The type is sealed,
+			  A host assigns <see cref="MarkerBrush" /> and <see cref="LineStatusMarginBase.MarginWidth" /> for its own identity, and an
+			  <c>EditorVisualPalette</c> assigns the brush together with the other themed visuals. The type is sealed,
 			  so a different shape needs a margin derived from <see cref="LineStatusMarginBase" />.
 			</remarks>
 		</member>

@@ -179,5 +179,7 @@ internal sealed class SampleEditorSession : IDisposable
 		Editor.Foreground = theme.Foreground.ToBrush();
 		Editor.LineNumbersForeground = theme.LineNumber.ToBrush();
 		Editor.TextArea.SelectionBrush = theme.Selection.ToBrush();
+
+		LineStatus.ApplyTheme(theme);
 	}
 }

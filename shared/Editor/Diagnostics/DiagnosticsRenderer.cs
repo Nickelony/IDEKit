@@ -37,6 +37,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// Each pen starts as a sample so the renderer is visible without configuration. Assign pens that match the host's theme, because the sample
 /// colors are fixed, and invalidate the view after a pen changes. The renderer draws in <see cref="KnownLayer.Selection"/> by default,
 /// and <see cref="Layer"/> describes when to change it. The renderer is single-threaded, so call its members from the thread that owns the view.
+/// An <c>EditorVisualPalette</c> assigns the pens of a theme in one call.
 /// </remarks>
 public sealed class DiagnosticsRenderer : IBackgroundRenderer
 {

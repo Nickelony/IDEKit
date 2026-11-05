@@ -1030,17 +1030,6 @@ presenter, which changes it and is therefore an opt-in option whose default keep
 (or a per-severity shape delegate) as new options whose defaults draw today's shapes, while keeping the pens
 themable.
 
-### EDITOR-64 - Single palette seam for sample visuals
-**P3 · refactor**
-
-`BookmarkMargin`, `ChangeMarkerMargin`, and `DiagnosticsRenderer` ship sample brushes as defaults. The per-visual
-setters (the pens of `DiagnosticsRenderer`, `ChangeMarkerMargin.MarkerBrush`, `LineStatusIconMarginBase.IconBrush`)
-are the permanent API and stay, so a palette is only a helper that assigns them: one documented palette type that a
-theme host fills once and applies to each visual, and no new property on a visual.
-
-Done when one documented palette type overrides the sample brushes of each visual that uses them by assigning the
-existing setters.
-
 ### EDITOR-67 - Expose Markdown block-layout geometry as theme members
 **P3 · feature**
 

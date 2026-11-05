@@ -1,0 +1,98 @@
+#if AVALONIAEDIT
+using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
+using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Brush = Avalonia.Media.IBrush;
+using Pen = Avalonia.Media.IPen;
+#else
+using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
+using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+using Brush = System.Windows.Media.Brush;
+using Pen = System.Windows.Media.Pen;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
+
+#else
+
+namespace Nickelony.CodeKit.Editor.Wpf.Themes;
+
+#endif
+
+/// <summary>Holds the brushes and pens of a host's theme for the editor visuals that start with sample colors.</summary>
+/// <remarks>
+/// <para>
+/// A host fills the palette once, then passes each visual it creates to <c>Apply</c>, so the visual shows the theme instead of its sample colors.
+/// </para>
+/// <para>
+/// A member left <see langword="null"/> leaves the visual's own default untouched, because a theme rarely has a color for each visual.
+/// </para>
+/// </remarks>
+public sealed record EditorVisualPalette
+{
+	/// <summary>The pen for error underlines, or <see langword="null"/> to keep the renderer's pen.</summary>
+	public Pen? ErrorPen { get; init; }
+
+	/// <summary>The pen for warning underlines, or <see langword="null"/> to keep the renderer's pen.</summary>
+	public Pen? WarningPen { get; init; }
+
+	/// <summary>The pen for information underlines, or <see langword="null"/> to keep the renderer's pen.</summary>
+	public Pen? InformationPen { get; init; }
+
+	/// <summary>The pen for hint underlines, or <see langword="null"/> to keep the renderer's pen.</summary>
+	public Pen? HintPen { get; init; }
+
+	/// <summary>The brush for the bookmark icon, or <see langword="null"/> to keep the margin's brush.</summary>
+	public Brush? BookmarkBrush { get; init; }
+
+	/// <summary>The brush for the change markers, or <see langword="null"/> to keep the margin's brush.</summary>
+	public Brush? ChangeMarkerBrush { get; init; }
+
+	/// <summary>Assigns each pen of the palette that is set to the matching pen property of the renderer.</summary>
+	/// <param name="renderer">The renderer whose pens the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="renderer"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The renderer does not redraw when a pen changes, so a host invalidates the text view afterwards.
+	/// </remarks>
+	public void Apply(DiagnosticsRenderer renderer)
+	{
+		ArgumentNullException.ThrowIfNull(renderer);
+
+		if (ErrorPen is { } errorPen)
+			renderer.ErrorPen = errorPen;
+
+		if (WarningPen is { } warningPen)
+			renderer.WarningPen = warningPen;
+
+		if (InformationPen is { } informationPen)
+			renderer.InformationPen = informationPen;
+
+		if (HintPen is { } hintPen)
+			renderer.HintPen = hintPen;
+	}
+
+	/// <summary>Assigns <see cref="BookmarkBrush"/> to <see cref="LineStatusIconMarginBase.IconBrush"/> of the margin when it is set.</summary>
+	/// <param name="margin">The margin whose icon brush the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="margin"/> is <see langword="null"/>.</exception>
+	public void Apply(BookmarkMargin margin)
+	{
+		ArgumentNullException.ThrowIfNull(margin);
+
+		if (BookmarkBrush is { } brush)
+			margin.IconBrush = brush;
+	}
+
+	/// <summary>Assigns <see cref="ChangeMarkerBrush"/> to <see cref="ChangeMarkerMargin.MarkerBrush"/> of the margin when it is set.</summary>
+	/// <param name="margin">The margin whose marker brush the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="margin"/> is <see langword="null"/>.</exception>
+	public void Apply(ChangeMarkerMargin margin)
+	{
+		ArgumentNullException.ThrowIfNull(margin);
+
+		if (ChangeMarkerBrush is { } brush)
+			margin.MarkerBrush = brush;
+	}
+}

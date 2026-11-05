@@ -209,6 +209,32 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
   when another layer is needed.
 - Assigning a pen does not redraw, so invalidate the view after it, for example with `TextView.Redraw()`.
 
+## Theming the visuals
+
+`BookmarkMargin`, `ChangeMarkerMargin` and `DiagnosticsRenderer` start with sample colors, so they show without
+configuration. `EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes` (`...Avalonia.Themes` for Avalonia) holds the
+brushes and pens of a host's theme, and each `Apply` overload assigns them to one visual through the setters that the
+visual already has (`LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush` and the pens of the renderer):
+
+```csharp
+var palette = new EditorVisualPalette
+{
+    ErrorPen = new Pen(errorBrush, 1.4),
+    BookmarkBrush = accentBrush,
+};
+
+palette.Apply(bookmarkMargin);
+palette.Apply(renderer);
+textView.Redraw();
+```
+
+- Every member is optional because a theme rarely has a color for each visual. A member left unset leaves the
+  sample color of its visual in place.
+- Applying a palette again after a theme switch replaces the brushes and pens, and a margin repaints itself. A renderer
+  does not redraw, so the host invalidates the view as above.
+- `CodeActionMargin` is not a palette member, because it lives in the language-features binding. It starts with a
+  neutral gray icon rather than a sample color, and a host sets `IconBrush` on the `CodeActionPresenter.Margin` it gets.
+
 ## Indentation
 
 `PolicyIndentationStrategy` bridges an `IIndentationPolicy` of `Editor` onto the engine's indentation strategy:
