@@ -555,9 +555,30 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ARunOfChoiceLikeOpensWithNoCloseBrace_KeepsThemLiteralInLinearTime()
 	{
-		// No close brace follows the first open brace, so none of the later ones can close. A body that reads like a choice
-		// but has no usable index has no cached answer of its own, so asking about each of them would read the rest of the text.
+		// No close brace follows the first open brace, so none of the later ones can close and the expansion stops asking
+		// where each one closes after the first answer.
 		string snippet = string.Concat(Enumerable.Repeat("${0|", ChoiceLikeRunLength));
+
+		var stopwatch = Stopwatch.StartNew();
+		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		stopwatch.Stop();
+
+		Assert.AreEqual(snippet, result.Text);
+		Assert.IsEmpty(result.Placeholders);
+		Assert.IsLessThan(s_adversarialBound, stopwatch.Elapsed);
+	}
+
+	[TestMethod]
+	[DataRow("${0|", 40_000, DisplayName = "IndexZero")]
+	[DataRow("${99999999999|", 20_000, DisplayName = "IndexPastTheIntRange")]
+	[DataRow("${0|${x${y|}", 50_000, DisplayName = "IndexZeroAroundOpens")]
+	[DataRow("${1|,${x${y|}", 50_000, DisplayName = "ChoiceWithAnEmptyElementAroundOpens")]
+	public void Expand_ARunOfOpensThatReadLikeChoicesBeforeATrailingCloseBrace_KeepsThemLiteralInLinearTime(string unit, int repeatCount)
+	{
+		// Each open asks where its construct closes, and the one close brace at the end answers all of them. The scan that answers
+		// the first ask skips the others as choices, so an answer kept only for the opens a scan pushed would leave every later ask
+		// to read the rest of the text.
+		string snippet = string.Concat(Enumerable.Repeat(unit, repeatCount)) + "}";
 
 		var stopwatch = Stopwatch.StartNew();
 		SnippetExpansion result = SnippetExpander.Expand(snippet);

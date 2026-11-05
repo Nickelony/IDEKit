@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -125,5 +126,60 @@ public sealed class SnippetConstructScannerTests
 		Assert.IsTrue(hasCloseBrace);
 		Assert.AreEqual(9, scanner.FindEnd(6, endIndex: 11, out _));
 		Assert.AreEqual(11, scanner.FindEnd(2, snippet.Length, out _));
+	}
+
+	[TestMethod]
+	public void FindEnd_AnIndexZeroHeadAskedAbout_ClosesAtTheFirstUnownedCloseBrace()
+	{
+		const string snippet = "${0|a}";
+
+		Assert.AreEqual(5, new SnippetConstructScanner(snippet).FindEnd(2, snippet.Length, out bool hasCloseBrace));
+		Assert.IsTrue(hasCloseBrace);
+	}
+
+	[TestMethod]
+	public void FindEnd_OpensInsideASkippedChoice_AreAnsweredInEveryAskOrder()
+	{
+		// The scan from the outer construct skips the terminated choice at 4 as a unit, so it never opens the constructs inside it.
+		// The expansion reads the choice as an index zero construct and asks about the opens inside it all the same.
+		const string snippet = "${1:${0|${x${y|}}";
+
+		int[] bodies = [2, 6, 10, 13];
+		int[] closes = [16, -1, 16, 15];
+
+		var ascending = new SnippetConstructScanner(snippet);
+		var descending = new SnippetConstructScanner(snippet);
+
+		for (int i = 0; i < bodies.Length; i++)
+		{
+			Assert.AreEqual(closes[i], ascending.FindEnd(bodies[i], snippet.Length, out bool ascendingHasCloseBrace));
+			Assert.IsTrue(ascendingHasCloseBrace);
+
+			int last = bodies.Length - 1 - i;
+
+			Assert.AreEqual(closes[last], descending.FindEnd(bodies[last], snippet.Length, out bool descendingHasCloseBrace));
+			Assert.IsTrue(descendingHasCloseBrace);
+		}
+	}
+
+	[TestMethod]
+	public void FindEnd_EveryOpenOfALongRunOfChoiceLikeOpens_AnswersInLinearTime()
+	{
+		// Each open reads as the head of a choice that never terminates, so the scan from the first one never opens the others.
+		const string unit = "${0|a";
+		const int runLength = 40_000;
+
+		string snippet = string.Concat(Enumerable.Repeat(unit, runLength)) + "}";
+
+		var scanner = new SnippetConstructScanner(snippet);
+		var stopwatch = Stopwatch.StartNew();
+
+		for (int open = 0; open < runLength; open++)
+			Assert.AreEqual(snippet.Length - 1, scanner.FindEnd(contentStartIndex: (open * unit.Length) + 2, snippet.Length, out _));
+
+		stopwatch.Stop();
+
+		// Far above the cost of a linear pass, so a loaded machine does not fail it, and far below the cost of a scan per open.
+		Assert.IsLessThan(TimeSpan.FromSeconds(5), stopwatch.Elapsed);
 	}
 }
