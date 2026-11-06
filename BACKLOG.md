@@ -1909,20 +1909,3 @@ when the request carries a progress token. Additive.
 
 Done when a test runs a handler that reports three steps through the relay and reads three notifications before the
 answer.
-
-### AGENT-15 - Name the arguments of a command when one is unknown
-**P3 · feature**
-
-A run that sends a member the arguments record lacks ends as `InvalidArguments` with the wording of the serializer.
-That text names the .NET type of the host, such as `TombEditor.Features.LevelBuilding.ListItemsArguments`, and
-says nothing of the members the command takes. An agent that guesses a name, as `name` for `filter`, cannot fix
-the call from it, and one of them gave up instead of describing the command.
-
-Rewrite the message for an unknown
-member so that it says the command has no such argument and lists the names it takes (read from its `ParameterSchema`), and
-leave the type out. `docs/CommandsGuide.md` states that the runner's message after the field name is the wording of the
-serializer, so the rewrite is the text of the bridge answer, whose first word of an error stays, and the `Message` of
-`CommandRunResult` keeps the serializer's wording. Additive.
-
-Done when a bridge test sends an unknown member to a command that takes three arguments and reads an answer that names
-each of them and no type, while the `Message` of the runner's result keeps the serializer's wording.

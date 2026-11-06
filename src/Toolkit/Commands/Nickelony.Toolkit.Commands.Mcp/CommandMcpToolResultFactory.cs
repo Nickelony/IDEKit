@@ -28,15 +28,30 @@ internal static class CommandMcpToolResultFactory
 		new() { IsError = true, Content = [new TextContentBlock { Text = $"{label}: {message}" }] };
 
 	/// <summary>Creates the result of the call that ran a command.</summary>
+	/// <param name="result">The result of the run.</param>
+	/// <param name="maxAttachmentBytes">The most bytes that one attachment may hold, or <see langword="null"/> for no bound.</param>
+	/// <param name="descriptor">The command that ran.</param>
+	/// <param name="arguments">The arguments the agent sent.</param>
 	/// <remarks>
+	/// <para>
 	/// A completed run returns its answer as JSON followed by one content block for each attachment, unless an attachment
 	/// holds more bytes than <paramref name="maxAttachmentBytes"/>, which is an error that names the limit. Every other outcome is an error
 	/// that names the outcome, so an agent tells a missing command from an unavailable one and from arguments that do not bind.
+	/// </para>
+	/// <para>
+	/// An unknown argument is described by the names the command takes, because the serializer words it with the .NET type of the host.
+	/// </para>
 	/// </remarks>
-	internal static CallToolResult CreateFromRun(CommandRunResult result, int? maxAttachmentBytes)
+	internal static CallToolResult CreateFromRun(CommandRunResult result, int? maxAttachmentBytes, CommandDescriptor descriptor, JsonElement? arguments)
 	{
 		if (result.Outcome != CommandRunOutcome.Completed)
-			return CreateError(result.Outcome.ToString(), $"{result.Message ?? "The run ended without a reason."}{HintAfter(result.Outcome)}");
+		{
+			string message = result.Outcome == CommandRunOutcome.InvalidArguments && DescribeUnknownArguments(descriptor, arguments) is { } unknown
+				? unknown
+				: result.Message ?? "The run ended without a reason.";
+
+			return CreateError(result.Outcome.ToString(), $"{message}{HintAfter(result.Outcome)}");
+		}
 
 		if (maxAttachmentBytes is { } maximum)
 		{
@@ -73,6 +88,34 @@ internal static class CommandMcpToolResultFactory
 			write(writer);
 
 		return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+	}
+
+	// Names match without regard to case, as binding does, and only the top level is read: a nested record keeps the wording of the serializer.
+	private static string? DescribeUnknownArguments(CommandDescriptor descriptor, JsonElement? arguments)
+	{
+		if (arguments is not { ValueKind: JsonValueKind.Object } sent)
+			return null;
+
+		string[] taken =
+			descriptor.ParameterSchema.TryGetProperty("properties", out JsonElement properties) && properties.ValueKind == JsonValueKind.Object
+				? [.. properties.EnumerateObject().Select(property => property.Name)]
+				: [];
+
+		string[] unknown =
+		[
+			.. sent.EnumerateObject()
+				.Select(member => member.Name)
+				.Where(name => !taken.Contains(name, StringComparer.OrdinalIgnoreCase))
+				.Distinct(StringComparer.OrdinalIgnoreCase),
+		];
+
+		if (unknown.Length == 0)
+			return null;
+
+		string noun = unknown.Length == 1 ? "argument" : "arguments";
+		string takes = taken.Length == 0 ? "It takes no arguments." : $"It takes: {string.Join(", ", taken)}.";
+
+		return $"The command '{descriptor.Id}' has no {noun} {string.Join(", ", unknown.Select(name => $"'{name}'"))}. {takes}";
 	}
 
 	private static string HintAfter(CommandRunOutcome outcome)

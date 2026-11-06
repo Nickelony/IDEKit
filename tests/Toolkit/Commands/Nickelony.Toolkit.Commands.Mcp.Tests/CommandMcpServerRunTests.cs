@@ -161,6 +161,71 @@ public sealed class CommandMcpServerRunTests
 	}
 
 	[TestMethod]
+	public async Task RunCommand_AnUnknownArgument_NamesWhatTheCommandTakesAndLeavesTheMessageOfTheRunAlone()
+	{
+		await using var host = McpTestHost.Start([CreateItemsCommand()]);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"items.list","arguments":{"filter":"a","name":"b"}}""");
+
+		Assert.AreEqual(true, result.IsError);
+
+		Assert.AreEqual(
+			"InvalidArguments: The command 'items.list' has no argument 'name'. It takes: filter, limit, recursive. Use describe_command to read the schema of the arguments.",
+			result.Text()
+		);
+
+		Assert.DoesNotContain("ListItemsArguments", result.Text());
+
+		CommandRunResult run = host.Ran.Single().Result;
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, run.Outcome);
+		Assert.StartsWith("Invalid argument 'name': ", run.Message);
+		Assert.Contains("ListItemsArguments", run.Message);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_SeveralUnknownArguments_AreAllNamedAndAKnownNameInAnotherCaseIsNot()
+	{
+		await using var host = McpTestHost.Start([CreateItemsCommand()]);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"items.list","arguments":{"Filter":"a","foo":1,"bar":2}}""");
+
+		Assert.StartsWith("InvalidArguments: The command 'items.list' has no arguments 'foo', 'bar'. It takes: filter, limit, recursive. ", result.Text());
+	}
+
+	[TestMethod]
+	public async Task RunCommand_AnArgumentToACommandThatTakesNone_SaysItTakesNone()
+	{
+		var command = CommandDescriptor.Create<QuotedAnswer>("text.read", CommandKind.Query, (_, _) => Task.FromResult(new QuotedAnswer("a")));
+
+		await using var host = McpTestHost.Start([command]);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"text.read","arguments":{"x":1}}""");
+
+		Assert.StartsWith("InvalidArguments: The command 'text.read' has no argument 'x'. It takes no arguments. ", result.Text());
+	}
+
+	[TestMethod]
+	public async Task RunCommand_AWrongValueOfAKnownArgument_KeepsTheWordingOfTheSerializer()
+	{
+		await using var host = McpTestHost.Start([CreateItemsCommand()]);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"items.list","arguments":{"limit":"many"}}""");
+
+		Assert.StartsWith("InvalidArguments: Invalid argument 'limit': ", result.Text());
+		Assert.DoesNotContain("has no argument", result.Text());
+	}
+
+	private sealed record ListItemsArguments(string? Filter = null, int Limit = 10, bool Recursive = false);
+
+	private static CommandDescriptor CreateItemsCommand() =>
+		CommandDescriptor.Create<ListItemsArguments, QuotedAnswer>("items.list", CommandKind.Query, (_, _, _) => Task.FromResult(new QuotedAnswer("a")));
+
+	[TestMethod]
 	public async Task RunCommand_ACommandThatIsUnavailable_CarriesTheReasonToChange()
 	{
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());

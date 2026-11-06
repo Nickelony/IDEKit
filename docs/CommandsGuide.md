@@ -363,7 +363,8 @@ The arguments arrive as JSON and bind to the record with one set of rules, which
 | A constructor that throws an `ArgumentException` refuses the value. | The run ends as `InvalidArguments` with the message of the exception. |
 
 Arguments that are no JSON object, such as an array, end as `InvalidArguments`. The text after the field name in the
-message is the wording of the serializer. The arguments type must serialize as a JSON object, so `Create` throws an
+`Message` of the result is the wording of the serializer, which names the .NET type of the record. The
+[agent bridge](#what-an-agent-sees) words an unknown member itself. The arguments type must serialize as a JSON object, so `Create` throws an
 `ArgumentException` for a number, a string or a list.
 
 `ParameterSchema` is a JSON Schema object that the package generates from the record on first read, so it cannot
@@ -527,6 +528,15 @@ from an unavailable one and from arguments that do not bind:
 ```text
 NotFound: No command has the id 'rooms.spin'. Use list_commands to find an id.
 Unavailable: No rooms are selected. Pass 'rooms' or select a room.
+```
+
+An argument that the command lacks is named together with the arguments it takes, read from its `ParameterSchema`, and
+the .NET type of the host stays out of the answer. The names match without regard to case, as binding does. The bridge
+reads the top level only, so an unknown member of a nested record keeps the wording of the serializer, and so does the
+`Message` of the runner's result:
+
+```text
+InvalidArguments: The command 'rooms.rotate' has no argument 'room'. It takes: quarterTurns, rooms. Use describe_command to read the schema of the arguments.
 ```
 
 The text of an answer is written for an agent and may change in a minor release. The first word of an error is the

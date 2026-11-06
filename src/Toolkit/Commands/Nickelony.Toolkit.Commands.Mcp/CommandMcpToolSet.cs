@@ -240,8 +240,10 @@ internal sealed class CommandMcpToolSet(
 		if (descriptor.Kind == CommandKind.Query)
 		{
 			return CommandMcpToolResultFactory.CreateFromRun(
-				await runner.RunAsync(request, cancellationToken).ConfigureAwait(false),
-				options.MaxAttachmentBytes
+				result: await runner.RunAsync(request, cancellationToken).ConfigureAwait(false),
+				maxAttachmentBytes: options.MaxAttachmentBytes,
+				descriptor,
+				arguments: commandArguments
 			);
 		}
 
@@ -260,8 +262,10 @@ internal sealed class CommandMcpToolSet(
 		try
 		{
 			return CommandMcpToolResultFactory.CreateFromRun(
-				await runner.RunAsync(request, cancellationToken).ConfigureAwait(false),
-				options.MaxAttachmentBytes
+				result: await runner.RunAsync(request, cancellationToken).ConfigureAwait(false),
+				maxAttachmentBytes: options.MaxAttachmentBytes,
+				descriptor,
+				arguments: commandArguments
 			);
 		}
 		finally
