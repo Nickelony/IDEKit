@@ -116,6 +116,67 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		}
 	}
 
+	[TestMethod]
+	[DoNotParallelize]
+	public void DrawHoverPreview_PointerOnAnUnmarkedRow_DrawsThePreview()
+	{
+		var margin = new MarkedIconMargin
+		{
+			HoverPreviewOpacity = 0.4,
+			IconGeometry = CreateIconGeometry(),
+		};
+
+		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
+
+		using HostWindow window = TestHost.ShowEditorWithMargin(editor, margin);
+
+		margin.UpdateLayout();
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+		var position = new Point(4.0, secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
+
+		// Nothing is previewed before the pointer reaches the margin.
+		Assert.IsNull(DrawHoverPreview(margin));
+
+		using (TestCursor.MoveOver(margin, position))
+		{
+			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(60.0));
+			Assert.IsNotNull(DrawHoverPreview(margin), "The margin previews its icon on the row under the pointer.");
+		}
+	}
+
+	[TestMethod]
+	public void DrawHoverPreview_AZeroOpacity_DrawsNothing()
+	{
+		var margin = new MarkedIconMargin { IconGeometry = CreateIconGeometry() };
+		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		Assert.AreEqual(0.0, margin.HoverPreviewOpacity);
+		Assert.IsNull(DrawHoverPreview(margin));
+	}
+
+	private static Geometry CreateIconGeometry()
+	{
+		var geometry = new RectangleGeometry(new Rect(x: 0.0, y: 0.0, width: 10.0, height: 9.0));
+		geometry.Freeze();
+
+		return geometry;
+	}
+
+	private static DrawingGroup? DrawHoverPreview(LineStatusIconMarginBase margin)
+	{
+		var visual = new DrawingVisual();
+
+		using (DrawingContext drawingContext = visual.RenderOpen())
+			margin.DrawHoverPreview(drawingContext);
+
+		DrawingGroup? drawing = visual.Drawing;
+
+		return drawing?.Children.Count > 0 ? drawing : null;
+	}
+
 	private static MouseButtonEventArgs RaiseLeftButtonDown(UIElement margin)
 	{
 		var press = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)

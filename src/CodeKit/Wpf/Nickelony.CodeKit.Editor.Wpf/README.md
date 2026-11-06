@@ -61,8 +61,8 @@ bookmarks.RestoreFrom(store, filePath);                // on load, for the new d
 - The language-feature controllers ship separately as `Nickelony.CodeKit.LanguageFeatures.Wpf`.
 - The [editor usage guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorUsageGuide.md)
   owns thread affinity, lifecycle, the edit-target contract and its no-document exception, bookmarks,
-  change markers, diagnostics, indentation, highlighting, engine-provided features, and the host-owned
-  defaults.
+  change markers, the folding margin, diagnostics, indentation, highlighting, engine-provided features, and the
+  host-owned defaults.
 
 ## License
 

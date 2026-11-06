@@ -2,6 +2,7 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Folding;
+using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
@@ -12,6 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
@@ -44,24 +46,27 @@ public sealed class FoldingControllerFactoryTests
 
 	private static FoldingSection[] SectionsOf(TextEditor editor) => [.. ManagerOf(editor)?.AllFoldings ?? []];
 
-	private static FoldingController Create(TextEditor editor, FunctionBlockProvider provider, Action<FoldingMargin>? configureMargin = null) =>
+	private static FoldingController Create(TextEditor editor, FunctionBlockProvider provider, Action<FoldingChevronMargin>? configureMargin = null) =>
 		FoldingControllerFactory.Create(textArea: editor.TextArea, DocumentId, provider, configureMargin, options: s_fastOptions);
 
 	[TestMethod]
-	public void Create_InstallsAFoldingMarginConfiguredByTheHost_AndDisposeRemovesTheManagerAndTheMargin()
+	public void Create_InstallsAChevronMarginConfiguredByTheHost_AndDisposeRemovesTheManagerAndTheMargin()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
-		FoldingMargin? configured = null;
+		FoldingChevronMargin? configured = null;
 
 		FoldingController controller = Create(editor, new FunctionBlockProvider(), margin => configured = margin);
 
 		Assert.IsNotNull(ManagerOf(editor));
-		Assert.AreSame(Assert.ContainsSingle(editor.TextArea.LeftMargins.OfType<FoldingMargin>()), configured);
+		Assert.AreSame(Assert.ContainsSingle(editor.TextArea.LeftMargins.OfType<FoldingChevronMargin>()), configured);
+
+		// The editor's own margin is replaced, so the gutter holds one folding margin.
+		Assert.IsEmpty(editor.TextArea.LeftMargins.OfType<FoldingMargin>());
 
 		controller.Dispose();
 
 		Assert.IsNull(ManagerOf(editor));
-		Assert.IsEmpty(editor.TextArea.LeftMargins.OfType<FoldingMargin>());
+		Assert.IsEmpty(editor.TextArea.LeftMargins.OfType<FoldingChevronMargin>());
 	}
 
 	[TestMethod]
@@ -184,7 +189,7 @@ public sealed class FoldingControllerFactoryTests
 		editor.Document = new TextDocument(Text);
 
 		Assert.IsNull(ManagerOf(editor));
-		Assert.IsEmpty(editor.TextArea.LeftMargins.OfType<FoldingMargin>());
+		Assert.IsEmpty(editor.TextArea.LeftMargins.OfType<FoldingChevronMargin>());
 
 		// Neither document's edits ask, because a request would carry the new document's text under the old document's id.
 		first.Insert(0, "ignored\n");
@@ -273,7 +278,7 @@ public sealed class FoldingControllerFactoryTests
 		);
 
 		Assert.IsNull(ManagerOf(editor));
-		Assert.IsEmpty(editor.TextArea.LeftMargins.OfType<FoldingMargin>());
+		Assert.IsEmpty(editor.TextArea.LeftMargins.OfType<FoldingChevronMargin>());
 	}
 
 	[TestMethod]

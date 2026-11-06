@@ -22,6 +22,9 @@ public partial class BookmarkMargin
 	private const double IconWidth = 10.0;
 	private const double IconHeight = 9.0;
 
+	// The opacity of the preview the margin draws on the row under the pointer, so the row reads as clickable before it is bookmarked.
+	private const double PreviewOpacity = 0.38;
+
 	// The sample icon color (amber).
 	private const byte SampleIconRed = 0xE6;
 	private const byte SampleIconGreen = 0xA2;
@@ -38,6 +41,9 @@ public partial class BookmarkMargin
 
 		_bookmarkSource = bookmarkSource;
 		_bookmarkToggler = bookmarkToggler;
+
+		// A row without a bookmark previews the flag while the pointer rests on it, so the margin reads as clickable before it is used.
+		HoverPreviewOpacity = PreviewOpacity;
 
 		FollowSourceNotifications(bookmarkSource);
 	}

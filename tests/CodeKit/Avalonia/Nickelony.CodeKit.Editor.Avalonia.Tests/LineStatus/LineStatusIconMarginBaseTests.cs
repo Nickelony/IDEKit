@@ -1,17 +1,22 @@
 using Avalonia;
+using Avalonia.Input;
 using Avalonia.Media;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="LineStatusIconMarginBaseTestsBase"/> icon-margin scenarios;
-/// it supplies the empty-geometry, draw-pass, and drawing hooks.
+/// The AvaloniaEdit binding of the shared <see cref="LineStatusIconMarginBaseTestsBase"/> icon-margin scenarios; it supplies the empty-geometry,
+/// draw-pass, and drawing hooks, and raises the pointer events that drive the hover preview.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTestsBase
 {
+	private static readonly Geometry s_iconGeometry = new RectangleGeometry(new Rect(x: 0.0, y: 0.0, width: 10.0, height: 9.0));
+
 	protected override void AssertDefaultIconGeometryIsEmpty(LineStatusIconMarginBase margin)
 	{
 		// Avalonia's Geometry.Empty is a distinct StreamGeometry instance, so the default is asserted through empty bounds
@@ -45,4 +50,99 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 	protected override Geometry CreateCacheableIconGeometry(Rect bounds) => new RectangleGeometry(bounds);
 
 	protected override Rect GetDrawingBounds(DrawingGroup drawing) => drawing.GetBounds();
+
+	[TestMethod]
+	public void DrawHoverPreview_PointerOnAnUnmarkedRow_DrawsThePreview()
+	{
+		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = s_iconGeometry };
+		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+
+		// Nothing is previewed before the pointer reaches the margin.
+		Assert.IsNull(DrawHoverPreview(margin));
+
+		RaisePointerMoved(margin, GetRowPosition(secondLine));
+
+		DrawingGroup? drawing = DrawHoverPreview(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.IsGreaterThan(0.0, drawing.GetBounds().Width);
+	}
+
+	[TestMethod]
+	public void DrawHoverPreview_MarkedRowAndPointerExit_DrawNothing()
+	{
+		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = s_iconGeometry };
+		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		VisualLine firstLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 1);
+		Point firstRow = GetRowPosition(firstLine);
+
+		// The marked row keeps its marker instead of a preview.
+		RaisePointerMoved(margin, firstRow);
+		Assert.IsNull(DrawHoverPreview(margin));
+
+		// The next row carries no marker, so it previews the icon.
+		RaisePointerMoved(margin, new Point(firstRow.X, firstRow.Y + firstLine.Height));
+		Assert.IsNotNull(DrawHoverPreview(margin));
+
+		RaisePointerExited(margin);
+		Assert.IsNull(DrawHoverPreview(margin));
+	}
+
+	private static Point GetRowPosition(VisualLine visualLine) =>
+		new(4.0, visualLine.GetTextLineVisualYPosition(visualLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
+
+	private static void RaisePointerMoved(LineStatusIconMarginBase margin, Point position)
+	{
+		margin.RaiseEvent(
+			new PointerEventArgs(
+				routedEvent: InputElement.PointerMovedEvent,
+				source: margin,
+				pointer: null!,
+				rootVisual: margin,
+				rootVisualPosition: position,
+				timestamp: 0,
+				properties: default,
+				modifiers: KeyModifiers.None
+			)
+		);
+	}
+
+	private static void RaisePointerExited(LineStatusIconMarginBase margin)
+	{
+		margin.RaiseEvent(
+			new PointerEventArgs(
+				routedEvent: InputElement.PointerExitedEvent,
+				source: margin,
+				pointer: null!,
+				rootVisual: margin,
+				rootVisualPosition: default,
+				timestamp: 0,
+				properties: default,
+				modifiers: KeyModifiers.None
+			)
+		);
+	}
+
+	private static DrawingGroup? DrawHoverPreview(LineStatusIconMarginBase margin)
+	{
+		var drawing = new DrawingGroup();
+
+		using (DrawingContext drawingContext = drawing.Open())
+			margin.DrawHoverPreview(drawingContext);
+
+		return drawing.Children.Count > 0 ? drawing : null;
+	}
+
+	/// <summary>An icon margin that marks one line, so the other rows are the ones a preview reaches.</summary>
+	private sealed class MarkedIconMargin : LineStatusIconMarginBase
+	{
+		protected override IReadOnlyList<int> GetMarkedLineNumbers() => [1];
+	}
 }

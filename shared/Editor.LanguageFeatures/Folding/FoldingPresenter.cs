@@ -2,9 +2,11 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 #if AVALONIAEDIT
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
+using Nickelony.CodeKit.Editor.Avalonia.Folding;
 #else
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.Editor.Wpf.Folding;
 #endif
 
 #if AVALONIAEDIT
@@ -31,13 +33,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 internal sealed class FoldingPresenter : IDisposable
 {
 	private readonly TextArea _textArea;
+	private readonly FoldingChevronMargin? _margin;
 
 	private FoldingManager? _manager;
 
 	/// <param name="textArea">The text area whose margin shows the folds.</param>
-	/// <param name="configureMargin">Configures the folding margin, for example its brushes, or <see langword="null"/> to keep its defaults.</param>
+	/// <param name="configureMargin">Configures the folding margin, for example its pen, or <see langword="null"/> to keep its defaults.</param>
 	/// <exception cref="InvalidOperationException">The text area has no document, or already has a folding manager.</exception>
-	internal FoldingPresenter(TextArea textArea, Action<FoldingMargin>? configureMargin)
+	internal FoldingPresenter(TextArea textArea, Action<FoldingChevronMargin>? configureMargin)
 	{
 		if (textArea.Document is null)
 			throw new InvalidOperationException("The text area has no document to fold.");
@@ -48,17 +51,16 @@ internal sealed class FoldingPresenter : IDisposable
 		_textArea = textArea;
 		_manager = FoldingManager.Install(textArea);
 
-		if (configureMargin is null)
-			return;
-
 		try
 		{
-			foreach (FoldingMargin margin in textArea.LeftMargins.OfType<FoldingMargin>())
-				configureMargin(margin);
+			_margin = ReplaceManagedMargin(textArea, _manager);
+
+			if (configureMargin is not null)
+				configureMargin(_margin);
 		}
 		catch
 		{
-			// The caller owns the presenter only once the constructor returns, so a callback that throws leaves the manager to this catch.
+			// The caller owns the presenter only once the constructor returns, so a failure here leaves the manager and the margin to this catch.
 			Dispose();
 			throw;
 		}
@@ -96,6 +98,29 @@ internal sealed class FoldingPresenter : IDisposable
 
 		_manager = null;
 
+		// The manager removes only the margin it installed, which this presenter replaced, so the chevron margin is removed here.
+		if (_margin is { } margin)
+			_textArea.LeftMargins.Remove(margin);
+
 		FoldingManager.Uninstall(manager);
+	}
+
+	/// <summary>Replaces the margin the folding manager installed with the chevron margin, in the same place in the gutter.</summary>
+	/// <param name="textArea">The text area whose margins are swapped.</param>
+	/// <param name="manager">The manager the installed margin reads its folds from.</param>
+	/// <returns>The installed chevron margin.</returns>
+	private static FoldingChevronMargin ReplaceManagedMargin(TextArea textArea, FoldingManager manager)
+	{
+		// The manager appends its margin, so the last one is the margin the install added.
+		FoldingMargin installed = textArea.LeftMargins.OfType<FoldingMargin>().Last();
+		int index = textArea.LeftMargins.IndexOf(installed);
+
+		textArea.LeftMargins.RemoveAt(index);
+
+		var margin = new FoldingChevronMargin { FoldingManager = manager };
+
+		// The margin takes the place of the editor's own margin, which keeps it beside the text rather than first in the gutter.
+		textArea.LeftMargins.Insert(index, margin);
+		return margin;
 	}
 }

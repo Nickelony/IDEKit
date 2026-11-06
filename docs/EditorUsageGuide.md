@@ -178,7 +178,10 @@ persists the numbers `GetMarkedLineNumbers` reports.
 
 While a `BookmarkMargin` is attached to a text view and the source implements
 `IChangeNotificationSource`, the margin subscribes to the source's `Changed` event and invalidates
-itself, so programmatic toggles and restores need no manual invalidation. A guarded save reads:
+itself, so programmatic toggles and restores need no manual invalidation. A row without a bookmark
+previews the flag at `HoverPreviewOpacity` while the pointer rests on it, so the margin reads as
+clickable before it is used; an icon margin that previews nothing leaves that value at its default of
+zero, as `CodeActionMargin` does. A guarded save reads:
 
 ```csharp
 bookmarks.Changed += (_, _) =>
@@ -208,6 +211,28 @@ Because the tracker implements `IChangeNotificationSource`, an attached margin i
 `SetBaseline`; a source that does not raise that notification requires the host to invalidate the margin
 after it changes.
 
+## Folding margin
+
+`FoldingChevronMargin` replaces the margin an editor folding manager installs with one that shows a
+chevron on the first line of each fold while the pointer rests anywhere on it:
+
+```csharp
+FoldingManager manager = FoldingManager.Install(editor.TextArea);
+
+editor.TextArea.LeftMargins.Remove(editor.TextArea.LeftMargins.OfType<FoldingMargin>().Last());
+editor.TextArea.LeftMargins.Add(new FoldingChevronMargin { FoldingManager = manager });
+```
+
+- A chevron points down for an expanded fold and right for a collapsed one, and a collapsed fold keeps its
+  chevron so it can be expanded again.
+- Only a fold that starts on a visible line shows a chevron, so a fold above or below the view draws nothing.
+- A left press on a fold's first row toggles the fold, and a press on any other row stays unhandled, so the
+  editor keeps the gesture.
+- The reserved width follows the editor font size, which is the width the editor's own folding margin took,
+  so text does not move.
+- A host that folds through the language-features binding gets this margin from
+  `FoldingControllerFactory.Create` and does not add it itself.
+
 ## Diagnostics
 
 `DiagnosticsRenderer` is an `IBackgroundRenderer` that underlines the segments `ApplySegments` hands it and
@@ -235,17 +260,19 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 
 ## Theming the visuals
 
-`BookmarkMargin`, `ChangeMarkerMargin`, `DiagnosticsRenderer` and `IndentationGuideRenderer` start with sample
-colors, so they show without configuration. `EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes`
-(`...Avalonia.Themes` for Avalonia) holds the brushes and pens of a host's theme, and each `Apply` overload
-assigns them to one visual through the setters that the visual already has
-(`LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush` and the pens of the renderers):
+`BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `DiagnosticsRenderer` and
+`IndentationGuideRenderer` start with sample colors, so they show without configuration.
+`EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes` (`...Avalonia.Themes` for Avalonia) holds
+the brushes and pens of a host's theme, and each `Apply` overload assigns them to one visual through the
+setters that the visual already has (`LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush`,
+`FoldingChevronMargin.ChevronPen` and the pens of the renderers):
 
 ```csharp
 var palette = new EditorVisualPalette
 {
     ErrorPen = new Pen(errorBrush, 1.4),
     BookmarkBrush = accentBrush,
+    FoldingChevronPen = new Pen(lineNumberBrush, 1.4),
 };
 
 palette.Apply(bookmarkMargin);

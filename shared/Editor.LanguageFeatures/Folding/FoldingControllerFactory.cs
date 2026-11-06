@@ -5,13 +5,15 @@ using Nickelony.CodeKit.LanguageFeatures.Folding;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
+using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -36,7 +38,7 @@ public static class FoldingControllerFactory
 	/// <param name="documentId">The document whose folds the controller shows: the id that each request carries.</param>
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="configureMargin">
-	/// Configures the folding margin, for example its brushes, before the controller asks for the first folds, or <see langword="null"/> to keep
+	/// Configures the folding margin, for example its pen, before the controller asks for the first folds, or <see langword="null"/> to keep
 	/// its defaults.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
@@ -63,7 +65,7 @@ public static class FoldingControllerFactory
 		TextArea textArea,
 		string documentId,
 		IFoldingRangeProvider provider,
-		Action<FoldingMargin>? configureMargin = null,
+		Action<FoldingChevronMargin>? configureMargin = null,
 		FoldingControllerOptions? options = null,
 		ILogger? logger = null
 	)

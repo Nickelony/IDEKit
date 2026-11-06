@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+	<members>
+		<member name="FoldingChevronMargin.Class">
+			<summary>Shows a chevron beside every fold that starts in the view, and toggles a fold when the margin is clicked on its first line.</summary>
+		</member>
+
+		<member name="FoldingChevronMargin.Remarks">
+			<para>
+			  A chevron points down for an expanded fold and right for a collapsed one. An expanded fold shows its chevron only while the pointer
+			  rests anywhere on the margin, and a collapsed fold keeps its chevron visible so it can be expanded again. Only a fold that starts on
+			  a visible line has a chevron, so a fold above or below the view draws nothing.
+			</para>
+			<para>
+			  The margin reads the folds of <see cref="FoldingManager" />, so a host installs a manager and assigns it. A left press anywhere on
+			  the row of a fold's first line toggles that fold, and a press on any other row stays unhandled, so the editor keeps the gesture.
+			</para>
+			<para>
+			  The margin starts with a sample pen so it is visible without configuration. Assign <see cref="ChevronPen" /> for the host's theme,
+			  because the sample color is fixed. The reserved width follows the editor font size, so the chevron stays proportional to the text.
+			  An <c>EditorVisualPalette</c> assigns the pen of a theme in one call.
+			</para>
+		</member>
+
+		<member name="FoldingManager">
+			<summary>The folding manager whose folds the margin shows.</summary>
+			<remarks>
+			  A margin without a manager draws nothing. Assigning the manager the margin already has does nothing.
+			</remarks>
+		</member>
+
+		<member name="ChevronPenProperty">
+			<summary>Identifies the <see cref="ChevronPen" /> property.</summary>
+		</member>
+
+		<member name="ChevronPen">
+			<summary>The pen that draws the chevrons.</summary>
+			<exception cref="ArgumentNullException">The assigned pen is <see langword="null" />.</exception>
+			<remarks>
+			  Defaults to <see cref="SampleChevronPen" />. A pen with round line caps joins the two strokes of a chevron without a notch.
+			</remarks>
+		</member>
+
+		<member name="SampleChevronPen">
+			<summary>The gray pen the margin installs as its default chevron pen.</summary>
+		</member>
+	</members>
+</doc>

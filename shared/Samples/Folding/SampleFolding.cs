@@ -3,13 +3,11 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using AvaloniaEdit.Folding;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
 #else
 using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Folding;
-using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 #endif
 
@@ -20,7 +18,7 @@ internal sealed class SampleFolding : IDisposable
 {
 	private readonly FoldingController _controller;
 
-	private FoldingMargin? _margin;
+	private FoldingChevronMargin? _margin;
 
 	/// <param name="editor">The editor whose document the folds hide lines of.</param>
 	/// <param name="provider">Answers the folding-range requests.</param>
@@ -52,11 +50,5 @@ internal sealed class SampleFolding : IDisposable
 
 	public void Dispose() => _controller.Dispose();
 
-	private static void ApplyColors(FoldingMargin margin, SampleTheme theme)
-	{
-		margin.FoldingMarkerBrush = theme.LineNumber.ToBrush();
-		margin.FoldingMarkerBackgroundBrush = theme.Background.ToBrush();
-		margin.SelectedFoldingMarkerBrush = theme.Foreground.ToBrush();
-		margin.SelectedFoldingMarkerBackgroundBrush = theme.Background.ToBrush();
-	}
+	private static void ApplyColors(FoldingChevronMargin margin, SampleTheme theme) => SampleVisualPalettes.Create(theme).Apply(margin);
 }

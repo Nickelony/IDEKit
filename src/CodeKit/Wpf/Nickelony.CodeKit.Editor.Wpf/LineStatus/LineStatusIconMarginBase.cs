@@ -76,6 +76,27 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	}
 
 	/// <inheritdoc/>
+	protected override void OnMouseMove(MouseEventArgs e)
+	{
+		base.OnMouseMove(e);
+		SetHoveredLine(TryGetVisualLineAt(e.GetPosition(this), out VisualLine? visualLine) ? visualLine.FirstDocumentLine.LineNumber : null);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnMouseLeave(MouseEventArgs e)
+	{
+		base.OnMouseLeave(e);
+		SetHoveredLine(null);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnRender(DrawingContext drawingContext)
+	{
+		base.OnRender(drawingContext);
+		DrawHoverPreview(drawingContext);
+	}
+
+	/// <inheritdoc/>
 	protected override HitTestResult HitTestCore(PointHitTestParameters hitTestParameters) =>
 		new PointHitTestResult(this, hitTestParameters.HitPoint);
 
@@ -127,6 +148,22 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 		drawingContext.PushTransform(markerTransform);
 		drawingContext.DrawGeometry(IconBrush, null, iconGeometry);
 		drawingContext.Pop();
+	}
+
+	/// <summary>Draws the icon of the preview under a transform built for this draw, with the drawing context's opacity lowered.</summary>
+	private partial void DrawPreviewIcon(DrawingContext drawingContext, Geometry iconGeometry, MarkerLayout layout, double iconTop)
+	{
+		drawingContext.PushOpacity(HoverPreviewOpacity);
+
+		try
+		{
+			DrawIcon(drawingContext, iconGeometry, layout, iconTop);
+		}
+		finally
+		{
+			// WPF records the opacity without a disposable scope, so the pop has to run even when a draw throws.
+			drawingContext.Pop();
+		}
 	}
 
 	/// <summary>Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.</summary>

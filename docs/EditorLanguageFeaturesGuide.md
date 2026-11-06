@@ -770,18 +770,19 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
 
 ## Folding
 
-`FoldingControllerFactory.Create` folds one document. It installs the editor's own folding manager and its margin in
-the text area, asks an `IFoldingRangeProvider` for the foldable regions once the edits settle, and shows them as
-folds. Disposing the controller uninstalls the manager and removes the margin. A language server's provider answers
-from `textDocument/foldingRange`, and a host without a server implements the contract over its own parser, as the
-sample's `MarkdownHeadingFoldingProvider` does for the headings of a Markdown file.
+`FoldingControllerFactory.Create` folds one document. It installs the editor's own folding manager, replaces the
+margin that manager adds with a `FoldingChevronMargin`, asks an `IFoldingRangeProvider` for the foldable regions
+once the edits settle, and shows them as folds. Disposing the controller uninstalls the manager and removes the
+margin. A language server's provider answers from `textDocument/foldingRange`, and a host without a server
+implements the contract over its own parser, as the sample's `MarkdownHeadingFoldingProvider` does for the headings
+of a Markdown file.
 
 ```csharp
 using FoldingController folding = FoldingControllerFactory.Create(
     editor.TextArea,
     documentId,
     provider: languageServerProvider,
-    configureMargin: margin => margin.FoldingMarkerBrush = theme.LineNumber.ToBrush());
+    configureMargin: margin => margin.ChevronPen = themeChevronPen);
 ```
 
 - The controller asks once on the dispatcher turn after its creation. Every edit restarts
@@ -793,7 +794,10 @@ using FoldingController folding = FoldingControllerFactory.Create(
   line left to hide is dropped.
 - The folds come in start order. A range that starts on the line of an earlier one is dropped, and the first one in
   the provider's order stays. A range that starts inside another range and ends after it is dropped too, because the
-  margin shows one marker per line and nests folds only fully.
+  margin shows one chevron per line and nests folds only fully.
+- The margin shows a chevron on the first line of each fold while the pointer rests anywhere on it, and a
+  collapsed fold keeps its chevron so it can be expanded. A fold that starts above or below the view draws no
+  chevron.
 - The shown folds follow the edits made after an answer arrived, because the manager anchors them to the document. A
   fold that the user collapsed stays collapsed when the next answer holds a fold that starts at the same offset, and
   a fold that the next answer omits is removed. An empty answer removes every fold.

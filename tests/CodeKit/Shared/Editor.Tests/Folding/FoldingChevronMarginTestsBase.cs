@@ -1,0 +1,230 @@
+#if AVALONIAEDIT
+using Avalonia.Media;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Folding;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Folding;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Folding;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Folding;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>The shared <see cref="FoldingChevronMargin"/> scenarios that run identically across the editor bindings.</summary>
+/// <remarks>
+/// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass into a throwaway drawing, counting the
+/// strokes that drawing holds, and pressing the margin at a row. The property registrations stay in each binding's own suite, because the two engines
+/// expose their metadata in different shapes.
+/// </remarks>
+public abstract class FoldingChevronMarginTestsBase
+{
+	private const string Text = "alpha\nbeta\ngamma\ndelta";
+
+	/// <summary>Runs the margin's draw pass into a throwaway drawing.</summary>
+	/// <param name="margin">The margin whose draw pass runs.</param>
+	/// <returns>The recorded drawing, or <see langword="null"/> when the margin drew nothing.</returns>
+	protected abstract DrawingGroup? Draw(FoldingChevronMargin margin);
+
+	/// <summary>Counts the strokes a recorded drawing holds, one per drawn chevron line.</summary>
+	/// <param name="drawing">The drawing to inspect.</param>
+	/// <returns>The number of strokes.</returns>
+	protected abstract int CountStrokes(DrawingGroup drawing);
+
+	/// <summary>Presses the margin with the left button at a row of its own coordinate space.</summary>
+	/// <param name="margin">The margin to press.</param>
+	/// <param name="rowTop">The top of the pressed row in the margin's coordinate space.</param>
+	/// <returns><see langword="true"/> when the margin handled the press; otherwise, <see langword="false"/>.</returns>
+	protected abstract bool Press(FoldingChevronMargin margin, double rowTop);
+
+	[TestMethod]
+	public void FoldingManager_Default_IsNull()
+	{
+		// The margin reads its folds from the manager a host installs, so it shows nothing on its own.
+		Assert.IsNull(new FoldingChevronMargin().FoldingManager);
+	}
+
+	[TestMethod]
+	public void ChevronPen_Default_IsTheSamplePen() => Assert.AreSame(FoldingChevronMargin.SampleChevronPen, new FoldingChevronMargin().ChevronPen);
+
+	[TestMethod]
+	public void ChevronPen_NullAssignment_IsRejected() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingChevronMargin().ChevronPen = null!);
+
+	[TestMethod]
+	public void Draw_WithoutAFoldingManager_DrawsNothing()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		Assert.IsNull(Draw(margin));
+	}
+
+	[TestMethod]
+	public void Draw_AnExpandedFold_DrawsNoChevronUntilThePointerRestsOnTheMargin()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		margin.FoldingManager = InstallManager(editor, (5, 16));
+
+		Assert.IsNull(Draw(margin));
+
+		margin.TrackPointer();
+		DrawingGroup? drawing = Draw(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.AreEqual(2, CountStrokes(drawing));
+	}
+
+	[TestMethod]
+	public void Draw_ACollapsedFold_DrawsItsChevronWithoutThePointer()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		FoldingManager manager = InstallManager(editor, (5, 16));
+
+		margin.FoldingManager = manager;
+		manager.AllFoldings.First().IsFolded = true;
+
+		SettleLayout(editor);
+
+		DrawingGroup? drawing = Draw(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.AreEqual(2, CountStrokes(drawing));
+	}
+
+	[TestMethod]
+	public void Draw_PointerOnTheMargin_DrawsTheChevronOfEveryFoldInTheView()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		margin.FoldingManager = InstallManager(editor, (5, 16), (16, 22));
+		margin.TrackPointer();
+
+		DrawingGroup? drawing = Draw(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.AreEqual(4, CountStrokes(drawing), "Each of the two folds shows its two-stroke chevron.");
+
+		margin.ForgetPointer();
+
+		Assert.IsNull(Draw(margin));
+	}
+
+	[TestMethod]
+	public void Draw_AFoldThatStartsAboveTheView_DrawsNothing()
+	{
+		TextDocument document = new(string.Join("\n", Enumerable.Repeat("text", 400)));
+
+		var editor = new TextEditor { Document = document, FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		margin.FoldingManager = InstallManager(editor, (4, 9));
+
+		editor.ScrollToLine(200);
+		SettleLayout(editor);
+
+		margin.TrackPointer();
+
+		Assert.IsNull(Draw(margin));
+	}
+
+	[TestMethod]
+	public void Press_OnTheFirstLineOfAFold_TogglesIt()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		FoldingManager manager = InstallManager(editor, (5, 16));
+		FoldingSection fold = manager.AllFoldings.First();
+
+		margin.FoldingManager = manager;
+
+		Assert.IsTrue(Press(margin, GetRowTop(editor, lineNumber: 1)), "The margin handles the press that toggles a fold.");
+		Assert.IsTrue(fold.IsFolded);
+
+		SettleLayout(editor);
+
+		Assert.IsTrue(Press(margin, GetRowTop(editor, lineNumber: 1)), "The margin handles the press that expands the fold again.");
+		Assert.IsFalse(fold.IsFolded);
+	}
+
+	[TestMethod]
+	public void Press_OnARowThatStartsNoFold_TogglesNoFold()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		FoldingManager manager = InstallManager(editor, (5, 16));
+		FoldingSection fold = manager.AllFoldings.First();
+
+		margin.FoldingManager = manager;
+
+		Press(margin, GetRowTop(editor, lineNumber: 3));
+
+		Assert.IsFalse(fold.IsFolded);
+	}
+
+	/// <summary>Installs a folding manager and the folds it shows, which also adds the editor's own folding margin beside the chevron margin.</summary>
+	/// <param name="editor">The editor whose folds the manager serves.</param>
+	/// <param name="folds">The start and end offsets of each fold.</param>
+	/// <returns>The installed manager.</returns>
+	private static FoldingManager InstallManager(TextEditor editor, params (int StartOffset, int EndOffset)[] folds)
+	{
+		FoldingManager manager = FoldingManager.Install(editor.TextArea);
+
+		manager.UpdateFoldings(folds.Select(fold => new NewFolding(fold.StartOffset, fold.EndOffset)), firstErrorOffset: -1);
+
+		// Installing the manager and changing its folds invalidates the visual lines, which the draw pass and the line lookup both require.
+		SettleLayout(editor);
+
+		return manager;
+	}
+
+	/// <summary>Lays the editor out again and pumps the dispatcher until the text view has rebuilt its visual lines.</summary>
+	/// <param name="editor">The editor to settle.</param>
+	private static void SettleLayout(TextEditor editor)
+	{
+		editor.UpdateLayout();
+		DispatcherTestHelpers.PumpUntil(() => editor.TextArea.TextView.VisualLinesValid);
+	}
+
+	/// <summary>Returns the top of a line's text row in the margin's coordinate space.</summary>
+	/// <param name="editor">The editor that holds the line.</param>
+	/// <param name="lineNumber">The one-based number of the line.</param>
+	/// <returns>The top of the row relative to the viewport.</returns>
+	private static double GetRowTop(TextEditor editor, int lineNumber)
+	{
+		TextView textView = editor.TextArea.TextView;
+		VisualLine line = textView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == lineNumber);
+
+		return line.VisualTop - textView.VerticalOffset + 2.0;
+	}
+}

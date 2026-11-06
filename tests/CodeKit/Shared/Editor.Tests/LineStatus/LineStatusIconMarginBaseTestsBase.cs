@@ -65,6 +65,20 @@ public abstract class LineStatusIconMarginBaseTestsBase
 	}
 
 	[TestMethod]
+	public void HoverPreviewOpacity_Default_DrawsNoPreview()
+	{
+		// A margin previews nothing until a host asks for a preview, so a margin whose icon means something else stays quiet.
+		Assert.AreEqual(0.0, new TestIconMargin().HoverPreviewOpacity);
+	}
+
+	[DataRow(-0.1)]
+	[DataRow(1.1)]
+	[DataRow(double.NaN)]
+	[TestMethod]
+	public void HoverPreviewOpacity_OutsideTheUnitInterval_IsRejected(double opacity) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new TestIconMargin().HoverPreviewOpacity = opacity);
+
+	[TestMethod]
 	public void DrawMarker_DefaultEmptyIcon_DrawsNothing()
 	{
 		var document = new TextDocument("one\r\ntwo");

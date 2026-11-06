@@ -66,6 +66,15 @@
 			</remarks>
 		</member>
 
+		<member name="HoverPreviewOpacity">
+			<summary>The opacity of the icon preview that the margin draws on the line under the pointer, or zero to draw no preview.</summary>
+			<exception cref="ArgumentOutOfRangeException">The assigned value is not a finite value from 0 through 1.</exception>
+			<remarks>
+			  The preview shows the icon where a press would add a marker, so a margin reads as clickable before it is used. A line that already
+			  carries a marker keeps its marker, and a margin that previews nothing leaves its default of zero in place.
+			</remarks>
+		</member>
+
 		<member name="MarkerLayout">
 			<summary>The parts of a marker transform that do not vary from marked line to marked line.</summary>
 			<remarks>

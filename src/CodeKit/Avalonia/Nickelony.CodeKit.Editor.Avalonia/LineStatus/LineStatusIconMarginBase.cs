@@ -67,18 +67,6 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	}
 
 	/// <inheritdoc/>
-	public override void Render(DrawingContext context)
-	{
-		// Avalonia hit-tests a control against the geometry it paints, so a margin that paints only its markers
-		// is not hit-testable on an unmarked row. A transparent fill over the whole bounds makes the entire
-		// strip reachable.
-		if (Bounds.Width > 0.0 && Bounds.Height > 0.0)
-			context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
-
-		base.Render(context);
-	}
-
-	/// <inheritdoc/>
 	protected override void OnPointerPressed(PointerPressedEventArgs e)
 	{
 		base.OnPointerPressed(e);
@@ -90,6 +78,33 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 
 		if (TryHandleClickAt(e.GetPosition(this)))
 			e.Handled = true;
+	}
+
+	/// <inheritdoc/>
+	protected override void OnPointerMoved(PointerEventArgs e)
+	{
+		base.OnPointerMoved(e);
+		SetHoveredLine(TryGetVisualLineAt(e.GetPosition(this), out VisualLine? visualLine) ? visualLine.FirstDocumentLine.LineNumber : null);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnPointerExited(PointerEventArgs e)
+	{
+		base.OnPointerExited(e);
+		SetHoveredLine(null);
+	}
+
+	/// <inheritdoc/>
+	public override void Render(DrawingContext context)
+	{
+		// Avalonia hit-tests a control against the geometry it paints, so a margin that paints only its markers
+		// is not hit-testable on an unmarked row. A transparent fill over the whole bounds makes the entire
+		// strip reachable.
+		if (Bounds.Width > 0.0 && Bounds.Height > 0.0)
+			context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+
+		base.Render(context);
+		DrawHoverPreview(context);
 	}
 
 	/// <inheritdoc/>
@@ -144,5 +159,12 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 
 		using (drawingContext.PushTransform(markerMatrix))
 			drawingContext.DrawGeometry(IconBrush, null, iconGeometry);
+	}
+
+	/// <summary>Draws the icon of the preview under a matrix built for this draw, inside the drawing context's opacity scope.</summary>
+	private partial void DrawPreviewIcon(DrawingContext drawingContext, Geometry iconGeometry, MarkerLayout layout, double iconTop)
+	{
+		using (drawingContext.PushOpacity(HoverPreviewOpacity))
+			DrawIcon(drawingContext, iconGeometry, layout, iconTop);
 	}
 }
