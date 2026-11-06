@@ -10,7 +10,7 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class MarkdownHeadingFoldingProvider : IFoldingRangeProvider
 {
-	public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
 	{
 		string text = request.DocumentText;
 		IReadOnlyList<FoundHeading> headings = MarkdownHeadingScanner.Scan(text);
@@ -42,6 +42,6 @@ internal sealed class MarkdownHeadingFoldingProvider : IFoldingRangeProvider
 				ranges.Add(new FoldingRange(startLine, endLine) { Kind = FoldingRangeKind.Region });
 		}
 
-		return Task.FromResult<IReadOnlyList<FoldingRange>>(ranges);
+		return Task.FromResult<IReadOnlyList<FoldingRange>?>(ranges);
 	}
 }

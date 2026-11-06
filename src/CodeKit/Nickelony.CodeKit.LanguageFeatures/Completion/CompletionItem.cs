@@ -280,18 +280,18 @@ public sealed class CompletionItem
 		}
 	}
 
-	/// <summary>How the host treats the whitespace of a multi-line commit text.</summary>
+	/// <summary>How the host treats the whitespace of a multi-line commit text, or <see langword="null"/> when the item names none.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined <see cref="CompletionInsertTextMode"/> value.</exception>
 	/// <remarks>
-	/// Defaults to <see cref="CompletionInsertTextMode.AdjustIndentation"/>, as the LSP asks of a client whose item names no mode. The mode applies
-	/// to the commit text of the item, whether it comes from <see cref="InsertText"/> or from <see cref="TextEdit"/>.
+	/// An item that names no mode takes <see cref="CompletionInsertTextMode.AdjustIndentation"/>, the default that the client advertises
+	/// to the server. The mode applies to the commit text of the item, whether it comes from <see cref="InsertText"/> or from <see cref="TextEdit"/>.
 	/// </remarks>
-	public CompletionInsertTextMode InsertTextMode
+	public CompletionInsertTextMode? InsertTextMode
 	{
-		get => _insertTextMode ?? CompletionInsertTextMode.AdjustIndentation;
+		get => _insertTextMode;
 		init
 		{
-			if (!Enum.IsDefined(value))
+			if (value is { } mode && !Enum.IsDefined(mode))
 				throw new ArgumentOutOfRangeException(nameof(InsertTextMode), value, "The insert-text mode is not defined.");
 
 			_insertTextMode = value;

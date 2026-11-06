@@ -404,10 +404,10 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.CollapsedText.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.CollapsedText.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind Kind, out string? CollapsedText) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind! Kind, out string? CollapsedText) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.FoldPlan(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind Kind, string? CollapsedText) -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.FoldPlan(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind! Kind, string? CollapsedText) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Kind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Range.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Range.init -> void
@@ -730,7 +730,6 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.Completi
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanner.Plan(in Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest request) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion expansion) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
-static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.ResolveSnippet(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion?
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? right) -> bool

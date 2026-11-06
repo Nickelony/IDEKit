@@ -155,7 +155,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 				Insertion: CompletionInsertionResolver.Resolve(Item),
 				AdditionalTextEdits: Item.AdditionalTextEdits,
 				PrimaryEdit: Item.TextEdit,
-				InsertTextMode: Item.InsertTextMode,
+				InsertTextMode: Item.InsertTextMode ?? CompletionInsertTextMode.AdjustIndentation,
 				AdjustInsertion: _hooks?.AdjustInsertion,
 				// A typed commit character reaches the document after the commit, so a snippet commit by text input leaves the caret at the final
 				// tabstop, as a plain insertion does, where selecting the first tabstop would let the character overwrite it.

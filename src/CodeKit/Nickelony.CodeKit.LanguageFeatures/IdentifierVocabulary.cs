@@ -1,12 +1,12 @@
-namespace Nickelony.CodeKit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures;
 
 /// <summary>
-/// The single home for the custom-identifier rule shared by the open-vocabulary completion types: an identifier is trimmed and must not be blank,
+/// The single home for the custom-identifier rule shared by the open-vocabulary types: an identifier is trimmed and must not be blank,
 /// and a well-known identifier is reserved.
 /// </summary>
 /// <remarks>
-/// <see cref="CompletionItemKind"/> and <see cref="CompletionContext"/> share only these rules; a shared base type for the open-vocabulary types
-/// waits for a third open vocabulary.
+/// <see cref="Completion.CompletionItemKind"/>, <see cref="Completion.CompletionContext"/> and <see cref="Folding.FoldingRangeKind"/> share
+/// only these rules and no base type.
 /// </remarks>
 internal static class IdentifierVocabulary
 {

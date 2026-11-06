@@ -60,7 +60,7 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertText.get -> s
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertText.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextFormat.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextFormat.init -> void
-Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextMode.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextMode.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode?
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextMode.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.IsPreselected.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.IsPreselected.init -> void
@@ -222,14 +222,12 @@ Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.CollapsedText.init -> vo
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.EndLine.get -> int
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.Equals(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.FoldingRange(int startLine, int endLine) -> void
-Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
+Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.Kind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.StartLine.get -> int
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
-Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Comment = 1 -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
-Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Imports = 2 -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
-Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.None = 0 -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
-Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Region = 3 -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
+Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Equals(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Identifier.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest!
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.DocumentId.get -> string!
@@ -237,7 +235,7 @@ Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.DocumentText.get 
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.FoldingRangeRequest(string! documentId, string! documentText) -> void
 Nickelony.CodeKit.LanguageFeatures.Folding.IFoldingRangeProvider
-Nickelony.CodeKit.LanguageFeatures.Folding.IFoldingRangeProvider.GetFoldingRangesAsync(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange!>!>!
+Nickelony.CodeKit.LanguageFeatures.Folding.IFoldingRangeProvider.GetFoldingRangesAsync(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange!>?>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? other) -> bool
@@ -530,6 +528,9 @@ override Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.ToString() -> 
 override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.ToString() -> string!
@@ -654,6 +655,14 @@ static Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.operator !=(Nick
 static Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.operator !=(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange? left, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange.operator ==(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange? left, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Comment.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.CreateCustom(string! identifier) -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.FromIdentifier(string! identifier) -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Imports.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.None.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.Region.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind!
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.operator !=(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind? left, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind.operator ==(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind? left, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!

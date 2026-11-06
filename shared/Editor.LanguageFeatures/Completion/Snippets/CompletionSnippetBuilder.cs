@@ -25,22 +25,26 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <para>
 /// The snippet inserts the text of the expansion as it stands, because the indentation and the line terminators
 /// were planned before. The engine's own text element re-indents each line break and converts each tab, so the plain text between the tabstops
-/// is inserted by an element of this type, and the engine's tabstop elements keep only the single-line text without tabs that they insert unchanged.
+/// is inserted by an element of this type, and the engine's tabstop elements keep only the text that they insert unchanged.
 /// </para>
 /// </remarks>
 internal static class CompletionSnippetBuilder
 {
 	/// <summary>Builds the snippet of an expansion.</summary>
 	/// <param name="expansion">The expansion of the snippet text that the commit inserts.</param>
+	/// <param name="indentationString">The indentation string of the text area, which the engine's tabstop element turns each tab into.</param>
 	/// <returns>
 	/// The snippet, or <see langword="null"/> when <see cref="SnippetPlanner.Plan"/> makes no plan for the expansion or when the default text
-	/// of a tabstop holds a line break or a tab, which the engine's tabstop element would rewrite.
+	/// of a tabstop holds a line break, or a tab that the engine's tabstop element would turn into another indentation string.
 	/// </returns>
-	internal static Snippet? Build(SnippetExpansion expansion)
+	internal static Snippet? Build(SnippetExpansion expansion, string indentationString)
 	{
 		SnippetPlan? plan = SnippetPlanner.Plan(expansion);
 
-		if (plan is null || plan.Elements.OfType<SnippetReplaceablePlan>().Any(static replaceable => HasRewrittenCharacter(replaceable.Text)))
+		if (plan is null)
+			return null;
+
+		if (plan.Elements.OfType<SnippetReplaceablePlan>().Any(replaceable => HasRewrittenCharacter(replaceable.Text, indentationString)))
 			return null;
 
 		// A mirror may come before its replaceable element, so every replaceable element exists before the first mirror is emitted.
@@ -70,8 +74,17 @@ internal static class CompletionSnippetBuilder
 		return snippet;
 	}
 
-	// The engine's tabstop element breaks each line with the indentation of the snippet's line and turns each tab into the indentation string.
-	private static bool HasRewrittenCharacter(string text) => text.AsSpan().IndexOfAny('\r', '\n', '\t') >= 0;
+	// The engine's tabstop element breaks each line with the indentation of the snippet's line and turns each tab into the indentation string,
+	// which leaves a tab as it is when the indentation string is a tab.
+	private static bool HasRewrittenCharacter(string text, string indentationString)
+	{
+		ReadOnlySpan<char> characters = text.AsSpan();
+
+		if (characters.IndexOfAny('\r', '\n') >= 0)
+			return true;
+
+		return !string.Equals(indentationString, "\t", StringComparison.Ordinal) && characters.Contains('\t');
+	}
 
 	/// <summary>Inserts text exactly as it stands.</summary>
 	/// <remarks>

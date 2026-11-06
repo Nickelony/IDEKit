@@ -8,18 +8,19 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class FoldingRangeProvider(IDocumentRequestPipeline pipeline) : IFoldingRangeProvider
 {
 	/// <inheritdoc/>
-	public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
 	{
 		return pipeline.SendAsync(
 			filePath: request.DocumentId,
 			documentText: request.DocumentText,
 
-			request: new DocumentRequestDescriptor<FoldingRangePayload[]?, IReadOnlyList<FoldingRange>>(
+			// The fallback is null, which a controller reads as no answer, so a timeout or an error response never removes the folds on show.
+			request: new DocumentRequestDescriptor<FoldingRangePayload[]?, IReadOnlyList<FoldingRange>?>(
 				method: LspMethodNames.FoldingRange,
 				buildParameters: static (textDocument, _) => new FoldingRangeParams(textDocument),
 				parseResponse: static (response, _) => FoldingRangeResponseParser.Parse(response),
-				fallbackValue: [],
-				supportsRequest: static client => client.NegotiatedCapabilities.SupportsFoldingRange
+				fallbackValue: null,
+				supportsRequest: static client => client.NegotiatedCapabilities.SupportsFoldingRanges
 			),
 
 			cancellationToken

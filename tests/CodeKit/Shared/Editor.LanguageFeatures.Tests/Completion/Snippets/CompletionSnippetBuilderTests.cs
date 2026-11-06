@@ -24,6 +24,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 [STATestClass]
 public sealed class CompletionSnippetBuilderTests
 {
+	private const string Spaces = "    ";
+
 	[TestMethod]
 	public void Build_TwoParametersAndAFinalTabstop_BuildsTextReplaceablesAndTheCaret() =>
 		Assert.AreEqual("T[rep(] R[s] T[, ] R[n] T[)] C", Describe("rep(${1:s}, ${2:n})$0"));
@@ -66,21 +68,20 @@ public sealed class CompletionSnippetBuilderTests
 	public void Build_FinalTabstopRightBeforeATabstop_StaysBeforeTextTypedThere() => Assert.AreEqual("T[f(] C R[x] T[)]", Describe("f($0${1:x})"));
 
 	[TestMethod]
-	public void Build_OnlyAFinalTabstop_ReturnsNull() => Assert.IsNull(CompletionSnippetBuilder.Build(SnippetExpander.Expand("f($0)")));
+	public void Build_OnlyAFinalTabstop_ReturnsNull() => Assert.IsNull(Build("f($0)"));
 
 	[TestMethod]
-	public void Build_NoPlaceholders_ReturnsNull() => Assert.IsNull(CompletionSnippetBuilder.Build(SnippetExpander.Expand("print")));
+	public void Build_NoPlaceholders_ReturnsNull() => Assert.IsNull(Build("print"));
 
 	[TestMethod]
-	public void Build_NestedPlaceholders_ReturnsNull() => Assert.IsNull(CompletionSnippetBuilder.Build(SnippetExpander.Expand("${1:foo ${2:bar}}")));
+	public void Build_NestedPlaceholders_ReturnsNull() => Assert.IsNull(Build("${1:foo ${2:bar}}"));
 
 	[TestMethod]
 	[DataRow("${1:name}${2:args}")]
 	[DataRow("f($1$2)")]
 	[DataRow("${1:a}$2")]
 	[DataRow("${1:a}$0${2:b}")]
-	public void Build_TouchingTabstops_ReturnsNull(string snippetText) =>
-		Assert.IsNull(CompletionSnippetBuilder.Build(SnippetExpander.Expand(snippetText)));
+	public void Build_TouchingTabstops_ReturnsNull(string snippetText) => Assert.IsNull(Build(snippetText));
 
 	[TestMethod]
 	public void Build_TabstopsSeparatedByAMirror_BuildsTheSnippet() => Assert.AreEqual("R[a] B[0] R[] C>", Describe("${1:a}$1$2"));
@@ -93,14 +94,24 @@ public sealed class CompletionSnippetBuilderTests
 	[DataRow("f(${1:a\nb})")]
 	[DataRow("f(${1:a\tb})")]
 	[DataRow("f(${1:a\rb}, $2)")]
-	public void Build_TabstopTextWithALineBreakOrATab_ReturnsNull(string snippetText) =>
-		Assert.IsNull(CompletionSnippetBuilder.Build(SnippetExpander.Expand(snippetText)));
+	public void Build_TabstopTextWithALineBreakOrATab_ReturnsNull(string snippetText) => Assert.IsNull(Build(snippetText));
 
-	private static string Describe(string snippetText)
+	[TestMethod]
+	public void Build_TabInTabstopTextWithATabAsIndentationString_BuildsTheSnippet() =>
+		Assert.AreEqual("T[f(] R[a\tb] T[)] C", Describe("f(${1:a\tb})", indentationString: "\t"));
+
+	[TestMethod]
+	[DataRow("f(${1:a\nb})")]
+	[DataRow("f(${1:a\rb}, $2)")]
+	public void Build_LineBreakInTabstopTextWithATabAsIndentationString_ReturnsNull(string snippetText) =>
+		Assert.IsNull(Build(snippetText, indentationString: "\t"));
+
+	private static Snippet? Build(string snippetText, string indentationString = Spaces) =>
+		CompletionSnippetBuilder.Build(SnippetExpander.Expand(snippetText), indentationString);
+
+	private static string Describe(string snippetText, string indentationString = Spaces)
 	{
-		Snippet snippet =
-			CompletionSnippetBuilder.Build(SnippetExpander.Expand(snippetText))
-			?? throw new AssertFailedException("The snippet has navigable tabstops.");
+		Snippet snippet = Build(snippetText, indentationString) ?? throw new AssertFailedException("The snippet has navigable tabstops.");
 
 		var parts = new List<string>();
 

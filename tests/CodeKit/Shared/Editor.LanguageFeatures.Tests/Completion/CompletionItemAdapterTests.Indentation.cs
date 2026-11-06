@@ -152,6 +152,34 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
+	public void Complete_TabstopWithATabInItsDefaultTextAndTabIndentation_KeepsTheTabstops()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  f");
+
+		CommitSnippet(editor, "f(${1:a\tb})", new TextSegment { StartOffset = 4, Length = 1 });
+
+		// A tab is the editor's indentation string, so the engine's tabstop element inserts the default text unchanged.
+		Assert.AreEqual("x\n  f(a\tb)", editor.Text);
+		Assert.AreEqual("a\tb", editor.SelectedText);
+		Assert.IsTrue(IsInSnippetMode(editor));
+	}
+
+	[TestMethod]
+	public void Complete_TabstopWithATabInItsDefaultTextAndSpaceIndentation_InsertsPlainText()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  f");
+
+		editor.Options.IndentationSize = 2;
+		editor.Options.ConvertTabsToSpaces = true;
+
+		CommitSnippet(editor, "f(${1:a\tb})", new TextSegment { StartOffset = 4, Length = 1 });
+
+		// The engine's tabstop element would turn the tab into spaces after the commit planned the text, so the snippet declines.
+		Assert.AreEqual("x\n  f(a\tb)", editor.Text);
+		Assert.IsFalse(IsInSnippetMode(editor));
+	}
+
+	[TestMethod]
 	public void Complete_SnippetWithAdditionalEdits_IndentsToTheLineOfTheDocumentBeforeTheCommit()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  fun");

@@ -88,8 +88,9 @@ per-feature notes that do not belong on a signature.
 - The library never rewrites snippet text on the wire. The editor bindings' default adapter inserts the
   expansion through the editor's snippet, which owns tabstop navigation and mirroring, while the commit's one
   document update groups the undo ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
-- `CompletionInsertionResolver.ResolveSnippet` gives a host with its own completion data the expansion to navigate,
-  whose `Placeholders` hold one `SnippetPlaceholder` per tabstop occurrence.
+- A host with its own completion data reads the insertion of an item from `CompletionInsertionResolver.Resolve`, whose
+  `Placeholders` hold one `SnippetPlaceholder` per tabstop occurrence, and indents it to the line with
+  `CompletionInsertionPlanner.Plan` ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
 - `SnippetPlanner.Plan` turns an expansion into a `SnippetPlan`: text, replaceable, mirror and caret elements in text
   order, which a host or a binding creates its editor's snippet elements from. It returns `null` when the expansion
   has no tabstop besides the final one, or when its tabstops nest or touch.
@@ -127,17 +128,18 @@ in the host: `CompletionController` neither resolves nor merges an item. The tab
 per-field rule set.
 
 The resolved item's value wins for the display and metadata fields (`Detail`, `Documentation` with its
-kind, `Kind`, and `InsertTextFormat`) whenever it supplies one. The commit and edit fields keep the current
-item's value and fall back to the resolved item only when the current item left them unset; a never-assigned
-value counts as unset. `Tags` is the union of both:
+kind, and `Kind`) whenever it supplies one, and so do the format and the mode of the commit text
+(`InsertTextFormat` and `InsertTextMode`), because a server that names one in its answer means it for that text. The
+commit and edit fields keep the current item's value and fall back to the resolved item only when the current item left
+them unset; a never-assigned value counts as unset. `Tags` is the union of both:
 
 | Field | Merge rule |
 | --- | --- |
 | `Detail` | resolved when non-blank |
 | `Documentation` (text and kind) | resolved when the resolved documentation is non-blank |
 | `Kind` | resolved when the resolved item explicitly set one |
-| `TextEdit`, `SortText`, `InsertTextMode` | adopted only when the current item lacks them |
-| `InsertTextFormat` | resolved when the resolved item explicitly set one |
+| `TextEdit`, `SortText` | adopted only when the current item lacks them |
+| `InsertTextFormat`, `InsertTextMode` | resolved when the resolved item explicitly set one |
 | `Tags` | union of both |
 | `CommitCharacters`, `AdditionalTextEdits` | adopted only when the current item has none |
 | `InsertText` | adopted when the current item has no non-null value and no edit payload (a null assignment is the absent state; assign the label itself to pin the fallback) |
@@ -309,11 +311,14 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 ### Folding
 
 - `IFoldingRangeProvider` answers the regions of a document that an editor can fold. A host without a language
-  server implements it over its own parser.
+  server implements it over its own parser. An empty list says that the document has nothing to fold, and `null`
+  says that the provider has no answer, so a host keeps the folds it shows.
 - A `FoldingRange` names a start line and an end line. Folding it hides the lines after the start line through the
   end line, so the start line stays visible and shows the collapsed text after its own text.
-- `Kind` is `None` for a range with no kind or with a kind the model does not name. The named kinds are `Comment`,
-  `Imports` and `Region`, as in the protocol.
+- `FoldingRangeKind` is an open vocabulary like `CompletionItemKind`. `None` stands for a range with no kind, and
+  `Comment`, `Imports` and `Region` are the kinds the protocol names. A kind beyond them, such as one a server
+  names, comes from `FromIdentifier` or `CreateCustom` and keeps its identifier, and the language-server provider
+  keeps the kind string of each range that way.
 - A range carries no characters, because the editors fold whole lines. The language-server provider advertises
   `lineFoldingOnly` and ignores the character members of a range that a server sends anyway.
 - The ranges come in any order and may nest. The [folding controller](EditorLanguageFeaturesGuide.md#folding) drops

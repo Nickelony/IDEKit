@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 
@@ -7,22 +8,35 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class FoldingRangeKindConversionTests
 {
 	[TestMethod]
-	[DataRow("comment", FoldingRangeKind.Comment)]
-	[DataRow("imports", FoldingRangeKind.Imports)]
-	[DataRow("region", FoldingRangeKind.Region)]
-	public void FromProtocol_NamedKind_ReturnsItsMember(string kind, FoldingRangeKind expected) =>
-		Assert.AreEqual(expected, FoldingRangeKindConversion.FromProtocol(kind));
+	public void FromProtocol_NamedKind_ReturnsItsWellKnownKind()
+	{
+		Assert.AreSame(FoldingRangeKind.Comment, FoldingRangeKindConversion.FromProtocol("comment"));
+		Assert.AreSame(FoldingRangeKind.Imports, FoldingRangeKindConversion.FromProtocol("imports"));
+		Assert.AreSame(FoldingRangeKind.Region, FoldingRangeKindConversion.FromProtocol("region"));
+	}
 
 	[TestMethod]
 	[DataRow(null)]
 	[DataRow("")]
-	[DataRow("docs")]
-	[DataRow("Comment")]
-	public void FromProtocol_NoKindOrAnotherKind_ReturnsNone(string? kind) =>
-		Assert.AreEqual(FoldingRangeKind.None, FoldingRangeKindConversion.FromProtocol(kind));
+	[DataRow("   ")]
+	public void FromProtocol_NoKind_ReturnsNone(string? kind) => Assert.AreSame(FoldingRangeKind.None, FoldingRangeKindConversion.FromProtocol(kind));
 
 	[TestMethod]
-	public void TheKindsTheClientCapabilitiesAdvertise_AreEachMappedToAMemberOfItsOwn()
+	public void FromProtocol_AKindTheProtocolDoesNotName_StaysACustomKind()
+	{
+		FoldingRangeKind kind = FoldingRangeKindConversion.FromProtocol("docs");
+
+		Assert.AreEqual("docs", kind.Identifier);
+		Assert.AreEqual(FoldingRangeKind.CreateCustom("docs"), kind);
+		Assert.AreNotEqual(FoldingRangeKind.None, kind);
+	}
+
+	[TestMethod]
+	public void FromProtocol_ANamedKindInAnotherCasing_ReturnsTheWellKnownKind() =>
+		Assert.AreSame(FoldingRangeKind.Comment, FoldingRangeKindConversion.FromProtocol("Comment"));
+
+	[TestMethod]
+	public void TheKindsTheClientCapabilitiesAdvertise_AreEachMappedToAWellKnownKindOfItsOwn()
 	{
 		JsonElement advertised = JsonSerializer
 			.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(LanguageServerClientCapabilitiesOptions.Default))
@@ -31,9 +45,19 @@ public sealed class FoldingRangeKindConversionTests
 			.GetProperty("foldingRangeKind")
 			.GetProperty("valueSet");
 
-		FoldingRangeKind[] mapped = [.. advertised.EnumerateArray().Select(kind => FoldingRangeKindConversion.FromProtocol(kind.GetString()))];
+		string[] mapped = [.. advertised.EnumerateArray().Select(kind => FoldingRangeKindConversion.FromProtocol(kind.GetString()).Identifier)];
 
-		// Every member but None names an advertised kind, and no two kinds share a member.
-		Assert.AreSequenceEqual([.. Enum.GetValues<FoldingRangeKind>().Where(member => member != FoldingRangeKind.None)], [.. mapped.Order()]);
+		// Every well-known kind but None names an advertised kind, and no two kinds share a member.
+		string[] wellKnown =
+		[
+			.. typeof(FoldingRangeKind)
+				.GetProperties(BindingFlags.Public | BindingFlags.Static)
+				.Where(property => property.PropertyType == typeof(FoldingRangeKind))
+				.Select(property => (FoldingRangeKind)property.GetValue(null)!)
+				.Where(kind => kind != FoldingRangeKind.None)
+				.Select(kind => kind.Identifier),
+		];
+
+		Assert.AreSequenceEqual(wellKnown, mapped, SequenceOrder.InAnyOrder);
 	}
 }

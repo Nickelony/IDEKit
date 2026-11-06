@@ -11,8 +11,14 @@ namespace Nickelony.Samples.Wpf.Tests;
 [STATestClass]
 public sealed class MarkdownHeadingFoldingProviderTests
 {
-	private static async Task<IReadOnlyList<FoldingRange>> FoldsOfAsync(string text) =>
-		await new MarkdownHeadingFoldingProvider().GetFoldingRangesAsync(new FoldingRangeRequest("notes.md", text));
+	private static async Task<IReadOnlyList<FoldingRange>> FoldsOfAsync(string text)
+	{
+		var provider = new MarkdownHeadingFoldingProvider();
+		IReadOnlyList<FoldingRange>? folds = await provider.GetFoldingRangesAsync(new FoldingRangeRequest("notes.md", text));
+
+		Assert.IsNotNull(folds);
+		return folds;
+	}
 
 	[TestMethod]
 	public async Task ASection_RunsToTheLineBeforeTheNextHeadingOfTheSameOrAHigherLevel_WithoutItsBlankLines()

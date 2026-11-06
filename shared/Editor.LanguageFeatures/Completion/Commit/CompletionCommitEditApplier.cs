@@ -72,11 +72,12 @@ internal static class CompletionCommitEditApplier
 		planRequest = planRequest with { InsertText = insertion.Text, CaretOffsetInInsertText = insertion.CaretOffset };
 
 		CompletionCommitPlan plan = CompletionCommitPlanner.Plan(planRequest);
+		string indentationString = request.TextArea.Options.IndentationString;
 
 		if (
 			request.AllowTabstopNavigation
 			&& insertion.Placeholders is { } placeholders
-			&& CompletionSnippetBuilder.Build(new SnippetExpansion(insertion.Text, placeholders)) is { } snippet
+			&& CompletionSnippetBuilder.Build(new SnippetExpansion(insertion.Text, placeholders), indentationString) is { } snippet
 		)
 		{
 			ApplyWithSnippet(textArea: request.TextArea, document, plan, snippet);

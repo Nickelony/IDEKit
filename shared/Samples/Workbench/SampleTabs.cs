@@ -306,7 +306,7 @@ internal sealed class SampleTabs
 		}
 		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
 		{
-			throw new CommandInvalidArgumentsException($"{path} is not a valid path.");
+			throw new CommandInvalidArgumentsException($"{path} is not a valid path.", exception);
 		}
 
 		return Panes.Find(fullPath)

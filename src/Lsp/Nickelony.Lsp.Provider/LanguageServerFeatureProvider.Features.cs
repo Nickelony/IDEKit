@@ -109,10 +109,16 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// <para>
 	/// The provider reads the line members of each range only, because it advertises <c>lineFoldingOnly</c>, and it drops a range with a negative
 	/// line or an end line before its start line.
+	/// </para>
+	/// <para>
+	/// A request that fails, times out or is cut off by a restart, a server that does not advertise the request, and a <see langword="null"/> answer
+	/// all return <see langword="null"/>, so a host keeps the folds it shows. A server that has nothing to fold answers an empty list.
+	/// </para>
 	/// </remarks>
-	public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.FoldingRanges.GetFoldingRangesAsync(request, cancellationToken);

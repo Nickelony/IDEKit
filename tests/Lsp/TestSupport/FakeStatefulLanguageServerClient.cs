@@ -91,6 +91,13 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public JsonElement DefinitionResponse { get; set; }
 	public JsonElement DocumentSymbolResponse { get; set; }
 	public JsonElement FoldingRangeResponse { get; set; }
+
+	/// <summary>
+	/// Answers a <c>textDocument/foldingRange</c> request with the result of the handler, which receives the request parameters, instead of the
+	/// fixed <see cref="FoldingRangeResponse"/>; a handler can reject the request or hold it until the request token is canceled.
+	/// </summary>
+	public Func<JsonElement, CancellationToken, Task<JsonElement>>? FoldingRangeHandler { get; set; }
+
 	public JsonElement WorkspaceSymbolResponse { get; set; }
 	public JsonElement WorkspaceSymbolResolveResponse { get; set; }
 
@@ -158,7 +165,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public bool SupportsHover { get; set; } = true;
 	public bool SupportsDefinition { get; set; } = true;
 	public bool SupportsSignatureHelp { get; set; } = true;
-	public bool SupportsFoldingRange { get; set; } = true;
+	public bool SupportsFoldingRanges { get; set; } = true;
 	public bool SupportsSemanticTokensFull { get; set; } = true;
 	public bool SupportsPullDiagnostics { get; set; }
 	public IReadOnlyList<string> CompletionTriggerCharacters { get; set; } = [];
@@ -189,7 +196,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				SupportsHover = SupportsHover,
 				SupportsDefinition = SupportsDefinition,
 				SupportsSignatureHelp = SupportsSignatureHelp,
-				SupportsFoldingRange = SupportsFoldingRange,
+				SupportsFoldingRanges = SupportsFoldingRanges,
 				SupportsSemanticTokensFull = SupportsSemanticTokensFull,
 				SupportsPullDiagnostics = SupportsPullDiagnostics,
 				CompletionTriggerCharacters = CompletionTriggerCharacters,
@@ -448,6 +455,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 		if (method == "textDocument/documentSymbol" && DocumentSymbolResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(DocumentSymbolResponse);
+
+		if (method == "textDocument/foldingRange" && FoldingRangeHandler is not null)
+			return AnswerWithHandlerAsync<TResult>(FoldingRangeHandler, parameters, cancellationToken);
 
 		if (method == "textDocument/foldingRange" && FoldingRangeResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(FoldingRangeResponse);

@@ -18,7 +18,7 @@ internal static class CompletionItemMerge
 		CompletionItemKind kind = resolvedItem._kind ?? item.Kind;
 		CompletionTextEdit? textEdit = item.TextEdit ?? resolvedItem.TextEdit;
 		CompletionInsertTextFormat insertTextFormat = resolvedItem._insertTextFormat ?? item.InsertTextFormat;
-		CompletionInsertTextMode? insertTextMode = item._insertTextMode ?? resolvedItem._insertTextMode;
+		CompletionInsertTextMode? insertTextMode = resolvedItem._insertTextMode ?? item._insertTextMode;
 		string? sortText = item.SortText ?? resolvedItem.SortText;
 		IReadOnlyList<CompletionItemTag> tags = MergeTags(item._tags, resolvedItem._tags);
 		IReadOnlyList<string> commitCharacters = item._commitCharacters.Count == 0 ? resolvedItem._commitCharacters : item._commitCharacters;

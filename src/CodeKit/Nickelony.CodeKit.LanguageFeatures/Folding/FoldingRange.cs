@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 /// </remarks>
 public sealed record FoldingRange
 {
-	private readonly FoldingRangeKind _kind;
+	private readonly FoldingRangeKind _kind = FoldingRangeKind.None;
 
 	/// <param name="startLine">The zero-based index of the line that stays visible when the range is folded.</param>
 	/// <param name="endLine">The zero-based index of the last line that the fold hides.</param>
@@ -36,11 +36,11 @@ public sealed record FoldingRange
 	public int EndLine { get; }
 
 	/// <summary>What the range hides; <see cref="FoldingRangeKind.None"/> when it has no kind.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined <see cref="FoldingRangeKind"/> member.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public FoldingRangeKind Kind
 	{
 		get => _kind;
-		init => _kind = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(Kind), value, "The kind is not a defined folding kind.");
+		init => _kind = value ?? throw new ArgumentNullException(nameof(Kind));
 	}
 
 	/// <summary>The text that stands in for the hidden lines, or <see langword="null"/> or empty for the editor's own placeholder.</summary>

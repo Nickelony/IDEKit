@@ -108,8 +108,9 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		CompletionItem snippet = items.First(IsFunctionSnippet);
 
-		// LuaLS names no insert-text mode for the item, so the client default applies and the editor bindings indent the continuation lines.
-		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, snippet.InsertTextMode);
+		// LuaLS names no insert-text mode for the item, so the default that the client advertises applies and the editor bindings indent the
+		// continuation lines.
+		Assert.IsNull(snippet.InsertTextMode);
 	}
 
 	private static bool IsFunctionSnippet(CompletionItem item) =>
@@ -166,13 +167,15 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		using var script = new LiveScript("folding.lua", content);
 
-		IReadOnlyList<FoldingRange> ranges = await TestPolling.WaitForAsync(
+		IReadOnlyList<FoldingRange>? ranges = await TestPolling.WaitForAsync(
 			action: () => script.Provider.GetFoldingRangesAsync(new FoldingRangeRequest(script.FilePath, content), TestContext.CancellationToken),
-			isSatisfied: folds => folds.Any(fold => fold.StartLine == 0),
+			isSatisfied: folds => folds is not null && folds.Any(fold => fold.StartLine == 0),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to return a folding range for the function of the opened document.",
-			describeLastResult: folds => "Last ranges: " + string.Join(", ", folds.Select(fold => $"{fold.StartLine}-{fold.EndLine}"))
+			describeLastResult: folds => "Last ranges: " + string.Join(", ", (folds ?? []).Select(fold => $"{fold.StartLine}-{fold.EndLine}"))
 		);
+
+		Assert.IsNotNull(ranges);
 
 		FoldingRange function = ranges.First(fold => fold.StartLine == 0);
 

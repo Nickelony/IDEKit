@@ -137,6 +137,34 @@ public sealed class FoldingControllerTests
 	}
 
 	[TestMethod]
+	public void AnAnswerOfNull_KeepsTheShownFolds_AndLogsNothing()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [new FoldingRange(0, 2)];
+
+		using FoldingController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		host.Provider.Answer = null;
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
+		host.Settle();
+
+		Assert.HasCount(1, host.Shown);
+		Assert.IsEmpty(host.Logger.Entries);
+
+		// The next answer is shown as usual.
+		host.Provider.Answer = [];
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
+
+		Assert.IsEmpty(host.Shown[1]);
+	}
+
+	[TestMethod]
 	public void ARequestThatFails_KeepsTheShownFolds_AndIsLogged()
 	{
 		using var host = new Host();
@@ -292,16 +320,16 @@ public sealed class FoldingControllerTests
 	/// <summary>A request the provider received, which a test completes when the provider holds its answers.</summary>
 	private sealed class PendingRequest(FoldingRangeRequest request, CancellationToken token)
 	{
-		private readonly TaskCompletionSource<IReadOnlyList<FoldingRange>> _answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		private readonly TaskCompletionSource<IReadOnlyList<FoldingRange>?> _answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		internal FoldingRangeRequest Request { get; } = request;
 
 		internal CancellationToken Token { get; } = token;
 
-		internal Task<IReadOnlyList<FoldingRange>> Answer => _answer.Task;
+		internal Task<IReadOnlyList<FoldingRange>?> Answer => _answer.Task;
 
 		// The provider ignores the token on purpose, so the controller's own checks decide whether a late answer is shown.
-		internal void Complete(IReadOnlyList<FoldingRange> ranges) => _answer.TrySetResult(ranges);
+		internal void Complete(IReadOnlyList<FoldingRange>? ranges) => _answer.TrySetResult(ranges);
 
 		internal void Fail(Exception exception) => _answer.TrySetException(exception);
 	}
@@ -310,13 +338,13 @@ public sealed class FoldingControllerTests
 	{
 		internal List<PendingRequest> Requests { get; } = [];
 
-		internal IReadOnlyList<FoldingRange> Answer { get; set; } = [];
+		internal IReadOnlyList<FoldingRange>? Answer { get; set; } = [];
 
 		internal Exception? Failure { get; set; }
 
 		internal bool Hold { get; set; }
 
-		public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
 		{
 			var pending = new PendingRequest(request, cancellationToken);
 			Requests.Add(pending);

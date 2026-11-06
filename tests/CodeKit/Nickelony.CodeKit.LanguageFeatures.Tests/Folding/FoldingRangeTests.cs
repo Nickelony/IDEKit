@@ -39,8 +39,17 @@ public sealed class FoldingRangeTests
 	}
 
 	[TestMethod]
-	public void Initializer_AnUndefinedKind_Throws() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FoldingRange(1, 6) { Kind = (FoldingRangeKind)99 });
+	public void Initializer_ANullKind_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingRange(1, 6) { Kind = null! });
+
+	[TestMethod]
+	public void Initializer_ACustomKind_IsKeptAndComparedByItsIdentifier()
+	{
+		var range = new FoldingRange(1, 6) { Kind = FoldingRangeKind.CreateCustom("docs") };
+
+		Assert.AreEqual("docs", range.Kind.Identifier);
+		Assert.AreEqual(range, new FoldingRange(1, 6) { Kind = FoldingRangeKind.FromIdentifier("docs") });
+		Assert.AreNotEqual(range, new FoldingRange(1, 6));
+	}
 
 	[TestMethod]
 	public void Equality_ComparesTheLinesTheKindAndTheCollapsedText()

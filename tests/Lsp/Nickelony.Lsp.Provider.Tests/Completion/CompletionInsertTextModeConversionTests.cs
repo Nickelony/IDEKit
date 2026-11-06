@@ -33,10 +33,9 @@ public sealed class CompletionInsertTextModeConversionTests
 	}
 
 	[TestMethod]
-	public void FromProtocol_OmittedMode_ReadsAsAdjustIndentation() =>
-		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, CompletionInsertTextModeConversion.FromProtocol(null));
+	public void FromProtocol_OmittedMode_NamesNoMode() => Assert.IsNull(CompletionInsertTextModeConversion.FromProtocol(null));
 
 	[TestMethod]
-	public void FromProtocol_UndefinedValue_ReadsAsAdjustIndentation() =>
-		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, CompletionInsertTextModeConversion.FromProtocol((Protocol.InsertTextMode)99));
+	public void FromProtocol_UndefinedValue_NamesNoMode() =>
+		Assert.IsNull(CompletionInsertTextModeConversion.FromProtocol((Protocol.InsertTextMode)99));
 }

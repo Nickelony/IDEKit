@@ -19,9 +19,11 @@ public static class CompletionInsertionResolver
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
-		return ResolveSnippet(item) is { } expansion
-			? Resolve(expansion)
-			: new CompletionInsertion(item.TextEdit?.NewText ?? item.InsertText, CaretOffset: null);
+		string text = item.TextEdit?.NewText ?? item.InsertText;
+
+		return item.InsertTextFormat == CompletionInsertTextFormat.Snippet
+			? Resolve(SnippetExpander.Expand(text))
+			: new CompletionInsertion(text, CaretOffset: null);
 	}
 
 	/// <summary>Resolves the insertion of an expanded snippet.</summary>
@@ -42,19 +44,5 @@ public static class CompletionInsertionResolver
 		}
 
 		return new CompletionInsertion(expansion.Text, CaretOffset: null) { Placeholders = expansion.Placeholders };
-	}
-
-	/// <summary>Resolves the snippet an item inserts.</summary>
-	/// <param name="item">The item that is committed.</param>
-	/// <returns>The expansion of the item's snippet text, or <see langword="null"/> when the item inserts plain text.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// The expansion is of the text <see cref="Resolve(CompletionItem)"/> inserts, so its <see cref="SnippetExpansion.Text"/> is that insertion's
-	/// text and its placeholder ranges are offsets into it.
-	/// </remarks>
-	public static SnippetExpansion? ResolveSnippet(CompletionItem item)
-	{
-		ArgumentNullException.ThrowIfNull(item);
-		return item.InsertTextFormat == CompletionInsertTextFormat.Snippet ? SnippetExpander.Expand(item.TextEdit?.NewText ?? item.InsertText) : null;
 	}
 }

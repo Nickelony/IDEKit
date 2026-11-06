@@ -34,7 +34,7 @@ public sealed class LanguageServerFeatureProviderFoldingRangeTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		IReadOnlyList<FoldingRange> ranges = await provider.GetFoldingRangesAsync(
+		IReadOnlyList<FoldingRange>? ranges = await provider.GetFoldingRangesAsync(
 			new FoldingRangeRequest(filePath, content),
 			TestContext.CancellationToken
 		);
@@ -42,41 +42,42 @@ public sealed class LanguageServerFeatureProviderFoldingRangeTests
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/foldingRange");
 
 		Assert.AreEqual(FileUriConversion.FromPath(filePath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.IsNotNull(ranges);
 		Assert.AreEqual(new FoldingRange(0, 2) { Kind = FoldingRangeKind.Region }, Assert.ContainsSingle(ranges));
 	}
 
 	[TestMethod]
-	public async Task GetFoldingRangesAsync_WhenUnsupported_ReturnsEmptyAndSendsNoRequest()
+	public async Task GetFoldingRangesAsync_WhenUnsupported_ReturnsNullAndSendsNoRequest()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
 
-		using var client = new FakeStatefulLanguageServerClient { SupportsFoldingRange = false };
+		using var client = new FakeStatefulLanguageServerClient { SupportsFoldingRanges = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		IReadOnlyList<FoldingRange> ranges = await provider.GetFoldingRangesAsync(
+		IReadOnlyList<FoldingRange>? ranges = await provider.GetFoldingRangesAsync(
 			new FoldingRangeRequest(filePath, "local value = 1"),
 			TestContext.CancellationToken
 		);
 
 		// The member is capability-gated: without a negotiated folding provider the request is skipped before the document is synchronized,
 		// so no traffic is produced at all.
-		Assert.IsEmpty(ranges);
+		Assert.IsNull(ranges);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
 	[TestMethod]
-	public async Task GetFoldingRangesAsync_InvalidFilePath_ReturnsEmptyWithoutSending()
+	public async Task GetFoldingRangesAsync_InvalidFilePath_ReturnsNullWithoutSending()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
-		IReadOnlyList<FoldingRange> ranges = await provider.GetFoldingRangesAsync(
+		IReadOnlyList<FoldingRange>? ranges = await provider.GetFoldingRangesAsync(
 			new FoldingRangeRequest(TestPaths.InvalidFile, "local value = 1"),
 			TestContext.CancellationToken
 		);
 
-		Assert.IsEmpty(ranges);
+		Assert.IsNull(ranges);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 

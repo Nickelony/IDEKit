@@ -130,8 +130,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidSave.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidSave.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.init -> void
-Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFoldingRange.get -> bool
-Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFoldingRange.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFoldingRanges.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFoldingRanges.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFormatting.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFormatting.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsHover.get -> bool

@@ -307,16 +307,16 @@ visits only the inner tabstops. Once the snippet has ended, the editor handles T
   with the document's line terminator, or the platform's when the document has no line break yet. The caret and
   the tabstops move with the text they described. The snippet and a plain commit then insert the planned text as it
   stands.
-- **An item's `InsertTextMode` picks the whitespace rule.** `AdjustIndentation` is the default and applies the rule
-  above. `AsIs` keeps the whitespace of the text, and only its line breaks take the document's line terminator. A
-  list's `itemDefaults.insertTextMode` fills in the mode of an item that names none, and the client advertises
-  both modes.
+- **An item's `InsertTextMode` picks the whitespace rule.** An item that names none takes `AdjustIndentation`, the
+  default that the client advertises to the server, and it applies the rule above. `AsIs` keeps the whitespace of the
+  text, and only its line breaks take the document's line terminator. A list's `itemDefaults.insertTextMode` fills in
+  the mode of an item that names none, and the client advertises both modes.
 - **The commit is plain text** when:
   - The expansion has only a final tabstop or none.
   - Tabstops nest, because the editor's snippet holds none inside another, or touch (`${1:name}${2:args}`),
     because Tab cannot step to a tabstop that starts where the previous one ends.
-  - The default text of a tabstop holds a line break or a tab, because the editor's tabstop element rewrites both
-    after the commit planned the text.
+  - The default text of a tabstop holds a line break, or a tab while the editor's indentation string is not a tab,
+    because the editor's tabstop element rewrites both after the commit planned the text.
   - A typed commit character commits the item, because the character lands after the commit and would overwrite a
     selected tabstop, so the caret stays at the final tabstop for it.
   - `AdjustInsertion` returns changed text without `Placeholders`, because the tabstop ranges describe the text it
@@ -798,10 +798,16 @@ using FoldingController folding = FoldingControllerFactory.Create(
   fold that the user collapsed stays collapsed when the next answer holds a fold that starts at the same offset, and
   a fold that the next answer omits is removed. An empty answer removes every fold.
 - An answer that arrives after an edit is dropped, so the shown folds stay until the answer to the newest text
-  arrives. A request that fails keeps the shown folds and logs the failure.
+  arrives. A provider that has no answer returns `null`, and so does the language server's provider when its request
+  times out, is rejected or is cut off by a restart, when the server lacks folding support, and when the server
+  answers `null`, so the shown folds stay. A request that throws keeps them too and logs the failure.
+- The controller asks again only after an edit. It does not watch the server, so after a restart the shown folds stay
+  until the next edit refreshes them, and a host that wants them refreshed sooner calls `HandleTextChanged`.
 - `CollapsedText` becomes the title of the fold, and a range without one shows the editor's own placeholder. The
   margin treats every `FoldingRangeKind` alike; a host with a surface of its own reads `FoldPlan.Kind` through
   `FoldingControllerHooks.ShowFolds`.
+- Fold all and unfold all belong to the editor's folding manager: read it with
+  `textArea.GetService(typeof(FoldingManager))` and set `IsFolded` on each of its `AllFoldings`.
 - A text area holds one folding manager, so `Create` throws `InvalidOperationException` when it has one already.
 - A host with its own editor drives `FoldingController` directly: it supplies the text and the folds' display
   through `FoldingControllerHooks` and reports each edit through `HandleTextChanged`.

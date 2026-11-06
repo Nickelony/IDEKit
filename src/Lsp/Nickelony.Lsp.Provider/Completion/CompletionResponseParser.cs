@@ -89,7 +89,9 @@ internal static class CompletionResponseParser
 		string? insertText = itemPayload.InsertText;
 
 		CompletionInsertTextFormat insertTextFormat = CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
-		CompletionInsertTextMode insertTextMode = CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
+
+		// An absent mode stays unset, so the merge of a resolved item tells a mode the server named from one it left out.
+		CompletionInsertTextMode? insertTextMode =CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
 
 		string? detail = BuildDetail(itemPayload);
 		MarkupContent? description = BuildDescription(itemPayload);

@@ -15,6 +15,9 @@ public interface IFoldingRangeProvider
 	/// <summary>Returns the folding ranges for the supplied request.</summary>
 	/// <param name="request">The folding-range request.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
-	/// <returns>The ranges of the document in any order, or an empty list when none apply; never <see langword="null"/>.</returns>
-	Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default);
+	/// <returns>
+	/// The ranges of the document in any order, an empty list when the document has nothing to fold, or <see langword="null"/> when the provider
+	/// has no answer, so a host keeps the folds it shows.
+	/// </returns>
+	Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default);
 }

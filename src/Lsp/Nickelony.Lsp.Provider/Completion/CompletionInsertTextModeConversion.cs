@@ -8,16 +8,16 @@ internal static class CompletionInsertTextModeConversion
 	/// <summary>Resolves a protocol insert-text mode to the corresponding member.</summary>
 	/// <param name="mode">The protocol mode, or <see langword="null"/> when neither the item nor the list defaults carried it.</param>
 	/// <returns>
-	/// The matching member, or <see cref="CompletionInsertTextMode.AdjustIndentation"/> for an omitted or unrecognized mode, because the protocol
-	/// asks a client to adjust the indentation of an item that names no mode.
+	/// The matching member, or <see langword="null"/> for an omitted or unrecognized mode, so the item names none and a host applies the default
+	/// that the client advertises.
 	/// </returns>
-	internal static CompletionInsertTextMode FromProtocol(Protocol.InsertTextMode? mode)
+	internal static CompletionInsertTextMode? FromProtocol(Protocol.InsertTextMode? mode)
 	{
 		return mode switch
 		{
 			Protocol.InsertTextMode.AsIs => CompletionInsertTextMode.AsIs,
 			Protocol.InsertTextMode.AdjustIndentation => CompletionInsertTextMode.AdjustIndentation,
-			_ => CompletionInsertTextMode.AdjustIndentation,
+			_ => null,
 		};
 	}
 }

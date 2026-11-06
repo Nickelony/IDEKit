@@ -35,7 +35,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsHover);
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsDefinition);
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsSignatureHelp);
-		Assert.IsFalse(client.NegotiatedCapabilities.SupportsFoldingRange);
+		Assert.IsFalse(client.NegotiatedCapabilities.SupportsFoldingRanges);
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsSemanticTokensFull);
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsPullDiagnostics);
 	}

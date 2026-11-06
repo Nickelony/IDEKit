@@ -15,6 +15,7 @@
 		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
 		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Client\Nickelony.Lsp.Client.csproj" />
 		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Provider\Nickelony.Lsp.Provider.csproj" />
+		<ProjectReference Include="..\..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
 		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
 	</ItemGroup>
 
@@ -24,6 +25,7 @@
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 		<Compile Include="..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
+		<Compile Include="..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
 		<Compile Include="..\..\TestSupport\StubFileWatcher.cs" Link="TestSupport\StubFileWatcher.cs" />
 		<Compile Include="..\..\TestSupport\RecordingFileWatcherFactory.cs" Link="TestSupport\RecordingFileWatcherFactory.cs" />
 		<Compile Include="..\..\TestSupport\RecordingFileSnapshotTracker.cs" Link="TestSupport\RecordingFileSnapshotTracker.cs" />

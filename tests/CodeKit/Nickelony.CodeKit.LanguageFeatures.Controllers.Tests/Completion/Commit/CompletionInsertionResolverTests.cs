@@ -112,31 +112,29 @@ public sealed class CompletionInsertionResolverTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionInsertionResolver.Resolve(default(SnippetExpansion)));
 
 	[TestMethod]
-	public void ResolveSnippet_NullItem_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionInsertionResolver.ResolveSnippet(null!));
-
-	[TestMethod]
-	public void ResolveSnippet_PlainTextItemWithTabstopSyntax_ReturnsNull()
+	public void Resolve_PlainItemWithTabstopSyntax_InsertsTheTextVerbatim()
 	{
 		var item = new CompletionItem("call") { InsertText = "call(${1:arg})" };
-		Assert.IsNull(CompletionInsertionResolver.ResolveSnippet(item));
+
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
+
+		Assert.AreEqual("call(${1:arg})", insertion.Text);
+		Assert.IsNull(insertion.Placeholders);
 	}
 
 	[TestMethod]
-	public void ResolveSnippet_SnippetItem_ReturnsTheExpansionOfTheResolvedInsertionText()
+	public void Resolve_SnippetItem_InsertsTheTextOfItsExpansion()
 	{
 		var item = new CompletionItem("call") { InsertText = "call(${1:a}, ${2:b})$0", InsertTextFormat = CompletionInsertTextFormat.Snippet };
 
-		SnippetExpansion expansion =
-			CompletionInsertionResolver.ResolveSnippet(item) ?? throw new AssertFailedException("The item inserts a snippet.");
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
 
-		Assert.AreEqual(CompletionInsertionResolver.Resolve(item).Text, expansion.Text);
-		Assert.AreEqual("call(a, b)", expansion.Text);
-		Assert.AreSequenceEqual([1, 2, 0], [.. expansion.Placeholders.Select(placeholder => placeholder.Index)]);
+		Assert.AreEqual("call(a, b)", insertion.Text);
+		Assert.AreEqual(SnippetExpander.Expand(item.InsertText).Text, insertion.Text);
 	}
 
 	[TestMethod]
-	public void ResolveSnippet_SnippetTextEdit_ExpandsTheEditText()
+	public void Resolve_SnippetWithATextEdit_ExpandsTheEditTextAndCarriesItsPlaceholders()
 	{
 		var item = new CompletionItem("call")
 		{
@@ -145,6 +143,10 @@ public sealed class CompletionInsertionResolverTests
 			InsertTextFormat = CompletionInsertTextFormat.Snippet,
 		};
 
-		Assert.AreEqual("go(arg)", CompletionInsertionResolver.ResolveSnippet(item)?.Text);
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
+
+		Assert.AreEqual("go(arg)", insertion.Text);
+		Assert.IsNotNull(insertion.Placeholders);
+		Assert.AreEqual(new TextRange(3, 3), insertion.Placeholders[0].Range);
 	}
 }

@@ -44,23 +44,38 @@ public sealed class FoldingRangeProviderTests
 
 		Assert.IsNotNull(gate);
 
-		using var unsupported = new FakeLanguageServerClient { SupportsFoldingRange = false };
-		using var supported = new FakeLanguageServerClient { SupportsFoldingRange = true };
+		using var unsupported = new FakeLanguageServerClient { SupportsFoldingRanges = false };
+		using var supported = new FakeLanguageServerClient { SupportsFoldingRanges = true };
 
 		Assert.IsFalse(gate(unsupported));
 		Assert.IsTrue(gate(supported));
 	}
 
 	[TestMethod]
-	public async Task GetFoldingRangesAsync_WithoutAResponse_ReturnsAnEmptyList()
+	public async Task GetFoldingRangesAsync_WithoutAResponse_ReturnsNullSoThatTheFoldsOnShowStay()
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		IReadOnlyList<FoldingRange> ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
+		IReadOnlyList<FoldingRange>? ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
 			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
 			CancellationToken.None
 		);
 
+		Assert.IsNull(ranges);
+		Assert.IsNull(pipeline.SingleRequest.FallbackValue);
+	}
+
+	[TestMethod]
+	public async Task GetFoldingRangesAsync_AnEmptyResponse_ReturnsAnEmptyListSoThatTheFoldsGo()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline { Response = TestPayloads.Deserialize<FoldingRangePayload[]>(Array.Empty<object>()) };
+
+		IReadOnlyList<FoldingRange>? ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
+			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
+			CancellationToken.None
+		);
+
+		Assert.IsNotNull(ranges);
 		Assert.IsEmpty(ranges);
 	}
 
@@ -85,10 +100,12 @@ public sealed class FoldingRangeProviderTests
 			),
 		};
 
-		IReadOnlyList<FoldingRange> ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
+		IReadOnlyList<FoldingRange>? ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
 			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
 			CancellationToken.None
 		);
+
+		Assert.IsNotNull(ranges);
 
 		Assert.AreSequenceEqual(
 			[new FoldingRange(0, 2) { Kind = FoldingRangeKind.Region, CollapsedText = "f..." }, new FoldingRange(1, 1)],

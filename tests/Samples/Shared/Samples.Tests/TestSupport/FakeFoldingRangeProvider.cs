@@ -12,6 +12,6 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// <param name="ranges">The ranges that every answer holds.</param>
 internal sealed class FakeFoldingRangeProvider(params FoldingRange[] ranges) : IFoldingRangeProvider
 {
-	public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default) =>
-		Task.FromResult<IReadOnlyList<FoldingRange>>(ranges);
+	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default) =>
+		Task.FromResult<IReadOnlyList<FoldingRange>?>(ranges);
 }

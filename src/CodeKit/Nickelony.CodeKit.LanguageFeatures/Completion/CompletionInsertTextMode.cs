@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 
 /// <summary>Describes how a host treats the whitespace of a multi-line commit text.</summary>
 /// <remarks>
-/// The values mirror the LSP <c>InsertTextMode</c> numbers, so a provider maps a protocol mode one-to-one and treats an unknown
-/// value as <see cref="AdjustIndentation"/>, the default of an item that names none.
+/// The values mirror the LSP <c>InsertTextMode</c> numbers, so a provider maps a protocol mode one-to-one and reads a number this enum does not name
+/// as no mode. An item that names no mode takes <see cref="AdjustIndentation"/>, the default that the client advertises to the server.
 /// </remarks>
 public enum CompletionInsertTextMode
 {

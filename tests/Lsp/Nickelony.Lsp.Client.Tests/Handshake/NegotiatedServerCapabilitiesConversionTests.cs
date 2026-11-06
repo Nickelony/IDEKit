@@ -142,7 +142,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 			requireTextDocumentSynchronization: true
 		);
 
-		Assert.AreEqual(expected, negotiated.SupportsFoldingRange);
+		Assert.AreEqual(expected, negotiated.SupportsFoldingRanges);
 	}
 
 	[TestMethod]
@@ -172,7 +172,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		);
 
 		Assert.AreEqual(TextDocumentSyncKind.Incremental, negotiated.TextDocumentSyncKind);
-		Assert.IsTrue(negotiated.SupportsFoldingRange);
+		Assert.IsTrue(negotiated.SupportsFoldingRanges);
 		Assert.IsTrue(negotiated.SupportsHover);
 		Assert.IsTrue(negotiated.SupportsDefinition);
 		Assert.IsTrue(negotiated.SupportsReferences);

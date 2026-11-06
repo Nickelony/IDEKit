@@ -25,7 +25,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsHover);
 		Assert.IsFalse(none.SupportsDefinition);
 		Assert.IsFalse(none.SupportsSignatureHelp);
-		Assert.IsFalse(none.SupportsFoldingRange);
+		Assert.IsFalse(none.SupportsFoldingRanges);
 		Assert.IsFalse(none.SupportsSemanticTokensFull);
 		Assert.IsFalse(none.SupportsPullDiagnostics);
 	}
@@ -65,7 +65,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsSignatureHelp = true,
 			SignatureHelpTriggerCharacters = ["("],
 			SignatureHelpRetriggerCharacters = [","],
-			SupportsFoldingRange = true,
+			SupportsFoldingRanges = true,
 			SupportsSemanticTokensFull = true,
 			SupportsPullDiagnostics = true,
 		};
@@ -209,7 +209,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 
 			baseline with
 			{
-				SupportsFoldingRange = false,
+				SupportsFoldingRanges = false,
 			},
 
 			baseline with

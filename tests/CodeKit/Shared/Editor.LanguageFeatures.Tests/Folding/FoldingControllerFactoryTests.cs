@@ -298,12 +298,12 @@ public sealed class FoldingControllerFactoryTests
 
 		internal string? CollapsedText { get; set; }
 
-		public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
 		{
 			Requests.Add(request);
 
 			if (Hold)
-				return new TaskCompletionSource<IReadOnlyList<FoldingRange>>().Task;
+				return new TaskCompletionSource<IReadOnlyList<FoldingRange>?>().Task;
 
 			string[] lines = request.DocumentText.Split('\n');
 			List<FoldingRange> ranges = [];
@@ -319,7 +319,7 @@ public sealed class FoldingControllerFactoryTests
 					ranges.Add(new FoldingRange(line, end) { CollapsedText = CollapsedText });
 			}
 
-			return Task.FromResult<IReadOnlyList<FoldingRange>>(ranges);
+			return Task.FromResult<IReadOnlyList<FoldingRange>?>(ranges);
 		}
 	}
 }

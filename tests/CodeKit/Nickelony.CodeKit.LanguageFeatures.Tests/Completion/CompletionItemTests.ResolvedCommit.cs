@@ -66,15 +66,27 @@ public sealed partial class CompletionItemTests
 	}
 
 	[TestMethod]
-	public void WithResolvedContent_InsertTextMode_FillsInOnlyWhenTheCurrentItemNeverSetOne()
+	public void WithResolvedContent_InsertTextMode_TheResolvedModeWinsWhenItNamesOne()
 	{
 		var resolved = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AsIs };
 
 		CompletionItem filled = new CompletionItem("label").WithResolvedContent(resolved);
-		CompletionItem kept = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AdjustIndentation }.WithResolvedContent(resolved);
+		CompletionItem replaced = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AdjustIndentation }.WithResolvedContent(resolved);
 
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, filled.InsertTextMode);
-		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, kept.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, replaced.InsertTextMode);
+	}
+
+	[TestMethod]
+	public void WithResolvedContent_ResolvedItemWithoutAMode_KeepsTheModeOfTheCurrentItem()
+	{
+		var item = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AsIs };
+		var resolved = new CompletionItem("label") { Detail = "detail" };
+
+		CompletionItem merged = item.WithResolvedContent(resolved);
+
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, merged.InsertTextMode);
+		Assert.IsNull(new CompletionItem("label").WithResolvedContent(resolved).InsertTextMode);
 	}
 
 	[TestMethod]
