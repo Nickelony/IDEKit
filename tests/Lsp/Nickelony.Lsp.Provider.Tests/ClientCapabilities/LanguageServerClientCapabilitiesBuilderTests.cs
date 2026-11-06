@@ -167,6 +167,18 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseWholeLineFoldingWithTheMappedKindsAndTheCollapsedText()
+	{
+		JsonElement foldingRange = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("foldingRange");
+
+		// The folding margin folds whole lines, so the server leaves the character members out.
+		Assert.IsTrue(foldingRange.GetProperty("lineFoldingOnly").GetBoolean());
+		Assert.IsFalse(foldingRange.GetProperty("dynamicRegistration").GetBoolean());
+		Assert.AreSequenceEqual(["comment", "imports", "region"], Strings(foldingRange.GetProperty("foldingRangeKind").GetProperty("valueSet")));
+		Assert.IsTrue(foldingRange.GetProperty("foldingRange").GetProperty("collapsedText").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_PinTheSharedSemanticTokenLegend()
 	{
 		JsonElement semanticTokens = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("semanticTokens");

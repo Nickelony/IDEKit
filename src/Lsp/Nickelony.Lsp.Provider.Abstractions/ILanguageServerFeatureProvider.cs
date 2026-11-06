@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -19,8 +20,8 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// The provider implements each language-feature
 /// contract listed here, so a consumer of one feature depends on that feature's interface and mocks it alone: <see cref="ICompletionProvider"/>,
 /// <see cref="IHoverProvider"/>, <see cref="IDefinitionProvider"/>, <see cref="ISignatureHelpProvider"/>, <see cref="ICodeActionProvider"/>,
-/// <see cref="IDocumentSymbolProvider"/>, <see cref="IWorkspaceSymbolProvider"/>, <see cref="IReferenceProvider"/>,
-/// <see cref="IRenameProvider"/> and <see cref="IFormattingProvider"/>. Diagnostics and semantic tokens are sources, because the server
+/// <see cref="IDocumentSymbolProvider"/>, <see cref="IWorkspaceSymbolProvider"/>, <see cref="IReferenceProvider"/>, <see cref="IRenameProvider"/>,
+/// <see cref="IFormattingProvider"/> and <see cref="IFoldingRangeProvider"/>. Diagnostics and semantic tokens are sources, because the server
 /// pushes them (<see cref="IDiagnosticsSource"/>, <see cref="ISemanticTokensSource"/>), and <see cref="ILanguageServerCapabilitiesSource"/> publishes
 /// the advertised capabilities. The documents a host mirrors to the server arrive through <see cref="IDocumentSynchronizationTarget"/>.
 /// </para>
@@ -48,6 +49,7 @@ public interface ILanguageServerFeatureProvider
 		IReferenceProvider,
 		IRenameProvider,
 		IFormattingProvider,
+		IFoldingRangeProvider,
 		IDiagnosticsSource,
 		ISemanticTokensSource,
 		ILanguageServerCapabilitiesSource,

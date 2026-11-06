@@ -45,6 +45,15 @@ public static class LspSerialization
 		// collection would turn a broken payload into a successful no-op.
 		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<LocationPayload>(logger));
 
+		// A folding range without both of its lines names no fold, so it is skipped and the usable ranges stay.
+		serializerOptions.Converters.Add(
+			new TolerantCollectionJsonConverter<FoldingRangePayload>(
+				logger,
+				requireArrayRoot: false,
+				isUsableElement: static range => range.StartLine is not null && range.EndLine is not null
+			)
+		);
+
 		serializerOptions.Converters.Add(
 			new TolerantCollectionJsonConverter<TextEditPayload>(
 				logger,

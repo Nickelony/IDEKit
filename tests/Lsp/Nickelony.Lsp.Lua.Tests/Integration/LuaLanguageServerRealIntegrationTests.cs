@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -130,6 +131,27 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		Assert.AreEqual(DocumentSymbolKind.Variable, localSymbol.Kind);
 		Assert.IsNotNull(localSymbol.SelectionRange);
 		Assert.IsLessThanOrEqualTo(UpdatedContent.Length, localSymbol.SelectionRange.Value.EndOffset);
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealLuaLanguageServer_ReturnsFoldingRangesForAFunctionBlockOfTheOpenedDocument()
+	{
+		const string content = "local function greet(name)\n  local text = 'hello ' .. name\n  return text\nend\n\nreturn greet\n";
+
+		using var script = new LiveScript("folding.lua", content);
+
+		IReadOnlyList<FoldingRange> ranges = await TestPolling.WaitForAsync(
+			action: () => script.Provider.GetFoldingRangesAsync(new FoldingRangeRequest(script.FilePath, content), TestContext.CancellationToken),
+			isSatisfied: folds => folds.Any(fold => fold.StartLine == 0),
+			timeout: s_integrationTimeout,
+			failureMessage: "Expected LuaLS to return a folding range for the function of the opened document.",
+			describeLastResult: folds => "Last ranges: " + string.Join(", ", folds.Select(fold => $"{fold.StartLine}-{fold.EndLine}"))
+		);
+
+		FoldingRange function = ranges.First(fold => fold.StartLine == 0);
+
+		// LuaLS ends the range on the line before the closing `end`, which line 3 holds, so a folded function keeps `end` visible.
+		Assert.AreEqual(2, function.EndLine);
 	}
 
 	[TestMethod]

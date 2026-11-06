@@ -141,6 +141,17 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["references"] = new JsonObject { ["dynamicRegistration"] = false },
 			["rename"] = new JsonObject { ["dynamicRegistration"] = false, ["prepareSupport"] = false },
 			["formatting"] = new JsonObject { ["dynamicRegistration"] = false },
+
+			// The folding margin folds whole lines, so the server leaves out the character members, and the provider reads the kinds the model
+			// names and the collapsed text that stands in for the hidden lines.
+			["foldingRange"] = new JsonObject
+			{
+				["dynamicRegistration"] = false,
+				["lineFoldingOnly"] = true,
+				["foldingRangeKind"] = new JsonObject { ["valueSet"] = new JsonArray("comment", "imports", "region") },
+				["foldingRange"] = new JsonObject { ["collapsedText"] = true },
+			},
+
 			// Versioned diagnostics are the precondition for the cached-diagnostics version fences.
 			["publishDiagnostics"] = new JsonObject { ["versionSupport"] = true },
 		};

@@ -90,6 +90,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? CompletionResolveHandler { get; set; }
 	public JsonElement DefinitionResponse { get; set; }
 	public JsonElement DocumentSymbolResponse { get; set; }
+	public JsonElement FoldingRangeResponse { get; set; }
 	public JsonElement WorkspaceSymbolResponse { get; set; }
 	public JsonElement WorkspaceSymbolResolveResponse { get; set; }
 
@@ -157,6 +158,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public bool SupportsHover { get; set; } = true;
 	public bool SupportsDefinition { get; set; } = true;
 	public bool SupportsSignatureHelp { get; set; } = true;
+	public bool SupportsFoldingRange { get; set; } = true;
 	public bool SupportsSemanticTokensFull { get; set; } = true;
 	public bool SupportsPullDiagnostics { get; set; }
 	public IReadOnlyList<string> CompletionTriggerCharacters { get; set; } = [];
@@ -187,6 +189,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				SupportsHover = SupportsHover,
 				SupportsDefinition = SupportsDefinition,
 				SupportsSignatureHelp = SupportsSignatureHelp,
+				SupportsFoldingRange = SupportsFoldingRange,
 				SupportsSemanticTokensFull = SupportsSemanticTokensFull,
 				SupportsPullDiagnostics = SupportsPullDiagnostics,
 				CompletionTriggerCharacters = CompletionTriggerCharacters,
@@ -446,6 +449,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		if (method == "textDocument/documentSymbol" && DocumentSymbolResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(DocumentSymbolResponse);
 
+		if (method == "textDocument/foldingRange" && FoldingRangeResponse.ValueKind != JsonValueKind.Undefined)
+			return DeserializeResponseAsync<TResult>(FoldingRangeResponse);
+
 		if (method == "workspace/symbol" && WorkspaceSymbolHandler is not null)
 			return AnswerWithHandlerAsync<TResult>(WorkspaceSymbolHandler, parameters, cancellationToken);
 
@@ -480,30 +486,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			return DeserializeResponseAsync<TResult>(FormattingResponse);
 
 		if (method == "textDocument/semanticTokens/full")
-		{
-			bool hasSemanticTokensFullRequestGate;
-
-			lock (_sentSyncRoot)
-				hasSemanticTokensFullRequestGate = _availableSemanticTokensFullRequestGates.Count > 0;
-
-			if (hasSemanticTokensFullRequestGate)
-				return WaitForSemanticTokensFullRequestGateAsync<TResult>();
-
-			JsonElement? queuedResponse = null;
-
-			lock (_sentSyncRoot)
-			{
-				if (_semanticTokensFullResponses.Count > 0)
-					queuedResponse = _semanticTokensFullResponses.Dequeue();
-			}
-
-			if (queuedResponse is { } response)
-				return DeserializeResponseAsync<TResult>(response);
-
-			return DeserializeResponseAsync<TResult>(
-				JsonSerializer.SerializeToElement(new { data = new[] { 0, 6, 5, 0, 0 }, resultId = "tokens-1" })
-			);
-		}
+			return AnswerSemanticTokensFullAsync<TResult>();
 
 		if (method == "textDocument/signatureHelp" && SignatureHelpResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(SignatureHelpResponse);
@@ -511,6 +494,31 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		throw new InvalidOperationException(
 			$"The fake language server client received an unconfigured request for '{method}'. Configure a response for it instead of relying on the silent default."
 		);
+	}
+
+	// Answers a full semantic-tokens request with the held gate, the next queued response, or a default token set, in that order.
+	private Task<TResult> AnswerSemanticTokensFullAsync<TResult>()
+	{
+		bool hasSemanticTokensFullRequestGate;
+
+		lock (_sentSyncRoot)
+			hasSemanticTokensFullRequestGate = _availableSemanticTokensFullRequestGates.Count > 0;
+
+		if (hasSemanticTokensFullRequestGate)
+			return WaitForSemanticTokensFullRequestGateAsync<TResult>();
+
+		JsonElement? queuedResponse = null;
+
+		lock (_sentSyncRoot)
+		{
+			if (_semanticTokensFullResponses.Count > 0)
+				queuedResponse = _semanticTokensFullResponses.Dequeue();
+		}
+
+		if (queuedResponse is { } response)
+			return DeserializeResponseAsync<TResult>(response);
+
+		return DeserializeResponseAsync<TResult>(JsonSerializer.SerializeToElement(new { data = new[] { 0, 6, 5, 0, 0 }, resultId = "tokens-1" }));
 	}
 
 	public string[] GetSentMethodNames()

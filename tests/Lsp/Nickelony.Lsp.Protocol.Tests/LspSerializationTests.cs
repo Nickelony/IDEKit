@@ -72,6 +72,12 @@ public sealed class LspSerializationTests
 		"workspace/didChangeWatchedFiles",
 		DisplayName = nameof(CapabilityUnregistrationPayload) + "[]"
 	)]
+	[DataRow(
+		typeof(FoldingRangePayload[]),
+		"""[ { "startLine": 1, "endLine": 4, "kind": "region", "collapsedText": "..." } ]""",
+		"region",
+		DisplayName = nameof(FoldingRangePayload) + "[]"
+	)]
 	[DataRow(typeof(CodeActionResponse), """[ { "title": "Fix it" } ]""", "Fix it", DisplayName = nameof(CodeActionResponse))]
 	[DataRow(
 		typeof(DocumentSymbolResponse),
@@ -122,6 +128,7 @@ public sealed class LspSerializationTests
 	[DataRow(typeof(WorkspaceConfigurationItemPayload[]), "[ 42 ]", DisplayName = nameof(WorkspaceConfigurationItemPayload) + "[]")]
 	[DataRow(typeof(CapabilityRegistrationPayload[]), "5", DisplayName = nameof(CapabilityRegistrationPayload) + "[]")]
 	[DataRow(typeof(CapabilityUnregistrationPayload[]), "5", DisplayName = nameof(CapabilityUnregistrationPayload) + "[]")]
+	[DataRow(typeof(FoldingRangePayload[]), "5", DisplayName = nameof(FoldingRangePayload) + "[]")]
 	[DataRow(typeof(CodeActionResponse), "[ 42 ]", DisplayName = nameof(CodeActionResponse))]
 	[DataRow(typeof(DocumentSymbolResponse), "[ 42 ]", DisplayName = nameof(DocumentSymbolResponse))]
 	[DataRow(typeof(SignatureHelpPayload), """{ "signatures": [ 42 ] }""", DisplayName = nameof(SignatureHelpPayload))]

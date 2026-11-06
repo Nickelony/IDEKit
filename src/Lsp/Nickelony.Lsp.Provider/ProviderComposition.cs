@@ -165,6 +165,7 @@ internal sealed class ProviderComposition
 		Formatting = new FormattingProvider(RequestPipeline);
 		SignatureHelp = new SignatureHelpProvider(RequestPipeline);
 		DocumentSymbols = new DocumentSymbolProvider(RequestPipeline, Context);
+		FoldingRanges = new FoldingRangeProvider(RequestPipeline);
 		WorkspaceSymbols = new WorkspaceSymbolProvider(Context, RequestRunner, Lifecycle);
 		CodeActions = new CodeActionProvider(pipeline: RequestPipeline, Context, RequestRunner);
 
@@ -272,6 +273,9 @@ internal sealed class ProviderComposition
 
 	/// <summary>The document-symbol feature.</summary>
 	internal DocumentSymbolProvider DocumentSymbols { get; }
+
+	/// <summary>The folding-range feature.</summary>
+	internal FoldingRangeProvider FoldingRanges { get; }
 
 	/// <summary>The workspace-symbol feature.</summary>
 	internal WorkspaceSymbolProvider WorkspaceSymbols { get; }

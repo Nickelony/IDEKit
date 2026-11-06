@@ -1411,18 +1411,6 @@ write brushes. Additive.
 Done when the sample highlights the symbol under the caret in each binding, and a controller test pins the debounce and
 the stale answer without an editor.
 
-### INTEL-46 - Folding
-**P2 · feature**
-
-The editor bindings have no folding, so a long document cannot be collapsed. Add folding to each binding over the
-engine's folding support, fed by a contract that `textDocument/foldingRange` serves and that a host can serve from its
-own parser instead. A range carries a kind (comment, imports, region) and an optional collapsed text, and the folds
-survive edits by moving with the text until the next answer arrives. Additive: a new contract, binding members and a
-margin.
-
-Done when the sample folds a document from a server's ranges in each binding, and a test shows the folds kept across an
-edit until the next answer.
-
 ### INTEL-47 - Expand and shrink selection
 **P3 · feature**
 

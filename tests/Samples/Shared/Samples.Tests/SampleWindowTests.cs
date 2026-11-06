@@ -482,14 +482,16 @@ public sealed class SampleWindowTests
 
 			async window =>
 			{
-				List<string> statuses = [];
+				// The folding request of the opened script is the first request, so its failed start can be reported before this handler listens,
+				// and the status line holds that message then.
+				List<string> statuses = [window.Workbench.StatusBar.Message];
 				window.Workbench.StatusBar.StatusChanged += (_, e) => statuses.Add(e.Message);
 
 				// The provider starts the server on its first request, and the missing executable makes that start fail.
 				_ = window.Workbench.LuaPane().Session.Language.SignatureHelp.RequestAsync();
 				_ = window.Workbench.LuaPane().Session.Language.Completion?.RequestAsync();
 
-				await SampleTestHost.WaitUntilAsync(() => statuses.Count > 0, "No start failure was reported.");
+				await SampleTestHost.WaitUntilAsync(() => statuses.Exists(status => status.Length > 0), "No start failure was reported.");
 
 				Assert.Contains(
 					status =>

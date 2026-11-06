@@ -381,6 +381,8 @@ after a replacement would hand the provider one document's text under another do
   more once the text area replaces its document.
 - A controller from `DiagnosticsControllerFactory` clears its underlines, cancels its pulls, and pulls and shows
   nothing more, pushes included. A host with its own editor calls `DiagnosticsController.HandleDocumentReplaced`.
+- A controller from `FoldingControllerFactory` removes its folds and its margin, cancels its request, and asks nothing
+  more. A host with its own editor calls `FoldingController.HandleDocumentReplaced`.
 - The click navigation that `AttachPointerNavigation` attaches claims no click after a replacement, so a click there is
   a plain click.
 - The hover, signature-help and code-action controllers take the identifier from the host's `BuildRequest`
@@ -752,6 +754,44 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
 - `FindAt` serves the diagnostic of a `HoverDecision`, so the hover anchors at the moved text, and a problems list
   reads each row's range through `TryGetShownRange` when `Changed` is raised or the text changes.
 - A controller needs a provider, a source, or both.
+
+## Folding
+
+`FoldingControllerFactory.Create` folds one document. It installs the editor's own folding manager and its margin in
+the text area, asks an `IFoldingRangeProvider` for the foldable regions once the edits settle, and shows them as
+folds. Disposing the controller uninstalls the manager and removes the margin. A language server's provider answers
+from `textDocument/foldingRange`, and a host without a server implements the contract over its own parser, as the
+sample's `MarkdownHeadingFoldingProvider` does for the headings of a Markdown file.
+
+```csharp
+using FoldingController folding = FoldingControllerFactory.Create(
+    editor.TextArea,
+    documentId,
+    provider: languageServerProvider,
+    configureMargin: margin => margin.FoldingMarkerBrush = theme.LineNumber.ToBrush());
+```
+
+- The controller asks once on the dispatcher turn after its creation. Every edit restarts
+  `FoldingControllerOptions.SettleDelay` and drops the answer in flight, so typing asks once, after the last
+  keystroke.
+- A `FoldingRange` names lines, and the controller maps them onto the offsets of the text it sent. A fold starts at
+  the end of the first line of the range, so that line stays visible, and ends at the end of its last line.
+- A range that starts past the last line is dropped, and one that ends past it is clamped to it. A range with no
+  line left to hide is dropped.
+- The folds come in start order. A range that starts on the line of an earlier one is dropped, and the first one in
+  the provider's order stays. A range that starts inside another range and ends after it is dropped too, because the
+  margin shows one marker per line and nests folds only fully.
+- The shown folds follow the edits made after an answer arrived, because the manager anchors them to the document. A
+  fold that the user collapsed stays collapsed when the next answer holds a fold that starts at the same offset, and
+  a fold that the next answer omits is removed. An empty answer removes every fold.
+- An answer that arrives after an edit is dropped, so the shown folds stay until the answer to the newest text
+  arrives. A request that fails keeps the shown folds and logs the failure.
+- `CollapsedText` becomes the title of the fold, and a range without one shows the editor's own placeholder. The
+  margin treats every `FoldingRangeKind` alike; a host with a surface of its own reads `FoldPlan.Kind` through
+  `FoldingControllerHooks.ShowFolds`.
+- A text area holds one folding manager, so `Create` throws `InvalidOperationException` when it has one already.
+- A host with its own editor drives `FoldingController` directly: it supplies the text and the folds' display
+  through `FoldingControllerHooks` and reports each edit through `HandleTextChanged`.
 
 ## Code actions
 

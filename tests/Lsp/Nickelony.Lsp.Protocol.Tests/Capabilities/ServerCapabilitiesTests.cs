@@ -22,6 +22,7 @@ public sealed class ServerCapabilitiesTests
 			  "renameProvider": { "prepareProvider": true },
 			  "documentFormattingProvider": true,
 			  "signatureHelpProvider": { "triggerCharacters": ["("] },
+			  "foldingRangeProvider": { "workDoneProgress": true },
 			  "semanticTokensProvider": { "full": { "delta": true }, "legend": { "tokenTypes": ["function"], "tokenModifiers": ["declaration"] } },
 			  "diagnosticProvider": { "interFileDependencies": false, "workspaceDiagnostics": false }
 			}
@@ -39,6 +40,7 @@ public sealed class ServerCapabilitiesTests
 		Assert.IsTrue(capabilities.RenameProvider?.IsSupported);
 		Assert.IsTrue(capabilities.DocumentFormattingProvider?.IsSupported);
 		Assert.IsTrue(capabilities.SignatureHelpProvider?.IsSupported);
+		Assert.IsTrue(capabilities.FoldingRangeProvider?.IsSupported);
 		Assert.IsTrue(capabilities.SemanticTokensProvider?.Full?.IsSupported);
 		Assert.AreSequenceEqual(["function"], capabilities.SemanticTokensProvider?.Legend?.TokenTypes);
 		Assert.AreSequenceEqual(["declaration"], capabilities.SemanticTokensProvider?.Legend?.TokenModifiers);
@@ -56,6 +58,17 @@ public sealed class ServerCapabilitiesTests
 		Assert.IsNull(capabilities.CodeActionProvider);
 		Assert.IsNull(capabilities.SemanticTokensProvider);
 		Assert.IsNull(capabilities.ReferencesProvider);
+		Assert.IsNull(capabilities.FoldingRangeProvider);
+	}
+
+	[TestMethod]
+	[DataRow("true", true, DisplayName = "A boolean provider")]
+	[DataRow("false", false, DisplayName = "A boolean provider that is off")]
+	[DataRow("""{ "id": "folding" }""", true, DisplayName = "A registration options provider")]
+	public void Deserialize_FoldingRangeProvider_ReadsTheBooleanAndTheObjectForm(string providerJson, bool expected)
+	{
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "foldingRangeProvider": {{providerJson}} }""");
+		Assert.AreEqual(expected, capabilities.FoldingRangeProvider?.IsSupported);
 	}
 
 	[TestMethod]

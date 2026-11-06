@@ -70,7 +70,7 @@ page. The README of a package that a host uses directly gives its install comman
 - The [language features guide](LanguageFeaturesGuide.md) covers the editor-agnostic language-feature
   contracts and payloads.
 - The [editor language-features guide](EditorLanguageFeaturesGuide.md) covers completion, hover, signature help, code
-  actions, and navigation in a binding.
+  actions, folding, and navigation in a binding.
 - The [editor binding guide](EditorBindingGuide.md) covers the structure of an editor binding and how to add one.
 - The [editor sharing guide](EditorSharingGuide.md) covers how the two bindings share one copy of each file, test, and
   documentation block.

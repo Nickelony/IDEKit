@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
@@ -104,6 +105,17 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.DocumentSymbols.GetDocumentSymbolsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider reads the line members of each range only, because it advertises <c>lineFoldingOnly</c>, and it drops a range with a negative
+	/// line or an end line before its start line.
+	/// </remarks>
+	public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.FoldingRanges.GetFoldingRangesAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

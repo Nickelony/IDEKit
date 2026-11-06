@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -23,6 +24,7 @@ public sealed class RequestDocumentIdTests
 		yield return Factory(static id => new CompletionRequest(id, "text", 1));
 		yield return Factory(static id => new DiagnosticsRequest(id, "text"));
 		yield return Factory(static id => new DocumentSymbolRequest(id, "text", filterText: string.Empty));
+		yield return Factory(static id => new FoldingRangeRequest(id, "text"));
 		yield return Factory(static id => new HoverRequest(id, "text", 1));
 		yield return Factory(static id => new DefinitionRequest(id, "text", "name"));
 		yield return Factory(static id => new SignatureHelpRequest(id, "text", 1));

@@ -1,19 +1,24 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Lsp.Lua;
+using Nickelony.Lsp.Provider;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using AvaloniaEdit.Folding;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Folding;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Covers the language session of a sample editor that no window shows: the diagnostics it pulls or has pushed, and the formatting it applies.
@@ -112,6 +117,90 @@ public sealed class SampleLanguageSessionTests
 			);
 
 			Assert.IsNull(session.Diagnostics);
+			return Task.CompletedTask;
+		});
+	}
+
+	[TestMethod]
+	public async Task Folding_OfAMarkdownFile_FoldsTheSectionBelowEachHeading_AndDisposeRemovesTheMargin()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "# One\ntext\n\n## Two\ntext\n" };
+
+			var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.CreateMarkdown(),
+				documentId: "folding-test.md",
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			Assert.IsNotNull(session.Folding);
+
+			await SampleTestHost.WaitUntilAsync(
+				() => editor.TextArea.GetService(typeof(FoldingManager)) is FoldingManager { AllFoldings: var sections } && sections.Count() == 2,
+				"The folds of the headings did not arrive."
+			);
+
+			session.Dispose();
+
+			Assert.IsNull(editor.TextArea.GetService(typeof(FoldingManager)));
+		});
+	}
+
+	[TestMethod]
+	public async Task Folding_OfAServerSession_ComesFromTheProviderOfThatServer()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "function f()\n  return 1\nend\n" };
+
+			using var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.None with { Folding = new FakeFoldingRangeProvider(new FoldingRange(0, 2)) },
+				documentId: "folding-server.lua",
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			await SampleTestHost.WaitUntilAsync(
+				() => editor.TextArea.GetService(typeof(FoldingManager)) is FoldingManager { AllFoldings: var sections } && sections.Count() == 1,
+				"The fold of the function did not arrive."
+			);
+		});
+	}
+
+	[TestMethod]
+	public void FromServer_TakesTheFoldingRangesFromTheServerProvider()
+	{
+		using var server = new LanguageServerFeatureProvider(LuaLanguageServerProfileFactory.Create(), workspaceRootDirectoryPaths: [], serverExecutablePath: null);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).Folding);
+		Assert.IsNull(SampleLanguageFeatures.CreateLua(openDocuments: () => []).Folding);
+	}
+
+	[TestMethod]
+	public async Task Session_ForFeaturesWithoutFolding_CreatesNoFoldingMargin()
+	{
+		await SampleTestHost.RunAsync(() =>
+		{
+			var editor = new TextEditor { Text = "plain text" };
+
+			using var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.None,
+				documentId: "notes.txt",
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			Assert.IsNull(session.Folding);
+			Assert.IsNull(editor.TextArea.GetService(typeof(FoldingManager)));
+
 			return Task.CompletedTask;
 		});
 	}

@@ -64,6 +64,7 @@ public static class LspMethodNames
 	public const string References = "textDocument/references";
 	public const string Rename = "textDocument/rename";
 	public const string SignatureHelp = "textDocument/signatureHelp";
+	public const string FoldingRange = "textDocument/foldingRange";
 	public const string SemanticTokensFull = "textDocument/semanticTokens/full";
 	public const string DocumentDiagnostic = "textDocument/diagnostic";
 }

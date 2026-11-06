@@ -441,6 +441,29 @@ Nickelony.Lsp.Protocol.FileEventPayload.Type.get -> Nickelony.Lsp.Protocol.FileC
 Nickelony.Lsp.Protocol.FileEventPayload.Type.init -> void
 Nickelony.Lsp.Protocol.FileEventPayload.Uri.get -> string!
 Nickelony.Lsp.Protocol.FileEventPayload.Uri.init -> void
+Nickelony.Lsp.Protocol.FoldingRangeParams
+Nickelony.Lsp.Protocol.FoldingRangeParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.FoldingRangeParams.Equals(Nickelony.Lsp.Protocol.FoldingRangeParams other) -> bool
+Nickelony.Lsp.Protocol.FoldingRangeParams.FoldingRangeParams() -> void
+Nickelony.Lsp.Protocol.FoldingRangeParams.FoldingRangeParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.FoldingRangeParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.FoldingRangeParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.FoldingRangePayload
+Nickelony.Lsp.Protocol.FoldingRangePayload.<Clone>$() -> Nickelony.Lsp.Protocol.FoldingRangePayload!
+Nickelony.Lsp.Protocol.FoldingRangePayload.CollapsedText.get -> string?
+Nickelony.Lsp.Protocol.FoldingRangePayload.CollapsedText.init -> void
+Nickelony.Lsp.Protocol.FoldingRangePayload.EndCharacter.get -> int?
+Nickelony.Lsp.Protocol.FoldingRangePayload.EndCharacter.init -> void
+Nickelony.Lsp.Protocol.FoldingRangePayload.EndLine.get -> int?
+Nickelony.Lsp.Protocol.FoldingRangePayload.EndLine.init -> void
+Nickelony.Lsp.Protocol.FoldingRangePayload.Equals(Nickelony.Lsp.Protocol.FoldingRangePayload? other) -> bool
+Nickelony.Lsp.Protocol.FoldingRangePayload.FoldingRangePayload() -> void
+Nickelony.Lsp.Protocol.FoldingRangePayload.Kind.get -> string?
+Nickelony.Lsp.Protocol.FoldingRangePayload.Kind.init -> void
+Nickelony.Lsp.Protocol.FoldingRangePayload.StartCharacter.get -> int?
+Nickelony.Lsp.Protocol.FoldingRangePayload.StartCharacter.init -> void
+Nickelony.Lsp.Protocol.FoldingRangePayload.StartLine.get -> int?
+Nickelony.Lsp.Protocol.FoldingRangePayload.StartLine.init -> void
 Nickelony.Lsp.Protocol.FormattingOptionsPayload
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.Deconstruct(out int TabSize, out bool InsertSpaces) -> void
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.Equals(Nickelony.Lsp.Protocol.FormattingOptionsPayload other) -> bool
@@ -661,6 +684,8 @@ Nickelony.Lsp.Protocol.ServerCapabilities.DocumentSymbolProvider.init -> void
 Nickelony.Lsp.Protocol.ServerCapabilities.Equals(Nickelony.Lsp.Protocol.ServerCapabilities? other) -> bool
 Nickelony.Lsp.Protocol.ServerCapabilities.ExecuteCommandProvider.get -> Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability?
 Nickelony.Lsp.Protocol.ServerCapabilities.ExecuteCommandProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.FoldingRangeProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.FoldingRangeProvider.init -> void
 Nickelony.Lsp.Protocol.ServerCapabilities.HoverProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
 Nickelony.Lsp.Protocol.ServerCapabilities.HoverProvider.init -> void
 Nickelony.Lsp.Protocol.ServerCapabilities.PositionEncoding.get -> string?
@@ -1034,6 +1059,7 @@ const Nickelony.Lsp.Protocol.LspMethodNames.DocumentDiagnostic = "textDocument/d
 const Nickelony.Lsp.Protocol.LspMethodNames.DocumentSymbol = "textDocument/documentSymbol" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.ExecuteCommand = "workspace/executeCommand" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Exit = "exit" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.FoldingRange = "textDocument/foldingRange" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Formatting = "textDocument/formatting" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Hello = "$/hello" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Hover = "textDocument/hover" -> string!
@@ -1115,6 +1141,10 @@ override Nickelony.Lsp.Protocol.EmptyParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ExecuteCommandParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.FileEventPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FoldingRangeParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FoldingRangePayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.FoldingRangePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FoldingRangePayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.FormattingOptionsPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.InitializeParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.InitializeResponse.Equals(object? obj) -> bool
@@ -1266,6 +1296,10 @@ static Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.operator !=(Nicke
 static Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.operator ==(Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability left, Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability right) -> bool
 static Nickelony.Lsp.Protocol.FileEventPayload.operator !=(Nickelony.Lsp.Protocol.FileEventPayload left, Nickelony.Lsp.Protocol.FileEventPayload right) -> bool
 static Nickelony.Lsp.Protocol.FileEventPayload.operator ==(Nickelony.Lsp.Protocol.FileEventPayload left, Nickelony.Lsp.Protocol.FileEventPayload right) -> bool
+static Nickelony.Lsp.Protocol.FoldingRangeParams.operator !=(Nickelony.Lsp.Protocol.FoldingRangeParams left, Nickelony.Lsp.Protocol.FoldingRangeParams right) -> bool
+static Nickelony.Lsp.Protocol.FoldingRangeParams.operator ==(Nickelony.Lsp.Protocol.FoldingRangeParams left, Nickelony.Lsp.Protocol.FoldingRangeParams right) -> bool
+static Nickelony.Lsp.Protocol.FoldingRangePayload.operator !=(Nickelony.Lsp.Protocol.FoldingRangePayload? left, Nickelony.Lsp.Protocol.FoldingRangePayload? right) -> bool
+static Nickelony.Lsp.Protocol.FoldingRangePayload.operator ==(Nickelony.Lsp.Protocol.FoldingRangePayload? left, Nickelony.Lsp.Protocol.FoldingRangePayload? right) -> bool
 static Nickelony.Lsp.Protocol.FormattingOptionsPayload.operator !=(Nickelony.Lsp.Protocol.FormattingOptionsPayload left, Nickelony.Lsp.Protocol.FormattingOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.FormattingOptionsPayload.operator ==(Nickelony.Lsp.Protocol.FormattingOptionsPayload left, Nickelony.Lsp.Protocol.FormattingOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.InitializeParams.operator !=(Nickelony.Lsp.Protocol.InitializeParams left, Nickelony.Lsp.Protocol.InitializeParams right) -> bool
@@ -1442,6 +1476,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.ToString() -> string
 ~override Nickelony.Lsp.Protocol.FileEventPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.FileEventPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.FoldingRangeParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FoldingRangeParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.FormattingOptionsPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.FormattingOptionsPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.InitializeParams.Equals(object obj) -> bool

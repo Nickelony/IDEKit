@@ -1,0 +1,47 @@
+using Nickelony.CodeKit.LanguageFeatures.Folding;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.Samples;
+
+/// <summary>Answers a folding-range request with one section for each heading of a Markdown document, which a host serves without a language server.</summary>
+/// <remarks>
+/// A section runs from its heading to the line before the next heading of the same or a higher level, or to the end of the document, and it
+/// leaves the blank lines at its end visible so that collapsed sections stay apart. A heading with nothing below it folds nothing.
+/// </remarks>
+internal sealed class MarkdownHeadingFoldingProvider : IFoldingRangeProvider
+{
+	public Task<IReadOnlyList<FoldingRange>> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
+	{
+		string text = request.DocumentText;
+		IReadOnlyList<FoundHeading> headings = MarkdownHeadingScanner.Scan(text);
+
+		var lines = TextLineMap.Build(text);
+		List<FoldingRange> ranges = [];
+
+		for (int index = 0; index < headings.Count; index++)
+		{
+			FoundHeading heading = headings[index];
+
+			// A Setext heading ends on its underline, so the fold starts there and keeps both lines of the heading visible.
+			int startLine = lines.GetPosition(Math.Max(heading.Range.Offset, heading.Range.EndOffset - 1)).Line;
+			int endLine = lines.LineCount - 1;
+
+			for (int following = index + 1; following < headings.Count; following++)
+			{
+				if (headings[following].Level <= heading.Level)
+				{
+					endLine = lines.GetPosition(headings[following].Range.Offset).Line - 1;
+					break;
+				}
+			}
+
+			while (endLine > startLine && string.IsNullOrWhiteSpace(lines.GetLineText(endLine)))
+				endLine--;
+
+			if (endLine > startLine)
+				ranges.Add(new FoldingRange(startLine, endLine) { Kind = FoldingRangeKind.Region });
+		}
+
+		return Task.FromResult<IReadOnlyList<FoldingRange>>(ranges);
+	}
+}

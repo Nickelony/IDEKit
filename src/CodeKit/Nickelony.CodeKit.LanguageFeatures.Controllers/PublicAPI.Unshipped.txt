@@ -382,6 +382,39 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDes
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.Provider.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider!
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.SymbolDocumentDescriptor(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider! provider, string! documentId, string! documentText, Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget! target) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.Target.get -> Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.CollapsedText.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.CollapsedText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind Kind, out string? CollapsedText) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.FoldPlan(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind Kind, string? CollapsedText) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Kind.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Range.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingController
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingController.FoldingController(string! documentId, Nickelony.CodeKit.LanguageFeatures.Folding.IFoldingRangeProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan!>!>! ShowFolds, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.FoldingControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.FoldingControllerHooks(System.Func<string!>! GetText, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan!>!>! ShowFolds, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.ShowFolds.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.ShowFolds.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.FoldingControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.SettleDelay.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting.FormattingPlanner
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.CancelInFlightRequest() -> void
@@ -622,6 +655,13 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagn
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.GetHashCode() -> int
@@ -729,6 +769,13 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSy
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.DefaultGroupLabel(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind) -> string!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting.FormattingPlanner.TryPlan(string! documentText, string! documentId, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? response, out Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, out Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome failure) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.ForOffset(int offset, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? diagnostic = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision left, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision right) -> bool
@@ -786,6 +833,8 @@ virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.Snipp
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.Equals(object obj) -> bool

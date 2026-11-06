@@ -6,8 +6,8 @@
 		<RootNamespace>Nickelony.CodeKit.LanguageFeatures.Wpf</RootNamespace>
 		<AssemblyName>Nickelony.CodeKit.LanguageFeatures.Wpf</AssemblyName>
 		<PackageId>Nickelony.CodeKit.LanguageFeatures.Wpf</PackageId>
-		<Description>AvalonEdit language-feature UI controllers: completion windows, hover tooltips, signature help, definition navigation, code actions, and semantic-token colorizing, built on Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures, Nickelony.CodeKit.LanguageFeatures.Controllers, and Nickelony.CodeKit.Editor.Wpf.</Description>
-		<PackageTags>text-editor;editor;avalonedit;wpf;intellisense;completion;hover;signature-help;definition-navigation;code-actions;quick-fix;semantic-tokens;tooltip;nickelony</PackageTags>
+		<Description>AvalonEdit language-feature UI controllers: completion windows, hover tooltips, signature help, definition navigation, code actions, folding, and semantic-token colorizing, built on Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures, Nickelony.CodeKit.LanguageFeatures.Controllers, and Nickelony.CodeKit.Editor.Wpf.</Description>
+		<PackageTags>text-editor;editor;avalonedit;wpf;intellisense;completion;hover;signature-help;definition-navigation;code-actions;quick-fix;folding;semantic-tokens;tooltip;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 	</PropertyGroup>

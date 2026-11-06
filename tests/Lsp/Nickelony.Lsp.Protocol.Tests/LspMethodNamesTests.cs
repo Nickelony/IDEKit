@@ -54,6 +54,7 @@ public sealed class LspMethodNamesTests
 			(LspMethodNames.References, "textDocument/references"),
 			(LspMethodNames.Rename, "textDocument/rename"),
 			(LspMethodNames.SignatureHelp, "textDocument/signatureHelp"),
+			(LspMethodNames.FoldingRange, "textDocument/foldingRange"),
 			(LspMethodNames.SemanticTokensFull, "textDocument/semanticTokens/full"),
 			(LspMethodNames.DocumentDiagnostic, "textDocument/diagnostic"),
 		};

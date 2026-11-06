@@ -74,6 +74,9 @@ bool opened = await completion.RequestAsync();
   lists its keys and the rules that close it.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature
   payload and would otherwise force the base package to reference `LanguageFeatures`.
+- `FoldingControllerFactory` folds a document in the folding margin of the editor: it installs the editor's own
+  folding manager, asks an `IFoldingRangeProvider` after each edit settles, and keeps the folds the user collapsed
+  while the next answer holds them.
 - The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)
   owns the [typing triggers](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#typing-triggers),
   the request-coordination semantics, the completion window sizing and tooltip rules, the refresh behavior,

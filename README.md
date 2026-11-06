@@ -25,7 +25,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 - **Dependency-free editor primitives** - comment and string scanning, auto-closing, indentation, and
   find/replace over the text model.
 - **Language-feature contracts** - completion, hover, signature help, code actions, diagnostics,
-  document and workspace symbols, and snippet payloads as plain editor types.
+  document and workspace symbols, folding ranges, and snippet payloads as plain editor types.
 - **Document store** - open, reload, rename, delete, and edit application over a file system,
   with reservations that serialize conflicting operations; an optional view-coordination layer
   keeps attached document views in sync.

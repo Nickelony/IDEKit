@@ -48,7 +48,8 @@ public sealed class KeywordCompletionProvider : ICompletionProvider
   required `DocumentId` beside the document text.
 - **Requests and payloads address text by zero-based UTF-16 offsets.** `DefinitionLocation`,
   `ReferenceLocation`, `WorkspaceSymbolLocation`, and `TextEdit` are the exceptions, with zero-based line and
-  character positions; `TextLineMap` of `Nickelony.CodeKit.Text` converts between the families.
+  character positions, and `FoldingRange` addresses whole lines; `TextLineMap` of `Nickelony.CodeKit.Text` converts
+  between the families.
 - **Vocabularies are closed or open by design.** Completion kinds mirror the protocol's `CompletionItemKind`
   one-to-one, except members such as `Namespace` that have no protocol value. A host defines additional
   categories with `CompletionItemKind.CreateCustom`.

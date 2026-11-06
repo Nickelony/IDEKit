@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -30,6 +31,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(IReferenceProvider)],
 			[typeof(IRenameProvider)],
 			[typeof(IFormattingProvider)],
+			[typeof(IFoldingRangeProvider)],
 			[typeof(IDiagnosticsSource)],
 			[typeof(ISemanticTokensSource)],
 			[typeof(ILanguageServerCapabilitiesSource)],
@@ -64,6 +66,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 		IReferenceProvider references = provider;
 		IRenameProvider rename = provider;
 		IFormattingProvider formatting = provider;
+		IFoldingRangeProvider folding = provider;
 		IDiagnosticsSource diagnostics = provider;
 		ISemanticTokensSource semanticTokens = provider;
 		ILanguageServerCapabilitiesSource capabilities = provider;
@@ -79,6 +82,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			references,
 			rename,
 			formatting,
+			folding,
 			diagnostics,
 			semanticTokens,
 			capabilities

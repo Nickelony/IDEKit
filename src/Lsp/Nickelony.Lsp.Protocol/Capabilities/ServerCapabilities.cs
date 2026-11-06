@@ -44,6 +44,9 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("signatureHelpProvider")]
 	public SignatureHelpProviderCapability? SignatureHelpProvider { get; init; }
 
+	[JsonPropertyName("foldingRangeProvider")]
+	public SupportedCapability? FoldingRangeProvider { get; init; }
+
 	[JsonPropertyName("semanticTokensProvider")]
 	public SemanticTokensProviderCapability? SemanticTokensProvider { get; init; }
 

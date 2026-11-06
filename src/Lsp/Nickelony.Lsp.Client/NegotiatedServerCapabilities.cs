@@ -120,6 +120,9 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>The characters that the server updates signature help on when it is already open.</summary>
 	public IReadOnlyList<string> SignatureHelpRetriggerCharacters { get; init; } = [];
 
+	/// <summary>Indicates whether the server supports <c>textDocument/foldingRange</c>.</summary>
+	public bool SupportsFoldingRange { get; init; }
+
 	/// <summary>Indicates whether the server supports full semantic token requests.</summary>
 	public bool SupportsSemanticTokensFull { get; init; }
 
@@ -162,6 +165,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsSignatureHelp == other.SupportsSignatureHelp
 			&& SignatureHelpTriggerCharacters.SequenceEqual(other.SignatureHelpTriggerCharacters)
 			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters)
+			&& SupportsFoldingRange == other.SupportsFoldingRange
 			&& SupportsSemanticTokensFull == other.SupportsSemanticTokensFull
 			&& SupportsPullDiagnostics == other.SupportsPullDiagnostics;
 	}
@@ -200,6 +204,7 @@ public sealed record NegotiatedServerCapabilities
 		AddItems(ref hash, SignatureHelpTriggerCharacters);
 		AddItems(ref hash, SignatureHelpRetriggerCharacters);
 
+		hash.Add(SupportsFoldingRange);
 		hash.Add(SupportsSemanticTokensFull);
 		hash.Add(SupportsPullDiagnostics);
 

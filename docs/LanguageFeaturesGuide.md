@@ -26,12 +26,13 @@ per-feature notes that do not belong on a signature.
     `DefinitionRequest`).
 - Requests that identify content by name or filter, and the whole-document requests, carry no position
   (`DefinitionRequest`, which also accepts an optional symbol offset, `DocumentSymbolRequest`,
-  `WorkspaceSymbolRequest`, `FormattingRequest`, `DiagnosticsRequest`).
+  `WorkspaceSymbolRequest`, `FormattingRequest`, `DiagnosticsRequest`, `FoldingRangeRequest`).
 - Every response payload bound to the requested snapshot uses the same offsets (`HoverInformation.Range`,
   document symbols, semantic tokens, and completion text-edit ranges).
 - The exceptions use zero-based line and character positions (`TextPositionRange`): `DefinitionLocation`,
   `ReferenceLocation`, `WorkspaceSymbolLocation`, and `TextEdit`. A definition can name a document the provider has not
-  materialized, so the host converts when it opens the target.
+  materialized, so the host converts when it opens the target. `FoldingRange` is the one exception that addresses
+  whole lines, by zero-based line index.
 - A `DefinitionLocation` line counts LF, CRLF and a lone CR as line terminators, as `TextLineMap` does, so
   `TextLineMap.GetOffset` over the target document's text converts its positions.
 - A request always travels with the exact text its offsets index. The Text package's `TextLineMap` (`GetOffset` and
@@ -304,6 +305,21 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - `DocumentSymbolOutlineBuilder` serves editor hosts that show a document outline. It produces one grouping level;
   a caller that needs deeper nesting constructs `DocumentSymbol` instances directly. `DocumentSymbolOutlineHooks`
   holds the selectors of one item type; the name and kind selectors are required.
+
+### Folding
+
+- `IFoldingRangeProvider` answers the regions of a document that an editor can fold. A host without a language
+  server implements it over its own parser.
+- A `FoldingRange` names a start line and an end line. Folding it hides the lines after the start line through the
+  end line, so the start line stays visible and shows the collapsed text after its own text.
+- `Kind` is `None` for a range with no kind or with a kind the model does not name. The named kinds are `Comment`,
+  `Imports` and `Region`, as in the protocol.
+- A range carries no characters, because the editors fold whole lines. The language-server provider advertises
+  `lineFoldingOnly` and ignores the character members of a range that a server sends anyway.
+- The ranges come in any order and may nest. The [folding controller](EditorLanguageFeaturesGuide.md#folding) drops
+  the ranges that it cannot show and clamps a range that ends past the last line.
+- `ILanguageServerFeatureProvider` includes the contract, and the capability snapshot has no flag for it, because a
+  host with a folding provider shows the folds unconditionally.
 
 ### Workspace symbols
 

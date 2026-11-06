@@ -131,6 +131,21 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "textDocumentSync": 2 }""", false, DisplayName = "Not advertised")]
+	[DataRow("""{ "textDocumentSync": 2, "foldingRangeProvider": false }""", false, DisplayName = "Declined")]
+	[DataRow("""{ "textDocumentSync": 2, "foldingRangeProvider": true }""", true, DisplayName = "Advertised as a boolean")]
+	[DataRow("""{ "textDocumentSync": 2, "foldingRangeProvider": { "id": "folding" } }""", true, DisplayName = "Advertised with registration options")]
+	public void FromInitializeResponse_FoldingRangeProvider_SetsTheFlag(string capabilitiesJson, bool expected)
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(capabilitiesJson),
+			requireTextDocumentSynchronization: true
+		);
+
+		Assert.AreEqual(expected, negotiated.SupportsFoldingRange);
+	}
+
+	[TestMethod]
 	public void FromInitializeResponse_AdvertisedProviders_SetTheirFlags()
 	{
 		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
@@ -145,6 +160,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 				  "documentSymbolProvider": true,
 				  "documentFormattingProvider": true,
 				  "signatureHelpProvider": { "triggerCharacters": ["("] },
+				  "foldingRangeProvider": true,
 				  "completionProvider": { "resolveProvider": true },
 				  "codeActionProvider": { "resolveProvider": true },
 				  "diagnosticProvider": { "interFileDependencies": false, "workspaceDiagnostics": false }
@@ -156,6 +172,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		);
 
 		Assert.AreEqual(TextDocumentSyncKind.Incremental, negotiated.TextDocumentSyncKind);
+		Assert.IsTrue(negotiated.SupportsFoldingRange);
 		Assert.IsTrue(negotiated.SupportsHover);
 		Assert.IsTrue(negotiated.SupportsDefinition);
 		Assert.IsTrue(negotiated.SupportsReferences);

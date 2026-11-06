@@ -100,6 +100,9 @@ internal sealed class SampleLanguageSession : IDisposable
 		Definitions = new SampleDefinitionNavigation(editor, provider: features.Definitions, documentId, navigateToDocumentAsync, logger);
 		References = new SampleReferenceSearch(editor, features.References, documentId);
 		Outline = new SampleOutline(editor, features.DocumentSymbols, documentId);
+
+		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentId, theme, logger);
+
 		Formatting = new SampleFormatting(editor, features.Formatting, documentId);
 		Rename = new SampleRename(editor, features.Rename, documentId);
 	}
@@ -126,6 +129,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	internal SampleReferenceSearch References { get; }
 
 	internal SampleOutline Outline { get; }
+
+	/// <summary>The folding margin, or <see langword="null"/> when the features answer no folding range.</summary>
+	internal SampleFolding? Folding { get; }
 
 	internal SampleFormatting Formatting { get; }
 
@@ -170,10 +176,12 @@ internal sealed class SampleLanguageSession : IDisposable
 		SignatureHelp.ApplyTheme(theme);
 		CodeActions?.ApplyTheme(theme);
 		SemanticTokens?.ApplyTheme(theme);
+		Folding?.ApplyTheme(theme);
 	}
 
 	public void Dispose()
 	{
+		Folding?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
 		SemanticTokens?.Dispose();

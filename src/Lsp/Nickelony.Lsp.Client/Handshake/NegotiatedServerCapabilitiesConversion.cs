@@ -100,6 +100,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsSignatureHelp = capabilities.SignatureHelpProvider?.IsSupported == true,
 			SignatureHelpTriggerCharacters = Array.AsReadOnly(capabilities.SignatureHelpProvider?.TriggerCharacters.ToArray() ?? []),
 			SignatureHelpRetriggerCharacters = Array.AsReadOnly(capabilities.SignatureHelpProvider?.RetriggerCharacters.ToArray() ?? []),
+			SupportsFoldingRange = capabilities.FoldingRangeProvider?.IsSupported == true,
 			SupportsSemanticTokensFull = supportsSemanticTokensFull,
 			SupportsPullDiagnostics = capabilities.DiagnosticProvider?.IsSupported == true,
 		};

@@ -402,8 +402,8 @@ The snapshot carries `SupportsReferences` and `SupportsRename`, whose requests a
 availability before it offers the feature. It also carries `SupportsHover`, `SupportsDefinition` and
 `SupportsSignatureHelp`, whose requests always go out, so a host can skip one the server cannot answer. A request
 that is not gated must still degrade through the fallback when the server rejects it. Formatting, document symbols,
-workspace symbols, code actions and completion resolve are gated the same way but carry no flag, because no host
-decides on them.
+folding ranges, workspace symbols, code actions and completion resolve are gated the same way but carry no flag,
+because no host decides on them.
 
 ### 8. Callbacks and disposal
 

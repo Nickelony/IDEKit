@@ -107,6 +107,13 @@ public sealed class RequestPayloadSerializationTests
 	}
 
 	[TestMethod]
+	public void Serialize_FoldingRangeParams_UseSpecPropertyNames()
+	{
+		JsonElement element = JsonSerializer.SerializeToElement(new FoldingRangeParams(new TextDocumentIdentifier("file:///workspace/test.ext")));
+		Assert.AreEqual("file:///workspace/test.ext", element.GetProperty("textDocument").GetProperty("uri").GetString());
+	}
+
+	[TestMethod]
 	public void Serialize_SemanticTokensParams_UseSpecPropertyNames()
 	{
 		JsonElement fullElement = JsonSerializer.SerializeToElement(

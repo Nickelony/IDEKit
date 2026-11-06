@@ -295,7 +295,7 @@ Session
 Lifecycle, Watching/Changes
 Mirroring, Watching
 Pipeline
-Completion, Diagnostics, DocumentSymbols, Formatting, Hover, Navigation, Rename, SemanticTokens, SignatureHelp
+Completion, Diagnostics, DocumentSymbols, Folding, Formatting, Hover, Navigation, Rename, SemanticTokens, SignatureHelp
 CodeActions, WorkspaceSymbols
 (composition)
 ```

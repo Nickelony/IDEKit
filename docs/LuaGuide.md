@@ -85,6 +85,9 @@ like `.luarc.json~` does not trigger a reload.
   - The client advertises `hierarchicalDocumentSymbolSupport`, so LuaLS normally answers with the hierarchical form;
     the flat `SymbolInformation` fallback is still handled.
   - Symbols are best-effort: a server that does not advertise the capability yields an empty outline without a request.
+- **Folding ranges** come from `textDocument/foldingRange`, and the client advertises `lineFoldingOnly`, so each range
+  names lines only.
+  - LuaLS ends the range of a block on the line before its closing `end`, so a folded function keeps `end` visible.
 - **Workspace symbols** come from the flat `workspace/symbol` answer, which carries a range for each symbol, so
   LuaLS advertises no `workspaceSymbol/resolve`.
   - LuaLS lists a global function twice and answers an empty query with every symbol of the workspace.

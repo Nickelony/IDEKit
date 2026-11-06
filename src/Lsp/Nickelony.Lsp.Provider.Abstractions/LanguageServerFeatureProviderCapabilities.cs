@@ -9,8 +9,8 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// definition and signature-help requests when their flag is <see langword="false"/>, so a flag gates presentation, not the request.
 /// </para>
 /// <para>
-/// The snapshot carries the features a host decides on. It adds no flag for completion or semantic tokens, because a host
-/// with a completion or semantic-token source shows both unconditionally and an unsupported call returns its fallback. The trigger characters
+/// The snapshot carries the features a host decides on. It adds no flag for completion, folding or semantic tokens, because a host with a completion,
+/// folding or semantic-token source shows each unconditionally and an unsupported call returns its fallback. The trigger characters
 /// tell a host which typed characters open completion and signature help, which differ by server. The concrete <c>LanguageServerFeatureProvider</c>
 /// also answers them through <see cref="CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters"/>
 /// and <see cref="CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters"/>, which the editor controllers read.

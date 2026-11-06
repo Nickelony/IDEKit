@@ -140,6 +140,7 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 - **Diagnostics**: `IDiagnosticsProvider` and `IDiagnosticsSource`.
 - **Code actions**: `ICodeActionProvider`.
 - **Document symbols**: `IDocumentSymbolProvider`.
+- **Folding**: `IFoldingRangeProvider`.
 - **Workspace symbols**: `IWorkspaceSymbolProvider` and `IWorkspaceSymbolResolver`.
 - **Semantic tokens**: `ISemanticTokensSource` with the `SemanticToken` payload.
 - **Rename and formatting**: `IRenameProvider` and `IFormattingProvider`.
@@ -218,6 +219,7 @@ binding is free to arrange them differently.
 | Hover controller factory | `HoverControllerFactory` (language features) | `HoverController`, `IHoverPointerSource`, `HoverPointerOptions` (`Controllers.Hover`) and the `LanguageFeatures.Hover` provider and request contracts |
 | Signature-help controller factory | `SignatureHelpControllerFactory` (language features) | `SignatureHelpController` and its options (`Controllers.SignatureHelp`), with the `LanguageFeatures.SignatureHelp` provider and payload family |
 | Diagnostics controller factory | `DiagnosticsControllerFactory` (language features) | `DiagnosticsController` and its hooks and options (`Controllers.Diagnostics`), with the `LanguageFeatures.Diagnostics` provider and source contracts |
+| Folding controller factory | `FoldingControllerFactory` and `FoldingPresenter` (language features) | `FoldingController`, its hooks and options, `FoldPlan` (`Controllers.Folding`), with the `LanguageFeatures.Folding` provider and request contracts |
 | Code-action controller factory | `CodeActionControllerFactory` (language features) | `CodeActionController`, `ICodeActionSelectionSource` and the hook contracts (`Controllers.CodeActions`), with the `LanguageFeatures.CodeActions` provider and request contracts |
 | Hover and signature-help presenters | `HoverPresenter`, `SignatureHelpPresenter` (language features) | The display hooks of `HoverControllerHooks` and `SignatureHelpControllerHooks` |
 | Code-action presenter | `CodeActionPresenter` (language features) | The controller's `Actions`, marked lines and `Changed` notification |

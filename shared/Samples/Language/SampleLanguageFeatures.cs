@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -27,6 +28,7 @@ namespace Nickelony.Samples;
 /// <param name="Definitions">Answers definition requests.</param>
 /// <param name="References">Answers reference requests.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
+/// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
 internal sealed record SampleLanguageFeatures(
 	ICompletionProvider? Completion = null,
 	IHoverProvider? Hover = null,
@@ -39,7 +41,8 @@ internal sealed record SampleLanguageFeatures(
 	IRenameProvider? Rename = null,
 	IDefinitionProvider? Definitions = null,
 	IReferenceProvider? References = null,
-	IDocumentSymbolProvider? DocumentSymbols = null
+	IDocumentSymbolProvider? DocumentSymbols = null,
+	IFoldingRangeProvider? Folding = null
 )
 {
 	/// <summary>No language features: the text is highlighted and edited, and nothing more.</summary>
@@ -65,8 +68,9 @@ internal sealed record SampleLanguageFeatures(
 		);
 	}
 
-	/// <summary>The providers for a Markdown file: the outline of its headings.</summary>
-	internal static SampleLanguageFeatures CreateMarkdown() => new(DocumentSymbols: new MarkdownHeadingSymbolProvider());
+	/// <summary>The providers for a Markdown file: the outline of its headings, and a fold for the section below each of them.</summary>
+	internal static SampleLanguageFeatures CreateMarkdown() =>
+		new(DocumentSymbols: new MarkdownHeadingSymbolProvider(), Folding: new MarkdownHeadingFoldingProvider());
 
 	/// <summary>The providers for the settings file, which is plain JSON: the regular-expression checks and the trailing-whitespace fix.</summary>
 	internal static SampleLanguageFeatures CreateSettings() =>
@@ -86,7 +90,8 @@ internal sealed record SampleLanguageFeatures(
 			Rename: server,
 			Definitions: server,
 			References: server,
-			DocumentSymbols: server
+			DocumentSymbols: server,
+			Folding: server
 		);
 	}
 }
