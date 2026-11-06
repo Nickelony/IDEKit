@@ -164,7 +164,7 @@ label) is the filter key while the label stays the displayed content.
 
 A host that draws item icons, declines a stale commit or rewrites the insertion keeps the default adapter and
 its commit path, additional text edits included, by passing `CompletionItemAdapterHooks` through
-`CompletionPresenterHooks.ItemAdapter`. In this example, `icons`, `documentVersion` and `Indent` are host code:
+`CompletionPresenterHooks.ItemAdapter`. In this example, `icons`, `documentVersion` and `Rewrite` are host code:
 
 ```csharp
 var hooks = new CompletionPresenterHooks
@@ -173,7 +173,7 @@ var hooks = new CompletionPresenterHooks
     {
         ImageFor = item => icons.For(item.Kind),
         CanCommit = item => item.RequestDocumentVersion == documentVersion,
-        AdjustInsertion = (snapshot, offset, insertion) => Indent(snapshot, offset, insertion)
+        AdjustInsertion = (snapshot, offset, insertion) => Rewrite(snapshot, offset, insertion)
     }
 };
 ```
@@ -181,9 +181,11 @@ var hooks = new CompletionPresenterHooks
 - A `CanCommit` answer of `false` inserts nothing and applies no additional edit, and the window closes as it
   does after any commit.
 - `AdjustInsertion` receives the document before the commit, the start offset of the range the insertion
-  replaces, and the resolved insertion with a snippet already expanded.
+  replaces, and the resolved insertion with a snippet already expanded and its continuation lines indented, so a
+  host needs no hook for the indentation itself.
 - The result of `AdjustInsertion` is applied with the additional edits in one undo unit, and a snippet stays
-  navigable only while the result keeps the text it received ([snippet commits](#snippet-commits)).
+  navigable when the result keeps the text it received or carries `CompletionInsertion.Placeholders` remapped to
+  its own text ([snippet commits](#snippet-commits)).
 - The hooks reach only the default adapter, so a `CompletionItemFactory` that wraps its items in
   `CompletionItemAdapter` passes them to the adapter's constructor.
 
@@ -299,18 +301,28 @@ visits only the inner tabstops. Once the snippet has ended, the editor handles T
 - **The commit is one undo step.** One document update holds the snippet and the item's additional edits, so one undo
   removes them all and ends snippet mode. An additional edit applies before the snippet is inserted, so an insertion
   at the snippet's start stays outside the first tabstop.
-- **The editor's snippet inserts the text itself.** Each continuation line takes the indentation of the line that the
-  snippet lands on, a tab becomes the editor's indentation string, and each line break becomes the document's line
-  terminator, or the platform's when the document has no line break yet.
-- **The commit is plain text** in four cases:
+- **The commit indents a multi-line text before it inserts it.** `CompletionInsertionPlanner` gives each
+  continuation line the leading spaces and tabs of the line the text lands on, as far as the start of the replaced
+  range, turns a tab in the indentation the text carries into the editor's indentation string, and breaks each line
+  with the document's line terminator, or the platform's when the document has no line break yet. The caret and
+  the tabstops move with the text they described. The snippet and a plain commit then insert the planned text as it
+  stands.
+- **An item's `InsertTextMode` picks the whitespace rule.** `AdjustIndentation` is the default and applies the rule
+  above. `AsIs` keeps the whitespace of the text, and only its line breaks take the document's line terminator. A
+  list's `itemDefaults.insertTextMode` fills in the mode of an item that names none, and the client advertises
+  both modes.
+- **The commit is plain text** when:
   - The expansion has only a final tabstop or none.
   - Tabstops nest, because the editor's snippet holds none inside another, or touch (`${1:name}${2:args}`),
     because Tab cannot step to a tabstop that starts where the previous one ends.
+  - The default text of a tabstop holds a line break or a tab, because the editor's tabstop element rewrites both
+    after the commit planned the text.
   - A typed commit character commits the item, because the character lands after the commit and would overwrite a
     selected tabstop, so the caret stays at the final tabstop for it.
-  - `AdjustInsertion` returns changed text, because the tabstop ranges describe the text it received: a hook that
-    returns the text unchanged gets the editor's indentation, a hook that indents the text itself gets a plain
-    insertion, and the hook's `CaretOffset` applies to a plain insertion only.
+  - `AdjustInsertion` returns changed text without `Placeholders`, because the tabstop ranges describe the text it
+    received: a hook that returns the text unchanged keeps the tabstops, a hook that rewrites the text keeps them by
+    returning `CompletionInsertion.Placeholders` remapped to its text, and the hook's `CaretOffset` applies to a plain
+    insertion only.
 - **A key binding that a host handles above the text area wins in snippet mode too.** The snippet's handler runs on
   the text area's tunneling stage, so a window's `PreviewKeyDown` on WPF or a tunneling `KeyDown` handler on
   Avalonia, as the sample window installs, takes Tab, Enter and Esc first.
@@ -318,9 +330,10 @@ visits only the inner tabstops. Once the snippet has ended, the editor handles T
     snippet mode and while a completion window is open.
   - A handler that runs later, such as a bubbling `KeyDown`, never sees these keys in snippet mode, because the
     snippet's handler marks them handled.
-- **A host with its own completion data** inserts snippets itself, and `CompletionInsertionResolver.ResolveSnippet`
-  returns the expansion it navigates. `SnippetPlanner.Plan` makes the decisions about replaceable tabstops, mirrors and
-  the caret that the bindings carry out, so a host that builds its own snippet elements reads the same plan.
+- **A host with its own completion data** inserts snippets itself. `CompletionInsertionResolver.Resolve` returns
+  the text, the caret and the tabstops of the item, and `CompletionInsertionPlanner.Plan` indents them to the line.
+  `SnippetPlanner.Plan` makes the decisions about replaceable tabstops, mirrors and the caret that the bindings
+  carry out, so a host that builds its own snippet elements reads the same plan.
 
 ## Typing triggers
 

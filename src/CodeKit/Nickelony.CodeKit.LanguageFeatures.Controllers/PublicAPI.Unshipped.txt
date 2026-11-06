@@ -96,8 +96,26 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInser
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.CompletionInsertion(string! Text, int? CaretOffset) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Deconstruct(out string! Text, out int? CaretOffset) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Placeholders.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Placeholders.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Text.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Text.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.CompletionInsertionPlanRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.CompletionInsertionPlanRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, int ReplacementOffset, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion Insertion, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode Mode, string? IndentationUnit = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int ReplacementOffset, out Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion Insertion, out Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode Mode, out string? IndentationUnit) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.IndentationUnit.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.IndentationUnit.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Insertion.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Insertion.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Mode.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Mode.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.ReplacementOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.ReplacementOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Snapshot.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanner
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.CancelInFlightRequest() -> void
@@ -607,6 +625,7 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.Comple
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.ToString() -> string!
@@ -706,6 +725,9 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.Completi
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPolicy.ShouldCommit(bool acceptOnCommitCharacters, bool isHandled, string? typedText, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionCommitCharacters? selected) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanner.Plan(in Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest request) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion expansion) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.ResolveSnippet(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion?
@@ -817,6 +839,8 @@ virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.Snipp
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionPlanRequest.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.Equals(object obj) -> bool

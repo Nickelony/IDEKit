@@ -45,6 +45,14 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public InsertTextFormat? InsertTextFormat { get; init; }
 
+	/// <summary>The typed protocol insert-text mode, or <see langword="null"/> when neither the item nor the list defaults carry one.</summary>
+	/// <remarks>
+	/// An unknown protocol value stays representable as an unnamed <see cref="InsertTextMode"/> value.
+	/// </remarks>
+	[JsonPropertyName("insertTextMode")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public InsertTextMode? InsertTextMode { get; init; }
+
 	/// <summary>The optional filter text used for completion matching.</summary>
 	[JsonPropertyName("filterText")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

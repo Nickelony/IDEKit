@@ -19,18 +19,28 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>Builds the editor's <see cref="Snippet"/> for an expanded completion snippet, so the commit can step through its tabstops.</summary>
 /// <remarks>
+/// <para>
 /// <see cref="SnippetPlanner"/> makes every decision about the tabstops, and this type creates the engine's element for each element of the plan.
+/// </para>
+/// <para>
+/// The snippet inserts the text of the expansion as it stands, because the indentation and the line terminators
+/// were planned before. The engine's own text element re-indents each line break and converts each tab, so the plain text between the tabstops
+/// is inserted by an element of this type, and the engine's tabstop elements keep only the single-line text without tabs that they insert unchanged.
+/// </para>
 /// </remarks>
 internal static class CompletionSnippetBuilder
 {
 	/// <summary>Builds the snippet of an expansion.</summary>
 	/// <param name="expansion">The expansion of the snippet text that the commit inserts.</param>
-	/// <returns>The snippet, or <see langword="null"/> when <see cref="SnippetPlanner.Plan"/> makes no plan for the expansion.</returns>
+	/// <returns>
+	/// The snippet, or <see langword="null"/> when <see cref="SnippetPlanner.Plan"/> makes no plan for the expansion or when the default text
+	/// of a tabstop holds a line break or a tab, which the engine's tabstop element would rewrite.
+	/// </returns>
 	internal static Snippet? Build(SnippetExpansion expansion)
 	{
 		SnippetPlan? plan = SnippetPlanner.Plan(expansion);
 
-		if (plan is null)
+		if (plan is null || plan.Elements.OfType<SnippetReplaceablePlan>().Any(static replaceable => HasRewrittenCharacter(replaceable.Text)))
 			return null;
 
 		// A mirror may come before its replaceable element, so every replaceable element exists before the first mirror is emitted.
@@ -47,7 +57,7 @@ internal static class CompletionSnippetBuilder
 		{
 			SnippetElement element = elementPlan switch
 			{
-				SnippetTextPlan text => new SnippetTextElement { Text = text.Text },
+				SnippetTextPlan text => new VerbatimTextElement(text.Text),
 				SnippetReplaceablePlan replaceable => replaceables[replaceable.TabstopIndex],
 				SnippetMirrorPlan mirror => new SnippetBoundElement { TargetElement = replaceables[mirror.TabstopIndex] },
 				SnippetCaretPlan caret => new CaretElement(caret.MovesAfterInsertion),
@@ -58,6 +68,30 @@ internal static class CompletionSnippetBuilder
 		}
 
 		return snippet;
+	}
+
+	// The engine's tabstop element breaks each line with the indentation of the snippet's line and turns each tab into the indentation string.
+	private static bool HasRewrittenCharacter(string text) => text.AsSpan().IndexOfAny('\r', '\n', '\t') >= 0;
+
+	/// <summary>Inserts text exactly as it stands.</summary>
+	/// <remarks>
+	/// The engine's text element splits its text at each line break and adds the indentation of the snippet's line after it, which would indent
+	/// a second time the continuation lines that the commit already indented.
+	/// </remarks>
+	internal sealed class VerbatimTextElement : SnippetElement
+	{
+		/// <param name="text">The text to insert; never empty.</param>
+		internal VerbatimTextElement(string text) => Text = text;
+
+		/// <summary>The text to insert.</summary>
+		internal string Text { get; }
+
+		/// <inheritdoc/>
+		public override void Insert(InsertionContext context)
+		{
+			context.Document.Insert(context.InsertionPosition, Text);
+			context.InsertionPosition += Text.Length;
+		}
 	}
 
 	/// <summary>Marks where the caret lands when the snippet ends with Enter.</summary>

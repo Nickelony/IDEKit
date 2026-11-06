@@ -232,11 +232,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that commits its own completion data instead of the default adapter expands a snippet with it (LanguageFeaturesGuide)."
 		),
 
-		(
-			"CodeKit.LanguageFeatures.Controllers: SnippetPlaceholder",
-			"scenario: A host that navigates the tabstops of its own snippet session reads them from SnippetExpansion.Placeholders (LanguageFeaturesGuide)."
-		),
-
 		("Toolkit.Subprocess: IProcessHandle", "adopter: tomb-gate4 tests return it from their fake process launcher."),
 
 		(

@@ -92,9 +92,12 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["completion"] = new JsonObject
 			{
 				["contextSupport"] = true,
+				// The editor bindings indent the continuation lines of a multi-line insertion unless an item asks for its text as sent, so the
+				// default mode is the adjusting one.
+				["insertTextMode"] = (int)InsertTextMode.AdjustIndentation,
 
 				// Every advertised completion-item capability is consumed by the completion parser: the
-				// deprecated tag, preselection, commit characters, insert/replace edits, and the resolve
+				// deprecated tag, preselection, commit characters, insert/replace edits, the insert-text modes, and the resolve
 				// properties a resolved item merges.
 				["completionItem"] = new JsonObject
 				{
@@ -103,12 +106,18 @@ public static class LanguageServerClientCapabilitiesBuilder
 					["documentationFormat"] = new JsonArray("markdown", "plaintext"),
 					["preselectSupport"] = true,
 					["insertReplaceSupport"] = true,
+
+					["insertTextModeSupport"] = new JsonObject
+					{
+						["valueSet"] = new JsonArray((int)InsertTextMode.AsIs, (int)InsertTextMode.AdjustIndentation),
+					},
+
 					["tagSupport"] = new JsonObject { ["valueSet"] = new JsonArray((int)CompletionItemTag.Deprecated) },
 					["resolveSupport"] = new JsonObject { ["properties"] = new JsonArray("detail", "documentation", "additionalTextEdits") },
 				},
 
 				// The response converter resolves exactly these list defaults onto items that omit them.
-				["completionList"] = new JsonObject { ["itemDefaults"] = new JsonArray("commitCharacters", "editRange", "insertTextFormat", "data") },
+				["completionList"] = new JsonObject { ["itemDefaults"] = new JsonArray("commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data") },
 			},
 
 			["hover"] = new JsonObject { ["contentFormat"] = new JsonArray("markdown", "plaintext") },

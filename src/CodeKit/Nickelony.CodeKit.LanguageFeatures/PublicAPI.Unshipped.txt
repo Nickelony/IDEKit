@@ -40,6 +40,9 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.TriggerCharacter
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat.PlainText = 1 -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat.Snippet = 2 -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode.AdjustIndentation = 2 -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode.AsIs = 1 -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.AdditionalTextEdits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit>!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.AdditionalTextEdits.init -> void
@@ -57,6 +60,8 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertText.get -> s
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertText.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextFormat.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextFormat.init -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextMode.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextMode
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextMode.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.IsPreselected.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.IsPreselected.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!

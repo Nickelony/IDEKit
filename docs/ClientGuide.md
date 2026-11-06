@@ -372,8 +372,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
   the payloads it builds (capabilities, initialization options, settings).
 - **There is no restart or orderly stop method.** A restart is `EnsureStartedAsync` again after the connection was marked
   unhealthy (the documented restart contract), and stopping is disposal.
-- **Completion snippets stay raw.** The client forwards `insertTextFormat` and the snippet text untouched, so
-  tabstop expansion stays the consuming host's commit-time concern.
+- **Completion snippets stay raw.** The client forwards `insertTextFormat`, `insertTextMode` and the snippet text
+  untouched, so tabstop expansion and indentation stay the consuming host's commit-time concern.
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A
   startup failure is the `Exception` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
   caller whose attempt failed.

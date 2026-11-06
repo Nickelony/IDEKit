@@ -2,12 +2,14 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
@@ -29,8 +31,7 @@ public sealed class CompletionCommitEditApplierTests
 		var request = new CompletionCommitRequest(
 			TextArea: editor.TextArea,
 			CompletionSegment: new TextSegment { StartOffset = 0, Length = 0 },
-			InsertText: "x",
-			CaretOffsetInInsertText: null,
+			Insertion: new CompletionInsertion("x", CaretOffset: null),
 			AdditionalTextEdits: [],
 			PrimaryEdit: null
 		);
@@ -47,8 +48,7 @@ public sealed class CompletionCommitEditApplierTests
 			new CompletionCommitRequest(
 				TextArea: editor.TextArea,
 				CompletionSegment: new TextSegment { StartOffset = 2, Length = 0 },
-				InsertText: "x",
-				CaretOffsetInInsertText: 40,
+				Insertion: new CompletionInsertion("x", CaretOffset: 40),
 				AdditionalTextEdits: [],
 				PrimaryEdit: null
 			)

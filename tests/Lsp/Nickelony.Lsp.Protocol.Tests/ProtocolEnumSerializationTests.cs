@@ -67,6 +67,22 @@ public sealed class ProtocolEnumSerializationTests
 	}
 
 	[TestMethod]
+	public void InsertTextMode_RoundTripsTypedAndKeepsUnknownValues()
+	{
+		CompletionItemPayload? asIs = JsonSerializer.Deserialize<CompletionItemPayload>("""{ "label": "x", "insertTextMode": 1 }""");
+		CompletionItemPayload? unknown = JsonSerializer.Deserialize<CompletionItemPayload>("""{ "label": "x", "insertTextMode": 7 }""");
+
+		Assert.IsNotNull(asIs);
+		Assert.IsNotNull(unknown);
+		Assert.AreEqual(InsertTextMode.AsIs, asIs.InsertTextMode);
+		Assert.AreEqual((InsertTextMode)7, unknown.InsertTextMode);
+
+		string json = JsonSerializer.Serialize(asIs);
+
+		Assert.IsTrue(json.Contains("\"insertTextMode\":1", StringComparison.Ordinal), json);
+	}
+
+	[TestMethod]
 	public void DiagnosticSeverity_RoundTripsTypedAndKeepsUnknownValues()
 	{
 		PublishDiagnosticsParams parameters = DeserializeDiagnostics(

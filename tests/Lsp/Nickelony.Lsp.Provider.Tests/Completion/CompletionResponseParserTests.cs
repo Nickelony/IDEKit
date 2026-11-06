@@ -379,6 +379,20 @@ public sealed partial class CompletionResponseParserTests
 	}
 
 	[TestMethod]
+	public void ParseItem_InsertTextMode_ReadsAsTheItemsModeAndDefaultsToAdjustIndentation()
+	{
+		Protocol.CompletionItemPayload asIs = DeserializeCompletionItemPayload(new { label = "a", insertTextMode = 1 });
+		Protocol.CompletionItemPayload adjust = DeserializeCompletionItemPayload(new { label = "b", insertTextMode = 2 });
+		Protocol.CompletionItemPayload absent = DeserializeCompletionItemPayload(new { label = "c" });
+		Protocol.CompletionItemPayload unknown = DeserializeCompletionItemPayload(new { label = "d", insertTextMode = 9 });
+
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, CompletionResponseParser.ParseItem(asIs, 0, "text")!.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, CompletionResponseParser.ParseItem(adjust, 0, "text")!.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, CompletionResponseParser.ParseItem(absent, 0, "text")!.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, CompletionResponseParser.ParseItem(unknown, 0, "text")!.InsertTextMode);
+	}
+
+	[TestMethod]
 	public void Parse_KeepsServerDuplicatesInResponseOrder()
 	{
 		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse(

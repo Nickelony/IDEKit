@@ -66,6 +66,18 @@ public sealed partial class CompletionItemTests
 	}
 
 	[TestMethod]
+	public void WithResolvedContent_InsertTextMode_FillsInOnlyWhenTheCurrentItemNeverSetOne()
+	{
+		var resolved = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AsIs };
+
+		CompletionItem filled = new CompletionItem("label").WithResolvedContent(resolved);
+		CompletionItem kept = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AdjustIndentation }.WithResolvedContent(resolved);
+
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, filled.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, kept.InsertTextMode);
+	}
+
+	[TestMethod]
 	public void WithResolvedContent_DistinctCurrentCommitText_StaysFromCurrentItem()
 	{
 		// Text that differs from the current label is treated as intentional and is never replaced.

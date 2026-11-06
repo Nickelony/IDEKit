@@ -166,10 +166,11 @@ public sealed partial class CompletionItemAdapterTests
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 10, Length = 2 }, EventArgs.Empty);
 
-		// The hook saw the document before the commit, the start of the replaced range and the expanded snippet.
+		// The hook saw the document before the commit, the start of the replaced range and the expanded snippet, indented to the line it lands on.
 		Assert.AreEqual(text, snapshotText);
 		Assert.AreEqual(10, replacementOffset);
-		Assert.AreEqual(new CompletionInsertion("while cond do\n\nend", CaretOffset: "while cond do\n".Length), resolved);
+		Assert.AreEqual("while cond do\n  \n  end", resolved.Text);
+		Assert.AreEqual("while cond do\n  ".Length, resolved.CaretOffset);
 
 		const string committed = "-- m\nlocal x\n  while cond do\n    \n  end";
 		Assert.AreEqual(committed, editor.Text);

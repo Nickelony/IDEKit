@@ -37,12 +37,13 @@ public sealed class CompletionItemAdapterHooks
 	/// </remarks>
 	public Func<CompletionItem, bool>? CanCommit { get; init; }
 
-	/// <summary>The hook that rewrites the text an item inserts and the caret inside it, such as to indent a multi-line insertion.</summary>
+	/// <summary>The hook that rewrites the text an item inserts and the caret inside it, such as to dedent a closing keyword.</summary>
 	/// <remarks>
 	/// The adapter passes the snapshot of the document before the commit, the start offset of the range the insertion replaces, and the insertion
-	/// that <see cref="CompletionInsertionResolver.Resolve(CompletionItem)"/> returned, with a snippet already expanded. The returned insertion
-	/// is what the commit applies, together with the item's additional text edits in one undo unit. A snippet stays navigable only while the returned
-	/// text equals the received text.
+	/// that <see cref="CompletionInsertionResolver.Resolve(CompletionItem)"/> returned, with a snippet already expanded and with the continuation
+	/// lines indented as the item's <see cref="CompletionItem.InsertTextMode"/> asks. The returned insertion is what the commit applies,
+	/// together with the item's additional text edits in one undo unit. A snippet stays navigable when the returned insertion carries
+	/// <see cref="CompletionInsertion.Placeholders"/> remapped to its text, or when the returned text equals the received text.
 	/// </remarks>
 	public Func<ITextSnapshot, int, CompletionInsertion, CompletionInsertion>? AdjustInsertion { get; init; }
 }

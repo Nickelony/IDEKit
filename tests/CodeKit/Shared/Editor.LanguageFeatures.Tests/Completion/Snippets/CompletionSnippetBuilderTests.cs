@@ -85,6 +85,17 @@ public sealed class CompletionSnippetBuilderTests
 	[TestMethod]
 	public void Build_TabstopsSeparatedByAMirror_BuildsTheSnippet() => Assert.AreEqual("R[a] B[0] R[] C>", Describe("${1:a}$1$2"));
 
+	[TestMethod]
+	public void Build_MultiLineTextBetweenTabstops_StaysOneVerbatimElement() =>
+		Assert.AreEqual("T[do ] R[x] T[\n  y\n] C", Describe("do ${1:x}\n  y\n$0"));
+
+	[TestMethod]
+	[DataRow("f(${1:a\nb})")]
+	[DataRow("f(${1:a\tb})")]
+	[DataRow("f(${1:a\rb}, $2)")]
+	public void Build_TabstopTextWithALineBreakOrATab_ReturnsNull(string snippetText) =>
+		Assert.IsNull(CompletionSnippetBuilder.Build(SnippetExpander.Expand(snippetText)));
+
 	private static string Describe(string snippetText)
 	{
 		Snippet snippet =
@@ -100,7 +111,7 @@ public sealed class CompletionSnippetBuilderTests
 				{
 					SnippetBoundElement bound => $"B[{snippet.Elements.IndexOf(bound.TargetElement)}]",
 					SnippetReplaceableTextElement replaceable => $"R[{replaceable.Text}]",
-					SnippetTextElement text => $"T[{text.Text}]",
+					CompletionSnippetBuilder.VerbatimTextElement text => $"T[{text.Text}]",
 					CompletionSnippetBuilder.CaretElement caret => caret.MovesAfterInsertion ? "C>" : "C",
 					_ => throw new AssertFailedException($"Unexpected element {element.GetType().Name}."),
 				}

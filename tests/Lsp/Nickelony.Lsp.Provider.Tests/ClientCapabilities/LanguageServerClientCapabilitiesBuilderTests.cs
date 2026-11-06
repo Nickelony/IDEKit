@@ -89,13 +89,22 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 
 		Assert.AreSequenceEqual([(int)CompletionItemTag.Deprecated], tags);
 
+		// Both insert-text modes are honored by the editor bindings, and an item that names none is adjusted.
+		int[] insertTextModes =
+		[
+			.. completionItem.GetProperty("insertTextModeSupport").GetProperty("valueSet").EnumerateArray().Select(mode => mode.GetInt32()),
+		];
+
+		Assert.AreSequenceEqual([(int)Protocol.InsertTextMode.AsIs, (int)Protocol.InsertTextMode.AdjustIndentation], insertTextModes);
+		Assert.AreEqual((int)Protocol.InsertTextMode.AdjustIndentation, completion.GetProperty("insertTextMode").GetInt32());
+
 		string?[] resolveProperties = Strings(completionItem.GetProperty("resolveSupport").GetProperty("properties"));
 
 		Assert.AreSequenceEqual(["detail", "documentation", "additionalTextEdits"], resolveProperties);
 
 		// The advertised list defaults are exactly the ones the response converter resolves onto items.
 		Assert.AreSequenceEqual(
-			["commitCharacters", "editRange", "insertTextFormat", "data"],
+			["commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data"],
 			Strings(completion.GetProperty("completionList").GetProperty("itemDefaults"))
 		);
 	}

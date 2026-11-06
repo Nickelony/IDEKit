@@ -201,4 +201,24 @@ public sealed partial class CompletionItemTests
 	[TestMethod]
 	public void InsertTextFormat_UndefinedValue_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CompletionItem("label") { InsertTextFormat = (CompletionInsertTextFormat)42 });
+
+	[TestMethod]
+	public void InsertTextMode_NotInitialized_DefaultsToAdjustIndentation()
+	{
+		var item = new CompletionItem("label");
+		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, item.InsertTextMode);
+	}
+
+	[TestMethod]
+	public void InsertTextMode_Initialized_IsPreservedByCopies()
+	{
+		var item = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AsIs };
+
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, item.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, item.WithRequestContext(requestDocumentVersion: 1, requestGeneration: 1).InsertTextMode);
+	}
+
+	[TestMethod]
+	public void InsertTextMode_UndefinedValue_Throws() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CompletionItem("label") { InsertTextMode = (CompletionInsertTextMode)42 });
 }

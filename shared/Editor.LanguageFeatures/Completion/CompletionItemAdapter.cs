@@ -1,7 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -138,7 +137,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// </exception>
 	/// <remarks>
 	/// A <see cref="CompletionItemAdapterHooks.CanCommit"/> answer of <see langword="false"/> leaves the document unchanged.
-	/// The <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> hook runs after the insertion is resolved and before the commit is planned.
+	/// The <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> hook runs after the insertion is resolved and indented, and before the commit
+	/// is planned.
 	/// </remarks>
 	public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
 	{
@@ -148,24 +148,18 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		if (_hooks?.CanCommit?.Invoke(Item) == false)
 			return;
 
-		SnippetExpansion? snippet = CompletionInsertionResolver.ResolveSnippet(Item);
-
-		CompletionInsertion insertion = snippet is { } expansion
-			? CompletionInsertionResolver.Resolve(expansion)
-			: CompletionInsertionResolver.Resolve(Item);
-
 		CompletionCommitEditApplier.Apply(
 			new CompletionCommitRequest(
 				textArea,
 				completionSegment,
-				InsertText: insertion.Text,
-				CaretOffsetInInsertText: insertion.CaretOffset,
+				Insertion: CompletionInsertionResolver.Resolve(Item),
 				AdditionalTextEdits: Item.AdditionalTextEdits,
 				PrimaryEdit: Item.TextEdit,
+				InsertTextMode: Item.InsertTextMode,
 				AdjustInsertion: _hooks?.AdjustInsertion,
 				// A typed commit character reaches the document after the commit, so a snippet commit by text input leaves the caret at the final
 				// tabstop, as a plain insertion does, where selecting the first tabstop would let the character overwrite it.
-				Snippet: insertionRequestEventArgs is TextInputEventArgs ? null : snippet
+				AllowTabstopNavigation: insertionRequestEventArgs is not TextInputEventArgs
 			)
 		);
 	}

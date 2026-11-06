@@ -71,8 +71,8 @@ else if (directive.AllItemsFilteredOut)
   guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#quick-open-open-editors-and-go-to-line)
   owns their rules.
 - **The library never rewrites snippet text on the wire.** `SnippetExpander.Expand` models the tabstop syntax,
-  the editor bindings insert it through the editor's snippet, and a host with its own completion data owns
-  navigation and undo.
+  the editor bindings indent it with `CompletionInsertionPlanner` and insert it through the editor's snippet, and
+  a host with its own completion data owns navigation and undo.
 
 The [language features
 guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesGuide.md) owns the completion

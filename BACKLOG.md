@@ -138,7 +138,7 @@ client test.
 ### CLIENT-4 - Protocol optional-member retention
 **P2 · feature**
 
-Not modeled yet: completion `labelDetails` and `insertTextMode`; a typed `codeAction/resolve` request (the provider
+Not modeled yet: completion `labelDetails`; a typed `codeAction/resolve` request (the provider
 sends it through the untyped send, and the client reads only the `resolveProvider` flag),
 `codeActionProvider.codeActionKinds` and `CodeActionContext.triggerKind`; and a typed document-change
 union. Each lands as a new init-only property or a new type on top of the existing tolerant readers, never as a positional
@@ -1251,22 +1251,6 @@ window keeping that item, and the guide shows the pair.
 Add optional comparer helpers that derive ordering from `SortText`, so a host cannot let `Priority` drift from it. Additive.
 
 Done when a comparer derives ordering from `SortText`, covered by a test.
-
-### INTEL-28 - Snippet placeholders through `AdjustInsertion`
-**P3 · feature**
-
-A host whose `CompletionItemAdapterHooks.AdjustInsertion` changes the text of a snippet gets a plain-text commit and
-no tabstop navigation, because the snippet path runs only while the adjusted text equals the expansion's text:
-the placeholder ranges describe the text the hook received (the Snippet commits section of the
-language-features guide). A host that indents the continuation lines of a multi-line snippet there loses the
-tabstops of every such snippet.
-
-Let a `CompletionInsertion` carry the placeholders remapped to the adjusted text,
-as an init-only property of the positional record struct and not as a third positional parameter, so a host that rewrites
-the text keeps the navigation. Additive: an insertion without placeholders keeps the current rule.
-
-Done when an `AdjustInsertion` that indents a multi-line snippet and returns the remapped placeholders commits a
-snippet whose tabstops Tab steps through, covered by a test in both bindings.
 
 ### INTEL-29 - `TryRetarget` over an explicit word span
 **P3 · feature**

@@ -32,6 +32,7 @@ public sealed class CompletionItem
 	private int? _requestGeneration;
 
 	internal CompletionInsertTextFormat? _insertTextFormat;
+	internal CompletionInsertTextMode? _insertTextMode;
 	internal IReadOnlyList<CompletionItemTag> _tags = [];
 	internal IReadOnlyList<string> _commitCharacters = [];
 	internal IReadOnlyList<CompletionTextEdit> _additionalTextEdits = [];
@@ -67,6 +68,7 @@ public sealed class CompletionItem
 		_requestDocumentVersion = source._requestDocumentVersion;
 		_requestGeneration = source._requestGeneration;
 		_insertTextFormat = source._insertTextFormat;
+		_insertTextMode = source._insertTextMode;
 		_tags = source._tags;
 		_commitCharacters = source._commitCharacters;
 		_additionalTextEdits = source._additionalTextEdits;
@@ -275,6 +277,24 @@ public sealed class CompletionItem
 				throw new ArgumentOutOfRangeException(nameof(InsertTextFormat), value, "The insert-text format is not defined.");
 
 			_insertTextFormat = value;
+		}
+	}
+
+	/// <summary>How the host treats the whitespace of a multi-line commit text.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined <see cref="CompletionInsertTextMode"/> value.</exception>
+	/// <remarks>
+	/// Defaults to <see cref="CompletionInsertTextMode.AdjustIndentation"/>, as the LSP asks of a client whose item names no mode. The mode applies
+	/// to the commit text of the item, whether it comes from <see cref="InsertText"/> or from <see cref="TextEdit"/>.
+	/// </remarks>
+	public CompletionInsertTextMode InsertTextMode
+	{
+		get => _insertTextMode ?? CompletionInsertTextMode.AdjustIndentation;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(InsertTextMode), value, "The insert-text mode is not defined.");
+
+			_insertTextMode = value;
 		}
 	}
 

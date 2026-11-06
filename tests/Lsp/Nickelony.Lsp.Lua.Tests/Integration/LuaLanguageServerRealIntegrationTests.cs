@@ -90,6 +90,32 @@ public sealed class LuaLanguageServerRealIntegrationTests
 	}
 
 	[TestMethod]
+	public async Task Provider_WithRealLuaLanguageServer_OffersTheFunctionKeywordAsAMultiLineSnippetThatAdjustsItsIndentation()
+	{
+		const string content = "local function run()\n  fun";
+
+		using var script = new LiveScript("snippet.lua", content);
+
+		IReadOnlyList<CompletionItem> items = await TestPolling.WaitForAsync(
+			action: () =>
+				script.Provider.GetCompletionItemsAsync(new CompletionRequest(script.FilePath, content, content.Length), TestContext.CancellationToken),
+
+			isSatisfied: offered => offered.Any(IsFunctionSnippet),
+			timeout: s_integrationTimeout,
+			failureMessage: "Expected LuaLS to offer the function keyword as a multi-line snippet.",
+			describeLastResult: offered => "Last completion labels: " + string.Join("; ", offered.Select(item => item.Label))
+		);
+
+		CompletionItem snippet = items.First(IsFunctionSnippet);
+
+		// LuaLS names no insert-text mode for the item, so the client default applies and the editor bindings indent the continuation lines.
+		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, snippet.InsertTextMode);
+	}
+
+	private static bool IsFunctionSnippet(CompletionItem item) =>
+		item.InsertTextFormat == CompletionInsertTextFormat.Snippet && item.InsertText.StartsWith("function", StringComparison.Ordinal) && item.InsertText.Contains('\n');
+
+	[TestMethod]
 	public async Task Provider_WithRealLuaLanguageServer_ReturnsHoverInformationForALocalOfTheOpenedDocument()
 	{
 		using var script = new LiveScript("hover.lua", UpdatedContent);

@@ -337,6 +337,33 @@ public sealed class CompletionSnippetNavigationTests
 		}
 	}
 
+	[TestMethod]
+	public void Tab_AfterCommittingAMultiLineFunctionSnippetOnAnIndentedLine_StepsFromTheNameToTheArgumentsAndEnterLandsOnTheIndentedBody()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("x\n  fun");
+
+		using (hostWindow)
+		{
+			Commit(editor, snippetText: "function ${1:name}(${2:args})\n\t$0\nend", offset: 4, length: 3);
+
+			const string committed = "x\n  function name(args)\n  \t\n  end";
+
+			Assert.AreEqual(committed, editor.Text);
+			Assert.AreEqual("name", editor.SelectedText);
+
+			CompletionInputTestHelpers.PressKey(editor, Key.Tab);
+
+			Assert.AreEqual(committed, editor.Text);
+			Assert.AreEqual("args", editor.SelectedText);
+
+			CompletionInputTestHelpers.PressKey(editor, Key.Return);
+
+			// The final tabstop stands on the body line after the indentation of the line and the tab of the snippet.
+			Assert.AreEqual("x\n  function name(args)\n  \t".Length, editor.TextArea.Caret.Offset);
+			Assert.IsFalse(IsInSnippetMode(editor));
+		}
+	}
+
 	private static void Commit(TextEditor editor, string snippetText, int offset, int length)
 	{
 		new CompletionItemAdapter(

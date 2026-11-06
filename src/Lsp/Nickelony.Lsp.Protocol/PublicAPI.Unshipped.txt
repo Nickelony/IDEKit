@@ -189,6 +189,8 @@ Nickelony.Lsp.Protocol.CompletionItemPayload.InsertText.get -> string?
 Nickelony.Lsp.Protocol.CompletionItemPayload.InsertText.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.InsertTextFormat.get -> Nickelony.Lsp.Protocol.InsertTextFormat?
 Nickelony.Lsp.Protocol.CompletionItemPayload.InsertTextFormat.init -> void
+Nickelony.Lsp.Protocol.CompletionItemPayload.InsertTextMode.get -> Nickelony.Lsp.Protocol.InsertTextMode?
+Nickelony.Lsp.Protocol.CompletionItemPayload.InsertTextMode.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.IsDeprecated.get -> bool
 Nickelony.Lsp.Protocol.CompletionItemPayload.Kind.get -> Nickelony.Lsp.Protocol.CompletionItemKind?
 Nickelony.Lsp.Protocol.CompletionItemPayload.Kind.init -> void
@@ -503,6 +505,9 @@ Nickelony.Lsp.Protocol.InitializeResponse.InitializeResponse() -> void
 Nickelony.Lsp.Protocol.InsertTextFormat
 Nickelony.Lsp.Protocol.InsertTextFormat.PlainText = 1 -> Nickelony.Lsp.Protocol.InsertTextFormat
 Nickelony.Lsp.Protocol.InsertTextFormat.Snippet = 2 -> Nickelony.Lsp.Protocol.InsertTextFormat
+Nickelony.Lsp.Protocol.InsertTextMode
+Nickelony.Lsp.Protocol.InsertTextMode.AdjustIndentation = 2 -> Nickelony.Lsp.Protocol.InsertTextMode
+Nickelony.Lsp.Protocol.InsertTextMode.AsIs = 1 -> Nickelony.Lsp.Protocol.InsertTextMode
 Nickelony.Lsp.Protocol.JsonElementReader
 Nickelony.Lsp.Protocol.LocationPayload
 Nickelony.Lsp.Protocol.LocationPayload.Deconstruct(out string? Uri, out Nickelony.Lsp.Protocol.RangePayload? Range) -> void

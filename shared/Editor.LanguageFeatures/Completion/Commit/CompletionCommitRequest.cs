@@ -1,6 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
@@ -26,30 +25,30 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </summary>
 /// <param name="TextArea">The text area whose document receives the commit.</param>
 /// <param name="CompletionSegment">The live segment the completion window supplies as the fallback replacement range.</param>
-/// <param name="InsertText">The text that replaces the primary range.</param>
-/// <param name="CaretOffsetInInsertText">
-/// The caret offset within <paramref name="InsertText"/> after the commit, or <see langword="null"/> to leave the caret where the document changes
-/// place it.
+/// <param name="Insertion">
+/// The insertion that replaces the primary range, as <see cref="CompletionInsertionResolver"/> resolved it: its caret offset
+/// is where the caret lands, or <see langword="null"/> to leave the caret where the document changes place it, and its placeholders are the tabstops
+/// of a snippet.
 /// </param>
 /// <param name="AdditionalTextEdits">The secondary edits to apply with the insertion.</param>
 /// <param name="PrimaryEdit">
 /// The item's primary text edit; its range is the primary replacement range while the range still fits the current document,
 /// or <see langword="null"/> to use <paramref name="CompletionSegment"/>.
 /// </param>
+/// <param name="InsertTextMode">How the whitespace of a multi-line insertion text is treated.</param>
 /// <param name="AdjustInsertion">
-/// The host hook that rewrites the insertion for the start offset of the primary range, or <see langword="null"/> to apply it as resolved.
+/// The host hook that rewrites the planned insertion for the start offset of the primary range, or <see langword="null"/> to apply it as planned.
 /// </param>
-/// <param name="Snippet">
-/// The expansion that <paramref name="InsertText"/> came from, whose tabstops the commit makes navigable while the insertion text is unchanged,
-/// or <see langword="null"/> for an insertion that is plain text.
+/// <param name="AllowTabstopNavigation">
+/// Whether the commit makes the placeholders of the final insertion navigable; <see langword="false"/> inserts the text only.
 /// </param>
 internal readonly record struct CompletionCommitRequest(
 	TextArea TextArea,
 	ISegment CompletionSegment,
-	string InsertText,
-	int? CaretOffsetInInsertText,
+	CompletionInsertion Insertion,
 	IReadOnlyList<CompletionTextEdit> AdditionalTextEdits,
 	CompletionTextEdit? PrimaryEdit,
+	CompletionInsertTextMode InsertTextMode = CompletionInsertTextMode.AdjustIndentation,
 	Func<ITextSnapshot, int, CompletionInsertion, CompletionInsertion>? AdjustInsertion = null,
-	SnippetExpansion? Snippet = null
+	bool AllowTabstopNavigation = false
 );

@@ -28,16 +28,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <summary>Applies a completion commit plan to the text area's document: the replacements as one atomic document change, then the caret.</summary>
 /// <remarks>
 /// <para>
-/// The <see cref="CompletionCommitPlanner"/> decides the replacement ranges, the conflict handling of the additional edits, and the caret offset;
-/// this type runs the request's insertion adjustment before the planner and applies the plan. A plan with more than one replacement is applied
+/// The <see cref="CompletionCommitPlanner"/> decides the replacement ranges, the conflict handling of the additional edits,
+/// and the caret offset; this type plans the insertion for the line it lands on with <see cref="CompletionInsertionPlanner"/>, runs the request's
+/// insertion adjustment on the planned insertion before the commit planner, and applies the plan. A plan with more than one replacement is applied
 /// inside one document update, so the whole commit is one undo unit and a single undo restores the document.
 /// </para>
 /// <para>
-/// A request whose adjusted insertion text still equals its snippet's expanded text, and whose snippet has a tabstop
+/// A request that allows tabstop navigation, and whose final insertion carries placeholders with a tabstop
 /// besides the final one, applies the primary replacement through the editor's snippet inside that same update, after the other operations.
-/// The editor then owns the caret and the selection, so the plan's caret offset is not applied, and <see cref="CompletionSnippetSession"/> ends
-/// snippet mode when the caret leaves the inserted text or the document is replaced. An adjustment that changed the text leaves
-/// the placeholder ranges stale, so that commit is plain text.
+/// The snippet inserts the text of the insertion as it stands. The editor then owns the caret and the selection, so the plan's caret offset
+/// is not applied, and <see cref="CompletionSnippetSession"/> ends snippet mode when the caret leaves the inserted text or the document is replaced.
+/// An adjustment that changed the text without remapping the placeholders leaves their ranges stale, so that commit is plain text.
 /// </para>
 /// </remarks>
 internal static class CompletionCommitEditApplier
@@ -57,39 +58,25 @@ internal static class CompletionCommitEditApplier
 		var planRequest = new CompletionCommitPlanRequest(
 			Snapshot: new TextDocumentSnapshot(document),
 			CompletionSegment: new TextRange(request.CompletionSegment.Offset, request.CompletionSegment.Length),
-			InsertText: request.InsertText,
-			CaretOffsetInInsertText: request.CaretOffsetInInsertText,
+			InsertText: request.Insertion.Text,
+			CaretOffsetInInsertText: request.Insertion.CaretOffset,
 			AdditionalTextEdits: request.AdditionalTextEdits,
 			PrimaryEdit: request.PrimaryEdit,
 			IsOverstrikeMode: request.TextArea.OverstrikeMode,
 			CaretOffset: request.TextArea.Caret.Offset
 		);
 
-		if (request.AdjustInsertion is { } adjustInsertion)
-		{
-			int replacementOffset = CompletionCommitPlanner.ResolvePrimaryRange(planRequest).Offset;
+		int replacementOffset = CompletionCommitPlanner.ResolvePrimaryRange(planRequest).Offset;
+		CompletionInsertion insertion = PlanInsertion(request, planRequest.Snapshot, replacementOffset);
 
-			CompletionInsertion adjusted = adjustInsertion(
-				planRequest.Snapshot,
-				replacementOffset,
-				new CompletionInsertion(planRequest.InsertText, planRequest.CaretOffsetInInsertText)
-			);
-
-			// A default insertion carries no text, which the planner would report as a null argument of its own;
-			// naming the hook keeps the host's error visible.
-			string adjustedText =
-				adjusted.Text ?? throw new InvalidOperationException("The completion insertion adjustment returned an insertion without text.");
-
-			planRequest = planRequest with { InsertText = adjustedText, CaretOffsetInInsertText = adjusted.CaretOffset };
-		}
+		planRequest = planRequest with { InsertText = insertion.Text, CaretOffsetInInsertText = insertion.CaretOffset };
 
 		CompletionCommitPlan plan = CompletionCommitPlanner.Plan(planRequest);
 
-		// The tabstop ranges describe the resolved text, so an adjustment that changed the text leaves them stale and the commit is plain text.
 		if (
-			request.Snippet is { } expansion
-			&& string.Equals(planRequest.InsertText, expansion.Text, StringComparison.Ordinal)
-			&& CompletionSnippetBuilder.Build(expansion) is { } snippet
+			request.AllowTabstopNavigation
+			&& insertion.Placeholders is { } placeholders
+			&& CompletionSnippetBuilder.Build(new SnippetExpansion(insertion.Text, placeholders)) is { } snippet
 		)
 		{
 			ApplyWithSnippet(textArea: request.TextArea, document, plan, snippet);
@@ -112,6 +99,35 @@ internal static class CompletionCommitEditApplier
 
 		if (plan.CaretOffset is int caretOffset)
 			request.TextArea.Caret.Offset = caretOffset;
+	}
+
+	private static CompletionInsertion PlanInsertion(CompletionCommitRequest request, ITextSnapshot snapshot, int replacementOffset)
+	{
+		CompletionInsertion planned = CompletionInsertionPlanner.Plan(
+			new CompletionInsertionPlanRequest(
+				snapshot,
+				replacementOffset,
+				Insertion: request.Insertion,
+				Mode: request.InsertTextMode,
+				IndentationUnit: request.TextArea.Options.IndentationString
+			)
+		);
+
+		if (request.AdjustInsertion is not { } adjustInsertion)
+			return planned;
+
+		CompletionInsertion adjusted = adjustInsertion(snapshot, replacementOffset, planned);
+
+		// A default insertion carries no text, which the planner would report as a null argument of its own;
+		// naming the hook keeps the host's error visible.
+		string adjustedText =
+			adjusted.Text ?? throw new InvalidOperationException("The completion insertion adjustment returned an insertion without text.");
+
+		// The placeholders of the planned insertion describe its own text, so they carry over only to an adjustment that left the text unchanged.
+		IReadOnlyList<SnippetPlaceholder>? placeholders =
+			adjusted.Placeholders ?? (string.Equals(adjustedText, planned.Text, StringComparison.Ordinal) ? planned.Placeholders : null);
+
+		return new CompletionInsertion(adjustedText, adjusted.CaretOffset) { Placeholders = placeholders };
 	}
 
 	// The other operations apply first, so no edit lands at the snippet's start or inside it while the editor's anchors stand there: an

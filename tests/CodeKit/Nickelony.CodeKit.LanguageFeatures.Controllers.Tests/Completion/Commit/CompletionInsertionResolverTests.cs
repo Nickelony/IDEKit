@@ -92,6 +92,22 @@ public sealed class CompletionInsertionResolverTests
 	}
 
 	[TestMethod]
+	public void Resolve_SnippetItem_CarriesThePlaceholdersOfItsExpansion()
+	{
+		var item = new CompletionItem("call") { InsertText = "call(${1:a}, ${2:b})$0", InsertTextFormat = CompletionInsertTextFormat.Snippet };
+
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
+
+		Assert.IsNotNull(insertion.Placeholders);
+		Assert.AreSequenceEqual([1, 2, 0], [.. insertion.Placeholders.Select(placeholder => placeholder.Index)]);
+		Assert.AreEqual(new TextRange(5, 1), insertion.Placeholders[0].Range);
+	}
+
+	[TestMethod]
+	public void Resolve_PlainItem_CarriesNoPlaceholders() =>
+		Assert.IsNull(CompletionInsertionResolver.Resolve(new CompletionItem("print") { InsertText = "print()" }).Placeholders);
+
+	[TestMethod]
 	public void Resolve_DefaultExpansion_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionInsertionResolver.Resolve(default(SnippetExpansion)));
 

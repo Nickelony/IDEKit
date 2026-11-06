@@ -89,6 +89,7 @@ internal static class CompletionResponseParser
 		string? insertText = itemPayload.InsertText;
 
 		CompletionInsertTextFormat insertTextFormat = CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
+		CompletionInsertTextMode insertTextMode = CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
 
 		string? detail = BuildDetail(itemPayload);
 		MarkupContent? description = BuildDescription(itemPayload);
@@ -110,6 +111,7 @@ internal static class CompletionResponseParser
 			ResolveCallback = resolveAsync,
 			TextEdit = textEdit,
 			InsertTextFormat = insertTextFormat,
+			InsertTextMode = insertTextMode,
 			Tags = CompletionItemTagConversion.FromProtocol(itemPayload),
 			CommitCharacters = BuildCommitCharacters(itemPayload.CommitCharacters),
 			AdditionalTextEdits = BuildAdditionalEdits(itemPayload.AdditionalTextEdits, lineMap),

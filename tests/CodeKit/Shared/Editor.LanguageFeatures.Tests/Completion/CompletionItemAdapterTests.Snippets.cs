@@ -132,7 +132,9 @@ public sealed partial class CompletionItemAdapterTests
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 4, Length = 2 }, EventArgs.Empty);
 
 		Assert.AreEqual(3, replacementOffset);
-		Assert.AreEqual(new CompletionInsertion(":rep(s, n)", CaretOffset: ":rep(s, n)".Length), received);
+		Assert.AreEqual(":rep(s, n)", received.Text);
+		Assert.AreEqual(":rep(s, n)".Length, received.CaretOffset);
+		Assert.IsNotNull(received.Placeholders);
 		Assert.AreEqual("obj:rep(s, n)", editor.Text);
 		Assert.AreEqual("s", editor.SelectedText);
 		Assert.IsTrue(IsInSnippetMode(editor));

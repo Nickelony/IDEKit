@@ -136,7 +136,7 @@ value counts as unset. `Tags` is the union of both:
 | `Detail` | resolved when non-blank |
 | `Documentation` (text and kind) | resolved when the resolved documentation is non-blank |
 | `Kind` | resolved when the resolved item explicitly set one |
-| `TextEdit`, `SortText` | adopted only when the current item lacks them |
+| `TextEdit`, `SortText`, `InsertTextMode` | adopted only when the current item lacks them |
 | `InsertTextFormat` | resolved when the resolved item explicitly set one |
 | `Tags` | union of both |
 | `CommitCharacters`, `AdditionalTextEdits` | adopted only when the current item has none |

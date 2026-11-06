@@ -11,6 +11,7 @@ internal sealed class CompletionItemDefaultsApplier
 {
 	private readonly Lazy<IReadOnlyList<string>?>? _commitCharacters;
 	private readonly Lazy<InsertTextFormat?>? _insertTextFormat;
+	private readonly Lazy<InsertTextMode?>? _insertTextMode;
 	private readonly Lazy<JsonElement>? _data;
 	private readonly Lazy<CompletionTextEditPayload?>? _textEdit;
 
@@ -23,6 +24,9 @@ internal sealed class CompletionItemDefaultsApplier
 
 		if (TryGetNonNullProperty(itemDefaults, "insertTextFormat", out JsonElement insertTextFormat))
 			_insertTextFormat = ReadOnce(() => insertTextFormat.Deserialize<InsertTextFormat?>(options));
+
+		if (TryGetNonNullProperty(itemDefaults, "insertTextMode", out JsonElement insertTextMode))
+			_insertTextMode = ReadOnce(() => insertTextMode.Deserialize<InsertTextMode?>(options));
 
 		// The default data element is owned by the response document, which is disposed when the read ends, so
 		// it is cloned into an independent element before it is stored on a payload.
@@ -47,6 +51,7 @@ internal sealed class CompletionItemDefaultsApplier
 	{
 		IReadOnlyList<string>? commitCharacters = item.CommitCharacters;
 		InsertTextFormat? insertTextFormat = item.InsertTextFormat;
+		InsertTextMode? insertTextMode = item.InsertTextMode;
 		CompletionTextEditPayload? textEdit = item.TextEdit;
 		IDictionary<string, JsonElement>? extensionData = item.ExtensionData;
 		bool applied = false;
@@ -60,6 +65,12 @@ internal sealed class CompletionItemDefaultsApplier
 		if (_insertTextFormat is not null && !HasNonNullProperty(itemElement, "insertTextFormat"))
 		{
 			insertTextFormat = _insertTextFormat.Value;
+			applied = true;
+		}
+
+		if (_insertTextMode is not null && !HasNonNullProperty(itemElement, "insertTextMode"))
+		{
+			insertTextMode = _insertTextMode.Value;
 			applied = true;
 		}
 
@@ -85,6 +96,7 @@ internal sealed class CompletionItemDefaultsApplier
 			{
 				CommitCharacters = commitCharacters,
 				InsertTextFormat = insertTextFormat,
+				InsertTextMode = insertTextMode,
 				TextEdit = textEdit,
 				ExtensionData = extensionData,
 			}

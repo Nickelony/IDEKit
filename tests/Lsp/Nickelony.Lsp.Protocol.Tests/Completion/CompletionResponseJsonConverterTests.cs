@@ -643,6 +643,47 @@ public sealed class CompletionResponseJsonConverterTests
 	}
 
 	[TestMethod]
+	public void Deserialize_InsertTextModeDefault_FillsTheItemsThatCarryNone()
+	{
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			"""
+			{
+			  "itemDefaults": { "insertTextMode": 1 },
+			  "items": [
+			    { "label": "inherits" },
+			    { "label": "null-mode", "insertTextMode": null },
+			    { "label": "own-mode", "insertTextMode": 2 }
+			  ]
+			}
+			"""
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Items);
+		Assert.HasCount(3, response.Items);
+		Assert.AreEqual(InsertTextMode.AsIs, response.Items[0].InsertTextMode);
+		Assert.AreEqual(InsertTextMode.AsIs, response.Items[1].InsertTextMode);
+		Assert.AreEqual(InsertTextMode.AdjustIndentation, response.Items[2].InsertTextMode);
+	}
+
+	[TestMethod]
+	public void Deserialize_ListWithoutAnInsertTextModeDefault_LeavesTheModeOfAnItemUnset()
+	{
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			"""
+			{
+			  "itemDefaults": { "insertTextFormat": 2 },
+			  "items": [ { "label": "plain" } ]
+			}
+			"""
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Items);
+		Assert.IsNull(response.Items[0].InsertTextMode);
+	}
+
+	[TestMethod]
 	public void Deserialize_ItemMembers_WinOverTheListDefaultsOneMemberAtATime()
 	{
 		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(

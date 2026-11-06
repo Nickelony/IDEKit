@@ -18,6 +18,7 @@ internal static class CompletionItemMerge
 		CompletionItemKind kind = resolvedItem._kind ?? item.Kind;
 		CompletionTextEdit? textEdit = item.TextEdit ?? resolvedItem.TextEdit;
 		CompletionInsertTextFormat insertTextFormat = resolvedItem._insertTextFormat ?? item.InsertTextFormat;
+		CompletionInsertTextMode? insertTextMode = item._insertTextMode ?? resolvedItem._insertTextMode;
 		string? sortText = item.SortText ?? resolvedItem.SortText;
 		IReadOnlyList<CompletionItemTag> tags = MergeTags(item._tags, resolvedItem._tags);
 		IReadOnlyList<string> commitCharacters = item._commitCharacters.Count == 0 ? resolvedItem._commitCharacters : item._commitCharacters;
@@ -28,22 +29,24 @@ internal static class CompletionItemMerge
 		string? insertText = item.TextEdit is null && item._insertText is null ? resolvedItem._insertText : item._insertText;
 		string? filterText = item._filterText ?? resolvedItem._filterText;
 
-		if (
+		bool sameDisplay =
 			string.Equals(detail, item.Detail, StringComparison.Ordinal)
 			&& Equals(documentation, item.Documentation)
 			&& kind == item.Kind
-			&& textEdit == item.TextEdit
+			&& ReferenceEquals(tags, item._tags);
+
+		bool sameCommit =
+			textEdit == item.TextEdit
 			&& insertTextFormat == item.InsertTextFormat
+			&& insertTextMode == item._insertTextMode
 			&& string.Equals(sortText, item.SortText, StringComparison.Ordinal)
-			&& ReferenceEquals(tags, item._tags)
 			&& ReferenceEquals(commitCharacters, item._commitCharacters)
 			&& ReferenceEquals(additionalTextEdits, item._additionalTextEdits)
 			&& string.Equals(insertText, item._insertText, StringComparison.Ordinal)
-			&& string.Equals(filterText, item._filterText, StringComparison.Ordinal)
-		)
-		{
+			&& string.Equals(filterText, item._filterText, StringComparison.Ordinal);
+
+		if (sameDisplay && sameCommit)
 			return item;
-		}
 
 		CompletionItem merged = new(item)
 		{
@@ -54,6 +57,7 @@ internal static class CompletionItemMerge
 			_filterText = filterText,
 			_textEdit = textEdit,
 			_insertTextFormat = insertTextFormat,
+			_insertTextMode = insertTextMode,
 			_sortText = sortText,
 			_tags = tags,
 			_commitCharacters = commitCharacters,
