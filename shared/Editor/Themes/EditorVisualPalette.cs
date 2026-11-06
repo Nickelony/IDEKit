@@ -1,12 +1,14 @@
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
@@ -41,6 +43,9 @@ public sealed record EditorVisualPalette
 	/// <summary>The pen for hint underlines, or <see langword="null"/> to keep the renderer's pen.</summary>
 	public Pen? HintPen { get; init; }
 
+	/// <summary>The pen for the indentation guides, or <see langword="null"/> to keep the renderer's pen.</summary>
+	public Pen? IndentationGuidePen { get; init; }
+
 	/// <summary>The brush for the bookmark icon, or <see langword="null"/> to keep the margin's brush.</summary>
 	public Brush? BookmarkBrush { get; init; }
 
@@ -68,6 +73,17 @@ public sealed record EditorVisualPalette
 
 		if (HintPen is { } hintPen)
 			renderer.HintPen = hintPen;
+	}
+
+	/// <summary>Assigns <see cref="IndentationGuidePen"/> to <see cref="IndentationGuideRenderer.Pen"/> when it is set.</summary>
+	/// <param name="renderer">The renderer whose pen the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="renderer"/> is <see langword="null"/>.</exception>
+	public void Apply(IndentationGuideRenderer renderer)
+	{
+		ArgumentNullException.ThrowIfNull(renderer);
+
+		if (IndentationGuidePen is { } guidePen)
+			renderer.Pen = guidePen;
 	}
 
 	/// <summary>Assigns <see cref="BookmarkBrush"/> to <see cref="LineStatusIconMarginBase.IconBrush"/> of the margin when it is set.</summary>

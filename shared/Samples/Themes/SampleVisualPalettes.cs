@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -29,6 +30,8 @@ internal static class SampleVisualPalettes
 			HintPen = new Pen(theme.LineNumber.ToBrush(), UnderlineThickness) { DashStyle = new DashStyle([1.0, 3.0], 0.0) },
 			BookmarkBrush = theme.Function.ToBrush(),
 			ChangeMarkerBrush = theme.Keyword.ToBrush(),
+			// The guides sit between the line numbers and the background, so they read as dim in either theme.
+			IndentationGuidePen = new Pen(ArgbColor.Blend(theme.LineNumber, theme.Background, 0.55).ToBrush(), 1.0),
 		};
 	}
 }

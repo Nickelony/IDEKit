@@ -235,10 +235,11 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 
 ## Theming the visuals
 
-`BookmarkMargin`, `ChangeMarkerMargin` and `DiagnosticsRenderer` start with sample colors, so they show without
-configuration. `EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes` (`...Avalonia.Themes` for Avalonia) holds the
-brushes and pens of a host's theme, and each `Apply` overload assigns them to one visual through the setters that the
-visual already has (`LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush` and the pens of the renderer):
+`BookmarkMargin`, `ChangeMarkerMargin`, `DiagnosticsRenderer` and `IndentationGuideRenderer` start with sample
+colors, so they show without configuration. `EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes`
+(`...Avalonia.Themes` for Avalonia) holds the brushes and pens of a host's theme, and each `Apply` overload
+assigns them to one visual through the setters that the visual already has
+(`LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush` and the pens of the renderers):
 
 ```csharp
 var palette = new EditorVisualPalette
@@ -289,6 +290,21 @@ editor.ConvertIndentationToTabs();
   host can show a detected value differently from a default.
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
   editor.
+
+`IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
+
+```csharp
+var guides = new IndentationGuideRenderer();
+editor.TextArea.TextView.BackgroundRenderers.Add(guides);
+```
+
+- A guide sits at each indentation level that a line's leading whitespace reaches, so a tab advances to the
+  next level, and a whitespace-only line keeps the guides of the block around it. `Options.IndentationSize`
+  sets the columns of one level.
+- The renderer starts with a sample pen. Assign `Pen` for the host's theme and invalidate the view afterwards,
+  for example with `TextView.Redraw()`, because a new pen does not redraw by itself. An `EditorVisualPalette`
+  assigns the pen of a theme in one call.
+- The guides draw in the background layer, so the text and the selection cover them.
 
 ## Line terminators
 

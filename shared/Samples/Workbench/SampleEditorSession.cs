@@ -61,6 +61,7 @@ internal sealed class SampleEditorSession : IDisposable
 		Editing = new SampleEditingFeatures(editor, Kind);
 		Search = new SampleSearch(editor);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
+		IndentationGuides = new SampleIndentationGuides(editor);
 		Language = CreateLanguage(features);
 
 		ApplyEditorColors(theme);
@@ -81,6 +82,8 @@ internal sealed class SampleEditorSession : IDisposable
 	internal SampleSearch Search { get; }
 
 	internal SampleLineStatus LineStatus { get; }
+
+	internal SampleIndentationGuides IndentationGuides { get; }
 
 	internal SampleLanguageSession Language { get; private set; }
 
@@ -141,6 +144,7 @@ internal sealed class SampleEditorSession : IDisposable
 	{
 		Language.Dispose();
 		LineStatus.Dispose();
+		IndentationGuides.Dispose();
 		_highlighting?.Dispose();
 	}
 
@@ -181,5 +185,6 @@ internal sealed class SampleEditorSession : IDisposable
 		Editor.TextArea.SelectionBrush = theme.Selection.ToBrush();
 
 		LineStatus.ApplyTheme(theme);
+		IndentationGuides.ApplyTheme(theme);
 	}
 }

@@ -1,0 +1,213 @@
+﻿#if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Media;
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Indentation;
+using Pen = Avalonia.Media.IPen;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Indentation;
+using Pen = System.Windows.Media.Pen;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>The shared <see cref="IndentationGuideRenderer"/> scenarios that run identically across the editor bindings.</summary>
+/// <remarks>
+/// A binding supplies the draw-capture and frozen-pen hooks below, because one engine records a <c>DrawingGroup</c> of a
+/// <c>DrawingVisual</c> and the other records into a <c>DrawingGroup</c> directly.
+/// </remarks>
+public abstract class IndentationGuideRendererTestsBase
+{
+	/// <summary>Runs the renderer's draw pass into a captured drawing, so the recorded guides can be inspected.</summary>
+	/// <param name="renderer">The renderer to run.</param>
+	/// <param name="textView">The text view to draw against.</param>
+	/// <returns>The captured drawing, or <see langword="null"/> when nothing was drawn.</returns>
+	protected abstract DrawingGroup? Render(IndentationGuideRenderer renderer, TextView textView);
+
+	/// <summary>Creates a frozen pen of the given color.</summary>
+	/// <param name="color">The pen color.</param>
+	/// <returns>The created pen.</returns>
+	protected abstract Pen CreatePen(Color color);
+
+	[TestMethod]
+	public void Draw_UnindentedLine_DrawsNothing()
+	{
+		var editor = new TextEditor { Document = new TextDocument("x"), FontSize = 12.0 };
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Assert.IsEmpty(ReadGuides(Render(renderer, editor.TextArea.TextView)));
+	}
+
+	[TestMethod]
+	public void Draw_LineIndentedByOneLevel_DrawsOneGuideAtTheLeftEdge()
+	{
+		var editor = new TextEditor { Document = new TextDocument("    x"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
+
+		Assert.HasCount(1, guides);
+		Assert.AreEqual(0.0, guides[0].X, 1.0);
+		Assert.IsGreaterThan(0.0, guides[0].Bottom - guides[0].Top);
+	}
+
+	[TestMethod]
+	public void Draw_LineIndentedByTwoLevels_DrawsAGuidePerLevel()
+	{
+		var editor = new TextEditor { Document = new TextDocument("        x"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
+
+		Assert.HasCount(2, guides);
+
+		// The second level sits one indentation step right of the first, and the deepest guide stays left of the text.
+		Assert.AreEqual(4 * editor.TextArea.TextView.WideSpaceWidth, guides[1].X - guides[0].X, 1.0);
+	}
+
+	[TestMethod]
+	public void Draw_LineIndentedWithATab_CountsTheTabToTheNextIndentationStop()
+	{
+		var editor = new TextEditor { Document = new TextDocument("\tx"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
+
+		Assert.HasCount(1, guides);
+		Assert.AreEqual(0.0, guides[0].X, 1.0);
+	}
+
+	[TestMethod]
+	public void Draw_UsesTheIndentationSizeOfTheView()
+	{
+		const string Text = "    x";
+
+		var fourColumnEditor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		fourColumnEditor.Options.IndentationSize = 4;
+
+		using HostWindow fourColumnWindow = TestHost.ShowInHostWindow(fourColumnEditor);
+
+		var twoColumnEditor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		twoColumnEditor.Options.IndentationSize = 2;
+
+		using HostWindow twoColumnWindow = TestHost.ShowInHostWindow(twoColumnEditor);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Assert.HasCount(1, ReadGuides(Render(renderer, fourColumnEditor.TextArea.TextView)));
+		Assert.HasCount(2, ReadGuides(Render(renderer, twoColumnEditor.TextArea.TextView)));
+	}
+
+	[TestMethod]
+	public void Draw_WhitespaceOnlyLineBetweenIndentedLines_KeepsTheGuidesOfTheBlock()
+	{
+		var editor = new TextEditor { Document = new TextDocument("    a\r\n\r\n    b"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.HasCount(3, editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
+
+		Assert.HasCount(3, guides);
+		Assert.AreEqual(3, guides.Select(static guide => guide.Top).Distinct().Count());
+	}
+
+	[TestMethod]
+	public void Draw_WhitespaceOnlyLineAtTheTopOfTheDocument_DrawsNoGuideForIt()
+	{
+		var editor = new TextEditor { Document = new TextDocument("\r\n    x"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.HasCount(2, editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
+
+		Assert.HasCount(1, guides);
+		double secondLineTop = editor.TextArea.TextView.VisualLines[1].VisualTop - editor.TextArea.TextView.ScrollOffset.Y;
+
+		Assert.AreEqual(secondLineTop, guides[0].Top, 1.0);
+	}
+
+	[TestMethod]
+	public void Draw_UsesTheAssignedPen()
+	{
+		var editor = new TextEditor { Document = new TextDocument("    x"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Pen pen = CreatePen(Colors.Red);
+		var renderer = new IndentationGuideRenderer { Pen = pen };
+
+		DrawingGroup? drawing = Render(renderer, editor.TextArea.TextView);
+
+		Assert.IsNotNull(drawing);
+		Assert.HasCount(1, drawing.Children);
+		Assert.AreSame(pen, ((GeometryDrawing)drawing.Children[0]).Pen);
+	}
+
+	[TestMethod]
+	public void Draw_WithoutAVisualLineState_DrawsNothing() =>
+		Assert.IsEmpty(ReadGuides(Render(new IndentationGuideRenderer(), new TextView())));
+
+	private static Guide[] ReadGuides(DrawingGroup? drawing)
+	{
+		if (drawing is null)
+			return [];
+
+		return
+		[
+			.. drawing.Children
+				.OfType<GeometryDrawing>()
+				.Select(static guide =>
+				{
+					Rect bounds = guide.Geometry!.Bounds;
+					return new Guide(bounds.X, bounds.Top, bounds.Bottom);
+				}),
+		];
+	}
+
+	private readonly record struct Guide(double X, double Top, double Bottom);
+}

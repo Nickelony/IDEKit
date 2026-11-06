@@ -3,6 +3,7 @@ using Avalonia.Media;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 
@@ -13,6 +14,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 
@@ -42,6 +44,17 @@ public abstract class EditorVisualPaletteTestsBase
 		Assert.AreSame(palette.WarningPen, renderer.WarningPen);
 		Assert.AreSame(palette.InformationPen, renderer.InformationPen);
 		Assert.AreSame(palette.HintPen, renderer.HintPen);
+	}
+
+	[TestMethod]
+	public void Apply_ToAnIndentationGuideRenderer_AssignsTheGuidePen()
+	{
+		EditorVisualPalette palette = new() { IndentationGuidePen = CreatePen(Colors.Gray) };
+		var renderer = new IndentationGuideRenderer();
+
+		palette.Apply(renderer);
+
+		Assert.AreSame(palette.IndentationGuidePen, renderer.Pen);
 	}
 
 	[TestMethod]
@@ -98,6 +111,7 @@ public abstract class EditorVisualPaletteTestsBase
 	public void Apply_AnEmptyPalette_LeavesEveryVisualWithItsSampleColors()
 	{
 		var renderer = new DiagnosticsRenderer(new TextView());
+		var guides = new IndentationGuideRenderer();
 
 		BookmarkMargin bookmarks = CreateBookmarkMargin();
 		ChangeMarkerMargin changes = CreateChangeMarkerMargin();
@@ -105,6 +119,7 @@ public abstract class EditorVisualPaletteTestsBase
 		EditorVisualPalette palette = new();
 
 		palette.Apply(renderer);
+		palette.Apply(guides);
 		palette.Apply(bookmarks);
 		palette.Apply(changes);
 
@@ -112,6 +127,7 @@ public abstract class EditorVisualPaletteTestsBase
 		Assert.AreSame(DiagnosticsRenderer.SampleWarningPen, renderer.WarningPen);
 		Assert.AreSame(DiagnosticsRenderer.SampleInformationPen, renderer.InformationPen);
 		Assert.AreSame(DiagnosticsRenderer.SampleHintPen, renderer.HintPen);
+		Assert.AreSame(IndentationGuideRenderer.SamplePen, guides.Pen);
 		Assert.AreSame(BookmarkMargin.SampleIconBrush, bookmarks.IconBrush);
 		Assert.AreSame(ChangeMarkerMargin.SampleMarkerBrush, changes.MarkerBrush);
 	}
@@ -122,6 +138,7 @@ public abstract class EditorVisualPaletteTestsBase
 		EditorVisualPalette palette = new();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => palette.Apply((DiagnosticsRenderer)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => palette.Apply((IndentationGuideRenderer)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => palette.Apply((BookmarkMargin)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => palette.Apply((ChangeMarkerMargin)null!));
 	}

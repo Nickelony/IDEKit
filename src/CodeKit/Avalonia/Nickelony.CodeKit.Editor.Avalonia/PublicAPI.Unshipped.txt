@@ -73,6 +73,12 @@ Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Named
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Properties.get -> System.Collections.Generic.IDictionary<string!, string!>!
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> void
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.RuleSetChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer
+Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.Draw(AvaloniaEdit.Rendering.TextView! textView, Avalonia.Media.DrawingContext! drawingContext) -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.IndentationGuideRenderer() -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
+Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.Pen.get -> Avalonia.Media.IPen!
+Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.Pen.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PolicyIndentationStrategy
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PolicyIndentationStrategy.IndentLine(AvaloniaEdit.Document.TextDocument! document, AvaloniaEdit.Document.DocumentLine! line) -> void
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PolicyIndentationStrategy.IndentLines(AvaloniaEdit.Document.TextDocument! document, int beginLine, int endLine) -> void
@@ -156,6 +162,7 @@ Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.<Clone>$() -> Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette!
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin! margin) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer! renderer) -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer! renderer) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin! margin) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BookmarkBrush.get -> Avalonia.Media.IBrush?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BookmarkBrush.init -> void
@@ -167,6 +174,8 @@ Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ErrorPen.get -> Ava
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ErrorPen.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.HintPen.get -> Avalonia.Media.IPen?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.HintPen.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.IndentationGuidePen.get -> Avalonia.Media.IPen?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.IndentationGuidePen.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.get -> Avalonia.Media.IPen?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.get -> Avalonia.Media.IPen?
@@ -201,6 +210,7 @@ static Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditingExtensions.Sel
 static Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditingExtensions.TryReplaceFirstMatchingLine(this AvaloniaEdit.TextEditor! textEditor, System.Func<string!, string?>! replacementSelector, Nickelony.CodeKit.Text.Editing.LineScrollingMode scrollToLine = Nickelony.CodeKit.Text.Editing.LineScrollingMode.ScrollToLine, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorLineTerminatorExtensions.ConvertLineTerminators(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.LineTerminatorStyle style, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition!
+static Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.SamplePen.get -> Avalonia.Media.IPen!
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtensions.ConvertIndentationToSpaces(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtensions.ConvertIndentationToTabs(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtensions.DetectIndentation(this AvaloniaEdit.TextEditor! textEditor, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
