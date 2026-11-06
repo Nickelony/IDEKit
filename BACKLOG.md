@@ -1853,21 +1853,6 @@ Done when a test describes a typed command and reads a `result` schema that matc
 result has no `result` member, and a call with two ids answers both, with an unknown id answering `NotFound` and not
 hiding the other.
 
-### AGENT-9 - Failures that tell the caller what to do
-**P3 · feature**
-
-A handler that rejects an argument after it bound, such as a room id that does not exist, can only throw, and the runner
-ends the run as `Failed`, which reads as a defect of the host. Let a handler-side exception end a run as
-`InvalidArguments` with its message as the reason, as `CommandUnavailableException` does for `Unavailable`. A new exception
-type does it, so a handler that throws any other exception still ends as `Failed`.
-
-The bridge refuses a preset with "Run that command", because the descriptor does not expose the command that the preset
-fills in. Add a public `CommandDescriptor.PresetTargetId`, `null` for a command that is not a preset, and name the id in
-the refusal. Additive.
-
-Done when a test ends a run as `InvalidArguments` from inside a handler, and a bridge test reads the id of the target
-command in the refusal of a preset.
-
 ### AGENT-10 - A bridge event for a connected agent
 **P3 · feature**
 

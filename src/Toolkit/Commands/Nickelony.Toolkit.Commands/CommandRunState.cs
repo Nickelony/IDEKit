@@ -141,6 +141,10 @@ internal sealed class CommandRunState(
 		{
 			result = new CommandRunResult(CommandRunOutcome.Unavailable, message: exception.Message, exception: exception.InnerException);
 		}
+		catch (CommandInvalidArgumentsException exception)
+		{
+			result = new CommandRunResult(CommandRunOutcome.InvalidArguments, message: exception.Message, exception: exception.InnerException);
+		}
 		catch (Exception exception)
 		{
 			result = Failed(exception.Message, exception);

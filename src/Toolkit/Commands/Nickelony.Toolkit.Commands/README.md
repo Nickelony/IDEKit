@@ -71,7 +71,7 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
 ## Remarks
 
 - **Targets are parameters.** A record names its targets, and the selection only fills an omitted one. A member without a default value is `required` in the schema, even when its type is nullable.
-- **A run never throws.** It ends as `Completed`, `Canceled`, `Unavailable`, `NotFound`, `InvalidArguments` or `Failed`, and `Unavailable` carries a reason that says what to change.
+- **A run never throws.** It ends as `Completed`, `Canceled`, `Unavailable`, `NotFound`, `InvalidArguments` or `Failed`, and `Unavailable` and `InvalidArguments` carry a reason that says what to change. A handler throws `CommandUnavailableException` or `CommandInvalidArgumentsException` to choose one of them, and any other exception it throws is `Failed`.
 - **A command answers with data**, such as the id of a room it created, so a caller sees what it changed.
 - **One run is one undo step.** `CommandRunnerOptions.UndoScopeFactory` opens it, and `Dispatcher` makes handlers start on the UI thread whichever thread calls. A WPF or Avalonia host passes `UiDispatcher.FromCurrent()` of `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`.
 - **A command declares what a surface asks about it.** `WithAvailability` tells a key, a menu and the palette whether a run with no arguments can start, `runner.CanRun(id)` answers from it, and `WithDescription` tells an agent what the command does and when to prefer it.

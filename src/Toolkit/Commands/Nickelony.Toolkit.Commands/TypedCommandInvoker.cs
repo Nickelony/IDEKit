@@ -11,7 +11,7 @@ internal sealed class TypedCommandInvoker<TArguments, TResult>(Func<TArguments, 
 	// The runner binds a request with no arguments as an empty object, so binding that object answers the question exactly.
 	private readonly Lazy<bool> _bindsWithoutArguments = new(static () => CommandJson.TryBind<TArguments>(null, out _, out _));
 
-	internal override bool IsPreset => false;
+	internal override string? PresetTargetId => null;
 
 	internal override Type ArgumentsType => typeof(TArguments);
 

@@ -54,7 +54,13 @@ public sealed class CommandDescriptor
 	public string? Description { get; }
 
 	/// <summary>Whether the command is a preset of another command, with its arguments filled in.</summary>
-	public bool IsPreset => _invoker.IsPreset;
+	public bool IsPreset => PresetTargetId is not null;
+
+	/// <summary>The id of the command that a preset runs, or <see langword="null"/> when the command is not a preset.</summary>
+	/// <remarks>
+	/// The catalog may not list the target, because a preset runs it either way.
+	/// </remarks>
+	public string? PresetTargetId => _invoker.PresetTargetId;
 
 	/// <summary>Whether a request that sends no arguments binds, so a key, a menu or a palette entry can run the command.</summary>
 	/// <remarks>
@@ -81,7 +87,8 @@ public sealed class CommandDescriptor
 	/// or <typeparamref name="TArguments"/> does not serialize as a JSON object, so no request could bind it.
 	/// </exception>
 	/// <remarks>
-	/// A handler that cannot run now throws <see cref="CommandUnavailableException"/>.
+	/// A handler that cannot run now throws <see cref="CommandUnavailableException"/>, and one that rejects an argument that bound, such as the id
+	/// of a room that does not exist, throws <see cref="CommandInvalidArgumentsException"/>.
 	/// </remarks>
 	public static CommandDescriptor Create<TArguments, TResult>(
 		string id,
@@ -173,7 +180,7 @@ public sealed class CommandDescriptor
 			);
 		}
 
-		CommandDescriptor preset = Build(id, target.Kind, new PresetCommandInvoker(target._invoker, arguments));
+		CommandDescriptor preset = Build(id, target.Kind, new PresetCommandInvoker(target.Id, target._invoker, arguments));
 
 		return target._availability is { } availability ? preset.WithAvailability(availability) : preset;
 	}

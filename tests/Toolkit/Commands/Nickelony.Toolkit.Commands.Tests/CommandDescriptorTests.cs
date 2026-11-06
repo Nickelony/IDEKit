@@ -275,6 +275,16 @@ public sealed class CommandDescriptorTests
 	}
 
 	[TestMethod]
+	public void PresetTargetId_IsTheIdOfTheTargetOfAPresetAndNullOtherwise()
+	{
+		var preset = CommandDescriptor.Preset("rooms.rotateClockwise", s_rotate, new TestCommands.RotateRoomsArguments(-1));
+
+		Assert.AreEqual(s_rotate.Id, preset.PresetTargetId);
+		Assert.AreEqual(s_rotate.Id, preset.WithTitle("Rotate clockwise").PresetTargetId, "A copy keeps the target.");
+		Assert.IsNull(s_rotate.PresetTargetId);
+	}
+
+	[TestMethod]
 	public void Preset_AQueryTarget_KeepsTheKind()
 	{
 		CommandDescriptor read = TestCommands.Rotate(() => [1], CommandKind.Query);

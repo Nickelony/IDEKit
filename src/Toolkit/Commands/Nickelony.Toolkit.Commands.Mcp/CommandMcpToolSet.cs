@@ -308,17 +308,28 @@ internal sealed class CommandMcpToolSet(
 		);
 	}
 
-	private bool IsOffered(CommandDescriptor descriptor) => RefusalReason(descriptor) is null && isExposed(descriptor);
+	// The rule is asked only for a command that is not refused, and a refused command is never offered.
+	private bool IsOffered(CommandDescriptor descriptor) => !IsRefused(descriptor) && isExposed(descriptor);
 
 	// A preset hides arguments an agent can pass itself, and an interactive command needs a person who is not there.
-	private static string? RefusalReason(CommandDescriptor descriptor)
+	private static bool IsRefused(CommandDescriptor descriptor) => descriptor.IsPreset || descriptor.Kind == CommandKind.Interactive;
+
+	private string? RefusalReason(CommandDescriptor descriptor)
 	{
-		if (descriptor.IsPreset)
-			return "is a preset, which fills in the arguments of another command for a key or a menu. Run that command and pass the arguments yourself.";
+		if (descriptor.PresetTargetId is { } targetId)
+			return $"is a preset, which fills in the arguments of another command for a key or a menu. {PresetAdvice(targetId)}";
 
 		return descriptor.Kind == CommandKind.Interactive
 			? "is interactive, which means it needs a person at the application, so an agent cannot run it."
 			: null;
+	}
+
+	// The target is named only when the agent can run it, so a refusal does not reveal an id the rule hides or an interactive command.
+	private string PresetAdvice(string targetId)
+	{
+		return runner.Catalog.TryGetDescriptor(targetId, out CommandDescriptor? target) && IsOffered(target)
+			? $"Run '{targetId}' and pass the arguments yourself."
+			: "The command it fills in is not available to an agent.";
 	}
 
 	private static bool Matches(CommandDescriptor descriptor, string[] words)

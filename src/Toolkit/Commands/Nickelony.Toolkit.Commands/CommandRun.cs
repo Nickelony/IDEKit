@@ -132,6 +132,9 @@ public enum CommandRunOutcome
 	/// <summary>
 	/// The arguments are no valid JSON object for the command, and <see cref="CommandRunResult.Message"/> names the field at fault.
 	/// </summary>
+	/// <remarks>
+	/// A handler that rejects an argument which bound throws <see cref="CommandInvalidArgumentsException"/> to end the run this way.
+	/// </remarks>
 	InvalidArguments = 5,
 
 	/// <summary>The handler threw, or the run could not serialize its answer or manage its undo step.</summary>
@@ -173,8 +176,8 @@ public sealed class CommandRunResult
 	public string? Message { get; }
 
 	/// <summary>
-	/// The exception that failed the run, the cause given to the <see cref="CommandUnavailableException"/> of an unavailable run,
-	/// or <see langword="null"/>.
+	/// The exception that failed the run, the cause given to the <see cref="CommandUnavailableException"/> of an unavailable run
+	/// or to the <see cref="CommandInvalidArgumentsException"/> of an invalid one, or <see langword="null"/>.
 	/// </summary>
 	public Exception? Exception { get; }
 

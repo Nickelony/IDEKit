@@ -20,12 +20,16 @@ Nickelony.Toolkit.Commands.CommandDescriptor.Id.get -> string!
 Nickelony.Toolkit.Commands.CommandDescriptor.IsPreset.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.Kind.get -> Nickelony.Toolkit.Commands.CommandKind
 Nickelony.Toolkit.Commands.CommandDescriptor.ParameterSchema.get -> System.Text.Json.JsonElement
+Nickelony.Toolkit.Commands.CommandDescriptor.PresetTargetId.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.RunsWithoutArguments.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.Title.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.WithAvailability(System.Func<string?>! getUnavailableReason) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithCategory(string! category) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithDescription(string! description) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithTitle(string! title) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandInvalidArgumentsException
+Nickelony.Toolkit.Commands.CommandInvalidArgumentsException.CommandInvalidArgumentsException(string! reason) -> void
+Nickelony.Toolkit.Commands.CommandInvalidArgumentsException.CommandInvalidArgumentsException(string! reason, System.Exception? innerException) -> void
 Nickelony.Toolkit.Commands.CommandKind
 Nickelony.Toolkit.Commands.CommandKind.Action = 2 -> Nickelony.Toolkit.Commands.CommandKind
 Nickelony.Toolkit.Commands.CommandKind.Interactive = 3 -> Nickelony.Toolkit.Commands.CommandKind

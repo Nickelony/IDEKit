@@ -5,7 +5,8 @@ namespace Nickelony.Toolkit.Commands;
 /// <summary>Binds JSON to the arguments of one command, starts its handler and serializes its answer, with the types erased.</summary>
 internal abstract class CommandInvoker
 {
-	internal abstract bool IsPreset { get; }
+	/// <summary>The id of the command that a preset fills in, or <see langword="null"/> when this is not a preset.</summary>
+	internal abstract string? PresetTargetId { get; }
 
 	internal abstract Type ArgumentsType { get; }
 

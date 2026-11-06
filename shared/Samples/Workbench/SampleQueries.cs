@@ -138,7 +138,7 @@ internal sealed class SampleQueries
 	internal static void RequireNonNegative(int value, string name)
 	{
 		if (value < 0)
-			throw new CommandUnavailableException($"{name} must not be negative.");
+			throw new CommandInvalidArgumentsException($"{name} must not be negative.");
 	}
 
 	internal static SamplePosition PositionAt(TextLineMap map, int offset)

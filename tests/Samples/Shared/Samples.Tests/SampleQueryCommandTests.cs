@@ -426,7 +426,7 @@ public sealed class SampleQueryCommandTests
 	}
 
 	[TestMethod]
-	public async Task EveryQuery_ANegativeBound_IsUnavailableWithAReason()
+	public async Task EveryQuery_ANegativeBound_IsInvalidArgumentsWithAReason()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -438,9 +438,10 @@ public sealed class SampleQueryCommandTests
 				CommandRunResult document = await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":-1}""");
 				CommandRunResult diagnostics = await ReadAsync(workbench, SampleCommandIds.ReadDiagnostics, """{"maxCount":-1}""");
 
-				Assert.AreEqual(CommandRunOutcome.Unavailable, document.Outcome);
+				Assert.AreEqual(CommandRunOutcome.InvalidArguments, document.Outcome);
 				Assert.AreEqual("maxTextLength must not be negative.", document.Message);
-				Assert.AreEqual("maxCount must not be negative.", diagnostics.Message);
+				Assert.AreEqual(CommandRunOutcome.InvalidArguments, diagnostics.Outcome);
+					Assert.AreEqual("maxCount must not be negative.", diagnostics.Message);
 			}
 		);
 	}

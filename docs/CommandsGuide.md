@@ -203,13 +203,18 @@ the message of the example above. The run ends as `Unavailable`, and the caller 
 that comes from a failure, such as a refused write, keeps the failure as the inner exception, and the result reports it as
 `Exception`.
 
+A handler that rejects an argument which bound, such as the id of a room the level lacks, throws
+`CommandInvalidArgumentsException` with a reason that names the argument and says what to pass. The run ends as
+`InvalidArguments` and the caller reads the reason from `Message`, as for an argument that does not bind. Any other
+exception a handler throws ends the run as `Failed`, which tells the caller of a defect of the host.
+
 | Outcome | The run ended because | The caller |
 | --- | --- | --- |
 | `Completed` | The handler returned. `Value` holds its answer. | Reads the answer. |
 | `Canceled` | The caller's token was canceled before the handler started or while it ran. | Asked for it. |
 | `Unavailable` | The state the command needs is missing, the availability check names a reason, or the dispatcher refused the work. `Message` says why. | Changes the state and tries again. |
 | `NotFound` | The catalog holds no command with the id. | Fixes the id. |
-| `InvalidArguments` | The arguments do not bind. `Message` names the field. | Fixes the arguments. |
+| `InvalidArguments` | The arguments do not bind, or the handler rejected one that bound. `Message` names the field. | Fixes the arguments. |
 | `Failed` | The handler threw, or the answer or the undo step failed. `Exception` holds the cause. | Reports a defect. |
 
 ```csharp
@@ -544,7 +549,8 @@ stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed`
 
 The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits them, and
 `describe_command` and `run_command` answer `Refused` with the reason, without starting the command. An interactive
-command needs a person who is not there, and a preset hides arguments that the agent can pass to the command itself. A
+command needs a person who is not there, and a preset hides arguments that the agent can pass to the command itself, so
+the refusal of a preset names that command (`CommandDescriptor.PresetTargetId`) when the agent can run it. A
 `Query` stays available, because an agent reads one to see what it changed.
 
 A refusal and a missing id start no run, so `Ran` does not report them, and the logger records a refusal as a warning.

@@ -2,11 +2,11 @@ using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands;
 
-internal sealed class PresetCommandInvoker(CommandInvoker target, object presetArguments) : CommandInvoker
+internal sealed class PresetCommandInvoker(string targetId, CommandInvoker target, object presetArguments) : CommandInvoker
 {
 	private static readonly Lazy<JsonElement> s_schema = new(static () => CommandJson.CreateSchema(typeof(NoArguments)));
 
-	internal override bool IsPreset => true;
+	internal override string? PresetTargetId => targetId;
 
 	internal override Type ArgumentsType => typeof(NoArguments);
 

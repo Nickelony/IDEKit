@@ -316,9 +316,43 @@ public sealed class CommandMcpServerRunTests
 
 		Assert.AreEqual(true, preset.IsError);
 		Assert.StartsWith("Refused: The command 'rooms.rotateClockwise' is a preset", preset.Text());
-		Assert.Contains("Run that command and pass the arguments yourself.", preset.Text());
+		Assert.Contains("Run 'rooms.rotate' and pass the arguments yourself.", preset.Text());
 		Assert.AreNotEqual(true, target.IsError);
 		Assert.AreEqual(1, commands.RotateRuns, "Only the call that named the target ran it.");
+	}
+
+	[TestMethod]
+	public async Task RunCommand_APresetWhoseTargetTheAgentCannotRun_IsRefusedWithoutNamingTheTarget()
+	{
+		var commands = new RecordingMcpCommands();
+
+		await using var host = McpTestHost.Start(commands.All(), isExposed: descriptor => descriptor.Id != "rooms.rotate");
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult preset = await client.CallAsync("run_command", """{"id":"rooms.rotateClockwise"}""");
+
+		Assert.AreEqual(true, preset.IsError);
+		Assert.StartsWith("Refused: The command 'rooms.rotateClockwise' is a preset", preset.Text());
+		Assert.DoesNotContain("rooms.rotate'", preset.Text(), "A refusal does not reveal an id the rule hides.");
+		Assert.Contains("not available to an agent", preset.Text());
+	}
+
+	[TestMethod]
+	public async Task RunCommand_AHandlerThatRejectsAnArgument_AnswersInvalidArgumentsWithItsReason()
+	{
+		CommandDescriptor rotate = CommandDescriptor.Create<RecordingMcpCommands.RotateArguments, int>(
+			"rooms.rotate",
+			CommandKind.Action,
+			(arguments, _, _) => throw new CommandInvalidArgumentsException($"Room {arguments.QuarterTurns} does not exist. Pass a room from 0 to 12.")
+		);
+
+		await using var host = McpTestHost.Start([rotate]);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":99}}""");
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.StartsWith("InvalidArguments: Room 99 does not exist. Pass a room from 0 to 12.", result.Text());
 	}
 
 	[TestMethod]
