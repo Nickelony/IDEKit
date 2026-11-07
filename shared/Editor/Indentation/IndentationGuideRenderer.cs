@@ -56,7 +56,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 	/// <remarks>
 	/// The bound keeps the work of one draw pass small, so a long run of blank lines can leave its middle lines without guides.
 	/// </remarks>
-	internal const int MaxNeighborScanLines = 64;
+	private const int MaxNeighborScanLines = 64;
 
 	private static readonly Brush s_sampleBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0x80, g: 0x80, b: 0x80));
 

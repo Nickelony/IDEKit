@@ -42,7 +42,6 @@ public partial class BookmarkMargin
 		_bookmarkSource = bookmarkSource;
 		_bookmarkToggler = bookmarkToggler;
 
-		// A row without a bookmark previews the flag while the pointer rests on it, so the margin reads as clickable before it is used.
 		HoverPreviewOpacity = PreviewOpacity;
 
 		FollowSourceNotifications(bookmarkSource);
