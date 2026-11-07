@@ -47,12 +47,6 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// The renderer starts with a sample pen so it is visible without configuration. Assign <see cref="Pen"/> for the host's theme.
 /// </para>
 /// <para>
-/// Assign a pen whose color fits the theme, because the sample color is fixed.
-/// </para>
-/// <para>
-/// A new pen does not redraw by itself, so invalidate the view afterwards, for example with <c>TextView.Redraw()</c>.
-/// </para>
-/// <para>
 /// An <c>EditorVisualPalette</c> assigns the pen of a theme in one call.
 /// </para>
 /// </remarks>
@@ -77,7 +71,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 	/// <summary>The pen that draws the guides.</summary>
 	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is a sample pen; hosts should assign a theme-appropriate pen. Changing the pen does not redraw the view by itself.
+	/// The default is a sample pen. Changing the pen does not redraw the view by itself, so call <c>TextView.Redraw()</c> afterwards.
 	/// </remarks>
 	public Pen Pen
 	{
@@ -144,7 +138,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 
 	private static int GetGuideCount(TextDocument document, DocumentLine line, int indentationSize)
 	{
-		if (TryCountIndentationColumns(document, line, indentationSize, out int columns))
+		if (HasTextAfterIndentation(document, line, indentationSize, out int columns))
 			return IndentationOperations.CountGuides(columns, indentationSize);
 
 		int? above = FindNeighborColumns(document, line, direction: -1, indentationSize);
@@ -166,7 +160,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 
 			DocumentLine neighbor = document.GetLineByNumber(lineNumber);
 
-			if (TryCountIndentationColumns(document, line: neighbor, indentationSize, out int columns))
+			if (HasTextAfterIndentation(document, line: neighbor, indentationSize, out int columns))
 				return columns;
 		}
 
@@ -179,7 +173,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 	/// <param name="indentationSize">The number of columns between two tab stops.</param>
 	/// <param name="columns">The indentation columns the leading whitespace reaches.</param>
 	/// <returns><see langword="true"/> when the line holds text after the whitespace; otherwise, <see langword="false"/>.</returns>
-	private static bool TryCountIndentationColumns(TextDocument document, DocumentLine line, int indentationSize, out int columns)
+	private static bool HasTextAfterIndentation(TextDocument document, DocumentLine line, int indentationSize, out int columns)
 	{
 		columns = 0;
 

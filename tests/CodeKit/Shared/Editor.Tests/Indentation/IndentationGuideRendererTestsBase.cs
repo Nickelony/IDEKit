@@ -89,14 +89,14 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.HasCount(2, guides);
 
-		// The second level sits one indentation step right of the first, and the deepest guide stays left of the text.
+		// The second level sits one indentation step right of the first.
 		Assert.AreEqual(4 * editor.TextArea.TextView.WideSpaceWidth, guides[1].X - guides[0].X, 1.0);
 	}
 
 	[TestMethod]
-	public void Draw_LineIndentedWithATab_CountsTheTabToTheNextIndentationStop()
+	public void Draw_LineIndentedWithTabs_CountsEachTabToTheNextIndentationStop()
 	{
-		var editor = new TextEditor { Document = new TextDocument("\tx"), FontSize = 12.0 };
+		var editor = new TextEditor { Document = new TextDocument("\t\tx"), FontSize = 12.0 };
 		editor.Options.IndentationSize = 4;
 
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
@@ -104,11 +104,11 @@ public abstract class IndentationGuideRendererTestsBase
 		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
 
 		var renderer = new IndentationGuideRenderer();
-
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 
-		Assert.HasCount(1, guides);
-		Assert.AreEqual(0.0, guides[0].X, 1.0);
+		// Each tab reaches the next stop, so the second tab adds a guide one indentation step right of the first.
+		Assert.HasCount(2, guides);
+		Assert.AreEqual(4 * editor.TextArea.TextView.WideSpaceWidth, guides[1].X - guides[0].X, 1.0);
 	}
 
 	[TestMethod]
@@ -229,6 +229,10 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.IsNotEmpty(guides);
 		Assert.AreEqual(textView.VisualLines[0].VisualTop - textView.ScrollOffset.Y, guides.Min(guide => guide.Top), 1.0);
+
+		double[] lineTops = textView.VisualLines.Select(visualLine => visualLine.VisualTop - textView.ScrollOffset.Y).ToArray();
+
+		Assert.IsTrue(guides.All(guide => lineTops.Any(top => Math.Abs(guide.Top - top) < 1.0)), "Every guide starts on the top of a visible line.");
 	}
 
 	[TestMethod]

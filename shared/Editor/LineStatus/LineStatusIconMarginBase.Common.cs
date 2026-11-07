@@ -112,7 +112,7 @@ public abstract partial class LineStatusIconMarginBase
 			return;
 
 		// A marked line already draws its marker, so a preview on it would paint the icon twice.
-		if (ContainsLine(GetMarkedLineNumbers(), visualLine.FirstDocumentLine.LineNumber))
+		if (MarkedLineWalker.ContainsLine(GetMarkedLineNumbers(), visualLine.FirstDocumentLine.LineNumber))
 			return;
 
 		Geometry iconGeometry = IconGeometry;
@@ -135,25 +135,6 @@ public abstract partial class LineStatusIconMarginBase
 
 		_pointerPosition = position;
 		InvalidateVisual();
-	}
-
-	/// <summary>Reports whether an ascending list of marked line numbers holds a line.</summary>
-	/// <param name="markedLineNumbers">The ascending line numbers.</param>
-	/// <param name="lineNumber">The line to look for.</param>
-	/// <returns><see langword="true"/> when the list holds the line; otherwise, <see langword="false"/>.</returns>
-	private static bool ContainsLine(IReadOnlyList<int> markedLineNumbers, int lineNumber)
-	{
-		for (int index = 0; index < markedLineNumbers.Count; index++)
-		{
-			if (markedLineNumbers[index] == lineNumber)
-				return true;
-
-			// The list ascends, so a number past the searched one ends the search.
-			if (markedLineNumbers[index] > lineNumber)
-				return false;
-		}
-
-		return false;
 	}
 
 	/// <include file="../../docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='TryHandleClickAt']/*"/>

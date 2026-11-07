@@ -119,7 +119,7 @@ internal sealed class FoldingPresenter : IDisposable
 
 		var margin = new FoldingChevronMargin { FoldingManager = manager };
 
-		// The margin takes the place of the editor's own margin, which keeps it beside the text rather than first in the gutter.
+		// Inserting at the same index keeps the margin where the editor's own margin was.
 		textArea.LeftMargins.Insert(index, margin);
 		return margin;
 	}

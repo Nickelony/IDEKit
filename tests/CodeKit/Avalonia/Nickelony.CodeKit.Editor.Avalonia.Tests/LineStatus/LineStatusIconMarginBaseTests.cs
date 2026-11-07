@@ -96,6 +96,24 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 	}
 
 	[TestMethod]
+	public void DrawHoverPreview_ZeroOpacity_DrawsNothingOnAnUnmarkedRow()
+	{
+		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = s_iconGeometry };
+		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+
+		RaisePointerMoved(margin, GetRowPosition(secondLine));
+		Assert.IsNotNull(DrawHoverPreview(margin));
+
+		margin.HoverPreviewOpacity = 0.0;
+
+		Assert.IsNull(DrawHoverPreview(margin));
+	}
+
+	[TestMethod]
 	public void DrawHoverPreview_AfterScroll_PreviewFollowsThePointer()
 	{
 		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = s_iconGeometry };

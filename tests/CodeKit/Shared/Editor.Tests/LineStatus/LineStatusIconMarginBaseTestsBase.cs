@@ -65,7 +65,7 @@ public abstract class LineStatusIconMarginBaseTestsBase
 	}
 
 	[TestMethod]
-	public void HoverPreviewOpacity_Default_DrawsNoPreview()
+	public void HoverPreviewOpacity_Default_IsZero()
 	{
 		// A margin previews nothing until a host asks for a preview, so a margin whose icon means something else stays quiet.
 		Assert.AreEqual(0.0, new TestIconMargin().HoverPreviewOpacity);

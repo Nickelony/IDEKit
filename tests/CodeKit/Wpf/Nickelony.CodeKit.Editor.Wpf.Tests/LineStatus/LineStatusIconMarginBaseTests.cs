@@ -146,15 +146,32 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 	}
 
 	[TestMethod]
-	public void DrawHoverPreview_AZeroOpacity_DrawsNothing()
+	[DoNotParallelize]
+	public void DrawHoverPreview_ZeroOpacity_DrawsNothingOnAnUnmarkedRow()
 	{
-		var margin = new MarkedIconMargin { IconGeometry = CreateIconGeometry() };
+		var margin = new MarkedIconMargin
+		{
+			HoverPreviewOpacity = 0.4,
+			IconGeometry = CreateIconGeometry(),
+		};
+
 		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
 
-		using var host = new HostedMarginTestHost(editor, margin);
+		using HostWindow window = TestHost.ShowEditorWithMargin(editor, margin);
 
-		Assert.AreEqual(0.0, margin.HoverPreviewOpacity);
-		Assert.IsNull(DrawHoverPreview(margin));
+		margin.UpdateLayout();
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+		var position = new Point(4.0, secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
+
+		using (TestCursor.MoveOver(margin, position))
+		{
+			DispatcherTestHelpers.PumpUntil(() => DrawHoverPreview(margin) is not null);
+
+			margin.HoverPreviewOpacity = 0.0;
+
+			Assert.IsNull(DrawHoverPreview(margin));
+		}
 	}
 
 	[TestMethod]

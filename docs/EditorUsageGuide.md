@@ -218,9 +218,11 @@ chevron on the first line of each fold while the pointer rests anywhere on it:
 
 ```csharp
 FoldingManager manager = FoldingManager.Install(editor.TextArea);
+FoldingMargin installed = editor.TextArea.LeftMargins.OfType<FoldingMargin>().Single();
+int index = editor.TextArea.LeftMargins.IndexOf(installed);
 
-editor.TextArea.LeftMargins.Remove(editor.TextArea.LeftMargins.OfType<FoldingMargin>().Last());
-editor.TextArea.LeftMargins.Add(new FoldingChevronMargin { FoldingManager = manager });
+editor.TextArea.LeftMargins.RemoveAt(index);
+editor.TextArea.LeftMargins.Insert(index, new FoldingChevronMargin { FoldingManager = manager });
 ```
 
 - A chevron points down for an expanded fold and right for a collapsed one, and a collapsed fold keeps its
@@ -232,6 +234,8 @@ editor.TextArea.LeftMargins.Add(new FoldingChevronMargin { FoldingManager = mana
   so text does not move.
 - A host that folds through the language-features binding gets this margin from
   `FoldingControllerFactory.Create` and does not add it itself.
+- Remove the chevron margin from `LeftMargins` before `FoldingManager.Uninstall`, because the manager removes only the
+  margin it installed.
 
 ## Diagnostics
 
