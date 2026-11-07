@@ -56,10 +56,6 @@ public sealed partial class FoldingChevronMargin
 		}
 	}
 
-	/// <summary>Reads the pen the margin draws its chevrons with.</summary>
-	/// <returns>The pen assigned to <see cref="ChevronPen"/>.</returns>
-	private partial Pen GetChevronPen();
-
 	/// <summary>Reads the width the margin was last rendered at.</summary>
 	/// <returns>The rendered width in device-independent units.</returns>
 	private partial double GetRenderedWidth();
@@ -89,7 +85,7 @@ public sealed partial class FoldingChevronMargin
 		double centerX = PixelSnapHelpers.PixelAlign(width / 2.0, pixelSize.Width);
 		double extent = Math.Clamp(width * ChevronExtentFactor, MinimumChevronExtent, MaxChevronExtent);
 
-		Pen pen = GetChevronPen();
+		Pen pen = ChevronPen;
 
 		foreach (VisualLine visualLine in textView.VisualLines)
 		{
@@ -196,19 +192,31 @@ public sealed partial class FoldingChevronMargin
 	/// <param name="pen">The pen that strokes the chevron.</param>
 	/// <param name="centerX">The horizontal center of the chevron.</param>
 	/// <param name="centerY">The vertical center of the chevron.</param>
-	/// <param name="extent">The chevron's half width and half height.</param>
+	/// <param name="extent">Half the span of the arms, which is also how far the tip lies beyond them.</param>
 	/// <param name="pointsRight">Whether the chevron points right instead of down.</param>
 	private static void DrawChevron(DrawingContext drawingContext, Pen pen, double centerX, double centerY, double extent, bool pointsRight)
 	{
 		double half = extent / 2.0;
 
-		// Both arms go through the tip, so a pen with round caps joins them without the notch two separate strokes leave.
 		Point[] points = pointsRight
 			? [new(centerX - half, centerY - extent), new(centerX + half, centerY), new(centerX - half, centerY + extent)]
 			: [new(centerX - extent, centerY - half), new(centerX, centerY + half), new(centerX + extent, centerY - half)];
 
-		for (int index = 1; index < points.Length; index++)
-			drawingContext.DrawLine(pen, points[index - 1], points[index]);
+		// One open figure, so the pen's line join forms the tip instead of two strokes meeting at it.
+		var geometry = new StreamGeometry();
+
+		using (StreamGeometryContext context = geometry.Open())
+		{
+			StreamGeometrySeam.BeginFigure(context, points[0]);
+
+			for (int index = 1; index < points.Length; index++)
+				StreamGeometrySeam.LineTo(context, points[index]);
+
+			StreamGeometrySeam.EndFigure(context);
+		}
+
+		StreamGeometrySeam.Freeze(geometry);
+		drawingContext.DrawGeometry(null, pen, geometry);
 	}
 
 	/// <summary>Resolves the visible line under a pointer position.</summary>

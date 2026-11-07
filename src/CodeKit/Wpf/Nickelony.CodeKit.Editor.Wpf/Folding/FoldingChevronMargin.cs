@@ -83,8 +83,6 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	protected override HitTestResult HitTestCore(PointHitTestParameters hitTestParameters) =>
 		new PointHitTestResult(this, hitTestParameters.HitPoint);
 
-	private partial Pen GetChevronPen() => ChevronPen;
-
 	private partial double GetRenderedWidth() => RenderSize.Width;
 
 	/// <summary>Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.</summary>

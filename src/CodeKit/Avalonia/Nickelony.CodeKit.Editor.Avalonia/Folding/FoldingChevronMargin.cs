@@ -42,11 +42,7 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	/// <inheritdoc/>
 	public override void Render(DrawingContext context)
 	{
-		// Avalonia hit-tests a control against the geometry it paints, so a margin that paints only its chevrons is not
-		// hit-testable on a row without one. A transparent fill over the whole bounds makes the entire strip reachable.
-		if (Bounds.Width > 0.0 && Bounds.Height > 0.0)
-			context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
-
+		MarginHitAreaOperations.Fill(context, Bounds.Size);
 		Draw(context);
 	}
 
@@ -84,8 +80,6 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 		if (ToggleFoldAt(e.GetPosition(this).Y))
 			e.Handled = true;
 	}
-
-	private partial IPen GetChevronPen() => ChevronPen;
 
 	private partial double GetRenderedWidth() => Bounds.Width;
 }

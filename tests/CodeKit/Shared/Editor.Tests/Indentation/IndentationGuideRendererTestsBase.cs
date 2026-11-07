@@ -1,4 +1,4 @@
-﻿#if AVALONIAEDIT
+#if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -168,6 +168,67 @@ public abstract class IndentationGuideRendererTestsBase
 		double secondLineTop = editor.TextArea.TextView.VisualLines[1].VisualTop - editor.TextArea.TextView.ScrollOffset.Y;
 
 		Assert.AreEqual(secondLineTop, guides[0].Top, 1.0);
+	}
+
+	[TestMethod]
+	public void Draw_BlankLineBetweenLinesOfDifferentDepth_TakesOneBodyGuideMore()
+	{
+		var editor = new TextEditor { Document = new TextDocument("    a\r\n\r\n        b"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.HasCount(3, editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
+		double blankTop = editor.TextArea.TextView.VisualLines[1].VisualTop - editor.TextArea.TextView.ScrollOffset.Y;
+
+		// The first line draws one guide, the blank line the guide of the shallower block and the guide of its body, and the last line two.
+		Assert.HasCount(5, guides);
+		Assert.AreEqual(2, guides.Count(guide => Math.Abs(guide.Top - blankTop) < 1.0));
+	}
+
+	[TestMethod]
+	public void Draw_BlankLineBetweenAFlushLineAndAnIndentedLine_TakesOneGuide()
+	{
+		var editor = new TextEditor { Document = new TextDocument("a\r\n\r\n    b"), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.HasCount(3, editor.TextArea.TextView.VisualLines);
+
+		var renderer = new IndentationGuideRenderer();
+
+		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
+		double blankTop = editor.TextArea.TextView.VisualLines[1].VisualTop - editor.TextArea.TextView.ScrollOffset.Y;
+
+		Assert.HasCount(2, guides);
+		Assert.AreEqual(1, guides.Count(guide => Math.Abs(guide.Top - blankTop) < 1.0));
+	}
+
+	[TestMethod]
+	public void Draw_ScrolledView_PlacesEachGuideOnItsLine()
+	{
+		var editor = new TextEditor { Document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("    x", 300))), FontSize = 12.0 };
+		editor.Options.IndentationSize = 4;
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		editor.ScrollToLine(150);
+		editor.UpdateLayout();
+
+		TextView textView = editor.TextArea.TextView;
+
+		// The premise: the view is scrolled, so the document-relative top of the first visible line is not its viewport top.
+		Assert.IsGreaterThan(0.0, textView.ScrollOffset.Y);
+
+		Guide[] guides = ReadGuides(Render(new IndentationGuideRenderer(), textView));
+
+		Assert.IsNotEmpty(guides);
+		Assert.AreEqual(textView.VisualLines[0].VisualTop - textView.ScrollOffset.Y, guides.Min(guide => guide.Top), 1.0);
 	}
 
 	[TestMethod]

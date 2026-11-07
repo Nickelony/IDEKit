@@ -271,8 +271,8 @@ causes:
   declaration site, its invalidation metadata, and the figure geometry all differ. Whatever reads the same in
   both engines sits in a shared partial half, `X.Common.cs`, in the margin's folder under `shared/Editor/`.
 - The icon geometry of `BookmarkMargin` and `CodeActionMargin` also stays in each binding's half and does not
-  go through `DiagnosticsGeometrySeam`, because that seam draws the renderer's open polylines and the margins fill
-  and close their figures.
+  go through `StreamGeometrySeam`, because that seam draws the open polylines of the renderers and of
+  `FoldingChevronMargin`, while the icons fill and close their figures.
 - The bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot reach an internal seam of
   `Editor`, so a second seam would repeat the figure calls for one use.
 - **An engine window model** (`CompletionSeam`): the code *is* the difference - WPF builds its own `CompletionPopup`

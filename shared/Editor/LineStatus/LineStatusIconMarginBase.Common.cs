@@ -33,8 +33,9 @@ public abstract partial class LineStatusIconMarginBase
 	private int _layoutStamp;
 	private int _computedLayoutStamp = -1;
 
-	// The one-based number of the line under the pointer, or zero when the pointer is outside the margin.
-	private int _hoveredLineNumber;
+	// The pointer position in the margin's space, or null when the pointer is outside the margin. The preview resolves its line at draw time,
+	// so a scroll that moves the text under a resting pointer moves the preview with it.
+	private Point? _pointerPosition;
 
 	private double _hoverPreviewOpacity;
 
@@ -104,13 +105,14 @@ public abstract partial class LineStatusIconMarginBase
 	/// </remarks>
 	internal void DrawHoverPreview(DrawingContext drawingContext)
 	{
-		if (_hoverPreviewOpacity <= 0.0 || _hoveredLineNumber == 0 || TextView is not { } textView || !textView.VisualLinesValid)
+		if (_hoverPreviewOpacity <= 0.0 || _pointerPosition is not { } pointer || TextView is not { } textView || !textView.VisualLinesValid)
 			return;
 
-		IReadOnlyList<int> markedLineNumbers = GetMarkedLineNumbers();
+		if (!TryGetVisualLineAt(pointer, out VisualLine? visualLine))
+			return;
 
 		// A marked line already draws its marker, so a preview on it would paint the icon twice.
-		if (markedLineNumbers is null || ContainsLine(markedLineNumbers, _hoveredLineNumber))
+		if (ContainsLine(GetMarkedLineNumbers(), visualLine.FirstDocumentLine.LineNumber))
 			return;
 
 		Geometry iconGeometry = IconGeometry;
@@ -119,28 +121,19 @@ public abstract partial class LineStatusIconMarginBase
 		if (!layout.HasIcon)
 			return;
 
-		foreach (VisualLine visualLine in textView.VisualLines)
-		{
-			if (visualLine.FirstDocumentLine.LineNumber != _hoveredLineNumber)
-				continue;
+		double visualTop = visualLine.VisualTop - textView.VerticalOffset;
 
-			double visualTop = visualLine.VisualTop - textView.VerticalOffset;
-
-			DrawPreviewIcon(drawingContext, iconGeometry, layout, iconTop: visualTop + GetIconTopWithinLine(visualLine, layout.IconHeight));
-			return;
-		}
+		DrawPreviewIcon(drawingContext, iconGeometry, layout, iconTop: visualTop + GetIconTopWithinLine(visualLine, layout.IconHeight));
 	}
 
-	/// <summary>Records the line under the pointer, which the margin previews its icon on.</summary>
-	/// <param name="lineNumber">The one-based line under the pointer, or <see langword="null"/> when the pointer left every line.</param>
-	private void SetHoveredLine(int? lineNumber)
+	/// <summary>Records where the pointer rests in the margin, which the margin previews its icon at.</summary>
+	/// <param name="position">The pointer position in the margin's space, or <see langword="null"/> when the pointer left the margin.</param>
+	private void SetPointer(Point? position)
 	{
-		int value = lineNumber ?? 0;
-
-		if (value == _hoveredLineNumber)
+		if (position == _pointerPosition)
 			return;
 
-		_hoveredLineNumber = value;
+		_pointerPosition = position;
 		InvalidateVisual();
 	}
 

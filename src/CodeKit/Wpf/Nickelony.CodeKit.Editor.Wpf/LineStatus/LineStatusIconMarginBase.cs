@@ -79,14 +79,14 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	protected override void OnMouseMove(MouseEventArgs e)
 	{
 		base.OnMouseMove(e);
-		SetHoveredLine(TryGetVisualLineAt(e.GetPosition(this), out VisualLine? visualLine) ? visualLine.FirstDocumentLine.LineNumber : null);
+		SetPointer(e.GetPosition(this));
 	}
 
 	/// <inheritdoc/>
 	protected override void OnMouseLeave(MouseEventArgs e)
 	{
 		base.OnMouseLeave(e);
-		SetHoveredLine(null);
+		SetPointer(null);
 	}
 
 	/// <inheritdoc/>

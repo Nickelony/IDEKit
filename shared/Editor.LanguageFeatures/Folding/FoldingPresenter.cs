@@ -53,10 +53,10 @@ internal sealed class FoldingPresenter : IDisposable
 
 		try
 		{
-			_margin = ReplaceManagedMargin(textArea, _manager);
+			FoldingChevronMargin margin = ReplaceManagedMargin(textArea, _manager);
+			_margin = margin;
 
-			if (configureMargin is not null)
-				configureMargin(_margin);
+			configureMargin?.Invoke(margin);
 		}
 		catch
 		{
@@ -111,8 +111,8 @@ internal sealed class FoldingPresenter : IDisposable
 	/// <returns>The installed chevron margin.</returns>
 	private static FoldingChevronMargin ReplaceManagedMargin(TextArea textArea, FoldingManager manager)
 	{
-		// The manager appends its margin, so the last one is the margin the install added.
-		FoldingMargin installed = textArea.LeftMargins.OfType<FoldingMargin>().Last();
+		// The install adds exactly one folding margin, which this method replaces.
+		FoldingMargin installed = textArea.LeftMargins.OfType<FoldingMargin>().Single();
 		int index = textArea.LeftMargins.IndexOf(installed);
 
 		textArea.LeftMargins.RemoveAt(index);

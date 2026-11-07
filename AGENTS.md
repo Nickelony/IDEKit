@@ -5,6 +5,10 @@
 - NEVER run `./format.ps1`, with or without a switch. It takes a very long time, and formatting is the owner's
   job: the owner runs it by hand. Write the words and leave the layout alone, and say in the report that
   formatting was not run.
+- Stanza may reformat one file at a time: run the `stanza-format` tool that `format.ps1` builds with that file
+  as its only path, and only on a file the change touches. Never run it on the solution, a project, a folder,
+  with `--all`, or on the repository root, and never run `format.ps1`. Where this bullet applies, the report
+  names each file it reformatted instead of saying that formatting was not run.
 - Keep style-only edits out of files the change does not otherwise touch: they inflate the review diff and
   hide the behavior change.
 - Update the [public API baseline](#public-api-baseline) in the change that alters the public surface, or the

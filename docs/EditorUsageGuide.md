@@ -326,8 +326,11 @@ editor.TextArea.TextView.BackgroundRenderers.Add(guides);
 ```
 
 - A guide sits at each indentation level that a line's leading whitespace reaches, so a tab advances to the
-  next level, and a whitespace-only line keeps the guides of the block around it. `Options.IndentationSize`
-  sets the columns of one level.
+  next level. `Options.IndentationSize` sets the columns of one level.
+- A whitespace-only line takes its guides from the content lines nearest to it. When those lines reach the
+  same level, it takes that level's guides. When they differ, it takes one guide for each whole level that the
+  shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
+  lines without guides, because the search for content lines is bounded.
 - The renderer starts with a sample pen. Assign `Pen` for the host's theme and invalidate the view afterwards,
   for example with `TextView.Redraw()`, because a new pen does not redraw by itself. An `EditorVisualPalette`
   assigns the pen of a theme in one call.

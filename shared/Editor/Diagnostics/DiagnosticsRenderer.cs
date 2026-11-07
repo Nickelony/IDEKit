@@ -510,16 +510,16 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			{
 				IReadOnlyList<Point> figure = buildFigure(rect);
 
-				DiagnosticsGeometrySeam.BeginFigure(context, figure[0]);
+				StreamGeometrySeam.BeginFigure(context, figure[0]);
 
 				for (int index = 1; index < figure.Count; index++)
-					DiagnosticsGeometrySeam.LineTo(context, figure[index]);
+					StreamGeometrySeam.LineTo(context, figure[index]);
 
-				DiagnosticsGeometrySeam.EndFigure(context);
+				StreamGeometrySeam.EndFigure(context);
 			}
 		}
 
-		DiagnosticsGeometrySeam.Freeze(geometry);
+		StreamGeometrySeam.Freeze(geometry);
 		return geometry;
 	}
 

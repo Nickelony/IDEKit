@@ -52,4 +52,56 @@ public sealed class IndentationOperationsTests
 		Assert.AreEqual(10_000, result.Length);
 		Assert.IsTrue(result.All(character => character == '\t'));
 	}
+
+	[TestMethod]
+	[DataRow(0, ' ', 4, 1, DisplayName = "Space")]
+	[DataRow(3, ' ', 4, 4, DisplayName = "SpaceAtTheLastColumnOfAStop")]
+	[DataRow(0, '\t', 4, 4, DisplayName = "TabAtTheStart")]
+	[DataRow(2, '\t', 4, 4, DisplayName = "TabInsideAStop")]
+	[DataRow(4, '\t', 4, 8, DisplayName = "TabOnAStop")]
+	[DataRow(5, '\t', 4, 8, DisplayName = "TabPastAStop")]
+	public void AdvanceColumn_ReachesTheNextTabStopForATab(int column, char character, int indentationSize, int expected) =>
+		Assert.AreEqual(expected, IndentationOperations.AdvanceColumn(column, character, indentationSize));
+
+	[TestMethod]
+	public void AdvanceColumn_InvalidArguments_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.AdvanceColumn(-1, ' ', 4));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.AdvanceColumn(0, '\t', 0));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.AdvanceColumn(0, '\t', IndentationOperations.MaxSize + 1));
+	}
+
+	[TestMethod]
+	[DataRow(0, 4, 0, DisplayName = "NoLeadingWhitespace")]
+	[DataRow(1, 4, 1, DisplayName = "PartOfALevel")]
+	[DataRow(4, 4, 1, DisplayName = "OneWholeLevel")]
+	[DataRow(5, 4, 2, DisplayName = "OneLevelAndPartOfTheNext")]
+	[DataRow(8, 4, 2, DisplayName = "TwoWholeLevels")]
+	public void CountGuides_OneGuidePerReachedLevel(int columns, int indentationSize, int expected) =>
+		Assert.AreEqual(expected, IndentationOperations.CountGuides(columns, indentationSize));
+
+	[TestMethod]
+	[DataRow(4, 4, 1, DisplayName = "SameLevel")]
+	[DataRow(8, 8, 2, DisplayName = "SameDeeperLevel")]
+	[DataRow(4, 8, 2, DisplayName = "ShallowerAboveTakesTheBodyGuide")]
+	[DataRow(8, 4, 2, DisplayName = "ShallowerBelowTakesTheBodyGuide")]
+	[DataRow(5, 8, 2, DisplayName = "PartOfTheShallowerLevel")]
+	[DataRow(0, 4, 1, DisplayName = "FlushAboveTakesOneGuide")]
+	[DataRow(0, 0, 0, DisplayName = "FlushOnBothSidesTakesNone")]
+	public void CountBlankLineGuides_TakesTheGuidesOfTheNearestContentLines(int aboveColumns, int belowColumns, int expected) =>
+		Assert.AreEqual(expected, IndentationOperations.CountBlankLineGuides(aboveColumns, belowColumns, 4));
+
+	[TestMethod]
+	[DataRow(null, 4, DisplayName = "NoContentLineAbove")]
+	[DataRow(4, null, DisplayName = "NoContentLineBelow")]
+	[DataRow(null, null, DisplayName = "NoContentLineOnEitherSide")]
+	public void CountBlankLineGuides_NoContentLineInReach_TakesNoGuides(int? aboveColumns, int? belowColumns) =>
+		Assert.AreEqual(0, IndentationOperations.CountBlankLineGuides(aboveColumns, belowColumns, 4));
+
+	[TestMethod]
+	public void CountBlankLineGuides_NegativeColumns_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.CountBlankLineGuides(-1, 4, 4));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.CountBlankLineGuides(4, -1, 4));
+	}
 }

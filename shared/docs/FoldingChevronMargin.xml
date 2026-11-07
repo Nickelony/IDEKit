@@ -37,7 +37,7 @@
 			<summary>The pen that draws the chevrons.</summary>
 			<exception cref="ArgumentNullException">The assigned pen is <see langword="null" />.</exception>
 			<remarks>
-			  Defaults to <see cref="SampleChevronPen" />. A pen with round line caps joins the two strokes of a chevron without a notch.
+			  Defaults to <see cref="SampleChevronPen" />. The chevron is one open figure, so the pen's line join, not its caps, forms the tip.
 			</remarks>
 		</member>
 

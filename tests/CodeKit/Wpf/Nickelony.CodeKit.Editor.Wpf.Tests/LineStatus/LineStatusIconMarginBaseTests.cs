@@ -140,7 +140,7 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 
 		using (TestCursor.MoveOver(margin, position))
 		{
-			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(60.0));
+			DispatcherTestHelpers.PumpUntil(() => DrawHoverPreview(margin) is not null);
 			Assert.IsNotNull(DrawHoverPreview(margin), "The margin previews its icon on the row under the pointer.");
 		}
 	}
@@ -155,6 +155,51 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 
 		Assert.AreEqual(0.0, margin.HoverPreviewOpacity);
 		Assert.IsNull(DrawHoverPreview(margin));
+	}
+
+	[TestMethod]
+	[DoNotParallelize]
+	public void DrawHoverPreview_AfterScroll_PreviewFollowsThePointer()
+	{
+		var margin = new MarkedIconMargin
+		{
+			HoverPreviewOpacity = 0.4,
+			IconGeometry = CreateIconGeometry(),
+		};
+
+		var editor = new TextEditor { Document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 300))), FontSize = 12.0 };
+
+		using HostWindow window = TestHost.ShowEditorWithMargin(editor, margin);
+
+		margin.UpdateLayout();
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+		var position = new Point(4.0, secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
+
+		using (TestCursor.MoveOver(margin, position))
+		{
+			DispatcherTestHelpers.PumpUntil(() => DrawHoverPreview(margin) is not null);
+			Assert.IsNotNull(DrawHoverPreview(margin));
+
+			// The pointer rests where it was while the text scrolls, so the preview moves to the line that is now under it.
+			editor.ScrollToLine(150);
+			editor.UpdateLayout();
+
+			TextView textView = editor.TextArea.TextView;
+			VisualLine? lineUnderPointer = textView.GetVisualLineFromVisualTop(position.Y + textView.VerticalOffset);
+
+			Assert.IsNotNull(lineUnderPointer);
+			Assert.AreNotEqual(2, lineUnderPointer.FirstDocumentLine.LineNumber);
+
+			DrawingGroup? drawing = DrawHoverPreview(margin);
+
+			Assert.IsNotNull(drawing);
+
+			double lineTop = lineUnderPointer.VisualTop - textView.VerticalOffset;
+
+			Assert.IsGreaterThanOrEqualTo(lineTop, drawing.Bounds.Top);
+			Assert.IsLessThanOrEqualTo(lineTop + lineUnderPointer.Height, drawing.Bounds.Bottom);
+		}
 	}
 
 	private static Geometry CreateIconGeometry()

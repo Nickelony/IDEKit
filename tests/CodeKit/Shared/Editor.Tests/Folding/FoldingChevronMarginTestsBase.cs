@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// <summary>The shared <see cref="FoldingChevronMargin"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
 /// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass into a throwaway drawing, counting the
-/// strokes that drawing holds, and pressing the margin at a row. The property registrations stay in each binding's own suite, because the two engines
+/// chevrons that drawing holds, and pressing the margin at a row. The property registrations stay in each binding's own suite, because the two engines
 /// expose their metadata in different shapes.
 /// </remarks>
 public abstract class FoldingChevronMarginTestsBase
@@ -35,10 +35,10 @@ public abstract class FoldingChevronMarginTestsBase
 	/// <returns>The recorded drawing, or <see langword="null"/> when the margin drew nothing.</returns>
 	protected abstract DrawingGroup? Draw(FoldingChevronMargin margin);
 
-	/// <summary>Counts the strokes a recorded drawing holds, one per drawn chevron line.</summary>
+	/// <summary>Counts the chevrons a recorded drawing holds, one per drawn chevron.</summary>
 	/// <param name="drawing">The drawing to inspect.</param>
-	/// <returns>The number of strokes.</returns>
-	protected abstract int CountStrokes(DrawingGroup drawing);
+	/// <returns>The number of chevrons.</returns>
+	protected abstract int CountChevrons(DrawingGroup drawing);
 
 	/// <summary>Presses the margin with the left button at a row of its own coordinate space.</summary>
 	/// <param name="margin">The margin to press.</param>
@@ -87,7 +87,7 @@ public abstract class FoldingChevronMarginTestsBase
 		DrawingGroup? drawing = Draw(margin);
 
 		Assert.IsNotNull(drawing);
-		Assert.AreEqual(2, CountStrokes(drawing));
+		Assert.AreEqual(1, CountChevrons(drawing));
 	}
 
 	[TestMethod]
@@ -108,7 +108,7 @@ public abstract class FoldingChevronMarginTestsBase
 		DrawingGroup? drawing = Draw(margin);
 
 		Assert.IsNotNull(drawing);
-		Assert.AreEqual(2, CountStrokes(drawing));
+		Assert.AreEqual(1, CountChevrons(drawing));
 	}
 
 	[TestMethod]
@@ -125,7 +125,7 @@ public abstract class FoldingChevronMarginTestsBase
 		DrawingGroup? drawing = Draw(margin);
 
 		Assert.IsNotNull(drawing);
-		Assert.AreEqual(4, CountStrokes(drawing), "Each of the two folds shows its two-stroke chevron.");
+		Assert.AreEqual(2, CountChevrons(drawing), "Each of the two folds shows its chevron.");
 
 		margin.ForgetPointer();
 
@@ -150,6 +150,41 @@ public abstract class FoldingChevronMarginTestsBase
 		margin.TrackPointer();
 
 		Assert.IsNull(Draw(margin));
+	}
+
+	[TestMethod]
+	public void Draw_AFoldThatStartsAtTheFirstCharacterOfALine_DrawsItsChevron()
+	{
+		// The fold starts on the first character of the second line, which the lookup of a line's folds must still find.
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		margin.FoldingManager = InstallManager(editor, (6, 16));
+		margin.TrackPointer();
+
+		DrawingGroup? drawing = Draw(margin);
+
+		Assert.IsNotNull(drawing);
+		Assert.AreEqual(1, CountChevrons(drawing));
+	}
+
+	[TestMethod]
+	public void Press_OnTheFirstLineOfAFoldThatStartsAtItsFirstCharacter_TogglesIt()
+	{
+		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var margin = new FoldingChevronMargin();
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		FoldingManager manager = InstallManager(editor, (6, 16));
+		FoldingSection fold = manager.AllFoldings.First();
+
+		margin.FoldingManager = manager;
+
+		Assert.IsTrue(Press(margin, GetRowTop(editor, lineNumber: 2)), "The margin handles the press on the fold's first line.");
+		Assert.IsTrue(fold.IsFolded);
 	}
 
 	[TestMethod]

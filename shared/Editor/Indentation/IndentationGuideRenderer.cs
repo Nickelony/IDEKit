@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Nickelony.CodeKit.Editor.Indentation;
 
 #if AVALONIAEDIT
 using Avalonia;
@@ -37,15 +38,30 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// advances to the next level. The guides end before the line's own text. A wrapped visual line keeps them on every row.
 /// </para>
 /// <para>
-/// A whitespace-only line shows the guides of the block around it, from the nearest content lines
-/// above and below. The renderer starts with a sample pen so it is visible without configuration. Assign <see cref="Pen"/> for the host's theme,
-/// because the sample color is fixed, and invalidate the view afterwards, for example with <c>TextView.Redraw()</c>, because a new pen
-/// does not redraw by itself. An <c>EditorVisualPalette</c> assigns the pen of a theme in one call.
+/// A whitespace-only line takes its guides from the nearest content lines, by the rule of <see cref="IndentationOperations.CountBlankLineGuides"/>.
+/// </para>
+/// <para>
+/// The search covers a bounded number of lines, so a line in a long run of blank lines can draw no guides.
+/// </para>
+/// <para>
+/// The renderer starts with a sample pen so it is visible without configuration. Assign <see cref="Pen"/> for the host's theme.
+/// </para>
+/// <para>
+/// Assign a pen whose color fits the theme, because the sample color is fixed.
+/// </para>
+/// <para>
+/// A new pen does not redraw by itself, so invalidate the view afterwards, for example with <c>TextView.Redraw()</c>.
+/// </para>
+/// <para>
+/// An <c>EditorVisualPalette</c> assigns the pen of a theme in one call.
 /// </para>
 /// </remarks>
 public sealed class IndentationGuideRenderer : IBackgroundRenderer
 {
-	/// <summary>The number of document lines a whitespace-only line searches in each direction for a content line.</summary>
+	/// <summary>The number of document lines that a whitespace-only line searches in each direction for a content line.</summary>
+	/// <remarks>
+	/// The bound keeps the work of one draw pass small, so a long run of blank lines can leave its middle lines without guides.
+	/// </remarks>
 	internal const int MaxNeighborScanLines = 64;
 
 	private static readonly Brush s_sampleBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0x80, g: 0x80, b: 0x80));
@@ -101,14 +117,14 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 		if (visualLines.Count == 0 || !(columnWidth > 0.0))
 			return;
 
-		int indentationSize = Math.Max(1, textView.Options.IndentationSize);
+		int indentationSize = Math.Clamp(textView.Options.IndentationSize, 1, IndentationOperations.MaxSize);
 		Vector scrollOffset = textView.ScrollOffset;
 		Size pixelSize = PixelSnapHelpers.GetPixelSize(textView);
 		Pen pen = _pen;
 
 		foreach (VisualLine visualLine in visualLines)
 		{
-			int guideCount = CountGuides(document, visualLine.FirstDocumentLine, indentationSize);
+			int guideCount = GetGuideCount(document, visualLine.FirstDocumentLine, indentationSize);
 
 			if (guideCount == 0)
 				continue;
@@ -126,28 +142,18 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 		}
 	}
 
-	private static int CountGuides(TextDocument document, DocumentLine line, int indentationSize)
+	private static int GetGuideCount(TextDocument document, DocumentLine line, int indentationSize)
 	{
 		if (TryCountIndentationColumns(document, line, indentationSize, out int columns))
-			return DivideRoundUp(columns, indentationSize);
+			return IndentationOperations.CountGuides(columns, indentationSize);
 
-		// A whitespace-only line takes the levels that its nearest content lines share, as the editor treats a line inside a block.
-		int above = FindNeighborColumns(document, line, direction: -1, indentationSize);
-		int below = FindNeighborColumns(document, line, direction: 1, indentationSize);
+		int? above = FindNeighborColumns(document, line, direction: -1, indentationSize);
+		int? below = FindNeighborColumns(document, line, direction: 1, indentationSize);
 
-		if (above < 0 || below < 0)
-			return 0;
-
-		if (above < below)
-			return 1 + (above / indentationSize);
-
-		if (above == below)
-			return DivideRoundUp(below, indentationSize);
-
-		return 1 + (below / indentationSize);
+		return IndentationOperations.CountBlankLineGuides(above, below, indentationSize);
 	}
 
-	private static int FindNeighborColumns(TextDocument document, DocumentLine line, int direction, int indentationSize)
+	private static int? FindNeighborColumns(TextDocument document, DocumentLine line, int direction, int indentationSize)
 	{
 		int lineNumber = line.LineNumber;
 
@@ -156,7 +162,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 			lineNumber += direction;
 
 			if (lineNumber < 1 || lineNumber > document.LineCount)
-				return -1;
+				return null;
 
 			DocumentLine neighbor = document.GetLineByNumber(lineNumber);
 
@@ -164,7 +170,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 				return columns;
 		}
 
-		return -1;
+		return null;
 	}
 
 	/// <summary>Counts the columns of the leading whitespace of a line, and says whether the line holds text after it.</summary>
@@ -173,12 +179,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 	/// <param name="indentationSize">The number of columns between two tab stops.</param>
 	/// <param name="columns">The indentation columns the leading whitespace reaches.</param>
 	/// <returns><see langword="true"/> when the line holds text after the whitespace; otherwise, <see langword="false"/>.</returns>
-	private static bool TryCountIndentationColumns(
-		TextDocument document,
-		DocumentLine line,
-		int indentationSize,
-		out int columns
-	)
+	private static bool TryCountIndentationColumns(TextDocument document, DocumentLine line, int indentationSize, out int columns)
 	{
 		columns = 0;
 
@@ -186,23 +187,12 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer
 		{
 			char character = document.GetCharAt(offset);
 
-			if (character == ' ')
-			{
-				columns++;
-				continue;
-			}
+			if (character is not (' ' or '\t'))
+				return true;
 
-			if (character == '\t')
-			{
-				columns += indentationSize - (columns % indentationSize);
-				continue;
-			}
-
-			return true;
+			columns = IndentationOperations.AdvanceColumn(columns, character, indentationSize);
 		}
 
 		return false;
 	}
-
-	private static int DivideRoundUp(int value, int divisor) => (value + divisor - 1) / divisor;
 }

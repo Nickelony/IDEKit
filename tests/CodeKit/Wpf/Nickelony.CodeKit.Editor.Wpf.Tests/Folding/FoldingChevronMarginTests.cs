@@ -6,7 +6,7 @@ using Nickelony.CodeKit.Editor.Wpf.Folding;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the WPF draw-pass and stroke-counting
+/// The AvalonEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the WPF draw-pass and chevron-counting
 /// hooks and presses the margin with the real cursor over it.
 /// </summary>
 [STATestClass]
@@ -25,7 +25,7 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 		return drawing?.Children.Count > 0 ? drawing : null;
 	}
 
-	protected override int CountStrokes(DrawingGroup drawing) => drawing.Children.Count;
+	protected override int CountChevrons(DrawingGroup drawing) => drawing.Children.Count;
 
 	protected override bool Press(FoldingChevronMargin margin, double rowTop)
 	{

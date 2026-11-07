@@ -37,15 +37,8 @@ internal static class LeadingIndentation
 
 		foreach (char character in indentation)
 		{
-			if (character == '\t')
-			{
-				hasTab = true;
-				column = ((column / tabSize) + 1) * tabSize;
-			}
-			else
-			{
-				column++;
-			}
+			hasTab |= character == '\t';
+			column = IndentationOperations.AdvanceColumn(column, character, tabSize);
 		}
 
 		return hasTab ? new string(' ', column) : null;

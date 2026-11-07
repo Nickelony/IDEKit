@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
 /// The AvaloniaEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the Avalonia draw-pass and
-/// stroke-counting hooks and presses the margin with a routed pointer event at the pressed row.
+/// chevron-counting hooks and presses the margin with a routed pointer event at the pressed row.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
@@ -23,7 +23,7 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 		return drawing.Children.Count > 0 ? drawing : null;
 	}
 
-	protected override int CountStrokes(DrawingGroup drawing) => drawing.Children.Count;
+	protected override int CountChevrons(DrawingGroup drawing) => drawing.Children.Count;
 
 	protected override bool Press(FoldingChevronMargin margin, double rowTop)
 	{

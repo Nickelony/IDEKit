@@ -452,7 +452,10 @@ static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator !=(Nic
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.Detect(System.ReadOnlySpan<char> text, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.MaxScannedLineCount.get -> int
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.AdvanceColumn(int column, char character, int indentationSize) -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.BuildIndentation(string! currentLineIndentation, string! indentationUnit, int indentLevel) -> string!
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CountBlankLineGuides(int? aboveColumns, int? belowColumns, int indentationSize) -> int
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CountGuides(int columns, int indentationSize) -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CreateIndentationUnit(bool convertTabsToSpaces, int indentationSize) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.MaxSize.get -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.TruncateIndentationByUnitLength(string! indentation, string! indentationUnit) -> string!

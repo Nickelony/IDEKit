@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Text.Validation;
 
@@ -84,25 +85,20 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	protected override void OnPointerMoved(PointerEventArgs e)
 	{
 		base.OnPointerMoved(e);
-		SetHoveredLine(TryGetVisualLineAt(e.GetPosition(this), out VisualLine? visualLine) ? visualLine.FirstDocumentLine.LineNumber : null);
+		SetPointer(e.GetPosition(this));
 	}
 
 	/// <inheritdoc/>
 	protected override void OnPointerExited(PointerEventArgs e)
 	{
 		base.OnPointerExited(e);
-		SetHoveredLine(null);
+		SetPointer(null);
 	}
 
 	/// <inheritdoc/>
 	public override void Render(DrawingContext context)
 	{
-		// Avalonia hit-tests a control against the geometry it paints, so a margin that paints only its markers
-		// is not hit-testable on an unmarked row. A transparent fill over the whole bounds makes the entire
-		// strip reachable.
-		if (Bounds.Width > 0.0 && Bounds.Height > 0.0)
-			context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
-
+		MarginHitAreaOperations.Fill(context, Bounds.Size);
 		base.Render(context);
 		DrawHoverPreview(context);
 	}

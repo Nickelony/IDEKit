@@ -77,4 +77,74 @@ public static class IndentationOperations
 
 		return builder.ToString();
 	}
+
+	/// <summary>Returns the column that one character of leading whitespace reaches, given the column the characters before it reach.</summary>
+	/// <param name="column">The column that the characters before this one reach.</param>
+	/// <param name="character">A tab advances to the next tab stop, and any other character advances one column.</param>
+	/// <param name="indentationSize">The number of columns between two tab stops.</param>
+	/// <returns>The column that the character reaches.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="column"/> is negative, or <paramref name="indentationSize"/> is not positive or exceeds <see cref="MaxSize"/>.
+	/// </exception>
+	public static int AdvanceColumn(int column, char character, int indentationSize)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(column);
+
+		LeadingIndentation.ValidateSize(indentationSize);
+
+		return character == '\t' ? column + indentationSize - (column % indentationSize) : column + 1;
+	}
+
+	/// <summary>Returns the number of guides that a line draws for the indentation columns of its leading whitespace.</summary>
+	/// <param name="columns">The indentation columns that the leading whitespace of the line reaches.</param>
+	/// <param name="indentationSize">The number of columns between two tab stops.</param>
+	/// <returns>One guide for each indentation level the columns reach, counting a level that is only partly reached.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="columns"/> is negative, or <paramref name="indentationSize"/> is not positive or exceeds <see cref="MaxSize"/>.
+	/// </exception>
+	public static int CountGuides(int columns, int indentationSize)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(columns);
+
+		LeadingIndentation.ValidateSize(indentationSize);
+
+		int levels = columns / indentationSize;
+
+		return columns % indentationSize == 0 ? levels : levels + 1;
+	}
+
+	/// <summary>Returns the number of guides that a whitespace-only line draws from the content lines nearest to it.</summary>
+	/// <param name="aboveColumns">The columns of the nearest content line above, or <see langword="null"/> when none is in reach.</param>
+	/// <param name="belowColumns">The columns of the nearest content line below, or <see langword="null"/> when none is in reach.</param>
+	/// <param name="indentationSize">The number of columns between two tab stops.</param>
+	/// <returns>The number of guides of the line, which is zero when either side has no content line in reach.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// A column count is negative, or <paramref name="indentationSize"/> is not positive or exceeds <see cref="MaxSize"/>.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// When both content lines reach the same level, the line draws the guides of that level.
+	/// </para>
+	/// <para>
+	/// When they differ, the line draws one guide for each whole level of the shallower line, plus one for the level beneath them.
+	/// </para>
+	/// <para>
+	/// That places the line in the block that the shallower line opens.
+	/// </para>
+	/// </remarks>
+	public static int CountBlankLineGuides(int? aboveColumns, int? belowColumns, int indentationSize)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(aboveColumns ?? 0, nameof(aboveColumns));
+		ArgumentOutOfRangeException.ThrowIfNegative(belowColumns ?? 0, nameof(belowColumns));
+
+		LeadingIndentation.ValidateSize(indentationSize);
+
+		if (aboveColumns is not { } above || belowColumns is not { } below)
+			return 0;
+
+		if (above == below)
+			return CountGuides(below, indentationSize);
+
+		return 1 + (Math.Min(above, below) / indentationSize);
+	}
 }

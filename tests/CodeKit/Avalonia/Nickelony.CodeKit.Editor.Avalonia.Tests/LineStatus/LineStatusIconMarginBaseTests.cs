@@ -95,6 +95,41 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		Assert.IsNull(DrawHoverPreview(margin));
 	}
 
+	[TestMethod]
+	public void DrawHoverPreview_AfterScroll_PreviewFollowsThePointer()
+	{
+		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = s_iconGeometry };
+		var editor = new TextEditor { Document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 300))), FontSize = 12.0 };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+		Point rowPosition = GetRowPosition(secondLine);
+
+		RaisePointerMoved(margin, rowPosition);
+		Assert.IsNotNull(DrawHoverPreview(margin));
+
+		// The pointer rests where it was while the text scrolls, so the preview moves to the line that is now under it.
+		editor.ScrollToLine(150);
+		editor.UpdateLayout();
+
+		TextView textView = editor.TextArea.TextView;
+		VisualLine? lineUnderPointer = textView.GetVisualLineFromVisualTop(rowPosition.Y + textView.VerticalOffset);
+
+		Assert.IsNotNull(lineUnderPointer);
+		Assert.AreNotEqual(2, lineUnderPointer.FirstDocumentLine.LineNumber);
+
+		DrawingGroup? drawing = DrawHoverPreview(margin);
+
+		Assert.IsNotNull(drawing);
+
+		double lineTop = lineUnderPointer.VisualTop - textView.VerticalOffset;
+		Rect bounds = drawing.GetBounds();
+
+		Assert.IsGreaterThanOrEqualTo(lineTop, bounds.Top);
+		Assert.IsLessThanOrEqualTo(lineTop + lineUnderPointer.Height, bounds.Bottom);
+	}
+
 	private static Point GetRowPosition(VisualLine visualLine) =>
 		new(4.0, visualLine.GetTextLineVisualYPosition(visualLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
 
