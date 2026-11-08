@@ -1,0 +1,118 @@
+# Release preparation plan
+
+The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that land before 1.0. Each finding id
+(`AC-`, `KB-`, `QP-`, `LF-`, `SF-`, `XC-`, `PF-`) is the health check's; the evidence for each is in
+`temp/healthcheck2/digest.md`. What does not land here is in [HANDOFF.md](HANDOFF.md).
+
+## How it runs
+
+- One Sonnet implementer per batch works through its items in order, on branch `overhaul`, and commits each item on
+  its own after the build and the tests that cover it pass. Nothing is pushed.
+- An Opus reviewer reads the diff of each batch and answers whether each item landed, helps, regresses nothing, and
+  updated every doc and comment it touched. The coordinator checks each finding against the code before a fix.
+- Nobody runs `format.ps1` or `stanza-format`. The build stays at 0 warnings and 0 errors, with the Stanza analyzers on,
+  so a `///` block is wrapped by hand.
+- A change to the public surface updates `PublicAPI.Unshipped.txt` in the same commit.
+- Tick an item when it is committed and verified; a review fix gets a Status line under its item.
+
+## Decisions
+
+- **D1.** The command palette sets `QuickPickItem.Tag` to the `CommandDescriptor`, so the documented use holds and a host
+  needs no key lookup (QP-D1).
+- **D2.** An MCP tool call refuses a top-level key that its schema does not list, and an `id` longer than 256
+  characters, with `InvalidArguments` (AC-C1, AC-S2).
+- **D3.** `File.Replace` ignores metadata-merge errors, because a save that keeps the content but drops an ACL merge is
+  better than a save that fails on every network share (SF-1). The guide says so.
+- **D4.** A recovery capture reuses the fingerprint of an unchanged entry when its length and last write time match and
+  that write time is older than the start of the capture that produced it by at least two seconds. A newer write time,
+  which a coarse file-system clock can hide, is fingerprinted again. The guide states the trade-off (PF-1).
+- **D5.** Symlink and read-only destinations keep today's behavior and are documented; resolving a link target is in
+  the handoff (SF-2, SF-3).
+
+## Batch 1 - Release holds and correctness
+
+- [ ] **1.1 (QP-D1)** `CommandQuickPickProvider.CreateItem` sets `Tag = descriptor`; a test reads it back.
+- [ ] **1.2 (AC-C1, AC-S2)** `list_commands`, `describe_command` and `run_command` refuse an unknown top-level key and an
+  overlong `id` with `InvalidArguments` that names the allowed keys; tests cover a misspelled `arguments` and a
+  257-character id.
+- [ ] **1.3 (AC-D3)** `CommandMcpPipe.cs` and `docs/CommandsGuide.md` say the pipe admits the owner of the process token,
+  which is the Administrators group for an elevated process, instead of "the user's SID".
+- [ ] **1.4 (QP-C1)** A `Refresh` that arrives while a typed query is pending or running leaves the first row active;
+  a test drives the case.
+- [ ] **1.5 (LF-2)** `FileWatchSupervisor` links a lifetime token into the baseline and recovery captures, so a dispose
+  stops a running walk; a test disposes during a capture.
+- [ ] **1.6 (SF-1)** `AtomicFilePrimitives` passes `ignoreMetadataErrors: true`; `docs/AtomicFilesGuide.md` states it (D3).
+- [ ] **1.7 (SF-2, SF-3, SF-D4)** `docs/AtomicFilesGuide.md` states the symlink and read-only behavior on each platform and
+  that `Written` does not promise the directory entry is on disk (D5).
+- [ ] **1.8 (AC-K1)** `LatestRequestGate.RunAsync` validates its arguments before the async body; a test checks the call
+  throws.
+- [ ] **1.9 (QP-K1)** The shared presenter contains a throwing `ResolveIcon` with `CallbackContainment`, and the hooks doc
+  says so; a test in each engine's presenter tests covers it.
+- [ ] **1.10 (QP-C2)** `FileQuickPickProvider.SplitQuery` trims trailing separators in a loop; a test passes 10,000
+  colons.
+
+## Batch 2 - Performance
+
+- [ ] **2.1 (PF-1)** `FileSnapshotWalker` takes the attributes, the length and the last write time of each walked entry from
+  a `FileSystemEnumerable`, so a walk does no stat per file; the single-path read keeps its stat.
+- [ ] **2.2 (PF-1)** A recovery capture reuses unchanged fingerprints by D4; `docs/FileWatchingGuide.md` states the rule;
+  tests cover a reused entry, a changed length, a changed time and a write inside the two-second window; `BACKLOG.md`
+  PROVIDER-36 is reworded to what remains, or deleted if nothing does.
+- [ ] **2.3 (PF-3)** `BindingClaimRules` indexes the context-scoped claims by chord, so building a catalog is linear in
+  its bindings.
+- [ ] **2.4 (PF-6)** `WordMatcher.TryMatch` allocates nothing on a miss; an allocation test pins it.
+- [ ] **2.5** The health-check harness re-measures the capture, the catalog and the matcher, and the numbers go in the
+  batch review brief.
+
+## Batch 3 - Cleanup and tests
+
+- [ ] **3.1 (KB-4)** One `PublishedSnapshot` lookup serves `KeyBindingService` and `BindingClaimRules`.
+- [ ] **3.2 (KB-5)** `KeyBindingMapBuilder` takes the service's override codec instead of building a second one.
+- [ ] **3.3 (KB-8)** The canonical modifier order and the single-modifier check have one internal home.
+- [ ] **3.4 (KB-6)** `ToKeyModifiers` moves to one `#if` file under `shared/KeyBindings`, linked into both adapters.
+- [ ] **3.5 (AC-A4)** `CommandRun.cs` is split into one file per type.
+- [ ] **3.6 (SF-X1, XC-33)** CodeKit's `FileSystemPrimitives` builds its atomic primitives from
+  `AtomicFilePrimitives.Default` instead of redeclaring the default lambdas.
+- [ ] **3.7 (SF-A1, SF-A2, SF-N1)** The recovery procedure moves from `StateFileWriter` to `StateFileRecovery`,
+  `StateFileLockSet` folds into `StateFileWriter`, and `StateFileRead` becomes `StateFileReadResult`.
+- [ ] **3.8 (LF-8)** `LocalPath` holds the rules it only forwarded to `LocalPathRules` (CONVENTIONS K4), and
+  `LocalPathRules` keeps only what other types share.
+- [ ] **3.9 (QP-T1)** A test in each QuickPick engine test project shows a 1,000-row list realizes only the visible rows.
+- [ ] **3.10 (SF-T2, SF-T3)** AtomicFiles tests cover a read-only destination on Windows and the absence of a staged file
+  after a failed publish.
+- [ ] **3.11 (KB-11)** The two `KeyCodeConversionTests` become one shared tree under `tests/Toolkit/KeyBindings/Shared`.
+
+## Batch 4 - Docs
+
+- [ ] **4.1 (SF-D1)** The TextFiles readme says `StreamReader` does not report whether a byte-order mark was present.
+- [ ] **4.2 (QP-D2)** The QuickPick readme names `Nickelony.Toolkit.QuickPick.Commands` for the command palette.
+- [ ] **4.3 (SF-D2)** The Bookmarks section of `docs/WorkspaceStateGuide.md` becomes one sentence and a link to the editor
+  guide.
+- [ ] **4.4 (SF-D3)** `docs/WorkspaceStateGuide.md` says the state name is stable for ASCII roots, and the caveat follows.
+- [ ] **4.5 (AC-D2, XC-27)** The Commands.Mcp readme drops the `10.0.13` literal for a pointer to the version the MCP
+  package states.
+- [ ] **4.6 (AC-D1)** The C# blocks of `docs/CommandsGuide.md` concatenate into one program that compiles, checked by a
+  scratch compile outside the tree.
+- [ ] **4.7 (AC-K2, AC-N2)** `IUiDispatcher.Schedule` and `Post` say a throwing callback reaches the dispatcher's
+  unhandled-exception path, the AsyncCoordination readme sentence on callbacks is made true, and `UiDispatcherPriority`
+  states its order.
+- [ ] **4.8 (KB-13)** The AltGr and auto-repeat facts have one home in `docs/KeyBindingsGuide.md`; the readmes and XML docs
+  keep a sentence and a link.
+- [ ] **4.9 (KB-14, KB-15)** The key-bindings guide says a stroke that breaks a pending chord is dropped, and the
+  `Dispatch` remarks state the resolver contract once.
+- [ ] **4.10 (LF-13)** `docs/FileWatchingGuide.md` gains a short section on how a change travels from the native event to
+  the owner.
+- [ ] **4.11 (LF-12)** `docs/LocalPathsGuide.md` owns the case policy, the identity rule and the URI rules, and the
+  LocalPaths readme becomes a front page; `docs/toc.yml` and `docs/index.md` link it.
+- [ ] **4.12 (XC-28)** `docs/index.md` drops its second guide list and the restated no-meta-package rule.
+- [ ] **4.13 (XC-29, XC-31)** The KeyBindings adapter csproj comments say the adapters share the key table, and the package
+  descriptions use "UI-framework-neutral".
+- [ ] **4.14 (QP-D4, AC-D4)** The hard sentence of `docs/QuickPickGuide.md` is rewritten, and the AsyncCoordination
+  readme drops its type inventory.
+
+## Closing
+
+- [ ] **5.1** The whole solution builds with 0 warnings and 0 errors, and `dotnet test .\Nickelony.slnx` passes; a
+  failure that the change did not cause is reported apart.
+- [ ] **5.2** A final Opus review reads the whole diff for docs that the batches made wrong and for regressions across
+  batches.
