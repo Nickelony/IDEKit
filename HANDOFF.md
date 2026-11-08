@@ -18,7 +18,7 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
 
 ## Dropped
 
-These findings cost more to change than they return, so they are not filed:
+These findings are not filed, for the reason each bullet gives:
 
 - **Names that already fit their role.** `FuzzyMatcher` and the matcher mode names (decision D7), `CommandMcpToolSet`
   (a set of tools that answers as one unit), `CommandRunState` (the live state of one run), `NoResult` (the result type
@@ -30,8 +30,8 @@ These findings cost more to change than they return, so they are not filed:
   the shadowed-prefix maps of the key bindings, and one case-folding rule across the matchers.
 - **Small duplicates without a home.** The surrogate-safe cut of a string, which five packages of three families
   write, has no package that all of them reference, and a same-path helper on `LocalPath` has one caller.
-- **Surface nobody asked for.** `Succeeded` on more result types, `TextFileCodec.TryDecode` and a `Handled` helper for the
-  key-binding outcome.
+- **Surface nobody asked for.** `Succeeded` on more result types, `TextFileCodec.TryDecode` and a `Handled` helper
+  for the key-binding outcome.
 - **A raised `LangVersion`.** C# 12 is the version that .NET 8, the floor, supports; a later version on that target
   is not supported.
 - **Costs no one meets.** A key press's 32-byte chord, the full re-sort of the file list on a pool thread, one walk and
