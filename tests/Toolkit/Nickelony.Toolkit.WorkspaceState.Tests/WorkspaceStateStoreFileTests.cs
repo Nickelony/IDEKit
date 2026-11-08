@@ -128,7 +128,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 		WorkspaceStateReadResult<FakeEntriesDocument> document = await store.ReadAsync(
 			"tabs.json",
-			TestEntriesSerialization.Default.FakeEntriesDocument,
+			typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
 			Token
 		);
 
@@ -188,7 +188,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(
 			"entries.json",
-			TestEntriesSerialization.Default.FakeEntriesDocument,
+			typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
 			Token
 		);
 
@@ -207,7 +207,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(
 			"entries.json",
-			TestEntriesSerialization.Default.FakeEntriesDocument,
+			typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
 			Token
 		);
 
@@ -230,7 +230,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(
 			"entries.json",
-			TestEntriesSerialization.Default.FakeEntriesDocument,
+			typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
 			Token
 		);
 
@@ -385,10 +385,10 @@ public sealed class WorkspaceStateStoreFileTests
 		StateFileTestHelpers.CreateFolderLinkOrSkip(store.StateFolderPath, elsewhere);
 
 		WorkspaceStateWriteResult written = await store.UpdateAsync(
-			"notes.json",
-			TestEntriesSerialization.Default.FakeEntriesDocument,
-			current => current ?? new FakeEntriesDocument(),
-			Token
+			fileName: "notes.json",
+			typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
+			update: current => current ?? new FakeEntriesDocument(),
+			cancellationToken: Token
 		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
