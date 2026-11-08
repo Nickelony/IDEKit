@@ -39,7 +39,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   which is the Administrators group for an elevated process, instead of "the user's SID".
 - [x] **1.4 (QP-C1)** A `Refresh` that arrives while a typed query is pending or running leaves the first row active;
   a test drives the case.
-- [ ] **1.5 (LF-2)** `FileWatchSupervisor` links a lifetime token into the baseline and recovery captures, so a dispose
+- [x] **1.5 (LF-2)** `FileWatchSupervisor` links a lifetime token into the baseline and recovery captures, so a dispose
   stops a running walk; a test disposes during a capture.
 - [ ] **1.6 (SF-1)** `AtomicFilePrimitives` passes `ignoreMetadataErrors: true`; `docs/AtomicFilesGuide.md` states it (D3).
 - [ ] **1.7 (SF-2, SF-3, SF-D4)** `docs/AtomicFilesGuide.md` states the symlink and read-only behavior on each platform and

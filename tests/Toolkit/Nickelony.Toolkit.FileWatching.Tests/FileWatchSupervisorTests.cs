@@ -381,6 +381,37 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_WhenTheSupervisorIsDisposedDuringTheCapture_CancelsTheCaptureAndEndsWithoutABaseline()
+	{
+		using var fixture = new TestHost();
+		using var captureEntered = new ManualResetEventSlim();
+
+		StubFileWatcher watcher = fixture.EnqueueWatcher();
+
+		fixture.Tracker.OnCapture = () =>
+		{
+			captureEntered.Set();
+
+			// A capture that observes its token ends as soon as the token is canceled.
+			fixture.Tracker.CaptureToken.WaitHandle.WaitOne(TestPolling.DefaultTimeout);
+			fixture.Tracker.CaptureToken.ThrowIfCancellationRequested();
+		};
+
+		Task ensure = fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		fixture.Supervisor.Dispose();
+
+		await ensure.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(fixture.Tracker.CaptureToken.IsCancellationRequested);
+		Assert.AreEqual(1, watcher.DisposeCount);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
 	public async Task EnsureWatcherStartedAsync_WithACanceledToken_StartsNothing()
 	{
 		using var fixture = new TestHost();
@@ -939,6 +970,68 @@ public sealed class FileWatchSupervisorTests
 
 		Assert.IsEmpty(fixture.Dispatches);
 		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+	}
+
+	[TestMethod]
+	public async Task RescanAsync_WhenTheSupervisorIsDisposedDuringTheCapture_CancelsTheCaptureAndDispatchesNothing()
+	{
+		using var fixture = new TestHost();
+		using var captureEntered = new ManualResetEventSlim();
+
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [TestPaths.Script("created.test")] = s_entry };
+
+		fixture.Tracker.OnReplace = () =>
+		{
+			captureEntered.Set();
+			fixture.Tracker.ReplaceToken.WaitHandle.WaitOne(TestPolling.DefaultTimeout);
+		};
+
+		fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Task rescan = Task.Run(() => fixture.Supervisor.RescanAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		fixture.Supervisor.Dispose();
+
+		await rescan.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(fixture.Tracker.ReplaceToken.IsCancellationRequested);
+		Assert.IsEmpty(fixture.Dispatches);
+	}
+
+	[TestMethod]
+	public async Task HandleWatcherFailure_WhenTheSupervisorIsDisposedDuringTheRecoveryCapture_CancelsTheCaptureAndDispatchesNothing()
+	{
+		using var fixture = new TestHost();
+		using var captureEntered = new ManualResetEventSlim();
+
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [TestPaths.Script("created.test")] = s_entry };
+
+		fixture.Tracker.OnReplace = () =>
+		{
+			captureEntered.Set();
+			fixture.Tracker.ReplaceToken.WaitHandle.WaitOne(TestPolling.DefaultTimeout);
+		};
+
+		StubFileWatcher failed = fixture.EnqueueWatcher();
+
+		fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+
+		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		fixture.Supervisor.Dispose();
+
+		await TestPolling.UntilAsync(() => fixture.Tracker.ReplaceToken.IsCancellationRequested, TestPolling.DefaultTimeout).ConfigureAwait(false);
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsEmpty(fixture.Dispatches);
 	}
 
 	[TestMethod]

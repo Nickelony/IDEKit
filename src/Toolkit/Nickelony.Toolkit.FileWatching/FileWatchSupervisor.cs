@@ -70,6 +70,11 @@ public sealed class FileWatchSupervisor : IDisposable
 
 	private bool _isSupervisorDisposed;
 
+	// Disposal cancels the token, so a capture that is walking the root folder stops instead of finishing for a supervisor nobody reads.
+	// The token is copied before the source is disposed, because a token of a disposed source stays valid but its source does not.
+	private readonly CancellationTokenSource _lifetime = new();
+	private readonly CancellationToken _lifetimeToken;
+
 	/// <param name="specification">The root, the display name, the watch patterns and the watcher and tracker factories.</param>
 	/// <param name="hooks">
 	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
@@ -103,6 +108,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		_reportFailure = hooks.ReportFailure;
 		_dispatchAsync = hooks.DispatchAsync;
 		_observeBackgroundTask = hooks.ObserveBackgroundTask ?? LogBackgroundFault;
+		_lifetimeToken = _lifetime.Token;
 
 		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() =>
 			specification.FileSnapshotTrackerFactory(specification.RootFolderPath, specification.WatchSpecifications)
@@ -133,8 +139,9 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// failure handling and the owner's watcher-activity checks stay responsive while they run. A call that arrives
 	/// while another start is running waits for that start to settle, then decides again. A failure the watcher reports before its start settles
 	/// is recovered after the baseline capture. The capture (a full enumeration of the root folder with file fingerprints) is awaited by the caller,
-	/// so the recovery baseline is in place before the first change can be tracked. It runs on a thread-pool thread. A canceled capture disposes
-	/// the watcher it was started for and leaves the supervisor without one, so the next call starts over and captures the baseline.
+	/// so the recovery baseline is in place before the first change can be tracked. It runs on a thread-pool thread. A canceled capture
+	/// disposes the watcher it was started for and leaves the supervisor without one, so the next call starts over and captures the baseline.
+	/// Disposing the supervisor cancels a running capture too, and the call then returns without a baseline.
 	/// </remarks>
 	public async Task EnsureWatcherStartedAsync(CancellationToken cancellationToken)
 	{
@@ -189,14 +196,21 @@ public sealed class FileWatchSupervisor : IDisposable
 		// The capture runs outside the supervisor lock so disposal, failure handling, and the owner's
 		// watcher-activity checks stay responsive, and on a background thread because it enumerates the whole
 		// root folder and fingerprints every watched file.
+		using CancellationTokenSource capture = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+
 		try
 		{
-			await Task.Run(() => _snapshotTracker.Value.CaptureTrackedSnapshot(cancellationToken), cancellationToken).ConfigureAwait(false);
+			await Task.Run(() => _snapshotTracker.Value.CaptureTrackedSnapshot(capture.Token), capture.Token).ConfigureAwait(false);
 		}
-		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		catch (OperationCanceledException) when (capture.IsCancellationRequested)
 		{
 			ReleaseWatcherWithoutBaseline(watcher);
-			throw;
+
+			if (cancellationToken.IsCancellationRequested)
+				throw;
+
+			// Only disposal canceled the capture, and a disposed supervisor starts nothing, so the call ends as it does when it finds the supervisor disposed.
+			return;
 		}
 
 		// The watcher failed before the start settled, so it was absorbed. Recover now that the baseline is in place.
@@ -290,8 +304,9 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <remarks>
 	/// The tracked snapshot holds the changes the owner applied after forwarding them, so the difference is what the receiver missed,
 	/// as after a watcher recovery. An owner calls it when it had to drop buffered changes of this root. A supervisor whose watcher
-	/// is not running does nothing, because its recovery or its next start captures the root itself. A cancellation before the capture published
-	/// leaves the tracked snapshot as it was and dispatches nothing; after it, the difference is still dispatched and receives the token.
+	/// is not running does nothing, because its recovery or its next start captures the root itself. A cancellation before the capture
+	/// published leaves the tracked snapshot as it was and dispatches nothing; after it, the difference is still dispatched and receives the token.
+	/// Disposing the supervisor during the capture cancels it, and the call then ends without a dispatch.
 	/// </remarks>
 	public Task RescanAsync(CancellationToken cancellationToken)
 	{
@@ -310,17 +325,26 @@ public sealed class FileWatchSupervisor : IDisposable
 
 	/// <summary>Disposes this root's active watcher and stops any later start.</summary>
 	/// <remarks>
-	/// A watcher whose start is in progress is disposed when that start ends, and the start reports no failure. Disposal does not wait for it.
+	/// A watcher whose start is in progress is disposed when that start ends, and the start reports no failure.
+	/// Disposal does not wait for it. A capture that is running is canceled, so it publishes nothing.
 	/// </remarks>
 	public void Dispose()
 	{
 		IFileWatcher? watcher;
+		bool isFirstDisposal;
 
 		lock (_watcherSyncRoot)
 		{
+			isFirstDisposal = !_isSupervisorDisposed;
 			_isSupervisorDisposed = true;
 			watcher = _fileWatcher;
 			_fileWatcher = null;
+		}
+
+		if (isFirstDisposal)
+		{
+			_lifetime.Cancel();
+			_lifetime.Dispose();
 		}
 
 		DisposeWatcher(watcher, $"Failed to dispose the {_displayName} file watcher.");
@@ -490,21 +514,30 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// The capture enumerates the whole root folder and fingerprints every watched file, so it must not run
 	/// on the watcher's failure-notification thread, which also serializes disposal. It runs on a thread-pool thread, mirroring the initial
 	/// capture in <see cref="EnsureWatcherStartedAsync"/>. An owner that was disposed while the recovery was scheduled skips the capture,
-	/// because the tracked snapshot has no readers then.
+	/// because the tracked snapshot has no readers then, and disposing the supervisor cancels a capture that is running.
 	/// </remarks>
 	private async Task RecoverTrackedSnapshotAndReconcileAsync(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 		CancellationToken cancellationToken
 	)
 	{
-		if (_isDisposed())
+		if (_isDisposed() || _lifetimeToken.IsCancellationRequested)
 			return;
 
-		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = await Task.Run(
-				() => _snapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent(cancellationToken),
-				cancellationToken
-			)
-			.ConfigureAwait(false);
+		using CancellationTokenSource recovery = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+
+		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot;
+
+		try
+		{
+			currentSnapshot = await Task.Run(() => _snapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent(recovery.Token), recovery.Token)
+				.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+		{
+			// Only disposal canceled the capture, and nobody reads the tracked snapshot of a disposed supervisor.
+			return;
+		}
 
 		await ReconcileSnapshotAsync(previousSnapshot, currentSnapshot, cancellationToken).ConfigureAwait(false);
 	}
@@ -519,7 +552,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		CancellationToken cancellationToken
 	)
 	{
-		if (_isDisposed())
+		if (_isDisposed() || _lifetimeToken.IsCancellationRequested)
 			return;
 
 		FileChangeBatch batch = _snapshotTracker.Value.BuildDeltaBatch(previousSnapshot, currentSnapshot);

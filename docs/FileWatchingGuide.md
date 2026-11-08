@@ -79,6 +79,8 @@ watcher stays inside the root.
      a start disposes the watcher without a failure report.
    - A canceled token stops the capture and disposes the watcher it started, so the next call starts over and
      captures the baseline.
+   - Disposal stops a capture that is walking the root, whether it is the baseline, a recovery or a rescan, and
+     the capture dispatches nothing.
 2. A failure that a watcher reports replaces that watcher: the supervisor clones the tracked snapshot, starts a
    replacement, and then captures a fresh snapshot on a background thread and dispatches the delta between the two.
    A failure callback for a watcher that was already replaced is stale and ignored.
