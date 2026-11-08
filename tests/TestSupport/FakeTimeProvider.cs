@@ -23,6 +23,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 		_timestampFrequency = timestampFrequency;
 	}
 
+	/// <summary>The wall-clock time <see cref="GetUtcNow"/> reports; <see cref="Advance"/> moves it with the timestamp.</summary>
+	public DateTimeOffset UtcNow { get; set; } = DateTimeOffset.UnixEpoch;
+
 	/// <inheritdoc/>
 	public override long TimestampFrequency => _timestampFrequency;
 
@@ -35,6 +38,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 	/// <inheritdoc/>
 	public override long GetTimestamp() => _timestamp;
 
+	/// <inheritdoc/>
+	public override DateTimeOffset GetUtcNow() => UtcNow;
+
 	/// <summary>Advances the clock by the supplied delta and fires every timer that is due at the new time.</summary>
 	/// <param name="delta">The amount of time to advance.</param>
 	public void Advance(TimeSpan delta)
@@ -42,6 +48,7 @@ internal sealed class FakeTimeProvider : TimeProvider
 		List<FakeTimer> dueTimers;
 
 		_timestamp += delta.Ticks;
+		UtcNow += delta;
 
 		if (_timers.Count == 0)
 			return;

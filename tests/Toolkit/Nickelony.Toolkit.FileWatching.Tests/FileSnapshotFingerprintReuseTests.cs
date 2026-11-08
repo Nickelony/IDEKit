@@ -112,7 +112,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "stable.txt", content: "return 1", writtenAt: now.AddHours(-1));
 
-		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FixedClock(now));
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FakeTimeProvider { UtcNow = now });
 
 		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 		ulong firstFingerprint = tracker.CloneTrackedSnapshot()[path].ContentFingerprint;
@@ -137,7 +137,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 
 		string path = CreateFile(folder, name: "recent.txt", content: "return 1", writtenAt: recent);
 
-		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FixedClock(now));
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FakeTimeProvider { UtcNow = now });
 
 		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 		ulong firstFingerprint = tracker.CloneTrackedSnapshot()[path].ContentFingerprint;
@@ -151,7 +151,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	}
 
 	[TestMethod]
-	public void CaptureTrackedSnapshot_ForAFileChangedInLengthOrTime_ReadsTheNewContent()
+	public void ReplaceTrackedSnapshotWithCurrent_ForAFileChangedInLengthOrTime_ReadsTheNewContent()
 	{
 		using var folder = new TemporaryDirectory("FingerprintReuse_");
 
@@ -160,7 +160,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 
 		string touched = CreateFile(folder, name: "touched.txt", content: "return 1", writtenAt: now.AddHours(-1));
 
-		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FixedClock(now));
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FakeTimeProvider { UtcNow = now });
 
 		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
@@ -186,7 +186,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "applied.txt", content: "return 1", writtenAt: now.AddHours(-1));
 
-		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FixedClock(now));
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FakeTimeProvider { UtcNow = now });
 
 		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
@@ -196,6 +196,11 @@ public sealed class FileSnapshotFingerprintReuseTests
 		tracker.ApplyChanges([new FileChange(path, FileChangeKind.Changed)]);
 
 		ulong appliedFingerprint = tracker.CloneTrackedSnapshot()[path].ContentFingerprint;
+
+		// A same-length rewrite that restores the write time is invisible to the length and time test, so a capture that
+		// reuses the applied fingerprint reports it, not the new content.
+		File.WriteAllText(path, "return 3");
+		File.SetLastWriteTimeUtc(path, now.AddHours(-2).UtcDateTime);
 
 		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
@@ -211,7 +216,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "open.txt", content: "return 1", writtenAt: now.AddHours(-1));
 
-		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FixedClock(now));
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FakeTimeProvider { UtcNow = now });
 
 		// The writer stays open and unflushed: the directory enumeration keeps the old length and write time of such a
 		// file while a stat of the file reports the current ones.
@@ -245,7 +250,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		string path = CreateFile(folder, name: "locked.txt", content: "return 1", writtenAt: now.AddHours(-1));
 
-		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FixedClock(now));
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FakeTimeProvider { UtcNow = now });
 
 		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
@@ -294,11 +299,6 @@ public sealed class FileSnapshotFingerprintReuseTests
 
 	private static FileSnapshotTracker CreateTracker(string rootFolderPath, TimeProvider clock) =>
 		new(LocalPath.Normalize(rootFolderPath), [new FileWatchSpecification("*.txt", IncludeSubdirectories: true)]) { Clock = clock };
-
-	private sealed class FixedClock(DateTimeOffset utcNow) : TimeProvider
-	{
-		public override DateTimeOffset GetUtcNow() => utcNow;
-	}
 
 	public required TestContext TestContext { get; set; }
 }
