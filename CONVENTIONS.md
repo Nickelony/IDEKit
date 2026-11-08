@@ -275,7 +275,7 @@ folder-derived and the flat outcome below.
 | **K4** No member only forwards to another member without adding validation, abstraction, or meaningful domain terminology. | review |
 | **K5** Collaborators that share one policy receive one options value, not copies of its members. | review |
 | **K6** A type can be described in one sentence. When that sentence needs "and", the second responsibility moves to a collaborator behind the facade, and state with its own timer, token source, disposal or loop belongs to a collaborator. | review |
-| **K7** A request record built per raw input event, such as the per-stroke path of the key dispatcher, is a value type passed by `in`; a request record built once per debounced query or per user action (`QuickPickRequest`) is a record class, because an async interface cannot take `in`. | review |
+| **K7** A request record built per raw input event, such as the per-stroke path of the key dispatcher, is a value type passed by `in`; a request record built once per debounced query or per user action (`QuickPickRequest`) is a record class, because an `async` method cannot take an `in` parameter. | review |
 
 ## Logging
 
