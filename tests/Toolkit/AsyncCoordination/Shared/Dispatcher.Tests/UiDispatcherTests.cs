@@ -386,6 +386,55 @@ public sealed class UiDispatcherTests
 	}
 
 	[TestMethod]
+	public void Schedule_FromAnotherThread_RunsTheCallbackOnceOnTheDispatcherThread()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+
+		int dispatcherThreadId = Environment.CurrentManagedThreadId;
+		int runCount = 0;
+		int runThreadId = 0;
+
+		RunOnAnotherThread(() =>
+		{
+			dispatcher.Schedule(
+				TimeSpan.FromMilliseconds(1.0),
+
+				() =>
+				{
+					runCount++;
+					runThreadId = Environment.CurrentManagedThreadId;
+				}
+			);
+
+			return true;
+		});
+
+		PumpUntil(() => runCount >= 1);
+		PumpFor(TimeSpan.FromMilliseconds(30.0));
+
+		Assert.AreEqual(1, runCount);
+		Assert.AreEqual(dispatcherThreadId, runThreadId);
+	}
+
+	[TestMethod]
+	public void Schedule_FromAnotherThreadAndDisposedFromThatThreadBeforeTheDelay_NeverRuns()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+
+		bool ran = false;
+
+		RunOnAnotherThread(() =>
+		{
+			dispatcher.Schedule(TimeSpan.FromMilliseconds(1.0), () => ran = true).Dispose();
+			return true;
+		});
+
+		PumpFor(TimeSpan.FromMilliseconds(50.0));
+
+		Assert.IsFalse(ran);
+	}
+
+	[TestMethod]
 	public void Schedule_DisposedBeforeTheDelay_NeverRuns()
 	{
 		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
