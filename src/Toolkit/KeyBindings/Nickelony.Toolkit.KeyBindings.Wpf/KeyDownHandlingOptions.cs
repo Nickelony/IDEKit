@@ -7,7 +7,9 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// </remarks>
 public sealed record KeyDownHandlingOptions
 {
-	/// <summary>The options used when a caller supplies none: auto-repeat and AltGr strokes are both ignored.</summary>
+	/// <summary>
+	/// The options used when a caller supplies none: auto-repeat and AltGr strokes are ignored, and the repeat of a consumed press is consumed.
+	/// </summary>
 	public static KeyDownHandlingOptions Default { get; } = new();
 
 	/// <summary>Indicates whether events raised by an auto-repeating (held) key are ignored.</summary>
@@ -16,6 +18,22 @@ public sealed record KeyDownHandlingOptions
 	/// such as a caret movement.
 	/// </remarks>
 	public bool IgnoreAutoRepeat { get; init; } = true;
+
+	/// <summary>
+	/// Indicates whether the repeat of a key press that <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> consumed is consumed too.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Defaults to <see langword="true"/>: the ignored repeat of a held key reports the outcome of the press it repeats, so a host that marks the
+	/// event handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeats from the focused control, which
+	/// may bind the same gesture and would otherwise run its own command on every repeat. The command does not run again.
+	/// </para>
+	/// <para>
+	/// The repeat of a key whose press reported <see cref="KeyStrokeDispatchOutcome.NotHandled"/> stays not handled, so a held unbound key still
+	/// types. The option has no effect when <see cref="IgnoreAutoRepeat"/> is <see langword="false"/>, because the repeats then dispatch like presses.
+	/// </para>
+	/// </remarks>
+	public bool ConsumeRepeatOfConsumedPress { get; init; } = true;
 
 	/// <summary>Indicates whether AltGr strokes are ignored.</summary>
 	/// <remarks>

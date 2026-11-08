@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// </summary>
 /// <remarks>
 /// The options only filter <em>which</em> events are considered; an event that another handler already marked handled is never dispatched,
-/// whatever the options say. They carry no auto-repeat option, because Avalonia reports no repeat flag: pass a <see cref="KeyRepeatGate"/>
+/// whatever the options say. They carry no auto-repeat filter, because Avalonia reports no repeat flag: pass a <see cref="KeyRepeatGate"/>
 /// to <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> to ignore a held key.
 /// </remarks>
 public sealed record KeyDownHandlingOptions
@@ -21,4 +21,20 @@ public sealed record KeyDownHandlingOptions
 	/// on Windows only; <see cref="KeyEventArgsExtensions.IsAltGr"/> describes the detection and what it does on Linux and macOS.
 	/// </remarks>
 	public bool IgnoreAltGr { get; init; } = true;
+
+	/// <summary>
+	/// Indicates whether the repeat of a key press that <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> consumed is consumed too.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Defaults to <see langword="true"/>: the repeat that the <see cref="KeyRepeatGate"/> ignores reports the outcome of the press it repeats, so a
+	/// host that marks the event handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeats from the focused
+	/// control, which may bind the same gesture and would otherwise run its own command on every repeat. The command does not run again.
+	/// </para>
+	/// <para>
+	/// The repeat of a key whose press reported <see cref="KeyStrokeDispatchOutcome.NotHandled"/> stays not handled, so a held unbound key still
+	/// types. The option has no effect without a gate, because every repeat then dispatches like a press.
+	/// </para>
+	/// </remarks>
+	public bool ConsumeRepeatOfConsumedPress { get; init; } = true;
 }

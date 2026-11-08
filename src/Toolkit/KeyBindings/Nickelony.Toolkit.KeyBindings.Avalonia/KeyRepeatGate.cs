@@ -22,7 +22,8 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// </remarks>
 public sealed class KeyRepeatGate : IDisposable
 {
-	private readonly HashSet<Key> _heldKeys = [];
+	// Each held key maps to the consumed press that started it, or to the default value when the press was not consumed.
+	private readonly Dictionary<Key, (KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome)> _heldKeys = [];
 	private readonly InputElement _scope;
 
 	private Window? _window;
@@ -67,7 +68,18 @@ public sealed class KeyRepeatGate : IDisposable
 		ArgumentNullException.ThrowIfNull(e);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		return _heldKeys.Add(e.Key);
+		return _heldKeys.TryAdd(e.Key, default);
+	}
+
+	internal void RecordConsumedPress(Key key, KeyStroke stroke, KeyStrokeDispatchOutcome outcome) =>
+		_heldKeys[key] = (stroke, outcome);
+
+	internal KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(Key key, KeyStroke? stroke)
+	{
+		if (stroke is null || !_heldKeys.TryGetValue(key, out (KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome) press))
+			return KeyStrokeDispatchOutcome.NotHandled;
+
+		return press.Stroke == stroke ? press.Outcome : KeyStrokeDispatchOutcome.NotHandled;
 	}
 
 	/// <summary>Forgets every held key, so the next press of each key is admitted.</summary>

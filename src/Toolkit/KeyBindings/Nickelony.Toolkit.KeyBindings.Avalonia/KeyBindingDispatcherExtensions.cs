@@ -22,9 +22,9 @@ public static class KeyBindingDispatcherExtensions
 	/// <returns>
 	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a key chord was recognized,
 	/// the command can run, and the command was handed to the run callback. <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key
-	/// continued or started a chord. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, for events that are already handled,
-	/// repeats the gate ignores, AltGr events the options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete
-	/// nor continue a bound chord.
+	/// continued or started a chord. A repeat the gate ignores reports the outcome of the consumed press it repeats. Otherwise,
+	/// <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, for events that are already handled, other repeats the gate ignores, AltGr events the
+	/// options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue a bound chord.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -32,6 +32,12 @@ public static class KeyBindingDispatcherExtensions
 	/// The method filters before it converts: an event that another handler already marked handled is never dispatched, because the caller
 	/// owns the input route and respecting its decision is the only safe policy, and <paramref name="options"/> decides which further events are
 	/// skipped (AltGr by default). The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyStroke"/> apply to what remains.
+	/// </para>
+	/// <para>
+	/// A repeat the gate ignores never runs the command again. When its stroke equals the stroke of the consumed press that the gate admitted,
+	/// <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> makes the call report that press's outcome, so a host that marks the event
+	/// handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeat from a focused control that binds the same
+	/// gesture. A press that no chord consumed leaves its repeats not handled, so a held unbound key still types.
 	/// </para>
 	/// <para>
 	/// Avalonia's <see cref="KeyEventArgs"/> exposes no auto-repeat flag, so the adapter ignores repeats only through <paramref name="repeatGate"/>.
@@ -54,16 +60,28 @@ public static class KeyBindingDispatcherExtensions
 		if (e.Handled)
 			return KeyStrokeDispatchOutcome.NotHandled;
 
-		if (repeatGate is not null && !repeatGate.Admit(e))
-			return KeyStrokeDispatchOutcome.NotHandled;
-
 		KeyDownHandlingOptions effectiveOptions = options ?? KeyDownHandlingOptions.Default;
+
+		if (repeatGate is not null && !repeatGate.Admit(e))
+		{
+			return effectiveOptions.ConsumeRepeatOfConsumedPress
+				? repeatGate.GetOutcomeOfRepeatedPress(e.Key, e.ToKeyStroke())
+				: KeyStrokeDispatchOutcome.NotHandled;
+		}
 
 		if (effectiveOptions.IgnoreAltGr && e.IsAltGr())
 			return KeyStrokeDispatchOutcome.NotHandled;
 
 		var keyStroke = e.ToKeyStroke();
 
-		return keyStroke is null ? KeyStrokeDispatchOutcome.NotHandled : dispatcher.Dispatch(keyStroke.Value, context);
+		if (keyStroke is null)
+			return KeyStrokeDispatchOutcome.NotHandled;
+
+		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(keyStroke.Value, context);
+
+		if (outcome != KeyStrokeDispatchOutcome.NotHandled)
+			repeatGate?.RecordConsumedPress(e.Key, keyStroke.Value, outcome);
+
+		return outcome;
 	}
 }

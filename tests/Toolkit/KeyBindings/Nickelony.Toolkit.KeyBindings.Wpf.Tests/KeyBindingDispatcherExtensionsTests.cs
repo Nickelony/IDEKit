@@ -133,8 +133,8 @@ public sealed class KeyBindingDispatcherExtensionsTests
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(press, null));
 
-		// The repeats of the held key are dropped without touching the buffered stroke ...
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(repeat, null));
+		// The repeats of the held key report the press they repeat without touching the buffered stroke ...
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(repeat, null));
 		Assert.IsTrue(dispatcher.HasPendingChord);
 		Assert.IsEmpty(ran);
 

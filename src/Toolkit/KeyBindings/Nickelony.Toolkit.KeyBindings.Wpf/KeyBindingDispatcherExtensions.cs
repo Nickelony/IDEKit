@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
@@ -7,6 +8,12 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// </summary>
 public static class KeyBindingDispatcherExtensions
 {
+	// The last consumed press per dispatcher, so the ignored repeat of a held key can report the outcome of the press it repeats.
+	private static readonly ConditionalWeakTable<
+		IKeyBindingDispatcher,
+		StrongBox<(KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome)>
+	> s_consumedPresses = new();
+
 	/// <summary>Tries to dispatch a WPF key-down event to the command bound to the pressed key chord.</summary>
 	/// <param name="dispatcher">The dispatcher or chain that resolves the bound command and starts it.</param>
 	/// <param name="e">The WPF key-down event to inspect.</param>
@@ -18,8 +25,9 @@ public static class KeyBindingDispatcherExtensions
 	/// <returns>
 	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a key chord was recognized,
 	/// the command can run, and the command was handed to the run callback. <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key continued
-	/// or started a chord. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, for events that are already handled, auto-repeat or AltGr
-	/// events the options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue a bound chord.
+	/// or started a chord. An auto-repeat the options ignore reports the outcome of the consumed press it repeats. Otherwise,
+	/// <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, for events that are already handled, other auto-repeat and AltGr events the options
+	/// ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue a bound chord.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -27,6 +35,14 @@ public static class KeyBindingDispatcherExtensions
 	/// The method filters before it converts: an event that another handler already marked
 	/// handled is never dispatched, and <paramref name="options"/> decides which further events are skipped (auto-repeat and AltGr by default).
 	/// The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyStroke"/> (IME and dead-character events) apply to what remains.
+	/// </para>
+	/// <para>
+	/// A skipped auto-repeat never runs the command again. When its stroke equals the stroke of the last press the same dispatcher consumed,
+	/// <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> makes the call report that press's outcome, so a host that marks the event
+	/// handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeat from a focused control that binds the same
+	/// gesture. A press that no chord consumed leaves its repeats not handled, so a held unbound key still types.
+	/// </para>
+	/// <para>
 	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled']/*"/>
 	/// </para>
 	/// </remarks>
@@ -46,13 +62,37 @@ public static class KeyBindingDispatcherExtensions
 		KeyDownHandlingOptions effectiveOptions = options ?? KeyDownHandlingOptions.Default;
 
 		if (effectiveOptions.IgnoreAutoRepeat && e.IsRepeat)
+			return effectiveOptions.ConsumeRepeatOfConsumedPress ? GetOutcomeOfRepeatedPress(dispatcher, e) : KeyStrokeDispatchOutcome.NotHandled;
+
+		KeyStrokeDispatchOutcome outcome = KeyStrokeDispatchOutcome.NotHandled;
+		KeyStroke? keyStroke = effectiveOptions.IgnoreAltGr && e.IsAltGr() ? null : e.ToKeyStroke();
+
+		if (keyStroke is not null)
+			outcome = dispatcher.Dispatch(keyStroke.Value, context);
+
+		if (effectiveOptions.ConsumeRepeatOfConsumedPress)
+			RememberPress(dispatcher, outcome == KeyStrokeDispatchOutcome.NotHandled ? null : keyStroke, outcome);
+
+		return outcome;
+	}
+
+	private static KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
+	{
+		if (!s_consumedPresses.TryGetValue(dispatcher, out var press))
 			return KeyStrokeDispatchOutcome.NotHandled;
 
-		if (effectiveOptions.IgnoreAltGr && e.IsAltGr())
-			return KeyStrokeDispatchOutcome.NotHandled;
+		return press.Value.Stroke == e.ToKeyStroke() ? press.Value.Outcome : KeyStrokeDispatchOutcome.NotHandled;
+	}
 
-		var keyStroke = e.ToKeyStroke();
+	private static void RememberPress(IKeyBindingDispatcher dispatcher, KeyStroke? consumedStroke, KeyStrokeDispatchOutcome outcome)
+	{
+		if (consumedStroke is null)
+		{
+			// A press that nobody consumed ends the claim of the earlier press, so the repeats of this key reach the focused control.
+			s_consumedPresses.Remove(dispatcher);
+			return;
+		}
 
-		return keyStroke is null ? KeyStrokeDispatchOutcome.NotHandled : dispatcher.Dispatch(keyStroke.Value, context);
+		s_consumedPresses.AddOrUpdate(dispatcher, new((consumedStroke.Value, outcome)));
 	}
 }

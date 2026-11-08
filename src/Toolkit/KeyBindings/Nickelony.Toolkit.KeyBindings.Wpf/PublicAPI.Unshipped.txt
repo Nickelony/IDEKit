@@ -4,6 +4,8 @@ Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.<Clone>$() -> Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions!
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.Equals(Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? other) -> bool
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress.get -> bool
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress.init -> void
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAltGr.get -> bool
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAltGr.init -> void
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAutoRepeat.get -> bool

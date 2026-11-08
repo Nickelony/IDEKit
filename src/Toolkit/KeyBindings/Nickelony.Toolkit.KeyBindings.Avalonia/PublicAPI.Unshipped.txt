@@ -4,6 +4,8 @@ Nickelony.Toolkit.KeyBindings.Avalonia.KeyCodeConversion
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.<Clone>$() -> Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions!
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.Equals(Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions? other) -> bool
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress.get -> bool
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress.init -> void
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.IgnoreAltGr.get -> bool
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.IgnoreAltGr.init -> void
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.KeyDownHandlingOptions() -> void

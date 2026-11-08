@@ -51,9 +51,9 @@ public sealed class KeyRepeatGateTests
 				dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control), null, rig.Gate)
 			);
 
-			// The repeats of the held key are dropped by the gate, so the buffered stroke waits.
+			// The gate drops the repeats of the held key, which report the pending press and leave the buffered stroke waiting.
 			Assert.AreEqual(
-				KeyStrokeDispatchOutcome.NotHandled,
+				KeyStrokeDispatchOutcome.Pending,
 				dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control), null, rig.Gate)
 			);
 
@@ -326,14 +326,121 @@ public sealed class KeyRepeatGateTests
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
-			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
-			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+
+			// The repeats report the outcome of the press they repeat, so a host marks them handled, and the command does not run again.
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
 			Assert.HasCount(1, ran);
 
 			rig.Release(Key.S);
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
 			Assert.HasCount(2, ran);
+		});
+	}
+
+	[TestMethod]
+	public void HandleKeyDown_RepeatOfAnUnboundKeyWithAGate_ReportsNotHandled()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
+
+			KeyEventArgs UnboundKeyDown() => TestKeyEvents.CreateKeyDown(Key.Q, AvaloniaKeyModifiers.Control);
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(UnboundKeyDown(), null, rig.Gate));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(UnboundKeyDown(), null, rig.Gate));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(UnboundKeyDown(), null, rig.Gate));
+			Assert.IsEmpty(ran);
+		});
+	}
+
+	[TestMethod]
+	public void HandleKeyDown_RepeatWithTheOptionOff_ReportsNotHandled()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
+			var options = new KeyDownHandlingOptions { ConsumeRepeatOfConsumedPress = false };
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate, options));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate, options));
+			Assert.HasCount(1, ran);
+		});
+	}
+
+	[TestMethod]
+	public void HandleKeyDown_RepeatWhoseStrokeDiffersFromTheConsumedPress_ReportsNotHandled()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+
+			// Control was released while S stayed down, so the repeat types an S instead of repeating the binding.
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.S), null, rig.Gate));
+			Assert.HasCount(1, ran);
+		});
+	}
+
+	[TestMethod]
+	public void HandleKeyDown_RepeatAfterTheReleaseOfAConsumedPress_IsANewPress()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			rig.Release(Key.S);
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			Assert.HasCount(2, ran);
+		});
+	}
+
+	[TestMethod]
+	public void HandleKeyDown_RepeatOfAnUnconsumedPressAfterAConsumedOne_ReportsNotHandled()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			rig.Release(Key.S);
+
+			// The same key without the binding's modifier is a new, unbound press whose repeats must reach the focused control.
+			KeyEventArgs Plain() => TestKeyEvents.CreateKeyDown(Key.S);
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(Plain(), null, rig.Gate));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(Plain(), null, rig.Gate));
+			Assert.HasCount(1, ran);
+		});
+	}
+
+	[TestMethod]
+	public void HandleKeyDown_RepeatOfTheCompletingStrokeOfAChordWithAGate_ReportsDispatchedWithoutRunningTheCommandAgain()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+			KeyEventArgs Stroke() => TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control);
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(Stroke(), null, rig.Gate));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(Stroke(), null, rig.Gate));
+
+			rig.Release(Key.K);
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(Stroke(), null, rig.Gate));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(Stroke(), null, rig.Gate));
+			Assert.AreSequenceEqual([TestCommand.Find], ran);
 		});
 	}
 

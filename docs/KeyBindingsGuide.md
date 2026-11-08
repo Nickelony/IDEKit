@@ -446,7 +446,7 @@ The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignore
 strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` for auto-repeat, because Avalonia
 reports no repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key when
 focus leaves its scope or its window is deactivated. A call without a gate dispatches every repeat. The Avalonia
-`KeyDownHandlingOptions` carries the AltGr filter alone, which is on by default.
+`KeyDownHandlingOptions` carries the AltGr filter and the repeat consumption below, which are both on by default.
 
 AltGr types a character on a layout that has one, so its stroke must not run a Ctrl+Alt binding. Each adapter
 detects AltGr from what its toolkit reports, and `IgnoreAltGr = false` lets every AltGr press through:
@@ -469,6 +469,20 @@ A held key repeats its stroke, and a chord may repeat a stroke, so a held key ca
 - **Avalonia without a gate** dispatches every repeat, so holding the key runs the command on the first repeat.
   The next repeat starts the chord again, so the command runs on every second event while the key stays down
   (every third for `A, A, A`). Create the gate to avoid it.
+
+An ignored repeat still reaches the focused control unless the host marks it handled, and a control such as a text box
+binds gestures of its own, so a held `Control+Z` would run the host command once and the control's undo on every
+repeat. `ConsumeRepeatOfConsumedPress` (on by default) prevents it:
+
+- **A repeat of a consumed press reports the press's outcome**, `Dispatched` or `Pending`, so the host's
+  `!= NotHandled` check marks it handled. The command does not run again and a pending chord does not advance.
+- **The repeat of the stroke that completed a chord** reports `Dispatched`, like the press that completed it.
+- **A repeat of a press that dispatched nothing** reports `NotHandled`, so a held unbound key still types.
+- **A repeat whose stroke differs from the press**, such as one after a modifier changed, reports `NotHandled`.
+- **`IgnoreAutoRepeat = false`** dispatches the repeats as presses, and **a call without a `KeyRepeatGate`** on
+  Avalonia dispatches them as well, so the option has no effect there.
+
+Set `ConsumeRepeatOfConsumedPress = false` to receive `NotHandled` for every ignored repeat.
 
 `Apply`, `Reset`, and `ResetAll` call `Save` before they publish the rebuilt maps, so the next key-down uses
 the new bindings. When `Save` returns `false`, the call returns `KeyBindingOutcome.PersistenceFailed` and

@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 
-/// <summary>Pins the <see cref="KeyDownHandlingOptions"/> defaults: AltGr strokes are filtered, as they are by the WPF options.</summary>
+/// <summary>Pins the <see cref="KeyDownHandlingOptions"/> defaults: AltGr strokes are filtered and a consumed press consumes its repeats, as the WPF options do.</summary>
 [TestClass]
 public sealed class KeyDownHandlingOptionsTests
 {
@@ -9,6 +9,9 @@ public sealed class KeyDownHandlingOptionsTests
 
 	[TestMethod]
 	public void NewInstance_IgnoresAltGr() => Assert.IsTrue(new KeyDownHandlingOptions().IgnoreAltGr);
+
+	[TestMethod]
+	public void Default_ConsumesTheRepeatOfAConsumedPress() => Assert.IsTrue(KeyDownHandlingOptions.Default.ConsumeRepeatOfConsumedPress);
 
 	[TestMethod]
 	public void IgnoreAltGr_SetToFalse_IsKept() => Assert.IsFalse(new KeyDownHandlingOptions { IgnoreAltGr = false }.IgnoreAltGr);
