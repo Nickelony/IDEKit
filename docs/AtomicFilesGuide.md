@@ -38,7 +38,8 @@ reported success.
   new content, a holder that keeps the file open past the cleanup's retries, and a crash, which skips the
   cleanup and leaves the `.tmp` file behind. The cleanup does not observe the caller's token.
 - **`Written` does not promise that the directory entry is on disk.** The flush covers the content of the staged
-  file and not the directory, so a power loss right after a write can still bring the old file back.
+  file and not the directory, so a power loss right after a write can still bring back what the directory held
+  before: the old file, or no file for a create.
 - **Each write costs a device flush**, so the package does not suit a file that changes on every keystroke.
 - **The directory must exist.** The writer does not create it, and a write into a missing directory ends as
   `Failed` with nothing staged. A path with no directory part, such as `level.map`, stages in the current
@@ -153,7 +154,7 @@ Ownership and extended attributes are not carried across. A file created by `Cre
 The publish replaces the directory entry, and the writer does not resolve links or clear attributes first:
 
 - **A symbolic link at the destination** is replaced by a regular file on a Unix-like system, and the file the link
-  pointed at keeps its content.
+  pointed at keeps its content. The result on Windows is not specified, and no test pins it.
 - **A read-only destination** ends as `Failed` with an `UnauthorizedAccessException` on Windows, because
   `File.Replace` refuses it. On a Unix-like system the rename replaces it, and the restored permission bits keep the
   new file read-only.
