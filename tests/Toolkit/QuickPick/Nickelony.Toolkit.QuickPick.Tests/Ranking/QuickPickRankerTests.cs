@@ -204,6 +204,60 @@ public sealed class QuickPickRankerTests
 		Assert.AreSequenceEqual(["--Group (3)--", "i0", "i1", "i2"], Texts(rows));
 	}
 
+	private static QuickPickItem[] ManyFilePaths(int count, QuickPickGroup?[]? groups = null)
+	{
+		string[] names = ["Service", "Provider", "Manager", "Options", "Request", "Handler", "Store", "Watcher"];
+		string[] folders = ["src/Core", "src/Services", "tests/Core", "docs", "src/Providers/Local"];
+
+		return
+		[
+			.. Enumerable
+				.Range(0, count)
+				.Select(index => new QuickPickItem($"{folders[index % folders.Length]}/{names[(index * 7) % names.Length]}{index % 13}", $"{names[(index * 3) % names.Length]}{index}.cs")
+				{
+					Description = folders[index % folders.Length],
+					Group = groups?[index % groups.Length],
+				}),
+		];
+	}
+
+	[TestMethod]
+	[DataRow(QuickPickFilterMode.Fuzzy, "s")]
+	[DataRow(QuickPickFilterMode.Fuzzy, "ser")]
+	[DataRow(QuickPickFilterMode.Path, "src/s")]
+	[DataRow(QuickPickFilterMode.RankOnly, "pro")]
+	public void Rank_ScoredQueryOverMoreItemsThanTheBound_ListsThePrefixOfTheFullRanking(QuickPickFilterMode filterMode, string query)
+	{
+		var provider = new ScriptedQuickPickProvider { FilterMode = filterMode };
+		QuickPickItem[] items = ManyFilePaths(3000);
+
+		string[] full = Texts(Rank(provider, query, items, maxItemCount: 100_000));
+		string[] capped = Texts(Rank(provider, query, items, maxItemCount: 40));
+
+		Assert.IsGreaterThan(40, full.Length);
+		Assert.AreSequenceEqual(full.Take(40).ToArray(), capped);
+	}
+
+	[TestMethod]
+	public void Rank_ScoredQueryWithGroupsOverMoreItemsThanTheBound_ListsThePrefixOfTheFullRankingGroupByGroup()
+	{
+		var provider = new ScriptedQuickPickProvider { FilterMode = QuickPickFilterMode.Fuzzy };
+		var second = new QuickPickGroup("second", "Second", order: 2);
+		var first = new QuickPickGroup("first", "First", order: 1);
+
+		QuickPickItem[] items = ManyFilePaths(3000, groups: [second, first, null]);
+
+		string[] full = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: 100_000));
+
+		foreach (int bound in new[] { 7, 40, 1500 })
+		{
+			string[] capped = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: bound));
+			Assert.AreSequenceEqual(full.Take(bound).ToArray(), capped, $"The bound is {bound}.");
+		}
+	}
+
+	private static string[] ItemTexts(IEnumerable<QuickPickRow> rows) => [.. rows.Where(row => row.Item is not null).Select(row => row.Item!.Label)];
+
 	[TestMethod]
 	public void Rank_NoneFilterMode_KeepsEveryItemInTheOrderOfTheProvider()
 	{

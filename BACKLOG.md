@@ -1617,20 +1617,16 @@ public ones. Additive.
 Done when both bindings call the public members, and a test pins the clamping of a range that runs past the
 end of the text.
 
-### CORE-30 - Measure the ranking of a large list
+### CORE-30 - Bound the score matrix of a very long label
 **P3 · perf**
 
-The ranker allocates a `Candidate` class for each match. For a one- or two-character query that ties most of
-the list, it also builds the match of every tied candidate, with the position lists and the range arrays of
-the label and the description. A label of several thousand characters costs a score matrix that grows to
-`FuzzyMatcher.MaxCellCount` cells, rented from the shared array pool for each match. No benchmark exists. A struct candidate would lose the memoized match that the comparison needs, so it is not
-a safe first step. Add a benchmark that ranks 50,000 files in the Fuzzy and Path modes with queries of 1, 3
-and 8 characters, and records the allocated bytes and the time of each query. Then act on the numbers: a
-parallel array for the memoized matches, ranges built only for the shown rows, or a lower matrix bound or a
-label length cap in the ranker.
+A label of several thousand characters costs a score matrix that grows to `FuzzyMatcher.MaxCellCount` cells,
+rented from the shared array pool for each candidate that holds the query as a subsequence. The ranker already
+scores each candidate once and sorts only the best candidates, so only such labels remain expensive. A lower matrix
+bound or a label length cap in the ranker would limit the cost, and no benchmark in the repository measures a list
+of long labels.
 
-Done when the benchmark runs in the repository and its numbers decide which change lands, with the parity
-suites unchanged.
+Done when a benchmark over long labels decides whether a bound or a cap lands, with the parity suites unchanged.
 
 ### CORE-31 - A refresh that a provider can request from any thread
 **P3 · feature**

@@ -44,6 +44,8 @@ public sealed class VocabularyGuardTests
 				"Types"
 			),
 
+			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
+
 			.. Nouns(
 				"A part of the Markdown document model or of its presentation, named for the Markdown term.",
 				"Alignment",

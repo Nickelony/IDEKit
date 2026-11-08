@@ -34,6 +34,10 @@ public sealed class FuzzyMatcher
 	private readonly string _pathQuery;
 	private readonly bool _containsPathSeparator;
 
+	// The position lists that a score collects, reused by each thread so that a score which reports no ranges does not allocate them.
+	[ThreadStatic]
+	private static PositionSet? s_positions;
+
 	/// <param name="query">The text to look for. Whitespace separates pieces that must all match.</param>
 	/// <param name="mode">How the matcher reads the label and the description of a candidate.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
@@ -94,6 +98,43 @@ public sealed class FuzzyMatcher
 		ArgumentNullException.ThrowIfNull(label);
 		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null, out kind);
 	}
+
+	/// <summary>Scores a candidate and reports the kind and the extent of the match without building the ranges.</summary>
+	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
+	/// <param name="description">
+	/// The secondary text of the candidate, such as a qualifier or a folder path, or <see langword="null"/> for none.
+	/// </param>
+	/// <param name="kind">
+	/// The kind of the match, or <see cref="FuzzyMatchKind.None"/> when the query does not match the candidate or is empty.
+	/// </param>
+	/// <param name="extent">The span of the matched characters of each part, or <see langword="default"/> when the query does not match.</param>
+	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The score and the kind equal those of <see cref="TryMatch"/>, and so do the first and the last matched character of each part.
+	/// A host that ranks many candidates calls this for each of them and builds the ranges of the rows it lists with <see cref="TryMatch"/>.
+	/// </remarks>
+	public int Score(string label, string? description, out FuzzyMatchKind kind, out FuzzyMatchExtent extent)
+	{
+		ArgumentNullException.ThrowIfNull(label);
+
+		PositionSet positions = s_positions ??= new PositionSet();
+
+		List<int> labelPositions = positions.Label;
+		List<int> descriptionPositions = positions.Description;
+
+		labelPositions.Clear();
+		descriptionPositions.Clear();
+
+		int score = ScoreCandidate(label, description, labelPositions, descriptionPositions, out kind);
+
+		extent = score == 0 ? default : new FuzzyMatchExtent(SpanOf(labelPositions), SpanOf(descriptionPositions));
+
+		return score;
+	}
+
+	private static MatchRange SpanOf(List<int> positions) =>
+		positions.Count == 0 ? default : new MatchRange(positions[0], positions[^1] + 1 - positions[0]);
 
 	/// <summary>Matches a candidate and reports the characters to highlight.</summary>
 	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
@@ -239,13 +280,16 @@ public sealed class FuzzyMatcher
 		List<int>? labelUnion = labelPositions is null ? null : [];
 		List<int>? descriptionUnion = descriptionPositions is null ? null : [];
 
+		List<int>? labelOfPiece = labelUnion is null ? null : [];
+		List<int>? descriptionOfPiece = descriptionUnion is null ? null : [];
+
 		int total = 0;
 		long bands = 0;
 
 		foreach (Piece piece in _pieces)
 		{
-			List<int>? labelOfPiece = labelUnion is null ? null : [];
-			List<int>? descriptionOfPiece = descriptionUnion is null ? null : [];
+			labelOfPiece?.Clear();
+			descriptionOfPiece?.Clear();
 
 			int score = ScorePiece(piece, label, description, labelPositions: labelOfPiece, descriptionPositions: descriptionOfPiece, out int band);
 
@@ -396,7 +440,9 @@ public sealed class FuzzyMatcher
 
 			label.CopyTo(text[labelStart..]);
 
-			List<int>? positions = labelPositions is null ? null : [];
+			List<int>? positions = labelPositions is null ? null : (s_positions ??= new PositionSet()).Joined;
+
+			positions?.Clear();
 			int score = ScoreText(piece, text, positions);
 
 			if (score > 0 && positions is not null)
@@ -570,4 +616,14 @@ public sealed class FuzzyMatcher
 	}
 
 	private sealed record Piece(string Text, string Lower, bool ExpectsContiguousRun);
+
+	// The lists of one thread: the matched positions of the label and the description, and of the text that joins them.
+	private sealed class PositionSet
+	{
+		internal List<int> Label { get; } = [];
+
+		internal List<int> Description { get; } = [];
+
+		internal List<int> Joined { get; } = [];
+	}
 }

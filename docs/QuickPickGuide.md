@@ -188,8 +188,10 @@ of the provider, except that a provider with a recent group lists its recent ite
 - **Equal scores order as the scorer of VS Code orders them.** The recent item comes first, then the more compact
   match, the shorter label, a match in the label, the shorter distance, the shorter text, the label in
   alphabetical order, and last the order of the provider.
-- **`MaxItemCount` bounds the list after the ranking.** A list of many items is ranked on a pool thread, and a
-  newer query cancels the ranking between two candidates.
+- **`MaxItemCount` bounds the list after the ranking.** The ranker keeps the best `MaxItemCount` candidates of each
+  group, sorts those, and builds the highlight ranges of the listed rows only, so a loose query over many items costs
+  one score per item. A list of many items is ranked on a pool thread, and a newer query cancels the ranking between
+  two candidates.
 
 The highlight ranges of an item are `MatchRange` values of `Nickelony.Toolkit.FuzzyMatching`, so a provider that filters by itself
 sets them with the type its own matcher returns.

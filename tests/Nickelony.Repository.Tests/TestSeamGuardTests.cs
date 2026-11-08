@@ -25,6 +25,11 @@ public sealed class TestSeamGuardTests
 		(
 			"src/CodeKit/Nickelony.CodeKit.Editor/Highlighting/RuleSetCache.cs: RuleSetCache.s_buildsInProgress",
 			"A thread-static re-entrancy guard of one cache, which no test sets."
+		),
+
+		(
+			"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/FuzzyMatcher.cs: FuzzyMatcher.s_positions",
+			"A thread-static list buffer that a score clears before it fills it, which no test sets."
 		)
 	);
 

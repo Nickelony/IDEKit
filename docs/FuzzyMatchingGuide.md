@@ -26,8 +26,10 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
   it ranks candidates and is not a percentage. An empty query, or one of whitespace, matches nothing, and `IsEmpty`
   tells a host to show every candidate instead.
 - **`Score` allocates nothing for a candidate of ordinary length.** `Score(label, description, out kind)` also
-  reports the `FuzzyMatchKind` without building ranges. `TryMatch` builds the ranges to highlight and carries the
-  kind in `FuzzyMatch.Kind`, so a host calls it for the candidates it shows and `Score` for the rest.
+  reports the `FuzzyMatchKind` without building ranges, and the overload with `out extent` adds the span from the
+  first to the last matched character of the label and of the description, which is what the tie-break below
+  needs. `TryMatch` builds the ranges to highlight and carries the kind in `FuzzyMatch.Kind`, so a host calls it
+  for the candidates it shows and `Score` for the rest.
 - **A matcher is immutable and safe to call from several threads.**
 - **The matcher only scores.** It orders nothing, so a caller compares the kind first and the score second, and
   breaks a tie between equal scores itself, as VS Code does: by the compactness of the match, the length of the

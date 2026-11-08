@@ -54,3 +54,14 @@ static Nickelony.Toolkit.FuzzyMatching.WordMatcher.TryMatch(string! query, strin
 ~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.ToString() -> string
 ~override Nickelony.Toolkit.FuzzyMatching.MatchRange.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.FuzzyMatching.MatchRange.ToString() -> string
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.Description.get -> Nickelony.Toolkit.FuzzyMatching.MatchRange
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.Equals(Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent other) -> bool
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.FuzzyMatchExtent() -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.Label.get -> Nickelony.Toolkit.FuzzyMatching.MatchRange
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent extent) -> int
+override Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.GetHashCode() -> int
+static Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.operator !=(Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent left, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.operator ==(Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent left, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent right) -> bool
+~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.Equals(object obj) -> bool
+~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.ToString() -> string

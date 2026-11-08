@@ -12,7 +12,8 @@ namespace Nickelony.Toolkit.QuickPick;
 /// of their first item.
 /// </para>
 /// <para>
-/// The ranker holds no state and reads only its arguments, so it runs on any thread. It checks the token between candidates.
+/// The ranker holds no state and reads only its arguments, so it runs on any thread. It checks the token between candidates. It sorts only the best
+/// candidates that can reach a row and builds the highlight ranges of the listed rows alone.
 /// </para>
 /// </remarks>
 internal static class QuickPickRanker
@@ -39,17 +40,19 @@ internal static class QuickPickRanker
 		Dictionary<string, int> recentRanks = RankRecentKeys(recentGroup is null ? [] : recentKeys);
 		bool listsRecentFirst = false;
 
+		FuzzyMatcher? matcher = null;
+
 		List<Candidate> candidates = filterMode switch
 		{
 			QuickPickFilterMode.None => Unfiltered(items, recentRanks, cancellationToken),
 			QuickPickFilterMode.Words => FilterByWords(items, query, recentRanks, cancellationToken, out listsRecentFirst),
-			_ => FilterByScore(filterMode, items, query, recentRanks, cancellationToken, out listsRecentFirst),
+			_ => FilterByScore(filterMode, items, query, recentRanks, maxItemCount, cancellationToken, out matcher, out listsRecentFirst),
 		};
 
 		if (recentGroup is not null && listsRecentFirst)
 			AssignRecentGroup(candidates, recentGroup);
 
-		return BuildRows(GroupByOrder(candidates), maxItemCount);
+		return BuildRows(GroupByOrder(candidates, maxItemCount), maxItemCount, matcher);
 	}
 
 	private static Dictionary<string, int> RankRecentKeys(IReadOnlyList<string> recentKeys)
@@ -191,11 +194,13 @@ internal static class QuickPickRanker
 		IReadOnlyList<QuickPickItem> items,
 		string query,
 		Dictionary<string, int> recentRanks,
+		int maxItemCount,
 		CancellationToken cancellationToken,
+		out FuzzyMatcher matcher,
 		out bool listsRecentFirst
 	)
 	{
-		var matcher = new FuzzyMatcher(query, filterMode == QuickPickFilterMode.Path ? FuzzyMatchMode.Path : FuzzyMatchMode.Text);
+		matcher = new FuzzyMatcher(query, filterMode == QuickPickFilterMode.Path ? FuzzyMatchMode.Path : FuzzyMatchMode.Text);
 
 		// A query lets recency break a tie only; an empty query lists the recent items first.
 		listsRecentFirst = matcher.IsEmpty;
@@ -219,15 +224,17 @@ internal static class QuickPickRanker
 			if (items[index] is not { } item)
 				continue;
 
-			int score = matcher.Score(item.Label, item.Description, out FuzzyMatchKind kind);
+			int score = matcher.Score(label: item.Label, description: item.Description, out FuzzyMatchKind kind, out FuzzyMatchExtent extent);
 
 			if (score > 0 || keepsAll)
-				candidates.Add(new Candidate(item, score, RecentRank: RecentRankOf(item, recentRanks), index) { Kind = kind, Matcher = matcher });
+				candidates.Add(new Candidate(item, score, RecentRank: RecentRankOf(item, recentRanks), index) { Kind = kind, Extent = extent });
 		}
 
-		candidates.Sort(CompareByScore);
+		List<Candidate> contenders = KeepBestOfEachGroup(candidates, maxItemCount, cancellationToken);
 
-		return candidates;
+		contenders.Sort(CompareByScore);
+
+		return contenders;
 	}
 
 	private static int CompareByRecencyThenOrder(Candidate left, Candidate right)
@@ -259,7 +266,7 @@ internal static class QuickPickRanker
 		{
 			if (left.Kind == FuzzyMatchKind.Label)
 			{
-				int byCompactness = CompareByMatchLength(left.LabelRanges, right.LabelRanges);
+				int byCompactness = CompareByMatchLength(left.LabelSpan, right.LabelSpan);
 
 				if (byCompactness != 0)
 					return byCompactness;
@@ -271,8 +278,8 @@ internal static class QuickPickRanker
 				return byLabelLength;
 		}
 
-		bool leftMatchesLabel = left.LabelRanges.Count > 0;
-		bool rightMatchesLabel = right.LabelRanges.Count > 0;
+		bool leftMatchesLabel = left.LabelSpan.Length > 0;
+		bool rightMatchesLabel = right.LabelSpan.Length > 0;
 
 		if (leftMatchesLabel != rightMatchesLabel)
 			return leftMatchesLabel ? -1 : 1;
@@ -296,46 +303,44 @@ internal static class QuickPickRanker
 	private static int TextLength(QuickPickItem item) => item.Label.Length + (item.Description?.Length ?? 0);
 
 	// The span from the first to the last matched character of the label: a shorter span is a more compact match.
-	private static int CompareByMatchLength(IReadOnlyList<MatchRange> left, IReadOnlyList<MatchRange> right)
+	private static int CompareByMatchLength(MatchRange left, MatchRange right)
 	{
-		if (left.Count == 0 && right.Count == 0)
+		if (left.Length == 0 && right.Length == 0)
 			return 0;
 
-		if (right.Count == 0)
+		if (right.Length == 0)
 			return -1;
 
-		if (left.Count == 0)
+		if (left.Length == 0)
 			return 1;
 
-		return SpanOf(left).CompareTo(SpanOf(right));
+		return left.Length.CompareTo(right.Length);
 	}
-
-	private static int SpanOf(IReadOnlyList<MatchRange> ranges) => ranges[^1].EndOffset - ranges[0].Offset;
 
 	// How far apart the first and the last matched characters are across the description and the label.
 	private static int MatchDistance(Candidate candidate)
 	{
-		IReadOnlyList<MatchRange> label = candidate.LabelRanges;
-		IReadOnlyList<MatchRange> description = candidate.DescriptionRanges;
+		MatchRange label = candidate.LabelSpan;
+		MatchRange description = candidate.DescriptionSpan;
 
 		int start = -1;
 		int end = -1;
 
-		if (description.Count > 0)
-			start = description[0].Offset;
-		else if (label.Count > 0)
-			start = label[0].Offset;
+		if (description.Length > 0)
+			start = description.Offset;
+		else if (label.Length > 0)
+			start = label.Offset;
 
-		if (label.Count > 0)
+		if (label.Length > 0)
 		{
-			end = label[^1].EndOffset;
+			end = label.EndOffset;
 
-			if (description.Count > 0 && candidate.Item.Description is { } text)
+			if (description.Length > 0 && candidate.Item.Description is { } text)
 				end += text.Length;
 		}
-		else if (description.Count > 0)
+		else if (description.Length > 0)
 		{
-			end = description[^1].EndOffset;
+			end = description.EndOffset;
 		}
 
 		return end - start;
@@ -353,7 +358,7 @@ internal static class QuickPickRanker
 	}
 
 	// Groups are listed by their order and then by the position of their first item; the items that belong to no group form one run of order 0.
-	private static List<List<Candidate>> GroupByOrder(List<Candidate> candidates)
+	private static List<List<Candidate>> GroupByOrder(List<Candidate> candidates, int maxItemCount)
 	{
 		List<(int Order, List<Candidate> Run)> runs = [];
 		Dictionary<string, List<Candidate>> byGroupId = new(StringComparer.Ordinal);
@@ -384,13 +389,124 @@ internal static class QuickPickRanker
 				run = ungrouped;
 			}
 
-			run.Add(candidate);
+			// The candidates arrive in list order, so the first maxItemCount of a run are the only ones its rows can show.
+			if (run.Count < maxItemCount)
+				run.Add(candidate);
 		}
 
 		return [.. runs.OrderBy(entry => entry.Order).Select(entry => entry.Run)];
 	}
 
-	private static List<QuickPickRow> BuildRows(List<List<Candidate>> groups, int maxItemCount)
+	// Keeps the maxItemCount best candidates of each group. The list takes its rows group after group and caps the total, so a candidate beyond
+	// the cap of its own group never reaches a row, and the best candidate of every group stays, which fixes the order of the groups.
+	private static List<Candidate> KeepBestOfEachGroup(List<Candidate> candidates, int maxItemCount, CancellationToken cancellationToken)
+	{
+		if (candidates.Count <= maxItemCount)
+			return candidates;
+
+		if (!candidates.Exists(static candidate => candidate.Item.Group is not null))
+			return [.. KeepBest(candidates, maxItemCount, cancellationToken)];
+
+		Dictionary<string, List<Candidate>> byGroupId = new(StringComparer.Ordinal);
+		List<Candidate> ungrouped = [];
+
+		foreach (Candidate candidate in candidates)
+		{
+			if (candidate.Item.Group is not { } group)
+				ungrouped.Add(candidate);
+			else if (byGroupId.TryGetValue(group.Id, out List<Candidate>? run))
+				run.Add(candidate);
+			else
+				byGroupId.Add(group.Id, [candidate]);
+		}
+
+		List<Candidate> kept = new(Math.Min(candidates.Count, maxItemCount * (byGroupId.Count + 1)));
+
+		kept.AddRange(KeepBest(ungrouped, maxItemCount, cancellationToken));
+
+		foreach (List<Candidate> run in byGroupId.Values)
+			kept.AddRange(KeepBest(run, maxItemCount, cancellationToken));
+
+		return kept;
+	}
+
+	// Selects the count best candidates with a heap whose root is the worst of them, so a candidate that ranks below the root costs one comparison.
+	private static IEnumerable<Candidate> KeepBest(List<Candidate> candidates, int count, CancellationToken cancellationToken)
+	{
+		if (candidates.Count <= count)
+			return candidates;
+
+		Candidate[] heap = new Candidate[count];
+		int size = 0;
+
+		foreach (Candidate candidate in candidates)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			if (size < count)
+			{
+				heap[size] = candidate;
+				SiftUp(heap, size++);
+			}
+			else if (CompareByScore(candidate, heap[0]) < 0)
+			{
+				heap[0] = candidate;
+				SiftDown(heap, size);
+			}
+		}
+
+		return heap;
+	}
+
+	private static void SiftUp(Candidate[] heap, int index)
+	{
+		while (index > 0)
+		{
+			int parent = (index - 1) / 2;
+
+			if (CompareByScore(heap[index], heap[parent]) <= 0)
+				return;
+
+			(heap[index], heap[parent]) = (heap[parent], heap[index]);
+			index = parent;
+		}
+	}
+
+	private static void SiftDown(Candidate[] heap, int size)
+	{
+		int index = 0;
+
+		while (true)
+		{
+			int worst = index;
+			int left = (2 * index) + 1;
+			int right = left + 1;
+
+			if (left < size && CompareByScore(heap[left], heap[worst]) > 0)
+				worst = left;
+
+			if (right < size && CompareByScore(heap[right], heap[worst]) > 0)
+				worst = right;
+
+			if (worst == index)
+				return;
+
+			(heap[index], heap[worst]) = (heap[worst], heap[index]);
+			index = worst;
+		}
+	}
+
+	// The item of a candidate that the query matched, with the characters to highlight; the matcher builds them once for the row.
+	private static QuickPickItem Highlighted(Candidate candidate, FuzzyMatcher? matcher)
+	{
+		if (matcher is null || candidate.Score == 0 || !matcher.TryMatch(candidate.Item.Label, candidate.Item.Description, out FuzzyMatch match))
+			return candidate.Item;
+
+		return candidate.Item with { LabelHighlights = match.LabelRanges, DescriptionHighlights = match.DescriptionRanges };
+	}
+
+	// Only the rows that reach the list get their highlight ranges, because the matcher builds them with an allocation for each row.
+	private static List<QuickPickRow> BuildRows(List<List<Candidate>> groups, int maxItemCount, FuzzyMatcher? matcher)
 	{
 		List<QuickPickRow> rows = [];
 		int remaining = maxItemCount;
@@ -407,37 +523,21 @@ internal static class QuickPickRanker
 				rows.Add(QuickPickRow.ForSeparator(group.ShowsCount ? $"{label} ({count})" : label));
 
 			for (int index = 0; index < count; index++)
-				rows.Add(QuickPickRow.ForItem(run[index].Highlighted()));
+				rows.Add(QuickPickRow.ForItem(Highlighted(run[index], matcher)));
 		}
 
 		return rows;
 	}
 
-	private sealed record Candidate(QuickPickItem Item, int Score, int RecentRank, int Index)
+	// The extent of the match stands in for its ranges while the candidates compete, so a candidate that does not reach the list never allocates them.
+	private readonly record struct Candidate(QuickPickItem Item, int Score, int RecentRank, int Index)
 	{
-		private FuzzyMatch? _match;
-
 		internal FuzzyMatchKind Kind { get; init; }
 
-		internal FuzzyMatcher? Matcher { get; init; }
+		internal FuzzyMatchExtent Extent { get; init; }
 
-		internal IReadOnlyList<MatchRange> LabelRanges => MatchOf()?.LabelRanges ?? [];
+		internal MatchRange LabelSpan => Extent.Label;
 
-		internal IReadOnlyList<MatchRange> DescriptionRanges => MatchOf()?.DescriptionRanges ?? [];
-
-		// The ranges are built once, for the candidates that a comparison or the list needs.
-		private FuzzyMatch? MatchOf()
-		{
-			if (Matcher is null || Score == 0)
-				return null;
-
-			if (_match is null && Matcher.TryMatch(Item.Label, Item.Description, out FuzzyMatch match))
-				_match = match;
-
-			return _match;
-		}
-
-		internal QuickPickItem Highlighted() =>
-			MatchOf() is { } match ? Item with { LabelHighlights = match.LabelRanges, DescriptionHighlights = match.DescriptionRanges } : Item;
+		internal MatchRange DescriptionSpan => Extent.Description;
 	}
 }
