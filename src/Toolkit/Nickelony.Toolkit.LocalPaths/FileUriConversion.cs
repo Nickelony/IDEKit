@@ -23,12 +23,13 @@ public static class FileUriConversion
 	/// The file URI is built textually from an explicitly escaped path, because the <see cref="Uri"/> DOS-path parser decodes a literal percent-hex
 	/// sequence in a file name (<c>a%41b.txt</c> would become <c>aAb.txt</c>). The percent, hash, and question-mark characters are therefore escaped
 	/// before the URI is parsed, which keeps path-to-URI-to-path round trips lossless. A UNC path keeps its two leading separators
-	/// as the URI authority, while drive-letter and rooted POSIX paths are authority-less and carry exactly three slashes.
+	/// as the URI authority, while drive-letter and rooted POSIX paths are authority-less and carry exactly three slashes. Where a backslash is
+	/// not a separator, as on Unix, a backslash in a file name is escaped as <c>%5C</c> and never becomes a directory boundary.
 	/// </remarks>
 	public static string FromPath(string filePath)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
-		return BuildFileUri(LocalPath.Normalize(filePath));
+		return BuildFileUri(LocalPath.Normalize(filePath), backslashIsSeparator: Path.DirectorySeparatorChar == '\\');
 	}
 
 	/// <summary>Tries to extract and normalize a local file path from a file URI.</summary>
@@ -92,31 +93,53 @@ public static class FileUriConversion
 
 	/// <summary>Builds the absolute file URI for one normalized local path.</summary>
 	/// <param name="normalizedPath">The normalized absolute local path.</param>
+	/// <param name="backslashIsSeparator">
+	/// Whether a backslash separates path segments, as on Windows; otherwise, it is an ordinary name character and is escaped as <c>%5C</c>.
+	/// </param>
 	/// <returns>The absolute file URI.</returns>
 	/// <remarks>
 	/// Internal so the platform-shaped URI construction can be tested with POSIX and UNC inputs on every platform; the production entry point
 	/// is <see cref="FromPath"/>.
 	/// </remarks>
-	internal static string BuildFileUri(string normalizedPath)
+	internal static string BuildFileUri(string normalizedPath, bool backslashIsSeparator)
 	{
 		string pathText = normalizedPath;
 
 		// Extended-length prefixes do not form a usable URI authority; strip them so the remaining path
 		// selects the drive-letter or UNC shape.
-		if (pathText.StartsWith(@"\\?\UNC\", StringComparison.Ordinal))
+		if (backslashIsSeparator && pathText.StartsWith(@"\\?\UNC\", StringComparison.Ordinal))
 			pathText = @"\\" + pathText[8..];
-		else if (pathText.StartsWith(@"\\?\", StringComparison.Ordinal))
+		else if (backslashIsSeparator && pathText.StartsWith(@"\\?\", StringComparison.Ordinal))
 			pathText = pathText[4..];
 
 		string escapedPath = pathText
-			.Replace('\\', '/')
 			.Replace("%", "%25", StringComparison.Ordinal)
 			.Replace("#", "%23", StringComparison.Ordinal)
 			.Replace("?", "%3F", StringComparison.Ordinal);
 
-		string uriText = escapedPath.StartsWith("//", StringComparison.Ordinal) ? "file:" + escapedPath : "file:///" + escapedPath.TrimStart('/');
+		// Where a backslash is an ordinary name character, it must reach the URI as %5C and never as a separator. The Uri class folds %5C into
+		// a slash for a file URI on Windows, so a token of unreserved characters stands in for the escape until the URI is canonical.
+		string backslashToken = string.Empty;
 
-		return new Uri(uriText).AbsoluteUri;
+		if (backslashIsSeparator)
+		{
+			escapedPath = escapedPath.Replace('\\', '/');
+		}
+		else if (escapedPath.Contains('\\', StringComparison.Ordinal))
+		{
+			do
+			{
+				backslashToken = "bs" + Guid.NewGuid().ToString("N");
+			}
+			while (escapedPath.Contains(backslashToken, StringComparison.OrdinalIgnoreCase));
+
+			escapedPath = escapedPath.Replace(@"\", backslashToken, StringComparison.Ordinal);
+		}
+
+		string uriText = escapedPath.StartsWith("//", StringComparison.Ordinal) ? "file:" + escapedPath : "file:///" + escapedPath.TrimStart('/');
+		string absoluteUri = new Uri(uriText).AbsoluteUri;
+
+		return backslashToken.Length == 0 ? absoluteUri : absoluteUri.Replace(backslashToken, "%5C", StringComparison.Ordinal);
 	}
 
 	/// <summary>Normalizes a file URI into the absolute local-path form that <see cref="LocalPath.Normalize(string)"/> produces.</summary>

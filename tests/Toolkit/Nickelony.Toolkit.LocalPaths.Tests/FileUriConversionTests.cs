@@ -110,31 +110,52 @@ public sealed class FileUriConversionTests
 	{
 		// A rooted POSIX path must not be concatenated verbatim: four slashes would parse as a UNC authority on
 		// non-Windows hosts, which corrupts every document URI.
-		Assert.AreEqual("file:///home/user/workspace/main.lua", FileUriConversion.BuildFileUri("/home/user/workspace/main.lua"));
+		Assert.AreEqual("file:///home/user/workspace/main.lua", FileUriConversion.BuildFileUri("/home/user/workspace/main.lua", backslashIsSeparator: false));
 	}
 
 	[TestMethod]
 	public void BuildFileUri_PosixAbsolutePath_IsNotParsedAsUncAuthority() =>
-		Assert.AreEqual(string.Empty, new Uri(FileUriConversion.BuildFileUri("/home/user/x")).Host);
+		Assert.AreEqual(string.Empty, new Uri(FileUriConversion.BuildFileUri("/home/user/x", backslashIsSeparator: false)).Host);
 
 	[TestMethod]
 	public void BuildFileUri_UncPath_BecomesTheUriAuthority() =>
-		Assert.AreEqual("file://server/share/dir/file.lua", FileUriConversion.BuildFileUri(@"\\server\share\dir\file.lua"));
+		Assert.AreEqual("file://server/share/dir/file.lua", FileUriConversion.BuildFileUri(@"\\server\share\dir\file.lua", backslashIsSeparator: true));
 
 	[TestMethod]
 	public void BuildFileUri_DrivePath_UsesThreeSlashes() =>
-		Assert.AreEqual("file:///C:/temp/a.txt", FileUriConversion.BuildFileUri(@"C:\temp\a.txt"));
+		Assert.AreEqual("file:///C:/temp/a.txt", FileUriConversion.BuildFileUri(@"C:\temp\a.txt", backslashIsSeparator: true));
 
 	[TestMethod]
 	public void BuildFileUri_ExtendedLengthPrefixes_AreStrippedBeforeBuilding()
 	{
-		Assert.AreEqual("file:///C:/temp/a.txt", FileUriConversion.BuildFileUri(@"\\?\C:\temp\a.txt"));
-		Assert.AreEqual("file://server/share/x.lua", FileUriConversion.BuildFileUri(@"\\?\UNC\server\share\x.lua"));
+		Assert.AreEqual("file:///C:/temp/a.txt", FileUriConversion.BuildFileUri(@"\\?\C:\temp\a.txt", backslashIsSeparator: true));
+		Assert.AreEqual("file://server/share/x.lua", FileUriConversion.BuildFileUri(@"\\?\UNC\server\share\x.lua", backslashIsSeparator: true));
 	}
 
 	[TestMethod]
 	public void BuildFileUri_EscapesPercentHashAndQuestionMarkCharacters() =>
-		Assert.AreEqual("file:///home/user/a%23b%3Fc%25d.txt", FileUriConversion.BuildFileUri("/home/user/a#b?c%d.txt"));
+		Assert.AreEqual("file:///home/user/a%23b%3Fc%25d.txt", FileUriConversion.BuildFileUri("/home/user/a#b?c%d.txt", backslashIsSeparator: false));
+
+	[TestMethod]
+	public void BuildFileUri_WhenBackslashIsNotASeparator_EscapesTheBackslash() =>
+		Assert.AreEqual("file:///home/a%5Cb.txt", FileUriConversion.BuildFileUri(@"/home/a\b.txt", backslashIsSeparator: false));
+
+	[TestMethod]
+	public void BuildFileUri_WhenBackslashIsNotASeparator_KeepsAnExtendedLengthLookingPrefixAsAName() =>
+		Assert.AreEqual("file:///home/%5C%5C%3F%5Cx.txt", FileUriConversion.BuildFileUri(@"/home/\\?\x.txt", backslashIsSeparator: false));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public void FromPath_OnUnix_WithABackslashInTheFileName_RoundTripsThroughTryGetPath()
+	{
+		string expectedPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Path Helper", @"a\b.txt"));
+
+		string uri = FileUriConversion.FromPath(expectedPath);
+
+		Assert.IsTrue(uri.Contains("a%5Cb.txt", StringComparison.Ordinal), uri);
+		Assert.IsTrue(FileUriConversion.TryGetPath(uri, out string filePath), uri);
+		Assert.AreEqual(expectedPath, filePath);
+	}
 
 	[TestMethod]
 	public void FromPath_WithHashAndQuestionMarkCharacters_RoundTripsThroughTryGetPath()
