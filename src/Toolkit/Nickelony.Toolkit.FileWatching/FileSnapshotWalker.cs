@@ -250,6 +250,10 @@ internal sealed class FileSnapshotWalker
 		if (!LocalPath.TryNormalize(path, out string normalizedPath))
 			return;
 
+		// Two specifications can select one file; the first entry stands, so the file is read once.
+		if (snapshot.ContainsKey(normalizedPath))
+			return;
+
 		if (TryCreateEntry(normalizedPath, out FileSnapshotEntry entry, _logger))
 			snapshot[normalizedPath] = entry;
 	}
@@ -266,7 +270,15 @@ internal sealed class FileSnapshotWalker
 	/// </remarks>
 	private static ulong ComputeFileContentFingerprint(string normalizedPath)
 	{
-		using FileStream stream = File.OpenRead(normalizedPath);
+		// A writer or a deleter that holds the file must not drop its entry from the snapshot.
+		using var stream = new FileStream(
+			normalizedPath,
+			FileMode.Open,
+			FileAccess.Read,
+			FileShare.ReadWrite | FileShare.Delete,
+			bufferSize: 4096,
+			FileOptions.SequentialScan
+		);
 
 		byte[] hash = stream.Length <= FingerprintSampleLength * 2 ? SHA256.HashData(stream) : HashHeadAndTailFingerprint(stream);
 

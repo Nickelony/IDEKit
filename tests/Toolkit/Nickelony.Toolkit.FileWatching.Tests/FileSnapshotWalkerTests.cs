@@ -100,6 +100,23 @@ public sealed class FileSnapshotWalkerTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TryCreateEntry_ForAFileHeldOpenForWriting_ReturnsTheEntry()
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+
+		string path = LocalPath.Normalize(Path.Combine(folder.Path, "held.txt"));
+
+		File.WriteAllText(path, "return 1");
+
+		using var writer = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Read);
+
+		Assert.IsTrue(FileSnapshotWalker.TryCreateEntry(path, out FileSnapshotEntry entry));
+		Assert.IsFalse(entry.IsDirectory);
+		Assert.AreEqual(8, entry.Length);
+	}
+
+	[TestMethod]
 	public void TryCreateEntry_ForAMissingPath_ReturnsFalse() =>
 		Assert.IsFalse(FileSnapshotWalker.TryCreateEntry(LocalPath.Normalize(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))), out _));
 
