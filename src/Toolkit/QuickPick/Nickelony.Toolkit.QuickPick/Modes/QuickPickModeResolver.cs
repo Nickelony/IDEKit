@@ -18,11 +18,12 @@ internal sealed class QuickPickModeResolver
 	/// <param name="options">
 	/// The options of the controller, whose help mode settings decide whether the reserved prefix lists the modes and what the list says.
 	/// </param>
+	/// <param name="reportFault">Reports the exception that a mode threw while the list of modes read its name or placeholder.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="modes"/> holds a <see langword="null"/> entry, a mode without a prefix, a mode with the reserved prefix while the help
 	/// mode is on, two modes with the same prefix, or one provider in two modes; or the help mode is off and no mode has the empty prefix.
 	/// </exception>
-	internal QuickPickModeResolver(IReadOnlyList<QuickPickMode> modes, QuickPickControllerOptions options)
+	internal QuickPickModeResolver(IReadOnlyList<QuickPickMode> modes, QuickPickControllerOptions options, Action<Exception> reportFault)
 	{
 		bool helpMode = options.EnableHelpMode;
 		HashSet<string> seen = new(StringComparer.Ordinal);
@@ -69,7 +70,7 @@ internal sealed class QuickPickModeResolver
 
 		if (helpMode)
 		{
-			Help = new QuickPickHelpProvider(registered, options);
+			Help = new QuickPickHelpProvider(registered, options, reportFault);
 			_prefixes[Help] = QuickPickHelpProvider.ReservedPrefix;
 		}
 	}

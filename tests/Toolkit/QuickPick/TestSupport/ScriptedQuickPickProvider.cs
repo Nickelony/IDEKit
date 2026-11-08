@@ -74,6 +74,9 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	/// <summary>Runs when the controller accepts an item, after the item is recorded; defaults to completing at once.</summary>
 	public Func<QuickPickItem, Task>? OnAccept { get; set; }
 
+	/// <summary>The exception <see cref="Name"/> throws, or <see langword="null"/> to answer normally.</summary>
+	public Exception? NameFault { get; set; }
+
 	/// <summary>The exception <see cref="Placeholder"/> throws, or <see langword="null"/> to answer normally.</summary>
 	public Exception? PlaceholderFault { get; set; }
 
@@ -88,9 +91,9 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 
 	public string Prefix { get; } = prefix;
 
-	public string Name { get; } = name;
+	public string Name => NameFault is null ? name : throw NameFault;
 
-	public string Placeholder => PlaceholderFault is null ? $"Placeholder of {Name}" : throw PlaceholderFault;
+	public string Placeholder => PlaceholderFault is null ? $"Placeholder of {name}" : throw PlaceholderFault;
 
 	public QuickPickFilterMode FilterMode
 	{

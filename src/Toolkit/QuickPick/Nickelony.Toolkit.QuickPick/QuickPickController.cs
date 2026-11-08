@@ -114,7 +114,7 @@ public sealed class QuickPickController : IDisposable
 
 		_options = options ?? QuickPickControllerOptions.Default;
 		_reportFault = reportFault;
-		_resolver = new QuickPickModeResolver(modes, _options);
+		_resolver = new QuickPickModeResolver(modes, _options, ReportFault);
 		_dispatcher = CreateDispatcher(timeProvider);
 		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentCount, ReportFault);
 		_preview = new QuickPickPreviewer(ReportFault);

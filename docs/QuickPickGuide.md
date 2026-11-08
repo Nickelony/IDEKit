@@ -123,6 +123,8 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
 - **`AcceptAsync` receives the whole query.** `QuickPickAcceptRequest.Query` holds the text after the mode's prefix.
 - **The members that describe the mode can throw.** The controller reads `Placeholder`, `FilterMode` and
   `RecentGroup` on the dispatcher thread, reports a failure and uses a fallback, so none escapes the controller.
+  The list of modes reads `Name` and `Placeholder` of each mode the same way, and a mode whose `Name` throws is
+  listed under its prefix, so one failing mode never hides the others.
 - **An item identifies itself by its `Key`.** The key stays the same from query to query, so the controller keeps
   the active item through a refresh and records the accepted item as recently used. The `Tag` of an item is the
   provider's own payload, and the controller never reads it.

@@ -103,6 +103,40 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
+	public void Open_AModeWhoseNameThrows_StaysInTheListOfModesUnderItsPrefixAndReportsOneFault()
+	{
+		ScriptedQuickPickProvider commands = ProviderOf(">", "Run");
+		commands.NameFault = new InvalidOperationException("name failed");
+
+		using var host = QuickPickTestHost.ForModes(new QuickPickMode(ProviderOf(string.Empty, "util.lua")), new QuickPickMode(commands), new QuickPickMode(ProviderOf("@", "symbol")));
+
+		host.Controller.Open("?");
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreSequenceEqual([string.Empty, ">", "@"], [.. host.Keys]);
+		Assert.AreEqual(">", host.Controller.State.Rows.Single(row => row.Item?.Key == ">").Item!.Label);
+		Assert.HasCount(1, host.Faults);
+		Assert.AreEqual("name failed", host.Faults[0].Message);
+	}
+
+	[TestMethod]
+	public void Open_AModeWhosePlaceholderThrows_StaysInTheListOfModesWithoutADescriptionAndReportsOneFault()
+	{
+		ScriptedQuickPickProvider commands = ProviderOf(">", "Run");
+		commands.PlaceholderFault = new InvalidOperationException("placeholder failed");
+
+		using var host = QuickPickTestHost.ForModes(new QuickPickMode(ProviderOf(string.Empty, "util.lua")), new QuickPickMode(commands));
+
+		host.Controller.Open("?");
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreSequenceEqual([string.Empty, ">"], [.. host.Keys]);
+		Assert.IsNull(host.Controller.State.Rows.Single(row => row.Item?.Key == ">").Item!.Description);
+		Assert.HasCount(1, host.Faults);
+		Assert.AreEqual("placeholder failed", host.Faults[0].Message);
+	}
+
+	[TestMethod]
 	public void Open_TheTextsOfTheListOfModes_ComeFromTheOptionsOfTheController()
 	{
 		QuickPickMode[] modes = [new(ProviderOf(string.Empty, "util.lua")), new(ProviderOf(">", "Run"))];
