@@ -9,9 +9,9 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 
 /// <summary>Derives the per-user pipe of an application name and opens the server and client ends of it.</summary>
 /// <remarks>
-/// The server end admits the current user alone. On Windows the pipe allows the owner of the process token, which is the Administrators group
-/// for an elevated administrator, and denies network logons, because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open to a network
-/// logon of the same account. Elsewhere the pipe is a Unix socket, and the runtime closes each connection whose peer is another user.
+/// The server end admits the current user, and on Windows the Administrators group when the process is elevated. On Windows the pipe allows the owner
+/// of the process token and denies network logons, because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open to a network logon
+/// of the same account. Elsewhere the pipe is a Unix socket, and the runtime closes each connection whose peer is another user.
 /// </remarks>
 internal static class CommandMcpPipe
 {

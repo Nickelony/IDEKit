@@ -618,9 +618,11 @@ of the samples does, and take an optional version so an edit fails when the docu
 
 ### Threat model
 
-- **Who can connect.** Processes that run as the current user.
+- **Who can connect.** Processes that run as the current user, and on Windows, when the host is elevated, any
+  elevated administrator.
   - On Windows the pipe allows the owner of the process token and denies network logons. The owner is the user, and
-    the Administrators group for an elevated administrator, so an elevated process of any administrator can connect to such a pipe.
+    the Administrators group for an elevated administrator, so an elevated process of any administrator can connect
+    to such a pipe.
   - On Linux and macOS the runtime closes each connection whose peer is another user.
   - The relay checks the pipe's owner, so it refuses a pipe that another user created first.
 - **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers

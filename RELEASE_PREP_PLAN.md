@@ -38,6 +38,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: review fixes F1-F3 applied in this commit (the id limit is `CommandDescriptor.MaxIdLength`).
 - [x] **1.3 (AC-D3)** `CommandMcpPipe.cs` and `docs/CommandsGuide.md` say the pipe admits the owner of the process token,
   which is the Administrators group for an elevated process, instead of "the user's SID".
+  Status: review fix F4 applied in this commit.
 - [x] **1.4 (QP-C1)** A `Refresh` that arrives while a typed query is pending or running leaves the first row active;
   a test drives the case.
 - [x] **1.5 (LF-2)** `FileWatchSupervisor` links a lifetime token into the baseline and recovery captures, so a dispose
