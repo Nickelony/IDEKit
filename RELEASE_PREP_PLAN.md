@@ -97,7 +97,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **3.3 (KB-8)** The canonical modifier order and the single-modifier check have one internal home.
 - [x] **3.4 (KB-6)** `ToKeyModifiers` moves to one `#if` file under `shared/KeyBindings`, linked into both adapters.
 - [x] **3.5 (AC-A4)** `CommandRun.cs` is split into one file per type.
-- [ ] **3.6 (SF-X1, XC-33)** CodeKit's `FileSystemPrimitives` builds its atomic primitives from
+- [x] **3.6 (SF-X1, XC-33)** CodeKit's `FileSystemPrimitives` builds its atomic primitives from
   `AtomicFilePrimitives.Default` instead of redeclaring the default lambdas.
 - [ ] **3.7 (SF-A1, SF-A2, SF-N1)** The recovery procedure moves from `StateFileWriter` to `StateFileRecovery`,
   `StateFileLockSet` folds into `StateFileWriter`, and `StateFileRead` becomes `StateFileReadResult`.
