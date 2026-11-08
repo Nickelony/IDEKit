@@ -24,12 +24,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatch",
-			"scenario: A host whose search box tolerates a typo reads the distance and the range of the occurrence that ApproximateMatcher returns (FuzzyMatchingGuide)."
+			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatcher",
-			"scenario: A host that finds a mistyped name in a list, such as a find-in-list box, compares the distance of the best occurrence with its own threshold (FuzzyMatchingGuide)."
+			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch compare the distance of the best occurrence with their own threshold through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(
