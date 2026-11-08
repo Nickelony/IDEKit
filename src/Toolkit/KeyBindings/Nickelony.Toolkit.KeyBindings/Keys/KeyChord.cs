@@ -90,7 +90,8 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	/// <para>
 	/// This is an input grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab, or a comma,
 	/// and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated, and a stroke may repeat,
-	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter</c> renders, so a chord round-trips through that display text.
+	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter.Default</c> renders, so a chord round-trips through that display text.
+	/// A formatter with a platform profile renders text such as <c>Esc</c>, <c>/</c> and <c>Num 0</c>, which the parser does not read.
 	/// </para>
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyChord keyChord)

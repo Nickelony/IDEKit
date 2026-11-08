@@ -52,7 +52,8 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 - **Key conversion.** `ToKeyStroke` normalizes `Key.System`, reads modifiers from the event's keyboard
   device, and returns no stroke for IME or dead-character events.
 - **AltGr.** `IsAltGr` reports an AltGr stroke, which Windows synthesizes as left Ctrl plus right Alt on a key
-  that types a character, so a Ctrl+Alt chord on an F-key is not AltGr.
+  that types a character, so a Ctrl+Alt chord on an F-key is not AltGr. It cannot read the layout, so a layout
+  with no AltGr level reports that chord on a character key as AltGr too; `IgnoreAltGr = false` turns the filter off.
 - **Handled events.** An event another handler already marked handled is never dispatched.
 - **Dropped strokes.** Auto-repeat and AltGr strokes are dropped unless `KeyDownHandlingOptions` opts them back in.
   Pass `new KeyDownHandlingOptions { IgnoreAutoRepeat = false }` for commands meant to repeat while the key is

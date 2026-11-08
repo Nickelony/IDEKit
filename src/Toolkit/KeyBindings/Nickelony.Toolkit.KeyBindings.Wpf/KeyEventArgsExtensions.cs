@@ -43,10 +43,17 @@ public static class KeyEventArgsExtensions
 	/// <returns><see langword="true"/> when the event is an AltGr stroke; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// Windows synthesizes AltGr as a left Ctrl press followed by the right Alt key, and reports the pair as Ctrl+Alt. A stroke is classified
-	/// as AltGr only when the pressed key also types a character (a letter, a main-row digit, or OEM punctuation). A genuine Ctrl+Alt chord,
-	/// the left Alt key, the right Ctrl key, or a key that types no character is not AltGr. Because a character stroke would otherwise match
-	/// a Ctrl+Alt binding, <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> drops AltGr strokes by default.
+	/// as AltGr when the left Ctrl and the right Alt keys are down and the pressed key also types a character (a letter, a main-row digit, or
+	/// OEM punctuation). A chord with the left Alt key, the right Ctrl key, or a key that types no character is not AltGr. Because a character
+	/// stroke would otherwise match a Ctrl+Alt binding, <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> drops AltGr strokes by default.
+	/// </para>
+	/// <para>
+	/// The method cannot read the keyboard layout, so left Ctrl plus right Alt plus a character key counts as AltGr on a layout that has no
+	/// AltGr level too, where the stroke is a genuine Ctrl+Alt chord. A host that binds such chords sets
+	/// <see cref="KeyDownHandlingOptions.IgnoreAltGr"/> to <see langword="false"/>, which turns the filter off.
+	/// </para>
 	/// </remarks>
 	public static bool IsAltGr(this KeyEventArgs e)
 	{

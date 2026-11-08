@@ -20,7 +20,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The test suite reaches internal types directly: the persisted-override codec, the conflict detector and the modifier masks. -->
+		<!-- The test suite reaches internal types directly: the persisted-override codec and its validation, the map builder
+			with its claim table, the claim rules, the conflict detector and the published snapshot. -->
 		<InternalsVisibleTo Include="Nickelony.Toolkit.KeyBindings.Tests" />
 	</ItemGroup>
 

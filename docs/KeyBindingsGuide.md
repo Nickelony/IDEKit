@@ -37,8 +37,8 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
 
 ## Typed input
 
-`KeyChord.TryParse` and `KeyStroke.TryParse` read display text a user typed, so a shortcut editor can turn
-input into a chord and render it back with the configured formatter.
+`KeyChord.TryParse` and `KeyStroke.TryParse` read text a user typed, so a shortcut editor can turn input into a
+chord and render it back with the configured formatter.
 
 - A stroke is a `KeyCode` member name with optional modifiers joined by `+`; strokes are separated by a
   space, a tab, or a comma, and a run of separators (a double space, a trailing comma) is tolerated.
@@ -51,8 +51,9 @@ input into a chord and render it back with the configured formatter.
   may repeat a stroke, so `Ctrl+K Ctrl+K` and `A A A` parse, but text of more than `KeyChord.MaxStrokeCount`
   strokes does not.
 
-The grammar is a superset of the default formatter's output, so `Control+K, S` round-trips through
-`GetDisplayText` and back. It is an input grammar only: the persisted override format keeps its own strict
+The grammar is a superset of the output of `KeyDisplayTextFormatter.Default`, so `Control+K, S` round-trips through
+its `GetDisplayText` and back. A formatter with a platform profile renders text such as `Esc`, `/` and `Num 0`, which
+the parser does not read, so a shortcut editor does not feed the displayed text back to it. It is an input grammar only: the persisted override format keeps its own strict
 parser, so tolerating typed input does not loosen what a stored document may contain.
 
 ## Commands and platform defaults
@@ -451,7 +452,8 @@ focus leaves its scope or its window is deactivated. A call without a gate dispa
 AltGr types a character on a layout that has one, so its stroke must not run a Ctrl+Alt binding. Each adapter
 detects AltGr from what its toolkit reports, and `IgnoreAltGr = false` lets every AltGr press through:
 
-- **WPF** drops a character key pressed while the left Ctrl and the right Alt are down.
+- **WPF** drops a character key pressed while the left Ctrl and the right Alt are down. It cannot read the layout,
+  so it drops that chord on a layout with no AltGr level too.
 - **Avalonia on Windows** drops a press that reports Control and Alt together with a printable `KeySymbol`, which is
   the character the layout types for it.
 - **Avalonia on Linux and macOS** drops nothing, because the X11 and Wayland backends do not report AltGr as Control
@@ -622,11 +624,10 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
 - For panes that can each hold focus, a host composes one service and dispatcher per pane and evaluates them as a
   `KeyBindingDispatcherChain`, which copies and validates its dispatchers when it is built.
 - The chain stops at the first dispatcher that dispatches the stroke or starts a chord.
-- A stroke that continues a pending chord goes to the dispatcher that started it, which is the first dispatcher
-  whose pending context matches the active context. A lower-priority context can never steal a
-  chord continuation.
-- The chain cancels a stale buffer itself rather than relying on the dispatcher's own context check, so the
-  stroke is not dispatched inside the pending dispatcher before the higher-priority contexts get their turn.
+- A stroke that continues a pending chord goes to the dispatcher that started it, so a lower-priority context can
+  never steal a chord continuation. The
+  [design note](KeyBindingContextDesign.md#35-keybindingdispatcherchain) gives the pending-chord scan and how the
+  chain abandons a stale buffer.
 - A condition that can vary independently of a mode - a popup being open, a read-only document - belongs in
   the `CanRunCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
   because the token is a single value.

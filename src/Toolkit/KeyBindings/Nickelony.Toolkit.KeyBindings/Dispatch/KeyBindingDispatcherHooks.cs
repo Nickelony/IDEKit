@@ -17,5 +17,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// until one returns <see langword="true"/>. A stroke can therefore reach it for several commands that do not run, so it should stay cheap and free
 /// of side effects.
 /// </para>
+/// <para>
+/// The dispatcher calls <paramref name="RunCommand"/> synchronously from <c>Dispatch</c> as well, before <c>Dispatch</c> returns
+/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/>. Both callbacks run on the thread that calls <c>Dispatch</c>, so a callback that does
+/// long work starts it and returns instead of holding up the key event.
+/// </para>
 /// </remarks>
 public readonly record struct KeyBindingDispatcherHooks(Func<string, bool> CanRunCommand, Action<string> RunCommand);

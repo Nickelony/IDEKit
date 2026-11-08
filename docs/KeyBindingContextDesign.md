@@ -170,9 +170,8 @@ and the strokes' meaning is mode-specific by assumption.
 **A context-scoped command that cannot run still falls through.** The dispatcher consults its
 `CanRunCommand` predicate after the context has matched, and a command it rejects does not consume the
 stroke: the dispatcher reports `NotHandled` and leaves the stroke for the next dispatcher in a chain. The
-first stroke of a chord follows the same rule: the dispatcher buffers it only when a command under that
-prefix, in the active or the always-active context, passes the predicate, so a chord that cannot run never blocks a lower
-dispatcher's own binding of the stroke.
+first stroke of a chord follows the same rule, which the
+[key bindings guide](KeyBindingsGuide.md#dispatch-and-hosting) states.
 
 A stroke that completed a chord whose command cannot run drops the buffered chord instead of leaving it
 armed, because the chord is complete and no bound chord that can run extends it.
