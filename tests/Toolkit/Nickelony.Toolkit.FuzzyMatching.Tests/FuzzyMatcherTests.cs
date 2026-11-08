@@ -238,6 +238,120 @@ public sealed class FuzzyMatcherTests
 	}
 
 	[TestMethod]
+	public void Score_ForAnOrdinaryCandidateWithAKind_AllocatesNothing()
+	{
+		var matcher = new FuzzyMatcher("fmtdoc");
+
+		string label = "Format Document";
+		string description = "Edit";
+
+		for (int index = 0; index < 100; index++)
+			_ = matcher.Score(label, description, out _);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		for (int index = 0; index < 1000; index++)
+			_ = matcher.Score(label, description, out _);
+
+		Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before);
+	}
+
+	[TestMethod]
+	public void Score_QueryThatMatchesNeitherOrIsEmpty_ReportsNone()
+	{
+		Assert.AreEqual(0, new FuzzyMatcher("zzz").Score("Format Document", "Edit", out FuzzyMatchKind kind));
+		Assert.AreEqual(FuzzyMatchKind.None, kind);
+
+		Assert.AreEqual(0, new FuzzyMatcher("  ").Score("Format Document", null, out kind));
+		Assert.AreEqual(FuzzyMatchKind.None, kind);
+	}
+
+	[TestMethod]
+	public void Score_MatchOnTheDescriptionOnly_ReportsDescription()
+	{
+		Assert.IsGreaterThan(0, new FuzzyMatcher("edit").Score("Format", "Edit", out FuzzyMatchKind kind));
+		Assert.AreEqual(FuzzyMatchKind.Description, kind);
+	}
+
+	[TestMethod]
+	public void Score_LongQueryThatMatchesTheDescriptionOnly_ReportsDescriptionWhateverItScores()
+	{
+		string text = new('a', 250);
+
+		int score = new FuzzyMatcher(text).Score("zzz", text, out FuzzyMatchKind kind);
+
+		// The character scores of a long run exceed the base of a label match, which the kind does not read.
+		Assert.IsGreaterThan(1 << 16, score);
+		Assert.AreEqual(FuzzyMatchKind.Description, kind);
+	}
+
+	[TestMethod]
+	public void Score_MatchInsideTheLabel_ReportsLabel()
+	{
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat").Score("Format Document", null, out FuzzyMatchKind kind));
+		Assert.AreEqual(FuzzyMatchKind.Label, kind);
+	}
+
+	[TestMethod]
+	public void Score_LabelThatStartsWithTheQuery_ReportsLabelPrefix()
+	{
+		Assert.IsGreaterThan(0, new FuzzyMatcher("for").Score("Format Document", null, out FuzzyMatchKind kind));
+		Assert.AreEqual(FuzzyMatchKind.LabelPrefix, kind);
+	}
+
+	[TestMethod]
+	public void Score_PathThatEqualsTheQuery_ReportsIdentity()
+	{
+		Assert.IsGreaterThan(0, new FuzzyMatcher("src/App/Main.cs", FuzzyMatchMode.Path).Score("Main.cs", "src/App", out FuzzyMatchKind kind));
+		Assert.AreEqual(FuzzyMatchKind.Identity, kind);
+	}
+
+	[TestMethod]
+	public void Score_TwoPiecesThatMatchInsideTheLabel_ReportLabelPrefixBecauseTheBandsAdd()
+	{
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat").Score("Format Document", null, out FuzzyMatchKind single));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat ume").Score("Format Document", null, out FuzzyMatchKind pair));
+
+		Assert.AreEqual(FuzzyMatchKind.Label, single);
+		Assert.AreEqual(FuzzyMatchKind.LabelPrefix, pair);
+	}
+
+	[TestMethod]
+	public void Score_OnePieceOnTheLabelAndOneOnTheDescription_ReportsLabel()
+	{
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat edit").Score("Format", "Edit", out FuzzyMatchKind kind));
+		Assert.AreEqual(FuzzyMatchKind.Label, kind);
+	}
+
+	[TestMethod]
+	public void Score_WithAKind_ReturnsTheScoreOfTheOverloadWithoutOne()
+	{
+		var matcher = new FuzzyMatcher("fmtdoc");
+		Assert.AreEqual(matcher.Score("Format Document", "Edit"), matcher.Score("Format Document", "Edit", out _));
+	}
+
+	[TestMethod]
+	public void TryMatch_Match_CarriesTheKindOfTheScoreOverload()
+	{
+		(string Query, string Label, string? Description)[] cases =
+		[
+			("for", "Format Document", null),
+			("mat", "Format Document", null),
+			("mat ume", "Format Document", null),
+			("edit", "Format", "Edit"),
+		];
+
+		foreach ((string query, string label, string? description) in cases)
+		{
+			var matcher = new FuzzyMatcher(query);
+
+			Assert.IsTrue(matcher.TryMatch(label, description, out FuzzyMatch match));
+			Assert.AreEqual(matcher.Score(label, description, out FuzzyMatchKind kind), match.Score);
+			Assert.AreEqual(kind, match.Kind);
+		}
+	}
+
+	[TestMethod]
 	public void TryMatch_AbbreviationOfSeveralWords_ReportsEachMatchedRun()
 	{
 		var matcher = new FuzzyMatcher("fmtdoc");

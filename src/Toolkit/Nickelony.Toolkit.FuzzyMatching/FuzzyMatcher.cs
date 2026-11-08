@@ -16,8 +16,8 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// </remarks>
 public sealed class FuzzyMatcher
 {
-	// A label match scores above any description match, a label that starts with the query above any other label match, and a path that
-	// equals the query above everything.
+	// A label match adds a base to its character score, a label that starts with the query adds a larger one, and a path that equals the query
+	// scores above everything.
 	private const int LabelScoreThreshold = 1 << 16;
 	private const int LabelPrefixScoreThreshold = 1 << 17;
 	private const int IdentityScore = 1 << 18;
@@ -57,6 +57,12 @@ public sealed class FuzzyMatcher
 	/// </remarks>
 	public bool IsEmpty => _pieces.Length == 0;
 
+	/// <summary>Scores a candidate that has no description.</summary>
+	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
+	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
+	public int Score(string label) => Score(label, description: null);
+
 	/// <summary>Scores a candidate.</summary>
 	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
 	/// <param name="description">
@@ -64,10 +70,29 @@ public sealed class FuzzyMatcher
 	/// </param>
 	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
-	public int Score(string label, string? description = null)
+	public int Score(string label, string? description)
 	{
 		ArgumentNullException.ThrowIfNull(label);
-		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null);
+		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null, kind: out _);
+	}
+
+	/// <summary>Scores a candidate and reports which part of it the query matched.</summary>
+	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
+	/// <param name="description">
+	/// The secondary text of the candidate, such as a qualifier or a folder path, or <see langword="null"/> for none.
+	/// </param>
+	/// <param name="kind">
+	/// The kind of the match, or <see cref="FuzzyMatchKind.None"/> when the query does not match the candidate or is empty.
+	/// </param>
+	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The call does not allocate for an ordinary candidate, whose working storage fits the stack.
+	/// </remarks>
+	public int Score(string label, string? description, out FuzzyMatchKind kind)
+	{
+		ArgumentNullException.ThrowIfNull(label);
+		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null, out kind);
 	}
 
 	/// <summary>Matches a candidate and reports the characters to highlight.</summary>
@@ -85,7 +110,7 @@ public sealed class FuzzyMatcher
 		var labelPositions = new List<int>();
 		var descriptionPositions = new List<int>();
 
-		int score = ScoreCandidate(label, description, labelPositions, descriptionPositions);
+		int score = ScoreCandidate(label, description, labelPositions, descriptionPositions, out FuzzyMatchKind kind);
 
 		if (score == 0)
 		{
@@ -93,7 +118,7 @@ public sealed class FuzzyMatcher
 			return false;
 		}
 
-		match = new FuzzyMatch(score, ToRanges(labelPositions), ToRanges(descriptionPositions));
+		match = new FuzzyMatch(score, kind, labelRanges: ToRanges(labelPositions), descriptionRanges: ToRanges(descriptionPositions));
 		return true;
 	}
 
@@ -206,8 +231,16 @@ public sealed class FuzzyMatcher
 		};
 	}
 
-	private int ScoreCandidate(string label, string? description, List<int>? labelPositions, List<int>? descriptionPositions)
+	private int ScoreCandidate(
+		string label,
+		string? description,
+		List<int>? labelPositions,
+		List<int>? descriptionPositions,
+		out FuzzyMatchKind kind
+	)
 	{
+		kind = FuzzyMatchKind.None;
+
 		if (_pieces.Length == 0)
 			return 0;
 
@@ -216,29 +249,39 @@ public sealed class FuzzyMatcher
 			AddAll(labelPositions, label.Length);
 			AddAll(descriptionPositions, description?.Length ?? 0);
 
+			kind = FuzzyMatchKind.Identity;
 			return IdentityScore;
 		}
 
 		if (_pieces.Length == 1)
-			return ScorePiece(piece: _pieces[0], label, description, labelPositions, descriptionPositions);
+		{
+			int single = ScorePiece(piece: _pieces[0], label, description, labelPositions, descriptionPositions, band: out int singleBand);
 
-		// Every piece must match, the scores add, and the matched characters of the pieces merge.
+			if (single > 0)
+				kind = KindOfBands(singleBand);
+
+			return single;
+		}
+
+		// Every piece must match, the scores and the bands add, and the matched characters of the pieces merge.
 		List<int>? labelUnion = labelPositions is null ? null : [];
 		List<int>? descriptionUnion = descriptionPositions is null ? null : [];
 
 		int total = 0;
+		long bands = 0;
 
 		foreach (Piece piece in _pieces)
 		{
 			List<int>? labelOfPiece = labelUnion is null ? null : [];
 			List<int>? descriptionOfPiece = descriptionUnion is null ? null : [];
 
-			int score = ScorePiece(piece, label, description, labelPositions: labelOfPiece, descriptionPositions: descriptionOfPiece);
+			int score = ScorePiece(piece, label, description, labelPositions: labelOfPiece, descriptionPositions: descriptionOfPiece, out int band);
 
 			if (score == 0)
 				return 0;
 
 			total += score;
+			bands += band;
 
 			labelUnion?.AddRange(labelOfPiece!);
 			descriptionUnion?.AddRange(descriptionOfPiece!);
@@ -247,7 +290,17 @@ public sealed class FuzzyMatcher
 		AddDistinctSorted(labelPositions, labelUnion);
 		AddDistinctSorted(descriptionPositions, descriptionUnion);
 
+		kind = KindOfBands(bands);
 		return total;
+	}
+
+	// A sum of 0 matched the description only, a sum below the prefix band matched the label, and a larger sum matched a label that starts with the query.
+	private static FuzzyMatchKind KindOfBands(long bands)
+	{
+		if (bands == 0)
+			return FuzzyMatchKind.Description;
+
+		return bands < LabelPrefixScoreThreshold ? FuzzyMatchKind.Label : FuzzyMatchKind.LabelPrefix;
 	}
 
 	private static void AddAll(List<int>? positions, int count)
@@ -299,8 +352,18 @@ public sealed class FuzzyMatcher
 		return true;
 	}
 
-	private int ScorePiece(Piece piece, string label, string? description, List<int>? labelPositions, List<int>? descriptionPositions)
+	// The band is the base that a match of the piece adds to its character score: 0 for the description, then the label threshold or the prefix one.
+	private int ScorePiece(
+		Piece piece,
+		string label,
+		string? description,
+		List<int>? labelPositions,
+		List<int>? descriptionPositions,
+		out int band
+	)
 	{
+		band = 0;
+
 		// A path query with a separator names the folders too, so the file name does not decide alone.
 		bool prefersLabel = _mode == FuzzyMatchMode.Text || !_containsPathSeparator;
 		bool hasDescription = !string.IsNullOrEmpty(description);
@@ -310,17 +373,20 @@ public sealed class FuzzyMatcher
 			int labelScore = ScoreText(piece, label, labelPositions);
 
 			if (labelScore > 0)
-				return LabelBaseScore(piece, label, labelPositions) + labelScore;
+				return LabelBaseScore(piece, label, labelPositions, out band) + labelScore;
 		}
 
 		return hasDescription ? ScoreDescriptionAndLabel(piece, description: description!, label, labelPositions, descriptionPositions) : 0;
 	}
 
 	// A label that starts with the query ranks above the rest, longer prefixes first, and highlights the prefix.
-	private static int LabelBaseScore(Piece piece, string label, List<int>? labelPositions)
+	private static int LabelBaseScore(Piece piece, string label, List<int>? labelPositions, out int band)
 	{
 		if (!StartsWithPiece(piece, label))
+		{
+			band = LabelScoreThreshold;
 			return LabelScoreThreshold;
+		}
 
 		if (labelPositions is not null)
 		{
@@ -328,6 +394,7 @@ public sealed class FuzzyMatcher
 			AddAll(labelPositions, piece.Text.Length);
 		}
 
+		band = LabelPrefixScoreThreshold;
 		return LabelPrefixScoreThreshold + (int)Math.Round(100.0 * piece.Text.Length / label.Length, MidpointRounding.AwayFromZero);
 	}
 

@@ -25,12 +25,13 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
 - **A score of `0` means no match.** `Score` returns a positive number for a match, and the number has no unit, so
   it ranks candidates and is not a percentage. An empty query, or one of whitespace, matches nothing, and `IsEmpty`
   tells a host to show every candidate instead.
-- **`Score` allocates nothing for a candidate of ordinary length.** `TryMatch` also builds the ranges to highlight,
-  so a host calls it for the candidates it shows and `Score` for the rest.
+- **`Score` allocates nothing for a candidate of ordinary length.** `Score(label, description, out kind)` also
+  reports the `FuzzyMatchKind` without building ranges. `TryMatch` builds the ranges to highlight and carries the
+  kind in `FuzzyMatch.Kind`, so a host calls it for the candidates it shows and `Score` for the rest.
 - **A matcher is immutable and safe to call from several threads.**
-- **The matcher only scores.** It orders nothing, so a caller breaks a tie between equal scores itself, as VS Code
-  does: by the compactness of the match, the length of the label, the distance of the match, the length of the
-  text and the label.
+- **The matcher only scores.** It orders nothing, so a caller compares the kind first and the score second, and
+  breaks a tie between equal scores itself, as VS Code does: by the compactness of the match, the length of the
+  label, the distance of the match, the length of the text and the label.
 
 ## What matches
 
@@ -55,8 +56,11 @@ character at a word start (after a space or one of `/ \ _ - . ' " :`), an upper-
 character that continues a run, and a character whose case equals the query's. So `uie` finds `IUiDispatcher` and
 `xhr` finds `XMLHttpRequest`.
 
-A label that starts with the query outranks any other label match, a label match outranks a match that needs the
-description, and in `FuzzyMatchMode.Path` a query equal to the whole path scores highest.
+A match falls into one `FuzzyMatchKind`, from a match that needs the description up to a label that starts with the
+query and, in `FuzzyMatchMode.Path`, a query equal to the whole path. The kind classifies the sum of the bands of
+every query piece, so a query of several pieces reaches `LabelPrefix` when its summed bands do, as the scorer of VS
+Code sums them. A score alone does not keep the kinds apart, because a long match of a description can outscore a
+short match of a label, so a host that ranks matches compares the kind first and the score second.
 
 The scores follow the fuzzy scorer of VS Code, so a host that lists files or symbols ranks them the way that
 editor does. The remarks of `FuzzyMatcher` name the differences: how a description joins the label, the trailing

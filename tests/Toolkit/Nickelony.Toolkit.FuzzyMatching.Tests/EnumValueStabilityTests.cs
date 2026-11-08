@@ -8,6 +8,18 @@ public sealed class EnumValueStabilityTests
 	[TestMethod]
 	public void FuzzyMatchModeValues_AreStable() => AssertPinnedValues((FuzzyMatchMode.Text, 0), (FuzzyMatchMode.Path, 1));
 
+	[TestMethod]
+	public void FuzzyMatchKindValues_AreStable()
+	{
+		AssertPinnedValues(
+			(FuzzyMatchKind.None, 0),
+			(FuzzyMatchKind.Description, 1),
+			(FuzzyMatchKind.Label, 2),
+			(FuzzyMatchKind.LabelPrefix, 3),
+			(FuzzyMatchKind.Identity, 4)
+		);
+	}
+
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail
 	/// the test.

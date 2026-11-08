@@ -178,11 +178,4 @@ public sealed class QuickPickContractTests
 			}
 		);
 	}
-
-	[TestMethod]
-	public void Match_NullRanges_Throw()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FuzzyMatch(1, null!, []));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FuzzyMatch(1, [], null!));
-	}
 }
