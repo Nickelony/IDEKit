@@ -65,6 +65,9 @@ internal static class TestQuickPickInput
 		container.RaiseEvent(released);
 	}
 
+	/// <summary>Counts the row containers the list realized, which is fewer than its rows when it virtualizes.</summary>
+	public static int RealizedRowCount(ListBox list) => TestHost.FindVisualDescendants<ListBoxItem>(list).Count();
+
 	/// <summary>Gives the container of a row, which exists while the row is realized.</summary>
 	public static Control ContainerOf(ListBox list, int rowIndex) =>
 		list.ContainerFromIndex(rowIndex) ?? throw new InvalidOperationException("The row is not realized.");

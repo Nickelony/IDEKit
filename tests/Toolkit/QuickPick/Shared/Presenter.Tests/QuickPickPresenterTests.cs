@@ -104,6 +104,23 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void Open_WithAThousandRows_RealizesFarFewerContainersThanRows()
+	{
+		const int RowCount = 1000;
+
+		using var host = new QuickPickPresenterTestHost(ProviderOf([.. Enumerable.Range(0, RowCount).Select(index => $"item{index:D4}")]));
+
+		host.Open();
+
+		Assert.HasCount(RowCount, host.Presenter.List.Items);
+
+		int realized = TestQuickPickInput.RealizedRowCount(host.Presenter.List);
+
+		Assert.IsGreaterThan(0, realized);
+		Assert.IsLessThan(RowCount / 10, realized);
+	}
+
+	[TestMethod]
 	public void Open_WithoutRows_HidesTheList()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf());

@@ -48,6 +48,9 @@ internal static class TestQuickPickInput
 		}
 	}
 
+	/// <summary>Counts the row containers the list realized, which is fewer than its rows when it virtualizes.</summary>
+	public static int RealizedRowCount(ListBox list) => TestHost.FindVisualDescendants<ListBoxItem>(list).Count();
+
 	/// <summary>Gives the container of a row, which exists while the row is realized.</summary>
 	public static DependencyObject ContainerOf(ListBox list, int rowIndex) => list.ItemContainerGenerator.ContainerFromIndex(rowIndex);
 
