@@ -9,7 +9,7 @@ result of the step before it.
    takes that one version and depends on the others at exactly that version, as the
    [versions section](ArchitectureGuide.md#versions) says. The classes of the
    [evolution table](ArchitectureGuide.md#evolution-after-publication) decide whether the number is a major, a
-   minor or a patch.
+   minor or a patch. For a stable release, delete the `VersionSuffix` line, and `Version` is the prefix alone.
 2. **Ship the baselines.** In each library project, move the entries of `PublicAPI.Unshipped.txt` into
    `PublicAPI.Shipped.txt` and leave the unshipped file with only its `#nullable enable` header. From then on:
    - A removed or changed member shows as a `*REMOVED*` line in review.
