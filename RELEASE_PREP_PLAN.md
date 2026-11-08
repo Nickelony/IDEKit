@@ -129,7 +129,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **4.2 (QP-D2)** The QuickPick readme names `Nickelony.Toolkit.QuickPick.Commands` for the command palette.
 - [x] **4.3 (SF-D2)** The Bookmarks section of `docs/WorkspaceStateGuide.md` becomes one sentence and a link to the editor
   guide.
-- [ ] **4.4 (SF-D3)** `docs/WorkspaceStateGuide.md` says the state name is stable for ASCII roots, and the caveat follows.
+- [x] **4.4 (SF-D3)** `docs/WorkspaceStateGuide.md` says the state name is stable for ASCII roots, and the caveat follows.
 - [ ] **4.5 (AC-D2, XC-27)** The Commands.Mcp readme drops the `10.0.13` literal for a pointer to the version the MCP
   package states.
 - [ ] **4.6 (AC-D1)** The C# blocks of `docs/CommandsGuide.md` concatenate into one program that compiles, checked by a
