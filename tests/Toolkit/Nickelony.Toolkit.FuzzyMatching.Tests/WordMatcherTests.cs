@@ -99,6 +99,51 @@ public sealed class WordMatcherTests
 	}
 
 	[TestMethod]
+	public void TryMatch_AMissOnAMixedCaseText_AllocatesNothing()
+	{
+		const string query = "fmtq";
+		const string text = "Format Document With Mixed Case";
+
+		// The first calls warm the type and the pool, so the measured calls show the steady state.
+		for (int index = 0; index < 100; index++)
+			_ = WordMatcher.TryMatch(query, text, out _);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		for (int index = 0; index < 1000; index++)
+			_ = WordMatcher.TryMatch(query, text, out _);
+
+		Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before);
+	}
+
+	[TestMethod]
+	public void TryMatch_AMissOnATextLongerThanTheStackBuffer_AllocatesNothing()
+	{
+		string query = new string('b', 300);
+		string text = string.Concat(Enumerable.Repeat("Aa ", 150));
+
+		for (int index = 0; index < 100; index++)
+			_ = WordMatcher.TryMatch(query, text, out _);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		for (int index = 0; index < 1000; index++)
+			_ = WordMatcher.TryMatch(query, text, out _);
+
+		Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before);
+	}
+
+	[TestMethod]
+	public void TryMatch_AQueryAndTextLongerThanTheStackBuffer_FindsTheSubstring()
+	{
+		string text = new string('x', 300) + "Needle" + new string('y', 300);
+		string query = new string('x', 290).ToUpperInvariant() + "NEEDLE";
+
+		Assert.IsTrue(WordMatcher.TryMatch(query, text, out IReadOnlyList<MatchRange> ranges));
+		Assert.AreSequenceEqual([new MatchRange(10, 296)], [.. ranges]);
+	}
+
+	[TestMethod]
 	public void TryMatch_AQueryAtTheWordStartCap_StillMatchesWordStarts()
 	{
 		const int queryLength = 512;

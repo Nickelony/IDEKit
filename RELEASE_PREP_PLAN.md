@@ -60,7 +60,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   PROVIDER-36 is reworded to what remains, or deleted if nothing does.
 - [x] **2.3 (PF-3)** `BindingClaimRules` indexes the context-scoped claims by chord, so building a catalog is linear in
   its bindings.
-- [ ] **2.4 (PF-6)** `WordMatcher.TryMatch` allocates nothing on a miss; an allocation test pins it.
+- [x] **2.4 (PF-6)** `WordMatcher.TryMatch` allocates nothing on a miss; an allocation test pins it.
 - [ ] **2.5** The health-check harness re-measures the capture, the catalog and the matcher, and the numbers go in the
   batch review brief.
 

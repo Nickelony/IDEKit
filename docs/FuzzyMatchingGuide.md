@@ -81,7 +81,8 @@ returns the matched characters as ranges. A match is the first of three forms th
 The search for word starts backtracks, so a step budget bounds it. A text that exhausts the budget has no
 word-start match, and the substring form can still match it. A query longer than the cap that the
 `WordMatcher` remarks name skips the word-start form, because the search recurses once per query character, so it
-matches only as a prefix or a substring.
+matches only as a prefix or a substring. A call that finds no match allocates nothing, so a host can try every
+candidate on every keystroke.
 
 ## Match a query with a typo
 

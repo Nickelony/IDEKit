@@ -1,3 +1,5 @@
+using System.Buffers;
+
 namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>
@@ -18,6 +20,9 @@ public static class WordMatcher
 	// The search for word starts recurses once per matched query character, so a longer query skips it.
 	private const int MaxWordStartQueryLength = 512;
 
+	// A query and a text up to this length are lowercased into stack buffers, so a miss allocates nothing.
+	private const int StackBufferLength = 256;
+
 	/// <summary>Matches a query against a text.</summary>
 	/// <param name="query">The text to look for, which is not empty.</param>
 	/// <param name="text">The text to look in.</param>
@@ -33,43 +38,63 @@ public static class WordMatcher
 
 		ranges = [];
 
-		if (query.Length == 0 || text.Length < 1)
+		// Every form consumes one text character per query character, so a longer query cannot match.
+		if (query.Length == 0 || text.Length < query.Length)
 			return false;
 
-		if (text.Length >= query.Length && text.StartsWith(query, StringComparison.OrdinalIgnoreCase))
+		if (text.StartsWith(query, StringComparison.OrdinalIgnoreCase))
 		{
 			ranges = [new MatchRange(0, query.Length)];
 			return true;
 		}
 
-		string lowerQuery = query.ToLowerInvariant();
-		string lowerText = text.ToLowerInvariant();
+		char[]? rentedQuery = null;
+		char[]? rentedText = null;
 
-		if (query.Length <= MaxWordStartQueryLength && TryMatchWordStarts(lowerQuery, lowerText, out List<int> positions))
+		try
 		{
-			ranges = MatchRangeConversion.ToRanges(positions);
+			Span<char> queryBuffer = query.Length <= StackBufferLength ? stackalloc char[StackBufferLength] : (rentedQuery = ArrayPool<char>.Shared.Rent(query.Length));
+			Span<char> textBuffer = text.Length <= StackBufferLength ? stackalloc char[StackBufferLength] : (rentedText = ArrayPool<char>.Shared.Rent(text.Length));
+
+			ReadOnlySpan<char> lowerQuery = queryBuffer[..query.AsSpan().ToLowerInvariant(queryBuffer)];
+			ReadOnlySpan<char> lowerText = textBuffer[..text.AsSpan().ToLowerInvariant(textBuffer)];
+
+			if (query.Length <= MaxWordStartQueryLength)
+			{
+				Span<int> positions = stackalloc int[query.Length];
+
+				if (TryMatchWordStarts(lowerQuery, lowerText, positions))
+				{
+					ranges = MatchRangeConversion.ToRanges(positions);
+					return true;
+				}
+			}
+
+			int index = lowerText.IndexOf(lowerQuery, StringComparison.Ordinal);
+
+			if (index < 0)
+				return false;
+
+			ranges = [new MatchRange(index, query.Length)];
 			return true;
 		}
+		finally
+		{
+			if (rentedQuery is not null)
+				ArrayPool<char>.Shared.Return(rentedQuery);
 
-		int index = lowerText.IndexOf(lowerQuery, StringComparison.Ordinal);
-
-		if (index < 0)
-			return false;
-
-		ranges = [new MatchRange(index, query.Length)];
-		return true;
+			if (rentedText is not null)
+				ArrayPool<char>.Shared.Return(rentedText);
+		}
 	}
 
-	private static bool TryMatchWordStarts(string query, string text, out List<int> positions)
+	// On success the first query-length entries of positions hold the matched text index of each query character.
+	private static bool TryMatchWordStarts(ReadOnlySpan<char> query, ReadOnlySpan<char> text, Span<int> positions)
 	{
-		positions = [];
-
 		int budget = StepBudget;
 
 		for (int start = 0; start < text.Length; start = NextWord(text, start + 1))
 		{
-			positions.Clear();
-
 			if (MatchFrom(query, text, queryIndex: 0, textIndex: start, positions, ref budget))
 				return true;
 
@@ -77,11 +102,17 @@ public static class WordMatcher
 				break;
 		}
 
-		positions.Clear();
 		return false;
 	}
 
-	private static bool MatchFrom(string query, string text, int queryIndex, int textIndex, List<int> positions, ref int budget)
+	private static bool MatchFrom(
+		ReadOnlySpan<char> query,
+		ReadOnlySpan<char> text,
+		int queryIndex,
+		int textIndex,
+		Span<int> positions,
+		ref int budget
+	)
 	{
 		if (queryIndex == query.Length)
 			return true;
@@ -89,7 +120,7 @@ public static class WordMatcher
 		if (textIndex == text.Length || --budget < 0 || query[queryIndex] != text[textIndex])
 			return false;
 
-		positions.Add(textIndex);
+		positions[queryIndex] = textIndex;
 
 		if (MatchFrom(query, text, queryIndex: queryIndex + 1, textIndex: textIndex + 1, positions, ref budget))
 			return true;
@@ -100,12 +131,11 @@ public static class WordMatcher
 				return true;
 		}
 
-		positions.RemoveAt(positions.Count - 1);
 		return false;
 	}
 
 	// The start of the next word at or after a position: a space or tab, or the character after one.
-	private static int NextWord(string text, int start)
+	private static int NextWord(ReadOnlySpan<char> text, int start)
 	{
 		for (int index = start; index < text.Length; index++)
 		{
