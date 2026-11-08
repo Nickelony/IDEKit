@@ -171,6 +171,20 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 	}
 
 	[TestMethod]
+	public void HandleKeyDown_RepeatAfterAPressThatACallWithTheOptionOffLeftUnconsumed_ReportsNotHandled()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
+		var optionOff = new KeyDownHandlingOptions { ConsumeRepeatOfConsumedPress = false };
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(Press(Key.S, Key.LeftCtrl), null));
+
+		// A call that shares the dispatcher sees a newer press that nothing consumed, so the earlier press does not own the repeats.
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(Press(Key.Q, Key.LeftCtrl), null, optionOff));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(Repeat(Key.S, Key.LeftCtrl), null));
+		Assert.HasCount(1, ran);
+	}
+
+	[TestMethod]
 	public void HandleKeyDown_RepeatOfAnAlreadyHandledEvent_ReportsNotHandled()
 	{
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();

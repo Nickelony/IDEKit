@@ -71,8 +71,12 @@ public sealed class KeyRepeatGate : IDisposable
 		return _heldKeys.TryAdd(e.Key, default);
 	}
 
-	internal void RecordConsumedPress(Key key, KeyStroke stroke, KeyStrokeDispatchOutcome outcome) =>
-		_heldKeys[key] = (stroke, outcome);
+	internal void RecordConsumedPress(Key key, KeyStroke stroke, KeyStrokeDispatchOutcome outcome)
+	{
+		// A command that ran during the dispatch can reset the gate, and the reset wins over the press that started it.
+		if (_heldKeys.ContainsKey(key))
+			_heldKeys[key] = (stroke, outcome);
+	}
 
 	internal KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(Key key, KeyStroke? stroke)
 	{

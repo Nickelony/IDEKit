@@ -70,8 +70,7 @@ public static class KeyBindingDispatcherExtensions
 		if (keyStroke is not null)
 			outcome = dispatcher.Dispatch(keyStroke.Value, context);
 
-		if (effectiveOptions.ConsumeRepeatOfConsumedPress)
-			RememberPress(dispatcher, outcome == KeyStrokeDispatchOutcome.NotHandled ? null : keyStroke, outcome);
+		RememberPress(dispatcher, outcome == KeyStrokeDispatchOutcome.NotHandled ? null : keyStroke, outcome);
 
 		return outcome;
 	}

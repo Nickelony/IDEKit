@@ -445,6 +445,30 @@ public sealed class KeyRepeatGateTests
 	}
 
 	[TestMethod]
+	public void HandleKeyDown_ACommandThatResetsTheGate_LeavesTheNextPressOfTheKeyAdmitted()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+
+			// The command moves the focus out of the scope, which resets the gate while the dispatcher is still running it.
+			int runs = 0;
+
+			(KeyBindingDispatcher dispatcher, List<string> _, List<string> _) = CreateDispatcher(run: _ =>
+			{
+				runs++;
+				rig.Gate.Reset();
+			});
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+
+			// The key was never released, but the reset forgot it, so this press is new and runs the command again.
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			Assert.AreEqual(2, runs);
+		});
+	}
+
+	[TestMethod]
 	public void HandleKeyDown_WithoutAGate_DispatchesEveryPress()
 	{
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
