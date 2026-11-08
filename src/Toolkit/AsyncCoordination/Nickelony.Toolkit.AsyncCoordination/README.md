@@ -62,22 +62,9 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 - **A WPF or Avalonia host takes its dispatcher from an adapter package.** It takes `UiDispatcher` from
   `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, and any other host
   implements `IUiDispatcher` over its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.
-- **`StopGate<TOperation>` tracks the operations in flight until its owner stops**, and it refuses a stop
-  requested from inside one of them, because that stop would wait for itself.
-- **`TryStop` memoizes its task.** It begins the stop and memoizes the task that its callback builds from the
-  operations in flight, so a second stop returns the first stop's task.
-- **`CallbackContainment` runs a host callback and reports its exception to a delegate of the caller**, so the
-  package needs no logger and every host keeps its own log text.
-- **`CallbackContainment.TryCancel` cancels a `CancellationTokenSource` the same way**, so a callback registered on
-  its token that throws is reported and the later callbacks still run.
-- **`TaskFaultObserver.ObserveAsync` reports the fault of a task nobody awaits to a delegate of the caller**,
-  so a fire-and-forget call does not surface as an unobserved task exception. A cancellation is not reported,
-  and the returned task completes after the delegate returned and never faults.
-- **`ActionSubscription` is a single-shot `IDisposable` over an unsubscribe action.** The first dispose runs
-  the action, from any thread, and later calls do nothing.
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request
-rules, and the [architecture
+rules and for stopping, containment and observation, and the [architecture
 guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule) for why
 the package stands alone.
 

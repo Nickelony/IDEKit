@@ -1,13 +1,17 @@
 # Async coordination guide
 
 `Nickelony.Toolkit.AsyncCoordination` keeps asynchronous work consistent for any application, with no editor and
-no other package. This guide covers the rules of the latest-request gates. The debouncer, the stop gate, the
-callback containment and the UI-dispatcher contract document themselves.
+no other package. This guide covers the rules of the latest-request gates, the stop gate, the containment of host
+callbacks and the observation of a task nobody awaits. The debouncer and the members of the UI-dispatcher contract
+document themselves.
 
 The package adapts no UI toolkit. `Nickelony.Toolkit.AsyncCoordination.Wpf` and `Nickelony.Toolkit.AsyncCoordination.Avalonia`
 each hold one `UiDispatcher`, which wraps the `Dispatcher` of its toolkit as an `IUiDispatcher`: `FromCurrent()` for the
-UI thread of the caller, and `From(dispatcher)` for a given one. A host with no code editor passes it to the
-packages that marshal to its UI thread, such as `CommandRunnerOptions.Dispatcher`.
+UI thread, and `From(dispatcher)` for a given one. The WPF `FromCurrent()` adapts the dispatcher of the calling thread
+and throws `InvalidOperationException` on a thread-pool thread that owns none, because nothing would pump a
+dispatcher created there. The Avalonia `FromCurrent()` adapts `Dispatcher.UIThread` from any thread. A host with no
+code editor passes the adapter to the packages that marshal to its UI thread, such as
+`CommandRunnerOptions.Dispatcher`.
 
 A thread with a synchronization context but no such dispatcher, such as a Windows Forms thread, a console thread
 with a pump or a test thread, uses `SynchronizationContextDispatcher` from this package. Create it on that thread
@@ -17,6 +21,9 @@ with `new SynchronizationContextDispatcher()`: the creating thread is the dispat
 
 `Invoke` from another thread posts to the context and waits, so it runs on the dispatcher thread whether or not the
 context overrides `Send`. `InvokeAsync` posts to the context and returns a task that completes after the callback ran.
+
+A dispatcher that has shut down never runs a marshaled call, and `Invoke` then throws `OperationCanceledException`
+instead of returning as if the callback had run. The adapters and `SynchronizationContextDispatcher` do so.
 
 ## Request coordination
 
@@ -57,3 +64,109 @@ keys share a request, and `Begin` returns a lease whose token a newer request fo
 token cancels, so a host awaits its work inside `using` and releases the lease when the request settles.
 `Close` closes the gate: a request that begins afterwards gets an already canceled lease. Closing never
 waits for a request in flight.
+
+## Stopping, containment and observation
+
+These types let an owner stop its work, keep a host's exception from escaping into a thread it does not own, and
+keep a fault from going unseen. `CallbackContainment` and `TaskFaultObserver` take the call that reports a fault
+from the caller, so the package needs no logger and every host keeps its own log text.
+
+### The stop gate
+
+`StopGate<TOperation>` tracks the operations of an owner that are in flight until the owner stops. It holds the
+state every such owner needs, and the owner keeps its teardown: what it awaits, releases and disposes once the
+operations completed.
+
+```csharp
+private readonly object _sync = new();
+private readonly StopGate<Operation> _gate;
+
+// In the constructor: _gate = new StopGate<Operation>(_sync);
+
+Task StopAsync()
+{
+    lock (_sync)
+    {
+        _gate.TryStop(
+            operations => Task.WhenAll(operations.Select(operation => operation.Completion)),
+            out Task stop);
+
+        return stop;
+    }
+}
+```
+
+- **The gate has no lock of its own.** The owner passes the lock that orders its other state, and every member
+  except `Carry` throws `InvalidOperationException` unless the caller holds it, so admitting an operation,
+  changing other state and checking for a stop are one atomic step.
+- **`Admit` refuses an operation once the stop began.** It throws `ObjectDisposedException`, as `ThrowIfStopping`
+  does, so a caller that already acquired a resource for the operation checks earlier in the same critical
+  section. `Complete` stops tracking an operation that finished.
+- **`TryStop` begins the stop once and memoizes its task.** It returns `true` for the call that began the stop and
+  `false` with the memoized task for every later call. The builder receives the operations in flight and runs at
+  most once under the owner's lock, and no operation can be admitted after the stop began, so the list is the
+  complete set to wait for.
+- **A builder that returns `null` or requests a stop itself throws `InvalidOperationException`.** An exception of the
+  builder reaches the caller, the gate keeps refusing operations, and a later `TryStop` returns a task that faults
+  with the same exception, so a failed stop never starts a second time.
+
+A stop waits for every operation in flight, so a stop requested from inside one of them could never complete.
+`Admit` marks the asynchronous flow of the operation, and `TryStop` throws `InvalidOperationException` for a caller
+whose flow carries the mark of an operation still in flight. A repeated stop throws too, because the memoized task
+waits for that operation.
+
+- **The mark follows the flow of the operation.** It reaches everything the operation starts, `Task.Run`
+  included, and stays in the flow that continues the caller's asynchronous method without reaching the caller of
+  that method.
+- **A stop requested after the operation completed is allowed.**
+- **`Carry` wraps an action for a dispatcher that does not flow the execution context.** A dispatcher that queues
+  the action to a thread of its own would drop the mark, so the wrapper restores it around the action. It returns
+  the action itself when the calling flow is inside no operation.
+
+### Callback containment
+
+`CallbackContainment` runs a host callback so that its exception goes to the `reportFault` delegate of the caller and
+never escapes into the dispatcher, timer or event-handler frame that invoked it.
+
+```csharp
+bool completed = CallbackContainment.TryRun(
+    () => handler(args),
+    exception => logger.LogError(exception, "Handler failed."));
+```
+
+- **Every exception is contained, `OperationCanceledException` included.** A host callback is synchronous code
+  with no cancellation contract. An exception of `reportFault` itself propagates.
+- **`TryRun` returns whether the callback completed**, and the overload with a result returns the result through
+  an `out` parameter. `Invoke` returns a fallback value when the callback throws.
+- **`TryCancel` cancels a `CancellationTokenSource` the same way.** Every callback registered on its token runs
+  even when an earlier one throws, and `reportFault` receives the `AggregateException` that holds their exceptions.
+  It returns `false` only for a disposed source, and `true` for a source that was already canceled, which runs
+  nothing again.
+- **A callback registered on the token can run inline on the calling thread**, so a caller that holds a lock a
+  callback may need cancels after it releases the lock.
+
+### Observing a task
+
+`TaskFaultObserver.ObserveAsync` reports the fault of a task nobody awaits to a delegate, so a fire-and-forget call
+does not surface as an unobserved task exception.
+
+```csharp
+_ = TaskFaultObserver.ObserveAsync(
+    RefreshAsync(),
+    exception => logger.LogError(exception, "Refresh failed."));
+```
+
+- **The delegate receives the only exception of the task**, or the flattened `AggregateException` when it has
+  several. `GetFault` returns the same exception, without the cancellation filter, for a caller that observes a
+  task itself.
+- **A task that ends by cancellation is never reported.** That covers a canceled task and one that faulted with an
+  `OperationCanceledException`.
+- **The delegate runs on the thread that completed the task**, or on the calling thread when the task is already
+  complete. An exception of the delegate is contained, because nothing is left to receive it there.
+- **The returned task completes after the delegate returned and never faults.**
+
+### Subscriptions
+
+`ActionSubscription` turns an unsubscribe action into a single-shot `IDisposable`. The first `Dispose` runs the
+action, from any thread, and later calls do nothing. An exception of the action propagates to that first call, and
+the action does not run again.

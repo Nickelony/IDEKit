@@ -66,7 +66,7 @@ page. The README of a package that a host uses directly gives its install comman
 - The [editor guide](EditorGuide.md) covers comment and string scanning, and the behavior rules of auto-closing, find
   and replace, indentation, and bookmarks.
 - The [async coordination guide](AsyncCoordinationGuide.md) covers the latest-request gates that keep an older answer
-  from replacing a newer one.
+  from replacing a newer one, and the stop gate, callback containment and task observation.
 - The [language features guide](LanguageFeaturesGuide.md) covers the editor-agnostic language-feature
   contracts and payloads.
 - The [editor language-features guide](EditorLanguageFeaturesGuide.md) covers completion, hover, signature help, code
