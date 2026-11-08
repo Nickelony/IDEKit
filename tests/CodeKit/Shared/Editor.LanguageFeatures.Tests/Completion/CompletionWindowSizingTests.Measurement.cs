@@ -151,7 +151,11 @@ public sealed partial class CompletionWindowSizingTests
 		{
 			CompletionWindowOptions options = CompletionWindowOptions.Default;
 
-			ICompletionData[] limitItems = [.. Enumerable.Range(0, CompletionWindowSizing.MaxMeasuredItemCount).Select(index => new StubCompletionData($"item{index}"))];
+			ICompletionData[] limitItems =
+			[
+				.. Enumerable.Range(0, CompletionWindowSizing.MaxMeasuredItemCount).Select(index => new StubCompletionData($"item{index}")),
+			];
+
 			ICompletionData[] manyItems = [.. Enumerable.Range(0, 5000).Select(index => new StubCompletionData($"item{index}"))];
 
 			TestMeasurements.AssertScalingBound(

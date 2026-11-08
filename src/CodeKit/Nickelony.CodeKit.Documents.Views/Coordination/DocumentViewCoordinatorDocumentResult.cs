@@ -66,5 +66,8 @@ public sealed class DocumentViewCoordinatorDocumentResult<TStoreResult> : Docume
 	public static DocumentViewCoordinatorDocumentResult<TStoreResult> Blocked(
 		DocumentSnapshot? snapshot,
 		DocumentViewSynchronizationResult viewSynchronization
-	) => new(null, viewSynchronization, snapshot);
+	)
+	{
+		return new(null, viewSynchronization, snapshot);
+	}
 }

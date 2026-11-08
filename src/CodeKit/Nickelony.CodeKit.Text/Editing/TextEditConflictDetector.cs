@@ -36,7 +36,10 @@ internal static class TextEditConflictDetector
 	internal static List<TextEditConflict> FindConflictsInCandidateOrder(
 		IReadOnlyList<TextEditOperation> sortedOperations,
 		int maximumConflictCount = int.MaxValue
-	) => CollectConflicts(sortedOperations, maximumConflictCount);
+	)
+	{
+		return CollectConflicts(sortedOperations, maximumConflictCount);
+	}
 
 	/// <summary>Reports whether two operations conflict under the shared range rule set.</summary>
 	/// <remarks>

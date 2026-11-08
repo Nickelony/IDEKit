@@ -5,8 +5,8 @@ using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -22,7 +22,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-/// <summary>Covers the completion seam members that both bindings declare: the activation policy, the window width, and the width measurement.</summary>
+/// <summary>
+/// Covers the completion seam members that both bindings declare: the activation policy, the window width, and the width measurement.
+/// </summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -129,7 +131,9 @@ public sealed class CompletionSeamTests
 			TextArea textArea = editor.TextArea;
 			var window = new CompletionPopup(textArea);
 
-			OverlayLayer overlayLayer = OverlayLayer.GetOverlayLayer(textArea) ?? throw new InvalidOperationException("The editor has no overlay layer.");
+			OverlayLayer overlayLayer =
+				OverlayLayer.GetOverlayLayer(textArea) ?? throw new InvalidOperationException("The editor has no overlay layer.");
+
 			int childCount = overlayLayer.Children.Count;
 
 			MeasureWidth(window, textArea, [new StubCompletionData("item")]);

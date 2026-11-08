@@ -13,7 +13,10 @@ public sealed class LanguageServerRequestRejectedException : Exception
 	/// <param name="message">The error message reported by the language server, or <see langword="null"/> for a generic message.</param>
 	/// <param name="innerException">The exception raised by the JSON-RPC instance for the rejected request, or <see langword="null"/>.</param>
 	public LanguageServerRequestRejectedException(int errorCode, string? message, Exception? innerException)
-		: base(message ?? DefaultMessage, innerException) => ErrorCode = errorCode;
+		: base(message ?? DefaultMessage, innerException)
+	{
+		ErrorCode = errorCode;
+	}
 
 	/// <summary>The JSON-RPC error code reported by the language server.</summary>
 	public int ErrorCode { get; }

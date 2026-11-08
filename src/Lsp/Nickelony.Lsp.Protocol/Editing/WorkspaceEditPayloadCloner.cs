@@ -28,7 +28,10 @@ internal static class WorkspaceEditPayloadCloner
 	/// <returns>The cloned document-change list, or <see langword="null"/> when no document changes were provided.</returns>
 	internal static IReadOnlyList<WorkspaceDocumentChangePayload>? CloneDocumentChanges(
 		IReadOnlyList<WorkspaceDocumentChangePayload>? documentChanges
-	) => documentChanges is null ? null : Array.AsReadOnly([.. documentChanges]);
+	)
+	{
+		return documentChanges is null ? null : Array.AsReadOnly([.. documentChanges]);
+	}
 
 	/// <summary>Clones a text-edit list into a detached read-only snapshot.</summary>
 	/// <param name="edits">The text edits to clone.</param>

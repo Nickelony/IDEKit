@@ -242,5 +242,8 @@ public sealed class ConflictRuleScenarioTests
 		string? context,
 		KeyBindingRemappingPolicy remappingPolicy,
 		params KeyChord[] bindings
-	) => new(command, remappingPolicy, defaultBindings: bindings) { Context = context };
+	)
+	{
+		return new(command, remappingPolicy, defaultBindings: bindings) { Context = context };
+	}
 }

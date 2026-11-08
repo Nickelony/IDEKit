@@ -103,7 +103,7 @@ public sealed class FoldingPresenterTests
 	public void Constructor_ATextAreaWithAFoldingManager_Throws()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
-		FoldingManager installed = FoldingManager.Install(editor.TextArea);
+		var installed = FoldingManager.Install(editor.TextArea);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => new FoldingPresenter(editor.TextArea, configureMargin: null));
 

@@ -24,8 +24,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>The shared <see cref="IndentationGuideRenderer"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
-/// A binding supplies the draw-capture and frozen-pen hooks below, because one engine records a <c>DrawingGroup</c> of a
-/// <c>DrawingVisual</c> and the other records into a <c>DrawingGroup</c> directly.
+/// A binding supplies the draw-capture and frozen-pen hooks below, because one engine records a <c>DrawingGroup</c> of a <c>DrawingVisual</c>
+/// and the other records into a <c>DrawingGroup</c> directly.
 /// </remarks>
 public abstract class IndentationGuideRendererTestsBase
 {
@@ -230,7 +230,7 @@ public abstract class IndentationGuideRendererTestsBase
 		Assert.IsNotEmpty(guides);
 		Assert.AreEqual(textView.VisualLines[0].VisualTop - textView.ScrollOffset.Y, guides.Min(guide => guide.Top), 1.0);
 
-		double[] lineTops = textView.VisualLines.Select(visualLine => visualLine.VisualTop - textView.ScrollOffset.Y).ToArray();
+		double[] lineTops = [.. textView.VisualLines.Select(visualLine => visualLine.VisualTop - textView.ScrollOffset.Y)];
 
 		Assert.IsTrue(guides.All(guide => lineTops.Any(top => Math.Abs(guide.Top - top) < 1.0)), "Every guide starts on the top of a visible line.");
 	}
@@ -254,8 +254,7 @@ public abstract class IndentationGuideRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_WithoutAVisualLineState_DrawsNothing() =>
-		Assert.IsEmpty(ReadGuides(Render(new IndentationGuideRenderer(), new TextView())));
+	public void Draw_WithoutAVisualLineState_DrawsNothing() => Assert.IsEmpty(ReadGuides(Render(new IndentationGuideRenderer(), new TextView())));
 
 	private static Guide[] ReadGuides(DrawingGroup? drawing)
 	{
@@ -264,8 +263,8 @@ public abstract class IndentationGuideRendererTestsBase
 
 		return
 		[
-			.. drawing.Children
-				.OfType<GeometryDrawing>()
+			.. drawing
+				.Children.OfType<GeometryDrawing>()
 				.Select(static guide =>
 				{
 					Rect bounds = guide.Geometry!.Bounds;

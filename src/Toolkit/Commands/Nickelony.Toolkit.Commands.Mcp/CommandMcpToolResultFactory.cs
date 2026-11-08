@@ -42,13 +42,19 @@ internal static class CommandMcpToolResultFactory
 	/// An unknown argument is described by the names the command takes, because the serializer words it with the .NET type of the host.
 	/// </para>
 	/// </remarks>
-	internal static CallToolResult CreateFromRun(CommandRunResult result, int? maxAttachmentBytes, CommandDescriptor descriptor, JsonElement? arguments)
+	internal static CallToolResult CreateFromRun(
+		CommandRunResult result,
+		int? maxAttachmentBytes,
+		CommandDescriptor descriptor,
+		JsonElement? arguments
+	)
 	{
 		if (result.Outcome != CommandRunOutcome.Completed)
 		{
-			string message = result.Outcome == CommandRunOutcome.InvalidArguments && DescribeUnknownArguments(descriptor, arguments) is { } unknown
-				? unknown
-				: result.Message ?? "The run ended without a reason.";
+			string message =
+				result.Outcome == CommandRunOutcome.InvalidArguments && DescribeUnknownArguments(descriptor, arguments) is { } unknown
+					? unknown
+					: result.Message ?? "The run ended without a reason.";
 
 			return CreateError(result.Outcome.ToString(), $"{message}{HintAfter(result.Outcome)}");
 		}

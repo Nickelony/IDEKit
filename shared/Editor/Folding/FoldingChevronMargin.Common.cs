@@ -179,9 +179,10 @@ public sealed partial class FoldingChevronMargin
 	/// <returns>The pixel-aligned vertical center the chevron is drawn on.</returns>
 	private static double GetChevronCenterY(VisualLine visualLine, TextView textView, Size pixelSize)
 	{
-		double middle = visualLine.TextLines.Count > 0
-			? visualLine.GetTextLineVisualYPosition(visualLine.TextLines[0], VisualYPosition.TextMiddle)
-			: visualLine.VisualTop + (visualLine.Height / 2.0);
+		double middle =
+			visualLine.TextLines.Count > 0
+				? visualLine.GetTextLineVisualYPosition(visualLine.TextLines[0], VisualYPosition.TextMiddle)
+				: visualLine.VisualTop + (visualLine.Height / 2.0);
 
 		// A stroke on a fractional coordinate spreads over two device pixels, so the center is moved onto a pixel boundary.
 		return PixelSnapHelpers.PixelAlign(middle - textView.VerticalOffset, pixelSize.Height);

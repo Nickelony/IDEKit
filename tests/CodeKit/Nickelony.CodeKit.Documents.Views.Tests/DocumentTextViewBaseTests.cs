@@ -26,11 +26,10 @@ public sealed partial class DocumentTextViewBaseTests
 	private static DocumentMutationResult Mutation(DocumentMutationOutcome outcome, DocumentSnapshot requested, DocumentSnapshot? current) =>
 		new(outcome, requested.Identity, current);
 
-	private static DocumentMutationResult Acknowledgment(
-		DocumentReplaceRequest request,
-		DocumentMutationOutcome outcome,
-		DocumentSnapshot? current
-	) => new(outcome, request.Identity, current);
+	private static DocumentMutationResult Acknowledgment(DocumentReplaceRequest request, DocumentMutationOutcome outcome, DocumentSnapshot? current)
+	{
+		return new(outcome, request.Identity, current);
+	}
 
 	private static List<DocumentReplaceRequest> CapturePublications(TestTextView view)
 	{

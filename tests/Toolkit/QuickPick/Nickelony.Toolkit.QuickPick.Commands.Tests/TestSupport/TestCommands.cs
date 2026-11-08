@@ -57,7 +57,10 @@ internal static class TestCommands
 		string id,
 		Func<CommandContext, CancellationToken, Task> handler,
 		CommandKind kind = CommandKind.Action
-	) => CommandDescriptor.CreateWithoutResult(id, kind, handler);
+	)
+	{
+		return CommandDescriptor.CreateWithoutResult(id, kind, handler);
+	}
 
 	/// <summary>Creates a command that needs <see cref="CountArguments"/>.</summary>
 	public static CommandDescriptor NeedsArguments(string id, string? title = null)

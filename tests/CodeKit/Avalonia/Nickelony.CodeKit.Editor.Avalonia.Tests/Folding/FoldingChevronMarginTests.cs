@@ -7,8 +7,8 @@ using Nickelony.CodeKit.Editor.Avalonia.Folding;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the Avalonia draw-pass and
-/// chevron-counting hooks and presses the margin with a routed pointer event at the pressed row.
+/// The AvaloniaEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the Avalonia draw-pass
+/// and chevron-counting hooks and presses the margin with a routed pointer event at the pressed row.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
@@ -30,7 +30,8 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 		TopLevel root = TopLevel.GetTopLevel(margin) ?? throw new InvalidOperationException("The margin is not in a window.");
 
 		// The event carries the position in the space of the root visual, so the pressed row is translated from the margin's space.
-		Point rootPosition = margin.TranslatePoint(new Point(4.0, rowTop), root)
+		Point rootPosition =
+			margin.TranslatePoint(new Point(4.0, rowTop), root)
 			?? throw new InvalidOperationException("The margin is not in the coordinate space of its window.");
 
 		var press = new PointerPressedEventArgs(

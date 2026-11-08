@@ -117,7 +117,10 @@ public static class LanguageServerClientCapabilitiesBuilder
 				},
 
 				// The response converter resolves exactly these list defaults onto items that omit them.
-				["completionList"] = new JsonObject { ["itemDefaults"] = new JsonArray("commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data") },
+				["completionList"] = new JsonObject
+				{
+					["itemDefaults"] = new JsonArray("commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data"),
+				},
 			},
 
 			["hover"] = new JsonObject { ["contentFormat"] = new JsonArray("markdown", "plaintext") },

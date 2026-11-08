@@ -14,7 +14,7 @@ public sealed class HoverControllerHooksTests
 	[TestMethod]
 	public void WithContextVersionProvider_ReplacesTheProviderAndKeepsEveryOtherHook()
 	{
-		Func<int> original = static () => 1;
+		static int original() => 1;
 		Func<int> replacement = static () => 2;
 
 		var hooks = new HoverControllerHooks { ShowHover = static (_, _, _) => { }, ContextVersionProvider = original };
@@ -66,12 +66,15 @@ public sealed class HoverControllerHooksTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => hooks.WithContextVersionProvider(null!));
 	}
 
-	private static PropertyInfo[] GetInitProperties() =>
-	[
-		.. typeof(HoverControllerHooks)
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(static property => property.SetMethod?.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit)) == true),
-	];
+	private static PropertyInfo[] GetInitProperties()
+	{
+		return
+		[
+			.. typeof(HoverControllerHooks)
+				.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+				.Where(static property => property.SetMethod?.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit)) == true),
+		];
+	}
 
 	// A hook is a delegate; a hook of another type needs a value here, and the test fails until it has one.
 	private static object CreateValue(PropertyInfo property)

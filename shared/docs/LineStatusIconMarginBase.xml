@@ -57,7 +57,7 @@
 			<summary>Runs the click path for a position in the margin's coordinate space without a routed event.</summary>
 			<param name="position">The position in the margin's coordinate space.</param>
 			<returns>
-			  <see langword="true" /> when a visual line was found at the position and <see cref="OnIconClicked" /> reported
+				<see langword="true" /> when a visual line was found at the position and <see cref="OnIconClicked" /> reported
 			  the click handled; otherwise, <see langword="false" />.
 			</returns>
 			<remarks>
@@ -78,17 +78,17 @@
 		<member name="MarkerLayout">
 			<summary>The parts of a marker transform that do not vary from marked line to marked line.</summary>
 			<remarks>
-			  <list type="bullet">
-			    <item><c>HasIcon</c> reports whether the icon geometry has bounds and therefore paints.</item>
-			    <item>
-			      <c>IconHeight</c> is the scaled icon height, which each marker uses to center its icon in the line box, clamped into the
+				<list type="bullet">
+					<item><c>HasIcon</c> reports whether the icon geometry has bounds and therefore paints.</item>
+					<item>
+						<c>IconHeight</c> is the scaled icon height, which each marker uses to center its icon in the line box, clamped into the
 			      first text line of a word-wrapped line.
 			    </item>
-			    <item>
-			      <c>BaseMatrix</c> carries the scale and horizontal placement every marker shares, so a marker adds its icon's vertical
+					<item>
+						<c>BaseMatrix</c> carries the scale and horizontal placement every marker shares, so a marker adds its icon's vertical
 			      offset to the matrix's offset-Y to place itself.
 			    </item>
-			  </list>
+				</list>
 			</remarks>
 		</member>
 

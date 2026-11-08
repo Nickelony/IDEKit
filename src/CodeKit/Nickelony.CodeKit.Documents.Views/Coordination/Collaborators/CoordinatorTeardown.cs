@@ -49,15 +49,17 @@ internal sealed class CoordinatorTeardown
 
 		lock (_syncRoot)
 		{
-			if (!_stopGate.TryStop(
-				operations =>
-				{
-					activeOperations = operations;
-					return completion.Task;
-				},
+			if (
+				!_stopGate.TryStop(
+					operations =>
+					{
+						activeOperations = operations;
+						return completion.Task;
+					},
 
-				out stopTask
-			))
+					out stopTask
+				)
+			)
 			{
 				return stopTask;
 			}

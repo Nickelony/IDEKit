@@ -11,8 +11,8 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Covers the tooltip presenter's lifecycle branches: the stale-window guards that keep an update or a late resolve
-/// from writing into a tooltip whose window is not the tracked one.
+/// Covers the tooltip presenter's lifecycle branches: the stale-window guards that keep an update or a late resolve from writing into a tooltip
+/// whose window is not the tracked one.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

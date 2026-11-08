@@ -273,7 +273,11 @@ public sealed class CommandMcpServerLifetimeTests
 			int entriesAtReturn = logger.Entries.Count;
 			await Task.Delay(25);
 
-			Assert.HasCount(entriesAtReturn, logger.Entries, $"Attempt {attempt}: a session that started during the disposal logged after DisposeAsync returned.");
+			Assert.HasCount(
+				entriesAtReturn,
+				logger.Entries,
+				$"Attempt {attempt}: a session that started during the disposal logged after DisposeAsync returned."
+			);
 		}
 	}
 

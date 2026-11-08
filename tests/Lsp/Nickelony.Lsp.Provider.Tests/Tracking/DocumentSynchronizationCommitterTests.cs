@@ -25,7 +25,10 @@ public sealed class DocumentSynchronizationCommitterTests
 			DocumentLeaseKinds leases = DocumentLeaseKinds.None,
 			bool includeChangeRange = true,
 			DocumentRequestLease? requestLease = null
-		) => Committer.Synchronize(normalizedFilePath: s_path, content, leases, includeChangeRange, requestLease);
+		)
+		{
+			return Committer.Synchronize(normalizedFilePath: s_path, content, leases, includeChangeRange, requestLease);
+		}
 
 		internal TrackedDocumentState? Find()
 		{

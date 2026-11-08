@@ -49,7 +49,12 @@ public sealed partial class MarkdownRendererTests
 		string markdown,
 		MarkdownRenderOptions options,
 		CodeBlockHighlightingInstaller? installer
-	) => GetParagraphTextsUnder(MarkdownRenderer.CreateContentTree(content: markdown, theme: null, options, customHighlightingInstaller: installer));
+	)
+	{
+		return GetParagraphTextsUnder(
+			MarkdownRenderer.CreateContentTree(content: markdown, theme: null, options, customHighlightingInstaller: installer)
+		);
+	}
 
 	protected override Border FindInlineCodeBorder(Control content) => GetInlineCodeBorder(content);
 

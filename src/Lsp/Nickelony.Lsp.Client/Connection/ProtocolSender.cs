@@ -218,7 +218,10 @@ internal sealed class ProtocolSender
 		string method,
 		DisposedAccessPolicy disposedAccess,
 		CancellationToken cancellationToken
-	) => SendNotificationCoreAsync(session, method, parameters: null, disposedAccess, cancellationToken);
+	)
+	{
+		return SendNotificationCoreAsync(session, method, parameters: null, disposedAccess, cancellationToken);
+	}
 
 	/// <summary>Sends a JSON-RPC request over a specific connection session.</summary>
 	/// <typeparam name="TResult">The expected response payload type.</typeparam>

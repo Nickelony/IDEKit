@@ -158,10 +158,10 @@ public sealed class LanguageFeaturesWiringScenarioTests
 			ICodeActionProvider,
 			IDiagnosticsProvider
 	{
-		public Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(
-			CompletionRequest request,
-			CancellationToken cancellationToken = default
-		) => Task.FromResult<IReadOnlyList<CompletionItem>>([]);
+		public Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(CompletionRequest request, CancellationToken cancellationToken = default)
+		{
+			return Task.FromResult<IReadOnlyList<CompletionItem>>([]);
+		}
 
 		public Task<HoverInformation?> GetHoverAsync(HoverRequest request, CancellationToken cancellationToken = default) =>
 			Task.FromResult<HoverInformation?>(null);

@@ -192,7 +192,10 @@ public sealed class StopGateTests
 				lock (_syncRoot)
 				{
 					gate.Admit(operation, owner: this);
-					Assert.ThrowsExactly<InvalidOperationException>(() => gate.TryStop(operations => CountBuild(operations, Task.CompletedTask), out _));
+
+					Assert.ThrowsExactly<InvalidOperationException>(() =>
+						gate.TryStop(operations => CountBuild(operations, Task.CompletedTask), out _)
+					);
 				}
 			})
 			.GetAwaiter()
@@ -388,8 +391,7 @@ public sealed class StopGateTests
 	{
 		var gate = new StopGate<Task>(_syncRoot);
 
-		static void DoNothing()
-		{ }
+		static void DoNothing() { }
 
 		Assert.AreSame(DoNothing, gate.Carry(DoNothing));
 	}

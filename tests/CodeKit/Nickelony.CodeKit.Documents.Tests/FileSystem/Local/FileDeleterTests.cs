@@ -84,6 +84,7 @@ public sealed class FileDeleterTests
 	public async Task DeleteAsync_WhenTheDeleteFailsOnceTransiently_RunsAgain()
 	{
 		using var temp = new TemporaryDirectory();
+
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 		int calls = 0;
 

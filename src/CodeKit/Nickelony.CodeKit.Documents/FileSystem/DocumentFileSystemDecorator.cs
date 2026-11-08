@@ -36,7 +36,10 @@ public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken = default
-	) => Inner.WriteFileAsync(destinationPath, content, expectedStamp, cancellationToken);
+	)
+	{
+		return Inner.WriteFileAsync(destinationPath, content, expectedStamp, cancellationToken);
+	}
 
 	/// <inheritdoc/>
 	public virtual Task<FileMoveResult> MoveAsync(
@@ -44,14 +47,16 @@ public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 		string destinationPath,
 		FileStamp expectedSourceStamp,
 		CancellationToken cancellationToken = default
-	) => Inner.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, cancellationToken);
+	)
+	{
+		return Inner.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, cancellationToken);
+	}
 
 	/// <inheritdoc/>
-	public virtual Task<FileMoveResult> MoveDirectoryAsync(
-		string sourcePath,
-		string destinationPath,
-		CancellationToken cancellationToken = default
-	) => Inner.MoveDirectoryAsync(sourcePath, destinationPath, cancellationToken);
+	public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken = default)
+	{
+		return Inner.MoveDirectoryAsync(sourcePath, destinationPath, cancellationToken);
+	}
 
 	/// <inheritdoc/>
 	public virtual Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default) =>

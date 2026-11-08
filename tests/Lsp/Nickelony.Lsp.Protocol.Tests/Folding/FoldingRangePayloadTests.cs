@@ -66,7 +66,7 @@ public sealed class FoldingRangePayloadTests
 			}
 		);
 
-		using JsonDocument document = JsonDocument.Parse(json);
+		using var document = JsonDocument.Parse(json);
 		JsonElement root = document.RootElement;
 
 		Assert.AreEqual(1, root.GetProperty("startLine").GetInt32());
@@ -107,7 +107,11 @@ public sealed class FoldingRangePayloadTests
 	[TestMethod]
 	public void Deserialize_ANullResponse_IsNull()
 	{
-		FoldingRangePayload[]? ranges = JsonSerializer.Deserialize<FoldingRangePayload[]>("null", LspSerialization.ForMessages(new RecordingLogger()));
+		FoldingRangePayload[]? ranges = JsonSerializer.Deserialize<FoldingRangePayload[]>(
+			"null",
+			LspSerialization.ForMessages(new RecordingLogger())
+		);
+
 		Assert.IsNull(ranges);
 	}
 
@@ -116,7 +120,10 @@ public sealed class FoldingRangePayloadTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		FoldingRangePayload[]? ranges = JsonSerializer.Deserialize<FoldingRangePayload[]>("""{ "startLine": 0, "endLine": 2 }""", LspSerialization.ForMessages(logger));
+		FoldingRangePayload[]? ranges = JsonSerializer.Deserialize<FoldingRangePayload[]>(
+			"""{ "startLine": 0, "endLine": 2 }""",
+			LspSerialization.ForMessages(logger)
+		);
 
 		Assert.IsNotNull(ranges);
 		Assert.IsEmpty(ranges);

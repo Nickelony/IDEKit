@@ -7,10 +7,12 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPopupTestHel
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers where the completion popup lands on the screen: below its line, above it near the bottom of the work area, and left of the right edge.</summary>
+/// <summary>
+/// Covers where the completion popup lands on the screen: below its line, above it near the bottom of the work area, and left of the right edge.
+/// </summary>
 /// <remarks>
-/// The tests move the host window against the work area of its monitor, so they run on a desktop. Sizes and positions are device pixels, the unit
-/// in which the placement callback of the toolkit works.
+/// The tests move the host window against the work area of its monitor, so they run on a desktop. Sizes and positions are device pixels,
+/// the unit in which the placement callback of the toolkit works.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -41,7 +43,12 @@ public sealed class CompletionPopupScreenTests
 
 		CustomPopupPlacement placement = Place(shown, anchorOnScreen);
 
-		Assert.AreEqual(expected: -s_popupSize.Height, actual: placement.Point.Y, delta: 0.5, message: "The popup ends where the line starts, so it never covers the line.");
+		Assert.AreEqual(
+			expected: -s_popupSize.Height,
+			actual: placement.Point.Y,
+			delta: 0.5,
+			message: "The popup ends where the line starts, so it never covers the line."
+		);
 	}
 
 	[TestMethod]

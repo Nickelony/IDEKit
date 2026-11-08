@@ -60,7 +60,10 @@ public static class LocalPath
 		IReadOnlyList<string> rootPaths,
 		LocalPathComparisonPolicy comparison,
 		[CallerArgumentExpression(nameof(rootPaths))] string? rootPathsExpression = null
-	) => LocalPathRules.NormalizeRoots(rootPaths, comparison.Comparer, rootPathsExpression ?? nameof(rootPaths));
+	)
+	{
+		return LocalPathRules.NormalizeRoots(rootPaths, comparison.Comparer, rootPathsExpression ?? nameof(rootPaths));
+	}
 
 	/// <summary>Determines whether a normalized path is a directory itself or lies beneath it.</summary>
 	/// <param name="normalizedPath">The normalized path to test.</param>

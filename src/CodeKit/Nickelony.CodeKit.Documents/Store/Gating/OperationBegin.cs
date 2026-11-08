@@ -73,7 +73,10 @@ internal readonly struct OperationBeginResult
 		OperationPreGateOutcome preGateOutcome,
 		LogicalDocument document,
 		DocumentSnapshot failureSnapshot
-	) => new(document, capturedSnapshot: null, failureSnapshot, operation: null, outcome: null, preGateOutcome);
+	)
+	{
+		return new(document, capturedSnapshot: null, failureSnapshot, operation: null, outcome: null, preGateOutcome);
+	}
 
 	internal static OperationBeginResult Gated(LogicalDocument document, DocumentSnapshot? capturedSnapshot, OperationLease operation) =>
 		new(document, capturedSnapshot, failureSnapshot: null, operation, outcome: null, preGateOutcome: null);

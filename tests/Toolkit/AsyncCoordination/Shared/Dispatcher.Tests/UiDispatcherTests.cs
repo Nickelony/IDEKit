@@ -117,6 +117,7 @@ public sealed class UiDispatcherTests
 		Assert.IsTrue(hasAccess);
 	}
 #endif // !AVALONIAASYNCCOORDINATION
+
 	[TestMethod]
 	public void Members_NullCallback_ThrowArgumentNullException()
 	{
@@ -249,6 +250,7 @@ public sealed class UiDispatcherTests
 		Assert.IsFalse(ran);
 	}
 #endif // !AVALONIAASYNCCOORDINATION
+
 	[TestMethod]
 	public void Invoke_FromAnotherThreadWithAResult_ReturnsItToTheCaller()
 	{
@@ -482,6 +484,7 @@ public sealed class UiDispatcherTests
 		return dispatcher;
 	}
 #endif // !AVALONIAASYNCCOORDINATION
+
 	private static Exception? Capture(Action action)
 	{
 		try

@@ -10,7 +10,9 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers the font of the completion list: the list draws in the system message font, and the width it is sized to is measured in that font.</summary>
+/// <summary>
+/// Covers the font of the completion list: the list draws in the system message font, and the width it is sized to is measured in that font.
+/// </summary>
 /// <remarks>
 /// The editor of each test uses a font that differs from the system message font in family and size, because a list that inherited the editor's font
 /// once it is open would draw wider items than the width measured before it was shown.
@@ -22,11 +24,16 @@ public sealed class CompletionPopupFontTests
 	[TestMethod]
 	public void Open_EditorInAnotherFont_SizesTheFirstOpenLikeARefreshOfTheSameItems()
 	{
-		(TextEditor Editor, CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CreateHostedEditorController(
-				configureEditor: static editor => SetEditorFont(editor),
-				presentation: CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
-			);
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionWindowPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted = CreateHostedEditorController(
+			configureEditor: static editor => SetEditorFont(editor),
+			presentation: CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
+		);
 
 		using (hosted.HostWindow)
 		{
@@ -38,7 +45,9 @@ public sealed class CompletionPopupFontTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
 
-					CompletionPopup popup = hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup popup =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
 					double firstOpenWidth = popup.Frame.Width;
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
@@ -53,8 +62,13 @@ public sealed class CompletionPopupFontTests
 	[TestMethod]
 	public void Show_EditorInAnotherFont_ListDrawsItsItemsInTheFontThatWasMeasured()
 	{
-		(TextEditor Editor, CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CreateHostedEditorController(configureEditor: static editor => SetEditorFont(editor));
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionWindowPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted = CreateHostedEditorController(configureEditor: static editor => SetEditorFont(editor));
 
 		using (hosted.HostWindow)
 		{
@@ -64,7 +78,9 @@ public sealed class CompletionPopupFontTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup popup = hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup popup =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
 					ListBox listBox = popup.CompletionList.ListBox;
 
 					DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(0) is not null);

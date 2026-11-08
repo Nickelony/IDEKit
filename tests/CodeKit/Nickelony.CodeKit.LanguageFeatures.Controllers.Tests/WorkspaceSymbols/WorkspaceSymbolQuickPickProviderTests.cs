@@ -61,7 +61,10 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		WorkspaceSymbolQuickPickProvider provider,
 		string query,
 		CancellationToken cancellationToken
-	) => provider.GetItemsAsync(new QuickPickRequest(query, []), cancellationToken);
+	)
+	{
+		return provider.GetItemsAsync(new QuickPickRequest(query, []), cancellationToken);
+	}
 
 	private static string[] Labels(IReadOnlyList<QuickPickItem> items) => [.. items.Select(item => item.Label)];
 

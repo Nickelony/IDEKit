@@ -6,7 +6,10 @@ namespace Nickelony.Lsp.Client.Tests;
 internal sealed class ThrowingLogger : ILogger
 {
 	public IDisposable? BeginScope<TState>(TState state)
-		where TState : notnull => null;
+		where TState : notnull
+	{
+		return null;
+	}
 
 	public bool IsEnabled(LogLevel logLevel) => true;
 

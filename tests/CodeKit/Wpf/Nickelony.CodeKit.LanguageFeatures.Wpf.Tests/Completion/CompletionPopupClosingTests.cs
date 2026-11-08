@@ -8,7 +8,9 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPopupTestHel
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers how an open completion popup follows its text area: the range, the filter, the repositioning and the rules that close it.</summary>
+/// <summary>
+/// Covers how an open completion popup follows its text area: the range, the filter, the repositioning and the rules that close it.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class CompletionPopupClosingTests
@@ -176,7 +178,11 @@ public sealed class CompletionPopupClosingTests
 	[TestMethod]
 	public void LineScrolledOutOfView_ClosesThePopup()
 	{
-		using ShownPopup shown = Show(text: string.Join('\n', Enumerable.Range(0, 200).Select(index => "line " + index)), startOffset: 0, endOffset: 4);
+		using ShownPopup shown = Show(
+			text: string.Join('\n', Enumerable.Range(0, 200).Select(index => "line " + index)),
+			startOffset: 0,
+			endOffset: 4
+		);
 
 		shown.Editor.ScrollToVerticalOffset(2000.0);
 

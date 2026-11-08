@@ -58,11 +58,7 @@ public sealed class CompletionWindowOptionsTests
 	[TestMethod]
 	public void Validate_MaximumWidthBelowTheMinimumWidth_ThrowsTheNamedParameter()
 	{
-		CompletionWindowOptions options = CompletionWindowOptions.Default with
-		{
-			MinWidth = 900,
-			MaxWidth = 899,
-		};
+		CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 900, MaxWidth = 899 };
 
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => options.Validate("presentation"));
 

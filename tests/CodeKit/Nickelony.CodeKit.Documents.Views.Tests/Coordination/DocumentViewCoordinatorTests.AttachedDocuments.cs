@@ -464,7 +464,10 @@ public sealed partial class DocumentViewCoordinatorTests
 	private static Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(
 		CoordinatorTestHost fixture,
 		DocumentSnapshot current
-	) => fixture.Coordinator.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp));
+	)
+	{
+		return fixture.Coordinator.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp));
+	}
 
 	// Records each change as its kind and file name, with the old file name of a rename and the text of a change that carries new text.
 	private static List<string> RecordChanges(IDocumentViewCoordinator coordinator)

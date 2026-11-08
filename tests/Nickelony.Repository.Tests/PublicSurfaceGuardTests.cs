@@ -10,9 +10,7 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>
-/// A public type of a library ships with a consumer or a row, so the public surface holds nothing that nothing produces or reads.
-/// </summary>
+/// <summary>A public type of a library ships with a consumer or a row, so the public surface holds nothing that nothing produces or reads.</summary>
 /// <remarks>
 /// A consumer is another library of the repository or a sample host that names the type in code. A row gives the adopter, the extension call,
 /// the wire record or the host scenario that needs the type.

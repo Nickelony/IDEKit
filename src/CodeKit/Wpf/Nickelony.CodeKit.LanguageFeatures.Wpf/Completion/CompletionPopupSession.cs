@@ -114,9 +114,10 @@ internal sealed class CompletionPopupSession : IDisposable
 			return;
 		}
 
-		string query = offset == _popup.StartOffset || _textArea.Document is not TextDocument document
-			? string.Empty
-			: document.GetText(_popup.StartOffset, offset - _popup.StartOffset);
+		string query =
+			offset == _popup.StartOffset || _textArea.Document is not TextDocument document
+				? string.Empty
+				: document.GetText(_popup.StartOffset, offset - _popup.StartOffset);
 
 		_popup.CompletionList.SelectItem(query);
 	}

@@ -73,7 +73,10 @@ internal sealed class RecordingLogger : IDisposable, ILogger, ILoggerFactory
 
 	/// <inheritdoc/>
 	public IDisposable? BeginScope<TState>(TState state)
-		where TState : notnull => null;
+		where TState : notnull
+	{
+		return null;
+	}
 
 	/// <inheritdoc/>
 	public bool IsEnabled(LogLevel logLevel) => logLevel >= _minLevel && logLevel != LogLevel.None;

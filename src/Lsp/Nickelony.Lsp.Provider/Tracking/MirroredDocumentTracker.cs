@@ -126,7 +126,10 @@ internal sealed class MirroredDocumentTracker
 		DocumentRequestLease? requestLease,
 		string? documentId = null,
 		long? hostVersion = null
-	) => _committer.Synchronize(normalizedFilePath, content, leases, includeChangeRange, requestLease, documentId, hostVersion);
+	)
+	{
+		return _committer.Synchronize(normalizedFilePath, content, leases, includeChangeRange, requestLease, documentId, hostVersion);
+	}
 
 	/// <summary>Returns the host's version of the text that a tracked version of a document held.</summary>
 	/// <param name="filePath">The local file path of the document.</param>
@@ -346,7 +349,10 @@ internal sealed class MirroredDocumentTracker
 	/// <param name="fallbackValue">The value returned when the document is not tracked.</param>
 	/// <returns>The value the read returned, or <paramref name="fallbackValue"/> when the document is not tracked.</returns>
 	internal TResult ReadPayload<TCache, TResult>(string filePath, PayloadSlot<TCache> slot, Func<TCache, TResult> read, TResult fallbackValue)
-		where TCache : class, IPayloadCache, new() => WithTrackedDocument(filePath, state => read(state.GetPayloadCache(slot)), fallbackValue);
+		where TCache : class, IPayloadCache, new()
+	{
+		return WithTrackedDocument(filePath, state => read(state.GetPayloadCache(slot)), fallbackValue);
+	}
 
 	/// <summary>Stores a payload into one feature's cache when it is not stale for the tracked document version.</summary>
 	/// <remarks>

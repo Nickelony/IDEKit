@@ -33,7 +33,18 @@ public sealed class RequestAttemptRunnerTests
 		bool isRetry = false,
 		RequestSendPolicy policy = RequestSendPolicy.Repeatable,
 		CancellationToken cancellationToken = default
-	) => runner.SendAsync<string>(client, Method, parameters: new object(), connectionGeneration: Generation, isRetry, policy, cancellationToken);
+	)
+	{
+		return runner.SendAsync<string>(
+			client,
+			Method,
+			parameters: new object(),
+			connectionGeneration: Generation,
+			isRetry,
+			policy,
+			cancellationToken
+		);
+	}
 
 	private static RequestSendPolicy PolicyOf(bool once) => once ? RequestSendPolicy.Once : RequestSendPolicy.Repeatable;
 

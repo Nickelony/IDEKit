@@ -27,7 +27,10 @@ public sealed partial class KeyBindingServiceTests
 	private static KeyBindingService CreateReplacementService(
 		KeyBindingOverrides? overrides = null,
 		Func<KeyBindingOverrides, bool>? saveOverrides = null
-	) => CreateService(overrides, saveOverrides, catalog: CreateReplacementCatalog());
+	)
+	{
+		return CreateService(overrides, saveOverrides, catalog: CreateReplacementCatalog());
+	}
 
 	private static KeyBindingOverrideChord SingleStroke(string keyName, KeyModifiers modifiers) =>
 		new() { Strokes = [new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = (int)modifiers }] };

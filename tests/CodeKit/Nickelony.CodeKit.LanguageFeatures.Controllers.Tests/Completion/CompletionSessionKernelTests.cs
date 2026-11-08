@@ -613,9 +613,9 @@ public sealed partial class CompletionSessionKernelTests
 
 	private sealed class NullItemsProvider : ICompletionProvider
 	{
-		public Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(
-			CompletionRequest request,
-			CancellationToken cancellationToken = default
-		) => Task.FromResult<IReadOnlyList<CompletionItem>>(null!);
+		public Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(CompletionRequest request, CancellationToken cancellationToken = default)
+		{
+			return Task.FromResult<IReadOnlyList<CompletionItem>>(null!);
+		}
 	}
 }

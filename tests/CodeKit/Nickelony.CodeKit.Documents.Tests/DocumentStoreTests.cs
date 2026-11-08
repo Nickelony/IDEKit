@@ -441,14 +441,20 @@ public sealed partial class DocumentStoreTests
 			ReadOnlyMemory<byte> content,
 			FileStamp expectedStamp,
 			CancellationToken cancellationToken
-		) => throw new NotSupportedException("This double does not script replacements.");
+		)
+		{
+			throw new NotSupportedException("This double does not script replacements.");
+		}
 
 		public virtual Task<FileMoveResult> MoveAsync(
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
 			CancellationToken cancellationToken
-		) => throw new NotSupportedException("This double does not script file moves.");
+		)
+		{
+			throw new NotSupportedException("This double does not script file moves.");
+		}
 
 		public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken) =>
 			throw new NotSupportedException("This double does not script directory moves.");

@@ -151,7 +151,10 @@ internal static class KeyBindingTestHelpers
 		Func<KeyBindingOverrides, bool>? saveOverrides = null,
 		ILogger? logger = null,
 		IKeyDisplayTextFormatter? displayTextFormatter = null
-	) => CreateService(overrides, saveOverrides, logger, displayTextFormatter, catalog: CreateChordCatalog());
+	)
+	{
+		return CreateService(overrides, saveOverrides, logger, displayTextFormatter, catalog: CreateChordCatalog());
+	}
 
 	/// <summary>
 	/// Builds a catalog whose bindings are scoped to host contexts: <c>E</c> builds in the <c>geometry</c> context and finds
@@ -180,7 +183,10 @@ internal static class KeyBindingTestHelpers
 		Func<KeyBindingOverrides, bool>? saveOverrides = null,
 		ILogger? logger = null,
 		IKeyDisplayTextFormatter? displayTextFormatter = null
-	) => CreateService(overrides, saveOverrides, logger, displayTextFormatter, catalog: CreateContextCatalog());
+	)
+	{
+		return CreateService(overrides, saveOverrides, logger, displayTextFormatter, catalog: CreateContextCatalog());
+	}
 
 	/// <summary>
 	/// Builds a service that binds the same chord to different commands in two contexts, so a chord started in one context cannot silently complete

@@ -23,7 +23,7 @@
 			<summary>Reports whether the window that hosts the text area is inactive.</summary>
 			<param name="textArea">The text area whose window is read.</param>
 			<returns>
-			  <see langword="true" /> when the window that hosts the text area is not the active one; otherwise, <see langword="false" />,
+				<see langword="true" /> when the window that hosts the text area is not the active one; otherwise, <see langword="false" />,
 			  which includes a text area outside any window.
 			</returns>
 		</member>

@@ -180,8 +180,17 @@ public sealed class WorkspaceSymbolMergerTests
 	public async Task MergeAsync_ListsTheFailuresInProviderOrderWhateverTheOrderOfTheAnswers()
 	{
 		// The first provider answers last, so a list in the order of the answers would put the second failure first.
-		var slowest = new RecordingWorkspaceSymbolProvider { Delay = TimeSpan.FromMilliseconds(120), Failure = new InvalidOperationException("first") };
-		var fastest = new RecordingWorkspaceSymbolProvider { Delay = TimeSpan.FromMilliseconds(5), Failure = new InvalidOperationException("second") };
+		var slowest = new RecordingWorkspaceSymbolProvider
+		{
+			Delay = TimeSpan.FromMilliseconds(120),
+			Failure = new InvalidOperationException("first"),
+		};
+
+		var fastest = new RecordingWorkspaceSymbolProvider
+		{
+			Delay = TimeSpan.FromMilliseconds(5),
+			Failure = new InvalidOperationException("second"),
+		};
 
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"))
 		{
@@ -272,7 +281,10 @@ public sealed class WorkspaceSymbolMergerTests
 
 		IWorkspaceSymbolProvider merger = new WorkspaceSymbolMerger([first, second]);
 
-		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("u"), TestContext.CancellationToken);
+		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(
+			new WorkspaceSymbolRequest("u"),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreSequenceEqual(["Util", "Other", "Extra"], [.. symbols.Select(symbol => symbol.Name)]);
 	}
@@ -280,14 +292,22 @@ public sealed class WorkspaceSymbolMergerTests
 	[TestMethod]
 	public async Task GetWorkspaceSymbolsAsync_ReportsEachFailureInProviderOrderAfterAllProvidersAnswered()
 	{
-		var slowest = new RecordingWorkspaceSymbolProvider { Delay = TimeSpan.FromMilliseconds(80), Failure = new InvalidOperationException("first") };
+		var slowest = new RecordingWorkspaceSymbolProvider
+		{
+			Delay = TimeSpan.FromMilliseconds(80),
+			Failure = new InvalidOperationException("first"),
+		};
+
 		var fastest = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("second") };
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
 		List<string> faults = [];
 		var merger = new WorkspaceSymbolMerger([slowest, fastest, healthy], reportFault: fault => faults.Add(fault.Message));
 
-		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("u"), TestContext.CancellationToken);
+		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(
+			new WorkspaceSymbolRequest("u"),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreSequenceEqual(["first", "second"], faults);
 		Assert.AreSequenceEqual(["Util"], [.. symbols.Select(symbol => symbol.Name)]);
@@ -300,7 +320,10 @@ public sealed class WorkspaceSymbolMergerTests
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 		var merger = new WorkspaceSymbolMerger([broken, healthy]);
 
-		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("u"), TestContext.CancellationToken);
+		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(
+			new WorkspaceSymbolRequest("u"),
+			TestContext.CancellationToken
+		);
 
 		Assert.HasCount(1, symbols);
 	}
@@ -335,6 +358,9 @@ public sealed class WorkspaceSymbolMergerTests
 		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
 			WorkspaceSymbolRequest request,
 			CancellationToken cancellationToken = default
-		) => Task.FromResult<IReadOnlyList<WorkspaceSymbol>>(null!);
+		)
+		{
+			return Task.FromResult<IReadOnlyList<WorkspaceSymbol>>(null!);
+		}
 	}
 }

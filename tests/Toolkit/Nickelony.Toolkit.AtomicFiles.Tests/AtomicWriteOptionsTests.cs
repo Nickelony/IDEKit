@@ -44,8 +44,7 @@ public sealed class AtomicWriteOptionsTests
 	[TestMethod]
 	public void Primitives_WithOneSubstitute_KeepsTheOtherDefaults()
 	{
-		static void Replace(string _1, string _2)
-		{ }
+		static void Replace(string _1, string _2) { }
 
 		var primitives = new AtomicFilePrimitives { ReplaceFile = Replace };
 

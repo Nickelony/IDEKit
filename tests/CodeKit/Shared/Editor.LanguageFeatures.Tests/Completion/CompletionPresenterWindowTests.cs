@@ -6,9 +6,9 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
+using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -232,18 +232,16 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_WindowWidth_MatchesTheListThatShowsALongLabelBehindAThickBorder()
 	{
-		CompletionPresentationOptions presentation =
-			CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
-			with
+		CompletionPresentationOptions presentation = CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 }) with
+		{
+			WindowTheme = new CompletionWindowTheme
 			{
-				WindowTheme = new CompletionWindowTheme
-				{
-					BorderBrush = Brushes.Gray,
-					Background = Brushes.Black,
-					Foreground = Brushes.White,
-					BorderThickness = 8.0,
-				},
-			};
+				BorderBrush = Brushes.Gray,
+				Background = Brushes.Black,
+				Foreground = Brushes.White,
+				BorderThickness = 8.0,
+			},
+		};
 
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(presentation: presentation);

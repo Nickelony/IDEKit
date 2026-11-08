@@ -230,7 +230,10 @@ public sealed class DocumentReplacementApplier
 		IReadOnlyList<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentStoreOptions options
-	) => DocumentReplacementResult.Completed(targetResults, new DocumentReplacementChanges(documentChanges), options);
+	)
+	{
+		return DocumentReplacementResult.Completed(targetResults, new DocumentReplacementChanges(documentChanges), options);
+	}
 
 	// Nothing was applied when no failure occurred and no change was recorded: the processed targets were removed by the no-op check or
 	// already held the requested content, so there is no partial application to report.

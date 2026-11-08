@@ -16,7 +16,10 @@ internal sealed class AvaloniaTestMethodAttribute : TestMethodAttribute
 		[CallerFilePath] string callerFilePath = "",
 		[CallerLineNumber] int callerLineNumber = -1
 	)
-		: base(callerFilePath, callerLineNumber) => _inner = inner;
+		: base(callerFilePath, callerLineNumber)
+	{
+		_inner = inner;
+	}
 
 	/// <inheritdoc/>
 	public override Task<TestResult[]> ExecuteAsync(ITestMethod testMethod) =>

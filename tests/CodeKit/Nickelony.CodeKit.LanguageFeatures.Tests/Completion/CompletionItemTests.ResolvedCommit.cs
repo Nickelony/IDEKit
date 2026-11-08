@@ -71,7 +71,10 @@ public sealed partial class CompletionItemTests
 		var resolved = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AsIs };
 
 		CompletionItem filled = new CompletionItem("label").WithResolvedContent(resolved);
-		CompletionItem replaced = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AdjustIndentation }.WithResolvedContent(resolved);
+
+		CompletionItem replaced = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AdjustIndentation }.WithResolvedContent(
+			resolved
+		);
 
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, filled.InsertTextMode);
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, replaced.InsertTextMode);

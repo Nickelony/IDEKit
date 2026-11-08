@@ -13,11 +13,10 @@ public sealed class FileQuickPickProviderTests
 {
 	private static readonly TimeSpan s_wait = TimeSpan.FromSeconds(10);
 
-	private static async Task<IReadOnlyList<QuickPickItem>> ItemsAsync(
-		FileQuickPickProvider provider,
-		string query = "",
-		params string[] recentKeys
-	) => await provider.GetItemsAsync(new QuickPickRequest(query, recentKeys), CancellationToken.None);
+	private static async Task<IReadOnlyList<QuickPickItem>> ItemsAsync(FileQuickPickProvider provider, string query = "", params string[] recentKeys)
+	{
+		return await provider.GetItemsAsync(new QuickPickRequest(query, recentKeys), CancellationToken.None);
+	}
 
 	[TestMethod]
 	public void Constructor_NullRootsOrNullOpenCallback_Throw()

@@ -11,7 +11,10 @@ public sealed class StartupCoordinatorTests
 		RecordingLanguageServerTransport transport,
 		LanguageServerClientOptions? options = null,
 		LanguageServerClientTestHooks? testHooks = null
-	) => new(options: options, testHooks: testHooks, transport: transport);
+	)
+	{
+		return new(options: options, testHooks: testHooks, transport: transport);
+	}
 
 	private static RecordingLanguageServerTransport CreateTransportWithoutConnection() =>
 		new(static (_, _) => Task.FromResult<ILanguageServerConnection>(null!));

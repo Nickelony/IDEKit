@@ -22,9 +22,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>The shared <see cref="FoldingChevronMargin"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass into a throwaway drawing, counting the
-/// chevrons that drawing holds, and pressing the margin at a row. The property registrations stay in each binding's own suite, because the two engines
-/// expose their metadata in different shapes.
+/// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass into a throwaway drawing,
+/// counting the chevrons that drawing holds, and pressing the margin at a row. The property registrations stay in each binding's own suite,
+/// because the two engines expose their metadata in different shapes.
 /// </remarks>
 public abstract class FoldingChevronMarginTestsBase
 {
@@ -227,13 +227,15 @@ public abstract class FoldingChevronMarginTestsBase
 		Assert.IsFalse(fold.IsFolded);
 	}
 
-	/// <summary>Installs a folding manager and the folds it shows, which also adds the editor's own folding margin beside the chevron margin.</summary>
+	/// <summary>
+	/// Installs a folding manager and the folds it shows, which also adds the editor's own folding margin beside the chevron margin.
+	/// </summary>
 	/// <param name="editor">The editor whose folds the manager serves.</param>
 	/// <param name="folds">The start and end offsets of each fold.</param>
 	/// <returns>The installed manager.</returns>
 	private static FoldingManager InstallManager(TextEditor editor, params (int StartOffset, int EndOffset)[] folds)
 	{
-		FoldingManager manager = FoldingManager.Install(editor.TextArea);
+		var manager = FoldingManager.Install(editor.TextArea);
 
 		manager.UpdateFoldings(folds.Select(fold => new NewFolding(fold.StartOffset, fold.EndOffset)), firstErrorOffset: -1);
 

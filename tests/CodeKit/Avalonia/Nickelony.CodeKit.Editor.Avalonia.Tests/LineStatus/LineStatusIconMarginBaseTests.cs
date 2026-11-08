@@ -9,8 +9,8 @@ using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="LineStatusIconMarginBaseTestsBase"/> icon-margin scenarios; it supplies the empty-geometry,
-/// draw-pass, and drawing hooks, and raises the pointer events that drive the hover preview.
+/// The AvaloniaEdit binding of the shared <see cref="LineStatusIconMarginBaseTestsBase"/> icon-margin scenarios;
+/// it supplies the empty-geometry, draw-pass, and drawing hooks, and raises the pointer events that drive the hover preview.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTestsBase

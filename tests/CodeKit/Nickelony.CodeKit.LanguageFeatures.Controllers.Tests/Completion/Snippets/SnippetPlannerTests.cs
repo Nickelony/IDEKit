@@ -80,8 +80,7 @@ public sealed class SnippetPlannerTests
 	[DataRow("f($1$2)")]
 	[DataRow("${1:a}$2")]
 	[DataRow("${1:a}$0${2:b}")]
-	public void Plan_TouchingTabstops_PlansNothing(string snippetText) =>
-		Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand(snippetText)));
+	public void Plan_TouchingTabstops_PlansNothing(string snippetText) => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand(snippetText)));
 
 	[TestMethod]
 	public void Plan_DefaultExpansion_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SnippetPlanner.Plan(default));
@@ -89,13 +88,12 @@ public sealed class SnippetPlannerTests
 	private static string Describe(string snippetText)
 	{
 		SnippetPlan plan =
-			SnippetPlanner.Plan(SnippetExpander.Expand(snippetText))
-			?? throw new AssertFailedException("The snippet has navigable tabstops.");
+			SnippetPlanner.Plan(SnippetExpander.Expand(snippetText)) ?? throw new AssertFailedException("The snippet has navigable tabstops.");
 
 		return string.Join(
 			" ",
 
-			plan.Elements.Select((SnippetElementPlan element) =>
+			plan.Elements.Select(element =>
 				element switch
 				{
 					SnippetTextPlan text => $"T[{text.Text}]",

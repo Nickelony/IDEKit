@@ -136,8 +136,17 @@ public sealed class BindingParityGuardTests
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseMove", "A WPF margin follows the pointer through OnMouseMove."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnRender", "A WPF margin draws through OnRender."),
 		("Editor: Wpf only: LineStatus.LineStatusMarginBase.OnRender", "A WPF margin draws through OnRender."),
-		("Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerExited", "An Avalonia margin follows the pointer through OnPointerExited."),
-		("Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerMoved", "An Avalonia margin follows the pointer through OnPointerMoved."),
+
+		(
+			"Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerExited",
+			"An Avalonia margin follows the pointer through OnPointerExited."
+		),
+
+		(
+			"Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerMoved",
+			"An Avalonia margin follows the pointer through OnPointerMoved."
+		),
+
 		("Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerPressed", "An Avalonia margin takes a click through OnPointerPressed."),
 		("Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.Render", "An Avalonia margin draws through Render."),
 		("Editor: Avalonia only: LineStatus.LineStatusMarginBase.Render", "An Avalonia margin draws through Render."),

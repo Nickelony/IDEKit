@@ -27,8 +27,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 /// <summary>
-/// Covers the choice of the items that size a completion window, the clamp of the measured width, and the bound on the number of items that one
-/// measurement lays out; the measured widths themselves are pinned in the <c>CompletionWindowSizingTests.Measurement.cs</c> partial.
+/// Covers the choice of the items that size a completion window, the clamp of the measured width, and the bound on the number of items
+/// that one measurement lays out; the measured widths themselves are pinned in the <c>CompletionWindowSizingTests.Measurement.cs</c> partial.
 /// </summary>
 [STATestClass]
 #if !AVALONIAEDIT
@@ -62,7 +62,7 @@ public sealed partial class CompletionWindowSizingTests
 			maxCount: 3
 		);
 
-		CollectionAssert.AreEqual(new ICompletionData[] { medium, longest, alsoLongest }, selected);
+		Assert.AreSequenceEqual([medium, longest, alsoLongest], selected);
 	}
 
 	[TestMethod]
@@ -72,7 +72,7 @@ public sealed partial class CompletionWindowSizingTests
 
 		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 2);
 
-		CollectionAssert.AreEqual(new ICompletionData[] { items[0], items[1] }, selected);
+		Assert.AreSequenceEqual([items[0], items[1]], selected);
 	}
 
 	[TestMethod]
@@ -82,7 +82,7 @@ public sealed partial class CompletionWindowSizingTests
 
 		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
 
-		CollectionAssert.AreEqual(new ICompletionData[] { items[0], items[1], items[2], items[3] }, selected);
+		Assert.AreSequenceEqual([items[0], items[1], items[2], items[3]], selected);
 	}
 
 	[TestMethod]
@@ -92,7 +92,7 @@ public sealed partial class CompletionWindowSizingTests
 
 		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
 
-		CollectionAssert.AreEqual(new ICompletionData[] { items[6], items[7], items[8], items[9] }, selected);
+		Assert.AreSequenceEqual([items[6], items[7], items[8], items[9]], selected);
 	}
 
 	[TestMethod]
@@ -107,7 +107,7 @@ public sealed partial class CompletionWindowSizingTests
 			maxCount: 1
 		);
 
-		CollectionAssert.AreEqual(new ICompletionData[] { shortLabelLongDetail }, selected);
+		Assert.AreSequenceEqual([shortLabelLongDetail], selected);
 	}
 
 	[TestMethod]
@@ -119,7 +119,7 @@ public sealed partial class CompletionWindowSizingTests
 		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([mediumItem, filteredItem], getDisplayInfo: null, maxCount: 1);
 
 		// The list shows the label, so the item filters under a shorter text without losing its place.
-		CollectionAssert.AreEqual(new ICompletionData[] { filteredItem }, selected);
+		Assert.AreSequenceEqual([filteredItem], selected);
 	}
 
 	[TestMethod]
@@ -131,7 +131,7 @@ public sealed partial class CompletionWindowSizingTests
 
 		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([mediumItem, deprecatedItem], getDisplayInfo: null, maxCount: 1);
 
-		CollectionAssert.AreEqual(new ICompletionData[] { deprecatedItem }, selected);
+		Assert.AreSequenceEqual([deprecatedItem], selected);
 	}
 
 	[TestMethod]
@@ -150,7 +150,7 @@ public sealed partial class CompletionWindowSizingTests
 		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
 
 		// A text block whose text lives in Inlines reports an empty Text, so the ranking uses the one-character filter text.
-		CollectionAssert.AreEqual(new ICompletionData[] { mediumItem }, selected);
+		Assert.AreSequenceEqual([mediumItem], selected);
 	}
 
 	[TestMethod]
@@ -162,7 +162,7 @@ public sealed partial class CompletionWindowSizingTests
 		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
 
 		// An arbitrary element cannot be read as text, so the ranking uses the one-character filter text.
-		CollectionAssert.AreEqual(new ICompletionData[] { mediumItem }, selected);
+		Assert.AreSequenceEqual([mediumItem], selected);
 	}
 
 	[TestMethod]

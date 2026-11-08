@@ -42,10 +42,7 @@ internal static class CompletionPopupTestHelpers
 
 		KeyboardDevice keyboard = FakeKeyboardDevice.ForModifiers(ModifierKeys.None);
 
-		var args = new KeyEventArgs(keyboard, inputSource: source, timestamp: 0, key)
-		{
-			RoutedEvent = Keyboard.PreviewKeyDownEvent,
-		};
+		var args = new KeyEventArgs(keyboard, inputSource: source, timestamp: 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
 
 		editor.TextArea.RaiseEvent(args);
 

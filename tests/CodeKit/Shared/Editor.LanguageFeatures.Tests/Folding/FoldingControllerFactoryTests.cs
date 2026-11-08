@@ -23,8 +23,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 /// <summary>
-/// Verifies that the factory wires a folding controller to a real text area: the folding manager and its margin, the edit notifications, and the
-/// state of the folds across answers. The request ordering is covered by the controller tests, which run without an editor.
+/// Verifies that the factory wires a folding controller to a real text area: the folding manager and its margin, the edit notifications,
+/// and the state of the folds across answers. The request ordering is covered by the controller tests, which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -46,8 +46,10 @@ public sealed class FoldingControllerFactoryTests
 
 	private static FoldingSection[] SectionsOf(TextEditor editor) => [.. ManagerOf(editor)?.AllFoldings ?? []];
 
-	private static FoldingController Create(TextEditor editor, FunctionBlockProvider provider, Action<FoldingChevronMargin>? configureMargin = null) =>
-		FoldingControllerFactory.Create(textArea: editor.TextArea, DocumentId, provider, configureMargin, options: s_fastOptions);
+	private static FoldingController Create(TextEditor editor, FunctionBlockProvider provider, Action<FoldingChevronMargin>? configureMargin = null)
+	{
+		return FoldingControllerFactory.Create(textArea: editor.TextArea, DocumentId, provider, configureMargin, options: s_fastOptions);
+	}
 
 	[TestMethod]
 	public void Create_InstallsAChevronMarginConfiguredByTheHost_AndDisposeRemovesTheManagerAndTheMargin()
@@ -261,7 +263,7 @@ public sealed class FoldingControllerFactoryTests
 	public void Create_WhenTheTextAreaHasAFoldingManager_ThrowsAndLeavesItInPlace()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
-		FoldingManager installed = FoldingManager.Install(editor.TextArea);
+		var installed = FoldingManager.Install(editor.TextArea);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => Create(editor, new FunctionBlockProvider()));
 

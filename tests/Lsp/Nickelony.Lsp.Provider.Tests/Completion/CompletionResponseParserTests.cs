@@ -395,7 +395,12 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_ResolvedPayloadWithoutAMode_LeavesTheModeOfTheListedItem()
 	{
-		CompletionItem listed = CompletionResponseParser.ParseItem(DeserializeCompletionItemPayload(new { label = "a", insertTextMode = 1 }), 0, "text")!;
+		CompletionItem listed = CompletionResponseParser.ParseItem(
+			DeserializeCompletionItemPayload(new { label = "a", insertTextMode = 1 }),
+			0,
+			"text"
+		)!;
+
 		CompletionItem resolved = CompletionResponseParser.ParseItem(DeserializeCompletionItemPayload(new { label = "a", detail = "d" }), 0, "text")!;
 
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, listed.WithResolvedContent(resolved).InsertTextMode);
@@ -405,7 +410,12 @@ public sealed partial class CompletionResponseParserTests
 	public void ParseItem_ResolvedPayloadWithAMode_GivesTheListedItemThatMode()
 	{
 		CompletionItem listed = CompletionResponseParser.ParseItem(DeserializeCompletionItemPayload(new { label = "a" }), 0, "text")!;
-		CompletionItem resolved = CompletionResponseParser.ParseItem(DeserializeCompletionItemPayload(new { label = "a", insertTextMode = 1 }), 0, "text")!;
+
+		CompletionItem resolved = CompletionResponseParser.ParseItem(
+			DeserializeCompletionItemPayload(new { label = "a", insertTextMode = 1 }),
+			0,
+			"text"
+		)!;
 
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, listed.WithResolvedContent(resolved).InsertTextMode);
 	}

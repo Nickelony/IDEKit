@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Editor.Indentation;
-
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;

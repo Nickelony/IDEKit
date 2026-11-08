@@ -12,7 +12,10 @@ public sealed class DocumentNotificationSenderTests
 		FakeLanguageServerClient? client,
 		RecordingLogger? logger = null,
 		Func<string>? languageId = null
-	) => new(TestProviderContext.Create(client, logger), languageId ?? (static () => "test"));
+	)
+	{
+		return new(TestProviderContext.Create(client, logger), languageId ?? (static () => "test"));
+	}
 
 	private static MirroredDocumentSnapshot CreateDocument(string content = "local a = 1", int version = 1)
 	{
@@ -24,7 +27,13 @@ public sealed class DocumentNotificationSenderTests
 		DocumentNotificationSender sender,
 		MirroredDocumentSnapshot document,
 		DocumentChangeEdit? changeEdit = null
-	) => sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, document, changeEdit), CancellationToken.None);
+	)
+	{
+		return sender.SendAsync(
+			new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, document, changeEdit),
+			CancellationToken.None
+		);
+	}
 
 	private static int CountEntries(RecordingLogger logger, LogLevel level) => logger.Entries.Count(entry => entry.Level == level);
 

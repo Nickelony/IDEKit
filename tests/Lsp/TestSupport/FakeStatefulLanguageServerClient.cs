@@ -93,8 +93,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public JsonElement FoldingRangeResponse { get; set; }
 
 	/// <summary>
-	/// Answers a <c>textDocument/foldingRange</c> request with the result of the handler, which receives the request parameters, instead of the
-	/// fixed <see cref="FoldingRangeResponse"/>; a handler can reject the request or hold it until the request token is canceled.
+	/// Answers a <c>textDocument/foldingRange</c> request with the result of the handler, which receives the request parameters,
+	/// instead of the fixed <see cref="FoldingRangeResponse"/>; a handler can reject the request or hold it until the request token is canceled.
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? FoldingRangeHandler { get; set; }
 

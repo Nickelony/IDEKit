@@ -32,7 +32,11 @@ public sealed class SampleLuaFoldingIntegrationTests
 		string? archivePath = Environment.GetEnvironmentVariable("NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE");
 
 		if (archivePath is null || !File.Exists(archivePath))
-			Assert.Inconclusive("Set NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE to the LuaLS archive you downloaded; this repository does not provide one.");
+		{
+			Assert.Inconclusive(
+				"Set NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE to the LuaLS archive you downloaded; this repository does not provide one."
+			);
+		}
 
 		using var directory = new TemporaryDirectory("sample-");
 

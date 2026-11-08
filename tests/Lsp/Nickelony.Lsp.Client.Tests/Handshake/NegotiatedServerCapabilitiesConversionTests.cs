@@ -134,7 +134,11 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[DataRow("""{ "textDocumentSync": 2 }""", false, DisplayName = "Not advertised")]
 	[DataRow("""{ "textDocumentSync": 2, "foldingRangeProvider": false }""", false, DisplayName = "Declined")]
 	[DataRow("""{ "textDocumentSync": 2, "foldingRangeProvider": true }""", true, DisplayName = "Advertised as a boolean")]
-	[DataRow("""{ "textDocumentSync": 2, "foldingRangeProvider": { "id": "folding" } }""", true, DisplayName = "Advertised with registration options")]
+	[DataRow(
+		"""{ "textDocumentSync": 2, "foldingRangeProvider": { "id": "folding" } }""",
+		true,
+		DisplayName = "Advertised with registration options"
+	)]
 	public void FromInitializeResponse_FoldingRangeProvider_SetsTheFlag(string capabilitiesJson, bool expected)
 	{
 		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(

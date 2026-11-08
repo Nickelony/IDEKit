@@ -15,7 +15,18 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 	private const string Text = "function f()\n  return 1\nend\n";
 	private const int RequestFailureEventId = 1060;
 
-	private static readonly JsonElement s_oneRange = JsonSerializer.SerializeToElement(new object[] { new { startLine = 0, endLine = 2, kind = "region" } });
+	private static readonly JsonElement s_oneRange = JsonSerializer.SerializeToElement(
+		new object[]
+		{
+			new
+			{
+				startLine = 0,
+				endLine = 2,
+				kind = "region",
+			},
+		}
+	);
+
 	private static readonly JsonElement s_noRange = JsonSerializer.SerializeToElement(Array.Empty<object>());
 
 	[TestMethod]
@@ -136,7 +147,11 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 			Provider = TestProviders.Create(
 				[TestPaths.Root],
 				Client,
-				options: LanguageServerFeatureProviderOptions.Default with { RequestTimeout = TimeSpan.FromMilliseconds(100.0) }
+
+				options: LanguageServerFeatureProviderOptions.Default with
+				{
+					RequestTimeout = TimeSpan.FromMilliseconds(100.0),
+				}
 			);
 		}
 

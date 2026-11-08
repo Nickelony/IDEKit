@@ -159,7 +159,12 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.None with { Folding = new FakeFoldingRangeProvider(new FoldingRange(0, 2)) },
+
+				features: SampleLanguageFeatures.None with
+				{
+					Folding = new FakeFoldingRangeProvider(new FoldingRange(0, 2)),
+				},
+
 				documentId: "folding-server.lua",
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
@@ -176,7 +181,11 @@ public sealed class SampleLanguageSessionTests
 	[TestMethod]
 	public void FromServer_TakesTheFoldingRangesFromTheServerProvider()
 	{
-		using var server = new LanguageServerFeatureProvider(LuaLanguageServerProfileFactory.Create(), workspaceRootDirectoryPaths: [], serverExecutablePath: null);
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
 
 		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).Folding);
 		Assert.IsNull(SampleLanguageFeatures.CreateLua(openDocuments: () => []).Folding);

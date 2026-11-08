@@ -62,9 +62,7 @@ internal sealed class DrainWorker
 
 				try
 				{
-					while (reader.TryRead(out _))
-					{ }
-
+					while (reader.TryRead(out _)) { }
 					_drain();
 				}
 				finally

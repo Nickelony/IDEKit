@@ -58,7 +58,10 @@ internal static class CompletionResponseParser
 		int priorityRank,
 		string content,
 		Func<CancellationToken, Task<CompletionItem>>? resolveAsync = null
-	) => ParseItem(itemPayload, priorityRank, lineMap: TextLineMap.Build(content), resolveAsync);
+	)
+	{
+		return ParseItem(itemPayload, priorityRank, lineMap: TextLineMap.Build(content), resolveAsync);
+	}
 
 	/// <summary>Parses a single typed LSP completion-item payload using a prebuilt line map.</summary>
 	/// <param name="itemPayload">The typed completion-item payload.</param>
@@ -91,7 +94,7 @@ internal static class CompletionResponseParser
 		CompletionInsertTextFormat insertTextFormat = CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
 
 		// An absent mode stays unset, so the merge of a resolved item tells a mode the server named from one it left out.
-		CompletionInsertTextMode? insertTextMode =CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
+		CompletionInsertTextMode? insertTextMode = CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
 
 		string? detail = BuildDetail(itemPayload);
 		MarkupContent? description = BuildDescription(itemPayload);

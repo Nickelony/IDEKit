@@ -499,7 +499,10 @@ public sealed class ProcessRunnerRealProcessTests
 
 			// The work delay is the absence window's lower bound: a descendant that survived the tree
 			// termination records its completion within the window, so an absence proves it was reaped.
-			bool survived = await TestPolling.ForConditionAsync(() => File.Exists(finishedMarkerPath), s_descendantWorkDelay + s_descendantAbsenceMargin);
+			bool survived = await TestPolling.ForConditionAsync(
+				() => File.Exists(finishedMarkerPath),
+				s_descendantWorkDelay + s_descendantAbsenceMargin
+			);
 
 			Assert.IsFalse(survived, "The descendant survived the process-tree termination.");
 		}

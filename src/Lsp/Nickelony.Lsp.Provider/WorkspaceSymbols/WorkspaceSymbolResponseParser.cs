@@ -48,7 +48,17 @@ internal static class WorkspaceSymbolResponseParser
 		ILogger logger,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null
-	) => Create(payload: resolved, owner: offer.Owner, connectionGeneration: offer.ConnectionGeneration, logger, authority, maxLoggedTextCharacters);
+	)
+	{
+		return Create(
+			payload: resolved,
+			owner: offer.Owner,
+			connectionGeneration: offer.ConnectionGeneration,
+			logger,
+			authority,
+			maxLoggedTextCharacters
+		);
+	}
 
 	private static WorkspaceSymbol? Create(
 		WorkspaceSymbolPayload payload,

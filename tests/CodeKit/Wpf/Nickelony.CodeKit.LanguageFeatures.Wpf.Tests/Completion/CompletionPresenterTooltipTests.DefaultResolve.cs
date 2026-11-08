@@ -632,8 +632,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	// The popup closes when the text area loses the keyboard focus unless the window is active and the text area holds the focus, and another
 	// process taking the foreground during a parallel run raises that loss mid-test. A window reported active whose text area holds the focus
 	// keeps the popup open, so the focus state of the desktop stays out of the test.
-	private static void KeepOpenWhenFocusIsLost(CompletionPopup completionWindow) =>
-		CompletionWindowTestHelpers.HoldFocus(completionWindow);
+	private static void KeepOpenWhenFocusIsLost(CompletionPopup completionWindow) => CompletionWindowTestHelpers.HoldFocus(completionWindow);
 
 	private static CompletionItem ResolvedItem(string label, string markdown) =>
 		new(label) { Documentation = new MarkupContent(markdown, MarkupKind.Markdown) };

@@ -91,11 +91,7 @@ public sealed class CommandInvalidArgumentsExceptionTests
 	{
 		var runner = new CommandRunner(
 			new CommandCatalog([
-				CommandDescriptor.Create<int>(
-					"rooms.list",
-					CommandKind.Query,
-					(_, _) => throw new ArgumentException("Room 99 does not exist.")
-				),
+				CommandDescriptor.Create<int>("rooms.list", CommandKind.Query, (_, _) => throw new ArgumentException("Room 99 does not exist.")),
 			])
 		);
 

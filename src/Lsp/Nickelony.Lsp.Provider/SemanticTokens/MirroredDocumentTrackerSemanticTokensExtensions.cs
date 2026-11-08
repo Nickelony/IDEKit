@@ -30,5 +30,13 @@ internal static class MirroredDocumentTrackerSemanticTokensExtensions
 		string filePath,
 		int version,
 		IReadOnlyList<SemanticToken> semanticTokens
-	) => documents.TryStorePayload(filePath, slot: s_slot, expectedDocumentVersion: version, store: cache => cache.TryStore(version, semanticTokens));
+	)
+	{
+		return documents.TryStorePayload(
+			filePath,
+			slot: s_slot,
+			expectedDocumentVersion: version,
+			store: cache => cache.TryStore(version, semanticTokens)
+		);
+	}
 }

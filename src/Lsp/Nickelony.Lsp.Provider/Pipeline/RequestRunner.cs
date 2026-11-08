@@ -77,7 +77,10 @@ internal sealed class RequestRunner
 		string method,
 		object parameters,
 		CancellationToken cancellationToken
-	) => SendCoreAsync<TResponse>(method, parameters, policy: RequestSendPolicy.Repeatable, cancellationToken);
+	)
+	{
+		return SendCoreAsync<TResponse>(method, parameters, policy: RequestSendPolicy.Repeatable, cancellationToken);
+	}
 
 	/// <summary>
 	/// Sends a request that can change state on the server, once: the request has no timeout, so only the caller's
@@ -93,7 +96,10 @@ internal sealed class RequestRunner
 		string method,
 		object parameters,
 		CancellationToken cancellationToken
-	) => SendCoreAsync<TResponse>(method, parameters, policy: RequestSendPolicy.Once, cancellationToken);
+	)
+	{
+		return SendCoreAsync<TResponse>(method, parameters, policy: RequestSendPolicy.Once, cancellationToken);
+	}
 
 	private async Task<(bool Succeeded, TResponse? Response)> SendCoreAsync<TResponse>(
 		string method,

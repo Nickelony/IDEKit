@@ -441,7 +441,7 @@ public sealed class SampleQueryCommandTests
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, document.Outcome);
 				Assert.AreEqual("maxTextLength must not be negative.", document.Message);
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, diagnostics.Outcome);
-					Assert.AreEqual("maxCount must not be negative.", diagnostics.Message);
+				Assert.AreEqual("maxCount must not be negative.", diagnostics.Message);
 			}
 		);
 	}

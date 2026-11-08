@@ -243,7 +243,10 @@ public sealed class ClientTeardownTests
 	private sealed class HoldingLogger(ILogger inner, string stage, Func<bool> release) : ILogger
 	{
 		public IDisposable? BeginScope<TState>(TState state)
-			where TState : notnull => inner.BeginScope(state);
+			where TState : notnull
+		{
+			return inner.BeginScope(state);
+		}
 
 		public bool IsEnabled(LogLevel logLevel) => inner.IsEnabled(logLevel);
 

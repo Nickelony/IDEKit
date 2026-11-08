@@ -264,9 +264,7 @@ public sealed class MemberModifierGuardTests
 		return (publicMembers, nullGuards);
 	}
 
-	/// <summary>
-	/// Reports whether a public member of a non-public type has no reason to be public.
-	/// </summary>
+	/// <summary>Reports whether a public member of a non-public type has no reason to be public.</summary>
 	/// <remarks>
 	/// A member has a reason when it is an override, an explicit implementation, an operator, a member that a listed interface declares,
 	/// a JSON-RPC target, a member that a serializer reads or a public constructor of a converter, which the serializer creates by reflection.

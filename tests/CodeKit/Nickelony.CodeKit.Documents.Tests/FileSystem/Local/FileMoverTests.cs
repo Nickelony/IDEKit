@@ -137,6 +137,7 @@ public sealed class FileMoverTests
 	public async Task MoveAsync_OfACaseOnlyRenameWithRealPrimitives_EndsWithTheRequestedSpelling()
 	{
 		using var temp = new TemporaryDirectory();
+
 		(string source, FileStamp expected) = await FileAsync(temp, "Notes.txt", "content");
 		string destination = Path.Combine(temp.Path, "notes.txt");
 

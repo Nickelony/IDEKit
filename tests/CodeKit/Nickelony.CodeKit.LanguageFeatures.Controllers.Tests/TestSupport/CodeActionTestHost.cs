@@ -100,7 +100,10 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 		CodeActionControllerOptions? options = null,
 		ILogger? logger = null,
 		ICodeActionProvider? provider = null
-	) => new(selectionSource: Source, provider: provider ?? this, hooks: CreateHooks(), Dispatcher, options: options ?? s_fastOptions, logger);
+	)
+	{
+		return new(selectionSource: Source, provider: provider ?? this, hooks: CreateHooks(), Dispatcher, options: options ?? s_fastOptions, logger);
+	}
 
 	/// <summary>Creates the hook set that records into this host.</summary>
 	/// <returns>The hooks.</returns>

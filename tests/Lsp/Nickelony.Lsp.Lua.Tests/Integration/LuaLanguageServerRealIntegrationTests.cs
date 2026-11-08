@@ -98,7 +98,10 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		IReadOnlyList<CompletionItem> items = await TestPolling.WaitForAsync(
 			action: () =>
-				script.Provider.GetCompletionItemsAsync(new CompletionRequest(script.FilePath, content, content.Length), TestContext.CancellationToken),
+				script.Provider.GetCompletionItemsAsync(
+					new CompletionRequest(script.FilePath, content, content.Length),
+					TestContext.CancellationToken
+				),
 
 			isSatisfied: offered => offered.Any(IsFunctionSnippet),
 			timeout: s_integrationTimeout,
@@ -113,8 +116,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		Assert.IsNull(snippet.InsertTextMode);
 	}
 
-	private static bool IsFunctionSnippet(CompletionItem item) =>
-		item.InsertTextFormat == CompletionInsertTextFormat.Snippet && item.InsertText.StartsWith("function", StringComparison.Ordinal) && item.InsertText.Contains('\n');
+	private static bool IsFunctionSnippet(CompletionItem item)
+	{
+		return item.InsertTextFormat == CompletionInsertTextFormat.Snippet
+			&& item.InsertText.StartsWith("function", StringComparison.Ordinal)
+			&& item.InsertText.Contains('\n');
+	}
 
 	[TestMethod]
 	public async Task Provider_WithRealLuaLanguageServer_ReturnsHoverInformationForALocalOfTheOpenedDocument()

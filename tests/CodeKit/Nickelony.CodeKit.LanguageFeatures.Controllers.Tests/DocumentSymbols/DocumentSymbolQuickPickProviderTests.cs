@@ -40,14 +40,23 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		DocumentSymbolQuickPickOptions? options = null,
 		Func<string>? getText = null,
 		Action<Exception>? reportFault = null
-	) =>
-		new(() => new SymbolDocumentDescriptor(provider: outline, DocumentId, documentText: getText?.Invoke() ?? Text, target), options, reportFault);
+	)
+	{
+		return new(
+			() => new SymbolDocumentDescriptor(provider: outline, DocumentId, documentText: getText?.Invoke() ?? Text, target),
+			options,
+			reportFault
+		);
+	}
 
 	private static Task<IReadOnlyList<QuickPickItem>> ListAsync(
 		DocumentSymbolQuickPickProvider provider,
 		string query = "",
 		CancellationToken cancellationToken = default
-	) => provider.GetItemsAsync(new QuickPickRequest(query, []), cancellationToken);
+	)
+	{
+		return provider.GetItemsAsync(new QuickPickRequest(query, []), cancellationToken);
+	}
 
 	private static string[] Labels(IReadOnlyList<QuickPickItem> items) => [.. items.Select(item => item.Label)];
 

@@ -30,7 +30,7 @@ internal static class FoldingPlanner
 		if (ranges.Count == 0)
 			return [];
 
-		TextLineMap lines = TextLineMap.Build(text);
+		var lines = TextLineMap.Build(text);
 		List<Candidate> candidates = new(ranges.Count);
 
 		for (int order = 0; order < ranges.Count; order++)
@@ -44,11 +44,13 @@ internal static class FoldingPlanner
 				candidates.Add(new Candidate(range, endLine, order));
 		}
 
-		candidates.Sort(static (left, right) =>
-		{
-			int byLine = left.Range.StartLine.CompareTo(right.Range.StartLine);
-			return byLine != 0 ? byLine : left.Order.CompareTo(right.Order);
-		});
+		candidates.Sort(
+			static (left, right) =>
+			{
+				int byLine = left.Range.StartLine.CompareTo(right.Range.StartLine);
+				return byLine != 0 ? byLine : left.Order.CompareTo(right.Order);
+			}
+		);
 
 		List<FoldPlan> folds = new(candidates.Count);
 		Stack<int> openEndLines = new();

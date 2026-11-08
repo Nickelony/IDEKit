@@ -111,8 +111,7 @@ public sealed class BookmarkTrackerDocumentSwapTests
 	}
 
 	[TestMethod]
-	public void Constructor_NullTextArea_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new BookmarkTracker(textArea: null!));
+	public void Constructor_NullTextArea_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new BookmarkTracker(textArea: null!));
 
 	// The old document and its bookmark are created in a frame of their own, so no local of the calling test keeps the document reachable.
 	[MethodImpl(MethodImplOptions.NoInlining)]

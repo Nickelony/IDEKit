@@ -84,7 +84,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		LanguageServerFeatureProviderOptions? options,
 		ILogger? logger
 	)
-		: this(profile, workspaceRootDirectoryPaths, client: created.Client, options, logger) => ClientSpecification = created.Specification;
+		: this(profile, workspaceRootDirectoryPaths, client: created.Client, options, logger)
+	{
+		ClientSpecification = created.Specification;
+	}
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootDirectoryPaths">The workspace roots, in caller order; see the public constructor for the accepted entries.</param>
@@ -449,7 +452,13 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	private static void ThrowIfReservedDocumentVersion(long? documentVersion)
 	{
 		if (documentVersion == TrackedDocumentState.UnmappedHostVersion)
-			throw new ArgumentOutOfRangeException(nameof(documentVersion), documentVersion, "The version is reserved for a text that has no host version.");
+		{
+			throw new ArgumentOutOfRangeException(
+				nameof(documentVersion),
+				documentVersion,
+				"The version is reserved for a text that has no host version."
+			);
+		}
 	}
 
 	/// <summary>Creates the client of a provider that launches its server, or <see langword="null"/> when no executable is configured.</summary>

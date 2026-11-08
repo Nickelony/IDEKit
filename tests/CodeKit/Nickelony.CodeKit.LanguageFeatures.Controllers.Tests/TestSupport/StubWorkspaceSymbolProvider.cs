@@ -9,5 +9,8 @@ internal sealed class StubWorkspaceSymbolProvider(params WorkspaceSymbol[] symbo
 	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
 		WorkspaceSymbolRequest request,
 		CancellationToken cancellationToken = default
-	) => Task.FromResult<IReadOnlyList<WorkspaceSymbol>>(symbols);
+	)
+	{
+		return Task.FromResult<IReadOnlyList<WorkspaceSymbol>>(symbols);
+	}
 }

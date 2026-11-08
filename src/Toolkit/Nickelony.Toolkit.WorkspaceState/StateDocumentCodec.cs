@@ -48,5 +48,8 @@ internal static class StateDocumentCodec
 	/// <param name="document">The document to encode.</param>
 	/// <param name="typeInfo">The serialization metadata of the document.</param>
 	internal static byte[] Encode<T>(T document, JsonTypeInfo<T> typeInfo)
-		where T : class => JsonSerializer.SerializeToUtf8Bytes(document, typeInfo);
+		where T : class
+	{
+		return JsonSerializer.SerializeToUtf8Bytes(document, typeInfo);
+	}
 }

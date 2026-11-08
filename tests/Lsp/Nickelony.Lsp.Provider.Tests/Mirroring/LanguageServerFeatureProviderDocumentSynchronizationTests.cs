@@ -26,17 +26,18 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 			() => provider.OpenDocument(filePath, "local value = 1", long.MinValue),
 			() => provider.UpdateDocument(filePath, "local value = 1", long.MinValue),
 
-			() => provider.RenameDocument(
-				oldDocumentId: filePath,
-				newDocumentId: renamedFilePath,
-				documentText: "local value = 1",
-				documentVersion: long.MinValue
-			),
+			() =>
+				provider.RenameDocument(
+					oldDocumentId: filePath,
+					newDocumentId: renamedFilePath,
+					documentText: "local value = 1",
+					documentVersion: long.MinValue
+				),
 		];
 
 		foreach (Action call in calls)
 		{
-			var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(call);
+			ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(call);
 			Assert.AreEqual("documentVersion", exception.ParamName);
 		}
 

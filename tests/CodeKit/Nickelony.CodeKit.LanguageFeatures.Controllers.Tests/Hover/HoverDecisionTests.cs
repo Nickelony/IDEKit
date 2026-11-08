@@ -48,7 +48,7 @@ public sealed class HoverDecisionTests
 	{
 		var diagnostic = new Diagnostic(severity: DiagnosticSeverity.Warning, message: "message", range: TextRange.FromBounds(2, 4));
 
-		HoverDecision decision = HoverDecision.ForOffset(3, diagnostic);
+		var decision = HoverDecision.ForOffset(3, diagnostic);
 
 		Assert.IsTrue(decision.ShouldRequestHover);
 		Assert.AreEqual(3, decision.RequestOffset);
@@ -60,7 +60,7 @@ public sealed class HoverDecisionTests
 	[TestMethod]
 	public void ForOffset_WithoutADiagnostic_CarriesNone()
 	{
-		HoverDecision decision = HoverDecision.ForOffset(5);
+		var decision = HoverDecision.ForOffset(5);
 
 		Assert.IsTrue(decision.ShouldRequestHover);
 		Assert.AreEqual(5, decision.RequestOffset);

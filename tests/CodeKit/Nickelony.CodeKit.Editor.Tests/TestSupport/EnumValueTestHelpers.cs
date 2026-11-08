@@ -11,5 +11,8 @@ internal static class EnumValueTestHelpers
 {
 	/// <summary>Returns the numeric value of the supplied enum member.</summary>
 	internal static int Value<TEnum>(TEnum value)
-		where TEnum : struct, Enum => Convert.ToInt32(value, CultureInfo.InvariantCulture);
+		where TEnum : struct, Enum
+	{
+		return Convert.ToInt32(value, CultureInfo.InvariantCulture);
+	}
 }

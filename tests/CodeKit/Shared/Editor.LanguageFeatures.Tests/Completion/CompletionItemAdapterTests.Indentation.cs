@@ -86,12 +86,7 @@ public sealed partial class CompletionItemAdapterTests
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  fun");
 
-		Commit(
-			editor,
-			snippetText: FunctionSnippet,
-			mode: CompletionInsertTextMode.AsIs,
-			segment: new TextSegment { StartOffset = 4, Length = 3 }
-		);
+		Commit(editor, snippetText: FunctionSnippet, mode: CompletionInsertTextMode.AsIs, segment: new TextSegment { StartOffset = 4, Length = 3 });
 
 		Assert.AreEqual("x\n  function name(args)\n\t\nend", editor.Text);
 		Assert.AreEqual("name", editor.SelectedText);
@@ -209,11 +204,7 @@ public sealed partial class CompletionItemAdapterTests
 		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  wh");
 
 		var data = new CompletionItemAdapter(
-			new CompletionItem("while")
-			{
-				InsertText = "while ${1:cond} do\n$0\nend",
-				InsertTextFormat = CompletionInsertTextFormat.Snippet,
-			},
+			new CompletionItem("while") { InsertText = "while ${1:cond} do\n$0\nend", InsertTextFormat = CompletionInsertTextFormat.Snippet },
 
 			new CompletionItemAdapterHooks
 			{
@@ -255,14 +246,19 @@ public sealed partial class CompletionItemAdapterTests
 
 		int Map(int offset) => offset + (prefix.Length * text.AsSpan(0, offset).Count('\n'));
 
-		return new CompletionInsertion(text.Replace("\n", "\n" + prefix, StringComparison.Ordinal), insertion.CaretOffset is int caret ? Map(caret) : null)
+		return new CompletionInsertion(
+			text.Replace("\n", "\n" + prefix, StringComparison.Ordinal),
+			insertion.CaretOffset is int caret ? Map(caret) : null
+		)
 		{
 			Placeholders =
 			[
-				.. insertion.Placeholders!.Select(placeholder => placeholder with
-				{
-					Range = TextRange.FromBounds(Map(placeholder.Range.Offset), Map(placeholder.Range.EndOffset)),
-				}),
+				.. insertion.Placeholders!.Select(placeholder =>
+					placeholder with
+					{
+						Range = TextRange.FromBounds(Map(placeholder.Range.Offset), Map(placeholder.Range.EndOffset)),
+					}
+				),
 			],
 		};
 	}

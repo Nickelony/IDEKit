@@ -110,7 +110,7 @@ internal static class CompletionSeam
 	/// </remarks>
 	internal static double MeasureRequiredWidth(CompletionWindow window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
 	{
-		OverlayLayer? overlayLayer = OverlayLayer.GetOverlayLayer(textArea);
+		var overlayLayer = OverlayLayer.GetOverlayLayer(textArea);
 
 		if (overlayLayer is null)
 			return 0.0;

@@ -90,14 +90,20 @@ internal static class TestCommands
 		string id,
 		Func<RotateRoomsArguments, CommandContext, CancellationToken, Task<RoomList>> handler,
 		CommandKind kind = CommandKind.Action
-	) => CommandDescriptor.Create(id, kind, handler);
+	)
+	{
+		return CommandDescriptor.Create(id, kind, handler);
+	}
 
 	/// <summary>Creates a command with no arguments whose handler is given.</summary>
 	public static CommandDescriptor Parameterless(
 		string id,
 		Func<CommandContext, CancellationToken, Task<int>> handler,
 		CommandKind kind = CommandKind.Action
-	) => CommandDescriptor.Create(id, kind, handler);
+	)
+	{
+		return CommandDescriptor.Create(id, kind, handler);
+	}
 
 	public static CommandRunRequest Request(string id, string? json = null)
 	{

@@ -18,7 +18,10 @@ public sealed partial class CommandQuickPickProviderTests
 		ICommandCatalog catalog,
 		CommandQuickPickHooks? hooks = null,
 		CommandQuickPickOptions? options = null
-	) => new(new CommandRunner(catalog), hooks, options);
+	)
+	{
+		return new(new CommandRunner(catalog), hooks, options);
+	}
 
 	[TestMethod]
 	public async Task GetItemsAsync_ACommand_ShowsItsTitleItsCategoryItsShortcutAndItsId()

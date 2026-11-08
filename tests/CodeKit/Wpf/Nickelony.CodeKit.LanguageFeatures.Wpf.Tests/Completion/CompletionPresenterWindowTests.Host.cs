@@ -143,8 +143,20 @@ public sealed partial class CompletionPresenterWindowTests
 					var item = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromIndex(1);
 
 					// The pointer presses and releases the item the way the input system reports it: a tunneling and a bubbling event for each.
-					foreach (RoutedEvent routedEvent in new[] { Mouse.PreviewMouseDownEvent, Mouse.MouseDownEvent, Mouse.PreviewMouseUpEvent, Mouse.MouseUpEvent })
-						item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = routedEvent, Source = item });
+					foreach (
+						RoutedEvent routedEvent in new[]
+						{
+							Mouse.PreviewMouseDownEvent,
+							Mouse.MouseDownEvent,
+							Mouse.PreviewMouseUpEvent,
+							Mouse.MouseUpEvent,
+						}
+					)
+					{
+						item.RaiseEvent(
+							new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = routedEvent, Source = item }
+						);
+					}
 
 					Assert.AreSame(item.DataContext, listBox.SelectedItem);
 					Assert.IsTrue(completionWindow.TextArea.IsKeyboardFocused);
@@ -173,7 +185,9 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					hosted.Editor.CaretOffset = 2;
 
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("alto"), CreateItem("beta")], TextRange.FromBounds(0, 2)));
+					Assert.IsTrue(
+						hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("alto"), CreateItem("beta")], TextRange.FromBounds(0, 2))
+					);
 
 					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");

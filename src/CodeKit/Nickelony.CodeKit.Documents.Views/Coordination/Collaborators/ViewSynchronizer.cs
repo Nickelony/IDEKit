@@ -100,10 +100,10 @@ internal sealed class ViewSynchronizer
 
 	// Runs through the dispatcher: returns the issues of the views that block a store
 	// operation, or null when none block.
-	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
-		string documentId,
-		bool includeUnsynchronizedState = true
-	) => GetBlockingIssuesAsync(_views.GetPeers(documentId, sourceView: null), includeUnsynchronizedState);
+	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(string documentId, bool includeUnsynchronizedState = true)
+	{
+		return GetBlockingIssuesAsync(_views.GetPeers(documentId, sourceView: null), includeUnsynchronizedState);
+	}
 
 	internal async Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
 		IEnumerable<IDocumentView> views,
@@ -337,7 +337,10 @@ internal sealed class ViewSynchronizer
 		string documentId,
 		DocumentKey oldDocumentKey,
 		DocumentSnapshot snapshot
-	) => ComposeSynchronization(await AcknowledgeIdentityChangesAsync(documentId, oldDocumentKey, snapshot).ConfigureAwait(false));
+	)
+	{
+		return ComposeSynchronization(await AcknowledgeIdentityChangesAsync(documentId, oldDocumentKey, snapshot).ConfigureAwait(false));
+	}
 
 	// Asks every peer view attached to the document to acknowledge the identity change through the
 	// dispatcher and updates the recorded registration for each view that acknowledged. Returns

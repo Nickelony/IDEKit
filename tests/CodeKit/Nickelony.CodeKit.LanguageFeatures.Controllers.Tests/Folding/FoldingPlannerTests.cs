@@ -37,9 +37,7 @@ public sealed class FoldingPlannerTests
 	[TestMethod]
 	public void Plan_CarriesTheKindAndTheCollapsedText()
 	{
-		FoldPlan fold = Assert.ContainsSingle(
-			Plan(Function, new FoldingRange(0, 2) { Kind = FoldingRangeKind.Imports, CollapsedText = "f..." })
-		);
+		FoldPlan fold = Assert.ContainsSingle(Plan(Function, new FoldingRange(0, 2) { Kind = FoldingRangeKind.Imports, CollapsedText = "f..." }));
 
 		Assert.AreEqual(FoldingRangeKind.Imports, fold.Kind);
 		Assert.AreEqual("f...", fold.CollapsedText);

@@ -562,7 +562,10 @@ public sealed partial class CompletionCommitPlannerTests
 		string insertText,
 		int? caretOffsetInInsertText,
 		IReadOnlyList<CompletionTextEdit> additionalEdits
-	) => Plan(text, completionSegment, insertText, primaryEdit: null, isOverstrikeMode: false, caretOffsetInInsertText, additionalEdits);
+	)
+	{
+		return Plan(text, completionSegment, insertText, primaryEdit: null, isOverstrikeMode: false, caretOffsetInInsertText, additionalEdits);
+	}
 
 	private static CompletionCommitPlan Plan(
 		string text,

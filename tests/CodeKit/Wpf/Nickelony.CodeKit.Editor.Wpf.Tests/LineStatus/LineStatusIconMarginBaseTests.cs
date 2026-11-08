@@ -120,11 +120,7 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 	[DoNotParallelize]
 	public void DrawHoverPreview_PointerOnAnUnmarkedRow_DrawsThePreview()
 	{
-		var margin = new MarkedIconMargin
-		{
-			HoverPreviewOpacity = 0.4,
-			IconGeometry = CreateIconGeometry(),
-		};
+		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
 
 		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
 
@@ -149,11 +145,7 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 	[DoNotParallelize]
 	public void DrawHoverPreview_ZeroOpacity_DrawsNothingOnAnUnmarkedRow()
 	{
-		var margin = new MarkedIconMargin
-		{
-			HoverPreviewOpacity = 0.4,
-			IconGeometry = CreateIconGeometry(),
-		};
+		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
 
 		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
 
@@ -178,11 +170,7 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 	[DoNotParallelize]
 	public void DrawHoverPreview_AfterScroll_PreviewFollowsThePointer()
 	{
-		var margin = new MarkedIconMargin
-		{
-			HoverPreviewOpacity = 0.4,
-			IconGeometry = CreateIconGeometry(),
-		};
+		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
 
 		var editor = new TextEditor { Document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 300))), FontSize = 12.0 };
 

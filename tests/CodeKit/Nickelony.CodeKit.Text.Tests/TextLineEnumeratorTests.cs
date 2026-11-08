@@ -62,8 +62,7 @@ public sealed class TextLineEnumeratorTests
 	{
 		var enumerator = new TextLineEnumerator("one\ntwo");
 
-		while (enumerator.MoveNext())
-		{ }
+		while (enumerator.MoveNext()) { }
 
 		Assert.AreEqual(4, enumerator.StartOffset);
 		Assert.AreEqual("two", enumerator.Content.ToString());

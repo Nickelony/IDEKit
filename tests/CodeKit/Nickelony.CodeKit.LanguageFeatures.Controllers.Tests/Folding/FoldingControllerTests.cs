@@ -281,8 +281,14 @@ public sealed class FoldingControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider, hooks, dispatcher: null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider, hooks: default, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider, hooks: hooks with { GetText = null! }, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider, hooks: hooks with { ShowFolds = null! }, dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new FoldingController(DocumentId, provider, hooks: hooks with { GetText = null! }, dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new FoldingController(DocumentId, provider, hooks: hooks with { ShowFolds = null! }, dispatcher)
+		);
 
 		Exception? offThreadFailure = null;
 

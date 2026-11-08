@@ -511,7 +511,10 @@ public sealed class MarkdownRenderPlannerTests
 		MarkdownRenderPlanner.Plan(new MarkdownDocumentModel(blocks), theme, MarkdownRenderOptions.Default);
 
 	private static TPlan Single<TPlan>(MarkdownBlock block)
-		where TPlan : MarkdownBlockPlan => (TPlan)Plan(block).Single();
+		where TPlan : MarkdownBlockPlan
+	{
+		return (TPlan)Plan(block).Single();
+	}
 
 	private static MarkdownLinkPlan PlanLink(MarkdownLink link, MarkdownRenderOptions options)
 	{

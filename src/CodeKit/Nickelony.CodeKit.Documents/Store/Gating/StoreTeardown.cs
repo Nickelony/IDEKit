@@ -39,10 +39,14 @@ internal sealed class StoreTeardown
 
 		lock (_syncRoot)
 		{
-			if (!_stopGate.TryStop(
-				activeOperations => StopCoreAsync(_tracker.GetOpenReservationTasks(), GetCompletionTasks(activeOperations), lifetimeCanceled.Task),
-				out stopTask
-			))
+			if (
+				!_stopGate.TryStop(
+					activeOperations =>
+						StopCoreAsync(_tracker.GetOpenReservationTasks(), GetCompletionTasks(activeOperations), lifetimeCanceled.Task),
+
+					out stopTask
+				)
+			)
 			{
 				return new ValueTask(stopTask);
 			}
