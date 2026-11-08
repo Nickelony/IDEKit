@@ -65,7 +65,8 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		catch (Win32Exception exception)
 		{
 			// The operating system refused the launch, such as a missing executable or working directory or a denied access.
-			// Every other start failure is a misuse or an unsupported platform, which the caller must see as an exception.
+			// Every other start failure is a setting the process API rejects as misuse or a platform that cannot start processes,
+			// which the caller must see as an exception.
 			return new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed, Exception = exception };
 		}
 

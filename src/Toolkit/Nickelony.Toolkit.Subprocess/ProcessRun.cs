@@ -332,7 +332,7 @@ public sealed record ProcessRunResult
 
 	/// <summary>The exception that stopped the process from starting, or <see langword="null"/> when the process started.</summary>
 	/// <remarks>
-	/// The value is set exactly when <see cref="Outcome"/> is <see cref="ProcessRunOutcome.StartFailed"/>.
+	/// The value is set when <see cref="Outcome"/> is <see cref="ProcessRunOutcome.StartFailed"/>.
 	/// </remarks>
 	public Exception? Exception { get; init; }
 

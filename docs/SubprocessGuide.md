@@ -87,9 +87,9 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 
 A `Win32Exception` from the start, such as a missing executable or working directory or a denied access, is a result
 and not an exception, so a host reads `Outcome` and `Exception` instead of wrapping the call in a `try`. Any other
-start failure still throws: `InvalidOperationException` when the operating system reports a failure and
-`PlatformNotSupportedException` when the platform cannot start processes. `IProcessLauncher.Start` throws the
-`Win32Exception`, because it has no result to put it in.
+start failure still throws: `InvalidOperationException` when the process API rejects the start settings as misuse or
+cannot wait on the started process, and `PlatformNotSupportedException` when the platform cannot start processes.
+`IProcessLauncher.Start` throws the `Win32Exception`, because it has no result to put it in.
 
 `Run` and `RunAsync` dispose the process handle before they return, and disposal does not terminate the process.
 A `TimedOut` or `Canceled` run whose termination was not confirmed within the termination grace period can
