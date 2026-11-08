@@ -556,7 +556,10 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(firstFilePath, "return 1");
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			IReadOnlyDictionary<string, FileSnapshotEntry> capturedSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
+
+			IReadOnlyDictionary<string, FileSnapshotEntry> capturedSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(
+				TestContext.CancellationToken
+			);
 
 			int capturedCount = capturedSnapshot.Count;
 

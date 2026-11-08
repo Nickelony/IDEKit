@@ -23,8 +23,8 @@ public static class FileUriConversion
 	/// The file URI is built textually from an explicitly escaped path, because the <see cref="Uri"/> DOS-path parser decodes a literal percent-hex
 	/// sequence in a file name (<c>a%41b.txt</c> would become <c>aAb.txt</c>). The percent, hash, and question-mark characters are therefore escaped
 	/// before the URI is parsed, which keeps path-to-URI-to-path round trips lossless. A UNC path keeps its two leading separators
-	/// as the URI authority, while drive-letter and rooted POSIX paths are authority-less and carry exactly three slashes. Where a backslash is
-	/// not a separator, as on Unix, a backslash in a file name is escaped as <c>%5C</c> and never becomes a directory boundary.
+	/// as the URI authority, while drive-letter and rooted POSIX paths are authority-less and carry exactly three slashes. Where a backslash
+	/// is not a separator, as on Unix, a backslash in a file name is escaped as <c>%5C</c> and never becomes a directory boundary.
 	/// </remarks>
 	public static string FromPath(string filePath)
 	{
@@ -127,12 +127,7 @@ public static class FileUriConversion
 		}
 		else if (escapedPath.Contains('\\', StringComparison.Ordinal))
 		{
-			do
-			{
-				backslashToken = "bs" + Guid.NewGuid().ToString("N");
-			}
-			while (escapedPath.Contains(backslashToken, StringComparison.OrdinalIgnoreCase));
-
+			backslashToken = CreateBackslashToken(escapedPath);
 			escapedPath = escapedPath.Replace(@"\", backslashToken, StringComparison.Ordinal);
 		}
 
@@ -140,6 +135,18 @@ public static class FileUriConversion
 		string absoluteUri = new Uri(uriText).AbsoluteUri;
 
 		return backslashToken.Length == 0 ? absoluteUri : absoluteUri.Replace(backslashToken, "%5C", StringComparison.Ordinal);
+	}
+
+	// A token that the path does not already contain, so replacing it back cannot touch the text of the name.
+	private static string CreateBackslashToken(string text)
+	{
+		while (true)
+		{
+			string token = "bs" + Guid.NewGuid().ToString("N");
+
+			if (!text.Contains(token, StringComparison.OrdinalIgnoreCase))
+				return token;
+		}
 	}
 
 	/// <summary>Normalizes a file URI into the absolute local-path form that <see cref="LocalPath.Normalize(string)"/> produces.</summary>

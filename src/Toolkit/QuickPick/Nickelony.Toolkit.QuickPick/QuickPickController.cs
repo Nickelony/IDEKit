@@ -46,6 +46,7 @@ public sealed class QuickPickController : IDisposable
 	private readonly QuickPickPreviewer _preview;
 	private readonly QuickPickAcceptGate _acceptGate = new();
 	private readonly RequestLifetime _lifetime = new();
+
 	private readonly DispatcherDebouncer _queryDebouncer;
 	private readonly DispatcherDebouncer _busyDebouncer;
 

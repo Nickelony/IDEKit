@@ -784,16 +784,21 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			ReleaseCapture.Wait(TimeSpan.FromSeconds(30), cancellationToken);
 		}
 
-		public IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() => new Dictionary<string, FileSnapshotEntry>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
+		public IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() =>
+			new Dictionary<string, FileSnapshotEntry>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
-		public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken) => CloneTrackedSnapshot();
+		public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken) =>
+			CloneTrackedSnapshot();
 
 		public void ApplyChanges(IReadOnlyList<FileChange> changes) { }
 
 		public FileChangeBatch BuildDeltaBatch(
 			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
-		) => new([]);
+		)
+		{
+			return new([]);
+		}
 
 		public void Dispose()
 		{

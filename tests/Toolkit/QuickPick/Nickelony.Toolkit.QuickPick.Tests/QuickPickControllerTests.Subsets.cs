@@ -108,7 +108,11 @@ public sealed partial class QuickPickControllerTests
 		ScriptedQuickPickProvider commands = ProviderOf(">", "Run");
 		commands.NameFault = new InvalidOperationException("name failed");
 
-		using var host = QuickPickTestHost.ForModes(new QuickPickMode(ProviderOf(string.Empty, "util.lua")), new QuickPickMode(commands), new QuickPickMode(ProviderOf("@", "symbol")));
+		using var host = QuickPickTestHost.ForModes(
+			new QuickPickMode(ProviderOf(string.Empty, "util.lua")),
+			new QuickPickMode(commands),
+			new QuickPickMode(ProviderOf("@", "symbol"))
+		);
 
 		host.Controller.Open("?");
 		host.Dispatcher.PumpUntilIdle();

@@ -38,8 +38,8 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Admits a run after the caller's predicate accepted it, observing the caller's state and minting the request identifier and its
-	/// cancellation source in one critical section.
+	/// Admits a run after the caller's predicate accepted it, observing the caller's state and minting the request identifier and its cancellation
+	/// source in one critical section.
 	/// </summary>
 	/// <returns>
 	/// <see langword="null"/> when the caller's predicate rejected the admission, in which case the superseded source is never touched.
@@ -193,8 +193,8 @@ public sealed class LatestRequestGate
 	/// </param>
 	/// <param name="onFailure">
 	/// Reports a run failure that still belongs to the run. It runs on the continuation when the compute delegate, <paramref name="canApply"/>,
-	/// or <paramref name="apply"/> throws an exception other than <see cref="OperationCanceledException"/>, and only when no newer request
-	/// or invalidation replaced the run and its token is not canceled. The original exception still propagates after the callback runs,
+	/// or <paramref name="apply"/> throws an exception other than <see cref="OperationCanceledException"/>, and only when no newer
+	/// request or invalidation replaced the run and its token is not canceled. The original exception still propagates after the callback runs,
 	/// also when the callback throws.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
@@ -224,7 +224,10 @@ public sealed class LatestRequestGate
 		bool continueOnCapturedContext = true,
 		Action<Exception>? onFailure = null,
 		CancellationToken cancellationToken = default
-	) => RunCoreAsync(canAdmit: null, state, computeAsync, canApply, apply, continueOnCapturedContext, onFailure, cancellationToken);
+	)
+	{
+		return RunCoreAsync(canAdmit: null, state, computeAsync, canApply, apply, continueOnCapturedContext, onFailure, cancellationToken);
+	}
 
 	/// <summary>
 	/// Runs the supplied compute delegate as <see cref="RunAsync{TState, TResult}"/> does, but only when the admission predicate accepts the run.
@@ -264,7 +267,10 @@ public sealed class LatestRequestGate
 		bool continueOnCapturedContext = true,
 		Action<Exception>? onFailure = null,
 		CancellationToken cancellationToken = default
-	) => RunCoreAsync(canAdmit, state, computeAsync, canApply, apply, continueOnCapturedContext, onFailure, cancellationToken);
+	)
+	{
+		return RunCoreAsync(canAdmit, state, computeAsync, canApply, apply, continueOnCapturedContext, onFailure, cancellationToken);
+	}
 
 	private async Task<RequestOutcome> RunCoreAsync<TState, TResult>(
 		Func<bool>? canAdmit,

@@ -21,6 +21,7 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 
 		RaiseKeyDown(textBox, isRepeat: true);
 		RaiseKeyDown(textBox, isRepeat: true);
+
 		Assert.AreEqual("he", textBox.Text);
 	}
 
@@ -202,8 +203,8 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 		CreateService(CreateOverrides(TestCommand.Save, ("Backspace", (int)KeyModifiers.None)));
 
 	/// <summary>
-	/// Builds a text box under a host element whose preview handler marks the event handled unless the dispatcher reports it not handled, which is
-	/// the handler a host puts on its window to run its commands before a focused control sees the key.
+	/// Builds a text box under a host element whose preview handler marks the event handled unless the dispatcher reports it not handled,
+	/// which is the handler a host puts on its window to run its commands before a focused control sees the key.
 	/// </summary>
 	private static TextBox CreateHost(KeyBindingDispatcher? dispatcher)
 	{
@@ -225,7 +226,9 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 		return textBox;
 	}
 
-	/// <summary>Raises the tunneling and then the bubbling Backspace key-down at the control, the way WPF promotes an unhandled preview event.</summary>
+	/// <summary>
+	/// Raises the tunneling and then the bubbling Backspace key-down at the control, the way WPF promotes an unhandled preview event.
+	/// </summary>
 	private static void RaiseKeyDown(TextBox target, bool isRepeat)
 	{
 		KeyEventArgs preview = CreateEvent(Key.Back, isRepeat, Keyboard.PreviewKeyDownEvent);

@@ -110,7 +110,10 @@ public sealed class FileUriConversionTests
 	{
 		// A rooted POSIX path must not be concatenated verbatim: four slashes would parse as a UNC authority on
 		// non-Windows hosts, which corrupts every document URI.
-		Assert.AreEqual("file:///home/user/workspace/main.lua", FileUriConversion.BuildFileUri("/home/user/workspace/main.lua", backslashIsSeparator: false));
+		Assert.AreEqual(
+			"file:///home/user/workspace/main.lua",
+			FileUriConversion.BuildFileUri("/home/user/workspace/main.lua", backslashIsSeparator: false)
+		);
 	}
 
 	[TestMethod]
@@ -118,8 +121,13 @@ public sealed class FileUriConversionTests
 		Assert.AreEqual(string.Empty, new Uri(FileUriConversion.BuildFileUri("/home/user/x", backslashIsSeparator: false)).Host);
 
 	[TestMethod]
-	public void BuildFileUri_UncPath_BecomesTheUriAuthority() =>
-		Assert.AreEqual("file://server/share/dir/file.lua", FileUriConversion.BuildFileUri(@"\\server\share\dir\file.lua", backslashIsSeparator: true));
+	public void BuildFileUri_UncPath_BecomesTheUriAuthority()
+	{
+		Assert.AreEqual(
+			"file://server/share/dir/file.lua",
+			FileUriConversion.BuildFileUri(@"\\server\share\dir\file.lua", backslashIsSeparator: true)
+		);
+	}
 
 	[TestMethod]
 	public void BuildFileUri_DrivePath_UsesThreeSlashes() =>

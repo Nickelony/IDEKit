@@ -6,11 +6,10 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// <summary>Decides which files and folders below a root folder stay out of the file list, by the globs of the options.</summary>
 /// <remarks>
 /// <para>
-/// A glob without a slash is matched against the name of an entry at any depth, and a trailing slash alone does not change that.
-/// A glob with a slash before its last name, or at its start, is matched segment by segment against the path of an entry below the root,
-/// written with slashes: a segment matches one segment of the path with the simple wildcards, and the segment <c>**</c> matches zero or more
-/// segments. A folder that matches excludes everything below it: the walk does not enter it, and <see cref="ExcludesPath"/> tests each folder
-/// of a path.
+/// A glob without a slash is matched against the name of an entry at any depth, and a trailing slash alone does not change that. A glob with a slash
+/// before its last name, or at its start, is matched segment by segment against the path of an entry below the root, written with slashes:
+/// a segment matches one segment of the path with the simple wildcards, and the segment <c>**</c> matches zero or more segments.
+/// A folder that matches excludes everything below it: the walk does not enter it, and <see cref="ExcludesPath"/> tests each folder of a path.
 /// </para>
 /// <para>
 /// The filter is immutable, so any thread can call it.

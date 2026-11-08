@@ -20,11 +20,11 @@ public static class KeyBindingDispatcherExtensions
 	/// </param>
 	/// <param name="options">The filter options, or <see langword="null"/> for <see cref="KeyDownHandlingOptions.Default"/>.</param>
 	/// <returns>
-	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a key chord was recognized,
-	/// the command can run, and the command was handed to the run callback. <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key
-	/// continued or started a chord. A repeat the gate ignores reports the outcome of the consumed press it repeats. Otherwise,
-	/// <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, for events that are already handled, other repeats the gate ignores, AltGr events the
-	/// options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue a bound chord.
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a key chord was recognized, the command can run,
+	/// and the command was handed to the run callback. <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key continued or started a chord.
+	/// A repeat the gate ignores reports the outcome of the consumed press it repeats. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>,
+	/// for events that are already handled, other repeats the gate ignores,
+	/// AltGr events the options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue a bound chord.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>

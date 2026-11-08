@@ -43,11 +43,7 @@ public sealed class ProcessRunResultTests
 	[TestMethod]
 	public void ToString_StartFailure_ReportsTheException()
 	{
-		var result = new ProcessRunResult
-		{
-			Outcome = ProcessRunOutcome.StartFailed,
-			Exception = new InvalidOperationException("no such tool"),
-		};
+		var result = new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed, Exception = new InvalidOperationException("no such tool") };
 
 		string summary = result.ToString();
 

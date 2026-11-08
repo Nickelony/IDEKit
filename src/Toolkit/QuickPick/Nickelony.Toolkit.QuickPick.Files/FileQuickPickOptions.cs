@@ -32,12 +32,11 @@ public sealed record FileQuickPickOptions
 	/// of that name with everything below it, and a trailing slash, as in <c>bin/</c>, changes nothing.
 	/// </para>
 	/// <para>
-	/// A glob with a slash before its last name, or at its start, is anchored at the root: it matches the path below the root, written
-	/// with slashes, one segment at a time, and its segment <c>**</c> matches zero or more segments of the path. So <c>/bin</c> and
-	/// <c>docs/build</c> match only the folder of that path at the root, <c>src/*/generated</c> matches the folders <c>generated</c> that
-	/// lie one folder below <c>src</c>, <c>src/**/obj</c> matches <c>obj</c> at any depth below <c>src</c>, and a leading <c>**/</c>,
-	/// as in <c>**/bin/**</c>, lets the rest match at any depth.
-	/// A trailing <c>/**</c> adds nothing, because a folder excludes everything below it.
+	/// A glob with a slash before its last name, or at its start, is anchored at the root: it matches the path below the root, written with slashes,
+	/// one segment at a time, and its segment <c>**</c> matches zero or more segments of the path. So <c>/bin</c> and <c>docs/build</c> match
+	/// only the folder of that path at the root, <c>src/*/generated</c> matches the folders <c>generated</c> that lie one folder below <c>src</c>,
+	/// <c>src/**/obj</c> matches <c>obj</c> at any depth below <c>src</c>, and a leading <c>**/</c>, as in <c>**/bin/**</c>, lets the rest match
+	/// at any depth. A trailing <c>/**</c> adds nothing, because a folder excludes everything below it.
 	/// </para>
 	/// <para>
 	/// The grammar is complete: <c>*</c>, <c>?</c>, <c>**</c> and the anchoring.

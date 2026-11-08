@@ -4,10 +4,11 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// Matches a query against the words of a text as the command palette of VS Code does: as a prefix, as word starts, or as a substring.
 /// </summary>
 /// <remarks>
-/// The query is a prefix of the text, a run of word starts or a contiguous substring, whichever holds first, all ignoring case.
-/// The search for word starts backtracks, so a step budget bounds it, and a text that exhausts the budget has no word-start match
-/// while the substring form can still match it. A query longer than 512 characters skips the word-start form, because the search
-/// recurses once per query character, so it is a prefix or a substring. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see> describes
+/// The query is a prefix of the text,
+/// a run of word starts or a contiguous substring, whichever holds first, all ignoring case. The search for word starts backtracks, so a step
+/// budget bounds it, and a text that exhausts the budget has no word-start match while the substring form can still match it. A query longer
+/// than 512 characters skips the word-start form, because the search recurses once per query character, so it is a prefix or a substring.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see> describes
 /// the three forms.
 /// </remarks>
 public static class WordMatcher

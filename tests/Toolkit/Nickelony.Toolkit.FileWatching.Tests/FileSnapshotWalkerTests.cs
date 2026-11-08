@@ -109,7 +109,7 @@ public sealed class FileSnapshotWalkerTests
 
 		File.WriteAllText(path, "return 1");
 
-		using var writer = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Read);
+		using var writer = new FileStream(path, mode: FileMode.Open, access: FileAccess.Write, share: FileShare.Read);
 
 		Assert.IsTrue(FileSnapshotWalker.TryCreateEntry(path, out FileSnapshotEntry entry));
 		Assert.IsFalse(entry.IsDirectory);

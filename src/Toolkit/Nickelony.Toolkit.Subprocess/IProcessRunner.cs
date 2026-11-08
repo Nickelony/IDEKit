@@ -14,7 +14,9 @@ public interface IProcessRunner
 	/// The request combines settings the launch mechanism cannot honor, such as shell execution with redirection or environment overrides,
 	/// both argument shapes set, or an output encoding without the matching redirection. The request is rejected before anything is launched.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The process API rejects the start settings as misuse, or cannot wait on the started process.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The process API rejects the start settings as misuse, or cannot wait on the started process.
+	/// </exception>
 	/// <exception cref="PlatformNotSupportedException">The platform cannot start the process.</exception>
 	/// <remarks>
 	/// <para>
@@ -22,9 +24,9 @@ public interface IProcessRunner
 	/// before this method returns.
 	/// </para>
 	/// <para>
-	/// A start that the operating system refuses, such as a missing executable or working directory or a denied access, is reported as
-	/// <see cref="ProcessRunOutcome.StartFailed"/>, with the <see cref="System.ComponentModel.Win32Exception"/> in
-	/// <see cref="ProcessRunResult.Exception"/>. Nothing was launched.
+	/// A start that the operating system refuses,
+	/// such as a missing executable or working directory or a denied access, is reported as <see cref="ProcessRunOutcome.StartFailed"/>,
+	/// with the <see cref="System.ComponentModel.Win32Exception"/> in <see cref="ProcessRunResult.Exception"/>. Nothing was launched.
 	/// </para>
 	/// <para>
 	/// Cancellation is reported as an outcome instead of an exception: a token that is already canceled when the call
@@ -56,7 +58,9 @@ public interface IProcessRunner
 	/// The request combines settings the launch mechanism cannot honor, such as shell execution with redirection or environment overrides,
 	/// both argument shapes set, or an output encoding without the matching redirection. The request is rejected before anything is launched.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The process API rejects the start settings as misuse, or cannot wait on the started process.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The process API rejects the start settings as misuse, or cannot wait on the started process.
+	/// </exception>
 	/// <exception cref="PlatformNotSupportedException">The platform cannot start the process.</exception>
 	/// <remarks>
 	/// The wait, termination, output-capture, and cancellation behavior matches <see cref="Run"/>. The configured timeout is enforced with a deadline

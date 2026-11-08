@@ -48,7 +48,9 @@ public sealed class AtomicFileWriter
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>The outcome of the write; an I/O or authorization error is reported through it and not thrown.</returns>
 	/// <exception cref="ArgumentException"><paramref name="destinationPath"/> is blank.</exception>
-	/// <exception cref="OperationCanceledException">The precondition throws one while <paramref name="cancellationToken"/> is not canceled.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The precondition throws one while <paramref name="cancellationToken"/> is not canceled.
+	/// </exception>
 	/// <remarks>
 	/// A token that is canceled before the publish starts ends the write as <see cref="AtomicWriteOutcome.Canceled"/> and leaves the destination
 	/// as it was. The publish itself is not interrupted, so a token canceled after it started does not undo it. A cancellation that the caller's
@@ -221,7 +223,7 @@ public sealed class AtomicFileWriter
 	private static bool IsAlreadyExists(IOException exception)
 	{
 		return exception.HResult is AlreadyExistsHResult or FileExistsHResult
-			|| !OperatingSystem.IsWindows() && exception.HResult == UnixAlreadyExistsErrno;
+			|| (!OperatingSystem.IsWindows() && exception.HResult == UnixAlreadyExistsErrno);
 	}
 
 	// Presents the precondition to the retry, which reports a declination as a non-null answer. It runs again only after an attempt that

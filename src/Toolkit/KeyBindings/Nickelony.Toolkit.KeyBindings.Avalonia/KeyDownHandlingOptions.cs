@@ -27,13 +27,14 @@ public sealed record KeyDownHandlingOptions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Defaults to <see langword="true"/>: the repeat that the <see cref="KeyRepeatGate"/> ignores reports the outcome of the press it repeats, so a
-	/// host that marks the event handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeats from the focused
-	/// control, which may bind the same gesture and would otherwise run its own command on every repeat. The command does not run again.
+	/// Defaults to <see langword="true"/>: the repeat that the <see cref="KeyRepeatGate"/> ignores reports the outcome
+	/// of the press it repeats, so a host that marks the event handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/>
+	/// keeps the repeats from the focused control, which may bind the same gesture and would otherwise run its own command on every repeat.
+	/// The command does not run again.
 	/// </para>
 	/// <para>
-	/// The repeat of a key whose press reported <see cref="KeyStrokeDispatchOutcome.NotHandled"/> stays not handled, so a held unbound key still
-	/// types. The option has no effect without a gate, because every repeat then dispatches like a press.
+	/// The repeat of a key whose press reported <see cref="KeyStrokeDispatchOutcome.NotHandled"/> stays not handled, so a held unbound
+	/// key still types. The option has no effect without a gate, because every repeat then dispatches like a press.
 	/// </para>
 	/// </remarks>
 	public bool ConsumeRepeatOfConsumedPress { get; init; } = true;

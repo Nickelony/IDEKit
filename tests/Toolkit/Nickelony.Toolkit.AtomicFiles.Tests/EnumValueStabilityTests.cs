@@ -6,14 +6,8 @@ namespace Nickelony.Toolkit.AtomicFiles.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void AtomicWriteModeValues_AreStable()
-	{
-		AssertPinnedValues(
-			(AtomicWriteMode.ReplaceOrCreate, 0),
-			(AtomicWriteMode.ReplaceExisting, 1),
-			(AtomicWriteMode.CreateNew, 2)
-		);
-	}
+	public void AtomicWriteModeValues_AreStable() =>
+		AssertPinnedValues((AtomicWriteMode.ReplaceOrCreate, 0), (AtomicWriteMode.ReplaceExisting, 1), (AtomicWriteMode.CreateNew, 2));
 
 	[TestMethod]
 	public void AtomicWriteOutcomeValues_AreStable()

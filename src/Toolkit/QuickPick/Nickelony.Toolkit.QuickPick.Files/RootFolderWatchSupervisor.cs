@@ -12,8 +12,9 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// it listed.
 /// </para>
 /// <para>
-/// The list needs file names, its own folder filter and its bound, and it reconciles by walking its roots again. It therefore does not use
-/// <see cref="FileWatchSupervisor"/>, which reconciles through a snapshot tracker that fingerprints file content.
+/// The list needs file names, its own folder filter and its bound, and it reconciles by walking
+/// its roots again. It therefore does not use <see cref="FileWatchSupervisor"/>, which reconciles through a snapshot tracker that fingerprints
+/// file content.
 /// </para>
 /// <para>
 /// The supervisor holds one lock for its own state and calls its owner only outside it. The owner's callbacks may run on any thread.

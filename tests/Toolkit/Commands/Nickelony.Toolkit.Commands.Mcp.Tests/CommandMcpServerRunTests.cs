@@ -192,7 +192,10 @@ public sealed class CommandMcpServerRunTests
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"items.list","arguments":{"Filter":"a","foo":1,"bar":2}}""");
 
-		Assert.StartsWith("InvalidArguments: The command 'items.list' has no arguments 'foo', 'bar'. It takes: filter, limit, recursive. ", result.Text());
+		Assert.StartsWith(
+			"InvalidArguments: The command 'items.list' has no arguments 'foo', 'bar'. It takes: filter, limit, recursive. ",
+			result.Text()
+		);
 	}
 
 	[TestMethod]
@@ -222,8 +225,14 @@ public sealed class CommandMcpServerRunTests
 
 	private sealed record ListItemsArguments(string? Filter = null, int Limit = 10, bool Recursive = false);
 
-	private static CommandDescriptor CreateItemsCommand() =>
-		CommandDescriptor.Create<ListItemsArguments, QuotedAnswer>("items.list", CommandKind.Query, (_, _, _) => Task.FromResult(new QuotedAnswer("a")));
+	private static CommandDescriptor CreateItemsCommand()
+	{
+		return CommandDescriptor.Create<ListItemsArguments, QuotedAnswer>(
+			"items.list",
+			CommandKind.Query,
+			(_, _, _) => Task.FromResult(new QuotedAnswer("a"))
+		);
+	}
 
 	[TestMethod]
 	public async Task RunCommand_ACommandThatIsUnavailable_CarriesTheReasonToChange()
@@ -340,10 +349,12 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_AHandlerThatRejectsAnArgument_AnswersInvalidArgumentsWithItsReason()
 	{
-		CommandDescriptor rotate = CommandDescriptor.Create<RecordingMcpCommands.RotateArguments, int>(
+		var rotate = CommandDescriptor.Create<RecordingMcpCommands.RotateArguments, int>(
 			"rooms.rotate",
 			CommandKind.Action,
-			(arguments, _, _) => throw new CommandInvalidArgumentsException($"Room {arguments.QuarterTurns} does not exist. Pass a room from 0 to 12.")
+
+			(arguments, _, _) =>
+				throw new CommandInvalidArgumentsException($"Room {arguments.QuarterTurns} does not exist. Pass a room from 0 to 12.")
 		);
 
 		await using var host = McpTestHost.Start([rotate]);

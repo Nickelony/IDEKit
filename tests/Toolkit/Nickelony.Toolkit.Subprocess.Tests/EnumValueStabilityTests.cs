@@ -19,14 +19,8 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void ChildProcessBindOutcomeValues_AreStable()
-	{
-		AssertPinnedValues(
-			(ChildProcessBindOutcome.Bound, 0),
-			(ChildProcessBindOutcome.NotGuarded, 1),
-			(ChildProcessBindOutcome.Failed, 2)
-		);
-	}
+	public void ChildProcessBindOutcomeValues_AreStable() =>
+		AssertPinnedValues((ChildProcessBindOutcome.Bound, 0), (ChildProcessBindOutcome.NotGuarded, 1), (ChildProcessBindOutcome.Failed, 2));
 
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail

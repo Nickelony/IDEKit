@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAASYNCCOORDINATION
 using Avalonia.Threading;
@@ -36,12 +35,12 @@ public sealed class UiDispatcher : IUiDispatcher
 	/// <summary>An adapter over the dispatcher of the calling thread.</summary>
 	/// <exception cref="InvalidOperationException">The calling thread is a thread-pool thread that owns no dispatcher.</exception>
 	/// <remarks>
-	/// Call it on the UI thread. A thread-pool thread that owns no dispatcher would get a new one that nothing pumps, so a call marshaled to it
-	/// would wait forever; it is refused instead, and a host that composes off the UI thread passes the dispatcher to <see cref="From"/>.
+	/// Call it on the UI thread. A thread-pool thread that owns no dispatcher would get a new one that nothing pumps, so a call marshaled
+	/// to it would wait forever; it is refused instead, and a host that composes off the UI thread passes the dispatcher to <see cref="From"/>.
 	/// </remarks>
 	public static UiDispatcher FromCurrent()
 	{
-		Dispatcher? existing = Dispatcher.FromThread(Thread.CurrentThread);
+		var existing = Dispatcher.FromThread(Thread.CurrentThread);
 
 		if (existing is null && Thread.CurrentThread.IsThreadPoolThread)
 			throw new InvalidOperationException(NotOnTheUiThreadMessage);
@@ -52,7 +51,7 @@ public sealed class UiDispatcher : IUiDispatcher
 	private static string NotOnTheUiThreadMessage =>
 		"FromCurrent adapts the dispatcher of the calling thread, and this thread-pool thread owns none. "
 		+ "Call FromCurrent on the UI thread, or pass the dispatcher of the UI thread to From.";
-#endif
+#endif // AVALONIAASYNCCOORDINATION
 
 	/// <summary>Returns an adapter over the given dispatcher.</summary>
 	/// <param name="dispatcher">The dispatcher to adapt; must not be <see langword="null"/>.</param>
@@ -102,18 +101,17 @@ public sealed class UiDispatcher : IUiDispatcher
 			return callback();
 
 		bool ran = false;
-		var result = new StrongBox<TResult>();
 
-		_dispatcher.Invoke(() =>
+		TResult result = _dispatcher.Invoke(() =>
 		{
 			ran = true;
-			result.Value = callback();
+			return callback();
 		});
 
 		if (!ran)
 			throw new OperationCanceledException(DispatcherShutDownMessage);
 
-		return result.Value;
+		return result;
 	}
 
 	/// <inheritdoc/>

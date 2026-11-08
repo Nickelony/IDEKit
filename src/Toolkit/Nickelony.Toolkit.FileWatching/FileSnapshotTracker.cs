@@ -349,8 +349,15 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	public FileChangeBatch BuildDeltaBatch(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
-	) =>
-		FileSnapshotDiffer.Build(previousSnapshot, currentSnapshot, pathComparison: _pathComparison, isPathMissing: FileSnapshotWalker.IsPathMissing);
+	)
+	{
+		return FileSnapshotDiffer.Build(
+			previousSnapshot,
+			currentSnapshot,
+			pathComparison: _pathComparison,
+			isPathMissing: FileSnapshotWalker.IsPathMissing
+		);
+	}
 
 	private Dictionary<string, FileSnapshotEntry> CloneSnapshot(Dictionary<string, FileSnapshotEntry> snapshot) =>
 		new(snapshot, _pathComparison.Comparer);

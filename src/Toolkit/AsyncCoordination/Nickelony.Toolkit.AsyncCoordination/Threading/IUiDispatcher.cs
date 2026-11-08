@@ -6,11 +6,11 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// <remarks>
 /// The WPF and Avalonia adapter packages wrap the dispatcher of their toolkit, so a consumer can configure a component with one dispatcher value;
 /// a host that runs its UI on its own scheduler can implement this interface over that scheduler. <see cref="Invoke"/> and <see cref="InvokeAsync"/>
-/// run inline when already on the dispatcher thread and marshal otherwise; <see cref="Post"/> and <see cref="Schedule"/>
-/// never block the caller. A dispatcher that has shut down never runs a marshaled call, and <see cref="Invoke"/> then throws
-/// <see cref="OperationCanceledException"/> instead of returning as if the callback had run. Another member of a dispatcher that is shutting
-/// down may reject a call with an <see cref="OperationCanceledException"/> or an <see cref="InvalidOperationException"/>; the components that
-/// take a dispatcher treat either as the end of the work.
+/// run inline when already on the dispatcher thread and marshal otherwise; <see cref="Post"/> and <see cref="Schedule"/> never block the caller.
+/// A dispatcher that has shut down never runs a marshaled call, and <see cref="Invoke"/> then throws <see cref="OperationCanceledException"/>
+/// instead of returning as if the callback had run. Another member of a dispatcher that is shutting down may reject
+/// a call with an <see cref="OperationCanceledException"/> or an <see cref="InvalidOperationException"/>; the components that take a dispatcher treat
+/// either as the end of the work.
 /// </remarks>
 public interface IUiDispatcher
 {

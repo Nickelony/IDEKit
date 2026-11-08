@@ -1284,7 +1284,8 @@ public sealed class FileWatcherTests
 			.UntilAsync(
 				() =>
 					delivered.Any(entry =>
-						string.Equals(entry.FilePath, normalizedDirectoryPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created
+						string.Equals(entry.FilePath, normalizedDirectoryPath, StringComparison.OrdinalIgnoreCase)
+						&& entry.Kind == FileChangeKind.Created
 					),
 
 				TimeSpan.FromSeconds(15),

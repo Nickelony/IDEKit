@@ -290,8 +290,8 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <remarks>
 	/// The tracked snapshot holds the changes the owner applied after forwarding them, so the difference is what the receiver missed,
 	/// as after a watcher recovery. An owner calls it when it had to drop buffered changes of this root. A supervisor whose watcher
-	/// is not running does nothing, because its recovery or its next start captures the root itself. A cancellation before the capture
-	/// published leaves the tracked snapshot as it was and dispatches nothing; after it, the difference is still dispatched and receives the token.
+	/// is not running does nothing, because its recovery or its next start captures the root itself. A cancellation before the capture published
+	/// leaves the tracked snapshot as it was and dispatches nothing; after it, the difference is still dispatched and receives the token.
 	/// </remarks>
 	public Task RescanAsync(CancellationToken cancellationToken)
 	{

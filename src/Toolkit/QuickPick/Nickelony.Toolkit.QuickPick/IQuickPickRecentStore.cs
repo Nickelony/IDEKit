@@ -23,6 +23,8 @@ public interface IQuickPickRecentStore
 	/// <summary>Keeps the keys of every mode.</summary>
 	/// <param name="keysByPrefix">The keys of each mode by its prefix, the latest first, which replace the kept document.</param>
 	/// <returns><see langword="true"/> when the keys were kept; otherwise, <see langword="false"/>.</returns>
-	/// <remarks>The call is synchronous, so a slow store delays the accept that triggered it.</remarks>
+	/// <remarks>
+	/// The call is synchronous, so a slow store delays the accept that triggered it.
+	/// </remarks>
 	bool Save(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix);
 }

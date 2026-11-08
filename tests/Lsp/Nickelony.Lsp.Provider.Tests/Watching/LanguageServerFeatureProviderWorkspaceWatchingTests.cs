@@ -838,12 +838,13 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 
 		public void CaptureTrackedSnapshot(CancellationToken cancellationToken) { }
 
-		public IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() => new Dictionary<string, FileSnapshotEntry>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
+		public IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() =>
+			new Dictionary<string, FileSnapshotEntry>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
 		public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken)
 		{
 			CaptureStarted.Set();
-			ReleaseCapture.Wait(TimeSpan.FromSeconds(10));
+			ReleaseCapture.Wait(TimeSpan.FromSeconds(10), cancellationToken);
 			CaptureCompleted.Set();
 
 			return new Dictionary<string, FileSnapshotEntry>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
@@ -854,7 +855,10 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		public FileChangeBatch BuildDeltaBatch(
 			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
-		) => new([]);
+		)
+		{
+			return new([]);
+		}
 
 		public void Dispose()
 		{

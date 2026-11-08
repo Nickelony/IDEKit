@@ -118,7 +118,13 @@ public sealed class FuzzyMatcher
 			return false;
 		}
 
-		match = new FuzzyMatch(score, kind, labelRanges: MatchRangeConversion.ToRanges(labelPositions), descriptionRanges: MatchRangeConversion.ToRanges(descriptionPositions));
+		match = new FuzzyMatch(
+			score,
+			kind,
+			labelRanges: MatchRangeConversion.ToRanges(labelPositions),
+			descriptionRanges: MatchRangeConversion.ToRanges(descriptionPositions)
+		);
+
 		return true;
 	}
 
@@ -203,13 +209,7 @@ public sealed class FuzzyMatcher
 		};
 	}
 
-	private int ScoreCandidate(
-		string label,
-		string? description,
-		List<int>? labelPositions,
-		List<int>? descriptionPositions,
-		out FuzzyMatchKind kind
-	)
+	private int ScoreCandidate(string label, string? description, List<int>? labelPositions, List<int>? descriptionPositions, out FuzzyMatchKind kind)
 	{
 		kind = FuzzyMatchKind.None;
 
@@ -325,14 +325,7 @@ public sealed class FuzzyMatcher
 	}
 
 	// The band is the base that a match of the piece adds to its character score: 0 for the description, then the label threshold or the prefix one.
-	private int ScorePiece(
-		Piece piece,
-		string label,
-		string? description,
-		List<int>? labelPositions,
-		List<int>? descriptionPositions,
-		out int band
-	)
+	private int ScorePiece(Piece piece, string label, string? description, List<int>? labelPositions, List<int>? descriptionPositions, out int band)
 	{
 		band = 0;
 

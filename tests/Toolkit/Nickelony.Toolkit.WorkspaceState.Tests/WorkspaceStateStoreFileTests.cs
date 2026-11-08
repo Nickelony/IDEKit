@@ -267,11 +267,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 		Directory.CreateDirectory(store.StateFolderPath);
 
-		await File.WriteAllBytesAsync(
-			PathOf(store, "entries.json"),
-			[0xEF, 0xBB, 0xBF, .. "{\"Entries\":{\"a\":1}}"u8.ToArray()],
-			Token
-		);
+		await File.WriteAllBytesAsync(PathOf(store, "entries.json"), [0xEF, 0xBB, 0xBF, .. "{\"Entries\":{\"a\":1}}"u8.ToArray()], Token);
 
 		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync("entries.json", typeInfo, cancellationToken: Token);
 

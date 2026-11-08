@@ -162,7 +162,7 @@ public sealed class KeyDisplayProfileTests
 	{
 		var source = new Dictionary<KeyCode, string> { [KeyCode.S] = "s", [KeyCode.K] = null! };
 
-		var exception = Assert.ThrowsExactly<ArgumentException>(() => KeyDisplayProfile.Default with { KeyTextOverrides = source });
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => KeyDisplayProfile.Default with { KeyTextOverrides = source });
 
 		Assert.Contains(nameof(KeyCode.K), exception.Message);
 	}

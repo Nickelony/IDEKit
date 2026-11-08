@@ -31,8 +31,7 @@ public sealed class UiDispatcherTests
 #endif
 
 	[TestMethod]
-	public void From_NullDispatcher_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => UiDispatcher.From(null!));
+	public void From_NullDispatcher_ThrowsArgumentNullException() => Assert.ThrowsExactly<ArgumentNullException>(() => UiDispatcher.From(null!));
 
 	[TestMethod]
 	public void FromCurrent_AdaptsTheCurrentThreadsDispatcher()
@@ -50,6 +49,7 @@ public sealed class UiDispatcherTests
 		// A dispatcher stays attached to its pool thread, so a thread that an earlier test gave one is held busy
 		// until a thread without one runs the check.
 		var release = new ManualResetEventSlim();
+
 		Exception? failure = null;
 		bool checkedOnACleanThread = false;
 
@@ -65,6 +65,7 @@ public sealed class UiDispatcherTests
 					{
 						completion.SetResult(false);
 						release.Wait();
+
 						return;
 					}
 
@@ -113,11 +114,9 @@ public sealed class UiDispatcherTests
 	public void FromCurrent_OnADedicatedThreadWithNoDispatcherYet_AdaptsTheDispatcherItCreates()
 	{
 		bool hasAccess = RunOnAnotherThread(static () => UiDispatcher.FromCurrent().CheckAccess());
-
 		Assert.IsTrue(hasAccess);
 	}
-
-#endif
+#endif // !AVALONIAASYNCCOORDINATION
 	[TestMethod]
 	public void Members_NullCallback_ThrowArgumentNullException()
 	{
@@ -249,8 +248,7 @@ public sealed class UiDispatcherTests
 		Assert.IsInstanceOfType<OperationCanceledException>(failure);
 		Assert.IsFalse(ran);
 	}
-
-#endif
+#endif // !AVALONIAASYNCCOORDINATION
 	[TestMethod]
 	public void Invoke_FromAnotherThreadWithAResult_ReturnsItToTheCaller()
 	{
@@ -483,8 +481,7 @@ public sealed class UiDispatcherTests
 
 		return dispatcher;
 	}
-
-#endif
+#endif // !AVALONIAASYNCCOORDINATION
 	private static Exception? Capture(Action action)
 	{
 		try

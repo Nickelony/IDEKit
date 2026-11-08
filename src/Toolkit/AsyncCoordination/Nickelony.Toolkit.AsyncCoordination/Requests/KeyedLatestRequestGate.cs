@@ -29,7 +29,6 @@ public sealed class KeyedLatestRequestGate<TKey>
 	public KeyedLatestRequestGate(IEqualityComparer<TKey> comparer)
 	{
 		ArgumentNullException.ThrowIfNull(comparer);
-
 		_requests = new Dictionary<TKey, CancellationTokenSource>(comparer);
 	}
 

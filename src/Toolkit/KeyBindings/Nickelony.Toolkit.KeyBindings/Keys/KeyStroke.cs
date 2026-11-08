@@ -123,10 +123,11 @@ public readonly record struct KeyStroke
 	/// </param>
 	/// <returns><see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// This is an input grammar for typed text, not the persisted override format, and a stroke round-trips through <c>KeyDisplayTextFormatter.Default</c>.
-	/// A <c>DesktopKeyDisplayTextFormatter</c>, over any profile, renders keypad keys as text such as <c>NumPad 0</c> or <c>Num 0</c>,
-	/// and a platform profile renders <c>Esc</c> and <c>/</c>; the parser reads none of them.
-	/// The stroke grammar is in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md">key bindings guide</see>.
+	/// This is an input grammar for typed text, not the persisted override format,
+	/// and a stroke round-trips through <c>KeyDisplayTextFormatter.Default</c>. A <c>DesktopKeyDisplayTextFormatter</c>,
+	/// over any profile, renders keypad keys as text such as <c>NumPad 0</c> or <c>Num 0</c>,
+	/// and a platform profile renders <c>Esc</c> and <c>/</c>; the parser reads none of them. The stroke grammar
+	/// is in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md">key bindings guide</see>.
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyStroke keyStroke)
 	{

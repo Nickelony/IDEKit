@@ -347,7 +347,7 @@ public sealed class KeyRepeatGateTests
 			using var rig = new GateRig();
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 
-			KeyEventArgs UnboundKeyDown() => TestKeyEvents.CreateKeyDown(Key.Q, AvaloniaKeyModifiers.Control);
+			static KeyEventArgs UnboundKeyDown() => TestKeyEvents.CreateKeyDown(Key.Q, AvaloniaKeyModifiers.Control);
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(UnboundKeyDown(), null, rig.Gate));
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(UnboundKeyDown(), null, rig.Gate));
@@ -365,8 +365,16 @@ public sealed class KeyRepeatGateTests
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 			var options = new KeyDownHandlingOptions { ConsumeRepeatOfConsumedPress = false };
 
-			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate, options));
-			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate, options));
+			Assert.AreEqual(
+				KeyStrokeDispatchOutcome.Dispatched,
+				dispatcher.HandleKeyDown(e: SaveKeyDown(), context: null, repeatGate: rig.Gate, options)
+			);
+
+			Assert.AreEqual(
+				KeyStrokeDispatchOutcome.NotHandled,
+				dispatcher.HandleKeyDown(e: SaveKeyDown(), context: null, repeatGate: rig.Gate, options)
+			);
+
 			Assert.HasCount(1, ran);
 		});
 	}
@@ -415,7 +423,7 @@ public sealed class KeyRepeatGateTests
 			rig.Release(Key.S);
 
 			// The same key without the binding's modifier is a new, unbound press whose repeats must reach the focused control.
-			KeyEventArgs Plain() => TestKeyEvents.CreateKeyDown(Key.S);
+			static KeyEventArgs Plain() => TestKeyEvents.CreateKeyDown(Key.S);
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(Plain(), null, rig.Gate));
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(Plain(), null, rig.Gate));
@@ -431,7 +439,7 @@ public sealed class KeyRepeatGateTests
 			using var rig = new GateRig();
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
 
-			KeyEventArgs Stroke() => TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control);
+			static KeyEventArgs Stroke() => TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control);
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(Stroke(), null, rig.Gate));
 			Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(Stroke(), null, rig.Gate));
@@ -485,8 +493,10 @@ public sealed class KeyRepeatGateTests
 		AvaloniaToolkitTestHost.Run(() =>
 		{
 			using var rig = new GateRig();
+
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 			KeyEventArgs handled = SaveKeyDown();
+
 			handled.Handled = true;
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(handled, null, rig.Gate));

@@ -207,7 +207,10 @@ public sealed class CommandMcpServerListingTests
 
 	[TestMethod]
 	[DataRow("""{"id":"rooms.spin"}""", "NotFound: No command has the id 'rooms.spin'. Use list_commands to find an id.")]
-	[DataRow("""{"id":"rooms spin"}""", "InvalidArguments: 'id' holds whitespace or a control character, which no command id does. Use list_commands to find an id.")]
+	[DataRow(
+		"""{"id":"rooms spin"}""",
+		"InvalidArguments: 'id' holds whitespace or a control character, which no command id does. Use list_commands to find an id."
+	)]
 	[DataRow("""{}""", "InvalidArguments: 'id' is required. Use list_commands to find an id.")]
 	[DataRow("""{"id":""}""", "InvalidArguments: 'id' is required. Use list_commands to find an id.")]
 	[DataRow("""{"id":7}""", "InvalidArguments: 'id' must be a string.")]

@@ -22,9 +22,9 @@ public enum KeyStrokeDispatchOutcome
 
 	/// <summary>The stroke completed a bound chord and the dispatcher handed the command to the run callback.</summary>
 	/// <remarks>
-	/// The stroke is consumed. The outcome says that the command was handed on, not how its run ended: a run that is unavailable or fails reports
-	/// it to the host that owns the callback. A key-event adapter also reports this outcome for the repeat of a consumed press, which hands nothing
-	/// to the callback.
+	/// The stroke is consumed. The outcome says that the command was handed on, not how its run ended: a run that is unavailable
+	/// or fails reports it to the host that owns the callback. A key-event adapter also reports this outcome for the repeat of a consumed press,
+	/// which hands nothing to the callback.
 	/// </remarks>
 	Dispatched,
 }

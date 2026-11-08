@@ -6,11 +6,11 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
-/// The walk follows the watch specifications and includes hidden and system files because the file-system watcher observes
-/// them as well; every entry that carries the reparse-point attribute is excluded because a symbolic link or a junction can loop or lead out of the root.
-/// The exclusion goes by the attribute, so it also drops a cloud-sync placeholder or a deduplicated file, which Windows marks with it.
-/// Enumeration problems such as a directory that disappears mid-walk are contained and reported at debug level, so a walk does not throw
-/// for file-system races.
+/// The walk follows the watch specifications and includes hidden and system files because the file-system
+/// watcher observes them as well; every entry that carries the reparse-point attribute is excluded because a symbolic link or a junction
+/// can loop or lead out of the root. The exclusion goes by the attribute, so it also drops a cloud-sync placeholder or a deduplicated file,
+/// which Windows marks with it. Enumeration problems such as a directory that disappears mid-walk are contained and reported at debug level,
+/// so a walk does not throw for file-system races.
 /// </remarks>
 internal sealed class FileSnapshotWalker
 {
@@ -272,12 +272,12 @@ internal sealed class FileSnapshotWalker
 	{
 		// A writer or a deleter that holds the file must not drop its entry from the snapshot.
 		using var stream = new FileStream(
-			normalizedPath,
-			FileMode.Open,
-			FileAccess.Read,
-			FileShare.ReadWrite | FileShare.Delete,
+			path: normalizedPath,
+			mode: FileMode.Open,
+			access: FileAccess.Read,
+			share: FileShare.ReadWrite | FileShare.Delete,
 			bufferSize: 4096,
-			FileOptions.SequentialScan
+			options: FileOptions.SequentialScan
 		);
 
 		byte[] hash = stream.Length <= FingerprintSampleLength * 2 ? SHA256.HashData(stream) : HashHeadAndTailFingerprint(stream);

@@ -97,12 +97,14 @@ public sealed class KeyBindingOverrideCodecTests
 	public void BindingWithExactlyTheCap_ParsesToTheChord()
 	{
 		var stroke = new KeyStroke(KeyCode.A, KeyModifiers.None);
-		var chord = new KeyChord(Enumerable.Repeat(stroke, KeyChord.MaxStrokeCount).ToArray());
+		var chord = new KeyChord([.. Enumerable.Repeat(stroke, KeyChord.MaxStrokeCount)]);
 
 		Assert.AreEqual(chord, s_codec.ParseBinding(KeyBindingOverrideCodec.CreateBinding(chord), "Save", logDiagnostics: false));
 	}
 
-	/// <summary>Pins that an oversized binding is skipped before any stroke is parsed, so a hostile document costs a count and no allocation.</summary>
+	/// <summary>
+	/// Pins that an oversized binding is skipped before any stroke is parsed, so a hostile document costs a count and no allocation.
+	/// </summary>
 	[TestMethod]
 	public void BindingPastTheCap_IsSkippedAndLogsTheEvent()
 	{

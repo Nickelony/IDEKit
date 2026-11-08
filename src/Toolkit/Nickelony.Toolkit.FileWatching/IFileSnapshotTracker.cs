@@ -31,8 +31,8 @@ public interface IFileSnapshotTracker
 	/// <returns>The newly captured snapshot as a caller-owned clone that later tracked changes cannot mutate.</returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
 	/// <remarks>
-	/// An implementation observes the token while it walks and leaves the tracked snapshot as it was when it is canceled. A capture that
-	/// already published is complete, so the token cannot undo it.
+	/// An implementation observes the token while it walks and leaves the tracked snapshot as it was when it is canceled.
+	/// A capture that already published is complete, so the token cannot undo it.
 	/// </remarks>
 	IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken);
 

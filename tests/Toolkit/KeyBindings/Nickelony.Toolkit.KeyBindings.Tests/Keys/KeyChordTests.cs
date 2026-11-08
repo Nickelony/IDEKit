@@ -76,7 +76,7 @@ public sealed class KeyChordTests
 	[TestMethod]
 	public void Constructor_ExactlyTheCap_BuildsTheChord()
 	{
-		KeyStroke[] strokes = Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount).ToArray();
+		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount)];
 
 		var chord = new KeyChord(strokes);
 
@@ -86,7 +86,7 @@ public sealed class KeyChordTests
 	[TestMethod]
 	public void Constructor_OneStrokePastTheCap_ThrowsAndNamesTheCap()
 	{
-		KeyStroke[] strokes = Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1).ToArray();
+		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1)];
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(strokes));
 
@@ -96,7 +96,7 @@ public sealed class KeyChordTests
 	[TestMethod]
 	public void Constructor_FromSpan_OneStrokePastTheCap_Throws()
 	{
-		KeyStroke[] strokes = Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1).ToArray();
+		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1)];
 		Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(new ReadOnlySpan<KeyStroke>(strokes)));
 	}
 

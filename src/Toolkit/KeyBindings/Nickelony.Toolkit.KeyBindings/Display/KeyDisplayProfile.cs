@@ -16,8 +16,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries.
 /// </para>
 /// <para>
-/// A label, a separator and the numeric keypad prefix are never <see langword="null"/>, and an empty string is accepted for each. A text override is
-/// never <see langword="null"/> either.
+/// A label, a separator and the numeric keypad prefix are never <see langword="null"/>, and an empty string is accepted for each. A text override
+/// is never <see langword="null"/> either.
 /// </para>
 /// </remarks>
 public sealed record KeyDisplayProfile

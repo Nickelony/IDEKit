@@ -101,7 +101,10 @@ public sealed class CommandMcpServerExposureTests
 		Assert.IsEmpty(host.Ran, "An invalid id starts no run.");
 
 		Assert.IsFalse(
-			logger.Messages.Any(message => message.Contains("probe", StringComparison.Ordinal) || message.Contains("injected", StringComparison.Ordinal)),
+			logger.Messages.Any(message =>
+				message.Contains("probe", StringComparison.Ordinal) || message.Contains("injected", StringComparison.Ordinal)
+			),
+
 			"The raw id reaches no log line."
 		);
 	}
