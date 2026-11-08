@@ -8,7 +8,7 @@ public enum FuzzyMatchMode
 {
 	/// <summary>The label is a name, such as a command title, and the description is an optional qualifier.</summary>
 	/// <remarks>
-	/// The query matches the label first; when it does not, the description and the label are matched as one text with a space between them.
+	/// The query matches the label first; when it does not, the description followed directly by the label is matched as one text.
 	/// </remarks>
 	Text = 0,
 

@@ -5,7 +5,7 @@
 		<RootNamespace>Nickelony.Toolkit.AsyncCoordination.Avalonia</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.AsyncCoordination.Avalonia</AssemblyName>
 		<PackageId>Nickelony.Toolkit.AsyncCoordination.Avalonia</PackageId>
-		<Description>Avalonia adapter for the UI-dispatcher contract of Nickelony.Toolkit.AsyncCoordination: it wraps an Avalonia Dispatcher as an IUiDispatcher, so the command runner, the quick pick and the other toolkit packages marshal to the UI thread of an Avalonia application with no code editor.</Description>
+		<Description>Avalonia adapter for the UI-dispatcher contract of Nickelony.Toolkit.AsyncCoordination: it wraps an Avalonia Dispatcher as an IUiDispatcher, so the command runner and any other component that takes one marshal to the UI thread of an Avalonia application with no code editor.</Description>
 		<PackageTags>avalonia;dispatcher;ui-thread;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

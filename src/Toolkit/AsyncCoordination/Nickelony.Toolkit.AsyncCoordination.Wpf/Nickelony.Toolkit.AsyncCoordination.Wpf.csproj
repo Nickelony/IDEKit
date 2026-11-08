@@ -5,7 +5,7 @@
 		<RootNamespace>Nickelony.Toolkit.AsyncCoordination.Wpf</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.AsyncCoordination.Wpf</AssemblyName>
 		<PackageId>Nickelony.Toolkit.AsyncCoordination.Wpf</PackageId>
-		<Description>WPF adapter for the UI-dispatcher contract of Nickelony.Toolkit.AsyncCoordination: it wraps a WPF Dispatcher as an IUiDispatcher, so the command runner, the quick pick and the other toolkit packages marshal to the UI thread of a WPF application with no code editor.</Description>
+		<Description>WPF adapter for the UI-dispatcher contract of Nickelony.Toolkit.AsyncCoordination: it wraps a WPF Dispatcher as an IUiDispatcher, so the command runner and any other component that takes one marshal to the UI thread of a WPF application with no code editor.</Description>
 		<PackageTags>wpf;dispatcher;ui-thread;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

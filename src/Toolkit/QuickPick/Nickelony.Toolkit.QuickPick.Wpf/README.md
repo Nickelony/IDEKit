@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package depends on `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.FuzzyMatching` and WPF and targets `net8.0-windows`. It needs no editor control.
+It targets `net8.0-windows` and needs no editor control.
 
 ## Getting started
 

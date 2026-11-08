@@ -1,7 +1,7 @@
 # Nickelony.Toolkit.Subprocess
 
 **Run-to-completion external-process execution** for compiler, formatter, linter, and generator integration,
-and a guard that ends a child process with its parent, targeting `net8.0` with nullable reference types.
+and a guard that ends a child process with its parent on Windows only.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Subprocess.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Subprocess)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

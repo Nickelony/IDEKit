@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package depends on `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.FuzzyMatching` and Avalonia and targets `net8.0`. It needs no editor control.
+It targets `net8.0` and needs no editor control.
 
 ## Getting started
 
@@ -41,6 +41,7 @@ controller.Dispose();
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) give the range.
 - **The window follows the session.** It opens when the controller opens a session and closes when it ends, and disposing the presenter closes the window without ending the session.
 - **A lost focus ends the session.** The session also ends when the host window deactivates, and the focus returns to the control that held it.
+- **The controller needs a synchronization context.** The UI thread of an Avalonia host has one after the application has started, so the host builds the controller after that.
 - **The look is a `QuickPickTheme`.** The default is a fixed light palette, and `ItemTemplate` replaces the row template.
 
 The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-window) owns the keys, the rows and the end of a session.

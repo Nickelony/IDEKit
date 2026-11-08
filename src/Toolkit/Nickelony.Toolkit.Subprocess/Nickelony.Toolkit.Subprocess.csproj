@@ -3,7 +3,7 @@
 		<RootNamespace>Nickelony.Toolkit.Subprocess</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.Subprocess</AssemblyName>
 		<PackageId>Nickelony.Toolkit.Subprocess</PackageId>
-		<Description>Run-to-completion external-process execution for compiler, formatter, linter, and generator integration, and a guard that ends a child process with its parent.</Description>
+		<Description>Run-to-completion external-process execution for compiler, formatter, linter, and generator integration, and a guard that ends a child process with its parent on Windows only.</Description>
 		<PackageTags>process;process-runner;batch;compiler;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
