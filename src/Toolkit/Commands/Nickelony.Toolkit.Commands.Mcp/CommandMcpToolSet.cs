@@ -461,15 +461,14 @@ internal sealed class CommandMcpToolSet(
 			return false;
 		}
 
-		if (text.Length > CommandDescriptor.MaxIdLength)
+		// The id of an agent is logged and echoed only after it passes.
+		if (!CommandDescriptor.IsValidId(text))
 		{
-			problem = $"'id' is longer than {CommandDescriptor.MaxIdLength} characters, the longest a command id can be.";
-			return false;
-		}
+			problem =
+				text.Length > CommandDescriptor.MaxIdLength
+					? $"'id' is longer than {CommandDescriptor.MaxIdLength} characters, the longest a command id can be."
+					: "'id' holds whitespace or a control character, which no command id does. Use list_commands to find an id.";
 
-		if (!IsValidId(text))
-		{
-			problem = "'id' holds whitespace or a control character, which no command id does. Use list_commands to find an id.";
 			return false;
 		}
 
@@ -478,9 +477,6 @@ internal sealed class CommandMcpToolSet(
 
 		return true;
 	}
-
-	// The rule repeats the one of the command catalog, because this project cannot reach it. The id of an agent is logged and echoed only after it passes.
-	private static bool IsValidId(string id) => !id.Any(character => char.IsWhiteSpace(character) || char.IsControl(character));
 
 	private static bool TryGetOffset(IDictionary<string, JsonElement> arguments, out int offset, out string? problem)
 	{

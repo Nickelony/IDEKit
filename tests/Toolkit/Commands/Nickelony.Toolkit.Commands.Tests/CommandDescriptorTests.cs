@@ -46,6 +46,27 @@ public sealed class CommandDescriptorTests
 	}
 
 	[TestMethod]
+	[DataRow("rooms.rotate", true)]
+	[DataRow("a", true)]
+	[DataRow("r\u00f6\u00f6ms", true)]
+	[DataRow("", false)]
+	[DataRow(null, false)]
+	[DataRow("   ", false)]
+	[DataRow("rooms rotate", false)]
+	[DataRow("rooms\u0007rotate", false)]
+	[DataRow("rooms.rotate\u007f", false)]
+	[DataRow("\u0085rooms", false)]
+	[DataRow("rooms\u00a0rotate", false)]
+	public void IsValidId_ChecksTheCharacters(string? id, bool expected) => Assert.AreEqual(expected, CommandDescriptor.IsValidId(id));
+
+	[TestMethod]
+	public void IsValidId_AcceptsTheLongestLengthAndRefusesOneCharacterMore()
+	{
+		Assert.IsTrue(CommandDescriptor.IsValidId(new string('a', CommandDescriptor.MaxIdLength)));
+		Assert.IsFalse(CommandDescriptor.IsValidId(new string('a', CommandDescriptor.MaxIdLength + 1)));
+	}
+
+	[TestMethod]
 	public void Create_AnIdOfTheLongestLength_IsAcceptedAndOneCharacterMoreThrows()
 	{
 		CommandDescriptor longest = CommandDescriptor.Create<int>(

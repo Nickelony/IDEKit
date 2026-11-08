@@ -90,6 +90,7 @@ override Nickelony.Toolkit.Commands.CommandRunRequest.ToString() -> string!
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.ToString() -> string!
+static Nickelony.Toolkit.Commands.CommandDescriptor.IsValidId(string? id) -> bool
 static Nickelony.Toolkit.Commands.CommandDescriptor.MaxIdLength.get -> int
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TArguments, TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<TArguments, Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!

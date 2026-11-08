@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands;
@@ -13,6 +14,13 @@ public sealed class CommandDescriptor
 {
 	/// <summary>The length of the longest id a command takes, in characters.</summary>
 	public static int MaxIdLength { get; } = 256;
+
+	/// <summary>Tells whether a string can be the id of a command: one to <see cref="MaxIdLength"/> characters and no whitespace.</summary>
+	/// <remarks>
+	/// A control character is refused too. A host that takes an id from outside, such as a tool call, checks it here before it logs or echoes it.
+	/// </remarks>
+	public static bool IsValidId([NotNullWhen(true)] string? id) =>
+		!string.IsNullOrEmpty(id) && id.Length <= MaxIdLength && CommandRequestText.IsValidId(id);
 
 	private readonly CommandInvoker _invoker;
 	private readonly Func<string?>? _availability;
@@ -259,16 +267,16 @@ public sealed class CommandDescriptor
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(id);
 
-		if (!CommandRequestText.IsValidId(id))
+		if (!IsValidId(id))
 		{
 			throw new ArgumentException(
-				$"The command id '{id}' must not hold whitespace or a control character, so it stays one token wherever it is written.",
+				id.Length > MaxIdLength
+					? $"The command id must not be longer than {MaxIdLength} characters."
+					: $"The command id '{id}' must not hold whitespace or a control character, so it stays one token wherever it is written.",
+
 				nameof(id)
 			);
 		}
-
-		if (id.Length > MaxIdLength)
-			throw new ArgumentException($"The command id must not be longer than {MaxIdLength} characters.", nameof(id));
 
 		if (!Enum.IsDefined(kind))
 			throw new ArgumentException("The kind must be a defined value.", nameof(kind));
