@@ -1471,8 +1471,10 @@ and a live drive of both sample heads does it.
 offers a host no way to rank by another matcher. Add an optional init-only member of `QuickPickControllerOptions`
 that supplies the matcher, and keep `FuzzyMatcher` as the default. The member needs a public contract for a matcher,
 since a factory that returns the sealed class can only return the same engine: an interface in
-`Nickelony.Toolkit.FuzzyMatching` that offers `IsEmpty`, `TryMatch` and the `Score` overload that reports the `FuzzyMatchKind`, which `FuzzyMatcher` implements. The
-shape of that contract is a public design call, so it is settled before the member is added. Additive.
+`Nickelony.Toolkit.FuzzyMatching` that offers `IsEmpty`, `TryMatch` and the `Score` overload that reports the
+`FuzzyMatchKind`, which `FuzzyMatcher` implements. A host-written matcher cannot return a `FuzzyMatch` while its
+constructor is internal, so the entry also needs a public constructor, which is additive. The shape of that contract
+is a public design call, so it is settled before the member is added. Additive.
 
 Done when a test supplies a matcher and sees it ranked, and the quick-pick suites pass unchanged.
 

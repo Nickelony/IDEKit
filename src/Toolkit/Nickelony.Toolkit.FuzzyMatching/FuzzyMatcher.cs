@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 public sealed class FuzzyMatcher
 {
 	// A label match adds a base to its character score, a label that starts with the query adds a larger one, and a path that equals the query
-	// scores above everything.
+	// scores a fixed value, which its kind ranks first.
 	private const int LabelScoreThreshold = 1 << 16;
 	private const int LabelPrefixScoreThreshold = 1 << 17;
 	private const int IdentityScore = 1 << 18;
@@ -294,7 +294,7 @@ public sealed class FuzzyMatcher
 		return total;
 	}
 
-	// A sum of 0 matched the description only, a sum below the prefix band matched the label, and a larger sum matched a label that starts with the query.
+	// A sum of 0 matched the description only, a sum below the prefix band matched the label, and a sum of at least the prefix band matched a label that starts with the query or pieces whose bands add up to it.
 	private static FuzzyMatchKind KindOfBands(long bands)
 	{
 		if (bands == 0)

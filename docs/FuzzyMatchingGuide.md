@@ -57,10 +57,12 @@ character that continues a run, and a character whose case equals the query's. S
 `xhr` finds `XMLHttpRequest`.
 
 A match falls into one `FuzzyMatchKind`, from a match that needs the description up to a label that starts with the
-query and, in `FuzzyMatchMode.Path`, a query equal to the whole path. The kind classifies the sum of the bands of
-every query piece, so a query of several pieces reaches `LabelPrefix` when its summed bands do, as the scorer of VS
-Code sums them. A score alone does not keep the kinds apart, because a long match of a description can outscore a
-short match of a label, so a host that ranks matches compares the kind first and the score second.
+query and, in `FuzzyMatchMode.Path`, a query equal to the whole path. That order holds as written for a query of one
+piece. A piece adds no band for a match that needs the description, one band for a match in the label, and twice that
+for a match at the start of the label, and the kind classifies the sum of the bands of every piece, as the scorer of
+VS Code sums them. So a query of several pieces reaches `LabelPrefix` when its summed bands do, as when two pieces
+each match inside the label. A score alone does not keep the kinds apart, because a long match of a description can
+outscore a short match of a label, so a host that ranks matches compares the kind first and the score second.
 
 The scores follow the fuzzy scorer of VS Code, so a host that lists files or symbols ranks them the way that
 editor does. The remarks of `FuzzyMatcher` name the differences: how a description joins the label, the trailing
