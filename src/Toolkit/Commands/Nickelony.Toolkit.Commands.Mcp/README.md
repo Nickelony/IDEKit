@@ -62,7 +62,7 @@ The configuration of the agent names the executable and the flag, and it holds n
 - **A command carries a description.** `list_commands` shows `description` beside the title, so a command an agent can reach says what it does and when to prefer it.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`, a refused command answers `Refused` with the reason, and a run whose attachment holds more bytes than `CommandMcpServerOptions.MaxAttachmentBytes` answers `TooLarge`.
 - **One name serves one running instance.** `Start` throws an `IOException` for a name that another process of the user serves.
-- **The MCP SDK needs `Microsoft.Extensions.Logging.Abstractions` 10.0.13 or later.** A host that pins an older release centrally raises the pin.
+- **The MCP SDK needs a newer `Microsoft.Extensions.Logging.Abstractions` than an old central pin holds.** A host that pins an older release centrally raises the pin to the version that `ModelContextProtocol.Core` lists as its dependency.
 
 The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge) owns the tools, the threat model and the configuration of an agent.
 
