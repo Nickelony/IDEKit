@@ -33,6 +33,11 @@ internal sealed class CommandMcpToolSet(
 	/// </summary>
 	internal const int ListedDescriptionLength = 200;
 
+	/// <summary>The longest <c>id</c> a tool call accepts, so a call cannot make the bridge log or echo an arbitrarily long name.</summary>
+	internal const int MaxIdLength = 256;
+
+	private const int MaxKeyEchoLength = 64;
+
 	internal const string ListCommandsName = "list_commands";
 	internal const string DescribeCommandName = "describe_command";
 	internal const string RunCommandName = "run_command";
@@ -137,7 +142,8 @@ internal sealed class CommandMcpToolSet(
 	private CallToolResult ListCommands(IDictionary<string, JsonElement> arguments)
 	{
 		if (
-			!TryGetText(arguments, name: "filter", text: out string? filter, out string? problem)
+			!TryGetKnownKeys(arguments, tool: ListCommandsName, allowed: ["filter", "offset"], out string? problem)
+			|| !TryGetText(arguments, name: "filter", text: out string? filter, out problem)
 			|| !TryGetOffset(arguments, out int offset, out problem)
 		)
 		{
@@ -185,8 +191,13 @@ internal sealed class CommandMcpToolSet(
 
 	private CallToolResult DescribeCommand(IDictionary<string, JsonElement> arguments)
 	{
-		if (!TryGetId(arguments, out string? id, out string? problem))
-			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
+		if (
+			!TryGetKnownKeys(arguments, tool: DescribeCommandName, allowed: ["id"], out string? problem)
+			|| !TryGetId(arguments, out string? id, out problem)
+		)
+		{
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem!);
+		}
 
 		if (!TryFind(id, out CommandDescriptor? descriptor))
 			return NotFound(id);
@@ -220,8 +231,13 @@ internal sealed class CommandMcpToolSet(
 
 	private async ValueTask<CallToolResult> RunCommandAsync(IDictionary<string, JsonElement> arguments, CancellationToken cancellationToken)
 	{
-		if (!TryGetId(arguments, out string? id, out string? problem))
-			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
+		if (
+			!TryGetKnownKeys(arguments, tool: RunCommandName, allowed: ["id", "arguments"], out string? problem)
+			|| !TryGetId(arguments, out string? id, out problem)
+		)
+		{
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem!);
+		}
 
 		if (!TryFind(id, out CommandDescriptor? descriptor))
 			return NotFound(id);
@@ -402,6 +418,25 @@ internal sealed class CommandMcpToolSet(
 		return true;
 	}
 
+	// A key outside the schema is refused, because the schema says additionalProperties:false and a misspelled key would otherwise be dropped silently.
+	private static bool TryGetKnownKeys(IDictionary<string, JsonElement> arguments, string tool, string[] allowed, out string? problem)
+	{
+		string[] unknown = [.. arguments.Keys.Where(key => !allowed.Contains(key, StringComparer.Ordinal))];
+
+		if (unknown.Length == 0)
+		{
+			problem = null;
+			return true;
+		}
+
+		string names = string.Join(", ", unknown.Select(key => $"'{Cell(key, MaxKeyEchoLength)}'"));
+		string noun = unknown.Length == 1 ? "argument" : "arguments";
+
+		problem = $"The tool '{tool}' has no {noun} {names}. It takes: {string.Join(", ", allowed)}.";
+
+		return false;
+	}
+
 	private static bool TryGetId(IDictionary<string, JsonElement> arguments, out string id, out string problem)
 	{
 		id = string.Empty;
@@ -415,6 +450,12 @@ internal sealed class CommandMcpToolSet(
 		if (string.IsNullOrEmpty(text))
 		{
 			problem = "'id' is required. Use list_commands to find an id.";
+			return false;
+		}
+
+		if (text.Length > MaxIdLength)
+		{
+			problem = $"'id' is longer than {MaxIdLength} characters, which no command id is. Use list_commands to find an id.";
 			return false;
 		}
 

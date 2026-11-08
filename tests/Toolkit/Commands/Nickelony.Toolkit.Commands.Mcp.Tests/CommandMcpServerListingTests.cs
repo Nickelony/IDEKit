@@ -206,6 +206,51 @@ public sealed class CommandMcpServerListingTests
 	}
 
 	[TestMethod]
+	[DataRow("""{"filtr":"rooms"}""", "InvalidArguments: The tool 'list_commands' has no argument 'filtr'. It takes: filter, offset.")]
+	[DataRow("""{"Filter":"rooms","skip":1}""", "InvalidArguments: The tool 'list_commands' has no arguments 'Filter', 'skip'. It takes: filter, offset.")]
+	public async Task ListCommands_AKeyOutsideTheSchema_IsAnInvalidArgumentsErrorThatNamesTheAllowedKeys(string arguments, string expected)
+	{
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("list_commands", arguments);
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.AreEqual(expected, result.Text());
+	}
+
+	[TestMethod]
+	public async Task DescribeCommand_AKeyOutsideTheSchema_IsAnInvalidArgumentsErrorThatNamesTheAllowedKeys()
+	{
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("describe_command", """{"id":"rooms.list","name":"x"}""");
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.AreEqual("InvalidArguments: The tool 'describe_command' has no argument 'name'. It takes: id.", result.Text());
+	}
+
+	[TestMethod]
+	public async Task DescribeCommand_AnIdLongerThanTheLimit_IsAnInvalidArgumentsErrorAndTheLimitItselfIsFine()
+	{
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult tooLong = await client.CallAsync("describe_command", $$"""{"id":"{{new string('a', 257)}}"}""");
+		CallToolResult atLimit = await client.CallAsync("describe_command", $$"""{"id":"{{new string('a', 256)}}"}""");
+
+		Assert.AreEqual(true, tooLong.IsError);
+
+		Assert.AreEqual(
+			"InvalidArguments: 'id' is longer than 256 characters, which no command id is. Use list_commands to find an id.",
+			tooLong.Text()
+		);
+
+		Assert.StartsWith("NotFound: ", atLimit.Text());
+	}
+
+	[TestMethod]
 	[DataRow("""{"id":"rooms.spin"}""", "NotFound: No command has the id 'rooms.spin'. Use list_commands to find an id.")]
 	[DataRow(
 		"""{"id":"rooms spin"}""",

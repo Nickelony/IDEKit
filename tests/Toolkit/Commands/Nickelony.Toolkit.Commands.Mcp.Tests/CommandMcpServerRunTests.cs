@@ -139,6 +139,48 @@ public sealed class CommandMcpServerRunTests
 	}
 
 	[TestMethod]
+	[DataRow(
+		"""{"id":"rooms.rotate","argument":{"quarterTurns":1}}""",
+		"InvalidArguments: The tool 'run_command' has no argument 'argument'. It takes: id, arguments."
+	)]
+	[DataRow(
+		"""{"id":"rooms.rotate","args":{},"Id":"x"}""",
+		"InvalidArguments: The tool 'run_command' has no arguments 'args', 'Id'. It takes: id, arguments."
+	)]
+	public async Task RunCommand_AKeyOutsideTheSchema_IsAnInvalidArgumentsErrorThatNamesTheAllowedKeysAndRunsNothing(string arguments, string expected)
+	{
+		var commands = new RecordingMcpCommands();
+
+		await using var host = McpTestHost.Start(commands.All());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", arguments);
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.AreEqual(expected, result.Text());
+		Assert.AreEqual(0, commands.RotateRuns);
+		Assert.IsEmpty(host.Ran);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_AnIdLongerThanTheLimit_IsAnInvalidArgumentsErrorAndStartsNoRun()
+	{
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", $$"""{"id":"{{new string('a', 257)}}"}""");
+
+		Assert.AreEqual(true, result.IsError);
+
+		Assert.AreEqual(
+			"InvalidArguments: 'id' is longer than 256 characters, which no command id is. Use list_commands to find an id.",
+			result.Text()
+		);
+
+		Assert.IsEmpty(host.Ran);
+	}
+
+	[TestMethod]
 	[DataRow("""{"id":"rooms.rotate","arguments":{"quarterTurns":"x"}}""", "quarterTurns")]
 	[DataRow("""{"id":"rooms.rotate","arguments":{"quarterTurns":1,"room":[2]}}""", "room")]
 	[DataRow("""{"id":"rooms.rotate","arguments":{}}""", "quarterTurns")]

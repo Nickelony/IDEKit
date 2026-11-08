@@ -514,6 +514,9 @@ the user turns it on.
 An MCP client lists the tools at run time, so a later release can add a tool, as the
 [growth routes](ArchitectureGuide.md#growth-routes) say.
 
+A call with a key that the schema of the tool does not list, such as `argument` for `arguments`, or with an `id` longer
+than 256 characters, is an `InvalidArguments` error that names the keys the tool takes. The call runs nothing.
+
 A cell of the list holds the text of the host on one line: line breaks and runs of whitespace become one space and a
 `|` becomes `/`, so a title or a description cannot split a row or add a column.
 

@@ -32,7 +32,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 ## Batch 1 - Release holds and correctness
 
 - [x] **1.1 (QP-D1)** `CommandQuickPickProvider.CreateItem` sets `Tag = descriptor`; a test reads it back.
-- [ ] **1.2 (AC-C1, AC-S2)** `list_commands`, `describe_command` and `run_command` refuse an unknown top-level key and an
+- [x] **1.2 (AC-C1, AC-S2)** `list_commands`, `describe_command` and `run_command` refuse an unknown top-level key and an
   overlong `id` with `InvalidArguments` that names the allowed keys; tests cover a misspelled `arguments` and a
   257-character id.
 - [ ] **1.3 (AC-D3)** `CommandMcpPipe.cs` and `docs/CommandsGuide.md` say the pipe admits the owner of the process token,
