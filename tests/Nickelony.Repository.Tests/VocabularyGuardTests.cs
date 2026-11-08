@@ -145,7 +145,6 @@ public sealed class VocabularyGuardTests
 				"Placement",
 				"Preparation",
 				"Preselection",
-				"Read",
 				"Reason",
 				"Recovery",
 				"Reference",
