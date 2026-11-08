@@ -88,7 +88,13 @@ internal sealed class ConnectionSession
 		string trimmedLine = line.Trim();
 
 		if (trimmedLine.Length > MaxRecentStandardErrorLineLength)
-			trimmedLine = trimmedLine[..MaxRecentStandardErrorLineLength] + "...";
+		{
+			int kept = char.IsHighSurrogate(trimmedLine[MaxRecentStandardErrorLineLength - 1])
+				? MaxRecentStandardErrorLineLength - 1
+				: MaxRecentStandardErrorLineLength;
+
+			trimmedLine = trimmedLine[..kept] + "...";
+		}
 
 		lock (_recentStandardErrorSyncRoot)
 		{

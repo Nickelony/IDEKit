@@ -74,6 +74,28 @@ public sealed class ConnectionSessionTests
 	}
 
 	[TestMethod]
+	public void RecordStandardErrorLine_WhenTheCutWouldSplitASurrogatePair_DropsTheHighSurrogate()
+	{
+		ConnectionSession session = CreateSession();
+		string line = new string('x', MaxRetainedLineLength - 1) + "\U0001F600" + "tail";
+
+		session.RecordStandardErrorLine(line);
+
+		string? summary = session.GetRecentStandardErrorSummary();
+
+		Assert.IsNotNull(summary);
+		Assert.AreEqual(new string('x', MaxRetainedLineLength - 1) + "...", summary);
+
+		for (int i = 0; i < summary.Length; i++)
+		{
+			if (char.IsHighSurrogate(summary[i]))
+				Assert.IsTrue(i + 1 < summary.Length && char.IsLowSurrogate(summary[i + 1]), $"Lone high surrogate at {i}.");
+			else
+				Assert.IsFalse(char.IsLowSurrogate(summary[i]), $"Lone low surrogate at {i}.");
+		}
+	}
+
+	[TestMethod]
 	public void RecordStandardErrorLine_KeepsOnlyTheMostRecentLines()
 	{
 		ConnectionSession session = CreateSession();
