@@ -142,7 +142,7 @@ internal static class ScopeCorpusTestHelpers
 				if (part > 0 && random.Next(5) == 0)
 					selector.Add(">");
 
-				selector.Add(CollidingVocabulary[random.Next(CollidingVocabulary.Length)]);
+				selector.Add(s_collidingVocabulary[random.Next(s_collidingVocabulary.Length)]);
 			}
 
 			string scope = string.Join(' ', selector);
@@ -159,7 +159,7 @@ internal static class ScopeCorpusTestHelpers
 
 			rules.Add(
 				Rule(
-					index % 7 == 0 ? scope + ", " + CollidingVocabulary[random.Next(CollidingVocabulary.Length)] : scope,
+					index % 7 == 0 ? scope + ", " + s_collidingVocabulary[random.Next(s_collidingVocabulary.Length)] : scope,
 					foreground ?? string.Empty,
 					fontStyle
 				)
@@ -232,7 +232,7 @@ internal static class ScopeCorpusTestHelpers
 	}
 
 	/// <summary>The vocabulary of <see cref="CreateCollidingSelectorsTheme"/>: few names, nested and unnested, so selectors collide.</summary>
-	private static readonly string[] CollidingVocabulary = ["a", "a.b", "a.b.c", "d", "d.e", "x.y", "x", "source.k", "source"];
+	private static readonly string[] s_collidingVocabulary = ["a", "a.b", "a.b.c", "d", "d.e", "x.y", "x", "source.k", "source"];
 
 	private static TextMateTokenThemeRule Rule(string scope, string foreground, string? fontStyle = null)
 	{

@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 public sealed partial class SignatureHelpControllerTests
 {
-	private static readonly SignatureHelpControllerOptions OneMillisecondDebounce = SignatureHelpControllerOptions.Default with
+	private static readonly SignatureHelpControllerOptions s_oneMillisecondDebounce = SignatureHelpControllerOptions.Default with
 	{
 		RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
@@ -107,7 +107,7 @@ public sealed partial class SignatureHelpControllerTests
 	public void HandleCharacterTyped_ProviderWithoutTriggerCharacters_DoesNothing()
 	{
 		using var host = new SignatureHelpTestHost();
-		using SignatureHelpController controller = host.CreateController(OneMillisecondDebounce);
+		using SignatureHelpController controller = host.CreateController(s_oneMillisecondDebounce);
 
 		controller.HandleCharacterTyped('(');
 
@@ -175,7 +175,7 @@ public sealed partial class SignatureHelpControllerTests
 			provider,
 			hooks: host.CreateHooks(),
 			dispatcher: host.Dispatcher,
-			options: OneMillisecondDebounce
+			options: s_oneMillisecondDebounce
 		);
 	}
 

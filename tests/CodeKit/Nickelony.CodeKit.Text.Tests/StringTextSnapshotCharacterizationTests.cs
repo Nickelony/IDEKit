@@ -173,10 +173,10 @@ public sealed class StringTextSnapshotCharacterizationTests
 	[TestCategory("Performance")]
 	public void LargeDocument_ExposesCompleteLineMetadata()
 	{
-		const int LineCount = 40_000;
+		const int lineCount = 40_000;
 
-		string text = string.Concat(Enumerable.Repeat("local value = 1\n", LineCount));
-		string largerText = string.Concat(Enumerable.Repeat("local value = 1\n", LineCount * 4));
+		string text = string.Concat(Enumerable.Repeat("local value = 1\n", lineCount));
+		string largerText = string.Concat(Enumerable.Repeat("local value = 1\n", lineCount * 4));
 
 		// The snapshot materializes its line table on first line access; the scaling probe samples
 		// that first access at both sizes, so a quadratic build fails while a linear one stays near the
@@ -208,7 +208,7 @@ public sealed class StringTextSnapshotCharacterizationTests
 		ITextLine lastLine = snapshot.GetLineByNumber(snapshot.LineCount);
 
 		Assert.AreEqual(text.Length, snapshot.TextLength);
-		Assert.AreEqual(LineCount + 1, snapshot.LineCount);
+		Assert.AreEqual(lineCount + 1, snapshot.LineCount);
 		Assert.AreEqual(0, firstLine.Offset);
 		Assert.AreEqual("local value = 1", snapshot.GetText(firstLine.Offset, firstLine.Length));
 		Assert.AreEqual(text.Length, lastLine.Offset);

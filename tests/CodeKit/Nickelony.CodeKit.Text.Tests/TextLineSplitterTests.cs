@@ -6,12 +6,12 @@ public sealed class TextLineSplitterTests
 	[TestMethod]
 	public void SplitIncludingTerminators_KeepsEachTerminatorOnItsLine_SoTheLinesConcatenateToTheText()
 	{
-		const string Text = "one\r\ntwo\nthree\rfour";
+		const string text = "one\r\ntwo\nthree\rfour";
 
-		string[] lines = TextLineSplitter.SplitIncludingTerminators(Text);
+		string[] lines = TextLineSplitter.SplitIncludingTerminators(text);
 
 		Assert.AreSequenceEqual(["one\r\n", "two\n", "three\r", "four"], lines);
-		Assert.AreEqual(Text, string.Concat(lines));
+		Assert.AreEqual(text, string.Concat(lines));
 		Assert.AreSequenceEqual(["one\n", string.Empty], TextLineSplitter.SplitIncludingTerminators("one\n"));
 		Assert.AreSequenceEqual([string.Empty], TextLineSplitter.SplitIncludingTerminators(null));
 	}

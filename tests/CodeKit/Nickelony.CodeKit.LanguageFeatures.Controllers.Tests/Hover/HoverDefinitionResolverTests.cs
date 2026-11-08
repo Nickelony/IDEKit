@@ -233,16 +233,16 @@ public sealed class HoverDefinitionResolverTests
 	{
 		ITextSnapshot snapshot = CreateSnapshot();
 
-		Task<DefinitionLocation?> definitionResolver(DefinitionRequest _1, CancellationToken _2) =>
+		Task<DefinitionLocation?> ResolveDefinition(DefinitionRequest _1, CancellationToken _2) =>
 			Task.FromResult<DefinitionLocation?>(LocationAt(1));
 
-		Task<HoverInformation?> hoverResolver(HoverRequest _1, CancellationToken _2) =>
+		Task<HoverInformation?> ResolveHover(HoverRequest _1, CancellationToken _2) =>
 			Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "alpha" });
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			HoverDefinitionResolver.ResolveAsync(
 				definitionResolverAsync: null!,
-				hoverResolverAsync: hoverResolver,
+				hoverResolverAsync: ResolveHover,
 				DocumentId,
 				snapshot,
 				offset: 0,
@@ -252,7 +252,7 @@ public sealed class HoverDefinitionResolverTests
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: definitionResolver,
+				definitionResolverAsync: ResolveDefinition,
 				hoverResolverAsync: null!,
 				DocumentId,
 				snapshot,
@@ -263,8 +263,8 @@ public sealed class HoverDefinitionResolverTests
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: definitionResolver,
-				hoverResolverAsync: hoverResolver,
+				definitionResolverAsync: ResolveDefinition,
+				hoverResolverAsync: ResolveHover,
 				DocumentId,
 				snapshot: null!,
 				offset: 0,

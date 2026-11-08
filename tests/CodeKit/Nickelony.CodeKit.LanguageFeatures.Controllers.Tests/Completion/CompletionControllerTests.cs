@@ -302,7 +302,7 @@ public sealed partial class CompletionControllerTests
 	{
 		using var host = new CompletionControllerTestHost();
 
-		static CompletionEditorContext? capture() => null;
+		static CompletionEditorContext? Capture() => null;
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
@@ -316,7 +316,7 @@ public sealed partial class CompletionControllerTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
-				captureContext: capture,
+				captureContext: Capture,
 				documentId: null!,
 				provider: host.Provider,
 				presenter: host.Presenter,
@@ -326,7 +326,7 @@ public sealed partial class CompletionControllerTests
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new CompletionController(
-				captureContext: capture,
+				captureContext: Capture,
 				documentId: " ",
 				provider: host.Provider,
 				presenter: host.Presenter,
@@ -336,7 +336,7 @@ public sealed partial class CompletionControllerTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
-				captureContext: capture,
+				captureContext: Capture,
 				documentId: "id",
 				provider: null!,
 				presenter: host.Presenter,
@@ -346,7 +346,7 @@ public sealed partial class CompletionControllerTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
-				captureContext: capture,
+				captureContext: Capture,
 				documentId: "id",
 				provider: host.Provider,
 				presenter: null!,
@@ -355,7 +355,7 @@ public sealed partial class CompletionControllerTests
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CompletionController(captureContext: capture, documentId: "id", provider: host.Provider, presenter: host.Presenter, dispatcher: null!)
+			new CompletionController(captureContext: Capture, documentId: "id", provider: host.Provider, presenter: host.Presenter, dispatcher: null!)
 		);
 	}
 

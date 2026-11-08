@@ -175,11 +175,11 @@ public sealed class DocumentViewReloadHooksFactoryTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		static Task<DocumentConflictResolutionMode?> decide(DocumentReloadResult _1, CancellationToken _2) =>
+		static Task<DocumentConflictResolutionMode?> Decide(DocumentReloadResult _1, CancellationToken _2) =>
 			Task.FromResult<DocumentConflictResolutionMode?>(null);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(null!, fixture.Dispatcher, decide));
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(fixture.Coordinator, null!, decide));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(null!, fixture.Dispatcher, Decide));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(fixture.Coordinator, null!, Decide));
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(fixture.Coordinator, fixture.Dispatcher, null!));
 	}
 

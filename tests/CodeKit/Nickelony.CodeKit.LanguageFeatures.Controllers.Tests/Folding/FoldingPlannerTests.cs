@@ -27,11 +27,11 @@ public sealed class FoldingPlannerTests
 	[TestMethod]
 	public void Plan_ATextWithCrLfTerminators_ExcludesTheTerminatorOfEachBoundaryLine()
 	{
-		const string Text = "function f()\r\n  body\r\nend\r\n";
+		const string text = "function f()\r\n  body\r\nend\r\n";
 
-		FoldPlan fold = Assert.ContainsSingle(Plan(Text, new FoldingRange(0, 2)));
+		FoldPlan fold = Assert.ContainsSingle(Plan(text, new FoldingRange(0, 2)));
 
-		Assert.AreEqual("\r\n  body\r\nend", fold.Range.GetText(Text));
+		Assert.AreEqual("\r\n  body\r\nend", fold.Range.GetText(text));
 	}
 
 	[TestMethod]
@@ -84,41 +84,41 @@ public sealed class FoldingPlannerTests
 	[TestMethod]
 	public void Plan_ReturnsTheFoldsInStartOrder_WhateverTheOrderOfTheRanges()
 	{
-		const string Text = "a\nb\nc\nd\ne\nf\ng";
+		const string text = "a\nb\nc\nd\ne\nf\ng";
 
-		IReadOnlyList<FoldPlan> folds = Plan(Text, new FoldingRange(4, 6), new FoldingRange(0, 2));
+		IReadOnlyList<FoldPlan> folds = Plan(text, new FoldingRange(4, 6), new FoldingRange(0, 2));
 
 		Assert.AreSequenceEqual([1, 9], [.. folds.Select(fold => fold.Range.Offset)]);
-		Assert.AreSequenceEqual(["\nb\nc", "\nf\ng"], Folded(Text, folds));
+		Assert.AreSequenceEqual(["\nb\nc", "\nf\ng"], Folded(text, folds));
 	}
 
 	[TestMethod]
 	public void Plan_NestedRanges_KeepTheOuterBeforeTheInner()
 	{
-		const string Text = "a\nb\nc\nd\ne";
+		const string text = "a\nb\nc\nd\ne";
 
-		IReadOnlyList<FoldPlan> folds = Plan(Text, new FoldingRange(1, 3), new FoldingRange(0, 4));
+		IReadOnlyList<FoldPlan> folds = Plan(text, new FoldingRange(1, 3), new FoldingRange(0, 4));
 
-		Assert.AreSequenceEqual(["\nb\nc\nd\ne", "\nc\nd"], Folded(Text, folds));
+		Assert.AreSequenceEqual(["\nb\nc\nd\ne", "\nc\nd"], Folded(text, folds));
 	}
 
 	[TestMethod]
 	public void Plan_ANestedRangeThatEndsOnTheLastLineOfItsParent_IsKept()
 	{
-		const string Text = "a\nb\nc\nd";
-		Assert.HasCount(2, Plan(Text, new FoldingRange(0, 3), new FoldingRange(1, 3)));
+		const string text = "a\nb\nc\nd";
+		Assert.HasCount(2, Plan(text, new FoldingRange(0, 3), new FoldingRange(1, 3)));
 	}
 
 	[TestMethod]
 	public void Plan_ARangeThatStartsOnTheLineOfAnEarlierOne_IsDroppedAndTheFirstInProviderOrderStays()
 	{
-		const string Text = "a\nb\nc\nd\ne";
+		const string text = "a\nb\nc\nd\ne";
 
-		IReadOnlyList<FoldPlan> folds = Plan(Text, new FoldingRange(0, 4) { Kind = FoldingRangeKind.Comment }, new FoldingRange(0, 2));
+		IReadOnlyList<FoldPlan> folds = Plan(text, new FoldingRange(0, 4) { Kind = FoldingRangeKind.Comment }, new FoldingRange(0, 2));
 
 		Assert.AreEqual(FoldingRangeKind.Comment, Assert.ContainsSingle(folds).Kind);
 
-		folds = Plan(Text, new FoldingRange(0, 2), new FoldingRange(0, 4) { Kind = FoldingRangeKind.Comment });
+		folds = Plan(text, new FoldingRange(0, 2), new FoldingRange(0, 4) { Kind = FoldingRangeKind.Comment });
 
 		Assert.AreEqual(FoldingRangeKind.None, Assert.ContainsSingle(folds).Kind);
 	}
@@ -126,9 +126,9 @@ public sealed class FoldingPlannerTests
 	[TestMethod]
 	public void Plan_ARangeThatCrossesAnotherOne_IsDropped()
 	{
-		const string Text = "a\nb\nc\nd\ne\nf";
+		const string text = "a\nb\nc\nd\ne\nf";
 
-		IReadOnlyList<FoldPlan> folds = Plan(Text, new FoldingRange(0, 3), new FoldingRange(2, 5));
+		IReadOnlyList<FoldPlan> folds = Plan(text, new FoldingRange(0, 3), new FoldingRange(2, 5));
 
 		Assert.AreEqual(TextRange.FromBounds(1, 7), Assert.ContainsSingle(folds).Range);
 	}
@@ -136,9 +136,9 @@ public sealed class FoldingPlannerTests
 	[TestMethod]
 	public void Plan_ARangeThatStartsOnTheLastLineOfAnotherAndEndsAfterIt_IsDropped()
 	{
-		const string Text = "a\nb\nc\nd\ne\nf";
+		const string text = "a\nb\nc\nd\ne\nf";
 
-		IReadOnlyList<FoldPlan> folds = Plan(Text, new FoldingRange(0, 2), new FoldingRange(2, 4));
+		IReadOnlyList<FoldPlan> folds = Plan(text, new FoldingRange(0, 2), new FoldingRange(2, 4));
 
 		Assert.AreEqual(1, Assert.ContainsSingle(folds).Range.Offset);
 	}
@@ -146,9 +146,9 @@ public sealed class FoldingPlannerTests
 	[TestMethod]
 	public void Plan_SiblingsThatFollowEachOther_AreKept()
 	{
-		const string Text = "a\nb\nc\nd\ne\nf";
+		const string text = "a\nb\nc\nd\ne\nf";
 
-		IReadOnlyList<FoldPlan> folds = Plan(Text, new FoldingRange(0, 1), new FoldingRange(2, 3), new FoldingRange(4, 5));
+		IReadOnlyList<FoldPlan> folds = Plan(text, new FoldingRange(0, 1), new FoldingRange(2, 3), new FoldingRange(4, 5));
 
 		Assert.HasCount(3, folds);
 	}

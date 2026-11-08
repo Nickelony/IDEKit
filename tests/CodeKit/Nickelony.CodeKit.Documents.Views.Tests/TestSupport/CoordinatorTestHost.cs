@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 // single-threaded pump that runs actions on its own thread.
 internal sealed class CoordinatorTestHost : IAsyncDisposable
 {
-	private static readonly DocumentOpenOptions OpenOptions = new()
+	private static readonly DocumentOpenOptions s_openOptions = new()
 	{
 		NoBomEncodings = [TextEncoding.Utf8],
 		NewFileFormat = TestSnapshots.FileFormat,
@@ -104,7 +104,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 
 	public async Task<DocumentSnapshot> OpenViewAsync()
 	{
-		DocumentViewCoordinatorOpenResult result = await Coordinator.OpenWithViewAsync(DocumentPath, OpenOptions, View);
+		DocumentViewCoordinatorOpenResult result = await Coordinator.OpenWithViewAsync(DocumentPath, s_openOptions, View);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
 		return result.Snapshot!;
@@ -145,7 +145,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		{
 			try
 			{
-				attach.TrySetResult(await Coordinator.OpenWithViewAsync(DocumentPath, OpenOptions, view));
+				attach.TrySetResult(await Coordinator.OpenWithViewAsync(DocumentPath, s_openOptions, view));
 			}
 			catch (Exception exception)
 			{

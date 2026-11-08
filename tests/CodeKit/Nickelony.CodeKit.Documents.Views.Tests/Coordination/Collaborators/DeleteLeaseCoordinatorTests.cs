@@ -283,14 +283,14 @@ public sealed class DeleteLeaseCoordinatorTests
 
 		var observed = new List<string>();
 
-		Task<string> store()
+		Task<string> Store()
 		{
 			observed.Add($"leased:{view.EnterLeaseCount - view.ReleaseLeaseCount}");
 			return Task.FromResult("stored");
 		}
 
 		string result = await fixture
-			.Leases.RunAsync(PlanFor(views: [view], log, release: DeleteLeaseReleaseMode.BeforeViewUpdates, executeStore: store))
+			.Leases.RunAsync(PlanFor(views: [view], log, release: DeleteLeaseReleaseMode.BeforeViewUpdates, executeStore: Store))
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("stored:0", result);

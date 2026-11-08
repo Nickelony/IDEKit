@@ -14,10 +14,10 @@ public sealed class HoverControllerHooksTests
 	[TestMethod]
 	public void WithContextVersionProvider_ReplacesTheProviderAndKeepsEveryOtherHook()
 	{
-		static int original() => 1;
+		static int Original() => 1;
 		Func<int> replacement = static () => 2;
 
-		var hooks = new HoverControllerHooks { ShowHover = static (_, _, _) => { }, ContextVersionProvider = original };
+		var hooks = new HoverControllerHooks { ShowHover = static (_, _, _) => { }, ContextVersionProvider = Original };
 
 		// Every other init property of the group is set through reflection, so a hook added later is set here too and must come back from the copy.
 		PropertyInfo[] hookProperties = GetInitProperties();
@@ -43,7 +43,7 @@ public sealed class HoverControllerHooksTests
 		}
 
 		// The source group is not touched.
-		Assert.AreSame(original, hooks.ContextVersionProvider);
+		Assert.AreSame(Original, hooks.ContextVersionProvider);
 	}
 
 	[TestMethod]

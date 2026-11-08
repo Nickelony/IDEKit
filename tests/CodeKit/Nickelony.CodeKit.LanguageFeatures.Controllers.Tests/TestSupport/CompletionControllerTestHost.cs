@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
@@ -125,6 +126,7 @@ internal sealed class CompletionControllerTestHost : IDisposable
 		internal Task Started => _started.Task;
 
 		/// <summary>The answer to give to <see cref="ScriptedCompletionProvider.Answer"/>.</summary>
+		[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The method binds to the provider answer delegate, so the signature must stay.")]
 		internal async Task<IReadOnlyList<CompletionItem>> AnswerAsync(CompletionRequest request, CancellationToken cancellationToken)
 		{
 			Token = cancellationToken;

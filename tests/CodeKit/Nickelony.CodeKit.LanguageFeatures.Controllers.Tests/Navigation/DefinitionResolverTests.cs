@@ -178,7 +178,7 @@ public sealed class DefinitionResolverTests
 	{
 		ITextSnapshot snapshot = CreateSnapshot();
 
-		static Task<DefinitionLocation?> definitionResolver(DefinitionRequest _1, CancellationToken _2) =>
+		static Task<DefinitionLocation?> ResolveDefinition(DefinitionRequest _1, CancellationToken _2) =>
 			Task.FromResult<DefinitionLocation?>(LocationAt(1));
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
@@ -193,7 +193,7 @@ public sealed class DefinitionResolverTests
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			DefinitionResolver.ResolveFromSymbolAsync(
-				definitionResolverAsync: definitionResolver,
+				definitionResolverAsync: ResolveDefinition,
 				DocumentId,
 				snapshot: null!,
 				symbolName: "alpha",
@@ -213,7 +213,7 @@ public sealed class DefinitionResolverTests
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			DefinitionResolver.ResolveAtOffsetAsync(
-				definitionResolverAsync: definitionResolver,
+				definitionResolverAsync: ResolveDefinition,
 				DocumentId,
 				snapshot: null!,
 				offset: 0,

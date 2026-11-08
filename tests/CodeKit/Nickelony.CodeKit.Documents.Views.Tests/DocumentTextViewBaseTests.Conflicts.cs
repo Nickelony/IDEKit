@@ -67,12 +67,12 @@ public sealed partial class DocumentTextViewBaseTests
 			TestContext.CancellationToken
 		);
 
-		const string Merged = "ONE\ntwo\nTHREE\n";
+		const string merged = "ONE\ntwo\nTHREE\n";
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
-		Assert.AreEqual(Merged, published.Snapshot?.Content);
-		Assert.AreEqual(Merged, first.Text);
-		Assert.AreEqual(Merged, second.Text);
+		Assert.AreEqual(merged, published.Snapshot?.Content);
+		Assert.AreEqual(merged, first.Text);
+		Assert.AreEqual(merged, second.Text);
 		Assert.IsFalse(first.HasPendingEdits);
 		Assert.IsFalse(second.HasPendingEdits);
 		Assert.IsFalse(second.HasConflict);
@@ -83,8 +83,8 @@ public sealed partial class DocumentTextViewBaseTests
 	[DataRow(false)]
 	public async Task TwoViews_TypingAtTheSamePlace_ReportAConflict_AndEachResolutionLeavesOneTextEverywhere(bool keepsViewText)
 	{
-		const string FirstText = "base\nline typed in first\n";
-		const string SecondText = "base\nline typed in second\n";
+		const string firstText = "base\nline typed in first\n";
+		const string secondText = "base\nline typed in second\n";
 
 		await using var host = new CoordinatorTestHost();
 		File.WriteAllText(host.DocumentPath, "base\n");
@@ -109,8 +109,8 @@ public sealed partial class DocumentTextViewBaseTests
 		int conflictChanges = 0;
 		second.ConflictChanged += (_, _) => conflictChanges++;
 
-		first.Type(FirstText);
-		second.Type(SecondText);
+		first.Type(firstText);
+		second.Type(secondText);
 
 		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(
 			host.DocumentPath,
@@ -123,9 +123,9 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(second.HasConflict);
 		Assert.AreEqual(1, conflictChanges);
 		Assert.IsTrue(host.Store.TryGetSnapshot(host.DocumentPath, out DocumentSnapshot? current));
-		Assert.AreEqual(FirstText, current.Content);
-		Assert.AreEqual(FirstText, first.Text);
-		Assert.AreEqual(SecondText, second.Text);
+		Assert.AreEqual(firstText, current.Content);
+		Assert.AreEqual(firstText, first.Text);
+		Assert.AreEqual(secondText, second.Text);
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await host.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(current.Identity, current.OnDiskStamp),
@@ -139,7 +139,7 @@ public sealed partial class DocumentTextViewBaseTests
 		else
 			second.TakeStoreText();
 
-		string expected = keepsViewText ? SecondText : FirstText;
+		string expected = keepsViewText ? secondText : firstText;
 
 		Assert.IsFalse(second.HasConflict);
 		Assert.AreEqual(2, conflictChanges);
@@ -156,7 +156,7 @@ public sealed partial class DocumentTextViewBaseTests
 	[TestMethod]
 	public async Task TakeStoreText_AfterTheStoreChangedAgain_ShowsTheNewestText()
 	{
-		const string Newest = "base\nline typed in first\nmore\n";
+		const string newest = "base\nline typed in first\nmore\n";
 
 		await using var host = new CoordinatorTestHost();
 		File.WriteAllText(host.DocumentPath, "base\n");
@@ -186,15 +186,15 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(second.HasConflict);
 
 		// The conflicted view skips the refresh of this publication, so it still holds the text of the conflict.
-		first.Type(Newest);
+		first.Type(newest);
 		await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, TestContext.CancellationToken);
 		second.TakeStoreText();
 
 		Assert.IsFalse(second.HasConflict);
 		Assert.IsFalse(second.HasPendingEdits);
-		Assert.AreEqual(Newest, second.Text);
+		Assert.AreEqual(newest, second.Text);
 		Assert.IsTrue(host.Store.TryGetSnapshot(host.DocumentPath, out DocumentSnapshot? current));
-		Assert.AreEqual(Newest, current.Content);
+		Assert.AreEqual(newest, current.Content);
 	}
 
 	[TestMethod]

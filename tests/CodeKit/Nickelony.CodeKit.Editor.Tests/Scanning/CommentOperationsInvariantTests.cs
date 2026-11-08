@@ -23,13 +23,13 @@ public sealed class CommentOperationsInvariantTests
 	[TestCategory("Performance")]
 	public void FindComment_LongQuoteRunInsideARawString_ScansWithoutQuadraticRescan()
 	{
-		const int QuoteCount = 200_000;
+		const int quoteCount = 200_000;
 
 		// The opening run itself becomes the raw-string delimiter, so every following quote of the
 		// run is string content. A scanner that rescans the shrinking run from every quote compares
-		// about QuoteCount^2 / 2 characters (2 x 10^10 here); the single-pass run skip stays linear.
-		string text = new string('"', QuoteCount) + "x; // not a comment";
-		string largerText = new string('"', QuoteCount * 4) + "x; // not a comment";
+		// about quoteCount^2 / 2 characters (2 x 10^10 here); the single-pass run skip stays linear.
+		string text = new string('"', quoteCount) + "x; // not a comment";
+		string largerText = new string('"', quoteCount * 4) + "x; // not a comment";
 
 		// Warm both shapes once so JIT and first-use allocations stay out of the sampled runs.
 		_ = CommentOperations.FindComment(text, s_cStyle);
@@ -102,10 +102,10 @@ public sealed class CommentOperationsInvariantTests
 	[TestCategory("Performance")]
 	public void MaskComments_LargeDocument_PreservesLengthAndLineStructure()
 	{
-		const int LineCount = 20_000;
+		const int lineCount = 20_000;
 
-		string text = string.Concat(Enumerable.Repeat("local value = 1 // note\n", LineCount));
-		string largerText = string.Concat(Enumerable.Repeat("local value = 1 // note\n", LineCount * 4));
+		string text = string.Concat(Enumerable.Repeat("local value = 1 // note\n", lineCount));
+		string largerText = string.Concat(Enumerable.Repeat("local value = 1 // note\n", lineCount * 4));
 
 		// Warm both shapes once so JIT and first-use allocations stay out of the sampled runs.
 		_ = CommentOperations.MaskComments(text, s_cStyle);
@@ -114,7 +114,7 @@ public sealed class CommentOperationsInvariantTests
 		string masked = CommentOperations.MaskComments(text, s_cStyle);
 
 		Assert.AreEqual(text.Length, masked.Length);
-		Assert.AreEqual(LineCount, masked.Count(character => character == '\n'));
+		Assert.AreEqual(lineCount, masked.Count(character => character == '\n'));
 		Assert.IsNull(CommentOperations.FindComment(masked, s_cStyle));
 
 		string largerMasked = CommentOperations.MaskComments(largerText, s_cStyle);

@@ -63,24 +63,24 @@ public sealed class DocumentSymbolOutlineHooksTests
 	[TestMethod]
 	public void WithEverySelector_KeepsTheSuppliedSelectors()
 	{
-		static object? dataSelector(string text) => text.Length;
-		static TextRange? rangeSelector(string _) => new TextRange(0, 1);
-		static TextRange? selectionRangeSelector(string _) => new TextRange(0, 1);
-		static string? detailSelector(string _) => "detail";
+		static object? DataSelector(string text) => text.Length;
+		static TextRange? RangeSelector(string _) => new TextRange(0, 1);
+		static TextRange? SelectionRangeSelector(string _) => new TextRange(0, 1);
+		static string? DetailSelector(string _) => "detail";
 
 		var hooks = new DocumentSymbolOutlineHooks<string>
 		{
 			NameSelector = text => text,
 			KindSelector = _ => DocumentSymbolKind.Variable,
-			DataSelector = dataSelector,
-			RangeSelector = rangeSelector,
-			SelectionRangeSelector = selectionRangeSelector,
-			DetailSelector = detailSelector,
+			DataSelector = DataSelector,
+			RangeSelector = RangeSelector,
+			SelectionRangeSelector = SelectionRangeSelector,
+			DetailSelector = DetailSelector,
 		};
 
-		Assert.AreSame(dataSelector, hooks.DataSelector);
-		Assert.AreSame(rangeSelector, hooks.RangeSelector);
-		Assert.AreSame(selectionRangeSelector, hooks.SelectionRangeSelector);
-		Assert.AreSame(detailSelector, hooks.DetailSelector);
+		Assert.AreSame(DataSelector, hooks.DataSelector);
+		Assert.AreSame(RangeSelector, hooks.RangeSelector);
+		Assert.AreSame(SelectionRangeSelector, hooks.SelectionRangeSelector);
+		Assert.AreSame(DetailSelector, hooks.DetailSelector);
 	}
 }
