@@ -123,7 +123,7 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 			}
 
 			JobObjectExtendedLimitInformation extendedLimit = default;
-			extendedLimit.BasicLimitInformation.LimitFlags = JobObjectLimitKillOnJobClose;
+			extendedLimit._basicLimitInformation._limitFlags = JobObjectLimitKillOnJobClose;
 
 			int payloadSize = Marshal.SizeOf<JobObjectExtendedLimitInformation>();
 			IntPtr payloadPointer = Marshal.AllocHGlobal(payloadSize);
@@ -193,43 +193,43 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 	[StructLayout(LayoutKind.Sequential)]
 	private struct IoCounters
 	{
-		internal ulong ReadOperationCount;
-		internal ulong WriteOperationCount;
-		internal ulong OtherOperationCount;
-		internal ulong ReadTransferCount;
-		internal ulong WriteTransferCount;
-		internal ulong OtherTransferCount;
+		internal ulong _readOperationCount;
+		internal ulong _writeOperationCount;
+		internal ulong _otherOperationCount;
+		internal ulong _readTransferCount;
+		internal ulong _writeTransferCount;
+		internal ulong _otherTransferCount;
 	}
 
 	[StructLayout(LayoutKind.Sequential)]
 	private struct JobObjectBasicLimitInformation
 	{
-		internal long PerProcessUserTimeLimit;
-		internal long PerJobUserTimeLimit;
+		internal long _perProcessUserTimeLimit;
+		internal long _perJobUserTimeLimit;
 
-		internal uint LimitFlags;
+		internal uint _limitFlags;
 
-		internal UIntPtr MinimumWorkingSetSize;
-		internal UIntPtr MaximumWorkingSetSize;
+		internal UIntPtr _minimumWorkingSetSize;
+		internal UIntPtr _maximumWorkingSetSize;
 
-		internal uint ActiveProcessLimit;
-		internal UIntPtr Affinity;
+		internal uint _activeProcessLimit;
+		internal UIntPtr _affinity;
 
-		internal uint PriorityClass;
-		internal uint SchedulingClass;
+		internal uint _priorityClass;
+		internal uint _schedulingClass;
 	}
 
 	/// <summary>Mirrors the native <c>JOBOBJECT_EXTENDED_LIMIT_INFORMATION</c> layout; field order and size must match.</summary>
 	[StructLayout(LayoutKind.Sequential)]
 	private struct JobObjectExtendedLimitInformation
 	{
-		internal JobObjectBasicLimitInformation BasicLimitInformation;
-		internal IoCounters IoInfo;
+		internal JobObjectBasicLimitInformation _basicLimitInformation;
+		internal IoCounters _ioInfo;
 
-		internal UIntPtr ProcessMemoryLimit;
-		internal UIntPtr JobMemoryLimit;
-		internal UIntPtr PeakProcessMemoryUsed;
-		internal UIntPtr PeakJobMemoryUsed;
+		internal UIntPtr _processMemoryLimit;
+		internal UIntPtr _jobMemoryLimit;
+		internal UIntPtr _peakProcessMemoryUsed;
+		internal UIntPtr _peakJobMemoryUsed;
 	}
 
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

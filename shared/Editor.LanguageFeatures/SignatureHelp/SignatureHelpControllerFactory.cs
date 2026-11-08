@@ -125,7 +125,7 @@ public static class SignatureHelpControllerFactory
 		// Where the call starts: the offset of the request that opened the popup, kept while it stays open.
 		TextAnchor? openAnchor = null;
 
-		void show(SignatureHelpInformation information, int offset)
+		void Show(SignatureHelpInformation information, int offset)
 		{
 			if (!presenter.IsOpen && textArea.Document is { } document)
 				openAnchor = document.CreateAnchor(Math.Clamp(offset, 0, document.TextLength));
@@ -147,7 +147,7 @@ public static class SignatureHelpControllerFactory
 		controller = Create(
 			textArea,
 			provider,
-			hooks: new SignatureHelpControllerHooks(buildRequest, show, presenter.HideForController),
+			hooks: new SignatureHelpControllerHooks(buildRequest, Show, presenter.HideForController),
 			options,
 			logger
 		);

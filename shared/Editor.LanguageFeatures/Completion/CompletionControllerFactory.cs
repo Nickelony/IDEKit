@@ -116,9 +116,9 @@ public static class CompletionControllerFactory
 
 		var typedText = new TypedTextSubscription(textArea, controller.HandleCharacterTyped);
 
-		void handleDocumentChanged(object? sender, EventArgs e) => controller.HandleDocumentReplaced();
+		void HandleDocumentChanged(object? sender, EventArgs e) => controller.HandleDocumentReplaced();
 
-		textArea.DocumentChanged += handleDocumentChanged;
+		textArea.DocumentChanged += HandleDocumentChanged;
 
 		presenter.Attach(
 			controller,
@@ -126,7 +126,7 @@ public static class CompletionControllerFactory
 			new ActionSubscription(() =>
 			{
 				typedText.Dispose();
-				textArea.DocumentChanged -= handleDocumentChanged;
+				textArea.DocumentChanged -= HandleDocumentChanged;
 			})
 		);
 

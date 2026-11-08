@@ -84,7 +84,6 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	/// <param name="styleResolver">The resolver translating token scopes into visual styles.</param>
 	internal TextMateColorizer(TextView textView, TMModel model, TextMateThemeStyleResolver styleResolver)
 		: this(
-			textView,
 			model,
 			styleResolver,
 			queueRedraw: action => QueueRedraw(textView, action),
@@ -95,7 +94,6 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	/// Initializes a new instance of the <see cref="TextMateColorizer"/> class with an explicit redraw dispatch, so the coalescing behavior
 	/// can be driven without the text view's own redraw entry point, which <see cref="TextView.Redraw()"/> does not make virtual.
 	/// </summary>
-	/// <param name="textView">The text view to redraw when tokens change.</param>
 	/// <param name="model">The TextMate model providing per-line tokens.</param>
 	/// <param name="styleResolver">The resolver translating token scopes into visual styles.</param>
 	/// <param name="queueRedraw">
@@ -107,7 +105,6 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	/// and requests no redraw for a range that covers no lines of the document once clamped to it.
 	/// </param>
 	internal TextMateColorizer(
-		TextView textView,
 		TMModel model,
 		TextMateThemeStyleResolver styleResolver,
 		Func<Action, DispatcherOperation?> queueRedraw,

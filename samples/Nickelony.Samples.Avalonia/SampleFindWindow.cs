@@ -43,10 +43,10 @@ internal sealed class SampleFindWindow : Window
 			option.IsCheckedChanged += (_, _) => UpdateSearch();
 
 		// The window shows the outcome of each command it runs, which the main status line shows too.
-		void showResult(object? _, StatusChangedEventArgs e) => _result.Text = e.Message;
+		void ShowResult(object? _, StatusChangedEventArgs e) => _result.Text = e.Message;
 
-		workbench.StatusBar.StatusChanged += showResult;
-		Closed += (_, _) => workbench.StatusBar.StatusChanged -= showResult;
+		workbench.StatusBar.StatusChanged += ShowResult;
+		Closed += (_, _) => workbench.StatusBar.StatusChanged -= ShowResult;
 
 		KeyDown += (_, e) =>
 		{

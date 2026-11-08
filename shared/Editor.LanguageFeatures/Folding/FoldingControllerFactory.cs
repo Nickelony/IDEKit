@@ -84,38 +84,38 @@ public static class FoldingControllerFactory
 		FoldingController? controller = null;
 		TextDocument? document = null;
 
-		void handleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
+		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
 
-		void attach(TextDocument? next)
+		void Attach(TextDocument? next)
 		{
 			if (document is not null)
-				document.TextChanged -= handleTextChanged;
+				document.TextChanged -= HandleTextChanged;
 
 			document = next;
 
 			if (document is not null)
-				document.TextChanged += handleTextChanged;
+				document.TextChanged += HandleTextChanged;
 		}
 
 		// The requests carry the fixed id and the manager is valid for its own document only, so a replacement document retires both.
-		void handleDocumentChanged(object? sender, EventArgs e)
+		void HandleDocumentChanged(object? sender, EventArgs e)
 		{
-			attach(null);
+			Attach(null);
 			presenter.Dispose();
 			controller?.HandleDocumentReplaced();
 		}
 
-		void detach()
+		void Detach()
 		{
-			textArea.DocumentChanged -= handleDocumentChanged;
-			attach(null);
+			textArea.DocumentChanged -= HandleDocumentChanged;
+			Attach(null);
 			presenter.Dispose();
 		}
 
-		var hooks = new FoldingControllerHooks(GetText: () => textArea.Document?.Text ?? string.Empty, presenter.ShowFolds, detach);
+		var hooks = new FoldingControllerHooks(GetText: () => textArea.Document?.Text ?? string.Empty, presenter.ShowFolds, Detach);
 
-		textArea.DocumentChanged += handleDocumentChanged;
-		attach(textArea.Document);
+		textArea.DocumentChanged += HandleDocumentChanged;
+		Attach(textArea.Document);
 
 		try
 		{
@@ -124,7 +124,7 @@ public static class FoldingControllerFactory
 		catch
 		{
 			// The controller takes over the wiring only when its constructor returns, so a constructor that throws leaves the release to this catch.
-			detach();
+			Detach();
 			throw;
 		}
 

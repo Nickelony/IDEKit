@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -25,6 +26,8 @@ namespace Nickelony.Toolkit.QuickPick.Avalonia;
 /// </remarks>
 internal static class QuickPickSeam
 {
+	private const string HostParameterJustification = "The shared presenter calls this member with one signature in both toolkit packages.";
+
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	internal static Popup CreatePopup(Control host, Border frame)
 	{
@@ -131,6 +134,7 @@ internal static class QuickPickSeam
 	internal static object? GetFocusedElement(Control host) => TopLevel.GetTopLevel(host)?.FocusManager?.GetFocusedElement();
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='RestoreFocus']/*"/>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = HostParameterJustification)]
 	internal static void RestoreFocus(object? element, Control host)
 	{
 		if (element is InputElement { IsVisible: true, IsEffectivelyEnabled: true, Focusable: true } target)
@@ -140,22 +144,22 @@ internal static class QuickPickSeam
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
 	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool> keyDown, Action textChanged, Action<int> rowClicked)
 	{
-		void keyHandler(object? sender, KeyEventArgs e)
+		void KeyHandler(object? sender, KeyEventArgs e)
 		{
 			if (keyDown(e.Key))
 				e.Handled = true;
 		}
 
-		void textHandler(object? sender, TextChangedEventArgs e) => textChanged();
+		void TextHandler(object? sender, TextChangedEventArgs e) => textChanged();
 
 		// A press on a row is handled so the list neither selects the row nor takes the focus from the input, and its release accepts the item.
-		void pressHandler(object? sender, PointerPressedEventArgs e)
+		void PressHandler(object? sender, PointerPressedEventArgs e)
 		{
 			if (RowContainerOf(e.Source) is not null)
 				e.Handled = true;
 		}
 
-		void releaseHandler(object? sender, PointerReleasedEventArgs e)
+		void ReleaseHandler(object? sender, PointerReleasedEventArgs e)
 		{
 			if (e.InitialPressMouseButton == MouseButton.Left && RowContainerOf(e.Source) is { } container)
 			{
@@ -164,19 +168,19 @@ internal static class QuickPickSeam
 			}
 		}
 
-		input.AddHandler(InputElement.KeyDownEvent, keyHandler, RoutingStrategies.Tunnel);
-		input.TextChanged += textHandler;
+		input.AddHandler(InputElement.KeyDownEvent, KeyHandler, RoutingStrategies.Tunnel);
+		input.TextChanged += TextHandler;
 
-		list.AddHandler(InputElement.PointerPressedEvent, pressHandler, RoutingStrategies.Tunnel);
-		list.AddHandler(InputElement.PointerReleasedEvent, releaseHandler, RoutingStrategies.Tunnel);
+		list.AddHandler(InputElement.PointerPressedEvent, PressHandler, RoutingStrategies.Tunnel);
+		list.AddHandler(InputElement.PointerReleasedEvent, ReleaseHandler, RoutingStrategies.Tunnel);
 
 		return new ActionSubscription(() =>
 		{
-			input.RemoveHandler(InputElement.KeyDownEvent, keyHandler);
-			input.TextChanged -= textHandler;
+			input.RemoveHandler(InputElement.KeyDownEvent, KeyHandler);
+			input.TextChanged -= TextHandler;
 
-			list.RemoveHandler(InputElement.PointerPressedEvent, pressHandler);
-			list.RemoveHandler(InputElement.PointerReleasedEvent, releaseHandler);
+			list.RemoveHandler(InputElement.PointerPressedEvent, PressHandler);
+			list.RemoveHandler(InputElement.PointerReleasedEvent, ReleaseHandler);
 		});
 	}
 
@@ -190,31 +194,31 @@ internal static class QuickPickSeam
 		var window = TopLevel.GetTopLevel(host) as WindowBase;
 		Control? frame = popup.Child;
 
-		void closedHandler(object? sender, EventArgs e) => dismiss();
+		void ClosedHandler(object? sender, EventArgs e) => dismiss();
 
-		void focusHandler(object? sender, AvaloniaPropertyChangedEventArgs e)
+		void FocusHandler(object? sender, AvaloniaPropertyChangedEventArgs e)
 		{
 			if (e.Property == InputElement.IsKeyboardFocusWithinProperty && e.NewValue is false)
 				dismiss();
 		}
 
-		popup.Closed += closedHandler;
+		popup.Closed += ClosedHandler;
 
 		if (window is not null)
-			window.Deactivated += closedHandler;
+			window.Deactivated += ClosedHandler;
 
 		if (frame is not null)
-			frame.PropertyChanged += focusHandler;
+			frame.PropertyChanged += FocusHandler;
 
 		return new ActionSubscription(() =>
 		{
-			popup.Closed -= closedHandler;
+			popup.Closed -= ClosedHandler;
 
 			if (window is not null)
-				window.Deactivated -= closedHandler;
+				window.Deactivated -= ClosedHandler;
 
 			if (frame is not null)
-				frame.PropertyChanged -= focusHandler;
+				frame.PropertyChanged -= FocusHandler;
 		});
 	}
 

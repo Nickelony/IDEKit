@@ -98,7 +98,6 @@ internal sealed class TextMateColorizerTestHost : IDisposable
 			queueRedraw is null && redrawRange is null
 				? new TextMateColorizer(editor.TextArea.TextView, model, resolver)
 				: new TextMateColorizer(
-					textView: editor.TextArea.TextView,
 					model,
 					styleResolver: resolver,
 					queueRedraw: queueRedraw ?? (_ => null),

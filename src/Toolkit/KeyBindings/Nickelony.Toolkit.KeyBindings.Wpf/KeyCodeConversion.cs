@@ -11,7 +11,7 @@ public static class KeyCodeConversion
 {
 	private const ModifierKeys DefinedModifierKeys = ModifierKeys.Alt | ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Windows;
 
-	private static readonly (Key Key, KeyCode Code)[] s_pairs = KeyCodeConversionTable.Pairs;
+	private static readonly (Key Key, KeyCode Code)[] s_pairs = KeyCodeConversionTable.s_pairs;
 
 	private static readonly FrozenDictionary<Key, KeyCode> s_keyToCode = s_pairs.ToFrozenDictionary(pair => pair.Key, pair => pair.Code);
 

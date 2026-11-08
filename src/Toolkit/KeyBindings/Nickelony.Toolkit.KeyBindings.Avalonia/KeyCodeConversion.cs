@@ -15,7 +15,7 @@ public static class KeyCodeConversion
 	private const AvaloniaKeyModifiers DefinedModifierKeys =
 		AvaloniaKeyModifiers.Alt | AvaloniaKeyModifiers.Control | AvaloniaKeyModifiers.Shift | AvaloniaKeyModifiers.Meta;
 
-	private static readonly FrozenDictionary<Key, KeyCode> s_keyToCode = KeyCodeConversionTable.Pairs.ToFrozenDictionary(
+	private static readonly FrozenDictionary<Key, KeyCode> s_keyToCode = KeyCodeConversionTable.s_pairs.ToFrozenDictionary(
 		pair => pair.Key,
 		pair => pair.Code
 	);

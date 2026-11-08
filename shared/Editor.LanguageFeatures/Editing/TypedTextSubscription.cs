@@ -84,10 +84,10 @@ internal sealed class TypedTextSubscription : IDisposable
 	private static ActionSubscription SubscribePreviewStage(TextArea textArea, Action<string?> capture)
 	{
 #if AVALONIAEDIT
-		void handler(object? _, TextInputEventArgs e) => capture(e.Text);
-		textArea.AddHandler(routedEvent: InputElement.TextInputEvent, handler, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
+		void Handler(object? _, TextInputEventArgs e) => capture(e.Text);
+		textArea.AddHandler(routedEvent: InputElement.TextInputEvent, Handler, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
 
-		return new ActionSubscription(() => textArea.RemoveHandler(InputElement.TextInputEvent, handler));
+		return new ActionSubscription(() => textArea.RemoveHandler(InputElement.TextInputEvent, Handler));
 #else
 		TextCompositionEventHandler handler = (_, e) => capture(e.Text);
 		textArea.AddHandler(UIElement.PreviewTextInputEvent, handler, handledEventsToo: true);

@@ -76,30 +76,30 @@ public static class DiagnosticsControllerFactory
 		DiagnosticsController? controller = null;
 		TextDocument? document = null;
 
-		void handleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
+		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
 
-		void attach(TextDocument? next)
+		void Attach(TextDocument? next)
 		{
 			if (document is not null)
-				document.TextChanged -= handleTextChanged;
+				document.TextChanged -= HandleTextChanged;
 
 			document = next;
 
 			if (document is not null)
-				document.TextChanged += handleTextChanged;
+				document.TextChanged += HandleTextChanged;
 		}
 
 		// The pulls carry the fixed id, so a replacement document retires the controller instead of being pulled under that id.
-		void handleDocumentChanged(object? sender, EventArgs e)
+		void HandleDocumentChanged(object? sender, EventArgs e)
 		{
-			attach(null);
+			Attach(null);
 			controller?.HandleDocumentReplaced();
 		}
 
-		void detach()
+		void Detach()
 		{
-			textArea.DocumentChanged -= handleDocumentChanged;
-			attach(null);
+			textArea.DocumentChanged -= HandleDocumentChanged;
+			Attach(null);
 			renderer.ClearSegments();
 			textArea.TextView.BackgroundRenderers.Remove(renderer);
 		}
@@ -110,12 +110,12 @@ public static class DiagnosticsControllerFactory
 			ShowDiagnostics = diagnostics => renderer.ApplySegments(DiagnosticSegmentConversion.Project(diagnostics)),
 			FindShownIndexAt = offset => renderer.TryFindSegmentAt(offset, out int index) ? index : null,
 			GetShownRange = index => renderer.TryGetSegmentRange(index, out TextRange range) ? range : null,
-			Detach = detach,
+			Detach = Detach,
 		};
 
 		textArea.TextView.BackgroundRenderers.Add(renderer);
-		textArea.DocumentChanged += handleDocumentChanged;
-		attach(textArea.Document);
+		textArea.DocumentChanged += HandleDocumentChanged;
+		Attach(textArea.Document);
 
 		try
 		{
@@ -124,7 +124,7 @@ public static class DiagnosticsControllerFactory
 		catch
 		{
 			// The controller takes over the wiring only when its constructor returns, so a constructor that throws leaves the release to this catch.
-			detach();
+			Detach();
 			throw;
 		}
 

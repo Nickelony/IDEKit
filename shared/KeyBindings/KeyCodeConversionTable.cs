@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 internal static class KeyCodeConversionTable
 {
 	/// <summary>The explicit mapping between a toolkit <c>Key</c> and the <see cref="KeyCode"/> it represents.</summary>
-	internal static readonly (Key Key, KeyCode Code)[] Pairs =
+	internal static readonly (Key Key, KeyCode Code)[] s_pairs =
 	[
 		(Key.Cancel, KeyCode.Cancel),
 		(Key.Back, KeyCode.Backspace),

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -28,6 +29,8 @@ internal static class QuickPickSeam
 {
 	// The margin leaves room inside the transparent popup for the shadow of the frame.
 	private const double ShadowMargin = 8.0;
+
+	private const string HostParameterJustification = "The shared presenter calls this member with one signature in both toolkit packages.";
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	internal static Popup CreatePopup(UIElement host, Border frame)
@@ -165,9 +168,11 @@ internal static class QuickPickSeam
 	}
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='GetFocusedElement']/*"/>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = HostParameterJustification)]
 	internal static object? GetFocusedElement(UIElement host) => Keyboard.FocusedElement;
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='RestoreFocus']/*"/>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = HostParameterJustification)]
 	internal static void RestoreFocus(object? element, UIElement host)
 	{
 		if (element is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } target)
@@ -177,22 +182,22 @@ internal static class QuickPickSeam
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
 	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool> keyDown, Action textChanged, Action<int> rowClicked)
 	{
-		void keyHandler(object sender, KeyEventArgs e)
+		void KeyHandler(object sender, KeyEventArgs e)
 		{
 			if (keyDown(e.Key))
 				e.Handled = true;
 		}
 
-		void textHandler(object sender, TextChangedEventArgs e) => textChanged();
+		void TextHandler(object sender, TextChangedEventArgs e) => textChanged();
 
 		// A press on a row is handled so the list does not select it, and its release accepts the item.
-		void pressHandler(object sender, MouseButtonEventArgs e)
+		void PressHandler(object sender, MouseButtonEventArgs e)
 		{
 			if (RowContainerOf(list, e.OriginalSource) is not null)
 				e.Handled = true;
 		}
 
-		void releaseHandler(object sender, MouseButtonEventArgs e)
+		void ReleaseHandler(object sender, MouseButtonEventArgs e)
 		{
 			if (RowContainerOf(list, e.OriginalSource) is { } container)
 			{
@@ -201,17 +206,17 @@ internal static class QuickPickSeam
 			}
 		}
 
-		input.PreviewKeyDown += keyHandler;
-		input.TextChanged += textHandler;
-		list.PreviewMouseLeftButtonDown += pressHandler;
-		list.PreviewMouseLeftButtonUp += releaseHandler;
+		input.PreviewKeyDown += KeyHandler;
+		input.TextChanged += TextHandler;
+		list.PreviewMouseLeftButtonDown += PressHandler;
+		list.PreviewMouseLeftButtonUp += ReleaseHandler;
 
 		return new ActionSubscription(() =>
 		{
-			input.PreviewKeyDown -= keyHandler;
-			input.TextChanged -= textHandler;
-			list.PreviewMouseLeftButtonDown -= pressHandler;
-			list.PreviewMouseLeftButtonUp -= releaseHandler;
+			input.PreviewKeyDown -= KeyHandler;
+			input.TextChanged -= TextHandler;
+			list.PreviewMouseLeftButtonDown -= PressHandler;
+			list.PreviewMouseLeftButtonUp -= ReleaseHandler;
 		});
 	}
 
@@ -225,31 +230,31 @@ internal static class QuickPickSeam
 		var window = Window.GetWindow(host);
 		UIElement? frame = popup.Child;
 
-		void closedHandler(object? sender, EventArgs e) => dismiss();
+		void ClosedHandler(object? sender, EventArgs e) => dismiss();
 
-		void focusHandler(object sender, DependencyPropertyChangedEventArgs e)
+		void FocusHandler(object sender, DependencyPropertyChangedEventArgs e)
 		{
 			if (e.NewValue is false)
 				dismiss();
 		}
 
-		popup.Closed += closedHandler;
+		popup.Closed += ClosedHandler;
 
 		if (window is not null)
-			window.Deactivated += closedHandler;
+			window.Deactivated += ClosedHandler;
 
 		if (frame is not null)
-			frame.IsKeyboardFocusWithinChanged += focusHandler;
+			frame.IsKeyboardFocusWithinChanged += FocusHandler;
 
 		return new ActionSubscription(() =>
 		{
-			popup.Closed -= closedHandler;
+			popup.Closed -= ClosedHandler;
 
 			if (window is not null)
-				window.Deactivated -= closedHandler;
+				window.Deactivated -= ClosedHandler;
 
 			if (frame is not null)
-				frame.IsKeyboardFocusWithinChanged -= focusHandler;
+				frame.IsKeyboardFocusWithinChanged -= FocusHandler;
 		});
 	}
 
