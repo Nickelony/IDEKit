@@ -29,7 +29,6 @@ public sealed class KeyBindingCatalog
 
 		var catalogedDescriptors = new List<KeyBindingDescriptor>(descriptors.Count);
 		var defaultClaims = new ClaimSet();
-		var contextScopedChords = new HashSet<KeyChord>();
 
 		foreach (KeyBindingDescriptor descriptor in descriptors)
 		{
@@ -69,9 +68,6 @@ public sealed class KeyBindingCatalog
 				}
 
 				defaultClaims.Add(new ContextChord(context, binding), descriptor.CommandId);
-
-				if (context is not null)
-					contextScopedChords.Add(binding);
 			}
 
 			_descriptorsByCommand[descriptor.CommandId] = descriptor;
@@ -88,7 +84,7 @@ public sealed class KeyBindingCatalog
 		{
 			foreach (KeyChord prefix in BindingClaimRules.GetStrictPrefixes(claim.Chord))
 			{
-				if (BindingClaimRules.IsPrefixConflict(claims: defaultClaims.Owners, contextScopedChords, claim, prefix))
+				if (BindingClaimRules.IsPrefixConflict(claims: defaultClaims.Owners, contextScopedChords: defaultClaims.ScopedChords, claim, prefix))
 					throw new ArgumentException(DescribePrefixConflict(claim.Context, prefix, claim.Chord), nameof(descriptors));
 			}
 		}

@@ -10,11 +10,17 @@ internal sealed class ClaimSet
 {
 	private readonly Dictionary<ContextChord, string> _owners = [];
 
-	// The first context-scoped claim added for each chord, which is the one a scan in insertion order would reach first.
+	// The first context-scoped claim added for each chord. A later claim of the same chord never replaces it, so a conflict
+	// message names the same claim however many claims follow.
 	private readonly Dictionary<KeyChord, ContextChord> _firstScopedClaims = [];
+
+	private readonly HashSet<KeyChord> _scopedChords = [];
 
 	/// <summary>The command that owns each claim.</summary>
 	internal IReadOnlyDictionary<ContextChord, string> Owners => _owners;
+
+	/// <summary>Every chord that has a context-scoped claim.</summary>
+	internal IReadOnlySet<KeyChord> ScopedChords => _scopedChords;
 
 	/// <summary>Records a claim, replacing the owner of an equal claim.</summary>
 	/// <param name="claim">The context and chord that is claimed.</param>
@@ -23,8 +29,11 @@ internal sealed class ClaimSet
 	{
 		_owners[claim] = owner;
 
-		if (claim.Context is not null)
-			_firstScopedClaims.TryAdd(claim.Chord, claim);
+		if (claim.Context is null)
+			return;
+
+		_firstScopedClaims.TryAdd(claim.Chord, claim);
+		_scopedChords.Add(claim.Chord);
 	}
 
 	/// <summary>Looks up the owner of one exact claim.</summary>
