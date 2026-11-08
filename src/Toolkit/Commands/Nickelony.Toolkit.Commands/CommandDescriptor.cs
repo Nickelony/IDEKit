@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.Commands;
 public sealed class CommandDescriptor
 {
 	/// <summary>The length of the longest id a command takes, in characters.</summary>
-	public const int MaxIdLength = 256;
+	public static int MaxIdLength { get; } = 256;
 
 	private readonly CommandInvoker _invoker;
 	private readonly Func<string?>? _availability;
