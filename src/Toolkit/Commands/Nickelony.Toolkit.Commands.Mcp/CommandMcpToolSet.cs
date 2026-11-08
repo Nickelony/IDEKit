@@ -196,7 +196,7 @@ internal sealed class CommandMcpToolSet(
 			|| !TryGetId(arguments, out string? id, out problem)
 		)
 		{
-			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem!);
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
 		}
 
 		if (!TryFind(id, out CommandDescriptor? descriptor))
@@ -236,7 +236,7 @@ internal sealed class CommandMcpToolSet(
 			|| !TryGetId(arguments, out string? id, out problem)
 		)
 		{
-			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem!);
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
 		}
 
 		if (!TryFind(id, out CommandDescriptor? descriptor))
@@ -419,7 +419,12 @@ internal sealed class CommandMcpToolSet(
 	}
 
 	// A key outside the schema is refused, because the schema says additionalProperties:false and a misspelled key would otherwise be dropped silently.
-	private static bool TryGetKnownKeys(IDictionary<string, JsonElement> arguments, string tool, string[] allowed, out string? problem)
+	private static bool TryGetKnownKeys(
+		IDictionary<string, JsonElement> arguments,
+		string tool,
+		string[] allowed,
+		[System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? problem
+	)
 	{
 		string[] unknown = [.. arguments.Keys.Where(key => !allowed.Contains(key, StringComparer.Ordinal))];
 
