@@ -390,7 +390,6 @@ public sealed class StopGateTests
 	public void Carry_WhenTheCallingFlowIsInsideNoOperation_ReturnsTheActionItself()
 	{
 		var gate = new StopGate<Task>(_syncRoot);
-
 		Assert.AreSame(DoNothing, gate.Carry(DoNothing));
 	}
 
