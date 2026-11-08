@@ -2,7 +2,8 @@ using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands.Tests;
 
-public sealed partial class CommandRunRequestTests
+[TestClass]
+public sealed class CommandRunRequestTextTests
 {
 	private static JsonElement Parse(string json)
 	{

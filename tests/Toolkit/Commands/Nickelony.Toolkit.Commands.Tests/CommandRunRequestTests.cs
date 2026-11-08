@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Nickelony.Toolkit.Commands.Tests;
 
 [TestClass]
-public sealed partial class CommandRunRequestTests
+public sealed class CommandRunRequestTests
 {
 	[TestMethod]
 	public void Constructor_KeepsTheIdAndHasNoArgumentsByDefault()

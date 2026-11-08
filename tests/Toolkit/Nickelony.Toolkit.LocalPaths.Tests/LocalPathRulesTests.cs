@@ -7,12 +7,12 @@ public sealed class LocalPathRulesTests
 	private static readonly string s_root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "LocalPathRulesTests"));
 
 	[TestMethod]
-	public void DefaultComparer_FollowsTheOperatingSystemCaseDefault()
+	public void IgnoresCaseByDefault_FollowsTheOperatingSystemCaseDefault()
 	{
 		bool ignoresCase = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
 
 		Assert.AreEqual(ignoresCase, LocalPathRules.IgnoresCaseByDefault);
-		Assert.AreEqual(ignoresCase, LocalPathRules.DefaultComparer.Equals("Ab", "aB"));
+		Assert.AreEqual(ignoresCase, LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals("Ab", "aB"));
 	}
 
 	[TestMethod]

@@ -93,22 +93,12 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	/// <returns>The drained file change batch in first-pending order; the coalescer is empty afterwards.</returns>
 	internal FileChangeBatch DrainBatch()
 	{
-		var drainedChanges = new List<CoalescedFileChangeEntry>();
+		var drainedChanges = new List<CoalescedFileChange>();
 
 		foreach (KeyValuePair<string, CoalescedFileChange> entry in _changes)
 		{
 			if (_changes.TryRemove(entry.Key, out CoalescedFileChange change))
-			{
-				drainedChanges.Add(
-					new CoalescedFileChangeEntry(
-						Sequence: change.Sequence,
-						PrimaryPath: change.PrimaryPath,
-						PrimaryKind: change.PrimaryKind,
-						SecondaryPath: change.SecondaryPath,
-						SecondaryKind: change.SecondaryKind
-					)
-				);
-			}
+				drainedChanges.Add(change);
 		}
 
 		drainedChanges.Sort(static (left, right) => left.Sequence.CompareTo(right.Sequence));
@@ -125,20 +115,6 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 
 		return new FileChangeBatch(changes);
 	}
-
-	/// <summary>Stores one drained buffered change together with its preserved ordering metadata and path casings.</summary>
-	/// <param name="Sequence">The first pending occurrence order for the path.</param>
-	/// <param name="PrimaryPath">The path casing of the most recent occurrence that still contributes to the primary change kind.</param>
-	/// <param name="PrimaryKind">The first effective coalesced change kind.</param>
-	/// <param name="SecondaryPath">The path casing of the occurrence that owns the secondary change kind.</param>
-	/// <param name="SecondaryKind">The second effective coalesced change kind when a delete/create pair must be preserved.</param>
-	private readonly record struct CoalescedFileChangeEntry(
-		long Sequence,
-		string PrimaryPath,
-		FileChangeKind PrimaryKind,
-		string? SecondaryPath,
-		FileChangeKind? SecondaryKind
-	);
 
 	/// <summary>Combines an existing and incoming change into the effective change that should be forwarded.</summary>
 	/// <param name="existing">The buffered change already stored for the path.</param>

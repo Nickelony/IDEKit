@@ -15,9 +15,6 @@ internal static class LocalPathRules
 	/// </remarks>
 	internal static bool IgnoresCaseByDefault { get; } = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
 
-	/// <summary>The comparer that applies the operating system's case default to normalized local paths.</summary>
-	internal static StringComparer DefaultComparer => IgnoresCaseByDefault ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
-
 	/// <summary>Normalizes a fully qualified local path into the one spelling used as its identity.</summary>
 	/// <param name="path">The fully qualified path to normalize.</param>
 	/// <param name="paramName">
