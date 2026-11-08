@@ -73,4 +73,39 @@ public sealed class WordMatcherTests
 		Assert.IsFalse(WordMatcher.TryMatch(query, text, out IReadOnlyList<MatchRange> ranges));
 		Assert.IsEmpty(ranges);
 	}
+
+	[TestMethod]
+	public void TryMatch_AQueryAboveTheWordStartCap_MatchesAsASubstringInsteadOfWordStarts()
+	{
+		const int queryLength = 513;
+
+		// Word starts alone would match the first 513 one-letter words as scattered ranges; the substring form finds the final word.
+		string scattered = string.Join(' ', Enumerable.Repeat("a", queryLength));
+		string text = scattered + " " + new string('a', queryLength);
+
+		Assert.IsTrue(WordMatcher.TryMatch(new string('a', queryLength), text, out IReadOnlyList<MatchRange> ranges));
+		Assert.AreSequenceEqual([new MatchRange(scattered.Length + 1, queryLength)], [.. ranges]);
+	}
+
+	[TestMethod]
+	public void TryMatch_AVeryLongQuery_MatchesAsASubstringWithoutRecursing()
+	{
+		const int queryLength = 20_000;
+
+		string text = "x " + new string('a', queryLength);
+
+		Assert.IsTrue(WordMatcher.TryMatch(new string('a', queryLength), text, out IReadOnlyList<MatchRange> ranges));
+		Assert.AreSequenceEqual([new MatchRange(2, queryLength)], [.. ranges]);
+	}
+
+	[TestMethod]
+	public void TryMatch_AQueryAtTheWordStartCap_StillMatchesWordStarts()
+	{
+		const int queryLength = 512;
+
+		string text = string.Join(' ', Enumerable.Repeat("a", queryLength));
+
+		Assert.IsTrue(WordMatcher.TryMatch(new string('a', queryLength), text, out IReadOnlyList<MatchRange> ranges));
+		Assert.HasCount(queryLength, ranges);
+	}
 }

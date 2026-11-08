@@ -4,15 +4,18 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// Matches a query against the words of a text as the command palette of VS Code does: as a prefix, as word starts, or as a substring.
 /// </summary>
 /// <remarks>
-/// The query is a prefix
-/// of the text, a run of word starts or a contiguous substring, whichever holds first, all ignoring case. The search for word starts backtracks,
-/// so a step budget bounds it, and a text that exhausts the budget has no word-start match while the substring form can still match
-/// it. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see> describes
+/// The query is a prefix of the text, a run of word starts or a contiguous substring, whichever holds first, all ignoring case.
+/// The search for word starts backtracks, so a step budget bounds it, and a text that exhausts the budget has no word-start match
+/// while the substring form can still match it. A query longer than 512 characters skips the word-start form, because the search
+/// recurses once per query character, so it is a prefix or a substring. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see> describes
 /// the three forms.
 /// </remarks>
 public static class WordMatcher
 {
 	private const int StepBudget = 50_000;
+
+	// The search for word starts recurses once per matched query character, so a longer query skips it.
+	private const int MaxWordStartQueryLength = 512;
 
 	/// <summary>Matches a query against a text.</summary>
 	/// <param name="query">The text to look for, which is not empty.</param>
@@ -41,9 +44,9 @@ public static class WordMatcher
 		string lowerQuery = query.ToLowerInvariant();
 		string lowerText = text.ToLowerInvariant();
 
-		if (TryMatchWordStarts(lowerQuery, lowerText, out List<int> positions))
+		if (query.Length <= MaxWordStartQueryLength && TryMatchWordStarts(lowerQuery, lowerText, out List<int> positions))
 		{
-			ranges = ToRanges(positions);
+			ranges = MatchRangeConversion.ToRanges(positions);
 			return true;
 		}
 
@@ -113,29 +116,4 @@ public static class WordMatcher
 	}
 
 	private static bool IsBlank(char character) => character is ' ' or '\t';
-
-	private static MatchRange[] ToRanges(List<int> positions)
-	{
-		var ranges = new List<MatchRange>();
-
-		int start = positions[0];
-		int length = 1;
-
-		for (int index = 1; index < positions.Count; index++)
-		{
-			if (positions[index] == start + length)
-			{
-				length++;
-				continue;
-			}
-
-			ranges.Add(new MatchRange(start, length));
-
-			start = positions[index];
-			length = 1;
-		}
-
-		ranges.Add(new MatchRange(start, length));
-		return [.. ranges];
-	}
 }

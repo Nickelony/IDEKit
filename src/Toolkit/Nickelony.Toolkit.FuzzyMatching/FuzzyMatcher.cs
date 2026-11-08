@@ -118,7 +118,7 @@ public sealed class FuzzyMatcher
 			return false;
 		}
 
-		match = new FuzzyMatch(score, kind, labelRanges: ToRanges(labelPositions), descriptionRanges: ToRanges(descriptionPositions));
+		match = new FuzzyMatch(score, kind, labelRanges: MatchRangeConversion.ToRanges(labelPositions), descriptionRanges: MatchRangeConversion.ToRanges(descriptionPositions));
 		return true;
 	}
 
@@ -186,34 +186,6 @@ public sealed class FuzzyMatcher
 					span[index] = char.ToLowerInvariant(source[index]);
 			}
 		);
-	}
-
-	private static MatchRange[] ToRanges(List<int> positions)
-	{
-		if (positions.Count == 0)
-			return [];
-
-		var ranges = new List<MatchRange>();
-
-		int start = positions[0];
-		int length = 1;
-
-		for (int index = 1; index < positions.Count; index++)
-		{
-			if (positions[index] == start + length)
-			{
-				length++;
-				continue;
-			}
-
-			ranges.Add(new MatchRange(start, length));
-
-			start = positions[index];
-			length = 1;
-		}
-
-		ranges.Add(new MatchRange(start, length));
-		return [.. ranges];
 	}
 
 	private static bool IsPathSeparator(char character) => character is '/' or '\\';
