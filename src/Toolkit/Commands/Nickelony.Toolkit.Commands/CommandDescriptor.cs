@@ -41,6 +41,7 @@ public sealed class CommandDescriptor
 	public CommandKind Kind { get; }
 
 	/// <summary>The human-readable name of the command, or <see langword="null"/> when a list shows its <see cref="Id"/>.</summary>
+	/// <remarks>The title is plain text that a surface shows as written; a mnemonic or an access key arrives as a separate member.</remarks>
 	public string? Title { get; }
 
 	/// <summary>The group a command list shows the command under, such as <c>Rooms</c>, or <see langword="null"/> when it has none.</summary>

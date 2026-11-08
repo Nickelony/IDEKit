@@ -194,7 +194,8 @@ The full model, its conflict table, and the rejected alternatives are in the
 
 The library never reads or writes files. A host implements `IKeyBindingOverrideStore` and passes it to the
 service: `Load` supplies the initial overrides once, in the constructor, and `Save` receives every committed
-mutation as a snapshot to persist.
+mutation as a snapshot to persist. `Save` is synchronous and runs on the thread that commits the change, so a
+slow store blocks that call.
 
 The service keeps its own copy of the runtime state, so the instances the store returns and receives are
 never mutated by the library, and the file format stays a host decision.

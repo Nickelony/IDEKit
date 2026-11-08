@@ -94,7 +94,9 @@ public sealed class CommandRunner
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A failure of the command never reaches the caller, whether the handler throws at once or after an await.
-	/// The run reports it through <see cref="Ran"/>. On the dispatcher thread, or on a runner without a dispatcher, a handler that completes
+	/// <see cref="Start"/> is fire-and-forget by contract: <see cref="Ran"/> is the one channel that reports the result, and the run takes no
+	/// token, so a caller that needs to cancel awaits <see cref="RunAsync"/> with a token it owns.
+	/// On the dispatcher thread, or on a runner without a dispatcher, a handler that completes
 	/// without awaiting has finished, and <see cref="Ran"/> has been raised, when the method returns. From another thread the handler starts later
 	/// on the dispatcher thread, so code that needs the effect awaits <see cref="RunAsync"/>.
 	/// </remarks>

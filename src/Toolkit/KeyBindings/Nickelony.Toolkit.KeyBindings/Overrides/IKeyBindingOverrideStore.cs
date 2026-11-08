@@ -13,6 +13,9 @@ public interface IKeyBindingOverrideStore
 	KeyBindingOverrides Load();
 
 	/// <summary>Persists a committed override snapshot.</summary>
+	/// <remarks>
+	/// The call is synchronous and runs on the thread that commits the change, so a slow store blocks that call.
+	/// </remarks>
 	/// <param name="snapshot">The snapshot to persist. The service does not mutate it afterwards.</param>
 	/// <returns>
 	/// <see langword="true"/> when the snapshot was persisted; <see langword="false"/> makes the operation fail
