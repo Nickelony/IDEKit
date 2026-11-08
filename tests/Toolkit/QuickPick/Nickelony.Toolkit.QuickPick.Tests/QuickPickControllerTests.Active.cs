@@ -201,6 +201,59 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
+	public void Refresh_WhileATypedQueryIsPending_ActivatesTheFirstRowOfTheNewAnswer()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("", "a1", "a2", "a3");
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		host.Controller.MoveActive(2);
+		Assert.AreEqual("a3", host.Controller.State.ActiveItem!.Key);
+
+		// The typed query waits for its debounce, and the rows on screen still answer the older text.
+		host.Controller.SetText("a");
+		host.Controller.Refresh();
+
+		Assert.AreEqual("a1", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
+	public void Refresh_WhileATypedQueryIsRunning_ActivatesTheFirstRowOfTheNewAnswer()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("", "a1", "a2", "a3");
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		host.Controller.MoveActive(2);
+
+		var answers = new GatedAnswers(provider);
+
+		host.Controller.SetText("a");
+		host.PassDebounce();
+		host.Controller.Refresh();
+
+		answers.Release("a", "a1", "a2", "a3");
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual("a1", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
+	public void Refresh_AfterTheTypedQueryAnswered_KeepsTheActiveItem()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("", "a1", "a2", "a3");
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		host.Controller.SetText("a");
+		host.PassDebounce();
+		host.Controller.MoveActive(1);
+		host.Controller.Refresh();
+
+		Assert.AreEqual("a2", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
 	public void Refresh_WhenClosed_DoesNothing()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("", "a");

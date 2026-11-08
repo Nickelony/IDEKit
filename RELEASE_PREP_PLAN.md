@@ -37,7 +37,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   257-character id.
 - [x] **1.3 (AC-D3)** `CommandMcpPipe.cs` and `docs/CommandsGuide.md` say the pipe admits the owner of the process token,
   which is the Administrators group for an elevated process, instead of "the user's SID".
-- [ ] **1.4 (QP-C1)** A `Refresh` that arrives while a typed query is pending or running leaves the first row active;
+- [x] **1.4 (QP-C1)** A `Refresh` that arrives while a typed query is pending or running leaves the first row active;
   a test drives the case.
 - [ ] **1.5 (LF-2)** `FileWatchSupervisor` links a lifetime token into the baseline and recovery captures, so a dispose
   stops a running walk; a test disposes during a capture.

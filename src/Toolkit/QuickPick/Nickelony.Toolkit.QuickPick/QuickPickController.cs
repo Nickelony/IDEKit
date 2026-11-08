@@ -59,6 +59,9 @@ public sealed class QuickPickController : IDisposable
 	private int _activeRowIndex = -1;
 
 	private bool _keepsActiveItem;
+
+	// The rows on screen answer an older text from a change of the text until its answer arrives, so a refresh in between has no active item to keep.
+	private bool _isTextAnswerOutstanding;
 	private bool _isOpen;
 	private bool _isBusy;
 
@@ -178,7 +181,8 @@ public sealed class QuickPickController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A host calls it when the candidates of the provider changed, such as a file list after a file was created. The item that stays active
-	/// is the one that is active when the answer arrives, so a move of the user while the query runs holds.
+	/// is the one that is active when the answer arrives, so a move of the user while the query runs holds. A refresh that arrives before the answer
+	/// to typed text finds the rows of the older text, so the first row of the new answer is active.
 	/// </remarks>
 	public void Refresh()
 	{
@@ -190,7 +194,7 @@ public sealed class QuickPickController : IDisposable
 		if (!_isOpen)
 			return;
 
-		_keepsActiveItem = true;
+		_keepsActiveItem = !_isTextAnswerOutstanding;
 		RunQuery();
 	}
 
@@ -368,6 +372,8 @@ public sealed class QuickPickController : IDisposable
 		SelectMode(text);
 		_keepsActiveItem = false;
 
+		_isTextAnswerOutstanding = true;
+
 		// The answer to the older text must never show, so the query in flight is canceled and its answer is made stale.
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
@@ -531,6 +537,7 @@ public sealed class QuickPickController : IDisposable
 		string? keptKey = _keepsActiveItem ? State.ActiveItem?.Key : null;
 
 		_keepsActiveItem = false;
+		_isTextAnswerOutstanding = false;
 		_isBusy = false;
 		_rows = rows;
 		_activeRowIndex = ChooseActiveRow(rows, keptKey);
@@ -547,6 +554,7 @@ public sealed class QuickPickController : IDisposable
 		_busyDebouncer.Cancel();
 
 		_keepsActiveItem = false;
+		_isTextAnswerOutstanding = false;
 		_isBusy = false;
 		_rows = [];
 		_activeRowIndex = -1;
@@ -711,6 +719,7 @@ public sealed class QuickPickController : IDisposable
 		_isOpen = false;
 		_isBusy = false;
 		_keepsActiveItem = false;
+		_isTextAnswerOutstanding = false;
 		_text = string.Empty;
 		_query = string.Empty;
 		_rows = [];

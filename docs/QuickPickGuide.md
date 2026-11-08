@@ -208,7 +208,7 @@ thread that created the controller.
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |
 | `AcceptAsync()` | Waits for the answer to the typed text, closes the session, then calls the provider. |
 | `Dismiss()` | Ends the session without an accept and cancels the preview. |
-| `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives. |
+| `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives, unless typed text still waits for its answer. |
 
 - **A newer text never lets an older answer show.** The controller cancels the query in flight and drops its
   answer, and the list keeps the rows of the last answer until the new one arrives.
