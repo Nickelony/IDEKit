@@ -78,6 +78,8 @@ page. The README of a package that a host uses directly gives its install comman
 - The [TextMate guide](TextMateGuide.md) covers TextMate grammar highlighting in the editor bindings.
 - The [file watching guide](FileWatchingGuide.md) covers debounced file watching with snapshot-based recovery.
 - The [subprocess guide](SubprocessGuide.md) covers running an external process to completion.
+- The [atomic files guide](AtomicFilesGuide.md) covers writing a file so that a crash or a failed write leaves the old
+  file or the complete new one.
 - The [document views guide](DocumentViewsGuide.md) covers the document-view contract and the view-aware document
   coordinator.
 - The [provider guide](ProviderGuide.md) covers the public surface and conventions of the Provider package.

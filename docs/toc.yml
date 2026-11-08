@@ -22,6 +22,8 @@
       href: LanguageFeaturesGuide.md
     - name: File watching
       href: FileWatchingGuide.md
+    - name: Atomic files
+      href: AtomicFilesGuide.md
     - name: Workspace state
       href: WorkspaceStateGuide.md
     - name: Subprocess

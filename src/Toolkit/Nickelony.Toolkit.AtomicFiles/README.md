@@ -32,42 +32,19 @@ if (result.Outcome != AtomicWriteOutcome.Written)
     Console.Error.WriteLine($"{result.Outcome}: {result.Exception?.Message}");
 ```
 
-A failure is a result and not an exception, and a write that did not reach its publish leaves the old file
-untouched.
-
 ## Remarks
 
-- **The destination holds the old content or the complete new content.** The writer flushes the staged file to
-  the device before it publishes, so the guarantee holds across a power loss and across a crash.
-- **Each write costs a device flush**, which is why the package does not suit a file that changes on every keystroke.
-- **The directory must exist.** The writer stages a `.{guid}.tmp` file beside the destination, so the publish
-  never crosses a volume, and it does not create the directory.
-- **`AtomicWriteMode` states what the destination holds.** The default replaces a file or creates it,
-  `ReplaceExisting` fails when no file exists, and `CreateNew` fails when anything exists and leaves it
-  intact.
-- **`AtomicWriteOptions.Precondition` guards a stale view.** The writer runs it once the content is staged,
-  before each retry, and before the second pick that `ReplaceOrCreate` makes after the destination changed
-  under it.
-- **A `false` from the precondition ends the write as `Rejected`** with the destination untouched, so a caller that
-  read the file earlier never overwrites a change it has not seen.
-- **A publish that meets a sharing or lock violation is retried** a bounded number of times after short
-  delays, because a scanner or an indexer holds a file only briefly.
-- **`PublishStateUnknown` asks the caller to read the destination.** The publish raised an error that does not
-  say whether it took effect.
-- **`AtomicWriteResult.StagedFilePath` names the only copy of the new content.** It is set when the replace removed
-  the old file and the staged file could not be moved into place, and the writer keeps that file.
-- **The replacement is a new file.** On Windows `File.Replace` carries the attributes and the access control
-  entries of the old file over, and on a Unix-like system the writer gives the replacement the old permission
-  bits. Ownership and extended attributes are not carried across.
-- **Two writers of one destination are not coordinated.** The last publish wins, and
-  a Windows replace that loses a race can leave the replaced file beside the destination under a backup name.
-- **Coordinate several processes that write one file yourself.** Hold your own lock, or use a `Precondition` that
-  compares the destination with what the caller read.
-- **`AtomicFilePrimitives` substitutes the file operations**, including the probe that picks between a replace
-  and a move, so a test makes a race or a half-completed publish deterministic.
-- **`SharingViolationRetry` runs any file operation again** after a short delay while it fails with a sharing
-  or lock violation, a bounded number of times:
-  `await SharingViolationRetry.RunAsync(() => File.Move(source, destination), cancellationToken);`.
+- **The destination holds the old content or the complete new content.** The writer flushes the staged file to the
+  device before it publishes, so the guarantee holds across a power loss and across a crash. The one exception is a
+  Windows replace that fails after it moved the old file away and whose recovery move also fails: the result is
+  `PublishStateUnknown` and `StagedFilePath` names the only copy of the new content.
+- **A failure is a result and not an exception.** `WriteAsync` returns an `AtomicWriteResult` whose `Outcome` and
+  `Exception` say what happened, and a write that did not reach its publish leaves the old file untouched.
+- **The directory must exist.** The writer stages a `.{guid}.tmp` file beside the destination and does not create
+  the directory.
+
+The [atomic files guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AtomicFilesGuide.md) owns the outcomes,
+the write modes, the precondition, the retry of a sharing violation and the substitution of the file operations.
 
 ## License
 

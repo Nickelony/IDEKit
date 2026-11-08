@@ -1,0 +1,188 @@
+# Atomic files guide
+
+`Nickelony.Toolkit.AtomicFiles` writes a file so that a crash, a power loss or a failed write leaves the old file
+or the complete new one. It stages the content beside the destination, flushes it to the device and publishes it
+by a replace or a move. This guide owns the guarantee and its one exception, the outcomes, the modes, the
+precondition, the retry of a sharing violation and the substitution of the file operations.
+
+The package references no other package, so an application with no editor takes it alone. Packages of this
+repository, such as the document store and the workspace state, write through it.
+
+## Example
+
+```csharp
+using System.Text;
+using Nickelony.Toolkit.AtomicFiles;
+
+var writer = new AtomicFileWriter();
+byte[] content = Encoding.UTF8.GetBytes(json);
+
+AtomicWriteResult result = await writer.WriteAsync(
+    @"C:\Maps\level.map", content, cancellationToken: cancellationToken);
+
+if (result.Outcome != AtomicWriteOutcome.Written)
+    Console.Error.WriteLine($"{result.Outcome}: {result.Exception?.Message}");
+```
+
+## The guarantee
+
+`WriteAsync` creates `.{guid}.tmp` in the destination's directory, writes the content, flushes it to the
+physical device, and only then replaces or creates the destination. The flush is why the guarantee holds across a
+power loss and not only across a crash: without it, a destination can come back empty behind a write that
+reported success.
+
+- **The destination holds the old content or the complete new content.** A reader never sees a partial file.
+- **The staged file is beside the destination**, so the publish never crosses a volume, which a replace and a
+  move do not support. A destination that is a volume root is staged in that root.
+- **The staged file is removed on every path.** The exceptions are a staged file that holds the only copy of the
+  new content, a holder that keeps the file open past the cleanup's retries, and a crash, which skips the
+  cleanup and leaves the `.tmp` file behind. The cleanup does not observe the caller's token.
+- **Each write costs a device flush**, so the package does not suit a file that changes on every keystroke.
+- **The directory must exist.** The writer does not create it, and a write into a missing directory ends as
+  `Failed` with nothing staged. A path with no directory part, such as `level.map`, stages in the current
+  directory.
+
+The guarantee has one exception on Windows: a replace that fails after it moved the old file away, described in
+[A replace that leaves the destination free](#a-replace-that-leaves-the-destination-free).
+
+## Outcomes
+
+A failure is a result and not an exception. `WriteAsync` throws `ArgumentException` for a blank path, and it
+lets an exception through when the caller's precondition throws anything but an `IOException` or an
+`UnauthorizedAccessException`, or throws an `OperationCanceledException` while the caller's token is not
+canceled. The staged file is removed first in each case.
+
+| Outcome | Meaning | The destination holds |
+| --- | --- | --- |
+| `Written` | The publish took effect. | The complete new content. |
+| `Rejected` | The precondition declined. | What it held, or what another writer left there. |
+| `Canceled` | The token was canceled before the publish took effect. | What it held before. |
+| `Failed` | The write did not take effect. | The content it held before, or nothing when it did not exist. |
+| `PublishStateUnknown` | The publish raised an error that does not say whether it took effect. | Unknown: read it. |
+
+- **`Canceled` ends only a write that has not published.** The publish is not interrupted, so a token canceled
+  after it started does not undo it. A token is observed until the publish starts and
+  during each wait for a retry.
+- **`Failed` carries the exception.** It covers a destination that contradicts the mode or is a directory, a
+  missing directory, an authorization error, a sharing violation that outlasted the retries, a precondition that
+  threw an `IOException`, and an I/O error before the publish started. A destination that contradicts the mode
+  or is a directory is detected before a byte is staged.
+- **`PublishStateUnknown` asks the caller to read the destination.** An I/O or platform error after the publish
+  started that the writer cannot classify as a failure that published nothing ends this way.
+- **A default-constructed result is `Unknown`**, which does not describe a completed write.
+
+## Modes
+
+`AtomicWriteOptions.Mode` states what the destination holds.
+
+| Mode | Behavior |
+| --- | --- |
+| `ReplaceOrCreate` (default) | Replaces a file or creates it. |
+| `ReplaceExisting` | Replaces a file and fails when none exists. |
+| `CreateNew` | Creates the file and fails when anything exists, leaving it intact. |
+
+- **A directory at the destination fails every mode**, because no staged file can replace one.
+- **`CreateNew` keeps a file that appears meanwhile.** The move never overwrites, so a write that loses the race to
+  another writer ends as `Failed` with the other writer's file untouched.
+- **`ReplaceOrCreate` picks the replace or the move from one existence probe.** A destination that another
+  writer created or deleted since the probe fails the picked operation, and the writer picks the other operation
+  once, so the pick is made at most twice.
+- **A host that switches over `AtomicWriteMode` keeps a default branch**, because the enum can grow.
+
+## The precondition
+
+`AtomicWriteOptions.Precondition` guards a stale view: a caller that read the file earlier supplies a check that
+compares the destination with what it read, and the writer rejects the write when the check returns `false`.
+
+```csharp
+DateTime readStamp = File.GetLastWriteTimeUtc(path);
+
+var options = new AtomicWriteOptions
+{
+    Precondition = _ => Task.FromResult(File.GetLastWriteTimeUtc(path) == readStamp),
+};
+
+AtomicWriteResult result = await writer.WriteAsync(path, content, options);
+```
+
+- **The writer runs it once the content is staged**, before each retry of a publish that met a sharing violation,
+  and before the second pick of `ReplaceOrCreate` after a change at the destination.
+- **A `false` ends the write as `Rejected`** with the destination untouched by this writer, so the caller never
+  overwrites a change it has not seen.
+- **An `IOException` or an `UnauthorizedAccessException` from it ends the write as `Failed`**, also when it runs
+  again before a retry.
+- **It does not close the window between the last check and the publish.** The check detects a change that
+  happened before it ran, and nothing coordinates two writers of one destination: the last publish wins.
+
+## A replace that leaves the destination free
+
+The publish of an existing file is `File.Replace` without a backup. On Windows it can fail with
+`ERROR_UNABLE_TO_MOVE_REPLACEMENT` after it removed the replaced file, or with
+`ERROR_UNABLE_TO_MOVE_REPLACEMENT_2` after it renamed the replaced file aside. Either way the new content survives
+only in the staged file and the destination path is free. The writer does not remove a renamed-aside file.
+
+The writer then moves the staged file onto the destination, retrying a sharing violation and ignoring the
+caller's token, because a cancellation here would leave the destination missing.
+
+- **The move succeeds**, and the result is `Written`.
+- **The move fails and the destination is still free.** The result is `PublishStateUnknown`, its `Exception` is an
+  `AggregateException` of the replace error and the move error, and its `StagedFilePath` names the staged file,
+  which the writer keeps because it is the only copy of the new content. The caller moves that file into place or
+  reads its content.
+- **The move fails because another writer took the destination meanwhile.** The result is `PublishStateUnknown`
+  with no `StagedFilePath`, the destination holds that writer's complete file, and the staged file is removed.
+
+## The replacement is a new file
+
+On Windows, `File.Replace` carries the attributes and the access control entries of the old file over. On a
+Unix-like system the writer reads the old file's permission bits before the replace and applies them to the
+replacement afterward, best effort: a failure to read or apply them does not turn a completed write into a failure.
+Ownership and extended attributes are not carried across. A file created by `CreateNew` or by the create half of
+`ReplaceOrCreate` has no old file to copy from.
+
+## Sharing violations
+
+A scanner or an indexer holds a file only briefly, so a publish that fails with a sharing or lock violation runs
+again after a short delay, a bounded number of times, and then the failure ends the write as `Failed`. A
+violation leaves both files under their own names, so nothing was published.
+
+`SharingViolationRetry` exposes the same loop for any file operation:
+
+```csharp
+await SharingViolationRetry.RunAsync(() => File.Move(source, destination), cancellationToken);
+```
+
+- **`IsSharingViolation` is true for the sharing violation, the lock violation and a `File.Replace` that could not
+  remove the replaced file.** The two replace failures that already moved or removed the replaced file are never
+  retried, because the destination path is free by then.
+- **Any other failure propagates at once**, and the failure of the last attempt propagates once the delays run
+  out. The delays are a tuning default that a later version may change.
+- **The token is observed during each delay and not before the first attempt.** A canceled token throws
+  `OperationCanceledException`.
+- **The overload with a precondition runs it after each delay and not before the first attempt.** It returns
+  `null` when the operation ran, or the precondition's answer when it declined a further attempt, so a path that
+  another writer changed during the delay is reported and not overwritten.
+
+## Substituting the file operations
+
+`AtomicFilePrimitives` holds the four operations the writer probes, publishes and cleans up with: `FileExists`,
+`ReplaceFile`, `MoveFile` and `DeleteFile`. Pass a record with one operation replaced to the `AtomicFileWriter`
+constructor so a test makes a race or a half-completed publish deterministic:
+
+```csharp
+var primitives = AtomicFilePrimitives.Default with
+{
+    MoveFile = (staged, destination) => throw new IOException("Disk full."),
+};
+
+var writer = new AtomicFileWriter(primitives);
+```
+
+- **A substitute keeps the contract of its default.** `ReplaceFile` and `MoveFile` take the staged file and the
+  destination, in that order. The default replace passes no backup, and the default move never overwrites.
+- **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
+  directory, as `File.Exists` does.
+- **A `null` operation throws `ArgumentNullException`.**
+- **Staging, the directory check and the Unix mode use the real file system.** Only the four operations are
+  substituted.
+- **Two instances are equal only when they hold the same delegates.**
