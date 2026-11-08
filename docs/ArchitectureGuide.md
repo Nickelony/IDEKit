@@ -18,7 +18,9 @@ place a package without reading it:
 
 `CodeKit` holds the text model, the editor logic and the editor bindings, `Lsp` holds the message types, the client
 and the language packages, and `Toolkit` holds what an application takes with or without an editor, such as the key
-bindings and the quick pick. The package groups of the root README list every package of each family.
+bindings and the quick pick. The package groups of the root README list every package of each family. A feature such
+as the command runner, the key bindings or the quick pick is a group of packages in the `Toolkit` family, not a family
+of its own, because a family answers a placement question and these packages answer it like the leaves around them.
 
 The folder of a project follows its id, so a reader finds a project from its name alone: a package sits in
 `src/{Family}/` and its test project in `tests/{Family}/`, and a sample host sits directly below `samples/`. A
