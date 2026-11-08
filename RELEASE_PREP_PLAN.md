@@ -126,7 +126,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 ## Batch 4 - Docs
 
 - [x] **4.1 (SF-D1)** The TextFiles readme says `StreamReader` does not report whether a byte-order mark was present.
-- [ ] **4.2 (QP-D2)** The QuickPick readme names `Nickelony.Toolkit.QuickPick.Commands` for the command palette.
+- [x] **4.2 (QP-D2)** The QuickPick readme names `Nickelony.Toolkit.QuickPick.Commands` for the command palette.
 - [ ] **4.3 (SF-D2)** The Bookmarks section of `docs/WorkspaceStateGuide.md` becomes one sentence and a link to the editor
   guide.
 - [ ] **4.4 (SF-D3)** `docs/WorkspaceStateGuide.md` says the state name is stable for ASCII roots, and the caveat follows.
