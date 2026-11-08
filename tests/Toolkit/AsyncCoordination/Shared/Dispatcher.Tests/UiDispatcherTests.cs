@@ -43,6 +43,51 @@ public sealed class UiDispatcherTests
 		dispatcher.VerifyAccess();
 	}
 
+#if !AVALONIAASYNCCOORDINATION
+	[TestMethod]
+	public void FromCurrent_OnAThreadPoolThreadWithNoDispatcher_ThrowsInvalidOperationException()
+	{
+		var completion = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_ = ThreadPool.QueueUserWorkItem(_ => completion.SetResult(Capture(static () => UiDispatcher.FromCurrent())));
+
+		Exception? failure = completion.Task.GetAwaiter().GetResult();
+
+		InvalidOperationException exception = Assert.IsInstanceOfType<InvalidOperationException>(failure);
+
+		Assert.Contains("UI thread", exception.Message);
+	}
+
+	[TestMethod]
+	public void FromCurrent_OnAThreadPoolThreadThatOwnsADispatcher_AdaptsIt()
+	{
+		var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_ = ThreadPool.QueueUserWorkItem(_ =>
+		{
+			try
+			{
+				_ = Dispatcher.CurrentDispatcher;
+				completion.SetResult(UiDispatcher.FromCurrent().CheckAccess());
+			}
+			catch (Exception exception)
+			{
+				completion.SetException(exception);
+			}
+		});
+
+		Assert.IsTrue(completion.Task.GetAwaiter().GetResult());
+	}
+
+	[TestMethod]
+	public void FromCurrent_OnADedicatedThreadWithNoDispatcherYet_AdaptsTheDispatcherItCreates()
+	{
+		bool hasAccess = RunOnAnotherThread(static () => UiDispatcher.FromCurrent().CheckAccess());
+
+		Assert.IsTrue(hasAccess);
+	}
+
+#endif
 	[TestMethod]
 	public void Members_NullCallback_ThrowArgumentNullException()
 	{

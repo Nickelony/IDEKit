@@ -26,11 +26,29 @@ public sealed class UiDispatcher : IUiDispatcher
 
 	private UiDispatcher(Dispatcher dispatcher) => _dispatcher = dispatcher;
 
-	/// <summary>An adapter over the current UI thread's dispatcher.</summary>
 #if AVALONIAASYNCCOORDINATION
+	/// <summary>An adapter over the current UI thread's dispatcher.</summary>
 	public static UiDispatcher FromCurrent() => new(Dispatcher.UIThread);
 #else
-	public static UiDispatcher FromCurrent() => new(Dispatcher.CurrentDispatcher);
+	/// <summary>An adapter over the dispatcher of the calling thread.</summary>
+	/// <exception cref="InvalidOperationException">The calling thread is a thread-pool thread that owns no dispatcher.</exception>
+	/// <remarks>
+	/// Call it on the UI thread. A thread that owns no dispatcher gets a new one that nothing pumps, so a call marshaled to it would wait
+	/// forever; a thread-pool thread is refused instead, and a host that composes off the UI thread passes the dispatcher to <see cref="From"/>.
+	/// </remarks>
+	public static UiDispatcher FromCurrent()
+	{
+		Dispatcher? existing = Dispatcher.FromThread(Thread.CurrentThread);
+
+		if (existing is null && Thread.CurrentThread.IsThreadPoolThread)
+			throw new InvalidOperationException(NotOnTheUiThreadMessage);
+
+		return new UiDispatcher(existing ?? Dispatcher.CurrentDispatcher);
+	}
+
+	private static string NotOnTheUiThreadMessage =>
+		"FromCurrent adapts the dispatcher of the calling thread, and this thread-pool thread owns none. "
+		+ "Call FromCurrent on the UI thread, or pass the dispatcher of the UI thread to From.";
 #endif
 
 	/// <summary>Returns an adapter over the given dispatcher.</summary>
