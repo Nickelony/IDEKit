@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// and is not <c>.</c> or <c>..</c>. A Windows device name such as <c>CON</c> or <c>COM1</c> is refused in any case and with any extension,
 /// because Windows resolves it to the device and not to a file.
 /// </remarks>
-internal static class StateFileNames
+internal static class StateFileNameValidation
 {
 	private static readonly SearchValues<char> s_reservedCharacters = SearchValues.Create(":*?\"<>|\\/");
 

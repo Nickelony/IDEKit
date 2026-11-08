@@ -86,7 +86,7 @@ public sealed class WorkspaceStateStore
 	{
 		ArgumentNullException.ThrowIfNull(rootFolderPath);
 
-		StateFileNames.Validate(folderName, nameof(folderName));
+		StateFileNameValidation.Validate(folderName, nameof(folderName));
 
 		string root = LocalPath.Normalize(rootFolderPath);
 
@@ -171,7 +171,7 @@ public sealed class WorkspaceStateStore
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public async Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadAsync(string fileName, CancellationToken cancellationToken = default)
 	{
-		StateFileNames.ValidateFile(fileName, nameof(fileName));
+		StateFileNameValidation.ValidateFile(fileName, nameof(fileName));
 		return (await StateFileReader.ReadAsync(FilePathOf(fileName), cancellationToken).ConfigureAwait(false)).Result;
 	}
 
@@ -198,7 +198,7 @@ public sealed class WorkspaceStateStore
 	{
 		ArgumentNullException.ThrowIfNull(typeInfo);
 
-		StateFileNames.ValidateFile(fileName, nameof(fileName));
+		StateFileNameValidation.ValidateFile(fileName, nameof(fileName));
 
 		StateFileReadResult read = await StateFileReader.ReadAsync(FilePathOf(fileName), cancellationToken).ConfigureAwait(false);
 
@@ -227,7 +227,7 @@ public sealed class WorkspaceStateStore
 		CancellationToken cancellationToken = default
 	)
 	{
-		StateFileNames.ValidateFile(fileName, nameof(fileName));
+		StateFileNameValidation.ValidateFile(fileName, nameof(fileName));
 		return await _writer.WriteAsync(StateFolderPath, filePath: FilePathOf(fileName), content, cancellationToken).ConfigureAwait(false);
 	}
 
@@ -254,7 +254,7 @@ public sealed class WorkspaceStateStore
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(typeInfo);
 
-		StateFileNames.ValidateFile(fileName, nameof(fileName));
+		StateFileNameValidation.ValidateFile(fileName, nameof(fileName));
 
 		return await _writer
 			.WriteAsync(StateFolderPath, filePath: FilePathOf(fileName), content: StateDocumentCodec.Encode(document, typeInfo), cancellationToken)
@@ -302,7 +302,7 @@ public sealed class WorkspaceStateStore
 		ArgumentNullException.ThrowIfNull(typeInfo);
 		ArgumentNullException.ThrowIfNull(update);
 
-		StateFileNames.ValidateFile(fileName, nameof(fileName));
+		StateFileNameValidation.ValidateFile(fileName, nameof(fileName));
 
 		return await _writer.UpdateAsync(StateFolderPath, filePath: FilePathOf(fileName), typeInfo, update, cancellationToken).ConfigureAwait(false);
 	}
