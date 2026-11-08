@@ -150,46 +150,6 @@ await state.UpdateAsync("notes.json", NotesSerialization.Default.Notes, notes =>
 
 ## Bookmarks
 
-`IBookmarkStore` has two implementations in `Nickelony.CodeKit.Editor`, and the choice follows the host:
-
-| Take | When |
-| --- | --- |
-| `BookmarkWorkspaceStore` | The host has a workspace. It keeps the bookmarks of every document in the file `bookmarks.json` of a `WorkspaceStateStore`, so the folders hold no file per document. |
-| `BookmarkSidecarStore` | The host has no workspace and opens single files. It writes the numbers to a sidecar file next to each document. |
-
-```csharp
-var bookmarks = new BookmarkWorkspaceStore(inWorkspace);
-
-tracker.RestoreFrom(bookmarks, filePath);      // on load
-tracker.SaveTo(bookmarks, filePath);           // after a change
-bookmarks.TryRename(oldFilePath, newFilePath); // when a rename gives the document a new path
-```
-
-- **A rename carries the bookmarks along.** `TryRename` moves the numbers from the old document identifier to the new
-  one.
-  - The workspace store moves the key in one publish of the file.
-  - The sidecar store moves the old sidecar onto the new name in one step on one volume, so a crash leaves the numbers
-    under one name and never under both. Between volumes it writes the new sidecar and then deletes the old one.
-  - A failure leaves the numbers of the old identifier whole.
-- **The new identifier holds exactly what the old one held.** The bookmarks of the old identifier replace those of the
-  new one, and an old identifier with nothing stored clears the new one, so a rename never brings back the entry that
-  a deleted document left behind.
-- **A host that deletes a document clears its entry.** Saving the empty set through `TrySave` removes the entry, and
-  an entry that stays is loaded by the next document that takes the name.
-- **A file that does not parse, or has an unknown `version`, fails a load and a save and stays as it is.** Both report
-  `false`, so a host that cannot read a newer file never overwrites it.
-- **To replace the sidecar store, import once.** Load from the workspace store, and when it holds nothing, load from
-  the sidecar store. When that holds numbers, save them into the workspace store and then delete the sidecar by saving
-  the empty set through the sidecar store:
-
-  ```csharp
-  if (workspace.TryLoad(id, out var numbers) && numbers.Count == 0 && sidecars.TryLoad(id, out var old) && old.Count > 0)
-  {
-      if (workspace.TrySave(id, old))
-          sidecars.TrySave(id, []);
-
-      numbers = old;
-  }
-  ```
-
-The [editor guide](EditorGuide.md#bookmarks) describes the bookmark model and what a restore can do to a bookmark.
+`BookmarkWorkspaceStore` of `Nickelony.CodeKit.Editor` keeps the bookmarks of every document in the file
+`bookmarks.json` of a `WorkspaceStateStore`; the [editor guide](EditorGuide.md#bookmarks) describes the bookmark
+stores and their contract.

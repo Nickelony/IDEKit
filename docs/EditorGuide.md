@@ -208,6 +208,20 @@ Both follow one contract:
 - **The I/O is synchronous**, so keep the store off per-change handlers; the
   [deliberate trade-offs](#deliberate-trade-offs) describe what a save guarantees.
 
+To replace the sidecar store, import once. Load from the workspace store, and when it holds nothing, load from the
+sidecar store. When that holds numbers, save them into the workspace store and then delete the sidecar by saving the
+empty set through the sidecar store:
+
+```csharp
+if (workspace.TryLoad(id, out var numbers) && numbers.Count == 0 && sidecars.TryLoad(id, out var old) && old.Count > 0)
+{
+    if (workspace.TrySave(id, old))
+        sidecars.TrySave(id, []);
+
+    numbers = old;
+}
+```
+
 ## Deliberate trade-offs
 
 - **Tab columns are UTF-16 based.** `WhitespaceOperations` computes a tab stop from UTF-16 code units, so text
@@ -229,7 +243,8 @@ Both follow one contract:
 - **A blocked save fails after retries.** A save blocked by another process that holds the destination open without
   sharing is reported as a failed operation after a bounded number of retries.
 - **A sidecar rename is one step.** It moves the sidecar onto the new name in one step on one volume, so a crash
-  leaves the numbers under one name and never under both.
+  leaves the numbers under one name and never under both. Between volumes it writes the new sidecar and then deletes
+  the old one. `BookmarkWorkspaceStore` moves the key in one publish of its file.
 - **`BookmarkWorkspaceStore` publishes its state file the same way.** The saves of one process take turns whichever
   store they go through. A save by another process that changed the file before the publish starts again from the
   new file, and a save by another process during the publish itself is lost.
