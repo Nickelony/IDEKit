@@ -1,10 +1,8 @@
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using Nickelony.Toolkit.KeyBindings.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
@@ -158,7 +156,7 @@ public sealed class KeyRepeatGateTests
 
 			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
 
-			GateRig.Deactivate(rig.Window);
+			TestWindows.Deactivate(rig.Window);
 
 			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
 		});
@@ -199,10 +197,10 @@ public sealed class KeyRepeatGateTests
 
 			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
 
-			GateRig.Deactivate(rig.Window);
+			TestWindows.Deactivate(rig.Window);
 			Assert.IsFalse(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)), "The first window no longer contains the scope.");
 
-			GateRig.Deactivate(other);
+			TestWindows.Deactivate(other);
 			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)), "The window that contains the scope was deactivated.");
 
 			other.Content = null;
@@ -235,7 +233,7 @@ public sealed class KeyRepeatGateTests
 			using var rig = new GateRig();
 
 			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
-			GateRig.Deactivate(rig.Window);
+			TestWindows.Deactivate(rig.Window);
 
 			// B goes down after the reset, then the release of A that the focus loss delayed arrives.
 			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.B)));
@@ -549,20 +547,6 @@ public sealed class KeyRepeatGateTests
 
 		/// <summary>Delivers the release of a key to the focused element of the window, as the platform does.</summary>
 		internal void Release(Key key) => Window.KeyRelease(key, modifiers: RawInputModifiers.None, physicalKey: PhysicalKey.None, keySymbol: null);
-
-		/// <summary>
-		/// Raises the deactivation that the platform reports when the user switches to another window. The headless platform moves the focus
-		/// on an activation instead, so the platform callback is invoked directly and leaves the focus where it is.
-		/// </summary>
-		internal static void Deactivate(Window window)
-		{
-			PropertyInfo callback = typeof(IWindowBaseImpl).GetProperty(
-				"Deactivated",
-				BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-			)!;
-
-			((Action)callback.GetValue(window.PlatformImpl)!).Invoke();
-		}
 
 		public void Dispose()
 		{

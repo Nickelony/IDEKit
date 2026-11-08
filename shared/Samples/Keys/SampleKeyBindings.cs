@@ -3,9 +3,12 @@ using KeyModifiers = Nickelony.Toolkit.KeyBindings.KeyModifiers;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
+using FocusScope = Avalonia.Input.InputElement;
 #else
+using System.Windows;
 using System.Windows.Input;
 using Nickelony.Toolkit.KeyBindings.Wpf;
+using FocusScope = System.Windows.FrameworkElement;
 #endif
 
 namespace Nickelony.Samples;
@@ -111,8 +114,12 @@ internal sealed class SampleKeyBindings
 #endif
 	}
 
-	/// <summary>Abandons a chord in progress, as the window does when it loses the focus.</summary>
+	/// <summary>Abandons a chord in progress.</summary>
 	internal void CancelPendingChords() => _chain.CancelPendingChord();
+
+	/// <summary>Abandons a chord in progress when the focus leaves the window or the window is deactivated; the result stops that.</summary>
+	/// <param name="scope">The window that passes every key press to <see cref="HandleKeyDown"/>.</param>
+	internal IDisposable CancelPendingChordsOnFocusLoss(FocusScope scope) => _chain.CancelPendingChordOnFocusLoss(scope);
 
 	/// <summary>The shortcut of a command as display text, or an empty string when it has none.</summary>
 	internal string GetDisplayText(string commandId) => _service.GetDisplayText(commandId);

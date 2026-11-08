@@ -5,7 +5,7 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
 [STATestClass]
-public sealed class KeyBindingDispatcherExtensionsTests
+public sealed partial class KeyBindingDispatcherExtensionsTests
 {
 	[TestMethod]
 	public void HandleKeyDown_BoundAndRunnable_DispatchesAndReportsDispatched()

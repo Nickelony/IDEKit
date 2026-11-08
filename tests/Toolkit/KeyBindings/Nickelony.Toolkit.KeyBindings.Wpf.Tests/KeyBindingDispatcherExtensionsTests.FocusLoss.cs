@@ -1,0 +1,143 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Nickelony.Toolkit.KeyBindings.Testing;
+using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
+
+namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
+
+public sealed partial class KeyBindingDispatcherExtensionsTests
+{
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_FocusLeavesTheScope_DiscardsThePendingChord()
+	{
+		using var rig = new ChordRig();
+
+		Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+
+		rig.Outside.Focus();
+
+		Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_FocusMovesWithinTheScope_KeepsThePendingChord()
+	{
+		using var rig = new ChordRig();
+
+		rig.AlsoInside.Focus();
+
+		Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, rig.Dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.F, Key.LeftCtrl), null));
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_WindowIsDeactivated_DiscardsThePendingChord()
+	{
+		using var rig = new ChordRig();
+
+		TestWindowActivation.Deactivate(rig.Window);
+
+		Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_ScopeIsUnloaded_DiscardsThePendingChord()
+	{
+		using var rig = new ChordRig();
+
+		((StackPanel)rig.Window.Content).Children.Remove(rig.Scope);
+		WpfToolkitTestHost.PumpDispatcher(rig.Window.Dispatcher, System.Windows.Threading.DispatcherPriority.Background);
+
+		Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_AfterTheDisposal_LeavesThePendingChord()
+	{
+		using var rig = new ChordRig();
+
+		rig.Subscription.Dispose();
+		rig.Outside.Focus();
+		TestWindowActivation.Deactivate(rig.Window);
+
+		Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_OnAChain_DiscardsThePendingChordOfTheDispatcherThatHoldsIt()
+	{
+		using var rig = new ChordRig(asChain: true);
+
+		Assert.IsTrue(rig.Chain!.HasPendingChord);
+
+		rig.Outside.Focus();
+
+		Assert.IsFalse(rig.Chain.HasPendingChord);
+	}
+
+	[TestMethod]
+	public void CancelPendingChordOnFocusLoss_NullArgument_Throws()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> _, List<string> _) = CreateDispatcher();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.CancelPendingChordOnFocusLoss(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((IKeyBindingDispatcher)null!).CancelPendingChordOnFocusLoss(new Grid()));
+	}
+
+	private sealed class ChordRig : IDisposable
+	{
+		internal ChordRig(bool asChain = false)
+		{
+			Inside = new TextBox();
+			AlsoInside = new TextBox();
+			Outside = new TextBox();
+			Scope = new StackPanel { Children = { Inside, AlsoInside } };
+
+			Window = WpfToolkitTestHost.ShowInHostWindow(new StackPanel { Children = { Scope, Outside } });
+
+			TestWindowActivation.Activate(Window);
+			Assert.IsTrue(Inside.Focus());
+
+			Assert.AreSame(Inside, Keyboard.FocusedElement);
+
+			(KeyBindingDispatcher dispatcher, List<string> _, List<string> _) = CreateDispatcher(CreateChordService());
+			IKeyBindingDispatcher target = asChain ? Chain = new KeyBindingDispatcherChain([dispatcher]) : dispatcher;
+
+			Dispatcher = dispatcher;
+			Subscription = target.CancelPendingChordOnFocusLoss(Scope);
+
+			// The first stroke of the Control+K chords arms a chord.
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, target.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, Key.LeftCtrl), null));
+		}
+
+		internal HostWindow Window { get; }
+
+		internal StackPanel Scope { get; }
+
+		internal TextBox Inside { get; }
+
+		internal TextBox AlsoInside { get; }
+
+		internal TextBox Outside { get; }
+
+		internal KeyBindingDispatcher Dispatcher { get; }
+
+		internal KeyBindingDispatcherChain? Chain { get; }
+
+		internal IDisposable Subscription { get; }
+
+		public void Dispose()
+		{
+			Subscription.Dispose();
+			Window.Dispose();
+		}
+	}
+}

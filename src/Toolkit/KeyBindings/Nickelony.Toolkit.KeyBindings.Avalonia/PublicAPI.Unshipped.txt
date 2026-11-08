@@ -26,3 +26,4 @@ static Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.operator !=
 static Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.operator ==(Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions? left, Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions? right) -> bool
 static Nickelony.Toolkit.KeyBindings.Avalonia.KeyEventArgsExtensions.IsAltGr(this Avalonia.Input.KeyEventArgs! e) -> bool
 static Nickelony.Toolkit.KeyBindings.Avalonia.KeyEventArgsExtensions.ToKeyStroke(this Avalonia.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?
+static Nickelony.Toolkit.KeyBindings.Avalonia.KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss(this Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher! dispatcher, Avalonia.Input.InputElement! scope) -> System.IDisposable!

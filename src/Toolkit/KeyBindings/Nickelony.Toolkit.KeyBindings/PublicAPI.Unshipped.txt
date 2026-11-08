@@ -8,6 +8,7 @@ Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter.DesktopKeyDisplayTe
 Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter.Profile.get -> Nickelony.Toolkit.KeyBindings.KeyDisplayProfile!
 Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher
 Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher.Dispatch(Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
+Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher.CancelPendingChord() -> void
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.Load() -> Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.Save(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! snapshot) -> bool

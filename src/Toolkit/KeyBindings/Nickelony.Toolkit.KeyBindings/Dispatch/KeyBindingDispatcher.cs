@@ -41,10 +41,9 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// </remarks>
 	internal string? PendingContext { get; private set; }
 
-	/// <summary>Discards the buffered chord, if any.</summary>
+	/// <inheritdoc/>
 	/// <remarks>
-	/// The host calls it when it decides a chord in progress is abandoned, for example on Escape, on focus loss,
-	/// or when its own idle timeout elapses. Calling it with no buffered chord is a no-op.
+	/// A host that times chords out calls it when its own idle timeout elapses.
 	/// </remarks>
 	public void CancelPendingChord()
 	{

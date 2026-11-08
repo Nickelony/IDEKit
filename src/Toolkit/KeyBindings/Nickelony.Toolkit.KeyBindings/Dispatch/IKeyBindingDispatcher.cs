@@ -18,4 +18,11 @@ public interface IKeyBindingDispatcher
 	/// or <see cref="KeyStrokeDispatchOutcome.NotHandled"/> when it did neither. The caller marks the input event consumed for the first two.
 	/// </returns>
 	KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context);
+
+	/// <summary>Discards the chord in progress, if any, so the next stroke starts a fresh chord.</summary>
+	/// <remarks>
+	/// A host calls it when it decides a chord is abandoned, for example on Escape or when the focus leaves the control that raised the strokes.
+	/// Calling it with no chord in progress does nothing.
+	/// </remarks>
+	void CancelPendingChord();
 }

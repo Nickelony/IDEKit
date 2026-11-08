@@ -9,7 +9,7 @@ using AvaloniaKeyModifiers = Avalonia.Input.KeyModifiers;
 namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 
 [TestClass]
-public sealed class KeyBindingDispatcherExtensionsTests
+public sealed partial class KeyBindingDispatcherExtensionsTests
 {
 	[TestMethod]
 	public void HandleKeyDown_BoundAndRunnable_DispatchesAndReportsDispatched()

@@ -70,6 +70,7 @@ internal sealed class SampleWindow : Window
 	private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
 
 	private SampleFindWindow? _findWindow;
+	private IDisposable? _chordCancellation;
 	private bool _isClosing;
 
 	/// <param name="workbench">The workbench that owns the editors; the window disposes it when it closes.</param>
@@ -165,6 +166,12 @@ internal sealed class SampleWindow : Window
 		}
 	}
 
+	protected override void OnClosed(EventArgs e)
+	{
+		_chordCancellation?.Dispose();
+		base.OnClosed(e);
+	}
+
 	private static ListBox CreateList() => new() { FontFamily = new("Consolas"), BorderThickness = new Thickness(0) };
 
 	private void ShowStatus(string message)
@@ -251,7 +258,7 @@ internal sealed class SampleWindow : Window
 
 		// The key bindings see every stroke of the window first, so a shortcut works in the explorer and the lists too.
 		PreviewKeyDown += (_, e) => e.Handled |= Workbench.Commands.KeyBindings.HandleKeyDown(e);
-		Deactivated += (_, _) => Workbench.Commands.KeyBindings.CancelPendingChords();
+		_chordCancellation = Workbench.Commands.KeyBindings.CancelPendingChordsOnFocusLoss(this);
 	}
 
 	private void Show(UIElement list, Action update)

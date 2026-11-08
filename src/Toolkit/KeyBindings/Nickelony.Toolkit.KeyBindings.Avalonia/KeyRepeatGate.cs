@@ -1,8 +1,5 @@
-using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
@@ -25,8 +22,8 @@ public sealed class KeyRepeatGate : IDisposable
 	// Each held key maps to the consumed press that started it, or to the default value when the press was not consumed.
 	private readonly Dictionary<Key, (KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome)> _heldKeys = [];
 	private readonly InputElement _scope;
+	private readonly ScopeFocusSubscription _focus;
 
-	private Window? _window;
 	private bool _isDisposed;
 
 	/// <summary>Creates a gate that observes the key releases and the focus loss of <paramref name="scope"/>.</summary>
@@ -40,17 +37,7 @@ public sealed class KeyRepeatGate : IDisposable
 
 		_scope.AddHandler(routedEvent: InputElement.KeyUpEvent, handler: HandleKeyUp, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
 
-		_scope.AddHandler(
-			routedEvent: InputElement.LostFocusEvent,
-			handler: HandleLostFocus,
-			routes: RoutingStrategies.Bubble,
-			handledEventsToo: true
-		);
-
-		_scope.AttachedToVisualTree += HandleScopeAttachedToVisualTree;
-		_scope.DetachedFromVisualTree += HandleScopeDetachedFromVisualTree;
-
-		ObserveWindow(TopLevel.GetTopLevel(_scope) as Window);
+		_focus = new ScopeFocusSubscription(_scope, Reset);
 	}
 
 	/// <summary>Records a key press and tells whether the key was up before it.</summary>
@@ -98,50 +85,10 @@ public sealed class KeyRepeatGate : IDisposable
 		_isDisposed = true;
 
 		_scope.RemoveHandler(InputElement.KeyUpEvent, HandleKeyUp);
-		_scope.RemoveHandler(InputElement.LostFocusEvent, HandleLostFocus);
 
-		_scope.AttachedToVisualTree -= HandleScopeAttachedToVisualTree;
-		_scope.DetachedFromVisualTree -= HandleScopeDetachedFromVisualTree;
-
-		ObserveWindow(null);
+		_focus.Dispose();
 		Reset();
 	}
 
 	private void HandleKeyUp(object? sender, KeyEventArgs e) => _heldKeys.Remove(e.Key);
-
-	private void HandleLostFocus(object? sender, RoutedEventArgs e)
-	{
-		// Focus that moves between two elements of the scope keeps the key held, so only focus that leaves the scope resets the gate.
-		IInputElement? focused = TopLevel.GetTopLevel(_scope)?.FocusManager?.GetFocusedElement();
-
-		if (focused is Visual visual && (ReferenceEquals(visual, _scope) || _scope.IsVisualAncestorOf(visual)))
-			return;
-
-		Reset();
-	}
-
-	private void HandleScopeAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e) =>
-		ObserveWindow(TopLevel.GetTopLevel(_scope) as Window);
-
-	private void HandleScopeDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
-	{
-		ObserveWindow(null);
-		Reset();
-	}
-
-	private void HandleWindowDeactivated(object? sender, EventArgs e) => Reset();
-
-	private void ObserveWindow(Window? window)
-	{
-		if (ReferenceEquals(_window, window))
-			return;
-
-		if (_window is not null)
-			_window.Deactivated -= HandleWindowDeactivated;
-
-		_window = window;
-
-		if (_window is not null)
-			_window.Deactivated += HandleWindowDeactivated;
-	}
 }

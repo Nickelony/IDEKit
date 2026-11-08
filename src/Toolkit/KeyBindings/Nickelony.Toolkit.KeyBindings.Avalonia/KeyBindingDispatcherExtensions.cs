@@ -84,4 +84,20 @@ public static class KeyBindingDispatcherExtensions
 
 		return outcome;
 	}
+
+	/// <summary>Cancels the pending chord of the dispatcher when the focus leaves <paramref name="scope"/> or its window is deactivated.</summary>
+	/// <param name="dispatcher">The dispatcher or chain whose pending chord is discarded.</param>
+	/// <param name="scope">The element whose focus loss and window deactivation end a chord, such as the window that routes every key press.</param>
+	/// <returns>A subscription that stops the cancellation when disposed.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss.Remarks']/*"/>
+	/// </remarks>
+	public static IDisposable CancelPendingChordOnFocusLoss(this IKeyBindingDispatcher dispatcher, InputElement scope)
+	{
+		ArgumentNullException.ThrowIfNull(dispatcher);
+		ArgumentNullException.ThrowIfNull(scope);
+
+		return new ScopeFocusSubscription(scope, dispatcher.CancelPendingChord);
+	}
 }

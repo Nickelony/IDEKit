@@ -28,3 +28,4 @@ static Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.operator ==(Nick
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions.IsAltGr(this System.Windows.Input.KeyEventArgs! e) -> bool
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions.ToKeyStroke(this System.Windows.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter.CurrentCulture.get -> Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter!
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss(this Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher! dispatcher, System.Windows.FrameworkElement! scope) -> System.IDisposable!

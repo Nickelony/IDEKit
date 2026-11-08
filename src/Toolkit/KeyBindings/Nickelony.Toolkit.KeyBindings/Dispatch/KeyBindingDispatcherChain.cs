@@ -44,7 +44,10 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 		}
 	}
 
-	/// <summary>Discards the chord in progress of every dispatcher of the chain; with none pending, it does nothing.</summary>
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The chain discards the chord of every dispatcher it holds.
+	/// </remarks>
 	public void CancelPendingChord()
 	{
 		foreach (KeyBindingDispatcher dispatcher in _dispatchers)

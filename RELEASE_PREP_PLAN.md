@@ -168,7 +168,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   with 50,000 file-path items, `MaxItemCount` 1000 and a busy machine: Fuzzy mode `s` 96 ms to 12.5 ms and `ser` 148 ms to 27 ms,
   Path mode `s` 90 ms to 28 ms and `ser` 107 ms to 30 ms; the garbage per item falls from 403-427 B to 95-96 B. A query that
   matches nothing allocates 2.0 MB against 0.4 MB, because the candidate list is presized to the item count.
-- [ ] **5.3 (KB-18, D9)** Both key-binding adapters cancel a pending chord on focus loss and window deactivation; tests
+- [x] **5.3 (KB-18, D9)** Both key-binding adapters cancel a pending chord on focus loss and window deactivation; tests
   in each adapter's test project; the key-bindings guide says so.
 - [ ] **5.4 (KB-1, KB-2)** `KeyBindingDispatcher` treats a pending chord at `KeyChord.MaxStrokeCount` strokes as no prefix,
   so a custom resolver cannot make it throw, with a test; the `KeyBindingService` comment on a concurrent `Validate` says
