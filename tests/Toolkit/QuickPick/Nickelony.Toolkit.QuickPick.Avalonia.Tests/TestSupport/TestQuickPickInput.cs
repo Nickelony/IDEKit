@@ -76,6 +76,9 @@ internal static class TestQuickPickInput
 	public static bool IsMarkerRow(Control container) =>
 		TestHost.FindVisualDescendants<Border>(container).Any(border => Equals(border.Tag, MarkerTag));
 
+	/// <summary>Gives the least height of the panel that the default row of an item draws.</summary>
+	public static double RowMinHeightOf(Control container) => TestHost.FindVisualDescendants<DockPanel>(container).First().MinHeight;
+
 	/// <summary>Gives the texts of the runs that a row draws bold, in order.</summary>
 	public static IReadOnlyList<string> BoldTextsOf(Control container)
 	{

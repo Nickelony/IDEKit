@@ -315,6 +315,22 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void Theme_AssignedWhileOpenWithAnotherRowHeight_RedrawsTheRealizedRowsWithIt()
+	{
+		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta"), new QuickPickTheme { RowHeight = 24.0 });
+
+		host.Open();
+
+		Assert.AreEqual(24.0, TestQuickPickInput.RowMinHeightOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+
+		host.Presenter.Theme = new QuickPickTheme { RowHeight = 40.0 };
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual(40.0, TestQuickPickInput.RowMinHeightOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+		Assert.AreEqual(40.0, TestQuickPickInput.RowMinHeightOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 1)));
+	}
+
+	[TestMethod]
 	public void Rows_AreNamedByTheirLabelDescriptionAndTrailingTextForAScreenReader()
 	{
 		var provider = new ScriptedQuickPickProvider();

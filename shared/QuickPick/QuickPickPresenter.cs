@@ -130,7 +130,8 @@ public sealed class QuickPickPresenter : IDisposable
 			_theme = value;
 			ApplyTheme();
 
-			// The rows were drawn with the earlier theme, so they are drawn again.
+			// The rows were drawn with the earlier theme, so they are drawn again. Assigning the same rows again would keep the realized containers.
+			List.ItemsSource = null;
 			_shownRows = null;
 
 			if (IsOpen)
