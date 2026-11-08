@@ -43,7 +43,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			Brush? unstyledForeground = GetFirstElementProperties(editor).ForegroundBrush;
 
-			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
 
 			// The resolver's style is applied to the document line the token covers.
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);
@@ -61,7 +61,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			Brush? unstyledForeground = GetFirstElementProperties(editor).ForegroundBrush;
 
-			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);
 
 			Assert.IsTrue(colorizer.ClearTokens());
@@ -213,7 +213,7 @@ public sealed partial class SemanticTokensColorizerTests
 		using (window)
 		{
 			resolver.SetStyle(Brushes.Red, isItalic: true);
-			colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]);
+			colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]);
 
 			Assert.AreEqual(FontStyles.Italic, GetFirstElementProperties(editor).Typeface.Style);
 		}
@@ -229,7 +229,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			Brush? unstyledForeground = GetFirstElementProperties(editor).ForegroundBrush;
 
-			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);
 
 			// An empty token collection is a clear request; a second empty push has nothing left to clear.
@@ -251,7 +251,7 @@ public sealed partial class SemanticTokensColorizerTests
 			Brush? unstyledForeground = GetFirstElementProperties(editor).ForegroundBrush;
 
 			resolver.SetStyle(foreground: null);
-			colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]);
+			colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]);
 
 			Assert.AreEqual(unstyledForeground, GetFirstElementProperties(editor).ForegroundBrush);
 		}
@@ -266,7 +266,7 @@ public sealed partial class SemanticTokensColorizerTests
 		using (window)
 		{
 			resolver.SetStyle(Brushes.Red, decorations: TextDecorations.Strikethrough);
-			colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]);
+			colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]);
 
 			TextDecorationCollection? decorations = GetFirstElementProperties(editor).TextDecorations;
 

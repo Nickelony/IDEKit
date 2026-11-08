@@ -37,14 +37,14 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);
 
 			// Cached styles stay in place until the cache is rebuilt from the resolver's new configuration.
 			resolver.SetStyle(Brushes.Lime, isBold: true);
 
 			// The unchanged push is a repeat, so it must not re-resolve; the refresh happens through Rebuild.
-			Assert.IsFalse(colorizer.ApplyTokens([CreateToken(editor, 0, SemanticTokenTypes.Variable)]));
+			Assert.IsFalse(colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
 
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);
 			Assert.AreNotEqual(FontWeights.Bold, GetFirstElementProperties(editor).Typeface.Weight);
@@ -181,7 +181,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			var tokens = new List<SemanticToken> { CreateToken(editor, 0, SemanticTokenTypes.Variable) };
+			var tokens = new List<SemanticToken> { CreateToken(0, SemanticTokenTypes.Variable) };
 
 			colorizer.ApplyTokens(tokens);
 

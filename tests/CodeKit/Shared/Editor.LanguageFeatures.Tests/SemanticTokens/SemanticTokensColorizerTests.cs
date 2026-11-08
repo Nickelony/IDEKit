@@ -205,7 +205,7 @@ public sealed partial class SemanticTokensColorizerTests
 		return (editor, colorizer, window);
 	}
 
-	private static SemanticToken CreateToken(TextEditor editor, int offset, string type) => new(new TextRange(offset, 1), type);
+	private static SemanticToken CreateToken(int offset, string type) => new(new TextRange(offset, 1), type);
 
 	private static VisualLineElementTextRunProperties GetFirstElementProperties(TextEditor editor)
 	{

@@ -30,11 +30,11 @@ internal static class TestPointerPressEvents
 
 		bool handledWhileTunneling = false;
 
-		void recordHandled(object? sender, PointerPressedEventArgs args) => handledWhileTunneling = args.Handled;
+		void RecordHandled(object? sender, PointerPressedEventArgs args) => handledWhileTunneling = args.Handled;
 
 		textArea.TextView.AddHandler(
 			routedEvent: InputElement.PointerPressedEvent,
-			handler: recordHandled,
+			handler: RecordHandled,
 			routes: RoutingStrategies.Tunnel,
 			handledEventsToo: true
 		);
@@ -45,7 +45,7 @@ internal static class TestPointerPressEvents
 		}
 		finally
 		{
-			textArea.TextView.RemoveHandler(InputElement.PointerPressedEvent, recordHandled);
+			textArea.TextView.RemoveHandler(InputElement.PointerPressedEvent, RecordHandled);
 		}
 
 		return handledWhileTunneling;

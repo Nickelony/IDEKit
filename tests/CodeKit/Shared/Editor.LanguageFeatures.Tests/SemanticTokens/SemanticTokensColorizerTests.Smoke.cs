@@ -75,10 +75,10 @@ public sealed partial class SemanticTokensColorizerTests
 
 			// Alternate between two distinct sets so every measured push exercises the full application path.
 			int pushIndex = 0;
-			void pushAlternating() => colorizer.ApplyTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
+			void PushAlternating() => colorizer.ApplyTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
 
-			long allocated = MeasureAllocations(pushAlternating, iterations);
-			double elapsed = MeasureElapsed(pushAlternating, iterations);
+			long allocated = MeasureAllocations(PushAlternating, iterations);
+			double elapsed = MeasureElapsed(PushAlternating, iterations);
 
 			Assert.IsLessThan(256L * 1024L * 1024L, allocated, $"Applying {tokens.Length} semantic tokens allocated {allocated} B.");
 

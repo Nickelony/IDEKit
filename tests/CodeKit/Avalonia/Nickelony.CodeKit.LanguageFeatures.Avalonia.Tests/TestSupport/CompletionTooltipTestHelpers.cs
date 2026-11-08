@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -13,6 +14,7 @@ internal static class CompletionTooltipTestHelpers
 	/// <summary>Creates hooks that, where the engine has a tooltip, resolve each selected item's description.</summary>
 	/// <param name="onResolve">The action that runs for each description resolution, which never runs here.</param>
 	/// <returns>The hooks, without a description hook.</returns>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Wpf twin counts the resolutions, so shared tests call one signature.")]
 	internal static CompletionPresenterHooks CreateCountingHooks(Action onResolve) => new();
 
 	/// <summary>Creates the hooks that the wiring smoke tests pass: the editor's font and the item text.</summary>
@@ -33,6 +35,7 @@ internal static class CompletionTooltipTestHelpers
 
 	/// <summary>Cancels the tooltip update that the presenter scheduled.</summary>
 	/// <param name="completion">The completion presenter.</param>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Wpf twin cancels the tooltip update, so shared tests call one signature.")]
 	internal static void CancelPendingUpdate(CompletionPresenter completion) { }
 
 	/// <summary>Creates a presentation with the default window theme.</summary>
@@ -42,5 +45,6 @@ internal static class CompletionTooltipTestHelpers
 	/// <summary>Opens the tooltip of the window with content that describes an earlier selection.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <returns>An action that asserts the stale content is gone, which has nothing to assert here.</returns>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Wpf twin opens the tooltip of the window, so shared tests call one signature.")]
 	internal static Action ArmStaleTooltip(CompletionWindow window) => static () => { };
 }

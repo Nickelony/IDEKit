@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia.Input;
 using AvaloniaEdit;
 
@@ -35,6 +36,7 @@ internal static partial class EditingTestHelpers
 	/// as init-only properties and carries no presentation source. The helper exposes one call shape so a shared test names the modifiers
 	/// without an <c>#if</c>.
 	/// </remarks>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Wpf twin of this helper needs the host window, so shared tests call one signature.")]
 	public static KeyEventArgs CreateBackspaceArgs(HostWindow hostWindow, KeyModifiers modifiers = KeyModifiers.None)
 	{
 		return new()
@@ -49,5 +51,6 @@ internal static partial class EditingTestHelpers
 	/// <param name="hostWindow">The host window that supplies the presentation source.</param>
 	/// <param name="key">The key that is pressed.</param>
 	/// <returns>The key-down event arguments.</returns>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Wpf twin of this helper needs the host window, so shared tests call one signature.")]
 	public static KeyEventArgs CreateKeyArgs(HostWindow hostWindow, Key key) => new() { RoutedEvent = InputElement.KeyDownEvent, Key = key };
 }

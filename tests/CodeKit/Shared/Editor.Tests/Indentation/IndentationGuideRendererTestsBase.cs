@@ -114,14 +114,14 @@ public abstract class IndentationGuideRendererTestsBase
 	[TestMethod]
 	public void Draw_UsesTheIndentationSizeOfTheView()
 	{
-		const string Text = "    x";
+		const string text = "    x";
 
-		var fourColumnEditor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var fourColumnEditor = new TextEditor { Document = new TextDocument(text), FontSize = 12.0 };
 		fourColumnEditor.Options.IndentationSize = 4;
 
 		using HostWindow fourColumnWindow = TestHost.ShowInHostWindow(fourColumnEditor);
 
-		var twoColumnEditor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
+		var twoColumnEditor = new TextEditor { Document = new TextDocument(text), FontSize = 12.0 };
 		twoColumnEditor.Options.IndentationSize = 2;
 
 		using HostWindow twoColumnWindow = TestHost.ShowInHostWindow(twoColumnEditor);

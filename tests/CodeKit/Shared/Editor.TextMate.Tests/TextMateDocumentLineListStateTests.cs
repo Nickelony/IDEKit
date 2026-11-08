@@ -64,7 +64,7 @@ public sealed class TextMateDocumentLineListStateTests
 		}
 	}
 
-	private static readonly string[] expected = ["a = 1\n", "b = 2\n", "c = 3\n"];
+	private static readonly string[] s_expected = ["a = 1\n", "b = 2\n", "c = 3\n"];
 
 	[TestMethod]
 	public void DocumentLineList_RemovingMiddleWholeLine_ReTokenizesTheTailFromTheKeptPrefix()
@@ -88,7 +88,7 @@ public sealed class TextMateDocumentLineListStateTests
 			WaitForTokenization(model, lineList);
 
 			Assert.AreSequenceEqual(
-				expected,
+				s_expected,
 				TextMateDocumentLineListTests.GetSnapshotLines(lineList),
 				TextMateDocumentLineListTests.DescribeSnapshot(lineList)
 			);

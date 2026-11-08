@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -171,6 +172,7 @@ internal static class CompletionWindowTestHelpers
 	/// <remarks>
 	/// The headless host does not measure the popup, so the height cap is pinned instead of the measured height.
 	/// </remarks>
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Wpf twin compares both windows, so shared tests call one signature.")]
 	internal static void AssertGrowsTowardsCap(CompletionWindow tallWindow, CompletionWindow smallWindow, CompletionWindowOptions options) =>
 		Assert.AreEqual(options.MaxHeight, tallWindow.CompletionList.MaxHeight);
 

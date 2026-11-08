@@ -74,12 +74,12 @@ public sealed partial class CompletionPresenterWindowTests
 					// The controller subscribes on the tunnel stage, so a host handler that consumes the release on the bubbling stage cannot skip the explicit
 					// click-selection: the tunnel handler has already selected the clicked item by the time the release
 					// bubbles back up to the list box.
-					static void consumeRelease(object? _, PointerReleasedEventArgs e) => e.Handled = true;
+					static void ConsumeRelease(object? _, PointerReleasedEventArgs e) => e.Handled = true;
 
 					PointerReleasedEventArgs eventArgs = CompletionWindowTestHelpers.RaiseItemContainerPointerReleased(
 						completionWindow,
 						1,
-						container => container.AddHandler(InputElement.PointerReleasedEvent, consumeRelease, RoutingStrategies.Bubble)
+						container => container.AddHandler(InputElement.PointerReleasedEvent, ConsumeRelease, RoutingStrategies.Bubble)
 					);
 
 					Assert.AreEqual("second", (listBox.SelectedItem as ICompletionData)?.Text);

@@ -179,7 +179,7 @@ public sealed class PointerNavigationSessionTests
 		var provider = new GatedDefinitionProvider();
 		DefinitionLocation? reported = null;
 
-		Task<bool> navigateToDocument(DefinitionLocation location, CancellationToken _)
+		Task<bool> NavigateToDocument(DefinitionLocation location, CancellationToken _)
 		{
 			reported = location;
 			return Task.FromResult(true);
@@ -191,7 +191,7 @@ public sealed class PointerNavigationSessionTests
 				textArea: editor.TextArea,
 				provider,
 				clickedOffset: () => s_bravoOffset,
-				navigateToDocumentAsync: navigateToDocument
+				navigateToDocumentAsync: NavigateToDocument
 			);
 
 			Press(editor.TextArea, PointerModifiers.Control);
