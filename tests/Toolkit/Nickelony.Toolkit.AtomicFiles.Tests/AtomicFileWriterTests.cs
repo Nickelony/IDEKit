@@ -234,6 +234,66 @@ public sealed class AtomicFileWriterTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task WriteAsync_OnWindows_ToAReadOnlyDestination_FailsWithAccessDeniedAndKeepsTheOldFile()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+
+		File.SetAttributes(destination, FileAttributes.ReadOnly);
+
+		try
+		{
+			AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "replacement"u8.ToArray(), cancellationToken: Token);
+
+			Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
+			Assert.IsInstanceOfType<UnauthorizedAccessException>(result.Exception);
+			Assert.AreEqual("original", await File.ReadAllTextAsync(destination, Token));
+			Assert.IsEmpty(StagedFiles(temp));
+		}
+		finally
+		{
+			File.SetAttributes(destination, FileAttributes.Normal);
+		}
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_WhenThePublishThrowsAnUnclassifiedException_PropagatesItAndStagesNothing()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives { ReplaceFile = (_, _) => throw new InvalidOperationException("The seam failed.") }
+		);
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			writer.WriteAsync(destination, "replacement"u8.ToArray(), cancellationToken: Token)
+		);
+
+		Assert.AreEqual("original", await File.ReadAllTextAsync(destination, Token));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_OfANewFileWhoseMoveFails_ReportsAnUnknownStateAndStagesNothing()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = temp.GetFilePath("new.txt");
+
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives { MoveFile = (_, _) => throw new IOException("The volume is gone.", GenericIOFailure) }
+		);
+
+		AtomicWriteResult result = await writer.WriteAsync(destination, "content"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.PublishStateUnknown, result.Outcome);
+		Assert.IsNull(result.StagedFilePath);
+		Assert.IsFalse(File.Exists(destination));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_WhenEveryPublishMeetsASharingViolation_RetriesAndFailsWithTheOldFile()
 	{
 		using var temp = new TemporaryDirectory();
