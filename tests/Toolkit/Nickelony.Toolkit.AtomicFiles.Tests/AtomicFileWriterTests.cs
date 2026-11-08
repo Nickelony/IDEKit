@@ -400,6 +400,30 @@ public sealed class AtomicFileWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_WhenThePreconditionThrowsACancellationOfItsOwn_PropagatesAndRemovesTheStagedFile()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+		using var own = new CancellationTokenSource();
+
+		own.Cancel();
+
+		var options = new AtomicWriteOptions { Precondition = _ => throw new OperationCanceledException(own.Token) };
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () =>
+			await new AtomicFileWriter().WriteAsync(
+				destinationPath: destination,
+				content: "replacement"u8.ToArray(),
+				options,
+				cancellationToken: Token
+			)
+		);
+
+		Assert.AreEqual("original", await File.ReadAllTextAsync(destination, Token));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_WhenAReplaceLeavesTheDestinationFreeAndTheContentInTheStagedFile_MovesTheContentIntoPlace()
 	{
 		using var temp = new TemporaryDirectory();

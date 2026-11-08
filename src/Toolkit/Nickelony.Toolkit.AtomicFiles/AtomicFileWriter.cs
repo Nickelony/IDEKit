@@ -48,9 +48,11 @@ public sealed class AtomicFileWriter
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>The outcome of the write; an I/O or authorization error is reported through it and not thrown.</returns>
 	/// <exception cref="ArgumentException"><paramref name="destinationPath"/> is blank.</exception>
+	/// <exception cref="OperationCanceledException">The precondition throws one while <paramref name="cancellationToken"/> is not canceled.</exception>
 	/// <remarks>
 	/// A token that is canceled before the publish starts ends the write as <see cref="AtomicWriteOutcome.Canceled"/> and leaves the destination
-	/// as it was. The publish itself is not interrupted, so a token canceled after it started does not undo it.
+	/// as it was. The publish itself is not interrupted, so a token canceled after it started does not undo it. A cancellation that the caller's
+	/// token does not account for propagates, and the staged file is removed.
 	/// </remarks>
 	public async Task<AtomicWriteResult> WriteAsync(
 		string destinationPath,
@@ -102,7 +104,7 @@ public sealed class AtomicFileWriter
 				? new AtomicWriteResult(AtomicWriteOutcome.Written)
 				: new AtomicWriteResult(AtomicWriteOutcome.Rejected);
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
 			return new AtomicWriteResult(AtomicWriteOutcome.Canceled);
 		}
