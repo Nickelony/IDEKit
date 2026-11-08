@@ -35,15 +35,19 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   is needed.
 
 - **D7.** The handoff's calls are settled: `FuzzyMatcher` and the filter-mode names stay, because subsequence matching
-  is what "fuzzy" means in a picker and a rename moves every adopter; `KeyBindingOutcome.Unspecified` stays as the
-  zero-value guard that `EnumValueStabilityTests` pins; no result type gains `Succeeded`, because `Outcome` already says
-  it without a per-type meaning to agree on; the MCP pipe keeps admitting the token owner, because a second elevated
-  administrator already controls the machine; a failed run keeps sending its exception message, and the threat model
-  says so; the first capture keeps hashing every file, and PROVIDER-36 keeps that cost.
+  is what "fuzzy" means in a picker and the package name already covers the other matchers; no result type gains
+  `Succeeded`, because `Outcome` already says it without a per-type meaning to agree on; the MCP pipe keeps admitting
+  the token owner, because a second elevated administrator already controls the machine; a failed run keeps sending
+  its exception message, and the threat model says so; the first capture keeps hashing every file, and PROVIDER-36
+  keeps that cost.
 - **D8.** `AtomicFileWriter` writes through a symbolic link: it resolves the destination to its final target and stages
   and publishes beside that target, so a linked file keeps its link on every platform (SF-2).
 - **D9.** The key-binding adapters cancel a pending chord when the attached element loses focus or its window
   deactivates, so a chord never completes in a place the user did not start it (KB-18).
+
+- **D10.** Nothing has shipped, so a rename that makes a name follow the vocabulary table or the framework design
+  guidelines lands now: an `...Outcome` enum names its zero value, `Unknown` when no operation returns it, and a static
+  group of checks ends in `...Validation` (CONVENTIONS N1, N7).
 
 ## Batch 1 - Release holds and correctness
 
@@ -168,6 +172,15 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   with a test, so a hostile workspace cannot redirect the state writes; `docs/WorkspaceStateGuide.md` says so.
 - [ ] **5.6 (AC-T3)** A test calls `UiDispatcher.Schedule` from a thread that is not the dispatcher's, in the shared
   dispatcher tests.
+
+- [ ] **5.7 (KB-10, D10)** `KeyBindingOutcome.Unspecified` becomes `Unknown`, and `CommandRunOutcome` and
+  `FileWatcherStartOutcome`, which have no zero member, gain `Unknown = 0`; the enum stability tests, the public API
+  baselines and every doc that lists the members follow.
+- [ ] **5.8 (SF-N2, D10)** The internal `StateFileNames`, which only checks names, becomes `StateFileNameValidation`.
+- [ ] **5.9 (AC-A2)** `CommandDescriptor` gains a public static `IsValidId`, which checks the characters and
+  `MaxIdLength`; `CommandDescriptor.Build` and the MCP bridge call it, and the bridge's copy is deleted.
+- [ ] **5.10 (QP-K2)** The default "No matching results" text of `IQuickPickProvider.EmptyText` and of
+  `QuickPickControllerOptions` has one internal home.
 
 ## Closing
 

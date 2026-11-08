@@ -10,22 +10,30 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
 - The repack with a new preview number, which also replaces the `preview.43` default of `VersionSuffix` in
   `Directory.Build.props`.
 - The push of branch `overhaul`.
-- The tomb-gate4 update: the plan adds `CommandDescriptor.MaxIdLength`, `QuickPickPresenterHooks.ReportFault` and
-  `QuickPickItem.Tag` on command palette items, and refuses command ids past 256 characters.
+- The tomb-gate4 update: the plan adds `CommandDescriptor.MaxIdLength`, `CommandDescriptor.IsValidId`,
+  `QuickPickPresenterHooks.ReportFault` and `QuickPickItem.Tag` on command palette items, renames
+  `KeyBindingOutcome.Unspecified` to `Unknown`, and refuses command ids past 256 characters.
+- A repository-wide look at the `...Outcome` enums of CodeKit and Lsp, most of which make a success their zero value,
+  so a result built without an outcome reads as a success; decision D10 settles the Toolkit ones only.
 
 ## Dropped
 
 These findings cost more to change than they return, so they are not filed:
 
-- **Renames and splits.** `FuzzyMatcher` and the matcher mode names, the internal names `CommandMcpToolSet`,
-  `CommandRunState` and `NoResult`, `FileWatchSupervisorSpecification`, the two senses of `...Hooks`, and splitting
-  `QuickPickController`, `QuickPickRanker`, `CommandMcpToolSet` or `Nickelony.Toolkit.Subprocess`.
+- **Names that already fit their role.** `FuzzyMatcher` and the matcher mode names (decision D7), `CommandMcpToolSet`
+  (a set of tools that answers as one unit), `CommandRunState` (the live state of one run), `NoResult` (the result type
+  of a command that returns nothing, beside `NoArguments`), `FileWatchSupervisorSpecification` (what one supervisor
+  watches and builds), and `...Hooks` beside `...TestHooks`, which the vocabulary table defines apart.
+- **Splits.** `QuickPickController`, `QuickPickRanker`, `CommandMcpToolSet` and `Nickelony.Toolkit.Subprocess` each
+  hold one job; a split would move code without making it clearer.
 - **Unifications with different semantics.** The three debouncers, the WPF and Avalonia memory of a consumed press,
   the shadowed-prefix maps of the key bindings, and one case-folding rule across the matchers.
-- **Small duplicates.** The `IsValidId` check of the MCP bridge, the surrogate-safe cut of a string, the two
-  "No matching results" defaults, and a same-path helper on `LocalPath`.
-- **Surface nobody asked for.** `Succeeded` on more result types, `TextFileCodec.TryDecode`, a `Handled` helper for the
-  key-binding outcome, and a raised `LangVersion`.
+- **Small duplicates without a home.** The surrogate-safe cut of a string, which five packages of three families
+  write, has no package that all of them reference, and a same-path helper on `LocalPath` has one caller.
+- **Surface nobody asked for.** `Succeeded` on more result types, `TextFileCodec.TryDecode` and a `Handled` helper for the
+  key-binding outcome.
+- **A raised `LangVersion`.** C# 12 is the version that .NET 8, the floor, supports; a later version on that target
+  is not supported.
 - **Costs no one meets.** A key press's 32-byte chord, the full re-sort of the file list on a pool thread, one walk and
   one `FileSystemWatcher` per specification, the debouncer's timer move per event, the tracker's marker scan, a missing
   state file's three first-chance exceptions, the staged-file flush (it runs after an asynchronous write, so on a pool
