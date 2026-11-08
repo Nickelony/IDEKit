@@ -6,6 +6,9 @@ namespace Nickelony.Toolkit.Commands;
 /// </remarks>
 public enum CommandRunOutcome
 {
+	/// <summary>No outcome was recorded; no run ends as it, and a default-constructed value does not describe a run.</summary>
+	Unknown = 0,
+
 	/// <summary>The handler returned, and <see cref="CommandRunResult.Value"/> holds its answer unless the command returns nothing.</summary>
 	Completed = 1,
 

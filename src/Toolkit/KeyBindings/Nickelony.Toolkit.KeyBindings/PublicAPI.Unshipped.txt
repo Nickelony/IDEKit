@@ -72,7 +72,7 @@ Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.PersistenceFailed = 8 -> Nickelo
 Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.PrefixConflict = 7 -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.Succeeded = 1 -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.UnknownCommand = 2 -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.Unspecified = 0 -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.Unknown = 0 -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingOverrides
 Nickelony.Toolkit.KeyBindings.KeyBindingOverrides.Clone() -> Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!
 Nickelony.Toolkit.KeyBindings.KeyBindingOverrides.Entries.get -> System.Collections.Generic.List<Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideEntry!>!

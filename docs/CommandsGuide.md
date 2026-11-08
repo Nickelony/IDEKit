@@ -217,6 +217,8 @@ exception a handler throws ends the run as `Failed`, which tells the caller of a
 | `InvalidArguments` | The arguments do not bind, or the handler rejected one that bound. `Message` names the field. | Fixes the arguments. |
 | `Failed` | The handler threw, or the answer or the undo step failed. `Exception` holds the cause. | Reports a defect. |
 
+`Unknown` is the zero value, so a result built without an outcome never reads as `Completed`; no run ends as it.
+
 ```csharp
 Console.WriteLine((await RunText("rooms.spin")).Outcome);                                      // NotFound
 Console.WriteLine((await RunText("""rooms.rotate {"quarterTurns":"x"}""")).Outcome);           // InvalidArguments

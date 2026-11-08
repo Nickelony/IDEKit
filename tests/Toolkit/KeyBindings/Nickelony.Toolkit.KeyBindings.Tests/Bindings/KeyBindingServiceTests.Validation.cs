@@ -217,9 +217,9 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, chordService.Validate(TestCommand.Build, [prefix, owned]));
 	}
 
-	/// <summary>Pins the enum contract: <see cref="KeyBindingOutcome.Unspecified"/> is the zero value, and no operation returns it.</summary>
+	/// <summary>Pins the enum contract: <see cref="KeyBindingOutcome.Unknown"/> is the zero value, and no operation returns it.</summary>
 	[TestMethod]
-	public void Operations_NeverReturnUnspecified()
+	public void Operations_NeverReturnUnknown()
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control)));
 		KeyBindingService failingStore = CreateService(null, _ => false);
@@ -247,13 +247,13 @@ public partial class KeyBindingServiceTests
 		// Pinning the enum's zero value is part of the public contract, so the constant comparison is the
 		// point rather than an accident MSTEST0032 should flag.
 #pragma warning disable MSTEST0032
-		Assert.AreEqual(KeyBindingOutcome.Unspecified, default);
+		Assert.AreEqual(KeyBindingOutcome.Unknown, default);
 #pragma warning restore MSTEST0032
-		Assert.DoesNotContain(KeyBindingOutcome.Unspecified, outcomes);
+		Assert.DoesNotContain(KeyBindingOutcome.Unknown, outcomes);
 
 		foreach (KeyBindingOutcome expected in Enum.GetValues<KeyBindingOutcome>())
 		{
-			if (expected != KeyBindingOutcome.Unspecified)
+			if (expected != KeyBindingOutcome.Unknown)
 				Assert.Contains(expected, outcomes, $"No operation in the battery reported {expected}.");
 		}
 	}

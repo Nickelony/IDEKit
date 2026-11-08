@@ -13,6 +13,7 @@ public sealed class EnumValueStabilityTests
 	public void FileWatcherStartOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
+			(FileWatcherStartOutcome.Unknown, 0),
 			(FileWatcherStartOutcome.Started, 1),
 			(FileWatcherStartOutcome.AlreadyRunning, 2),
 			(FileWatcherStartOutcome.Disposed, 3),

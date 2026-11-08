@@ -12,6 +12,7 @@ public sealed class EnumValueStabilityTests
 	public void CommandRunOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
+			(CommandRunOutcome.Unknown, 0),
 			(CommandRunOutcome.Completed, 1),
 			(CommandRunOutcome.Canceled, 2),
 			(CommandRunOutcome.Unavailable, 3),

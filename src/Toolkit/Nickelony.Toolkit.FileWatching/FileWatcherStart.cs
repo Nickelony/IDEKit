@@ -3,6 +3,9 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <summary>Describes the outcome of attempting to start a file watcher.</summary>
 public enum FileWatcherStartOutcome
 {
+	/// <summary>No outcome was recorded; no start ends as it, and a default-constructed result does not describe a start.</summary>
+	Unknown = 0,
+
 	/// <summary>The watcher started watching on this call.</summary>
 	Started = 1,
 

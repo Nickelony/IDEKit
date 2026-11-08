@@ -182,8 +182,9 @@ produces a delta that does not match the changes of a substituted watcher.
 
 A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`, whose `FileWatcherStartOutcome` is
 `Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`, `RootFolderMissing` or `StartupFailed` for one
-that does not. A substituted tracker keeps its snapshots as `FileSnapshotEntry` values keyed by normalized path, and
-`FileSnapshotDiffer.Build` turns two such snapshots into the changes that reconcile them.
+that does not; `Unknown`, the zero value, is no answer. A substituted tracker keeps its snapshots as
+`FileSnapshotEntry` values keyed by normalized path, and `FileSnapshotDiffer.Build` turns two such snapshots into the
+changes that reconcile them.
 
 ## Reloading changed files
 

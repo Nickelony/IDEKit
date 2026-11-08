@@ -41,6 +41,7 @@ Nickelony.Toolkit.Commands.CommandRunOutcome.Failed = 6 -> Nickelony.Toolkit.Com
 Nickelony.Toolkit.Commands.CommandRunOutcome.InvalidArguments = 5 -> Nickelony.Toolkit.Commands.CommandRunOutcome
 Nickelony.Toolkit.Commands.CommandRunOutcome.NotFound = 4 -> Nickelony.Toolkit.Commands.CommandRunOutcome
 Nickelony.Toolkit.Commands.CommandRunOutcome.Unavailable = 3 -> Nickelony.Toolkit.Commands.CommandRunOutcome
+Nickelony.Toolkit.Commands.CommandRunOutcome.Unknown = 0 -> Nickelony.Toolkit.Commands.CommandRunOutcome
 Nickelony.Toolkit.Commands.CommandRunRequest
 Nickelony.Toolkit.Commands.CommandRunRequest.<Clone>$() -> Nickelony.Toolkit.Commands.CommandRunRequest!
 Nickelony.Toolkit.Commands.CommandRunRequest.Arguments.get -> System.Text.Json.JsonElement?

@@ -115,6 +115,7 @@ Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Disposed = 3 -> Nickelony
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.RootFolderMissing = 4 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Started = 1 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.StartupFailed = 5 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
+Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Unknown = 0 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Deconstruct(out Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome Outcome, out System.Exception? Exception) -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Equals(Nickelony.Toolkit.FileWatching.FileWatcherStartResult other) -> bool

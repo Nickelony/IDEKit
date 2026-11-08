@@ -178,7 +178,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **5.6 (AC-T3)** A test calls `UiDispatcher.Schedule` from a thread that is not the dispatcher's, in the shared
   dispatcher tests.
 
-- [ ] **5.7 (KB-10, D10)** `KeyBindingOutcome.Unspecified` becomes `Unknown`, and `CommandRunOutcome` and
+- [x] **5.7 (KB-10, D10)** `KeyBindingOutcome.Unspecified` becomes `Unknown`, and `CommandRunOutcome` and
   `FileWatcherStartOutcome`, which have no zero member, gain `Unknown = 0`; the enum stability tests, the public API
   baselines and every doc that lists the members follow.
 - [ ] **5.8 (SF-N2, D10)** The internal `StateFileNames`, which only checks names, becomes `StateFileNameValidation`.
