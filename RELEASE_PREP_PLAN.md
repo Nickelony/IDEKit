@@ -173,7 +173,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **5.4 (KB-1, KB-2)** `KeyBindingDispatcher` treats a pending chord at `KeyChord.MaxStrokeCount` strokes as no prefix,
   so a custom resolver cannot make it throw, with a test; the `KeyBindingService` comment on a concurrent `Validate` says
   what it guarantees.
-- [ ] **5.5 (SF-S1)** A workspace state store refuses to write into a state folder that is a symbolic link or junction,
+- [x] **5.5 (SF-S1)** A workspace state store refuses to write into a state folder that is a symbolic link or junction,
   with a test, so a hostile workspace cannot redirect the state writes; `docs/WorkspaceStateGuide.md` says so.
 - [ ] **5.6 (AC-T3)** A test calls `UiDispatcher.Schedule` from a thread that is not the dispatcher's, in the shared
   dispatcher tests.

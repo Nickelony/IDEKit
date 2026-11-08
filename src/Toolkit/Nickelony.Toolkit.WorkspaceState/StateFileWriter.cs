@@ -184,6 +184,19 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 		};
 	}
 
+	// A state folder or a state file that is a symbolic link or a junction would send the write wherever the link points, so a workspace that
+	// plants one could redirect the state of its user to any file the user may write. The check runs at each write, because the link may
+	// appear after the store was created.
+	private static IOException? FindLinkRefusal(string stateFolderPath, string filePath)
+	{
+		if (new DirectoryInfo(stateFolderPath).LinkTarget is not null)
+			return new IOException($"The state folder '{stateFolderPath}' is a symbolic link or a junction, so nothing is written through it.");
+
+		return new FileInfo(filePath).LinkTarget is not null
+			? new IOException($"The state file '{filePath}' is a symbolic link, so nothing is written through it.")
+			: null;
+	}
+
 	private async Task<AtomicWriteResult> PublishAsync(
 		string stateFolderPath,
 		string filePath,
@@ -194,6 +207,9 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 	{
 		try
 		{
+			if (FindLinkRefusal(stateFolderPath, filePath) is { } refusal)
+				return new AtomicWriteResult(AtomicWriteOutcome.Failed, refusal);
+
 			Directory.CreateDirectory(stateFolderPath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

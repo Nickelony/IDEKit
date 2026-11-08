@@ -109,6 +109,10 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
   - A file that exists is read in preference to its recovery file.
   - Any other publish error of unknown effect reports `PublishStateUnknown` as well, and a read tells what the file
     holds.
+- **A write refuses a state folder or a state file that is a link.** A workspace folder can hold a symbolic link or a
+  junction planted before the first write, and a write through it would reach any file the user may write. The check
+  runs at each write, and the write or update reports `Failed` with an `IOException` and changes nothing. A read
+  follows the link.
 - **A missing file is not a failure.** `ReadAsync` reports `Missing`, and `UpdateAsync` passes `null` to its callback.
 - **A damaged file is a failed read and is left untouched.** A file that is not valid JSON for the document, that holds
   the JSON value `null`, or that another version of the host wrote in a form this one does not know, reports `Failed`.

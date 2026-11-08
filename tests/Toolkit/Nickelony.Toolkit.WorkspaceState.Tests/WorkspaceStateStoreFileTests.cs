@@ -358,6 +358,85 @@ public sealed class WorkspaceStateStoreFileTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_WhenTheStateFolderIsALink_FailsAndWritesNothingBehindTheLink()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
+		WorkspaceStateStore store = Create(temp);
+
+		StateFileTestHelpers.CreateFolderLinkOrSkip(store.StateFolderPath, elsewhere);
+
+		WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
+		Assert.IsInstanceOfType<IOException>(written.Exception);
+		Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+	}
+
+	[TestMethod]
+	public async Task UpdateAsync_WhenTheStateFolderIsALink_FailsAndWritesNothingBehindTheLink()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
+		WorkspaceStateStore store = Create(temp);
+
+		StateFileTestHelpers.CreateFolderLinkOrSkip(store.StateFolderPath, elsewhere);
+
+		WorkspaceStateWriteResult written = await store.UpdateAsync(
+			"notes.json",
+			TestEntriesSerialization.Default.FakeEntriesDocument,
+			current => current ?? new FakeEntriesDocument(),
+			Token
+		);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
+		Assert.IsInstanceOfType<IOException>(written.Exception);
+		Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_WhenTheStateFileIsALink_FailsAndLeavesTheTargetAlone()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string target = Path.Combine(temp.Path, "target.txt");
+		WorkspaceStateStore store = Create(temp);
+
+		await File.WriteAllTextAsync(target, "original", Token);
+		Directory.CreateDirectory(store.StateFolderPath);
+		StateFileTestHelpers.CreateFileLinkOrSkip(PathOf(store, "tabs.bin"), target);
+
+		WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, written.Outcome);
+		Assert.IsInstanceOfType<IOException>(written.Exception);
+		Assert.AreEqual("original", await File.ReadAllTextAsync(target, Token));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_WhenTheFolderBecomesALinkAfterAnEarlierWrite_FailsOnTheNextWrite()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string elsewhere = Directory.CreateDirectory(Path.Combine(temp.Path, "elsewhere")).FullName;
+		WorkspaceStateStore store = Create(temp);
+
+		WorkspaceStateWriteResult first = await store.WriteAsync("tabs.bin", new byte[] { 1 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, first.Outcome);
+
+		Directory.Delete(store.StateFolderPath, recursive: true);
+		StateFileTestHelpers.CreateFolderLinkOrSkip(store.StateFolderPath, elsewhere);
+
+		WorkspaceStateWriteResult second = await store.WriteAsync("tabs.bin", new byte[] { 2 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, second.Outcome);
+		Assert.IsEmpty(Directory.GetFileSystemEntries(elsewhere));
+	}
+
+	[TestMethod]
 	public async Task AMember_WithNullArguments_Throws()
 	{
 		using var temp = new TemporaryDirectory();
