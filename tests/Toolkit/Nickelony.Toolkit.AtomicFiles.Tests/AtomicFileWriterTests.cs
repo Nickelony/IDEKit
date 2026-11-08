@@ -258,6 +258,128 @@ public sealed class AtomicFileWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_ToASymbolicLink_WritesTheTargetAndKeepsTheLink()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string target = temp.GetFilePath("target.txt");
+		string link = temp.GetFilePath("link.txt");
+
+		await File.WriteAllTextAsync(target, "original", Token);
+		CreateFileLinkOrSkip(link, target);
+
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(link, "replacement"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+		Assert.IsNotNull(new FileInfo(link).LinkTarget, "The link stays a link.");
+		Assert.AreEqual("replacement", await File.ReadAllTextAsync(target, Token));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ToALinkInAnotherDirectory_StagesBesideTheTarget()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
+		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
+		string target = Path.Combine(targetDirectory, "target.txt");
+		string link = Path.Combine(linkDirectory, "link.txt");
+		string staged = string.Empty;
+
+		await File.WriteAllTextAsync(target, "original", Token);
+		CreateFileLinkOrSkip(link, target);
+
+		var primitives = new AtomicFilePrimitives
+		{
+			ReplaceFile = (stagedPath, destination) =>
+			{
+				staged = stagedPath;
+				AtomicFilePrimitives.Default.ReplaceFile(stagedPath, destination);
+			},
+		};
+
+		AtomicWriteResult result = await new AtomicFileWriter(primitives).WriteAsync(link, "replacement"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+		Assert.AreEqual(targetDirectory, Path.GetDirectoryName(staged));
+		Assert.AreEqual("replacement", await File.ReadAllTextAsync(target, Token));
+		Assert.IsNotNull(new FileInfo(link).LinkTarget);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ToALinkWhoseTargetIsAbsent_CreatesTheTargetAndKeepsTheLink()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string target = temp.GetFilePath("missing.txt");
+		string link = temp.GetFilePath("link.txt");
+
+		CreateFileLinkOrSkip(link, target);
+
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(link, "created"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+		Assert.IsNotNull(new FileInfo(link).LinkTarget);
+		Assert.AreEqual("created", await File.ReadAllTextAsync(target, Token));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ToALinkWhoseTargetIsAbsent_InReplaceExistingMode_FailsWithoutCreatingTheTarget()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string target = temp.GetFilePath("missing.txt");
+		string link = temp.GetFilePath("link.txt");
+
+		CreateFileLinkOrSkip(link, target);
+
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
+			destinationPath: link,
+			content: "created"u8.ToArray(),
+			options: new AtomicWriteOptions { Mode = AtomicWriteMode.ReplaceExisting },
+			cancellationToken: Token
+		);
+
+		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
+		Assert.IsFalse(File.Exists(target));
+		Assert.IsEmpty(StagedFiles(temp));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ToALinkLoop_FailsAndStagesNothing()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string first = temp.GetFilePath("first.txt");
+		string second = temp.GetFilePath("second.txt");
+
+		CreateFileLinkOrSkip(first, second);
+		CreateFileLinkOrSkip(second, first);
+
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(first, "content"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
+		Assert.IsInstanceOfType<IOException>(result.Exception);
+		Assert.IsEmpty(StagedFiles(temp));
+		Assert.IsNotNull(new FileInfo(first).LinkTarget);
+		Assert.IsNotNull(new FileInfo(second).LinkTarget);
+	}
+
+	private static void CreateFileLinkOrSkip(string link, string target)
+	{
+		try
+		{
+			File.CreateSymbolicLink(link, target);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+		{
+			Assert.Inconclusive($"The session may not create a symbolic link: {exception.Message}");
+		}
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_WhenThePublishThrowsAnUnclassifiedException_PropagatesItAndStagesNothing()
 	{
 		using var temp = new TemporaryDirectory();

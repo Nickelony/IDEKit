@@ -400,8 +400,9 @@ The default implementation stages, flushes and publishes through `AtomicFileWrit
 `Nickelony.Toolkit.AtomicFiles`, which an application with no document store takes alone, and adds the check
 against `expectedStamp` around it. The write publishes a new file, so on Windows the replace of an existing file
 keeps its attributes and access control entries, and on a Unix-like system the write restores the old file mode
-(the executable bit) best-effort; ownership and extended attributes are not preserved. Writes and moves do not
-follow symlinks.
+(the executable bit) best-effort; ownership and extended attributes are not preserved.
+A write goes through a symlink at the destination to its target and keeps the link, and a move carries the link
+itself.
 
 - A write whose destination appears after a missing-stamp check, or whose destination is removed between
   the check and the publish, reports `ExternalFileConflict`.

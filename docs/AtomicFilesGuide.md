@@ -151,10 +151,12 @@ replacement afterward, best effort: a failure to read or apply them does not tur
 Ownership and extended attributes are not carried across. A file created by `CreateNew` or by the create half of
 `ReplaceOrCreate` has no old file to copy from.
 
-The publish replaces the directory entry, and the writer does not resolve links or clear attributes first:
+The publish replaces the directory entry, and the writer does not clear attributes first:
 
-- **A symbolic link at the destination** is replaced by a regular file on a Unix-like system, and the file the link
-  pointed at keeps its content. The result on Windows is not specified, and no test pins it.
+- **A symbolic link at the destination** is written through on every platform: the writer resolves it to the file it
+  finally points at, stages beside that file and publishes onto it, so the link stays a link and the target holds the
+  new content. A link whose target is absent is written through too, so the target is created when the mode allows it
+  (`ReplaceExisting` fails as for a missing file), and a link loop ends the write as `Failed` with an `IOException`.
 - **A read-only destination** ends as `Failed` with an `UnauthorizedAccessException` on Windows, because
   `File.Replace` refuses it. On a Unix-like system the rename replaces it, and the restored permission bits keep the
   new file read-only.

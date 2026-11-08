@@ -9,8 +9,9 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, so after a crash or a power
 /// loss the destination holds either the old content or the complete new content. The staged file is removed on every path, except when it holds
 /// the only copy of the new content or another process keeps it open past the cleanup's retries. The destination's directory must exist,
-/// and the writer does not create it. Nothing coordinates two writers of one destination: the last publish wins,
-/// and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
+/// and the writer does not create it. A destination that is a symbolic link is written through to the file it points at, and the link stays.
+/// Nothing coordinates two writers of one destination: the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change
+/// that happened before the publish.
 /// </remarks>
 public sealed class AtomicFileWriter
 {
@@ -67,11 +68,24 @@ public sealed class AtomicFileWriter
 
 		options ??= AtomicWriteOptions.Default;
 
+		// A symbolic link at the destination keeps its place: the writer stages beside the file the link finally points at and publishes onto
+		// that file. A link whose target is absent is written through and creates the target, and a link loop ends the write as Failed.
+		string publishPath;
+
+		try
+		{
+			publishPath = ResolveLinks(destinationPath);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
+		}
+
 		// The staged file is created next to the destination so the publish step never crosses volumes, which File.Replace and File.Move
 		// do not support. A destination that is itself a volume root has no parent directory; the root is its own directory.
 		string directory =
-			Path.GetDirectoryName(destinationPath)
-			?? Path.GetPathRoot(destinationPath)
+			Path.GetDirectoryName(publishPath)
+			?? Path.GetPathRoot(publishPath)
 			?? throw new ArgumentException($"The destination path '{destinationPath}' has no directory.", nameof(destinationPath));
 
 		string stagedPath = Path.Combine(directory, $".{Guid.NewGuid():N}.tmp");
@@ -87,7 +101,7 @@ public sealed class AtomicFileWriter
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			if (CheckDestinationKind(destinationPath, options.Mode) is { } unexpected)
+			if (CheckDestinationKind(publishPath, options.Mode) is { } unexpected)
 				return new AtomicWriteResult(AtomicWriteOutcome.Failed, unexpected);
 
 			await StageAsync(stagedPath, content, cancellationToken).ConfigureAwait(false);
@@ -102,7 +116,7 @@ public sealed class AtomicFileWriter
 			publishStarted = true;
 
 			// The publish reports false when the precondition declined a retry, and then nothing was published.
-			return await PublishAsync(stagedPath, destinationPath, options, cancellationToken).ConfigureAwait(false)
+			return await PublishAsync(stagedPath, destinationPath: publishPath, options, cancellationToken).ConfigureAwait(false)
 				? new AtomicWriteResult(AtomicWriteOutcome.Written)
 				: new AtomicWriteResult(AtomicWriteOutcome.Rejected);
 		}
@@ -133,9 +147,9 @@ public sealed class AtomicFileWriter
 			// A move onto a destination that another writer created meanwhile published nothing and left that writer's file intact.
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception.InnerException);
 		}
-		catch (IOException exception) when (LeftTheReplacementUnmoved(exception, destinationPath, stagedPath))
+		catch (IOException exception) when (LeftTheReplacementUnmoved(exception, publishPath, stagedPath))
 		{
-			(AtomicWriteResult result, keepsStagedFile) = await PublishUnmovedReplacementAsync(stagedPath, destinationPath, exception)
+			(AtomicWriteResult result, keepsStagedFile) = await PublishUnmovedReplacementAsync(stagedPath, publishPath, exception)
 				.ConfigureAwait(false);
 
 			return result;
@@ -153,6 +167,15 @@ public sealed class AtomicFileWriter
 			if (!keepsStagedFile)
 				await DeleteStagedFileAsync(stagedPath).ConfigureAwait(false);
 		}
+	}
+
+	// Returns the path of the file that a symbolic link at the path finally points at, or the path itself when it is not a link. The probe
+	// of the link target comes first, because resolving the final target of a path that does not exist throws.
+	private static string ResolveLinks(string path)
+	{
+		FileInfo info = new(path);
+
+		return info.LinkTarget is null ? path : info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
 	}
 
 	// Publishes the staged file by a replace or a move and returns false when the precondition declined. A mode that names the state of the

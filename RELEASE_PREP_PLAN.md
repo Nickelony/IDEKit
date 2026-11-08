@@ -157,7 +157,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 ## Batch 5 - Handoff items worth doing
 
-- [ ] **5.1 (SF-2, D8)** `AtomicFileWriter` resolves a symbolic-link destination to its final target before staging;
+- [x] **5.1 (SF-2, D8)** `AtomicFileWriter` resolves a symbolic-link destination to its final target before staging;
   tests cover a linked destination (on Unix, and on Windows when the process may create links); the 1.7 text of
   `docs/AtomicFilesGuide.md` and `BACKLOG.md` WS-60 follow.
 - [ ] **5.2 (PF-2)** `QuickPickRanker` keeps only the top `MaxItemCount` rows per pass and breaks ties with a value it

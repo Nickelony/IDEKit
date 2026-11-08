@@ -790,17 +790,15 @@ guide decide whether that is an optional adapter package or a folder of the bind
 Done when both bindings ship the view under the tier rules, the samples use it, and the shared editor test tree pins a
 typed edit, a replacement and the read-only state.
 
-### WS-60 - Run the file-link tests of the document store
+### WS-60 - Run the file-link tests of the document store and the atomic writer
 **P3 · test**
 
-`LocalDocumentFileSystemTests.Links.cs` writes onto and moves a file symlink, and those tests skip where the process
+`LocalDocumentFileSystemTests.Links.cs` writes through and moves a file symlink, and those tests skip where the process
 may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
-create links, so its first run is the first that can pass or fail them. If `File.Replace` follows a symlink at its
-destination on Windows, the write test fails there, and the sentence of `docs/DocumentStoreGuide.md` that says writes
-do not follow symlinks needs a platform qualifier.
+create links, so its first run is the first that can pass or fail them. `AtomicFileWriterTests` has the same gap for the
+write-through of a link, a dangling link and a link loop, and no Windows run has been able to create a link.
 
-Done when a run that may create links passes those tests, and a test fails if a file write or a file move follows the
-link.
+Done when a run that may create links passes those tests.
 
 ### WS-65 - Measure the pending-edits check that runs on each keystroke
 **P4 · perf · measurement-gated**

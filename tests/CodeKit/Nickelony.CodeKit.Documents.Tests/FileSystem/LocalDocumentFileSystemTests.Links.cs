@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed partial class LocalDocumentFileSystemTests
 {
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationIsAFileLink_ReplacesTheLinkAndLeavesTheTarget()
+	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationIsAFileLink_WritesTheTargetAndKeepsTheLink()
 	{
 		using var temp = new TemporaryDirectory();
 
@@ -29,9 +29,9 @@ public sealed partial class LocalDocumentFileSystemTests
 		);
 
 		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
-		Assert.AreEqual("target", File.ReadAllText(target), "The write must not reach the file that the link points to.");
+		Assert.AreEqual("replacement", File.ReadAllText(target), "The write reaches the file that the link points to.");
 		Assert.AreEqual("replacement", File.ReadAllText(link));
-		Assert.IsNull(new FileInfo(link).LinkTarget, "The write publishes a regular file under the name of the link.");
+		Assert.IsNotNull(new FileInfo(link).LinkTarget, "The link stays a link.");
 	}
 
 	[TestMethod]
