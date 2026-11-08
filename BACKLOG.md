@@ -356,8 +356,8 @@ comparison.
 A timestamp-and-length comparison is sound only when the captured and applied entries stay comparable. The apply path
 fingerprints its entries today, but under the option an entry it stored without a fingerprint would compare unequal to a
 later full capture of unchanged content, which reports a spurious `didChangeWatchedFiles`. The delta must therefore keep
-the two kinds comparable, either by reusing verified hashes or by giving each path a capture generation
-alongside its fingerprint.
+the two kinds comparable, either by reusing verified hashes on the apply path and the first capture, which the
+recovery capture already does, or by giving each path a capture generation alongside its fingerprint.
 
 Done when the delta under the option compares timestamp and length for an entry without a fingerprint, and the default
 comparison is unchanged, covered by a test.

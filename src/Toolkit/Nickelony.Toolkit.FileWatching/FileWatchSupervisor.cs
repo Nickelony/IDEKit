@@ -516,7 +516,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <param name="previousSnapshot">The tracked snapshot captured before the watcher was replaced or the rescan began.</param>
 	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch.</param>
 	/// <remarks>
-	/// The capture enumerates the whole root folder and fingerprints every watched file, so it must not run
+	/// The capture enumerates the whole root folder and fingerprints the watched files it cannot reuse, so it must not run
 	/// on the watcher's failure-notification thread, which also serializes disposal. It runs on a thread-pool thread, mirroring the initial
 	/// capture in <see cref="EnsureWatcherStartedAsync"/>. An owner that was disposed while the recovery was scheduled skips the capture,
 	/// because the tracked snapshot has no readers then, and disposing the supervisor cancels a capture that is running.

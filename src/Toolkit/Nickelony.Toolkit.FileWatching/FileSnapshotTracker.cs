@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// ticket before it reads the file system, so a walk or a batch that started earlier never overwrites what a later one committed.
 /// </para>
 /// <para>
-/// A walk reuses the content fingerprint of a file whose length and last write time match the tracked entry and whose write time is at least two
-/// seconds older than the start of the capture that produced that entry; every other file is read again.
+/// A walk reuses the content fingerprint of an unchanged file under an age rule.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#fingerprint-reuse">file-watching guide</see> states it.
 /// </para>
 /// </remarks>
 public sealed class FileSnapshotTracker : IFileSnapshotTracker
