@@ -48,7 +48,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   throws.
 - [x] **1.9 (QP-K1)** The shared presenter contains a throwing `ResolveIcon` with `CallbackContainment`, and the hooks doc
   says so; a test in each engine's presenter tests covers it.
-- [ ] **1.10 (QP-C2)** `FileQuickPickProvider.SplitQuery` trims trailing separators in a loop; a test passes 10,000
+- [x] **1.10 (QP-C2)** `FileQuickPickProvider.SplitQuery` trims trailing separators in a loop; a test passes 10,000
   colons.
 
 ## Batch 2 - Performance

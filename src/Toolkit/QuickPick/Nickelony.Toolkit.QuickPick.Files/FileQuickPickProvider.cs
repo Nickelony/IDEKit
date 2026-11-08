@@ -200,11 +200,19 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	// The name ends at the first ':' or '#' whose tail LineColumnQuery reads as a position, so a path with a drive letter keeps its colon.
 	private static (string Name, LineColumnQuery? Position) SplitQuery(string query)
 	{
-		string trimmed = query.TrimEnd();
+		// A trailing separator is a position that is still being typed, so the text before it is read as it is, however many there are.
+		int end = query.Length;
+		int nameEnd = end;
 
-		// A trailing separator is a position that is still being typed, so the text before it is read as it is.
-		if (trimmed.Length > 0 && trimmed[^1] is ':' or '#')
-			return SplitQuery(trimmed[..^1]);
+		while (end > 0 && (char.IsWhiteSpace(query[end - 1]) || query[end - 1] is ':' or '#'))
+		{
+			end--;
+
+			if (query[end] is ':' or '#')
+				nameEnd = end;
+		}
+
+		string trimmed = query[..end];
 
 		for (int separator = trimmed.IndexOfAny(s_nameSeparators); separator >= 0; separator = trimmed.IndexOfAny(s_nameSeparators, separator + 1))
 		{
@@ -212,7 +220,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 				return (trimmed[..separator], position);
 		}
 
-		return (query, null);
+		return (query[..nameEnd], null);
 	}
 
 	private async Task<IReadOnlyList<QuickPickItem>> GetItemsCoreAsync(

@@ -542,6 +542,31 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task AcceptAsync_ThousandsOfTrailingSeparators_ReadTheNameWithoutDeepRecursion()
+	{
+		using var host = new FileListTestHost();
+
+		string path = host.Write("a.txt");
+		FileOpenRequest? opened = null;
+
+		using FileQuickPickProvider provider = host.CreateProvider(
+			openFileAsync: (request, _) =>
+			{
+				opened = request;
+				return Task.CompletedTask;
+			}
+		);
+
+		QuickPickItem item = (await ItemsAsync(provider)).Single();
+		string query = "file.cs" + string.Concat(Enumerable.Repeat(": #", 5_000)) + new string(':', 10_000);
+
+		await provider.AcceptAsync(new QuickPickAcceptRequest(item, query));
+
+		Assert.AreEqual("file.cs", provider.GetFilterText(query));
+		Assert.AreEqual(new FileOpenRequest(path), opened);
+	}
+
+	[TestMethod]
 	public void OpenRequest_ABadArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FileOpenRequest(null!));
