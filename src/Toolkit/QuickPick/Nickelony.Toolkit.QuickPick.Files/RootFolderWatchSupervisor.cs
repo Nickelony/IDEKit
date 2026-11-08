@@ -12,10 +12,8 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// it listed.
 /// </para>
 /// <para>
-/// The public <see cref="FileWatchSupervisor"/> does not fit this list. It needs a snapshot tracker,
-/// a second model of the file set of each root, and reconciles by dispatching the difference of two snapshots, while this list reconciles by walking
-/// its roots again with its own filter and bound. It also leaves a watcher it could not replace down until its owner starts it again and reports
-/// nothing for a missing root. This supervisor tries an unwatched root again after <see cref="RetryInterval"/> and reports a missing root.
+/// The list needs file names, its own folder filter and its bound, and it reconciles by walking its roots again. It therefore does not use
+/// <see cref="FileWatchSupervisor"/>, which reconciles through a snapshot tracker that fingerprints file content.
 /// </para>
 /// <para>
 /// The supervisor holds one lock for its own state and calls its owner only outside it. The owner's callbacks may run on any thread.

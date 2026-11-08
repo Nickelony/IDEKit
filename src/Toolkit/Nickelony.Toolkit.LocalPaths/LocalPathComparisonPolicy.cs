@@ -12,6 +12,7 @@ public readonly record struct LocalPathComparisonPolicy(bool IgnoreCase)
 	/// <summary>The comparison for the current operating system's usual file-system semantics.</summary>
 	public static LocalPathComparisonPolicy ForCurrentPlatform => new(LocalPathRules.IgnoresCaseByDefault);
 
+	/// <summary>An ordinal, case-insensitive comparison.</summary>
 	public static LocalPathComparisonPolicy CaseInsensitive => new(true);
 
 	/// <summary>An ordinal, case-sensitive comparison.</summary>

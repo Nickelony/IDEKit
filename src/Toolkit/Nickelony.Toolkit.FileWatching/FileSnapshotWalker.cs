@@ -7,7 +7,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
 /// The walk follows the watch specifications and includes hidden and system files because the file-system watcher observes
-/// them as well; reparse points (symbolic links and junctions) are excluded because neither the walk nor the watcher follows them consistently.
+/// them as well; every entry that carries the reparse-point attribute is excluded because neither the walk nor the watcher follows them consistently.
+/// That covers symbolic links and junctions, and on Windows the attribute can also mark a cloud-sync placeholder or a deduplicated file.
 /// Enumeration problems such as a directory that disappears mid-walk are contained and reported at debug level, so a walk does not throw
 /// for file-system races.
 /// </remarks>
