@@ -174,7 +174,6 @@ public sealed class AtomicFileWriter
 	private static string ResolveLinks(string path)
 	{
 		FileInfo info = new(path);
-
 		return info.LinkTarget is null ? path : info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
 	}
 
