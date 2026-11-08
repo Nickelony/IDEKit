@@ -567,6 +567,40 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task AcceptAsync_ANameWithAColonThenThousandsOfTrailingSeparators_KeepsTheNameAndTakesNoPosition()
+	{
+		using var host = new FileListTestHost();
+
+		string path = host.Write("a.txt");
+		var opened = new List<FileOpenRequest>();
+
+		using FileQuickPickProvider provider = host.CreateProvider(
+			openFileAsync: (request, _) =>
+			{
+				opened.Add(request);
+				return Task.CompletedTask;
+			}
+		);
+
+		QuickPickItem item = (await ItemsAsync(provider)).Single();
+
+		// The colon of the drive letter puts the name through the separator loop, whose tail is no position.
+		string[] queries =
+		[
+			@"C:\dir\a.txt" + new string(':', 10_000),
+			@"C:\dir\a.txt" + string.Concat(Enumerable.Repeat(": #", 5_000)) + new string(':', 10_000),
+		];
+
+		foreach (string query in queries)
+		{
+			await provider.AcceptAsync(new QuickPickAcceptRequest(item, query));
+			Assert.AreEqual(@"C:\dir\a.txt", provider.GetFilterText(query));
+		}
+
+		Assert.AreSequenceEqual([new FileOpenRequest(path), new FileOpenRequest(path)], opened);
+	}
+
+	[TestMethod]
 	public void OpenRequest_ABadArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FileOpenRequest(null!));

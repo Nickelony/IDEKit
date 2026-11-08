@@ -56,6 +56,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: review fixes F10-F12 applied in this commit.
 - [x] **1.10 (QP-C2)** `FileQuickPickProvider.SplitQuery` trims trailing separators in a loop; a test passes 10,000
   colons.
+  Status: review fix F13 applied in this commit; the new test uses a drive-letter name, because a name followed only by separators leaves the separator loop nothing to scan.
 
 ## Batch 2 - Performance
 
