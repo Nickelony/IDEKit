@@ -224,8 +224,8 @@ public sealed class ServerMessageDispatcherTests
 	[TestMethod]
 	public async Task QueueDiagnostics_WhileRoundsRun_KeepsTheLoopAliveAndDeliversEveryDocument()
 	{
-		const int DocumentCount = 64;
-		const int DeliveredTarget = 5000;
+		const int documentCount = 64;
+		const int deliveredTarget = 5000;
 
 		var deliveredDocuments = new ConcurrentDictionary<string, byte>();
 		int deliveredCount = 0;
@@ -247,7 +247,7 @@ public sealed class ServerMessageDispatcherTests
 
 		DiagnosticsDocumentKey[] documents =
 		[
-			.. Enumerable.Range(0, DocumentCount).Select(index => DiagnosticsDocumentKey.FromUri("untitled:Document" + index)),
+			.. Enumerable.Range(0, documentCount).Select(index => DiagnosticsDocumentKey.FromUri("untitled:Document" + index)),
 		];
 
 		QueuedDiagnostics queued = Queued(1, "warning");
@@ -261,11 +261,11 @@ public sealed class ServerMessageDispatcherTests
 			{
 				for (
 					int next = 0;
-					!loop.IsCompleted && Volatile.Read(ref deliveredCount) < DeliveredTarget && stopwatch.Elapsed < TestPolling.DefaultTimeout;
+					!loop.IsCompleted && Volatile.Read(ref deliveredCount) < deliveredTarget && stopwatch.Elapsed < TestPolling.DefaultTimeout;
 					next++
 				)
 				{
-					dispatcher.QueueDiagnostics(documents[next % DocumentCount], queued);
+					dispatcher.QueueDiagnostics(documents[next % documentCount], queued);
 				}
 			})
 			.ConfigureAwait(false);
@@ -277,7 +277,7 @@ public sealed class ServerMessageDispatcherTests
 		dispatcher.Complete();
 		await loop.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		Assert.HasCount(DocumentCount, deliveredDocuments);
+		Assert.HasCount(documentCount,deliveredDocuments);
 	}
 
 	private static async Task RunUntilIdleAsync(ServerMessageDispatcher dispatcher)

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Nerdbank.Streams;
 using StreamJsonRpc;
@@ -82,6 +83,7 @@ internal sealed class FakeServerLink : IDisposable
 		internal int? ErrorCode { get; set; }
 
 		[JsonRpcMethod("test/request", UseSingleObjectParameterDeserialization = true)]
+		[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The JSON-RPC method receives the request payload in this parameter.")]
 		public async Task<string> Request(JsonElement parameters)
 		{
 			if (Release is not null)

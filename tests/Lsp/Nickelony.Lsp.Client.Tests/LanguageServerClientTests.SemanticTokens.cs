@@ -222,7 +222,7 @@ public sealed partial class LanguageServerClientTests
 
 		int invocationCount = 0;
 
-		void handler(object? sender, EventArgs e)
+		void Handler(object? sender, EventArgs e)
 		{
 			int currentInvocation = Interlocked.Increment(ref invocationCount);
 
@@ -237,12 +237,12 @@ public sealed partial class LanguageServerClientTests
 			unexpectedSecondInvocation.TrySetResult(true);
 		}
 
-		client.SemanticTokensRefreshRequested += handler;
+		client.SemanticTokensRefreshRequested += Handler;
 
 		client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
-		client.SemanticTokensRefreshRequested -= handler;
+		client.SemanticTokensRefreshRequested -= Handler;
 
 		for (int i = 0; i < 5; i++)
 			client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();

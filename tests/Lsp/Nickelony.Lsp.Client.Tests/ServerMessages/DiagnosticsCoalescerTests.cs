@@ -230,8 +230,8 @@ public sealed class DiagnosticsCoalescerTests
 	[TestMethod]
 	public async Task Queue_WhilePassesRun_KeepsTheLoopAliveAndForwardsEveryDocument()
 	{
-		const int DocumentCount = 64;
-		const int ForwardedTarget = 5000;
+		const int documentCount = 64;
+		const int forwardedTarget = 5000;
 
 		var forwardedDocuments = new ConcurrentDictionary<string, byte>();
 		int forwardedCount = 0;
@@ -258,13 +258,13 @@ public sealed class DiagnosticsCoalescerTests
 			{
 				for (
 					int next = 0;
-					!loop.IsCompleted && Volatile.Read(ref forwardedCount) < ForwardedTarget && stopwatch.Elapsed < TestPolling.DefaultTimeout;
+					!loop.IsCompleted && Volatile.Read(ref forwardedCount) < forwardedTarget && stopwatch.Elapsed < TestPolling.DefaultTimeout;
 					next++
 				)
 				{
 					coalescer.Queue(
 						connectionGeneration: 1,
-						ServerMessageTestHelpers.CreateDiagnostics("untitled:Document" + (next % DocumentCount), "warning")
+						ServerMessageTestHelpers.CreateDiagnostics("untitled:Document" + (next % documentCount), "warning")
 					);
 				}
 			})
@@ -277,7 +277,7 @@ public sealed class DiagnosticsCoalescerTests
 		coalescer.Complete();
 		await loop.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		Assert.HasCount(DocumentCount, forwardedDocuments);
+		Assert.HasCount(documentCount,forwardedDocuments);
 	}
 
 	private static async Task RunUntilIdleAsync(DiagnosticsCoalescer coalescer)

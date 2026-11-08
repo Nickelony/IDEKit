@@ -109,9 +109,9 @@ public sealed class ProtocolCultureScenarioTests
 	{
 		var culture = CultureInfo.GetCultureInfo(cultureName);
 
-		const double Sample = -1234567.5;
+		const double sample = -1234567.5;
 
-		Assert.AreNotEqual(Sample.ToString(CultureInfo.InvariantCulture), Sample.ToString(culture));
+		Assert.AreNotEqual(sample.ToString(CultureInfo.InvariantCulture), sample.ToString(culture));
 	}
 
 	[TestMethod]

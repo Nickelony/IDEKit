@@ -141,11 +141,11 @@ public sealed class ServerMessageSubscriberSetTests
 		int removedSemanticTokensRefreshes = 0;
 		int keptDiagnosticRefreshes = 0;
 
-		void removed(object? _1, EventArgs _2) => Interlocked.Increment(ref removedSemanticTokensRefreshes);
+		void Removed(object? _1, EventArgs _2) => Interlocked.Increment(ref removedSemanticTokensRefreshes);
 
-		subscribers.AddSemanticTokensRefreshSubscriber(removed);
+		subscribers.AddSemanticTokensRefreshSubscriber(Removed);
 		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref keptDiagnosticRefreshes));
-		subscribers.RemoveSemanticTokensRefreshSubscriber(removed);
+		subscribers.RemoveSemanticTokensRefreshSubscriber(Removed);
 
 		subscribers.InvokeSemanticTokensRefreshRequested();
 		subscribers.InvokeDiagnosticRefreshRequested();

@@ -624,7 +624,7 @@ public sealed partial class LanguageServerClientTests
 
 		int invocationCount = 0;
 
-		void handler(object? _, DiagnosticsPublishedEventArgs eventArgs)
+		void Handler(object? _, DiagnosticsPublishedEventArgs eventArgs)
 		{
 			int currentInvocation = Interlocked.Increment(ref invocationCount);
 
@@ -639,14 +639,14 @@ public sealed partial class LanguageServerClientTests
 			unexpectedSecondInvocation.TrySetResult(true);
 		}
 
-		client.DiagnosticsPublished += handler;
+		client.DiagnosticsPublished += Handler;
 
 		var documentKey = DiagnosticsDocumentKey.FromUri(uri);
 
 		client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "First warning."));
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
-		client.DiagnosticsPublished -= handler;
+		client.DiagnosticsPublished -= Handler;
 
 		for (int i = 0; i < 5; i++)
 			client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Later warning."));

@@ -116,7 +116,7 @@ public sealed class DocumentRequestLeaseTests
 	[TestMethod]
 	public async Task TryClaimRelease_UnderContention_IsWonByExactlyOneCaller()
 	{
-		const int Claimers = 32;
+		const int claimerCount = 32;
 
 		var lease = new DocumentRequestLease();
 
@@ -128,7 +128,7 @@ public sealed class DocumentRequestLeaseTests
 
 		var claimers = new List<Task>();
 
-		for (int i = 0; i < Claimers; i++)
+		for (int i = 0; i < claimerCount; i++)
 		{
 			claimers.Add(
 				Task.Run(

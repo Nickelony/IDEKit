@@ -10,6 +10,8 @@ public sealed class WorkspaceWatchingFactoryTests
 
 	private static readonly IReadOnlyList<FileWatchSpecification> s_specifications = [new("*.test", IncludeSubdirectories: true)];
 
+	private static void OnWatcherFailed(IFileWatcher watcher, Exception? exception) { }
+
 	[TestMethod]
 	public void CreateFileWatcher_WithAReplacementFactory_ReturnsItsWatcherAndPassesTheArgumentsOn()
 	{
@@ -43,8 +45,6 @@ public sealed class WorkspaceWatchingFactoryTests
 		Assert.AreSame(onFailed, receivedOnFailed);
 
 		static Task DispatchAsync(FileChangeBatch batch, CancellationToken cancellationToken) => Task.CompletedTask;
-
-		static void OnWatcherFailed(IFileWatcher watcher, Exception? exception) { }
 	}
 
 	[TestMethod]

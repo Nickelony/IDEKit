@@ -308,12 +308,12 @@ public sealed class SequentialSubscriberSetTests
 	private static WeakReference SubscribeSignal(SequentialSignalSubscriberSet<Action> subscribers, bool remove)
 	{
 		object subscriber = new();
-		void handler() => GC.KeepAlive(subscriber);
+		void Handler() => GC.KeepAlive(subscriber);
 
-		subscribers.Add(handler);
+		subscribers.Add(Handler);
 
 		if (remove)
-			subscribers.Remove(handler);
+			subscribers.Remove(Handler);
 
 		return new WeakReference(subscriber);
 	}
@@ -322,12 +322,12 @@ public sealed class SequentialSubscriberSetTests
 	private static WeakReference SubscribeDiagnostics(SequentialDiagnosticsSubscriberSet<Action<PublishDiagnosticsParams>> subscribers, bool remove)
 	{
 		object subscriber = new();
-		void handler(PublishDiagnosticsParams _) => GC.KeepAlive(subscriber);
+		void Handler(PublishDiagnosticsParams _) => GC.KeepAlive(subscriber);
 
-		subscribers.Add(handler);
+		subscribers.Add(Handler);
 
 		if (remove)
-			subscribers.Remove(handler);
+			subscribers.Remove(Handler);
 
 		return new WeakReference(subscriber);
 	}

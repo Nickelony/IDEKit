@@ -76,14 +76,14 @@ public sealed class QueuedDiagnosticsTests
 		// The window between a copy that sizes its array from the dictionary's count and the copy itself lies inside the framework, so the test
 		// keeps a writer queueing without pause while the passes run. A copy sized from the count throws in a large share of the passes (measured:
 		// a third or more with 64 keys), so the number of passes leaves an unguarded copy no chance to survive.
-		const int DocumentCount = 64;
-		const int Passes = 2000;
+		const int documentCount = 64;
+		const int passes = 2000;
 
 		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(ServerMessageTestHelpers.DocumentKeyComparer);
 
 		DiagnosticsDocumentKey[] documents =
 		[
-			.. Enumerable.Range(0, DocumentCount).Select(index => DiagnosticsDocumentKey.FromUri("untitled:Document" + index)),
+			.. Enumerable.Range(0, documentCount).Select(index => DiagnosticsDocumentKey.FromUri("untitled:Document" + index)),
 		];
 
 		QueuedDiagnostics queued = Queued(1, "warning");
@@ -96,7 +96,7 @@ public sealed class QueuedDiagnosticsTests
 			{
 				for (int next = 0; !stopWriter.IsCancellationRequested; next++)
 				{
-					pending[documents[next % DocumentCount]] = queued;
+					pending[documents[next % documentCount]] = queued;
 					writerStarted.Set();
 				}
 			},
@@ -112,7 +112,7 @@ public sealed class QueuedDiagnosticsTests
 
 		try
 		{
-			for (int pass = 0; pass < Passes; pass++)
+			for (int pass = 0; pass < passes; pass++)
 				QueuedDiagnostics.DeliverPending(pending, static _ => true, (_, _) => delivered++);
 		}
 		finally
