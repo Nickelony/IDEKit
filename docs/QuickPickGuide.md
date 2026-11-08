@@ -166,10 +166,10 @@ so a host that switches over it keeps a default branch.
 
 | Mode | Filter | Order |
 | --- | --- | --- |
-| `Fuzzy` | Keeps the items that match as a subsequence. | By score. |
-| `Path` | As `Fuzzy`, and a query without a separator prefers the file name. | By score. |
+| `Fuzzy` | Keeps the items that match as a subsequence. | By kind of match, then by score. |
+| `Path` | As `Fuzzy`, and a query without a separator prefers the file name. | By kind of match, then by score. |
 | `None` | Keeps every item. | The provider's. |
-| `RankOnly` | Keeps every item, for a list that ranks without hiding. | The matches by score, then the rest in the provider's order. |
+| `RankOnly` | Keeps every item, for a list that ranks without hiding. | The matches by kind of match, then by score, then the rest in the provider's order. |
 | `Words` | Splits the query into words and keeps the items whose label or description each word matches as a prefix, as word starts or as a substring, in any order of the words. | The provider's, with the recent items first. |
 
 `Words` is the filter of the command palette of VS Code. `Fuzzy` and `Path` use the `FuzzyMatcher` of
@@ -177,6 +177,10 @@ so a host that switches over it keeps a default branch.
 and what a score rewards, and a host can score its own lists with the same matcher. An empty query keeps the order
 of the provider, except that a provider with a recent group lists its recent items first.
 
+- **The kind of the match orders before the score.** A query equal to the whole path in `Path` mode lists first, then
+  a label that starts with the query, then a match in the label, then a match that needs the description, and the
+  score orders the items of one kind. The `FuzzyMatchKind` of the [fuzzy matching guide](FuzzyMatchingGuide.md#what-a-score-rewards)
+  keeps a long match in a description from outranking a match in a label.
 - **Equal scores order as the scorer of VS Code orders them.** The recent item comes first, then the more compact
   match, the shorter label, a match in the label, the shorter distance, the shorter text, the label in
   alphabetical order, and last the order of the provider.

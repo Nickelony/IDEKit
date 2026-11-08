@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <summary>Turns the items a provider returned into the rows of the list: it filters, ranks, groups and highlights them.</summary>
 /// <remarks>
 /// <para>
-/// The filter mode of the provider decides the filter and the order. A query keeps the items it matches and puts the highest score first;
+/// The filter mode of the provider decides the filter and the order. A query keeps the items it matches and ranks them by kind, then score;
 /// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#filtering-and-ranking">guide</see>
 /// lists the order of equal scores. An empty query keeps the order of the provider, except that a provider with a recent group lists its recently
 /// accepted items first, in the order of use, under that group. A group is listed by its order, and groups of equal order by the position
@@ -17,10 +17,6 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </remarks>
 internal static class QuickPickRanker
 {
-	private const int LabelScoreThreshold = 1 << 16;
-	private const int LabelPrefixScoreThreshold = 1 << 17;
-	private const int IdentityScore = 1 << 18;
-
 	/// <summary>Builds the rows for one query.</summary>
 	/// <param name="filterMode">How the provider that returned the items asked its items to be filtered.</param>
 	/// <param name="recentGroup">The group of the recent items of that provider, or <see langword="null"/> when it keeps none.</param>
@@ -223,10 +219,10 @@ internal static class QuickPickRanker
 			if (items[index] is not { } item)
 				continue;
 
-			int score = matcher.Score(item.Label, item.Description);
+			int score = matcher.Score(item.Label, item.Description, out FuzzyMatchKind kind);
 
 			if (score > 0 || keepsAll)
-				candidates.Add(new Candidate(item, score, RecentRank: RecentRankOf(item, recentRanks), index) { Matcher = matcher });
+				candidates.Add(new Candidate(item, score, RecentRank: RecentRankOf(item, recentRanks), index) { Kind = kind, Matcher = matcher });
 		}
 
 		candidates.Sort(CompareByScore);
@@ -240,11 +236,12 @@ internal static class QuickPickRanker
 		return byRecency != 0 ? byRecency : left.Index.CompareTo(right.Index);
 	}
 
-	// The order of VS Code's scorer, with the recency of an item breaking a tie in the score first.
+	// The kind of the match decides first, because a score alone lets a long match of a description outscore a match of a label.
+	// Within a kind, the order is that of VS Code's scorer, with the recency of an item breaking a tie in the score first.
 	private static int CompareByScore(Candidate left, Candidate right)
 	{
-		if ((left.Score == IdentityScore || right.Score == IdentityScore) && left.Score != right.Score)
-			return left.Score == IdentityScore ? -1 : 1;
+		if (left.Kind != right.Kind)
+			return right.Kind.CompareTo(left.Kind);
 
 		if (left.Score != right.Score)
 			return right.Score.CompareTo(left.Score);
@@ -258,9 +255,9 @@ internal static class QuickPickRanker
 		if (byRecency != 0)
 			return byRecency;
 
-		if (left.Score > LabelScoreThreshold)
+		if (left.Kind >= FuzzyMatchKind.Label)
 		{
-			if (left.Score < LabelPrefixScoreThreshold)
+			if (left.Kind == FuzzyMatchKind.Label)
 			{
 				int byCompactness = CompareByMatchLength(left.LabelRanges, right.LabelRanges);
 
@@ -419,6 +416,8 @@ internal static class QuickPickRanker
 	private sealed record Candidate(QuickPickItem Item, int Score, int RecentRank, int Index)
 	{
 		private FuzzyMatch? _match;
+
+		internal FuzzyMatchKind Kind { get; init; }
 
 		internal FuzzyMatcher? Matcher { get; init; }
 

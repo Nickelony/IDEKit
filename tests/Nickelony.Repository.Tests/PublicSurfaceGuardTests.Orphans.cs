@@ -23,11 +23,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.FuzzyMatching: FuzzyMatchKind",
-			"scenario: A host that ranks its own list reads it from FuzzyMatch.Kind or from the Score overload that reports it (FuzzyMatchingGuide)."
-		),
-
-		(
 			"Toolkit.FuzzyMatching: ApproximateMatch",
 			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),

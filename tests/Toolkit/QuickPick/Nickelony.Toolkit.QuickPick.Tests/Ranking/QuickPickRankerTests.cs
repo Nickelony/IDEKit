@@ -227,6 +227,42 @@ public sealed class QuickPickRankerTests
 	}
 
 	[TestMethod]
+	public void Rank_LongMatchOnTheDescription_DoesNotOutrankAMatchOnTheLabel()
+	{
+		var provider = new ScriptedQuickPickProvider();
+
+		string query = new('a', 250);
+
+		// The run of 250 characters in the description scores above the label band plus the scattered characters of the label.
+		QuickPickItem[] items = [new("a", "z") { Description = query }, new("b", string.Concat(Enumerable.Repeat("ab", 250)))];
+
+		var matcher = new FuzzyMatcher(query);
+
+		Assert.IsGreaterThan(matcher.Score(items[1].Label), matcher.Score(items[0].Label, items[0].Description));
+
+		IReadOnlyList<QuickPickRow> rows = Rank(provider, query, items);
+
+		Assert.AreSequenceEqual([items[1].Label, "z"], Texts(rows));
+	}
+
+	[TestMethod]
+	public void Rank_PathEqualToTheQuery_OutranksTwoLabelPrefixes()
+	{
+		var provider = new ScriptedQuickPickProvider { FilterMode = QuickPickFilterMode.Path };
+
+		// Two pieces that both start the label add up to a score above the one a whole-path match has.
+		QuickPickItem[] items = [new("a", "abcd"), new("b", "ab abc")];
+
+		var matcher = new FuzzyMatcher("ab abc", FuzzyMatchMode.Path);
+
+		Assert.IsGreaterThan(matcher.Score("ab abc"), matcher.Score("abcd"));
+
+		IReadOnlyList<QuickPickRow> rows = Rank(provider, "ab abc", items);
+
+		Assert.AreSequenceEqual(["ab abc", "abcd"], Texts(rows));
+	}
+
+	[TestMethod]
 	public void Rank_Query_SetsTheHighlightsOfTheLabelAndTheDescription()
 	{
 		var provider = new ScriptedQuickPickProvider();
