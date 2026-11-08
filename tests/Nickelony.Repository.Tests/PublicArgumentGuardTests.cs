@@ -46,6 +46,7 @@ public sealed class PublicArgumentGuardTests
 		"Memory",
 		"ModifierKeys",
 		"MouseButton",
+		"PlatformModifierKeys",
 		"Point",
 		"Range",
 		"ReadOnlyMemory",
