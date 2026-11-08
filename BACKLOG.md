@@ -69,6 +69,58 @@ package can publish stale content. The spot-check comes after the repack.
 
 Done when the feed holds one fresh package set built from the settled tree, and the owner has checked it.
 
+### REPO-38 - Derive the engine package lists of `Directory.Build.targets` from the project names
+**P4 · refactor**
+
+`GuardHostAgnosticPackages` reads the lists of host-agnostic, WPF-typed and Avalonia-typed libraries that
+`Directory.Build.targets` keeps by hand. `BuildTargetsGuardTests` keeps each list complete, but every new
+library still edits a long property, and the lists repeat what the project name says: a library whose name
+ends in `.Wpf` or `.Avalonia` is typed to that engine, and every other library under `src` is host-agnostic.
+Replace the lists with conditions on `$(MSBuildProjectName)` and on the file name of each project reference,
+and let the guard test derive the same sets from the project names. The list of third-party UI-framework
+packages stays.
+
+Done when a library added without an engine suffix is guarded with no edit to `Directory.Build.targets`, the
+build still refuses a UI-framework reference in it, and `BuildTargetsGuardTests` keeps no list.
+
+### REPO-39 - Hoist the repeated library properties into `src/Directory.Build.props`
+**P4 · refactor**
+
+Every library project under `src` repeats `RootNamespace`, `AssemblyName` and `PackageId` (each equal to the
+SDK default), `GenerateDocumentationFile`, `WarningsAsErrors` for RS0016 and RS0017, the
+`Microsoft.CodeAnalysis.PublicApiAnalyzers` reference, and the two `Pack` items for the README and the icon.
+Add a `src/Directory.Build.props` that imports the repository file first, as `tests/Directory.Build.props`
+does, state these once, and delete the lines from the projects. A project keeps its `Description`, its
+`PackageTags`, its target framework and the settings only some projects share, such as
+`RequireConfigureAwait`.
+
+Done when no library project states those lines, a pack of one package of each family still holds the README,
+the icon and the same dependency ranges, an unlisted public member still fails the build with RS0016, and
+`ProjectNamingGuardTests` asserts that no project states `RootNamespace`, `AssemblyName` or `PackageId`.
+
+### REPO-40 - Trim the restated API from the KeyBindings design note
+**P3 · docs**
+
+`docs/KeyBindingContextDesign.md` sections 3.3 to 3.6 and 6 repeat member signatures that the XML docs and the
+key bindings guide own, and `docs/KeyBindingsGuide.md` covers the key model, typed input, platform defaults,
+overrides, persistence, display text, the shortcut editor, wiring and dispatch on one page. Keep the rationale
+and the rejected alternatives in the design note, keep the signatures in the XML docs, and consider moving the
+persistence and display-text topics of the guide to pages of their own.
+
+Done when each fact in these pages has one home, and the Repository guards pass.
+
+### REPO-41 - Remove two races from the WPF test host
+**P3 · test**
+
+Two crashes of the WPF test host appear now and then in a parallel run and pass when the assembly runs alone:
+`Nickelony.Toolkit.QuickPick.Wpf.Tests` loses its host to a `KeyNotFoundException` in
+`TestWindowActivation.DropForeignDismissal`, and to a `NullReferenceException` in
+`HwndSubclass.SubclassWndProc`. `tests/TestSupport/README.md` says that a test that passes alone and fails
+under load holds a race, so the race is in the test support or in the window code it drives. Find which, fix
+it, and delete the note from that README.
+
+Done when 20 parallel runs of the solution tests show neither crash, and the README note is gone.
+
 ## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration
@@ -330,6 +382,32 @@ remarks document that the conventions of a language package follow the platform.
 
 Done when a profile with the declarative rule makes the client push its settings on a change of a named file under the
 comparison of the provider's options, and a profile without it behaves as before.
+
+### PROVIDER-59 - Report and retry the missing root of a watch supervisor
+**P3 · feature**
+
+`FileWatchSupervisor` treats a root that does not exist as unavailable: it reports no `FileWatchFailure`, a
+recovery logs the case while a first start stays silent, and the watcher starts again only when the owner
+calls `EnsureWatcherStartedAsync`. The file list of `Nickelony.Toolkit.QuickPick.Files` reports a missing root
+to its owner and tries the watcher again from a later query, no sooner than an interval after the last
+attempt. Add the code `RootUnavailable` to `FileWatchFailureCodes`, reported once until a watcher starts
+again, and an opt-in retry interval taken through a new constructor overload with a `TimeProvider`, which
+starts the watcher on a timer. A host that does not opt in sees today's behavior. Additive.
+
+Done when a supervisor whose root reappears starts its watcher without an owner call, and a host that opts out
+gets no report, covered by tests with a fake `TimeProvider`.
+
+### PROVIDER-60 - Default factories for `FileWatchSupervisorSpecification`
+**P4 · feature**
+
+Every host that builds a `FileWatchSupervisor` writes two lambdas that construct the stock `FileWatcher` and
+`FileSnapshotTracker` (`docs/FileWatchingGuide.md` shows both), and only a test or a virtual-folder host
+substitutes them. Give the `FileWatcherFactory` and `FileSnapshotTrackerFactory` members of the specification
+a `null` default that selects the stock types with the path comparison of the platform, and let the supervisor
+constructor accept `null` for them. A caller that passes both factories compiles unchanged. Additive.
+
+Done when a supervisor built without factories watches a real folder, covered by a test, and the guide example
+drops the two lambdas.
 
 ## Nickelony.Lsp.Lua
 
@@ -724,6 +802,21 @@ Additive: the coordinator keeps its members.
 
 Done when a test drives a batch through the helper into a coordinator over an in-memory file system, and the sample uses it
 in place of its own loop.
+
+### WS-67 - Walk the cloud placeholders of a synced folder
+**P3 · platform**
+
+`FileSnapshotWalker`, its `TryCreateEntry`, the `FileWalker` of the quick-open list and the way
+`FileListTracker` applies a watcher report skip every reparse point, and on Windows the placeholder files of
+OneDrive and similar providers carry one, so a project in a synced folder can be missing from the file list
+and from the recovery snapshot while the watcher reports its events. Measure on a machine with OneDrive which
+files carry the attribute. Then skip only folders that are reparse points, which is what protects against
+loops and an escape from the root, and include files that are reparse points, as an opt-in option of the
+walkers so today's default holds. Change the walkers, `TryCreateEntry`, the list tracker and
+`docs/FileWatchingGuide.md` together.
+
+Done when a placeholder file of a synced folder appears in the file list and in the recovery snapshot under
+the option, and a run without it is unchanged, covered by tests on Windows.
 
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
@@ -1478,6 +1571,61 @@ is a public design call, so it is settled before the member is added. Additive.
 
 Done when a test supplies a matcher and sees it ranked, and the quick-pick suites pass unchanged.
 
+### CORE-28 - A comparer for the order of the fuzzy scorer
+**P3 · feature**
+
+`FuzzyMatcher` only scores, so a host that lists candidates outside the quick pick breaks ties between equal
+scores with code of its own, and its order differs from `QuickPickRanker`. The ranker orders by the
+`FuzzyMatchKind`, then the score, then the recency of the item, and then by the rule of the VS Code scorer:
+the compactness of a label match, the length of the label, whether the label matched, the distance of the
+match, the length of the text and the label. Add a comparer to `Nickelony.Toolkit.FuzzyMatching` that orders
+candidates by the kind, the score and that rule from their label, description and `FuzzyMatch`, with an
+optional host tiebreak that runs between the score and the rest, as the recency of the quick pick does, and
+let the ranker use it. Additive.
+
+Done when the ranker parity suites pass on the comparer, and a test orders a host list by it without the quick
+pick.
+
+### CORE-29 - The text and the runs of a row for a host that draws its own list
+**P4 · feature**
+
+`QuickPickRowEmitter.AccessibleNameOf` and `SplitRuns` use only `QuickPickRow`, `MatchRange` and strings, yet
+they are internal members of one source file that each binding compiles, so a host that draws its own list
+writes both again. Add an `AccessibleName` property to `QuickPickRow` and a splitter of a text and its
+highlight ranges into bold and plain runs, delete the two internal members, and let both emitters call the
+public ones. Additive.
+
+Done when both bindings call the public members, and a test pins the clamping of a range that runs past the
+end of the text.
+
+### CORE-30 - Measure the ranking of a large list
+**P3 · perf**
+
+The ranker allocates a `Candidate` class for each match. For a one- or two-character query that ties most of
+the list, it also builds the match of every tied candidate, with the position lists and the range arrays of
+the label and the description. A label of several thousand characters costs a score matrix that grows to the
+bound of about four million cells, rented from the shared array pool, which does not keep arrays that large.
+No benchmark exists. A struct candidate would lose the memoized match that the comparison needs, so it is not
+a safe first step. Add a benchmark that ranks 50,000 files in the Fuzzy and Path modes with queries of 1, 3
+and 8 characters, and records the allocated bytes and the time of each query. Then act on the numbers: a
+parallel array for the memoized matches, ranges built only for the shown rows, or a lower matrix bound or a
+label length cap in the ranker.
+
+Done when the benchmark runs in the repository and its numbers decide which change lands, with the parity
+suites unchanged.
+
+### CORE-31 - A refresh that a provider can request from any thread
+**P3 · feature**
+
+`FileQuickPickProvider.FilesChanged` is raised on a pool thread and `QuickPickController.Refresh` throws off
+the dispatcher thread, so every host writes `FilesChanged += ... dispatcher.Post(controller.Refresh)`, as the
+sample and `docs/QuickPickGuide.md` do. Add a `RequestRefresh` member to `QuickPickController` that any thread
+can call and that posts the refresh to the dispatcher thread, and use it in the sample and the guide.
+Additive.
+
+Done when a test calls it from a pool thread and sees the refreshed answer, and the sample and the guide post
+nothing by hand.
+
 ## Nickelony.Toolkit.KeyBindings
 
 ### KEYS-3 - Runtime reload of externally edited overrides
@@ -1584,6 +1732,33 @@ detail (or the outcome) would remove the catch-and-retry recipe.
 
 Done when a factory returns the failure detail for a document that cannot be applied, covered by a test.
 
+### KEYS-33 - Parse the display text of a platform profile
+**P3 · feature**
+
+`KeyChord.TryParse` and `KeyStroke.TryParse` read the canonical `KeyCode` names, the main-row digits and the
+modifier aliases, which is what the neutral `KeyDisplayProfile.Default` renders. They do not read what
+`KeyDisplayProfile.Windows`, `Linux` and `MacOS` render, such as `Esc`, `/`, `Num 0` and the glyph modifiers,
+so a shortcut editor that shows `Ctrl+/` cannot parse the text back. Add an overload that takes a
+`KeyDisplayProfile` and reads the text that profile renders, together with the canonical grammar. It builds on
+KEYS-12, whose alias set the overload can share. Additive: the existing overloads keep their grammar.
+
+Done when every stroke that a preset renders parses back to the same stroke through that preset, covered by a
+round-trip test over all `KeyCode` members for each preset.
+
+### KEYS-34 - Forget the consumed press of the WPF adapter when focus moves
+**P4 · feature**
+
+`HandleKeyDown` of the WPF adapter remembers the last press that it consumed for each dispatcher, so that it
+can report the repeat of that press as consumed. WPF raises no key-up event to it, so the memory ends only at
+the next press that reaches the dispatcher. A key that is held across a window switch can then deliver a
+repeat with no press before it, and the repeat reports the outcome of the stale press and is swallowed. Clear
+the memory when focus leaves the element that routes the keys, or add a static member to the adapter that
+forgets the press of a dispatcher, which the host calls on focus loss, as the Avalonia `KeyRepeatGate` resets
+when focus leaves its scope or its window is deactivated. Additive.
+
+Done when a test moves focus between a consumed press and a repeat of the same key and sees the repeat reach
+the control, and a repeat that follows a press in the same window is still consumed.
+
 ## Nickelony.Toolkit.Subprocess
 
 ### PROC-1 - Descendant lifetime binding
@@ -1658,6 +1833,17 @@ A host passes the POSIX guard wherever a guard is taken, such as the `ChildProce
 
 Done when the opt-in POSIX guard ships with a test on each platform it covers, or the guarantee each platform gives is
 exposed on the guard, and the default guard is unchanged.
+
+### PROC-8 - Redirect or close the standard input of a run
+**P3 · feature**
+
+`ProcessRunRequest` has no standard-input member, so a child inherits the standard input of the host. A
+console host whose child reads its input waits on the user, and a run with `Timeout = null` never ends. Add an
+opt-in init-only member that closes the input of the child at start, and a text member that feeds it. A
+request that sets neither inherits as today. Additive.
+
+Done when a run with the option set ends for a child that reads its input to the end, and a run without it is
+unchanged, covered by a test.
 
 ## Nickelony.Toolkit.Localization
 
@@ -1734,6 +1920,126 @@ members below next, and each is additive, so none waits for a breaking change:
 
 Done when each member exists with a test, and the sample renames a folder through the prefix rename in one publish of
 the state file.
+
+## Nickelony.Toolkit.LocalPaths
+
+### PATH-1 - Read a Unix file name that starts with a backslash
+**P4 · design**
+
+On Unix a file name may contain a backslash. `FileUriConversion.FromPath` writes it as `%5C`, but `TryGetPath`
+refuses a root-level name that starts with a backslash, because `NormalizeLocalPath` counts a leading
+backslash as the start of a UNC path. Decide the separator rule per platform in `NormalizeLocalPath`, so that
+a Unix backslash stays a name character, and cover the round trip of a name with a leading, inner and trailing
+backslash on the Linux leg of the CI job. Additive.
+
+Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
+
+## Nickelony.Toolkit.AtomicFiles
+
+### ATOMIC-1 - Create the staged file with the mode of the destination
+**P4 · design**
+
+`AtomicFileWriter` stages the new content in a file with the default mode of the process. On a Unix-like
+system it captures the mode of the destination only when it publishes, and sets that mode on the published
+file afterwards, ignoring a failure. A destination with mode `0600` is therefore replaced by a file that
+others can read: the staged file holds the content with the default mode for the whole write, and the
+published file keeps it when the restore fails. Capture the mode before staging, pass it as
+`FileStreamOptions.UnixCreateMode` when the staged file is created, keep the restore because the umask narrows
+the created mode, and state in the remarks of `AtomicFileWriter` that the mode is preserved on a best-effort
+basis.
+
+Done when a write over a `0600` file never exposes its content with a wider mode, covered by a test on Linux.
+
+## New Toolkit packages
+
+### GLOB-1 - Share the glob filter and the file walk
+**P3 · feature**
+
+`Nickelony.Toolkit.QuickPick.Files` keeps `FileFilter` and `FileWalker` as internal types, and its
+`FileQuickPickOptions.ExcludeGlobs` is the only public use of the grammar. A second consumer would copy them:
+find in files (WS-50), ignore files (WS-51), a file-system seam (WS-54), or a project walk in a language
+package. Move the two types into a standalone leaf `Nickelony.Toolkit.FileEnumeration` that references only
+`Nickelony.Toolkit.LocalPaths`. Expose a path glob filter and a tree walker with the members of today's
+internal types, take the new package from `QuickPick.Files`, and leave `ExcludeGlobs` as it is. Add
+ignore-file rules as a separate option, so the grammar of `ExcludeGlobs` does not change. Trigger: the second
+consumer. Additive.
+
+Done when `QuickPick.Files` lists the same files through the leaf, a test in the leaf covers the anchoring,
+`**` and case rules, and the second consumer calls it without a copy.
+
+### SET-1 - A JSON settings store with a rejected-file rule
+**P2 · feature**
+
+Every host writes the same store by hand: read a JSON file, apply defaults, keep a file that does not parse,
+and write it back. The samples do it three times (`SampleSettings`, `JsonKeyBindingOverrideStore` and
+`JsonQuickPickRecentStore`). The key-binding store blocks on `AtomicFileWriter.WriteAsync` because
+`IKeyBindingOverrideStore.Save` is synchronous, and the recent-items store writes with `File.WriteAllText`,
+which can leave a torn file. Add `Nickelony.Toolkit.Settings` over `AtomicFiles`, `LocalPaths` and
+`AsyncCoordination`: a `JsonDocumentStore<T>` over a path and a `JsonTypeInfo<T>`, with defaults and a
+normalize step. `Load` reports read, missing or rejected with a reason, and a rejected file is never
+overwritten. Add `Save` and `SaveAsync`, a current value and a `Reload` that raises `Changed`. Add adapters
+for `IKeyBindingOverrideStore` and `IQuickPickRecentStore`; they need the synchronous write of STATE-1. The
+in-box `System.Text.Json` is enough; generating a schema from the settings type would need the newer package
+that only `Commands` may reference. Additive.
+
+Done when a test round-trips a document, keeps a rejected file byte for byte, survives a crash during a save,
+and both adapters back a key-binding service and a quick pick controller, and a live drive of a sample head
+restores its settings.
+
+### MENU-1 - A command surface for menus and toolbars
+**P3 · feature**
+
+`CommandDescriptor` has an id, a kind, a title, a category, a description and a polled availability callback,
+and nothing a menu or a toolbar needs: a placement, separators, an icon, a checked state, and a signal when
+availability changes. A host builds its menus by hand once and never updates them. Add the members to
+`CommandDescriptor` as new `With*` copies, an availability-changed event on `CommandRunner`, and a sibling
+interface of `ICommandCatalog` for a catalog that changes. Add `Nickelony.Toolkit.Commands.Surface` with a
+menu model, and `.Wpf` and `.Avalonia` emitters that bind to `ICommand` and show the shortcut text from
+`KeyBindings`, while `Commands` and `KeyBindings` still reference neither the other. The title stays plain
+text, so a mnemonic arrives as its own member. Additive.
+
+Done when a test builds a menu with a separator and a checked item from a catalog, updates it when
+availability changes, shows the bound shortcut, and a live drive of both sample heads shows the same menu.
+
+### OPS-1 - Progress of the operations a host runs
+**P4 · feature · trigger-gated**
+
+A long operation shows a title, a progress value and a cancel button, and every host builds that state itself.
+`IProgress<T>` covers one value and nothing more. Add `Nickelony.Toolkit.Operations`: a tracker with
+`Begin(title, cancelable)`, a scope with `Report`, `Complete` and `Fail`, a snapshot of the running
+operations, and a `Changed` event marshaled through `IUiDispatcher`. Let `CommandRunner` start an operation
+per run and raise a started event. AGENT-14 sends the same reports to an MCP client. Trigger: a second host
+that shows operation progress. Additive.
+
+Done when a test runs two operations, reports progress, cancels one, and observes each change on the
+dispatcher.
+
+### INST-1 - A single-instance guard with a message to the first instance
+**P4 · feature · trigger-gated**
+
+A desktop host that starts twice should hand its command line to the first instance and exit. Tomb Editor does
+it with a Win32 `WM_COPYDATA` window message, which no other platform can use. Add
+`Nickelony.Toolkit.SingleInstance` with `SingleInstanceGuard.TryAcquire(appName)` and a message to the owner
+over the per-user, access-restricted named pipe or Unix socket that the internal `CommandMcpPipe` builds,
+moved to a shared leaf. Trigger: a host that needs it on a second platform. Additive.
+
+Done when a test starts a second guard, the first instance receives its arguments, and the second reports that
+it is not the owner, on Windows and Linux.
+
+### MSGBOX-1 - Bring the message box libraries into Toolkit
+**P3 · feature**
+
+Two standalone message box libraries, one for WPF and one for Avalonia, carry the same enums (buttons, default
+button, icon, result, special-button role), a window helper and one window each, under different type names.
+Move them into the `Toolkit` family as `Nickelony.Toolkit.MessageBox` for the enums and the result model,
+which references no UI framework, plus `Nickelony.Toolkit.MessageBox.Wpf` and `.Avalonia` for the windows,
+built from one shared source through the `AdapterEngine` mechanism. Use one set of type names, target the
+net8.0 floor, register the packages with the engine rules of `Directory.Build.targets`, and keep it a message
+box, not a dialog-service framework. Additive.
+
+Done when both windows show the same message and return the same results from one shared source, a test covers
+the mapping of the buttons, the default button and the close or Escape result, and both sample heads can show
+one.
 
 ## Shell integration packages
 
@@ -1896,3 +2202,14 @@ when the request carries a progress token. Additive.
 
 Done when a test runs a handler that reports three steps through the relay and reads three notifications before the
 answer.
+
+### AGENT-15 - Shutdown grace of the bridge
+**P4 · feature**
+
+`CommandMcpServer.DisposeAsync` waits up to five seconds for the accept loop and up to five more for the
+sessions, and the two waits share a static field. A host that must exit quickly cannot shorten them, and one
+whose commands cancel slowly cannot lengthen them. Add an init-only `ShutdownGrace` to
+`CommandMcpServerOptions`, validated as positive, with a default of five seconds. Additive.
+
+Done when a test with a short grace sees `DisposeAsync` return while a handler that ignores its token still
+runs, and sees the existing warning in the log.
