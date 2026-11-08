@@ -12,12 +12,6 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </remarks>
 public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 {
-	/// <summary>The order the base formatter renders modifiers in.</summary>
-	/// <remarks>
-	/// It lists every defined modifier flag, so a formatter that shortens <see cref="GetModifierOrder"/> still renders the flags the order omits.
-	/// </remarks>
-	private static readonly KeyModifiers[] s_modifierOrder = [KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
-
 	/// <summary>The shared instance of the formatter.</summary>
 	public static KeyDisplayTextFormatter Default { get; } = new();
 
@@ -106,7 +100,7 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 	/// differently (for example the macOS Control, Option, Shift, Command order) overrides this member. The flags the stroke carries do not change;
 	/// only the order in which their text appears does.
 	/// </remarks>
-	protected virtual IReadOnlyList<KeyModifiers> GetModifierOrder() => s_modifierOrder;
+	protected virtual IReadOnlyList<KeyModifiers> GetModifierOrder() => KeyModifierRules.CanonicalOrder;
 
 	/// <summary>Returns the text appended after each rendered modifier text.</summary>
 	/// <returns>The separator after each modifier text, or an empty string for none.</returns>
@@ -152,7 +146,7 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 		if (remaining == KeyModifiers.None)
 			return prefix.ToString();
 
-		foreach (KeyModifiers modifier in s_modifierOrder)
+		foreach (KeyModifiers modifier in KeyModifierRules.CanonicalOrder)
 		{
 			if ((remaining & modifier) == KeyModifiers.None)
 				continue;

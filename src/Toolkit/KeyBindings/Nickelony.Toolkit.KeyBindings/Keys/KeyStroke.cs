@@ -30,9 +30,6 @@ public readonly record struct KeyStroke
 		["windows"] = KeyModifiers.Meta,
 	}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
-	/// <summary>The order <see cref="ToString"/> renders the modifiers in.</summary>
-	private static readonly KeyModifiers[] s_renderedModifiers = [KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
-
 	/// <summary>
 	/// The key names the typed-text grammar accepts: every <see cref="KeyCode"/> member name plus the main-row digit characters the default
 	/// formatter renders.
@@ -102,7 +99,7 @@ public readonly record struct KeyStroke
 
 		var text = new StringBuilder();
 
-		foreach (KeyModifiers modifier in s_renderedModifiers)
+		foreach (KeyModifiers modifier in KeyModifierRules.CanonicalOrder)
 		{
 			if ((Modifiers & modifier) != KeyModifiers.None)
 				text.Append(modifier).Append('+');

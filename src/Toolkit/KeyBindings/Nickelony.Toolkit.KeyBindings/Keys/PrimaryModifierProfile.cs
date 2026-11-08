@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Names the modifier a primary shortcut uses on a platform: Control on Windows and Linux, Meta (Command) on macOS.</summary>
@@ -27,7 +25,7 @@ public sealed record PrimaryModifierProfile
 		get => _modifier;
 		init
 		{
-			if (value == KeyModifiers.None || value.HasUndefinedFlags() || !BitOperations.IsPow2((uint)value))
+			if (!KeyModifierRules.IsSingleDefinedModifier(value))
 				throw new ArgumentException("The primary modifier must be exactly one defined modifier.", nameof(Modifier));
 
 			_modifier = value;

@@ -94,7 +94,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 - [x] **3.1 (KB-4)** One `PublishedSnapshot` lookup serves `KeyBindingService` and `BindingClaimRules`.
 - [x] **3.2 (KB-5)** `KeyBindingMapBuilder` takes the service's override codec instead of building a second one.
-- [ ] **3.3 (KB-8)** The canonical modifier order and the single-modifier check have one internal home.
+- [x] **3.3 (KB-8)** The canonical modifier order and the single-modifier check have one internal home.
 - [ ] **3.4 (KB-6)** `ToKeyModifiers` moves to one `#if` file under `shared/KeyBindings`, linked into both adapters.
 - [ ] **3.5 (AC-A4)** `CommandRun.cs` is split into one file per type.
 - [ ] **3.6 (SF-X1, XC-33)** CodeKit's `FileSystemPrimitives` builds its atomic primitives from

@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using System.Numerics;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
@@ -62,7 +61,7 @@ public sealed record KeyDisplayProfile
 	private string _altLabel = "Alt";
 	private string _metaLabel = "Meta";
 
-	private IReadOnlyList<KeyModifiers> _modifierOrder = [KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
+	private IReadOnlyList<KeyModifiers> _modifierOrder = KeyModifierRules.CanonicalOrder;
 
 	private string _modifierSeparator = "+";
 	private string _strokeSeparator = ", ";
@@ -324,7 +323,7 @@ public sealed record KeyDisplayProfile
 
 		foreach (KeyModifiers modifier in order)
 		{
-			if (modifier == KeyModifiers.None || modifier.HasUndefinedFlags() || !BitOperations.IsPow2((uint)modifier))
+			if (!KeyModifierRules.IsSingleDefinedModifier(modifier))
 				throw new ArgumentException("Each entry of the modifier order must be exactly one defined modifier.", nameof(value));
 
 			if ((seen & modifier) != 0)
@@ -333,7 +332,7 @@ public sealed record KeyDisplayProfile
 			seen |= modifier;
 		}
 
-		if (seen != (KeyModifiers.Alt | KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta))
+		if (seen != KeyModifierRules.All)
 			throw new ArgumentException("The modifier order must name every modifier.", nameof(value));
 
 		return order;
