@@ -190,6 +190,13 @@ full-solution run changes how long a test takes and not what it asserts. A red r
 one exception: a `Performance` test asserts a wall-clock budget or a scaling ratio, and heavy load can break it. Rerun a
 failing `Performance` test alone before treating the run as a regression.
 
+Two crashes of the `Nickelony.Toolkit.QuickPick.Wpf.Tests` host also show up now and then in a parallel full-solution
+run. The assembly passes when it is rerun alone, so a rerun tells them apart from a regression:
+
+- A `KeyNotFoundException` thrown by `TestWindowActivation.DropForeignDismissal`
+  (`tests/TestSupport/Wpf/TestWindowActivation.cs`).
+- A `NullReferenceException` thrown by `HwndSubclass.SubclassWndProc`, which is WPF's window-procedure hook.
+
 A test that passes alone and fails under load holds a race. Remove the race; do not widen its wait.
 
 ## Soak tests

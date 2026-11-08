@@ -79,9 +79,9 @@ returns the matched characters as ranges. A match is the first of three forms th
 3. The query is a contiguous substring of the text.
 
 The search for word starts backtracks, so a step budget bounds it. A text that exhausts the budget has no
-word-start match, and the substring form can still match it. A query longer than 512 characters skips the
-word-start form, because the search recurses once per query character, so it matches only as a prefix or a
-substring.
+word-start match, and the substring form can still match it. A query longer than the cap that the
+`WordMatcher` remarks name skips the word-start form, because the search recurses once per query character, so it
+matches only as a prefix or a substring.
 
 ## Match a query with a typo
 

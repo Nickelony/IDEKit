@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAASYNCCOORDINATION
 using Avalonia.Threading;
@@ -22,6 +23,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 /// </remarks>
 public sealed class UiDispatcher : IUiDispatcher
 {
+	private const string DispatcherShutDownMessage = "The dispatcher has shut down, so the callback never ran.";
+
 	private readonly Dispatcher _dispatcher;
 
 	private UiDispatcher(Dispatcher dispatcher) => _dispatcher = dispatcher;
@@ -33,8 +36,8 @@ public sealed class UiDispatcher : IUiDispatcher
 	/// <summary>An adapter over the dispatcher of the calling thread.</summary>
 	/// <exception cref="InvalidOperationException">The calling thread is a thread-pool thread that owns no dispatcher.</exception>
 	/// <remarks>
-	/// Call it on the UI thread. A thread that owns no dispatcher gets a new one that nothing pumps, so a call marshaled to it would wait
-	/// forever; a thread-pool thread is refused instead, and a host that composes off the UI thread passes the dispatcher to <see cref="From"/>.
+	/// Call it on the UI thread. A thread-pool thread that owns no dispatcher would get a new one that nothing pumps, so a call marshaled to it
+	/// would wait forever; it is refused instead, and a host that composes off the UI thread passes the dispatcher to <see cref="From"/>.
 	/// </remarks>
 	public static UiDispatcher FromCurrent()
 	{
@@ -72,16 +75,45 @@ public sealed class UiDispatcher : IUiDispatcher
 		ArgumentNullException.ThrowIfNull(callback);
 
 		if (_dispatcher.CheckAccess())
+		{
 			callback();
-		else
-			_dispatcher.Invoke(callback);
+			return;
+		}
+
+		bool ran = false;
+
+		_dispatcher.Invoke(() =>
+		{
+			ran = true;
+			callback();
+		});
+
+		// A dispatcher that has shut down can return without running the callback, which must not read as success.
+		if (!ran)
+			throw new OperationCanceledException(DispatcherShutDownMessage);
 	}
 
 	/// <inheritdoc/>
 	public TResult Invoke<TResult>(Func<TResult> callback)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
-		return _dispatcher.CheckAccess() ? callback() : _dispatcher.Invoke(callback);
+
+		if (_dispatcher.CheckAccess())
+			return callback();
+
+		bool ran = false;
+		var result = new StrongBox<TResult>();
+
+		_dispatcher.Invoke(() =>
+		{
+			ran = true;
+			result.Value = callback();
+		});
+
+		if (!ran)
+			throw new OperationCanceledException(DispatcherShutDownMessage);
+
+		return result.Value;
 	}
 
 	/// <inheritdoc/>

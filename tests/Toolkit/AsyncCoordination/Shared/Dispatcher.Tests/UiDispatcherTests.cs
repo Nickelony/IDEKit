@@ -47,11 +47,41 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void FromCurrent_OnAThreadPoolThreadWithNoDispatcher_ThrowsInvalidOperationException()
 	{
-		var completion = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+		// A dispatcher stays attached to its pool thread, so a thread that an earlier test gave one is held busy
+		// until a thread without one runs the check.
+		var release = new ManualResetEventSlim();
+		Exception? failure = null;
+		bool checkedOnACleanThread = false;
 
-		_ = ThreadPool.QueueUserWorkItem(_ => completion.SetResult(Capture(static () => UiDispatcher.FromCurrent())));
+		try
+		{
+			for (int attempt = 0; attempt < 64 && !checkedOnACleanThread; attempt++)
+			{
+				var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Exception? failure = completion.Task.GetAwaiter().GetResult();
+				_ = ThreadPool.QueueUserWorkItem(_ =>
+				{
+					if (Dispatcher.FromThread(Thread.CurrentThread) is not null)
+					{
+						completion.SetResult(false);
+						release.Wait();
+						return;
+					}
+
+					failure = Capture(static () => UiDispatcher.FromCurrent());
+					completion.SetResult(true);
+				});
+
+				checkedOnACleanThread = completion.Task.GetAwaiter().GetResult();
+			}
+		}
+		finally
+		{
+			release.Set();
+		}
+
+		if (!checkedOnACleanThread)
+			Assert.Inconclusive("Every pool thread that ran the check already owned a dispatcher.");
 
 		InvalidOperationException exception = Assert.IsInstanceOfType<InvalidOperationException>(failure);
 
