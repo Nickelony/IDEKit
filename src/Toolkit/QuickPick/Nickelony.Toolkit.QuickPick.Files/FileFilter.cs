@@ -6,10 +6,11 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// <summary>Decides which files and folders below a root folder stay out of the file list, by the globs of the options.</summary>
 /// <remarks>
 /// <para>
-/// A glob without a slash is matched against the name of an entry at any depth.
-/// A glob with a slash is matched segment by segment against the path of an entry below the root, written with slashes: a segment matches
-/// one segment of the path with the simple wildcards, and the segment <c>**</c> matches zero or more segments. A folder that matches excludes
-/// everything below it: the walk does not enter it, and <see cref="ExcludesPath"/> tests each folder of a path.
+/// A glob without a slash is matched against the name of an entry at any depth, and a trailing slash alone does not change that.
+/// A glob with a slash before its last name, or at its start, is matched segment by segment against the path of an entry below the root,
+/// written with slashes: a segment matches one segment of the path with the simple wildcards, and the segment <c>**</c> matches zero or more
+/// segments. A folder that matches excludes everything below it: the walk does not enter it, and <see cref="ExcludesPath"/> tests each folder
+/// of a path.
 /// </para>
 /// <para>
 /// The filter is immutable, so any thread can call it.
@@ -32,12 +33,15 @@ internal sealed class FileFilter
 
 		foreach (string glob in globs)
 		{
-			string[] segments = glob.Trim().Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+			string trimmed = glob.Trim();
+			string[] segments = trimmed.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
 
 			if (segments.Length == 0)
 				continue;
 
-			if (segments.Length == 1 && segments[0] != AnyDepthSegment)
+			bool anchored = trimmed[0] is '/' or '\\';
+
+			if (!anchored && segments.Length == 1 && segments[0] != AnyDepthSegment)
 				names.Add(segments[0]);
 			else
 				paths.Add(CollapseAnyDepth(segments));

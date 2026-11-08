@@ -378,10 +378,13 @@ which paths are one file and on the casing of a glob.
 - **The refresh.** `FilesChanged` is raised on a pool thread. A host marshals to its dispatcher and calls
   `Refresh`, which keeps the active file when the new list holds it.
 - **The globs.**
-  - A glob without a slash, such as `bin` or `*.tmp`, matches the name of a file or a folder at any depth.
-  - A glob with a slash, such as `docs/build`, matches the path below the root from its start, segment by segment,
-    and its `**` segment spans folders, as in `src/**/obj` and `**/bin/**`. The remarks of
-    `FileQuickPickOptions.ExcludeGlobs` give the grammar.
+  - A glob without a slash, such as `bin` or `*.tmp`, matches the name of a file or a folder at any depth, and a
+    trailing slash, as in `bin/`, changes nothing.
+  - A glob with a slash before its last name, or at its start, such as `docs/build` or `/bin`, is anchored at the
+    root: it matches the path below the root segment by segment, and its `**` segment spans folders, as in
+    `src/**/obj` and `**/bin/**`.
+  - The grammar is complete: `*`, `?`, `**` and the anchoring. Richer rules arrive as separate options. The remarks
+    of `FileQuickPickOptions.ExcludeGlobs` give the details.
   - A folder that matches is skipped with everything below it.
 
 Dispose the provider with the quick pick, which stops its watchers. A query that is still running then ends as

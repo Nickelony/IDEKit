@@ -39,6 +39,42 @@ public sealed class FileFilterTests
 	}
 
 	[TestMethod]
+	[DataRow("/bin", "bin", true)]
+	[DataRow("/bin", "bin/a.dll", true)]
+	[DataRow("/bin", "src/bin", false)]
+	[DataRow("/bin", "src/bin/a.dll", false)]
+	[DataRow("\\bin", "bin/a.dll", true)]
+	[DataRow("\\bin", "src/bin/a.dll", false)]
+	[DataRow("  /bin  ", "src/bin/a.dll", false)]
+	[DataRow("/*.tmp", "a.tmp", true)]
+	[DataRow("/*.tmp", "src/a.tmp", false)]
+	[DataRow("/src/obj", "src/obj/a.dll", true)]
+	[DataRow("/src/obj", "other/src/obj/a.dll", false)]
+	[DataRow("/**/bin", "src/bin/a.dll", true)]
+	public void ExcludesPath_ALeadingSlash_AnchorsTheGlobAtTheRoot(string glob, string path, bool expected) =>
+		Assert.AreEqual(expected, FilterOf([glob]).ExcludesPath(path));
+
+	[TestMethod]
+	public void ExcludesPath_ATrailingSlashAlone_StaysAnyDepth()
+	{
+		FileFilter filter = FilterOf(["bin/"]);
+
+		Assert.IsTrue(filter.ExcludesPath("bin/a.dll"));
+		Assert.IsTrue(filter.ExcludesPath("src/bin"));
+		Assert.IsTrue(filter.ExcludesPath("src/bin/a.dll"));
+		Assert.IsFalse(filter.ExcludesPath("src/binary/a.dll"));
+	}
+
+	[TestMethod]
+	public void Excludes_ALeadingSlash_ComparesThePathOfTheEntry()
+	{
+		FileFilter filter = FilterOf(["/bin"]);
+
+		Assert.IsTrue(filter.Excludes("bin", "bin"));
+		Assert.IsFalse(filter.Excludes("bin", "src/bin"));
+	}
+
+	[TestMethod]
 	public void ExcludesPath_ALeadingAnyDepthMark_IsTheSameAsTheGlobWithoutIt()
 	{
 		FileFilter filter = FilterOf(["**/obj", "**/**/.git/"]);
