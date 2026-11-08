@@ -8,9 +8,10 @@ for UTF-8, UTF-16 and the Windows code pages.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-`StreamReader` detects a byte-order mark but does not say which encoding it chose, and `File.WriteAllText` writes
-UTF-8 whatever the file held. A script, a map description or a log in Windows-1252 needs the encoding it had, with or
-without its mark, and an application with no editor takes this package as it is, because it references nothing.
+`StreamReader` detects a byte-order mark and reports the encoding it chose in `CurrentEncoding`, but it does not say
+whether a mark was present, and `File.WriteAllText` writes UTF-8 whatever the file held. A script, a map description or
+a log in Windows-1252 needs the encoding it had, with or without its mark, and an application with no editor takes this
+package as it is, because it references nothing.
 
 ## Getting started
 
