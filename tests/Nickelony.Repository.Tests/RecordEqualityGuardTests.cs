@@ -55,7 +55,7 @@ public sealed class RecordEqualityGuardTests
 		),
 
 		(
-			"src/Toolkit/Commands/Nickelony.Toolkit.Commands/CommandRun.cs: CommandRunRequest.Arguments",
+			"src/Toolkit/Commands/Nickelony.Toolkit.Commands/CommandRunRequest.cs: CommandRunRequest.Arguments",
 			"Equality compares the printed text of the arguments, which the record keeps beside the parsed element."
 		)
 	);
