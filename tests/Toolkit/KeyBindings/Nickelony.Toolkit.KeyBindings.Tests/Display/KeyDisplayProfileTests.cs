@@ -124,6 +124,64 @@ public sealed class KeyDisplayProfileTests
 	}
 
 	[TestMethod]
+	public void LabelsAndSeparators_Null_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { ControlLabel = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { ShiftLabel = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { AltLabel = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { MetaLabel = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { ModifierSeparator = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { StrokeSeparator = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { NumPadPrefix = null! });
+	}
+
+	[TestMethod]
+	public void LabelsAndSeparators_Empty_AreAccepted()
+	{
+		KeyDisplayProfile profile = KeyDisplayProfile.Default with
+		{
+			ControlLabel = string.Empty,
+			ShiftLabel = string.Empty,
+			AltLabel = string.Empty,
+			MetaLabel = string.Empty,
+			ModifierSeparator = string.Empty,
+			StrokeSeparator = string.Empty,
+			NumPadPrefix = string.Empty,
+		};
+
+		Assert.AreEqual(string.Empty, profile.ControlLabel);
+		Assert.AreEqual(string.Empty, profile.NumPadPrefix);
+	}
+
+	[TestMethod]
+	public void KeyTextOverrides_Null_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { KeyTextOverrides = null! });
+
+	[TestMethod]
+	public void KeyTextOverrides_IsCopiedOnAssignment()
+	{
+		var source = new Dictionary<KeyCode, string> { [KeyCode.S] = "s" };
+		KeyDisplayProfile profile = KeyDisplayProfile.Default with { KeyTextOverrides = source };
+
+		source[KeyCode.S] = "changed";
+		source[KeyCode.K] = "k";
+
+		Assert.HasCount(1, profile.KeyTextOverrides);
+		Assert.AreEqual("s", profile.KeyTextOverrides[KeyCode.S]);
+	}
+
+	[TestMethod]
+	public void With_KeepsTheValuesTheCopyDoesNotChange()
+	{
+		KeyDisplayProfile changed = KeyDisplayProfile.MacOS with { MetaLabel = "Cmd" };
+
+		Assert.AreEqual("Cmd", changed.MetaLabel);
+		Assert.AreEqual(KeyDisplayProfile.MacOS.ControlLabel, changed.ControlLabel);
+		Assert.AreEqual(string.Empty, changed.ModifierSeparator);
+		Assert.AreSame(KeyDisplayProfile.MacOS.KeyTextOverrides, changed.KeyTextOverrides);
+	}
+
+	[TestMethod]
 	public void Equals_SameOverridesInAnotherOrder_AreEqualAndHashAlike()
 	{
 		var first = new KeyDisplayProfile

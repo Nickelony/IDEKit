@@ -295,8 +295,10 @@ dependency. A host assigns `new DesktopKeyDisplayTextFormatter(profile)` to
 presets carry no operating-system check, because the host chooses the platform.
 
 `KeyDisplayProfile.Default` renders the neutral labels (`Control`, `Meta`, `NumPad `), and a host can adjust
-one label from a preset (`KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }`). A profile compares by
-value over every member, so it can be a cache key. The numeric keypad is where `Default` and
+one label from a preset (`KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }`). A label or separator is
+never `null`, though an empty string is allowed, and `KeyTextOverrides` is copied on assignment, so a later change
+of the source dictionary leaves the profile alone. A profile compares by value over every member, so it can be a
+cache key. The numeric keypad is where `Default` and
 `KeyDisplayTextFormatter` differ: the formatter renders the member name (`NumPad0`, `Add`), and a profile renders its
 `NumPadPrefix` and the symbol (`NumPad 0`, `NumPad +`).
 

@@ -53,7 +53,18 @@ public sealed record KeyDisplayProfile
 		[KeyCode.Down] = "↓",
 	}.ToFrozenDictionary();
 
+	private string _controlLabel = "Control";
+	private string _shiftLabel = "Shift";
+	private string _altLabel = "Alt";
+	private string _metaLabel = "Meta";
+
 	private IReadOnlyList<KeyModifiers> _modifierOrder = [KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
+
+	private string _modifierSeparator = "+";
+	private string _strokeSeparator = ", ";
+	private string _numPadPrefix = "NumPad ";
+
+	private IReadOnlyDictionary<KeyCode, string> _keyTextOverrides = FrozenDictionary<KeyCode, string>.Empty;
 
 	/// <summary>The neutral profile: every label is the canonical name.</summary>
 	public static KeyDisplayProfile Default { get; } = new();
@@ -109,16 +120,52 @@ public sealed record KeyDisplayProfile
 		};
 
 	/// <summary>The label the Control modifier renders as.</summary>
-	public string ControlLabel { get; init; } = "Control";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	public string ControlLabel
+	{
+		get => _controlLabel;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_controlLabel = value;
+		}
+	}
 
 	/// <summary>The label the Shift modifier renders as.</summary>
-	public string ShiftLabel { get; init; } = "Shift";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	public string ShiftLabel
+	{
+		get => _shiftLabel;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_shiftLabel = value;
+		}
+	}
 
 	/// <summary>The label the Alt modifier renders as.</summary>
-	public string AltLabel { get; init; } = "Alt";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	public string AltLabel
+	{
+		get => _altLabel;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_altLabel = value;
+		}
+	}
 
 	/// <summary>The label the Meta modifier renders as.</summary>
-	public string MetaLabel { get; init; } = "Meta";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	public string MetaLabel
+	{
+		get => _metaLabel;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_metaLabel = value;
+		}
+	}
 
 	/// <summary>The order the modifiers render in.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
@@ -139,20 +186,61 @@ public sealed record KeyDisplayProfile
 	}
 
 	/// <summary>The text appended after each rendered modifier label.</summary>
-	public string ModifierSeparator { get; init; } = "+";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	public string ModifierSeparator
+	{
+		get => _modifierSeparator;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_modifierSeparator = value;
+		}
+	}
 
 	/// <summary>The text placed between the strokes of a chord.</summary>
-	public string StrokeSeparator { get; init; } = ", ";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	public string StrokeSeparator
+	{
+		get => _strokeSeparator;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_strokeSeparator = value;
+		}
+	}
 
 	/// <summary>The prefix the numeric keypad's digit and operator keys render with.</summary>
-	public string NumPadPrefix { get; init; } = "NumPad ";
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	public string NumPadPrefix
+	{
+		get => _numPadPrefix;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_numPadPrefix = value;
+		}
+	}
 
 	/// <summary>The per-key text overrides.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// A key that is not listed renders as its canonical <see cref="KeyCode"/> member name, except for the numeric keypad's digit and operator keys,
 	/// which a desktop display formatter renders with <see cref="NumPadPrefix"/>.
+	/// </para>
+	/// <para>
+	/// The entries are copied on assignment, so a later change of the assigned dictionary does not change the profile.
+	/// </para>
 	/// </remarks>
-	public IReadOnlyDictionary<KeyCode, string> KeyTextOverrides { get; init; } = FrozenDictionary<KeyCode, string>.Empty;
+	public IReadOnlyDictionary<KeyCode, string> KeyTextOverrides
+	{
+		get => _keyTextOverrides;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_keyTextOverrides = value.ToFrozenDictionary();
+		}
+	}
 
 	/// <summary>Determines whether two profiles describe the same platform.</summary>
 	/// <param name="other">The profile to compare with.</param>
