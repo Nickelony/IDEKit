@@ -175,7 +175,6 @@ public sealed class QuickPickPresenter : IDisposable
 
 	private void HandleControllerChanged(object? sender, EventArgs e) => Synchronize();
 
-	// A hook that throws leaves the row without an icon, because an exception here would escape into the list while it builds the row.
 	private IconImage? ResolveIcon(string iconKey)
 	{
 		return _hooks.ResolveIcon is { } resolve
@@ -183,7 +182,17 @@ public sealed class QuickPickPresenter : IDisposable
 			: null;
 	}
 
-	private void ReportHookFault(Exception exception) => _hooks.ReportFault?.Invoke(exception);
+	private void ReportHookFault(Exception exception)
+	{
+		try
+		{
+			_hooks.ReportFault?.Invoke(exception);
+		}
+		catch (Exception)
+		{
+			// A reporter that throws has nowhere left to report to, and a fault of the hook must not escape into the list.
+		}
+	}
 
 	private void Synchronize()
 	{

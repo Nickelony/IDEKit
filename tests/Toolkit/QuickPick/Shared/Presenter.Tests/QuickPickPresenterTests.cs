@@ -304,8 +304,33 @@ public sealed class QuickPickPresenterTests
 		Assert.IsTrue(host.Controller.State.IsOpen);
 		Assert.IsEmpty(TestQuickPickInput.ImagesOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
 		Assert.IsEmpty(TestQuickPickInput.ImagesOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 1)));
-		Assert.AreEqual(2, faults.Count);
-		Assert.AreSame(fault, faults[0]);
+
+		// The list may build a row more than once, so the count of reports depends on virtualization.
+		Assert.IsNotEmpty(faults);
+		Assert.IsTrue(faults.All(reported => ReferenceEquals(reported, fault)));
+	}
+
+	[TestMethod]
+	public void Rows_DrawNoImageWhenTheFaultHookThrowsToo()
+	{
+		var provider = new ScriptedQuickPickProvider();
+
+		provider.Items.Add(new QuickPickItem("a", "With icon") { IconKey = "file" });
+
+		using var host = new QuickPickPresenterTestHost(
+			provider,
+
+			hooks: new QuickPickPresenterHooks
+			{
+				ResolveIcon = _ => throw new InvalidOperationException("The icon cannot be loaded."),
+				ReportFault = _ => throw new InvalidOperationException("The report failed."),
+			}
+		);
+
+		host.Open();
+
+		Assert.IsTrue(host.Controller.State.IsOpen);
+		Assert.IsEmpty(TestQuickPickInput.ImagesOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
 	}
 
 	[TestMethod]

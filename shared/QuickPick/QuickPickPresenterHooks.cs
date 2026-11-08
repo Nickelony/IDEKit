@@ -32,7 +32,7 @@ public sealed class QuickPickPresenterHooks
 
 	/// <summary>Receives the exception that a hook threw, or <see langword="null"/> to drop it.</summary>
 	/// <remarks>
-	/// It runs on the thread that ran the hook, and an exception it throws itself is not contained.
+	/// It runs on the thread that ran the hook, and an exception it throws itself is dropped.
 	/// </remarks>
 	public Action<Exception>? ReportFault { get; init; }
 }
