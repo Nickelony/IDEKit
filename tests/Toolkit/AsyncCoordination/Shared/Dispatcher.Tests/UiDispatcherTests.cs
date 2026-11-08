@@ -180,6 +180,47 @@ public sealed class UiDispatcherTests
 		Assert.AreEqual(dispatcherThreadId, runThreadId);
 	}
 
+#if !AVALONIAASYNCCOORDINATION
+	[TestMethod]
+	public void Invoke_AfterTheDispatcherShutDown_ThrowsOperationCanceledExceptionAndNeverRunsTheCallback()
+	{
+		var dispatcher = UiDispatcher.From(StartAndShutDownDispatcherThread());
+
+		bool ran = false;
+
+		Exception? failure = Capture(() =>
+		{
+			dispatcher.Invoke(() =>
+			{
+				ran = true;
+			});
+		});
+
+		Assert.IsInstanceOfType<OperationCanceledException>(failure);
+		Assert.IsFalse(ran);
+	}
+
+	[TestMethod]
+	public void Invoke_WithAResultAfterTheDispatcherShutDown_ThrowsOperationCanceledExceptionAndNeverRunsTheCallback()
+	{
+		var dispatcher = UiDispatcher.From(StartAndShutDownDispatcherThread());
+
+		bool ran = false;
+
+		Exception? failure = Capture(() =>
+		{
+			_ = dispatcher.Invoke(() =>
+			{
+				ran = true;
+				return 42;
+			});
+		});
+
+		Assert.IsInstanceOfType<OperationCanceledException>(failure);
+		Assert.IsFalse(ran);
+	}
+
+#endif
 	[TestMethod]
 	public void Invoke_FromAnotherThreadWithAResult_ReturnsItToTheCaller()
 	{
@@ -389,6 +430,31 @@ public sealed class UiDispatcherTests
 			TestHost.PumpDispatcher(ToolkitDispatcher, DispatcherPriority.Background);
 	}
 
+#if !AVALONIAASYNCCOORDINATION
+	// A pumping dispatcher thread that has run its shutdown to the end, so a call marshaled to it cannot run.
+	private static Dispatcher StartAndShutDownDispatcherThread()
+	{
+		Dispatcher? dispatcher = null;
+		using var started = new ManualResetEventSlim();
+
+		var thread = new Thread(() =>
+		{
+			dispatcher = Dispatcher.CurrentDispatcher;
+			started.Set();
+			Dispatcher.Run();
+		});
+
+		thread.SetApartmentState(ApartmentState.STA);
+		thread.Start();
+		started.Wait();
+
+		dispatcher!.BeginInvokeShutdown(DispatcherPriority.Send);
+		thread.Join();
+
+		return dispatcher;
+	}
+
+#endif
 	private static Exception? Capture(Action action)
 	{
 		try

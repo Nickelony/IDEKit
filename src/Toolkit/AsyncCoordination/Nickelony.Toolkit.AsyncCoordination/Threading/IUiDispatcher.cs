@@ -7,8 +7,10 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// The WPF and Avalonia adapter packages wrap the dispatcher of their toolkit, so a consumer can configure a component with one dispatcher value;
 /// a host that runs its UI on its own scheduler can implement this interface over that scheduler. <see cref="Invoke"/> and <see cref="InvokeAsync"/>
 /// run inline when already on the dispatcher thread and marshal otherwise; <see cref="Post"/> and <see cref="Schedule"/>
-/// never block the caller. A dispatcher that is shutting down may reject a marshaled call with an <see cref="OperationCanceledException"/>
-/// or an <see cref="InvalidOperationException"/>, which the components that take a dispatcher treat as the end of the work.
+/// never block the caller. A dispatcher that has shut down never runs a marshaled call, and <see cref="Invoke"/> then throws
+/// <see cref="OperationCanceledException"/> instead of returning as if the callback had run. Another member of a dispatcher that is shutting
+/// down may reject a call with an <see cref="OperationCanceledException"/> or an <see cref="InvalidOperationException"/>; the components that
+/// take a dispatcher treat either as the end of the work.
 /// </remarks>
 public interface IUiDispatcher
 {
@@ -20,6 +22,7 @@ public interface IUiDispatcher
 
 	/// <summary>Runs <paramref name="callback"/> on the dispatcher thread, blocking the caller until it returns.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
+	/// <exception cref="OperationCanceledException">The dispatcher has shut down, so the callback never ran.</exception>
 	void Invoke(Action callback);
 
 	/// <summary>Runs <paramref name="callback"/> on the dispatcher thread, blocking the caller until it returns, and returns its result.</summary>
@@ -27,6 +30,7 @@ public interface IUiDispatcher
 	/// <param name="callback">The callback to run.</param>
 	/// <returns>The value returned by <paramref name="callback"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
+	/// <exception cref="OperationCanceledException">The dispatcher has shut down, so the callback never ran.</exception>
 	TResult Invoke<TResult>(Func<TResult> callback);
 
 	/// <summary>
