@@ -28,6 +28,12 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   which a coarse file-system clock can hide, is fingerprinted again. The guide states the trade-off (PF-1).
 - **D5.** Symlink and read-only destinations keep today's behavior and are documented; resolving a link target is in
   the handoff (SF-2, SF-3).
+- **D6.** On Windows the directory enumeration reports the length and write time that the directory index holds, and
+  NTFS updates that index lazily for a file written through a handle that is still open, so the enumeration can show an
+  old length and time. A capture therefore confirms a reuse candidate with a stat of the file (one
+  `GetFileAttributesEx`, as `FileInfo` does) before it reuses the held fingerprint; a file that is not a reuse candidate
+  is fingerprinted anyway. On Unix the enumeration's length and time come from `lstat` and are current, so no extra stat
+  is needed.
 
 ## Batch 1 - Release holds and correctness
 
@@ -62,6 +68,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 - [x] **2.1 (PF-1)** `FileSnapshotWalker` takes the attributes, the length and the last write time of each walked entry from
   a `FileSystemEnumerable`, so a walk does no stat per file; the single-path read keeps its stat.
+  Status: review fixes G1, G2 and G6 applied in this commit (D6: a reuse candidate is confirmed with a stat on Windows).
 - [x] **2.2 (PF-1)** A recovery capture reuses unchanged fingerprints by D4; `docs/FileWatchingGuide.md` states the rule;
   tests cover a reused entry, a changed length, a changed time and a write inside the two-second window; `BACKLOG.md`
   PROVIDER-36 is reworded to what remains, or deleted if nothing does.
@@ -71,12 +78,14 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **2.5** The health-check harness re-measures the capture, the catalog and the matcher, and the numbers go in the
   batch review brief.
   Status: measured on Release builds with 50,000 files in 2,000 folders, Windows with real-time scanning on, and the
-  machine busier than at the first measurement (the bare enumeration baseline reads 79-128 ms against 65 ms before).
-  The first capture is unchanged at 9.8-10.0 s against 9.4 s, because it still opens and fingerprints every file. A
-  capture with no change takes 127-207 ms against 8.8-9.0 s, `ReplaceTrackedSnapshotWithCurrent` 129-206 ms against
-  7.5 s, and the garbage per file falls from 2.56 KB to 0.55 KB. `KeyBindingCatalog` construction takes 0.08 ms at 200
-  bindings against 0.52 ms, 0.32 ms at 1,000 against 11.4 ms and 0.49 ms at 2,000 against 12.9 ms, and the map build
-  is unchanged. A `WordMatcher.TryMatch` miss allocates 0 B against about 100 B, at 42 ns per call against 46 ns.
+  machine busier than at the first measurement (the bare enumeration baseline reads 79-130 ms against 65 ms before).
+  The first capture is unchanged at 9.8-11.3 s against 9.4 s, because it still opens and fingerprints every file. With
+  the stat that D6 adds for each reuse candidate, a capture with no change takes 1.36-1.62 s against 8.8-9.0 s (127-207
+  ms before D6), `ReplaceTrackedSnapshotWithCurrent` 1.74 s against 7.5 s, and the garbage per file falls from 2.56 KB
+  to 0.65 KB. The stat per file costs about 33 us on this machine (a stat of every enumerated file alone takes 1.7-1.9
+  s), so it is now most of the capture. `KeyBindingCatalog` construction takes 0.08 ms at 200 bindings against 0.52 ms,
+  0.32 ms at 1,000 against 11.4 ms and 0.49 ms at 2,000 against 12.9 ms, and the map build is unchanged. A
+  `WordMatcher.TryMatch` miss allocates 0 B against about 100 B, at 42 ns per call against 46 ns.
 
 ## Batch 3 - Cleanup and tests
 

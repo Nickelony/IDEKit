@@ -140,8 +140,9 @@ A walk follows the watch specifications and applies these rules:
   file.
 - A file-system fault such as a directory that vanishes mid-walk is logged at debug level and does not fail the
   capture.
-- It reads the length and the last write time of each file from the directory enumeration, so a walk stats no
-  file, and only the content fingerprint opens one.
+- It reads the length and the last write time of each file from the directory enumeration instead of a stat per
+  file, and only the content fingerprint opens one. A literal filter that does not recurse reads its one path with
+  a stat.
 - A `FileSnapshotEntry` records the last write time, the length, and a content fingerprint.
 - A capture reuses the held fingerprint of an unchanged file instead of opening it, as
   [Fingerprint reuse](#fingerprint-reuse) describes.
@@ -157,10 +158,17 @@ A capture reuses the fingerprint of a file that the tracked snapshot already hol
 The file's length and last write time equal the held entry's, and that write time is at least two seconds
 older than the start of the capture that produced the held entry. Every other file is fingerprinted again.
 
+On Windows the directory index that the enumeration reads can lag behind a file that a process still holds open
+for writing, so a capture confirms a reuse candidate with a stat of the file before it reuses the fingerprint,
+and a file that is not a candidate is fingerprinted anyway. On Unix the enumeration reads `lstat`, which is
+current, so no extra stat runs.
+
 The two-second margin exists because a file system with a coarse clock can give a write that follows a
 fingerprint read the same timestamp, so a recent write cannot vouch for the content read earlier. The tracker
-keeps one start time per snapshot: each entry, whether a capture read it or an applied change did, was
-fingerprinted after that start, so the margin holds for all of them.
+keeps one start time per snapshot. A capture or an applied change fingerprinted each entry after that start,
+except an entry whose fingerprint a capture reused from the snapshot before it; that entry passed the same age
+test against the earlier start, so the margin holds for all of them. The rule assumes file times from the local
+clock, so a network share whose clock runs more than two seconds behind can hide a same-length rewrite.
 
 A same-length rewrite that restores a write time older than the margin is not detected. A capture of files
 that are unchanged and older than the margin opens none of them.

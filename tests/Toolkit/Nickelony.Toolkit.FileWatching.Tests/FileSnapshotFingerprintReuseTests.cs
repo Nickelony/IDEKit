@@ -204,6 +204,40 @@ public sealed class FileSnapshotFingerprintReuseTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
+	public void CaptureTrackedSnapshot_ForAFileWrittenThroughAnOpenHandle_SeesTheChange()
+	{
+		using var folder = new TemporaryDirectory("FingerprintReuse_");
+
+		DateTimeOffset now = DateTimeOffset.UtcNow;
+		string path = CreateFile(folder, name: "open.txt", content: "return 1", writtenAt: now.AddHours(-1));
+
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FixedClock(now));
+
+		// The writer stays open and unflushed: the directory enumeration keeps the old length and write time of such a
+		// file while a stat of the file reports the current ones.
+		using var writer = new FileStream(
+			path,
+			mode: FileMode.Open,
+			access: FileAccess.ReadWrite,
+			share: FileShare.ReadWrite | FileShare.Delete,
+			bufferSize: 0
+		);
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+		FileSnapshotEntry before = tracker.CloneTrackedSnapshot()[path];
+
+		writer.Seek(0, SeekOrigin.End);
+		writer.Write(new byte[1000]);
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+		FileSnapshotEntry after = tracker.CloneTrackedSnapshot()[path];
+
+		Assert.AreEqual(before.Length + 1000, after.Length);
+		Assert.AreNotEqual(before.ContentFingerprint, after.ContentFingerprint);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	public void ReplaceTrackedSnapshotWithCurrent_ForAnUnchangedOldFileOpenedExclusively_KeepsTheEntry()
 	{
 		using var folder = new TemporaryDirectory("FingerprintReuse_");

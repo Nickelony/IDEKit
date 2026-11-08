@@ -149,7 +149,12 @@ internal sealed class FileSnapshotWalker
 
 			var fileInfo = new FileInfo(normalizedPath);
 
-			entry = CreateFileEntry(normalizedPath, lastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks, length: fileInfo.Length, fingerprintCache: null);
+			entry = new FileSnapshotEntry(
+				IsDirectory: false,
+				LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
+				Length: fileInfo.Length,
+				ContentFingerprint: ComputeFileContentFingerprint(normalizedPath)
+			);
 
 			return true;
 		}
@@ -304,7 +309,12 @@ internal sealed class FileSnapshotWalker
 
 		try
 		{
-			snapshot[normalizedPath] = CreateFileEntry(normalizedPath, lastWriteUtcTicks: file.LastWriteUtcTicks, length: file.Length, fingerprintCache);
+			snapshot[normalizedPath] = CreateWalkedFileEntry(
+				normalizedPath,
+				lastWriteUtcTicks: file.LastWriteUtcTicks,
+				length: file.Length,
+				fingerprintCache
+			);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
@@ -312,21 +322,41 @@ internal sealed class FileSnapshotWalker
 		}
 	}
 
-	// Builds a file entry from an already known length and last write time. An unchanged file reuses its held
-	// fingerprint when the reuse rule allows it; any other file is opened and fingerprinted.
-	private static FileSnapshotEntry CreateFileEntry(
+	// Builds a file entry from the length and last write time that the directory enumeration reported. An unchanged
+	// file reuses its held fingerprint when the reuse rule allows it; any other file is opened and fingerprinted.
+	// On Windows the enumeration reads the directory index, which NTFS updates lazily for a file written through a
+	// handle that is still open, so a reuse candidate is confirmed with a stat of the file first. On Unix the
+	// enumeration's metadata comes from lstat and is current.
+	private static FileSnapshotEntry CreateWalkedFileEntry(
 		string normalizedPath,
 		long lastWriteUtcTicks,
 		long length,
 		FingerprintCache? fingerprintCache
 	)
 	{
-		ulong contentFingerprint =
-			fingerprintCache is { } reuse && reuse.TryGetFingerprint(normalizedPath, lastWriteUtcTicks, length, fingerprint: out ulong heldFingerprint)
-				? heldFingerprint
-				: ComputeFileContentFingerprint(normalizedPath);
+		if (fingerprintCache is { } reuse && reuse.TryGetFingerprint(normalizedPath, lastWriteUtcTicks, length, fingerprint: out ulong heldFingerprint))
+		{
+			if (!OperatingSystem.IsWindows())
+				return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: heldFingerprint);
 
-		return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, contentFingerprint);
+			var fileInfo = new FileInfo(normalizedPath);
+
+			long statLastWriteUtcTicks = fileInfo.LastWriteTimeUtc.Ticks;
+			long statLength = fileInfo.Length;
+
+			if (statLastWriteUtcTicks == lastWriteUtcTicks && statLength == length)
+				return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: heldFingerprint);
+
+			lastWriteUtcTicks = statLastWriteUtcTicks;
+			length = statLength;
+		}
+
+		return new FileSnapshotEntry(
+			IsDirectory: false,
+			lastWriteUtcTicks,
+			length,
+			ContentFingerprint: ComputeFileContentFingerprint(normalizedPath)
+		);
 	}
 
 	/// <summary>One file as the enumeration reports it, before its content fingerprint is read.</summary>
