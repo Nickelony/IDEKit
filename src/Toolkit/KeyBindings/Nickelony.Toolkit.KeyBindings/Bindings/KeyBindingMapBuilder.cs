@@ -139,7 +139,7 @@ internal sealed partial class KeyBindingMapBuilder
 		out MapBuildResult failure
 	)
 	{
-		claims = new ClaimTable(new List<ResolvedBindings>(_catalog.Descriptors.Count), [], []);
+		claims = new ClaimTable(new List<ResolvedBindings>(_catalog.Descriptors.Count), new ClaimSet(), new ClaimSet());
 
 		foreach (KeyBindingDescriptor descriptor in _catalog.Descriptors)
 		{
@@ -156,7 +156,7 @@ internal sealed partial class KeyBindingMapBuilder
 			{
 				// The catalog guarantees that no two descriptors claim a default binding in co-active contexts.
 				foreach (KeyChord chord in resolved.Bindings)
-					claims.DefaultClaims[new ContextChord(resolved.Context, chord)] = resolved.CommandId;
+					claims.DefaultClaims.Add(new ContextChord(resolved.Context, chord), resolved.CommandId);
 			}
 
 			claims.Resolved.Add(resolved);
@@ -211,7 +211,7 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="overrideClaims">The override claims so far, to which the chords of <paramref name="resolved"/> are added.</param>
 	/// <param name="failure">Receives the claim conflict when the method returns <see langword="false"/>.</param>
 	/// <returns><see langword="true"/> when every chord is claimed; otherwise, <see langword="false"/>.</returns>
-	internal bool TryClaimOverrideChords(ResolvedBindings resolved, Dictionary<ContextChord, string> overrideClaims, out MapBuildResult failure)
+	internal bool TryClaimOverrideChords(ResolvedBindings resolved, ClaimSet overrideClaims, out MapBuildResult failure)
 	{
 		foreach (KeyChord chord in resolved.Bindings)
 		{
@@ -239,7 +239,7 @@ internal sealed partial class KeyBindingMapBuilder
 				return false;
 			}
 
-			overrideClaims[new ContextChord(resolved.Context, chord)] = resolved.CommandId;
+			overrideClaims.Add(new ContextChord(resolved.Context, chord), resolved.CommandId);
 		}
 
 		failure = default;
@@ -252,7 +252,7 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <returns><see langword="true"/> when every override may shadow what it collides with; otherwise, <see langword="false"/>.</returns>
 	internal bool TryCheckShadowedDefaults(ClaimTable claims, out MapBuildResult failure)
 	{
-		foreach (KeyValuePair<ContextChord, string> claim in claims.OverrideClaims)
+		foreach (KeyValuePair<ContextChord, string> claim in claims.OverrideClaims.Owners)
 		{
 			if (
 				!BindingClaimRules.TryGetCoActiveClaim(
@@ -292,9 +292,9 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <returns>The command each context-and-chord resolves to.</returns>
 	internal static Dictionary<ContextChord, string> MergeClaims(ClaimTable claims)
 	{
-		var commandsByChord = new Dictionary<ContextChord, string>(claims.DefaultClaims);
+		var commandsByChord = new Dictionary<ContextChord, string>(claims.DefaultClaims.Owners);
 
-		foreach (KeyValuePair<ContextChord, string> claim in claims.OverrideClaims)
+		foreach (KeyValuePair<ContextChord, string> claim in claims.OverrideClaims.Owners)
 			commandsByChord[claim.Key] = claim.Value;
 
 		return commandsByChord;
@@ -551,7 +551,7 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="OverrideClaims">The command that claims each context-and-chord through its override.</param>
 	internal readonly record struct ClaimTable(
 		List<ResolvedBindings> Resolved,
-		Dictionary<ContextChord, string> DefaultClaims,
-		Dictionary<ContextChord, string> OverrideClaims
+		ClaimSet DefaultClaims,
+		ClaimSet OverrideClaims
 	);
 }

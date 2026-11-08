@@ -37,7 +37,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_NoClaimOfTheChord_ReturnsFalse()
 	{
-		var claims = new Dictionary<ContextChord, string> { [new ContextChord(null, s_e)] = TestCommand.Save };
+		var claims = ClaimSetOf(new ContextChord(null, s_e), TestCommand.Save);
 
 		Assert.IsFalse(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -52,7 +52,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_TheSameContext_ReturnsThatClaimAndItsOwner()
 	{
-		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_e)] = TestCommand.Build };
+		var claims = ClaimSetOf(new ContextChord(Geometry, s_e), TestCommand.Build);
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -70,7 +70,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AnAlwaysActiveClaimAgainstAScopedCandidate_ReturnsTheAlwaysActiveClaim()
 	{
-		var claims = new Dictionary<ContextChord, string> { [new ContextChord(null, s_e)] = TestCommand.Save };
+		var claims = ClaimSetOf(new ContextChord(null, s_e), TestCommand.Save);
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -88,7 +88,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AScopedClaimAgainstAnAlwaysActiveCandidate_ReturnsTheScopedClaim()
 	{
-		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_e)] = TestCommand.Find };
+		var claims = ClaimSetOf(new ContextChord(Texture, s_e), TestCommand.Find);
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -106,7 +106,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AClaimOfAnotherContext_ReturnsFalse()
 	{
-		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_e)] = TestCommand.Find };
+		var claims = ClaimSetOf(new ContextChord(Texture, s_e), TestCommand.Find);
 
 		Assert.IsFalse(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -299,6 +299,51 @@ public sealed class BindingClaimRulesTests
 	{
 		var bound = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_e)] = TestCommand.Build };
 		Assert.IsFalse(BindingClaimRules.TryGetOwner(commandsByChord: bound, chord: s_e, context: null, owner: out _));
+	}
+
+	[TestMethod]
+	public void TryGetCoActiveClaim_TwoScopedClaimsOfTheChord_ReturnsTheFirstAdded()
+	{
+		var claims = new ClaimSet();
+
+		claims.Add(new ContextChord(Texture, s_e), TestCommand.Find);
+		claims.Add(new ContextChord(Geometry, s_e), TestCommand.Build);
+
+		Assert.IsTrue(
+			BindingClaimRules.TryGetCoActiveClaim(
+				claims,
+				candidate: new ContextChord(null, s_e),
+				conflictingClaim: out ContextChord claim,
+				conflictingOwner: out string? owner
+			)
+		);
+
+		Assert.AreEqual(new ContextChord(Texture, s_e), claim);
+		Assert.AreEqual(TestCommand.Find, owner);
+	}
+
+	[TestMethod]
+	public void TryGetCoActiveClaim_AScopedClaimOfAnotherChord_DoesNotConflictWithAnAlwaysActiveCandidate()
+	{
+		var claims = new ClaimSet();
+		claims.Add(new ContextChord(Texture, s_e), TestCommand.Find);
+
+		Assert.IsFalse(
+			BindingClaimRules.TryGetCoActiveClaim(
+				claims,
+				candidate: new ContextChord(null, s_k),
+				conflictingClaim: out _,
+				conflictingOwner: out _
+			)
+		);
+	}
+
+	private static ClaimSet ClaimSetOf(ContextChord claim, string owner)
+	{
+		var claims = new ClaimSet();
+		claims.Add(claim, owner);
+
+		return claims;
 	}
 
 	private static KeyChord Chord(params KeyCode[] keys) => new([.. keys.Select(key => new KeyStroke(key, KeyModifiers.Control))]);

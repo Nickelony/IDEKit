@@ -27,7 +27,7 @@ internal static class BindingClaimRules
 	/// The owner is returned so a map build can describe the shadowed catalog default.
 	/// </remarks>
 	internal static bool TryGetCoActiveClaim(
-		IReadOnlyDictionary<ContextChord, string> claims,
+		ClaimSet claims,
 		ContextChord candidate,
 		out ContextChord conflictingClaim,
 		[NotNullWhen(true)] out string? conflictingOwner
@@ -35,7 +35,7 @@ internal static class BindingClaimRules
 	{
 		var alwaysClaim = new ContextChord(ContextChord.Always, candidate.Chord);
 
-		if (claims.TryGetValue(alwaysClaim, out string? alwaysOwner))
+		if (claims.TryGetOwner(alwaysClaim, out string? alwaysOwner))
 		{
 			conflictingClaim = alwaysClaim;
 			conflictingOwner = alwaysOwner;
@@ -50,7 +50,7 @@ internal static class BindingClaimRules
 		{
 			var scopedClaim = new ContextChord(candidate.Context, candidate.Chord);
 
-			if (claims.TryGetValue(scopedClaim, out string? scopedOwner))
+			if (claims.TryGetOwner(scopedClaim, out string? scopedOwner))
 			{
 				conflictingClaim = scopedClaim;
 				conflictingOwner = scopedOwner;
@@ -64,15 +64,12 @@ internal static class BindingClaimRules
 			return false;
 		}
 
-		foreach (KeyValuePair<ContextChord, string> claim in claims)
+		if (claims.TryGetScopedClaim(candidate.Chord, out ContextChord scopedClaimOfChord))
 		{
-			if (claim.Key.Context is not null && claim.Key.Chord == candidate.Chord)
-			{
-				conflictingClaim = claim.Key;
-				conflictingOwner = claim.Value;
+			conflictingClaim = scopedClaimOfChord;
+			conflictingOwner = claims.Owners[scopedClaimOfChord];
 
-				return true;
-			}
+			return true;
 		}
 
 		conflictingClaim = default;

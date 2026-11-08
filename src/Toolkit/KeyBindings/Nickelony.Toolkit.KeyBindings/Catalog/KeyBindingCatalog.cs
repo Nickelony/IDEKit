@@ -28,7 +28,7 @@ public sealed class KeyBindingCatalog
 		_descriptorsByCommand = new Dictionary<string, KeyBindingDescriptor>(descriptors.Count, StringComparer.Ordinal);
 
 		var catalogedDescriptors = new List<KeyBindingDescriptor>(descriptors.Count);
-		var defaultClaims = new Dictionary<ContextChord, string>();
+		var defaultClaims = new ClaimSet();
 		var contextScopedChords = new HashSet<KeyChord>();
 
 		foreach (KeyBindingDescriptor descriptor in descriptors)
@@ -68,7 +68,7 @@ public sealed class KeyBindingCatalog
 					throw new ArgumentException(DescribeDuplicateDefaultBinding(context, conflictingClaim.Context, binding), nameof(descriptors));
 				}
 
-				defaultClaims[new ContextChord(context, binding)] = descriptor.CommandId;
+				defaultClaims.Add(new ContextChord(context, binding), descriptor.CommandId);
 
 				if (context is not null)
 					contextScopedChords.Add(binding);
@@ -84,11 +84,11 @@ public sealed class KeyBindingCatalog
 		// always resolves first and the longer one becomes unreachable, so the declaration is rejected
 		// instead of being silently shadowed. A prefix shared by chords in different contexts stays
 		// legal, because those chords are never active at the same time.
-		foreach (ContextChord claim in defaultClaims.Keys)
+		foreach (ContextChord claim in defaultClaims.Owners.Keys)
 		{
 			foreach (KeyChord prefix in BindingClaimRules.GetStrictPrefixes(claim.Chord))
 			{
-				if (BindingClaimRules.IsPrefixConflict(claims: defaultClaims, contextScopedChords, claim, prefix))
+				if (BindingClaimRules.IsPrefixConflict(claims: defaultClaims.Owners, contextScopedChords, claim, prefix))
 					throw new ArgumentException(DescribePrefixConflict(claim.Context, prefix, claim.Chord), nameof(descriptors));
 			}
 		}

@@ -132,7 +132,7 @@ public sealed class KeyBindingMapBuilderStepTests
 	public void TryClaimOverrideChords_AnotherOverrideClaimsTheChordInTheSameContext_FailsNamingBothCommands()
 	{
 		KeyBindingMapBuilder builder = Builder();
-		var overrideClaims = new Dictionary<ContextChord, string>();
+		var overrideClaims = new ClaimSet();
 
 		Assert.IsTrue(builder.TryClaimOverrideChords(Resolved(TestCommand.Save, null, s_controlQ), overrideClaims, out _));
 
@@ -147,19 +147,19 @@ public sealed class KeyBindingMapBuilderStepTests
 		Assert.AreEqual(KeyBindingMapBuilder.MapBuildOutcome.ClaimConflict, failure.Outcome);
 		Assert.Contains(TestCommand.Save, failure.Reason);
 		Assert.Contains(TestCommand.Undo, failure.Reason);
-		Assert.AreEqual(TestCommand.Save, overrideClaims[new ContextChord(null, s_controlQ)]);
+		Assert.AreEqual(TestCommand.Save, overrideClaims.Owners[new ContextChord(null, s_controlQ)]);
 	}
 
 	[TestMethod]
 	public void TryClaimOverrideChords_AnotherOverrideClaimsTheChordInAnotherContext_ClaimsBoth()
 	{
-		var overrideClaims = new Dictionary<ContextChord, string>();
+		var overrideClaims = new ClaimSet();
 		KeyBindingMapBuilder builder = Builder();
 
 		Assert.IsTrue(builder.TryClaimOverrideChords(Resolved(TestCommand.Build, KeyBindingTestHelpers.GeometryContext, s_e), overrideClaims, out _));
 		Assert.IsTrue(builder.TryClaimOverrideChords(Resolved(TestCommand.Find, KeyBindingTestHelpers.TextureContext, s_e), overrideClaims, out _));
 
-		Assert.HasCount(2, overrideClaims);
+		Assert.HasCount(2, overrideClaims.Owners);
 	}
 
 	[TestMethod]
@@ -173,10 +173,10 @@ public sealed class KeyBindingMapBuilderStepTests
 		Assert.IsTrue(builder.TryClaimChords(entriesById, logDiagnostics: false, out KeyBindingMapBuilder.ClaimTable claims, failure: out _));
 
 		Assert.HasCount(KeyBindingTestHelpers.CreateCatalog().Descriptors.Count, claims.Resolved);
-		Assert.AreEqual(TestCommand.Save, claims.OverrideClaims[new ContextChord(null, s_controlQ)]);
-		Assert.HasCount(1, claims.OverrideClaims);
-		Assert.IsFalse(claims.DefaultClaims.ContainsKey(new ContextChord(null, s_controlS)));
-		Assert.AreEqual(TestCommand.Undo, claims.DefaultClaims[new ContextChord(null, Chord(KeyCode.Z))]);
+		Assert.AreEqual(TestCommand.Save, claims.OverrideClaims.Owners[new ContextChord(null, s_controlQ)]);
+		Assert.HasCount(1, claims.OverrideClaims.Owners);
+		Assert.IsFalse(claims.DefaultClaims.Owners.ContainsKey(new ContextChord(null, s_controlS)));
+		Assert.AreEqual(TestCommand.Undo, claims.DefaultClaims.Owners[new ContextChord(null, Chord(KeyCode.Z))]);
 	}
 
 	[TestMethod]
@@ -233,17 +233,14 @@ public sealed class KeyBindingMapBuilderStepTests
 	[TestMethod]
 	public void MergeClaims_OverrideAndDefaultClaimTheSameChord_KeepsTheOverride()
 	{
-		var claims = new KeyBindingMapBuilder.ClaimTable(
-			[],
+		var defaultClaims = new ClaimSet();
+		var overrideClaims = new ClaimSet();
 
-			new Dictionary<ContextChord, string>
-			{
-				[new ContextChord(null, s_controlS)] = TestCommand.Save,
-				[new ContextChord(null, s_controlQ)] = TestCommand.Undo,
-			},
+		defaultClaims.Add(new ContextChord(null, s_controlS), TestCommand.Save);
+		defaultClaims.Add(new ContextChord(null, s_controlQ), TestCommand.Undo);
+		overrideClaims.Add(new ContextChord(null, s_controlS), TestCommand.SaveAll);
 
-			new Dictionary<ContextChord, string> { [new ContextChord(null, s_controlS)] = TestCommand.SaveAll }
-		);
+		var claims = new KeyBindingMapBuilder.ClaimTable([], defaultClaims, overrideClaims);
 
 		Dictionary<ContextChord, string> commandsByChord = KeyBindingMapBuilder.MergeClaims(claims);
 

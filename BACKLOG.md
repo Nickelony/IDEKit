@@ -1688,9 +1688,8 @@ it, through a new overload or an options type and never an optional parameter of
 **P4 · perf · measurement-gated**
 
 A prefix probe is a frozen-set hit, but `BindingClaimRules.HasPrefixRelationship` scans every bound chord per
-proposed binding; a trie would make it O(key length). `BindingClaimRules.TryGetCoActiveClaim` also scans every
-claim for each always-active candidate, so the catalog constructor and each map build are quadratic in the
-number of chords. Measure both with the benchmark of KEYS-24 before changing.
+proposed binding; a trie would make it O(key length). Measure it with the benchmark of KEYS-24 before
+changing.
 
 ### KEYS-17 - Allocation-free dispatch
 **P4 · perf · measurement-gated**
