@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Toolkit.FileWatching.Tests;
@@ -1245,6 +1246,114 @@ public sealed class FileWatcherTests
 			entry => string.Equals(entry.FilePath, normalizedOriginalPath, StringComparison.OrdinalIgnoreCase),
 			batch.Entries,
 			string.Join(Environment.NewLine, batch.Entries.Select(entry => entry.FilePath))
+		);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(120000, CooperativeCancellation = true)]
+	public async Task Start_RealFileSystemWatcher_WithTheWildcardFilter_DeliversACreatedChangeForANewDirectory()
+	{
+		using var folder = new TemporaryDirectory("FileWatcherRealDirectoryCreated_");
+
+		string directoryPath = Path.Combine(folder.Path, "created-folder");
+		string normalizedDirectoryPath = LocalPath.Normalize(directoryPath);
+
+		var delivered = new ConcurrentQueue<FileChange>();
+
+		await using var watcher = new FileWatcher(
+			folder.Path,
+
+			(batch, _) =>
+			{
+				foreach (FileChange entry in batch.Entries)
+					delivered.Enqueue(entry);
+
+				return Task.CompletedTask;
+			},
+
+			[new FileWatchSpecification("*", IncludeSubdirectories: true)]
+		);
+
+		Assert.AreEqual(FileWatcherStartOutcome.Started, watcher.Start().Outcome);
+
+		Directory.CreateDirectory(directoryPath);
+
+		await TestPolling
+			.UntilAsync(
+				() =>
+					delivered.Any(entry =>
+						string.Equals(entry.FilePath, normalizedDirectoryPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created
+					),
+
+				TimeSpan.FromSeconds(15),
+				"No Created change for the new directory was delivered."
+			)
+			.ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(120000, CooperativeCancellation = true)]
+	public async Task Start_RealFileSystemWatcher_WithAFileFilter_DeliversNoChangeForACreatedOrMovedDirectoryWhoseNameDoesNotMatch()
+	{
+		using var folder = new TemporaryDirectory("FileWatcherRealDirectoryFiltered_");
+		using var outsideFolder = new TemporaryDirectory("FileWatcherRealDirectorySource_");
+
+		string movedSourcePath = Path.Combine(outsideFolder.Path, "moved-folder");
+		string movedPath = Path.Combine(folder.Path, "moved-folder");
+		string createdPath = Path.Combine(folder.Path, "created-folder");
+		string liveFilePath = Path.Combine(folder.Path, "live.cs");
+
+		string normalizedMovedPath = LocalPath.Normalize(movedPath);
+		string normalizedCreatedPath = LocalPath.Normalize(createdPath);
+		string normalizedLiveFilePath = LocalPath.Normalize(liveFilePath);
+
+		Directory.CreateDirectory(movedSourcePath);
+		File.WriteAllText(Path.Combine(movedSourcePath, "inner.cs"), "class Inner;");
+
+		var delivered = new ConcurrentQueue<FileChange>();
+
+		await using var watcher = new FileWatcher(
+			folder.Path,
+
+			(batch, _) =>
+			{
+				foreach (FileChange entry in batch.Entries)
+					delivered.Enqueue(entry);
+
+				return Task.CompletedTask;
+			},
+
+			[new FileWatchSpecification("*.cs", IncludeSubdirectories: true)]
+		);
+
+		Assert.AreEqual(FileWatcherStartOutcome.Started, watcher.Start().Outcome);
+
+		Directory.Move(movedSourcePath, movedPath);
+		Directory.CreateDirectory(createdPath);
+
+		// The matching file proves the watcher is live. Changes reach the owner in the order the file system raised them,
+		// so the folders' changes would already be delivered by the time this one arrives.
+		File.WriteAllText(liveFilePath, "class Live;");
+
+		await TestPolling
+			.UntilAsync(
+				() => delivered.Any(entry => string.Equals(entry.FilePath, normalizedLiveFilePath, StringComparison.OrdinalIgnoreCase)),
+				TimeSpan.FromSeconds(15),
+				"The change for the matching file was not delivered, so the watcher is not live."
+			)
+			.ConfigureAwait(false);
+
+		Assert.DoesNotContain(
+			entry =>
+				string.Equals(entry.FilePath, normalizedMovedPath, StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(entry.FilePath, normalizedCreatedPath, StringComparison.OrdinalIgnoreCase),
+
+			delivered,
+			string.Join(Environment.NewLine, delivered.Select(entry => entry.FilePath))
 		);
 	}
 

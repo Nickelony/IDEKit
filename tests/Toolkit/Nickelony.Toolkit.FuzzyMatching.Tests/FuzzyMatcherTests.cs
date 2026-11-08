@@ -198,6 +198,20 @@ public sealed class FuzzyMatcherTests
 	}
 
 	[TestMethod]
+	public void Score_QuotedRunAcrossTheDescriptionAndTheLabel_MatchesInTextModeAndNotInPathMode()
+	{
+		Assert.IsGreaterThan(0, new FuzzyMatcher("\"ab\"", FuzzyMatchMode.Text).Score("b", "a"));
+		Assert.AreEqual(0, new FuzzyMatcher("\"ab\"", FuzzyMatchMode.Path).Score("b", "a"));
+	}
+
+	[TestMethod]
+	public void Score_QueryWithASeparatorAcrossTheDescriptionAndTheLabel_MatchesInPathModeAndNotInTextMode()
+	{
+		Assert.AreEqual(0, new FuzzyMatcher("a/b", FuzzyMatchMode.Text).Score("b", "a"));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("a/b", FuzzyMatchMode.Path).Score("b", "a"));
+	}
+
+	[TestMethod]
 	public void Score_LongCandidate_ScoresLikeAShortOneBeyondTheStackBuffers()
 	{
 		var matcher = new FuzzyMatcher("format");
