@@ -35,8 +35,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	private readonly FrozenSet<string> _catalogCommandIds;
 	private readonly FrozenSet<string> _contexts;
 
-	// The applied overrides are swapped as one immutable snapshot, like _published, so a concurrent reader
-	// such as Validate observes a consistent state instead of a torn one.
+	// The applied overrides are swapped as one immutable snapshot, like _published, so a reader sees a whole value of each, never a
+	// half-built one. The two fields are swapped one after the other, so a Validate that overlaps a commit can pair the maps of one
+	// state with the overrides of the other; mutations come from one owning thread, and a reader on another thread gets an advisory answer.
 	private volatile KeyBindingOverrides _appliedOverrides;
 
 	private volatile PublishedSnapshot _published;

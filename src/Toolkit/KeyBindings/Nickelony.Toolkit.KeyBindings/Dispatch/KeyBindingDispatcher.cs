@@ -62,7 +62,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// so a chord that cannot run never consumes its first stroke. A stroke that completes a bound chord whose command cannot run
 	/// reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer too, unless the chord is also a strict prefix of a longer
 	/// bound chord that a command that can run completes, in which case the continuation wins and the stroke is buffered. A buffered chord is dropped
-	/// when <paramref name="context"/> differs from the one it was started in.
+	/// when <paramref name="context"/> differs from the one it was started in, and when it holds <see cref="KeyChord.MaxStrokeCount"/> strokes.
 	/// </remarks>
 	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
 	{
@@ -73,6 +73,14 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 		// strokes instead of letting them complete under a context they were never started in.
 		if (_pendingStrokes.Count > 0 && !string.Equals(PendingContext, context, StringComparison.Ordinal))
 			CancelPendingChord();
+
+		// A chord of the largest stroke count cannot grow, whatever the resolver reports for it, so it is no prefix of a longer chord and the
+		// stroke would only build a chord that KeyChord refuses.
+		if (_pendingStrokes.Count >= KeyChord.MaxStrokeCount)
+		{
+			CancelPendingChord();
+			return KeyStrokeDispatchOutcome.NotHandled;
+		}
 
 		// Build the candidate from a stack buffer so no throwaway array is materialized, and extend the
 		// buffer only once the stroke is known to continue a chord.

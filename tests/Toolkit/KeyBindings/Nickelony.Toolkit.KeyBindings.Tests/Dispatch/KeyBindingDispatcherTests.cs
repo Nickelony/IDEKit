@@ -185,6 +185,38 @@ public sealed class KeyBindingDispatcherTests
 		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
+	[TestMethod]
+	public void Dispatch_AResolverThatNamesEveryChordAPrefix_NeverBuildsAChordPastTheStrokeLimit()
+	{
+		var ran = new List<string>();
+		var dispatcher = new KeyBindingDispatcher(new StubEndlessPrefixLookup(), new KeyBindingDispatcherHooks(_ => true, ran.Add));
+		var stroke = new KeyStroke(KeyCode.A, KeyModifiers.None);
+
+		for (int count = 1; count <= KeyChord.MaxStrokeCount; count++)
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(stroke, null), $"Stroke {count}.");
+
+		Assert.AreEqual(KeyChord.MaxStrokeCount, dispatcher.PendingChord.Strokes.Length);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(stroke, null));
+		Assert.IsFalse(dispatcher.HasPendingChord);
+		Assert.IsEmpty(ran);
+
+		// The buffer is free again, so the next stroke starts a chord.
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(stroke, null));
+	}
+
+	/// <summary>A minimal <see cref="IKeyBindingResolver"/> that binds no chord and reports every chord as a prefix of a longer one.</summary>
+	private sealed class StubEndlessPrefixLookup : IKeyBindingResolver
+	{
+		public bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? command)
+		{
+			command = null;
+			return false;
+		}
+
+		public bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate) => true;
+	}
+
 	/// <summary>
 	/// A minimal <see cref="IKeyBindingResolver"/> that binds one chord to <see cref="TestCommand.Save"/> and a longer chord
 	/// it prefixes to <see cref="TestCommand.SaveAll"/>, so the dispatcher's completed-and-is-a-prefix edge is reachable.

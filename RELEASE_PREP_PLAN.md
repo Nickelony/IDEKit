@@ -170,7 +170,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   matches nothing allocates 2.0 MB against 0.4 MB, because the candidate list is presized to the item count.
 - [x] **5.3 (KB-18, D9)** Both key-binding adapters cancel a pending chord on focus loss and window deactivation; tests
   in each adapter's test project; the key-bindings guide says so.
-- [ ] **5.4 (KB-1, KB-2)** `KeyBindingDispatcher` treats a pending chord at `KeyChord.MaxStrokeCount` strokes as no prefix,
+- [x] **5.4 (KB-1, KB-2)** `KeyBindingDispatcher` treats a pending chord at `KeyChord.MaxStrokeCount` strokes as no prefix,
   so a custom resolver cannot make it throw, with a test; the `KeyBindingService` comment on a concurrent `Validate` says
   what it guarantees.
 - [ ] **5.5 (SF-S1)** A workspace state store refuses to write into a state folder that is a symbolic link or junction,
