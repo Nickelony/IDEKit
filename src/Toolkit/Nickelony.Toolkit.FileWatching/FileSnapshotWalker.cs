@@ -89,9 +89,12 @@ internal sealed class FileSnapshotWalker
 
 	/// <summary>Walks the root folder and reads every file that a watch specification selects.</summary>
 	/// <param name="cancellationToken">A token that can cancel the walk. It is observed before each file is read.</param>
+	/// <param name="fingerprintCache">
+	/// The held snapshot whose fingerprints an unchanged file may reuse, or <see langword="null"/> to fingerprint every file.
+	/// </param>
 	/// <returns>A new snapshot, keyed by normalized path; empty when the root does not exist.</returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
-	internal Dictionary<string, FileSnapshotEntry> Walk(CancellationToken cancellationToken)
+	internal Dictionary<string, FileSnapshotEntry> Walk(CancellationToken cancellationToken, FingerprintCache? fingerprintCache = null)
 	{
 		var snapshot = new Dictionary<string, FileSnapshotEntry>(_pathComparison.Comparer);
 
@@ -99,7 +102,15 @@ internal sealed class FileSnapshotWalker
 			return snapshot;
 
 		for (int i = 0; i < _watchSpecifications.Count; i++)
-			WalkSpecification(snapshot, watchSpecification: _watchSpecifications[i], enumerationOptions: _enumerationOptions[i], cancellationToken);
+		{
+			WalkSpecification(
+				snapshot,
+				watchSpecification: _watchSpecifications[i],
+				enumerationOptions: _enumerationOptions[i],
+				fingerprintCache,
+				cancellationToken
+			);
+		}
 
 		return snapshot;
 	}
@@ -138,7 +149,7 @@ internal sealed class FileSnapshotWalker
 
 			var fileInfo = new FileInfo(normalizedPath);
 
-			entry = CreateFileEntry(normalizedPath, fileInfo.LastWriteTimeUtc.Ticks, fileInfo.Length);
+			entry = CreateFileEntry(normalizedPath, lastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks, length: fileInfo.Length, fingerprintCache: null);
 
 			return true;
 		}
@@ -192,6 +203,7 @@ internal sealed class FileSnapshotWalker
 		Dictionary<string, FileSnapshotEntry> snapshot,
 		FileWatchSpecification watchSpecification,
 		EnumerationOptions? enumerationOptions,
+		FingerprintCache? fingerprintCache,
 		CancellationToken cancellationToken
 	)
 	{
@@ -216,7 +228,7 @@ internal sealed class FileSnapshotWalker
 					cancellationToken.ThrowIfCancellationRequested();
 
 					if (watchSpecification.MatchesFileName(file.Path, _pathComparison))
-						AddWalkedFile(snapshot, file);
+						AddWalkedFile(snapshot, file, fingerprintCache);
 				}
 
 				return;
@@ -225,7 +237,7 @@ internal sealed class FileSnapshotWalker
 			foreach (WalkedFile file in EnumerateFiles(watchSpecification.Filter, enumerationOptions))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				AddWalkedFile(snapshot, file);
+				AddWalkedFile(snapshot, file, fingerprintCache);
 			}
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
@@ -281,7 +293,7 @@ internal sealed class FileSnapshotWalker
 			snapshot[normalizedPath] = entry;
 	}
 
-	private void AddWalkedFile(Dictionary<string, FileSnapshotEntry> snapshot, WalkedFile file)
+	private void AddWalkedFile(Dictionary<string, FileSnapshotEntry> snapshot, WalkedFile file, FingerprintCache? fingerprintCache)
 	{
 		if (!LocalPath.TryNormalize(file.Path, out string normalizedPath))
 			return;
@@ -292,7 +304,7 @@ internal sealed class FileSnapshotWalker
 
 		try
 		{
-			snapshot[normalizedPath] = CreateFileEntry(normalizedPath, file.LastWriteUtcTicks, file.Length);
+			snapshot[normalizedPath] = CreateFileEntry(normalizedPath, lastWriteUtcTicks: file.LastWriteUtcTicks, length: file.Length, fingerprintCache);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
@@ -300,9 +312,22 @@ internal sealed class FileSnapshotWalker
 		}
 	}
 
-	// Builds a file entry from an already known length and last write time.
-	private static FileSnapshotEntry CreateFileEntry(string normalizedPath, long lastWriteUtcTicks, long length) =>
-		new(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: ComputeFileContentFingerprint(normalizedPath));
+	// Builds a file entry from an already known length and last write time. An unchanged file reuses its held
+	// fingerprint when the reuse rule allows it; any other file is opened and fingerprinted.
+	private static FileSnapshotEntry CreateFileEntry(
+		string normalizedPath,
+		long lastWriteUtcTicks,
+		long length,
+		FingerprintCache? fingerprintCache
+	)
+	{
+		ulong contentFingerprint =
+			fingerprintCache is { } reuse && reuse.TryGetFingerprint(normalizedPath, lastWriteUtcTicks, length, fingerprint: out ulong heldFingerprint)
+				? heldFingerprint
+				: ComputeFileContentFingerprint(normalizedPath);
+
+		return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, contentFingerprint);
+	}
 
 	/// <summary>One file as the enumeration reports it, before its content fingerprint is read.</summary>
 	private readonly record struct WalkedFile(string Path, long Length, long LastWriteUtcTicks);

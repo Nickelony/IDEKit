@@ -140,12 +140,30 @@ A walk follows the watch specifications and applies these rules:
   file.
 - A file-system fault such as a directory that vanishes mid-walk is logged at debug level and does not fail the
   capture.
+- It reads the length and the last write time of each file from the directory enumeration, so a walk stats no
+  file, and only the content fingerprint opens one.
 - A `FileSnapshotEntry` records the last write time, the length, and a content fingerprint.
+- A capture reuses the held fingerprint of an unchanged file instead of opening it, as
+  [Fingerprint reuse](#fingerprint-reuse) describes.
 - A file larger than twice the sample length is fingerprinted from a bounded head and tail sample, so the cost
   stays constant, and a same-length rewrite of only its middle that keeps the same timestamp goes unnoticed.
 - The `FileStamp` of `Nickelony.CodeKit.Documents.FileSystem` hashes the whole file instead of a sample, because the
   document store compares stamps before it overwrites a file and a missed change would lose data, whereas a missed
   rewrite here costs one notification and no data.
+
+### Fingerprint reuse
+
+A capture reuses the fingerprint of a file that the tracked snapshot already holds when two conditions hold.
+The file's length and last write time equal the held entry's, and that write time is at least two seconds
+older than the start of the capture that produced the held entry. Every other file is fingerprinted again.
+
+The two-second margin exists because a file system with a coarse clock can give a write that follows a
+fingerprint read the same timestamp, so a recent write cannot vouch for the content read earlier. The tracker
+keeps one start time per snapshot: each entry, whether a capture read it or an applied change did, was
+fingerprinted after that start, so the margin holds for all of them.
+
+A same-length rewrite that restores a write time older than the margin is not detected. A capture of files
+that are unchanged and older than the margin opens none of them.
 
 ## Substituting the engine
 
@@ -207,5 +225,6 @@ await supervisor.EnsureWatcherStartedAsync(lifetime);
   to the files below a folder that moves in, moves out or is renamed under such a name go unreported until
   `RescanAsync` or a recovery reconciles them.
 - Patterns are file-name filters under one root. A host that watches several roots creates one supervisor per root.
-- The snapshot fingerprint samples large files, so a same-length rewrite of the middle of one with an unchanged
-  timestamp is not detected during recovery.
+- The snapshot fingerprint samples large files, and a capture reuses the fingerprint of an unchanged file, so
+  a same-length rewrite of the middle of a large file, or one that restores an older timestamp, is not detected
+  during recovery.

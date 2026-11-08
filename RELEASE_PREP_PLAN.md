@@ -55,7 +55,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 - [x] **2.1 (PF-1)** `FileSnapshotWalker` takes the attributes, the length and the last write time of each walked entry from
   a `FileSystemEnumerable`, so a walk does no stat per file; the single-path read keeps its stat.
-- [ ] **2.2 (PF-1)** A recovery capture reuses unchanged fingerprints by D4; `docs/FileWatchingGuide.md` states the rule;
+- [x] **2.2 (PF-1)** A recovery capture reuses unchanged fingerprints by D4; `docs/FileWatchingGuide.md` states the rule;
   tests cover a reused entry, a changed length, a changed time and a write inside the two-second window; `BACKLOG.md`
   PROVIDER-36 is reworded to what remains, or deleted if nothing does.
 - [ ] **2.3 (PF-3)** `BindingClaimRules` indexes the context-scoped claims by chord, so building a catalog is linear in

@@ -341,19 +341,17 @@ Server diagnostics for never-opened documents are dropped. Revisit when a provid
 documents the current boundary). Delivering diagnostics for a never-opened document changes what a host receives, so it
 is an opt-in option of `LanguageServerFeatureProviderOptions` whose default keeps dropping them.
 
-### PROVIDER-36 - Limit the snapshot SHA-256 fingerprint to recovery captures
+### PROVIDER-36 - Offer a snapshot tracker that skips the content fingerprint
 **P4 · perf**
 
-`FileSnapshotEntry.ContentFingerprint` holds the first eight bytes of a SHA-256 hash, and the snapshot delta
-compares whole entries, so the fingerprint is part of every comparison
-(`FileSnapshotWalker.ComputeFileContentFingerprint`). Move the fingerprint out of the per-change delta, which then
-compares timestamp and length and falls back to them when no fingerprint is present.
+A recovery capture reuses the fingerprint of an unchanged file, but the first capture and every applied change still
+open each file and hash it (`FileSnapshotWalker.ComputeFileContentFingerprint`), and the snapshot delta compares whole
+entries, fingerprint included. A host that accepts a weaker comparison could take a tracker that compares timestamp and
+length alone and never opens a file.
 
-This is an accuracy and cost
-trade-off: files over 16 KiB are hashed from an 8 KiB head sample and an 8 KiB tail sample (`FingerprintSampleLength`), so
-a same-length rewrite that changes only the middle of such a file can go unseen within one file-system timestamp tick.
-A weaker comparison changes which rewrites a host sees, so the cheaper delta is an opt-in option of the tracker, taken
-through a new constructor overload, and the default keeps today's comparison.
+A weaker comparison changes which rewrites a host sees: a same-length rewrite within one file-system timestamp tick goes
+unseen. The option is therefore opt-in, taken through a new constructor overload, and the default keeps today's
+comparison.
 
 A timestamp-and-length comparison is sound only when the captured and applied entries stay comparable. The apply path
 fingerprints its entries today, but under the option an entry it stored without a fingerprint would compare unequal to a

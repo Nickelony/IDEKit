@@ -6,6 +6,10 @@ namespace Nickelony.Toolkit.FileWatching;
 /// A full walk (see <see cref="FileSnapshotWalker"/>) replaces the tracked snapshot, and the forwarded changes update it. Each claims an ordering
 /// ticket before it reads the file system, so a walk or a batch that started earlier never overwrites what a later one committed.
 /// </para>
+/// <para>
+/// A walk reuses the content fingerprint of a file whose length and last write time match the tracked entry and whose write time is at least two
+/// seconds older than the start of the capture that produced that entry; every other file is read again.
+/// </para>
 /// </remarks>
 public sealed class FileSnapshotTracker : IFileSnapshotTracker
 {
@@ -16,6 +20,11 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	private readonly LocalPathComparisonPolicy _pathComparison;
 
 	private Dictionary<string, FileSnapshotEntry> _trackedSnapshot;
+
+	// The time at which the capture that produced _trackedSnapshot began. Every entry of the snapshot was fingerprinted
+	// at or after that time, whether the capture read it or a later apply did, or its fingerprint was reused from a snapshot
+	// whose own capture began earlier and passed the same age test, so a single time per snapshot bounds every entry.
+	private DateTimeOffset _trackedCaptureStartUtc;
 
 	// Bumped whenever a capture replaces the tracked snapshot; ApplyChanges re-validates against it so an update
 	// computed against an older snapshot cannot clobber a newer capture.
@@ -40,6 +49,9 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	/// Internal and reachable only through <c>InternalsVisibleTo</c>; production leaves the default, so every hook branch is skipped.
 	/// </remarks>
 	internal FileSnapshotTrackerTestHooks TestHooks { get; init; } = FileSnapshotTrackerTestHooks.None;
+
+	/// <summary>The clock that stamps the start of each capture, which decides whether a held fingerprint is old enough to reuse.</summary>
+	internal TimeProvider Clock { get; init; } = TimeProvider.System;
 
 	/// <summary>The number of per-path commit markers currently retained for the overlapping capture or apply operations.</summary>
 	/// <remarks>
@@ -119,11 +131,13 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		cancellationToken.ThrowIfCancellationRequested();
 
 		long captureTicket;
+		DateTimeOffset captureStartUtc;
 
 		lock (_snapshotSyncRoot)
 		{
 			captureTicket = ++_nextApplyTicket;
 			BeginTicketOperation(captureTicket);
+			captureStartUtc = Clock.GetUtcNow();
 		}
 
 		// A capture against a briefly-missing root yields an empty set; installing it would make the next delta
@@ -141,7 +155,13 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 
 		try
 		{
-			snapshot = _walker.Walk(cancellationToken);
+			// The walk reads a copy, because applies mutate the tracked snapshot in place while the walk runs outside the lock.
+			FingerprintCache? fingerprintCache;
+
+			lock (_snapshotSyncRoot)
+				fingerprintCache = _trackedSnapshot.Count == 0 ? null : new FingerprintCache(CloneSnapshot(_trackedSnapshot), _trackedCaptureStartUtc);
+
+			snapshot = _walker.Walk(cancellationToken, fingerprintCache);
 			TestHooks.BeforeCapturePublish?.Invoke();
 
 			// The last point before the capture replaces the tracked snapshot: a token canceled during the walk stops it here.
@@ -171,6 +191,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			}
 
 			_trackedSnapshot = snapshot;
+			_trackedCaptureStartUtc = captureStartUtc;
 			_snapshotVersion++;
 
 			// Release this capture's ticket; the markers that no overlapping operation can still compare against
