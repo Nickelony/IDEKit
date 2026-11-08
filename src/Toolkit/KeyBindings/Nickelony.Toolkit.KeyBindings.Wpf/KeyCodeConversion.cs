@@ -7,10 +7,8 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// <remarks>
 /// <include file="../../../../shared/docs/KeyCodeConversion.xml" path="doc/members/member[@name='KeyCodeConversion.Remarks']/*"/>
 /// </remarks>
-public static class KeyCodeConversion
+public static partial class KeyCodeConversion
 {
-	private const ModifierKeys DefinedModifierKeys = ModifierKeys.Alt | ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Windows;
-
 	private static readonly (Key Key, KeyCode Code)[] s_pairs = KeyCodeConversionTable.s_pairs;
 
 	private static readonly FrozenDictionary<Key, KeyCode> s_keyToCode = s_pairs.ToFrozenDictionary(pair => pair.Key, pair => pair.Code);
@@ -57,34 +55,6 @@ public static class KeyCodeConversion
 
 		if ((modifiers & KeyModifiers.Meta) != KeyModifiers.None)
 			result |= ModifierKeys.Windows;
-
-		return result;
-	}
-
-	/// <summary>Converts WPF <see cref="ModifierKeys"/> flags to the matching <see cref="KeyModifiers"/> flags.</summary>
-	/// <param name="modifiers">The WPF modifier flags to convert.</param>
-	/// <returns>The matching modifier flags.</returns>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="modifiers"/> sets bits outside the defined <see cref="ModifierKeys"/> flags.
-	/// </exception>
-	public static KeyModifiers ToKeyModifiers(ModifierKeys modifiers)
-	{
-		if ((modifiers & ~DefinedModifierKeys) != 0)
-			throw new ArgumentOutOfRangeException(nameof(modifiers), modifiers, "The modifier flags must be defined ModifierKeys flags.");
-
-		KeyModifiers result = KeyModifiers.None;
-
-		if ((modifiers & ModifierKeys.Alt) != 0)
-			result |= KeyModifiers.Alt;
-
-		if ((modifiers & ModifierKeys.Control) != 0)
-			result |= KeyModifiers.Control;
-
-		if ((modifiers & ModifierKeys.Shift) != 0)
-			result |= KeyModifiers.Shift;
-
-		if ((modifiers & ModifierKeys.Windows) != 0)
-			result |= KeyModifiers.Meta;
 
 		return result;
 	}
