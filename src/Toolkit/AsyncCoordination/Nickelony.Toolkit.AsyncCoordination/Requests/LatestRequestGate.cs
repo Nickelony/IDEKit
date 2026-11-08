@@ -259,9 +259,9 @@ public sealed class LatestRequestGate
 	/// rejected the admission; otherwise, the outcome that <see cref="RunAsync{TState, TResult}"/> reports.
 	/// </returns>
 	/// <remarks>
-	/// A rejected admission is a cancellation because the caller's state, such as a disposed owner, ended the request before it began.
-	/// A <see langword="null"/> <paramref name="computeAsync"/>, <paramref name="canApply"/>, or <paramref name="apply"/> faults the returned task,
-	/// as it does for <see cref="RunAsync{TState, TResult}"/>.
+	/// A rejected admission is a cancellation because the caller's state, such as a disposed owner, ended the request
+	/// before it began. A <see langword="null"/> <paramref name="computeAsync"/>, <paramref name="canApply"/>, or <paramref name="apply"/> faults
+	/// the returned task, unlike <see cref="RunAsync{TState, TResult}"/>, which throws from the call.
 	/// </remarks>
 	internal Task<RequestOutcome> RunIfAsync<TState, TResult>(
 		Func<bool> canAdmit,

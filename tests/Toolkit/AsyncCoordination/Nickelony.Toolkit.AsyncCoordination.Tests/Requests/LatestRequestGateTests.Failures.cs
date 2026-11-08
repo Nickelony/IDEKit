@@ -285,24 +285,6 @@ public sealed partial class LatestRequestGateTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_NullDelegates_Throw()
-	{
-		var gate = new LatestRequestGate();
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			gate.RunAsync<int, int>(state: 0, computeAsync: null!, canApply: static (_, _) => true, apply: static _ => { })
-		);
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			gate.RunAsync(state: 0, computeAsync: static (_, _) => Task.FromResult(0), canApply: null!, apply: static _ => { })
-		);
-
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			gate.RunAsync<int, int>(state: 0, computeAsync: static (_, _) => Task.FromResult(0), canApply: static (_, _) => true, apply: null!)
-		);
-	}
-
-	[TestMethod]
 	public void RunAsync_NullDelegates_ThrowBeforeTheTaskIsReturned()
 	{
 		var gate = new LatestRequestGate();

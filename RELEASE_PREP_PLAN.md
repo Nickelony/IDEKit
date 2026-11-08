@@ -50,6 +50,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: review fix F8 applied in this commit.
 - [x] **1.8 (AC-K1)** `LatestRequestGate.RunAsync` validates its arguments before the async body; a test checks the call
   throws.
+  Status: review fix F9 applied in this commit.
 - [x] **1.9 (QP-K1)** The shared presenter contains a throwing `ResolveIcon` with `CallbackContainment`, and the hooks doc
   says so; a test in each engine's presenter tests covers it.
 - [x] **1.10 (QP-C2)** `FileQuickPickProvider.SplitQuery` trims trailing separators in a loop; a test passes 10,000
