@@ -7,7 +7,7 @@ internal static class TestCommands
 {
 	// The launched shell stays alive for this long while its background descendant works, so a caller has a
 	// stable process tree to terminate.
-	private static readonly TimeSpan GrandchildHoldDuration = TimeSpan.FromSeconds(30);
+	private static readonly TimeSpan s_grandchildHoldDuration = TimeSpan.FromSeconds(30);
 
 	private static bool IsWindows => OperatingSystem.IsWindows();
 
@@ -65,8 +65,8 @@ internal static class TestCommands
 	public static string StartAndHoldBackgroundGrandchild(TimeSpan workDuration, string startedMarkerPath, string finishedMarkerPath)
 	{
 		return IsWindows
-			? $"/c start /b powershell -NoProfile -Command \"Set-Content -LiteralPath '{startedMarkerPath}' -Value 1; Start-Sleep -Seconds {Seconds(workDuration)}; Set-Content -LiteralPath '{finishedMarkerPath}' -Value 1\" & ping -n {PingCount(GrandchildHoldDuration)} 127.0.0.1 > NUL"
-			: $"-c \"(echo 1 > '{startedMarkerPath}'; sleep {Seconds(workDuration)}; echo 1 > '{finishedMarkerPath}') & sleep {Seconds(GrandchildHoldDuration)}\"";
+			? $"/c start /b powershell -NoProfile -Command \"Set-Content -LiteralPath '{startedMarkerPath}' -Value 1; Start-Sleep -Seconds {Seconds(workDuration)}; Set-Content -LiteralPath '{finishedMarkerPath}' -Value 1\" & ping -n {PingCount(s_grandchildHoldDuration)} 127.0.0.1 > NUL"
+			: $"-c \"(echo 1 > '{startedMarkerPath}'; sleep {Seconds(workDuration)}; echo 1 > '{finishedMarkerPath}') & sleep {Seconds(s_grandchildHoldDuration)}\"";
 	}
 
 	private static string Seconds(TimeSpan duration) => duration.TotalSeconds.ToString(CultureInfo.InvariantCulture);

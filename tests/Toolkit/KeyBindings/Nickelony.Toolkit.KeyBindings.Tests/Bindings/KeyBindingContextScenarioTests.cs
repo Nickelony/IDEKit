@@ -10,11 +10,11 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 [TestClass]
 public sealed class KeyBindingContextScenarioTests
 {
-	private static readonly KeyStroke ExtrudeOrPaint = new(KeyCode.E, KeyModifiers.None);
-	private static readonly KeyStroke SaveStroke = new(KeyCode.S, KeyModifiers.Control);
-	private static readonly KeyStroke UndoStroke = new(KeyCode.Z, KeyModifiers.Control);
-	private static readonly KeyStroke ChordPrefix = new(KeyCode.K, KeyModifiers.Control);
-	private static readonly KeyStroke FindStroke = new(KeyCode.F, KeyModifiers.Control);
+	private static readonly KeyStroke s_extrudeOrPaint = new(KeyCode.E, KeyModifiers.None);
+	private static readonly KeyStroke s_saveStroke = new(KeyCode.S, KeyModifiers.Control);
+	private static readonly KeyStroke s_undoStroke = new(KeyCode.Z, KeyModifiers.Control);
+	private static readonly KeyStroke s_chordPrefix = new(KeyCode.K, KeyModifiers.Control);
+	private static readonly KeyStroke s_findStroke = new(KeyCode.F, KeyModifiers.Control);
 
 	/// <summary>
 	/// Builds a catalog in which the <c>geometry</c> and <c>texture</c> commands are not co-active, so they may claim the same chord,
@@ -23,9 +23,9 @@ public sealed class KeyBindingContextScenarioTests
 	private static KeyBindingCatalog CreateTwoContextCatalog()
 	{
 		return new KeyBindingCatalog([
-			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint) { Context = GeometryContext },
-			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, FindStroke) { Context = TextureContext },
-			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke),
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, s_extrudeOrPaint) { Context = GeometryContext },
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, s_findStroke) { Context = TextureContext },
+			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, s_undoStroke),
 		]);
 	}
 
@@ -76,15 +76,15 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateContextService();
 
-		Assert.IsTrue(service.TryGetCommandId(ExtrudeOrPaint, GeometryContext, out string? geometryCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_extrudeOrPaint, GeometryContext, out string? geometryCommand));
 		Assert.AreEqual(TestCommand.Build, geometryCommand);
 
-		Assert.IsTrue(service.TryGetCommandId(ExtrudeOrPaint, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_extrudeOrPaint, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
 
 		// An undeclared token and the always-active context resolve no context-scoped binding.
-		Assert.IsFalse(service.TryGetCommandId(ExtrudeOrPaint, "lighting", out _));
-		Assert.IsFalse(service.TryGetCommandId(ExtrudeOrPaint, null, out _));
+		Assert.IsFalse(service.TryGetCommandId(s_extrudeOrPaint, "lighting", out _));
+		Assert.IsFalse(service.TryGetCommandId(s_extrudeOrPaint, null, out _));
 	}
 
 	[TestMethod]
@@ -92,13 +92,13 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateContextService();
 
-		Assert.IsTrue(service.TryGetCommandId(SaveStroke, GeometryContext, out string? geometryCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_saveStroke, GeometryContext, out string? geometryCommand));
 		Assert.AreEqual(TestCommand.Save, geometryCommand);
 
-		Assert.IsTrue(service.TryGetCommandId(SaveStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_saveStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Save, textureCommand);
 
-		Assert.IsTrue(service.TryGetCommandId(SaveStroke, null, out string? alwaysCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_saveStroke, null, out string? alwaysCommand));
 		Assert.AreEqual(TestCommand.Save, alwaysCommand);
 	}
 
@@ -108,7 +108,7 @@ public sealed class KeyBindingContextScenarioTests
 		KeyBindingService service = CreateContextService();
 
 		// A token that differs only in case is a different token, which is why the declared set exists.
-		Assert.IsFalse(service.TryGetCommandId(ExtrudeOrPaint, "Geometry", out _));
+		Assert.IsFalse(service.TryGetCommandId(s_extrudeOrPaint, "Geometry", out _));
 		Assert.DoesNotContain("Geometry", service.Contexts);
 	}
 
@@ -117,16 +117,16 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke))
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(s_chordPrefix, s_saveStroke))
 				{
 					Context = GeometryContext,
 				},
 			])
 		);
 
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, _ => true));
-		Assert.IsFalse(service.IsChordPrefix(ChordPrefix, TextureContext, _ => true));
-		Assert.IsFalse(service.IsChordPrefix(ChordPrefix, null, _ => true));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, GeometryContext, _ => true));
+		Assert.IsFalse(service.IsChordPrefix(s_chordPrefix, TextureContext, _ => true));
+		Assert.IsFalse(service.IsChordPrefix(s_chordPrefix, null, _ => true));
 	}
 
 	[TestMethod]
@@ -134,16 +134,16 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke)),
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(s_chordPrefix, s_saveStroke)),
 			])
 		);
 
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, _ => true));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, TextureContext, _ => true));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, null, _ => true));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, GeometryContext, _ => true));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, TextureContext, _ => true));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, null, _ => true));
 
 		// A bound chord is never reported as a prefix of itself.
-		Assert.IsFalse(service.IsChordPrefix(new KeyChord(ChordPrefix, SaveStroke), GeometryContext, _ => true));
+		Assert.IsFalse(service.IsChordPrefix(new KeyChord(s_chordPrefix, s_saveStroke), GeometryContext, _ => true));
 	}
 
 	[TestMethod]
@@ -151,9 +151,9 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke)),
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(s_chordPrefix, s_saveStroke)),
 
-				new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, FindStroke))
+				new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, new KeyChord(s_chordPrefix, s_findStroke))
 				{
 					Context = GeometryContext,
 				},
@@ -163,7 +163,7 @@ public sealed class KeyBindingContextScenarioTests
 		var offered = new List<string>();
 
 		bool result = service.IsChordPrefix(
-			ChordPrefix,
+			s_chordPrefix,
 			GeometryContext,
 
 			command =>
@@ -184,10 +184,10 @@ public sealed class KeyBindingContextScenarioTests
 		KeyBindingService service = CreateShadowedChordService();
 
 		// SaveAll owns the chord everywhere except geometry, where the override of Find resolves it.
-		Assert.IsFalse(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.Find));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, TextureContext, command => command == TestCommand.SaveAll));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, null, command => command == TestCommand.SaveAll));
+		Assert.IsFalse(service.IsChordPrefix(s_chordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, GeometryContext, command => command == TestCommand.Find));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, TextureContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, null, command => command == TestCommand.SaveAll));
 	}
 
 	[TestMethod]
@@ -195,17 +195,17 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateShadowedChordService(repeatsTheStroke: true);
 
-		Assert.IsFalse(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.Find));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, TextureContext, command => command == TestCommand.SaveAll));
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, null, command => command == TestCommand.SaveAll));
+		Assert.IsFalse(service.IsChordPrefix(s_chordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, GeometryContext, command => command == TestCommand.Find));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, TextureContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, null, command => command == TestCommand.SaveAll));
 	}
 
 	[TestMethod]
 	public void IsChordPrefix_ShadowedCommandWithAnotherChordUnderThePrefix_IsStillOffered()
 	{
 		KeyBindingService service = CreateShadowedChordService(saveAllKeepsASecondChord: true);
-		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(s_chordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
 	}
 
 	[TestMethod]
@@ -215,7 +215,7 @@ public sealed class KeyBindingContextScenarioTests
 		var offered = new List<string>();
 
 		service.IsChordPrefix(
-			ChordPrefix,
+			s_chordPrefix,
 			GeometryContext,
 
 			command =>
@@ -237,7 +237,7 @@ public sealed class KeyBindingContextScenarioTests
 
 		// Find may take E, which Build claims in the geometry context, because the two contexts are never
 		// active at the same time - so even the Reject policy accepts the proposal.
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Validate(TestCommand.Find, [ExtrudeOrPaint]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Validate(TestCommand.Find, [s_extrudeOrPaint]));
 	}
 
 	[TestMethod]
@@ -246,7 +246,7 @@ public sealed class KeyBindingContextScenarioTests
 		KeyBindingService service = CreateService(catalog: CreateTwoContextCatalog());
 
 		// Undo is always active, so it competes with every context.
-		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Find, [UndoStroke]));
+		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Find, [s_undoStroke]));
 	}
 
 	[TestMethod]
@@ -254,12 +254,12 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint) { Context = GeometryContext },
-				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke) { Context = GeometryContext },
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, s_extrudeOrPaint) { Context = GeometryContext },
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, s_undoStroke) { Context = GeometryContext },
 			])
 		);
 
-		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Undo, [ExtrudeOrPaint]));
+		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Undo, [s_extrudeOrPaint]));
 	}
 
 	[TestMethod]
@@ -267,18 +267,18 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke))
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(s_chordPrefix, s_saveStroke))
 				{
 					Context = GeometryContext,
 				},
 
-				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke) { Context = TextureContext },
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, s_undoStroke) { Context = TextureContext },
 			])
 		);
 
 		// The chord lives in the geometry context, so binding its prefix in the texture context leaves
 		// both chords reachable.
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Validate(TestCommand.Undo, [ChordPrefix], KeyBindingConflictPolicy.Replace));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Validate(TestCommand.Undo, [s_chordPrefix], KeyBindingConflictPolicy.Replace));
 	}
 
 	[TestMethod]
@@ -286,14 +286,14 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke)),
-				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke) { Context = GeometryContext },
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(s_chordPrefix, s_saveStroke)),
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, s_undoStroke) { Context = GeometryContext },
 			])
 		);
 
 		// An always-active chord is active in every context, so its prefix can never be bound anywhere.
-		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [ChordPrefix]));
-		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [ChordPrefix], KeyBindingConflictPolicy.Replace));
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [s_chordPrefix]));
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [s_chordPrefix], KeyBindingConflictPolicy.Replace));
 	}
 
 	[TestMethod]
@@ -303,8 +303,8 @@ public sealed class KeyBindingContextScenarioTests
 
 		// Undo is always active, so taking Control+E would leave its binding unreachable in the geometry
 		// context; a context-scoped binding cannot be displaced by an always-active proposal.
-		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Undo, [ExtrudeOrPaint]));
-		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Undo, [ExtrudeOrPaint], KeyBindingConflictPolicy.Replace));
+		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Undo, [s_extrudeOrPaint]));
+		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Undo, [s_extrudeOrPaint], KeyBindingConflictPolicy.Replace));
 	}
 
 	[TestMethod]
@@ -312,13 +312,13 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ChordPrefix) { Context = GeometryContext },
-				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke),
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, s_chordPrefix) { Context = GeometryContext },
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, s_undoStroke),
 			])
 		);
 
 		// The prefix belongs to a context the always-active proposal is active in.
-		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [new KeyChord(ChordPrefix, SaveStroke)]));
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [new KeyChord(s_chordPrefix, s_saveStroke)]));
 	}
 
 	[TestMethod]
@@ -329,8 +329,8 @@ public sealed class KeyBindingContextScenarioTests
 		KeyBindingOverrides overrides = CreateOverrides("editor.unknown", ("E", (int)KeyModifiers.None));
 		KeyBindingService service = CreateService(overrides, catalog: CreateTwoContextCatalog());
 
-		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Find, [ExtrudeOrPaint]));
-		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Find, [ExtrudeOrPaint], KeyBindingConflictPolicy.Replace));
+		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Find, [s_extrudeOrPaint]));
+		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Find, [s_extrudeOrPaint], KeyBindingConflictPolicy.Replace));
 	}
 
 	// ---- Mutation ----
@@ -340,20 +340,20 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(catalog: CreateTwoContextCatalog());
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [UndoStroke], KeyBindingConflictPolicy.Replace));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [s_undoStroke], KeyBindingConflictPolicy.Replace));
 
 		// Control+Z resolves to Find in the texture context and still to Undo in every other context.
-		Assert.IsTrue(service.TryGetCommandId(UndoStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_undoStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
 
-		Assert.IsTrue(service.TryGetCommandId(UndoStroke, GeometryContext, out string? geometryCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_undoStroke, GeometryContext, out string? geometryCommand));
 		Assert.AreEqual(TestCommand.Undo, geometryCommand);
 
-		Assert.IsTrue(service.TryGetCommandId(UndoStroke, null, out string? alwaysCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_undoStroke, null, out string? alwaysCommand));
 		Assert.AreEqual(TestCommand.Undo, alwaysCommand);
 
 		// The owner's catalog default is shadowed, never rewritten.
-		Assert.AreEqual(UndoStroke, service.GetBindings(TestCommand.Undo)[0]);
+		Assert.AreEqual(s_undoStroke, service.GetBindings(TestCommand.Undo)[0]);
 	}
 
 	[TestMethod]
@@ -373,7 +373,7 @@ public sealed class KeyBindingContextScenarioTests
 			catalog: CreateTwoContextCatalog()
 		);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [SaveStroke]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [s_saveStroke]));
 
 		Assert.IsNotNull(saved);
 
@@ -381,10 +381,10 @@ public sealed class KeyBindingContextScenarioTests
 		// context of the command it belongs to.
 		KeyBindingService reloaded = CreateService(saved.Clone(), catalog: CreateTwoContextCatalog());
 
-		Assert.IsTrue(reloaded.TryGetCommandId(SaveStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(reloaded.TryGetCommandId(s_saveStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
-		Assert.IsFalse(reloaded.TryGetCommandId(SaveStroke, GeometryContext, out _));
-		Assert.IsFalse(reloaded.TryGetCommandId(SaveStroke, null, out _));
+		Assert.IsFalse(reloaded.TryGetCommandId(s_saveStroke, GeometryContext, out _));
+		Assert.IsFalse(reloaded.TryGetCommandId(s_saveStroke, null, out _));
 	}
 
 	[TestMethod]
@@ -397,7 +397,7 @@ public sealed class KeyBindingContextScenarioTests
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Find));
 
-		Assert.IsTrue(service.TryGetCommandId(FindStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(s_findStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
 	}
 }

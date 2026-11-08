@@ -20,73 +20,73 @@ public sealed class MarkdownHeadingSymbolProviderTests
 	[TestMethod]
 	public async Task Headings_NestBelowTheNearestHeadingOfALowerLevel()
 	{
-		const string Text = "# One\n\ntext\n\n## One A\n\n### One A1\n\n## One B\n\n# Two\n\nSetext two\n----------\n";
+		const string text = "# One\n\ntext\n\n## One A\n\n### One A1\n\n## One B\n\n# Two\n\nSetext two\n----------\n";
 
-		IReadOnlyList<DocumentSymbol> outline = await OutlineOfAsync(Text);
+		IReadOnlyList<DocumentSymbol> outline = await OutlineOfAsync(text);
 
 		Assert.AreEqual("One\n One A\n  One A1\n One B\nTwo\n Setext two\n", Describe(outline));
 
 		DocumentSymbol oneA = outline[0].Children[0];
 
 		Assert.AreEqual(DocumentSymbolKind.String, oneA.Kind);
-		Assert.AreEqual("## One A", oneA.Range?.GetText(Text));
-		Assert.AreEqual("## One A", oneA.SelectionRange?.GetText(Text));
+		Assert.AreEqual("## One A", oneA.Range?.GetText(text));
+		Assert.AreEqual("## One A", oneA.SelectionRange?.GetText(text));
 	}
 
 	[TestMethod]
 	public async Task ASetextHeading_IsSelectedByItsFirstLine_AndCoversBothLines()
 	{
-		const string Text = "Title\n=====\n\ntext";
+		const string text = "Title\n=====\n\ntext";
 
-		DocumentSymbol heading = (await OutlineOfAsync(Text)).Single();
+		DocumentSymbol heading = (await OutlineOfAsync(text)).Single();
 
-		Assert.AreEqual("Title", heading.SelectionRange?.GetText(Text));
-		Assert.AreEqual("Title\n=====", heading.Range?.GetText(Text));
+		Assert.AreEqual("Title", heading.SelectionRange?.GetText(text));
+		Assert.AreEqual("Title\n=====", heading.Range?.GetText(text));
 	}
 
 	[TestMethod]
 	public async Task AHeadingThatARepeatingCodeBlockPrecedes_IsFoundAtItsOwnPlace()
 	{
-		const string Text = "Intro\n\n```md\n# Same\n```\n\n# Same\n";
+		const string text = "Intro\n\n```md\n# Same\n```\n\n# Same\n";
 
-		DocumentSymbol heading = (await OutlineOfAsync(Text)).Single();
+		DocumentSymbol heading = (await OutlineOfAsync(text)).Single();
 
-		Assert.AreEqual(Text.LastIndexOf("# Same", StringComparison.Ordinal), heading.Range?.Offset);
+		Assert.AreEqual(text.LastIndexOf("# Same", StringComparison.Ordinal), heading.Range?.Offset);
 	}
 
 	[TestMethod]
 	public async Task Headings_InsideQuotesListsAndTables_AreListedToo()
 	{
-		const string Text = "> # Quoted\n\n- # Listed\n\n| A |\n| --- |\n| b |\n\n# Last\n";
+		const string text = "> # Quoted\n\n- # Listed\n\n| A |\n| --- |\n| b |\n\n# Last\n";
 
-		IReadOnlyList<DocumentSymbol> outline = await OutlineOfAsync(Text);
+		IReadOnlyList<DocumentSymbol> outline = await OutlineOfAsync(text);
 
 		Assert.AreEqual("Quoted\nListed\nLast\n", Describe(outline));
-		Assert.AreEqual("# Listed", outline[1].Range?.GetText(Text));
+		Assert.AreEqual("# Listed", outline[1].Range?.GetText(text));
 	}
 
 	[TestMethod]
 	public async Task AHeadingName_ReadsTheTextOfItsInlinesWithoutTheirMarks()
 	{
-		const string Text = "# A **bold** `code` [link](https://example.com) ~~gone~~\n";
-		Assert.AreEqual("A bold code link gone", (await OutlineOfAsync(Text)).Single().Name);
+		const string text = "# A **bold** `code` [link](https://example.com) ~~gone~~\n";
+		Assert.AreEqual("A bold code link gone", (await OutlineOfAsync(text)).Single().Name);
 	}
 
 	[TestMethod]
 	public async Task OffsetsOfACrLfText_PointIntoThatText()
 	{
-		const string Text = "# One\r\n\r\ntext\r\n\r\n## Two\r\n";
+		const string text = "# One\r\n\r\ntext\r\n\r\n## Two\r\n";
 
-		DocumentSymbol two = (await OutlineOfAsync(Text)).Single().Children.Single();
+		DocumentSymbol two = (await OutlineOfAsync(text)).Single().Children.Single();
 
-		Assert.AreEqual("## Two", two.Range?.GetText(Text));
+		Assert.AreEqual("## Two", two.Range?.GetText(text));
 	}
 
 	[TestMethod]
 	public async Task TheFilter_NarrowsTheOutlineByName()
 	{
-		const string Text = "# Alpha\n\n## Beta\n\n# Gamma\n";
-		Assert.AreEqual("Alpha\n Beta\n", Describe(await OutlineOfAsync(Text, "bet")));
+		const string text = "# Alpha\n\n## Beta\n\n# Gamma\n";
+		Assert.AreEqual("Alpha\n Beta\n", Describe(await OutlineOfAsync(text, "bet")));
 	}
 
 	[TestMethod]

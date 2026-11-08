@@ -260,14 +260,14 @@ public sealed class TestLayoutGuardTests
 	/// </summary>
 	private static bool IsWildcardIncludeOf(string include, string projectDirectory, string treeDirectory)
 	{
-		const string Suffix = "/**/*.cs";
+		const string suffix = "/**/*.cs";
 
 		string normalized = include.Replace('\\', '/');
 
-		if (!normalized.EndsWith(Suffix, StringComparison.Ordinal))
+		if (!normalized.EndsWith(suffix, StringComparison.Ordinal))
 			return false;
 
-		string folder = Path.GetFullPath(Path.Combine(projectDirectory, normalized[..^Suffix.Length]));
+		string folder = Path.GetFullPath(Path.Combine(projectDirectory, normalized[..^suffix.Length]));
 
 		return string.Equals(folder.TrimEnd('\\', '/'), treeDirectory.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 	}

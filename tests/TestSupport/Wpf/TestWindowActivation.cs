@@ -55,11 +55,11 @@ internal static class TestWindowActivation
 	private static readonly WindowProcedure s_dropForeignDismissal = DropForeignDismissal;
 
 	[ThreadStatic]
-	private static bool t_isSending;
+	private static bool s_isSending;
 
 	// The procedure that each held window had before the helper installed its own, by window handle.
 	[ThreadStatic]
-	private static Dictionary<IntPtr, IntPtr>? t_procedures;
+	private static Dictionary<IntPtr, IntPtr>? s_procedures;
 
 	private delegate IntPtr WindowProcedure(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
@@ -85,7 +85,7 @@ internal static class TestWindowActivation
 
 		Hold(window, handle);
 
-		t_isSending = true;
+		s_isSending = true;
 
 		try
 		{
@@ -93,7 +93,7 @@ internal static class TestWindowActivation
 		}
 		finally
 		{
-			t_isSending = false;
+			s_isSending = false;
 		}
 	}
 
@@ -119,10 +119,10 @@ internal static class TestWindowActivation
 	// WPF reads the input messages of a window before any hook, so the window gets a procedure of its own that runs ahead of WPF's.
 	private static void InstallProcedure(IntPtr handle)
 	{
-		t_procedures ??= [];
+		s_procedures ??= [];
 
-		if (!t_procedures.ContainsKey(handle))
-			t_procedures[handle] = SetWindowLongPtr(handle, WindowProcedureIndex, Marshal.GetFunctionPointerForDelegate(s_dropForeignDismissal));
+		if (!s_procedures.ContainsKey(handle))
+			s_procedures[handle] = SetWindowLongPtr(handle, WindowProcedureIndex, Marshal.GetFunctionPointerForDelegate(s_dropForeignDismissal));
 	}
 
 	// The deactivation can arrive while WPF still creates the popup window, before the helper's procedure is on it, so the helper drops the close
@@ -170,11 +170,11 @@ internal static class TestWindowActivation
 	// so a button of the real mouse is a user at the desktop, whose click on a topmost popup would close it.
 	private static IntPtr DropForeignDismissal(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam)
 	{
-		IntPtr previous = t_procedures![hWnd];
+		IntPtr previous = s_procedures![hWnd];
 
 		bool isForeign = msg switch
 		{
-			WindowMessageActivate => !t_isSending,
+			WindowMessageActivate => !s_isSending,
 			WindowMessageActivateApp => wParam == IntPtr.Zero,
 			WindowMessageCancelMode => true,
 			WindowMessageKillFocus => !IsOnThisThread(wParam),
@@ -187,7 +187,7 @@ internal static class TestWindowActivation
 			return IntPtr.Zero;
 
 		if (msg == WindowMessageNonClientDestroy)
-			t_procedures.Remove(hWnd);
+			s_procedures.Remove(hWnd);
 
 		return CallWindowProc(previous, hWnd, msg, wParam, lParam);
 	}

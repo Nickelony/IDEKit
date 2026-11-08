@@ -391,8 +391,6 @@ public sealed class StopGateTests
 	{
 		var gate = new StopGate<Task>(_syncRoot);
 
-		static void DoNothing() { }
-
 		Assert.AreSame(DoNothing, gate.Carry(DoNothing));
 	}
 
@@ -534,6 +532,8 @@ public sealed class StopGateTests
 
 		await Task.Yield();
 	}
+
+	private static void DoNothing() { }
 
 	// Begins the stop with a builder that keeps the operations it receives and finishes at once.
 	private static bool BeginStop(StopGate<Task> gate, out IReadOnlyList<Task> operations)

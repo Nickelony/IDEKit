@@ -430,15 +430,15 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Reset_ADottedCommandId_RemovesOverride()
 	{
-		const string CommandId = "editor.save";
+		const string commandId = "editor.save";
 
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(CommandId, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
+			new KeyBindingDescriptor(commandId, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 		]);
 
 		var overrides = new KeyBindingOverrides();
 
-		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = CommandId, Bindings = [SingleStroke("X", KeyModifiers.Control)] });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = commandId, Bindings = [SingleStroke("X", KeyModifiers.Control)] });
 
 		KeyBindingOverrides? saved = null;
 
@@ -454,12 +454,12 @@ public partial class KeyBindingServiceTests
 			catalog: catalog
 		);
 
-		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(CommandId)[0]);
+		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(commandId)[0]);
 
-		KeyBindingOutcome outcome = service.Reset(CommandId);
+		KeyBindingOutcome outcome = service.Reset(commandId);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(CommandId)[0]);
+		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(commandId)[0]);
 		Assert.IsNotNull(saved);
 		Assert.IsEmpty(saved.Entries);
 	}

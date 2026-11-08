@@ -23,9 +23,9 @@ public sealed class MarkdownHeadingFoldingProviderTests
 	[TestMethod]
 	public async Task ASection_RunsToTheLineBeforeTheNextHeadingOfTheSameOrAHigherLevel_WithoutItsBlankLines()
 	{
-		const string Text = "# One\n\ntext\n\n## One A\n\ntext\n\n# Two\n\ntail\n";
+		const string text = "# One\n\ntext\n\n## One A\n\ntext\n\n# Two\n\ntail\n";
 
-		IReadOnlyList<FoldingRange> folds = await FoldsOfAsync(Text);
+		IReadOnlyList<FoldingRange> folds = await FoldsOfAsync(text);
 
 		Assert.AreSequenceEqual(
 			[

@@ -44,11 +44,9 @@ public sealed class AtomicWriteOptionsTests
 	[TestMethod]
 	public void Primitives_WithOneSubstitute_KeepsTheOtherDefaults()
 	{
-		static void Replace(string _1, string _2) { }
+		var primitives = new AtomicFilePrimitives { ReplaceFile = ReplaceNothing };
 
-		var primitives = new AtomicFilePrimitives { ReplaceFile = Replace };
-
-		Assert.AreSame(Replace, primitives.ReplaceFile);
+		Assert.AreSame(ReplaceNothing, primitives.ReplaceFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.MoveFile, primitives.MoveFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.DeleteFile, primitives.DeleteFile);
 		Assert.AreSame(AtomicFilePrimitives.Default.FileExists, primitives.FileExists);
@@ -74,4 +72,6 @@ public sealed class AtomicWriteOptionsTests
 		Assert.IsFalse(AtomicFilePrimitives.Default.FileExists(temp.GetFilePath("missing.txt")));
 		Assert.IsFalse(AtomicFilePrimitives.Default.FileExists(temp.Path));
 	}
+
+	private static void ReplaceNothing(string _1, string _2) { }
 }

@@ -61,7 +61,7 @@ public sealed partial class ImportMapGuardTests
 	[TestMethod]
 	public void TheHostRowsOfTheImportMapNameExactlyWhatNuGetBringsWithTheirPackages()
 	{
-		const string Marker = "NuGet brings";
+		const string markerText = "NuGet brings";
 
 		List<string> violations = [];
 		int hostRows = 0;
@@ -69,7 +69,7 @@ public sealed partial class ImportMapGuardTests
 		foreach (string row in ImportMapRows())
 		{
 			string packages = row.Split('|', StringSplitOptions.TrimEntries)[2];
-			int marker = packages.IndexOf(Marker, StringComparison.Ordinal);
+			int marker = packages.IndexOf(markerText, StringComparison.Ordinal);
 
 			if (marker < 0)
 				continue;
@@ -98,13 +98,13 @@ public sealed partial class ImportMapGuardTests
 				if (!listed.SetEquals(brought))
 				{
 					violations.Add(
-						$"'{string.Join(", ", referenced)}': the row lists [{string.Join(", ", listed.Order(StringComparer.Ordinal))}] after '{Marker}', and the references bring [{string.Join(", ", brought.Order(StringComparer.Ordinal))}]."
+						$"'{string.Join(", ", referenced)}': the row lists [{string.Join(", ", listed.Order(StringComparer.Ordinal))}] after '{markerText}', and the references bring [{string.Join(", ", brought.Order(StringComparer.Ordinal))}]."
 					);
 				}
 			}
 		}
 
-		Assert.IsGreaterThan(0, hostRows, $"No row of the import map says '{Marker}', so no common host names what its packages bring.");
+		Assert.IsGreaterThan(0, hostRows, $"No row of the import map says '{markerText}', so no common host names what its packages bring.");
 
 		Assert.IsEmpty(
 			violations,

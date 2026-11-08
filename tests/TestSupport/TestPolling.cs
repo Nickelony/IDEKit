@@ -15,10 +15,10 @@ internal static class TestPolling
 	private static readonly TimeSpan s_pollInterval = TimeSpan.FromMilliseconds(10);
 
 	/// <summary>The shared timeout for tests that wait on an asynchronous notification or poll for a live result.</summary>
-	internal static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(5);
+	internal static TimeSpan DefaultTimeout { get; } = TimeSpan.FromSeconds(5);
 
 	/// <summary>The shared poll interval for <see cref="WaitForAsync{TResult}"/>.</summary>
-	internal static readonly TimeSpan DefaultPollInterval = TimeSpan.FromMilliseconds(150);
+	internal static TimeSpan DefaultPollInterval { get; } = TimeSpan.FromMilliseconds(150);
 
 	/// <summary>
 	/// The deliberate bounded window used by negative-assertion ("absence") proofs: an operation is performed, the window elapses, and the test
@@ -28,7 +28,7 @@ internal static class TestPolling
 	/// An absence has no completion signal to synchronize on, so this window is for flows that expose no quiescence observation. Keeping the budget
 	/// in one place means every absence proof states the same deliberate policy instead of drifting between literals.
 	/// </remarks>
-	internal static readonly TimeSpan AbsenceWindow = TimeSpan.FromMilliseconds(250);
+	internal static TimeSpan AbsenceWindow { get; } = TimeSpan.FromMilliseconds(250);
 
 	/// <summary>
 	/// Polls <paramref name="condition"/> until it becomes <see langword="true"/> or <paramref name="timeout"/> elapses, then fails the test.
