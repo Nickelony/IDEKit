@@ -226,6 +226,11 @@ public sealed class LatestRequestGate
 		CancellationToken cancellationToken = default
 	)
 	{
+		// The delegates are checked here and not in the async body, so a null one throws from the call and does not fault the returned task.
+		ArgumentNullException.ThrowIfNull(computeAsync);
+		ArgumentNullException.ThrowIfNull(canApply);
+		ArgumentNullException.ThrowIfNull(apply);
+
 		return RunCoreAsync(canAdmit: null, state, computeAsync, canApply, apply, continueOnCapturedContext, onFailure, cancellationToken);
 	}
 
