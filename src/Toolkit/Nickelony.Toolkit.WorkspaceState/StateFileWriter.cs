@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json.Serialization.Metadata;
 using Nickelony.Toolkit.AtomicFiles;
 
@@ -7,18 +8,20 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <remarks>
 /// Every write and update of one file takes the lock of its path, so a store that shares the path with this one, and another thread,
 /// take turns inside the process. An update compares the file with what it read immediately before the publish and reads again when they differ.
-/// A staged file that could not be moved onto the file is moved in a few further attempts, and otherwise kept under the recovery name
-/// of <see cref="StateFileRecovery"/>.
+/// A staged file that could not be moved onto the file is handed to <see cref="StateFileRecovery"/>.
 /// </remarks>
 internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 {
 	private const int MaxUpdateAttempts = 4;
 
-	// The waits between the attempts to move a kept staged file onto the state file. The writer's own retry of a sharing violation precedes
-	// each attempt, so the waits cover a holder that outlasts it.
-	private static readonly TimeSpan[] s_recoveryDelays = [TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300)];
+	// The lock belongs to the path and not to a store, so two stores over the same folder, and two threads, take turns. The path is compared
+	// without regard to case, so two spellings of one file share a lock on a file system that ignores case. On a file system that does not, two
+	// files whose names differ only in case wait for each other, which costs a moment and never a lost update. The set keeps one semaphore for
+	// each state file that the process touched, which is a handful for a workspace.
+	private static readonly ConcurrentDictionary<string, SemaphoreSlim> s_locks = new(StringComparer.OrdinalIgnoreCase);
 
 	private readonly AtomicFileWriter _writer = new(primitives);
+	private readonly StateFileRecovery _recovery = new(primitives);
 
 	/// <summary>Replaces the content of a file, or creates the file and its folder.</summary>
 	/// <param name="stateFolderPath">The folder of the file, which the write creates when it is missing.</param>
@@ -32,7 +35,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 		CancellationToken cancellationToken
 	)
 	{
-		SemaphoreSlim gate = StateFileLockSet.For(filePath);
+		SemaphoreSlim gate = LockOf(filePath);
 
 		if (!await TryEnterAsync(gate, cancellationToken).ConfigureAwait(false))
 			return new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Canceled);
@@ -72,7 +75,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 	)
 		where T : class
 	{
-		SemaphoreSlim gate = StateFileLockSet.For(filePath);
+		SemaphoreSlim gate = LockOf(filePath);
 
 		if (!await TryEnterAsync(gate, cancellationToken).ConfigureAwait(false))
 			return new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Canceled);
@@ -81,7 +84,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 		{
 			for (int attempt = 0; attempt < MaxUpdateAttempts; attempt++)
 			{
-				StateFileRead read = await StateFileReader.ReadAsync(filePath, cancellationToken).ConfigureAwait(false);
+				StateFileReadResult read = await StateFileReader.ReadAsync(filePath, cancellationToken).ConfigureAwait(false);
 				WorkspaceStateReadResult<T> current = StateDocumentCodec.Decode(read.Result, typeInfo);
 
 				switch (current.Outcome)
@@ -125,6 +128,8 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 			gate.Release();
 		}
 	}
+
+	private static SemaphoreSlim LockOf(string filePath) => s_locks.GetOrAdd(filePath, static _ => new SemaphoreSlim(1, 1));
 
 	private static async Task<bool> TryEnterAsync(SemaphoreSlim gate, CancellationToken cancellationToken)
 	{
@@ -201,111 +206,11 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 		AtomicWriteResult written = await _writer.WriteAsync(destinationPath: filePath, content, options, cancellationToken).ConfigureAwait(false);
 
 		if (written is { Outcome: AtomicWriteOutcome.PublishStateUnknown, StagedFilePath: { } stagedPath })
-			return await RecoverAsync(filePath, stagedPath, written.Exception).ConfigureAwait(false);
+			return await _recovery.RecoverAsync(filePath, stagedPath, written.Exception).ConfigureAwait(false);
 
 		if (written.Outcome is AtomicWriteOutcome.Written)
-			RemoveRecoveryFile(filePath);
+			_recovery.RemoveRecoveryFile(filePath);
 
 		return written;
-	}
-
-	// The replace removed the state file and the staged file holds the only copy of the new content. The staged file is moved onto the state file
-	// in a few attempts that do not observe the caller's token, because a cancellation here would leave the file missing. When that fails
-	// the staged file is moved to the recovery name, which every read honors, and the result stays unknown. A file that another writer put at the
-	// path meanwhile is complete, so the staged file is removed and the write is rejected.
-	private async Task<AtomicWriteResult> RecoverAsync(string filePath, string stagedPath, Exception? publishException)
-	{
-		Exception? moveException = null;
-
-		for (int attempt = 0; attempt <= s_recoveryDelays.Length; attempt++)
-		{
-			if (attempt > 0)
-				await Task.Delay(s_recoveryDelays[attempt - 1], CancellationToken.None).ConfigureAwait(false);
-
-			if (primitives.FileExists(filePath))
-			{
-				await DeleteBestEffortAsync(stagedPath).ConfigureAwait(false);
-				return new AtomicWriteResult(AtomicWriteOutcome.Rejected);
-			}
-
-			try
-			{
-				await SharingViolationRetry.RunAsync(() => primitives.MoveFile(stagedPath, filePath), CancellationToken.None).ConfigureAwait(false);
-				RemoveRecoveryFile(filePath);
-
-				return new AtomicWriteResult(AtomicWriteOutcome.Written);
-			}
-			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-			{
-				moveException = exception;
-			}
-		}
-
-		string recoveryPath = StateFileRecovery.PathOf(filePath);
-		List<Exception> causes = [.. new[] { publishException, moveException }.OfType<Exception>()];
-
-		try
-		{
-			await SharingViolationRetry
-				.RunAsync(
-					() =>
-					{
-						if (primitives.FileExists(recoveryPath))
-							primitives.ReplaceFile(stagedPath, recoveryPath);
-						else
-							primitives.MoveFile(stagedPath, recoveryPath);
-					},
-
-					CancellationToken.None
-				)
-				.ConfigureAwait(false);
-
-			return new AtomicWriteResult(
-				AtomicWriteOutcome.PublishStateUnknown,
-
-				new IOException(
-					$"The replace removed '{filePath}' and the new content could not be moved onto it. The content is kept in '{recoveryPath}', which reads use while '{filePath}' is missing.",
-					new AggregateException(causes)
-				)
-			);
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-		{
-			causes.Add(exception);
-
-			return new AtomicWriteResult(
-				AtomicWriteOutcome.PublishStateUnknown,
-
-				new IOException(
-					$"The replace removed '{filePath}' and the new content could not be moved onto it or to '{recoveryPath}'. The content is kept in '{stagedPath}'.",
-					new AggregateException(causes)
-				)
-			);
-		}
-	}
-
-	// The state file was published, so a recovery file beside it holds older content and must not come back if the file is deleted later.
-	private void RemoveRecoveryFile(string filePath)
-	{
-		try
-		{
-			primitives.DeleteFile(StateFileRecovery.PathOf(filePath));
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-		{
-			// A recovery file that stays is harmless while the state file exists, and the next publish removes it again.
-		}
-	}
-
-	private async Task DeleteBestEffortAsync(string path)
-	{
-		try
-		{
-			await SharingViolationRetry.RunAsync(() => primitives.DeleteFile(path), CancellationToken.None).ConfigureAwait(false);
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-		{
-			// The file is a leftover that only costs space, and the result already tells the caller what happened to its write.
-		}
 	}
 }

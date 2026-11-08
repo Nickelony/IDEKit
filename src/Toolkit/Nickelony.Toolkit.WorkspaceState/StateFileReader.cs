@@ -16,20 +16,20 @@ internal static class StateFileReader
 	/// that omits it. A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads
 	/// the state file once more.
 	/// </remarks>
-	internal static async Task<StateFileRead> ReadAsync(string filePath, CancellationToken cancellationToken)
+	internal static async Task<StateFileReadResult> ReadAsync(string filePath, CancellationToken cancellationToken)
 	{
 		WorkspaceStateReadResult<ReadOnlyMemory<byte>> file = await ReadFileAsync(filePath, cancellationToken).ConfigureAwait(false);
 
 		if (file.Outcome is not WorkspaceStateReadOutcome.Missing)
-			return new StateFileRead(file, FromRecovery: false);
+			return new StateFileReadResult(file, FromRecovery: false);
 
 		WorkspaceStateReadResult<ReadOnlyMemory<byte>> recovery = await ReadFileAsync(StateFileRecovery.PathOf(filePath), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (recovery.Outcome is not WorkspaceStateReadOutcome.Missing)
-			return new StateFileRead(recovery, FromRecovery: true);
+			return new StateFileReadResult(recovery, FromRecovery: true);
 
-		return new StateFileRead(await ReadFileAsync(filePath, cancellationToken).ConfigureAwait(false), FromRecovery: false);
+		return new StateFileReadResult(await ReadFileAsync(filePath, cancellationToken).ConfigureAwait(false), FromRecovery: false);
 	}
 
 	/// <summary>Reads a whole file.</summary>

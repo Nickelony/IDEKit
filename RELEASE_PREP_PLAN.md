@@ -99,7 +99,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **3.5 (AC-A4)** `CommandRun.cs` is split into one file per type.
 - [x] **3.6 (SF-X1, XC-33)** CodeKit's `FileSystemPrimitives` builds its atomic primitives from
   `AtomicFilePrimitives.Default` instead of redeclaring the default lambdas.
-- [ ] **3.7 (SF-A1, SF-A2, SF-N1)** The recovery procedure moves from `StateFileWriter` to `StateFileRecovery`,
+- [x] **3.7 (SF-A1, SF-A2, SF-N1)** The recovery procedure moves from `StateFileWriter` to `StateFileRecovery`,
   `StateFileLockSet` folds into `StateFileWriter`, and `StateFileRead` becomes `StateFileReadResult`.
 - [ ] **3.8 (LF-8)** `LocalPath` holds the rules it only forwarded to `LocalPathRules` (CONVENTIONS K4), and
   `LocalPathRules` keeps only what other types share.

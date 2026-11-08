@@ -200,7 +200,7 @@ public sealed class WorkspaceStateStore
 
 		StateFileNames.ValidateFile(fileName, nameof(fileName));
 
-		StateFileRead read = await StateFileReader.ReadAsync(FilePathOf(fileName), cancellationToken).ConfigureAwait(false);
+		StateFileReadResult read = await StateFileReader.ReadAsync(FilePathOf(fileName), cancellationToken).ConfigureAwait(false);
 
 		return StateDocumentCodec.Decode(read.Result, typeInfo);
 	}

@@ -5,4 +5,4 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <param name="FromRecovery">
 /// <see langword="true"/> when the file was missing and <paramref name="Result"/> describes its recovery file; otherwise, <see langword="false"/>.
 /// </param>
-internal readonly record struct StateFileRead(WorkspaceStateReadResult<ReadOnlyMemory<byte>> Result, bool FromRecovery);
+internal readonly record struct StateFileReadResult(WorkspaceStateReadResult<ReadOnlyMemory<byte>> Result, bool FromRecovery);

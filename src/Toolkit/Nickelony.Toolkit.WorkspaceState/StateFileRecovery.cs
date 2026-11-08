@@ -1,16 +1,22 @@
+using Nickelony.Toolkit.AtomicFiles;
+
 namespace Nickelony.Toolkit.WorkspaceState;
 
-/// <summary>Names the recovery copy of a state file, which keeps the new content when the staged file could not be moved onto the file.</summary>
+/// <summary>Names the recovery copy of a state file and keeps the new content there when the staged file could not be moved onto the file.</summary>
 /// <remarks>
 /// A publish that replaces a state file can remove the old file and then fail to move the staged file onto the freed name. The store then keeps
 /// the staged file, the only copy of the new content, beside the state file under the recovery name, which every read honors. The name is the file
 /// name plus a fixed suffix, because every process and every version that opens the folder must agree on it without a shared configuration,
 /// and a temporary name would be invisible to them. A host cannot name a state file with the suffix.
 /// </remarks>
-internal static class StateFileRecovery
+internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 {
 	/// <summary>The suffix that the recovery file of a state file carries.</summary>
 	internal const string Suffix = ".recovered";
+
+	// The waits between the attempts to move a kept staged file onto the state file. The writer's own retry of a sharing violation precedes
+	// each attempt, so the waits cover a holder that outlasts it.
+	private static readonly TimeSpan[] s_recoveryDelays = [TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300)];
 
 	/// <summary>Returns the path of the recovery file of a state file.</summary>
 	/// <param name="filePath">The normalized path of the state file.</param>
@@ -19,4 +25,104 @@ internal static class StateFileRecovery
 	/// <summary>Determines whether a file name is the name of a recovery file, which a host cannot use for a state file.</summary>
 	/// <param name="fileName">The name of a file in the state folder.</param>
 	internal static bool IsRecoveryName(string fileName) => fileName.EndsWith(Suffix, StringComparison.OrdinalIgnoreCase);
+
+	// The replace removed the state file and the staged file holds the only copy of the new content. The staged file is moved onto the state file
+	// in a few attempts that do not observe the caller's token, because a cancellation here would leave the file missing. When that fails
+	// the staged file is moved to the recovery name, which every read honors, and the result stays unknown. A file that another writer put at the
+	// path meanwhile is complete, so the staged file is removed and the write is rejected.
+	internal async Task<AtomicWriteResult> RecoverAsync(string filePath, string stagedPath, Exception? publishException)
+	{
+		Exception? moveException = null;
+
+		for (int attempt = 0; attempt <= s_recoveryDelays.Length; attempt++)
+		{
+			if (attempt > 0)
+				await Task.Delay(s_recoveryDelays[attempt - 1], CancellationToken.None).ConfigureAwait(false);
+
+			if (primitives.FileExists(filePath))
+			{
+				await DeleteBestEffortAsync(stagedPath).ConfigureAwait(false);
+				return new AtomicWriteResult(AtomicWriteOutcome.Rejected);
+			}
+
+			try
+			{
+				await SharingViolationRetry.RunAsync(() => primitives.MoveFile(stagedPath, filePath), CancellationToken.None).ConfigureAwait(false);
+				RemoveRecoveryFile(filePath);
+
+				return new AtomicWriteResult(AtomicWriteOutcome.Written);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+			{
+				moveException = exception;
+			}
+		}
+
+		string recoveryPath = StateFileRecovery.PathOf(filePath);
+		List<Exception> causes = [.. new[] { publishException, moveException }.OfType<Exception>()];
+
+		try
+		{
+			await SharingViolationRetry
+				.RunAsync(
+					() =>
+					{
+						if (primitives.FileExists(recoveryPath))
+							primitives.ReplaceFile(stagedPath, recoveryPath);
+						else
+							primitives.MoveFile(stagedPath, recoveryPath);
+					},
+
+					CancellationToken.None
+				)
+				.ConfigureAwait(false);
+
+			return new AtomicWriteResult(
+				AtomicWriteOutcome.PublishStateUnknown,
+
+				new IOException(
+					$"The replace removed '{filePath}' and the new content could not be moved onto it. The content is kept in '{recoveryPath}', which reads use while '{filePath}' is missing.",
+					new AggregateException(causes)
+				)
+			);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			causes.Add(exception);
+
+			return new AtomicWriteResult(
+				AtomicWriteOutcome.PublishStateUnknown,
+
+				new IOException(
+					$"The replace removed '{filePath}' and the new content could not be moved onto it or to '{recoveryPath}'. The content is kept in '{stagedPath}'.",
+					new AggregateException(causes)
+				)
+			);
+		}
+	}
+
+	// The state file was published, so a recovery file beside it holds older content and must not come back if the file is deleted later.
+	internal void RemoveRecoveryFile(string filePath)
+	{
+		try
+		{
+			primitives.DeleteFile(StateFileRecovery.PathOf(filePath));
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// A recovery file that stays is harmless while the state file exists, and the next publish removes it again.
+		}
+	}
+
+	private async Task DeleteBestEffortAsync(string path)
+	{
+		try
+		{
+			await SharingViolationRetry.RunAsync(() => primitives.DeleteFile(path), CancellationToken.None).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The file is a leftover that only costs space, and the result already tells the caller what happened to its write.
+		}
+	}
 }
