@@ -41,6 +41,76 @@ public sealed class ProcessRunnerRealProcessTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
+	public void Run_MissingExecutable_ReportsStartFailedWithTheWin32Exception()
+	{
+		var runner = new ProcessRunner();
+
+		ProcessRunResult result = runner.Run(TestRequests.Default with { FileName = MissingPath() }, TestContext.CancellationToken);
+
+		Assert.AreEqual(ProcessRunOutcome.StartFailed, result.Outcome);
+		Assert.IsInstanceOfType<Win32Exception>(result.Exception);
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.ProcessId);
+		Assert.IsNull(result.ExitCode);
+	}
+
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public async Task RunAsync_MissingExecutable_ReportsStartFailedWithTheWin32Exception()
+	{
+		var runner = new ProcessRunner();
+
+		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { FileName = MissingPath() }, TestContext.CancellationToken);
+
+		Assert.AreEqual(ProcessRunOutcome.StartFailed, result.Outcome);
+		Assert.IsInstanceOfType<Win32Exception>(result.Exception);
+		Assert.IsFalse(result.Succeeded);
+	}
+
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public void Run_MissingWorkingDirectory_ReportsStartFailedWithTheWin32Exception()
+	{
+		var runner = new ProcessRunner();
+
+		ProcessRunResult result = runner.Run(
+			TestRequests.Default with
+			{
+				FileName = TestCommands.ShellFileName,
+				RawArguments = TestCommands.Echo("never runs"),
+				WorkingDirectory = MissingPath(),
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(ProcessRunOutcome.StartFailed, result.Outcome);
+		Assert.IsInstanceOfType<Win32Exception>(result.Exception);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public void Run_ShellExecuteOfAMissingFile_ReportsStartFailedWithTheWin32Exception()
+	{
+		var runner = new ProcessRunner();
+
+		ProcessRunResult result = runner.Run(
+			TestRequests.Default with
+			{
+				FileName = MissingPath() + ".txt",
+				UseShellExecute = true,
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(ProcessRunOutcome.StartFailed, result.Outcome);
+		Assert.IsInstanceOfType<Win32Exception>(result.Exception);
+	}
+
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
 	public void Run_RealProcessOutputBeyondTheCaptureBound_ReportsBoundedTruncatedOutput()
 	{
 		var runner = new ProcessRunner(new ProcessRunnerOptions { MaxCapturedCharactersPerStream = 8 });
@@ -442,6 +512,10 @@ public sealed class ProcessRunnerRealProcessTests
 			DeleteMarkerQuietly(finishedMarkerPath);
 		}
 	}
+
+	/// <summary>Creates an absolute path that names nothing.</summary>
+	/// <returns>A path under the temporary folder that does not exist.</returns>
+	private static string MissingPath() => Path.Combine(Path.GetTempPath(), "NickelonyProcessesMissing_" + Guid.NewGuid().ToString("N"));
 
 	/// <summary>Requires an observed exit code and returns it.</summary>
 	/// <param name="result">The run result.</param>

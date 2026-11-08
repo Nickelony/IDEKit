@@ -56,7 +56,20 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		if (cancellationToken.IsCancellationRequested)
 			return new ProcessRunResult { Outcome = ProcessRunOutcome.CanceledBeforeStart };
 
-		using IProcessHandle? process = _handleFactory.Create(request, _options);
+		IProcessHandle? created;
+
+		try
+		{
+			created = _handleFactory.Create(request, _options);
+		}
+		catch (Win32Exception exception)
+		{
+			// The operating system refused the launch, such as a missing executable or working directory or a denied access.
+			// Every other start failure is a misuse or an unsupported platform, which the caller must see as an exception.
+			return new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed, Exception = exception };
+		}
+
+		using IProcessHandle? process = created;
 
 		if (process is null)
 		{

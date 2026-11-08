@@ -81,8 +81,15 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 | `Exited` | The process exited and the exit was observed. |
 | `TimedOut` | The timeout ended the wait, and termination was attempted. |
 | `Canceled` | Cancellation ended the wait, and termination was attempted. |
+| `StartFailed` | The operating system refused to start the process, and nothing was launched. `Exception` holds the `Win32Exception`. |
 
 `ExitCode` is `null` when the exit was not observed.
+
+A `Win32Exception` from the start, such as a missing executable or working directory or a denied access, is a result
+and not an exception, so a host reads `Outcome` and `Exception` instead of wrapping the call in a `try`. Any other
+start failure still throws: `InvalidOperationException` when the operating system reports a failure and
+`PlatformNotSupportedException` when the platform cannot start processes. `IProcessLauncher.Start` throws the
+`Win32Exception`, because it has no result to put it in.
 
 `Run` and `RunAsync` dispose the process handle before they return, and disposal does not terminate the process.
 A `TimedOut` or `Canceled` run whose termination was not confirmed within the termination grace period can

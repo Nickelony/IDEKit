@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text;
@@ -288,6 +289,47 @@ public sealed class ProcessRunnerTests
 	{
 		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => throw new InvalidOperationException("process start failed")));
 		Assert.ThrowsExactly<InvalidOperationException>(() => runner.Run(TestRequests.Default, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public void Run_PlatformNotSupportedOnStart_Propagates()
+	{
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => throw new PlatformNotSupportedException("no process support")));
+		Assert.ThrowsExactly<PlatformNotSupportedException>(() => runner.Run(TestRequests.Default, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public void Run_Win32ExceptionOnStart_ReportsStartFailedWithTheException()
+	{
+		var failure = new Win32Exception(2, "The system cannot find the file specified.");
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => throw failure));
+
+		ProcessRunResult result = runner.Run(TestRequests.Default, TestContext.CancellationToken);
+
+		Assert.AreEqual(ProcessRunOutcome.StartFailed, result.Outcome);
+		Assert.AreSame(failure, result.Exception);
+		Assert.IsNull(result.ExitCode);
+		Assert.IsNull(result.ProcessId);
+		Assert.IsFalse(result.Succeeded);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_Win32ExceptionOnStart_ReportsStartFailedWithTheException()
+	{
+		var failure = new Win32Exception(5, "Access is denied.");
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => throw failure));
+
+		ProcessRunResult result = await runner.RunAsync(TestRequests.Default, TestContext.CancellationToken);
+
+		Assert.AreEqual(ProcessRunOutcome.StartFailed, result.Outcome);
+		Assert.AreSame(failure, result.Exception);
+	}
+
+	[TestMethod]
+	public void Start_Win32ExceptionOnStart_Propagates()
+	{
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => throw new Win32Exception(2)));
+		Assert.ThrowsExactly<Win32Exception>(() => runner.Start(TestRequests.Default));
 	}
 
 	[TestMethod]

@@ -330,6 +330,12 @@ public sealed record ProcessRunResult
 	/// </remarks>
 	public int? ProcessId { get; init; }
 
+	/// <summary>The exception that stopped the process from starting, or <see langword="null"/> when the process started.</summary>
+	/// <remarks>
+	/// The value is set exactly when <see cref="Outcome"/> is <see cref="ProcessRunOutcome.StartFailed"/>.
+	/// </remarks>
+	public Exception? Exception { get; init; }
+
 	/// <summary>Indicates whether the process ran to completion and reported a zero exit code.</summary>
 	/// <remarks>
 	/// The convenience is equivalent to <c>Outcome == ProcessRunOutcome.Exited &amp;&amp; ExitCode == 0</c>; it is <see langword="false"/>
@@ -375,9 +381,11 @@ public sealed record ProcessRunResult
 	/// without copying the text.
 	/// </remarks>
 	public override string ToString() =>
-		$"ProcessRunResult {{ Outcome = {Outcome}, ExitCode = {DescribeNullableInt(ExitCode)}, ProcessId = {DescribeNullableInt(ProcessId)}, StandardOutput = {DescribeCapture(StandardOutput, StandardOutputTruncated)}, StandardError = {DescribeCapture(StandardError, StandardErrorTruncated)} }}";
+		$"ProcessRunResult {{ Outcome = {Outcome}, ExitCode = {DescribeNullableInt(ExitCode)}, ProcessId = {DescribeNullableInt(ProcessId)}, StandardOutput = {DescribeCapture(StandardOutput, StandardOutputTruncated)}, StandardError = {DescribeCapture(StandardError, StandardErrorTruncated)}, Exception = {DescribeException(Exception)} }}";
 
 	private static string DescribeNullableInt(int? value) => value is { } present ? present.ToString(CultureInfo.InvariantCulture) : "null";
+
+	private static string DescribeException(Exception? exception) => exception is null ? "null" : $"{exception.GetType().Name}: {exception.Message}";
 
 	private static string DescribeCapture(string? capture, bool truncated) =>
 		capture is null ? "null" : $"<{capture.Length.ToString(CultureInfo.InvariantCulture)} chars{(truncated ? ", truncated" : string.Empty)}>";
@@ -416,4 +424,10 @@ public enum ProcessRunOutcome
 	/// when the termination could not be confirmed.
 	/// </summary>
 	Canceled = 4,
+
+	/// <summary>
+	/// The operating system refused to start the process, such as when the executable or the working directory does not exist or access is denied.
+	/// Nothing was launched, and <see cref="ProcessRunResult.Exception"/> holds the <see cref="System.ComponentModel.Win32Exception"/>.
+	/// </summary>
+	StartFailed = 5,
 }

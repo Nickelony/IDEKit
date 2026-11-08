@@ -41,6 +41,22 @@ public sealed class ProcessRunResultTests
 	}
 
 	[TestMethod]
+	public void ToString_StartFailure_ReportsTheException()
+	{
+		var result = new ProcessRunResult
+		{
+			Outcome = ProcessRunOutcome.StartFailed,
+			Exception = new InvalidOperationException("no such tool"),
+		};
+
+		string summary = result.ToString();
+
+		Assert.Contains("Outcome = StartFailed", summary);
+		Assert.Contains("Exception = InvalidOperationException: no such tool", summary);
+		Assert.Contains("Exception = null", new ProcessRunResult { Outcome = ProcessRunOutcome.Exited }.ToString());
+	}
+
+	[TestMethod]
 	public void Succeeded_ExitedWithZeroExitCode_IsTrue()
 	{
 		var result = new ProcessRunResult { Outcome = ProcessRunOutcome.Exited, ExitCode = 0 };
@@ -56,6 +72,7 @@ public sealed class ProcessRunResultTests
 		Assert.IsFalse(new ProcessRunResult { Outcome = ProcessRunOutcome.Canceled }.Succeeded);
 		Assert.IsFalse(new ProcessRunResult { Outcome = ProcessRunOutcome.CanceledBeforeStart }.Succeeded);
 		Assert.IsFalse(new ProcessRunResult { Outcome = ProcessRunOutcome.NoProcessHandle }.Succeeded);
+		Assert.IsFalse(new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed }.Succeeded);
 	}
 
 	[TestMethod]

@@ -40,6 +40,7 @@ internal sealed class SampleProcessRunner
 
 			ProcessRunOutcome.TimedOut => "The command did not finish within 10 seconds.",
 			ProcessRunOutcome.Canceled or ProcessRunOutcome.CanceledBeforeStart => "The command was canceled.",
+			ProcessRunOutcome.StartFailed => $"The command could not be started: {result.Exception?.Message}",
 			_ => $"The command produced no process: {result.Outcome}.",
 		};
 	}

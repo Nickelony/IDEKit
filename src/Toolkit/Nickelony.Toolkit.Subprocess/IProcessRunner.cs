@@ -14,14 +14,17 @@ public interface IProcessRunner
 	/// The request combines settings the launch mechanism cannot honor, such as shell execution with redirection or environment overrides,
 	/// both argument shapes set, or an output encoding without the matching redirection. The request is rejected before anything is launched.
 	/// </exception>
-	/// <exception cref="System.ComponentModel.Win32Exception">
-	/// The process could not be started, such as when the executable does not exist.
-	/// </exception>
 	/// <exception cref="InvalidOperationException">The operating system reported a failure while starting or waiting for the process.</exception>
+	/// <exception cref="PlatformNotSupportedException">The platform cannot start the process.</exception>
 	/// <remarks>
 	/// <para>
 	/// This method blocks the calling thread; prefer <see cref="RunAsync"/> when the caller can await. The process handle is disposed
 	/// before this method returns.
+	/// </para>
+	/// <para>
+	/// A start that the operating system refuses, such as a missing executable or working directory or a denied access, is reported as
+	/// <see cref="ProcessRunOutcome.StartFailed"/>, with the <see cref="System.ComponentModel.Win32Exception"/> in
+	/// <see cref="ProcessRunResult.Exception"/>. Nothing was launched.
 	/// </para>
 	/// <para>
 	/// Cancellation is reported as an outcome instead of an exception: a token that is already canceled when the call
@@ -53,10 +56,8 @@ public interface IProcessRunner
 	/// The request combines settings the launch mechanism cannot honor, such as shell execution with redirection or environment overrides,
 	/// both argument shapes set, or an output encoding without the matching redirection. The request is rejected before anything is launched.
 	/// </exception>
-	/// <exception cref="System.ComponentModel.Win32Exception">
-	/// The process could not be started, such as when the executable does not exist.
-	/// </exception>
 	/// <exception cref="InvalidOperationException">The operating system reported a failure while starting or waiting for the process.</exception>
+	/// <exception cref="PlatformNotSupportedException">The platform cannot start the process.</exception>
 	/// <remarks>
 	/// The wait, termination, output-capture, and cancellation behavior matches <see cref="Run"/>. The configured timeout is enforced with a deadline
 	/// so the waited time does not drift, and the process handle is disposed before the returned task completes.

@@ -40,6 +40,7 @@ Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 4 -> Nickelony.Toolkit
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.CanceledBeforeStart = 1 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Exited = 2 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.NoProcessHandle = 0 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.StartFailed = 5 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.TimedOut = 3 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunRequest
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunRequest!
@@ -72,6 +73,8 @@ Nickelony.Toolkit.Subprocess.ProcessRunRequest.WorkingDirectory.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunResult
 Nickelony.Toolkit.Subprocess.ProcessRunResult.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
 Nickelony.Toolkit.Subprocess.ProcessRunResult.Equals(Nickelony.Toolkit.Subprocess.ProcessRunResult? other) -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.Subprocess.ProcessRunResult.Exception.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunResult.ExitCode.get -> int?
 Nickelony.Toolkit.Subprocess.ProcessRunResult.ExitCode.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunResult.Outcome.get -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
