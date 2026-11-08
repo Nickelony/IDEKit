@@ -16,6 +16,13 @@ public sealed class LocalPathTests
 	}
 
 	[TestMethod]
+	public void Normalize_ResolvesDotSegments()
+	{
+		string path = Path.Combine(Path.Combine(s_directory, "a", ".."), "b");
+		Assert.AreEqual(Path.Combine(Path.GetFullPath(s_directory), "b"), LocalPath.Normalize(path));
+	}
+
+	[TestMethod]
 	public void Normalize_PreservesTheInputCasing()
 	{
 		string normalized = LocalPath.Normalize(Path.Combine(s_directory, "MiXed.Ext"));
@@ -36,8 +43,13 @@ public sealed class LocalPathTests
 	[TestMethod]
 	[DataRow("")]
 	[DataRow("   ")]
-	public void Normalize_BlankPath_ThrowsArgumentException(string blankPath) =>
-		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.Normalize(blankPath));
+	public void Normalize_BlankPath_ThrowsArgumentExceptionThatNamesThePathAndSaysEmpty(string blankPath)
+	{
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => LocalPath.Normalize(blankPath));
+
+		Assert.AreEqual("path", exception.ParamName);
+		Assert.Contains("must not be empty", exception.Message);
+	}
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]

@@ -26,7 +26,7 @@ public static class LocalPath
 	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path that the operating system resolves
 	/// to a device (<c>c:\NUL</c>) throw. The check asks the operating system and keeps no list of device names.
 	/// </remarks>
-	public static string Normalize(string path) => LocalPathRules.Normalize(path);
+	public static string Normalize(string path) => Normalize(path, nameof(path));
 
 	/// <summary>Tries to normalize a local path without throwing for invalid input.</summary>
 	/// <param name="path">The path to normalize.</param>
@@ -35,7 +35,23 @@ public static class LocalPath
 	/// <see langword="true"/> when the path is fully qualified and could be normalized;
 	/// <see langword="false"/> for a <see langword="null"/>, blank, relative, or unnormalizable path.
 	/// </returns>
-	public static bool TryNormalize(string? path, out string normalizedPath) => LocalPathRules.TryNormalize(path, out normalizedPath);
+	public static bool TryNormalize(string? path, out string normalizedPath)
+	{
+		normalizedPath = string.Empty;
+
+		if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
+			return false;
+
+		try
+		{
+			normalizedPath = Normalize(path, nameof(path));
+			return true;
+		}
+		catch (Exception exception) when (exception is ArgumentException or IOException or NotSupportedException)
+		{
+			return false;
+		}
+	}
 
 	/// <summary>Validates and normalizes a list of root folders.</summary>
 	/// <param name="rootPaths">The root folders to normalize.</param>
@@ -62,7 +78,32 @@ public static class LocalPath
 		[CallerArgumentExpression(nameof(rootPaths))] string? rootPathsExpression = null
 	)
 	{
-		return LocalPathRules.NormalizeRoots(rootPaths, comparison.Comparer, rootPathsExpression ?? nameof(rootPaths));
+		string paramName = rootPathsExpression ?? nameof(rootPaths);
+
+		ArgumentNullException.ThrowIfNull(rootPaths, paramName);
+
+		string[] normalizedRootPaths = new string[rootPaths.Count];
+		var seenRootPaths = new HashSet<string>(comparison.Comparer);
+
+		for (int i = 0; i < rootPaths.Count; i++)
+		{
+			string rootPath = rootPaths[i];
+
+			if (string.IsNullOrWhiteSpace(rootPath))
+				throw new ArgumentException("Root folder paths must not be null, empty, or whitespace-only.", paramName);
+
+			if (!Path.IsPathFullyQualified(rootPath))
+				throw new ArgumentException($"The root folder path '{rootPath}' must be fully qualified.", paramName);
+
+			string normalizedRootPath = Normalize(rootPath, paramName);
+
+			if (!seenRootPaths.Add(normalizedRootPath))
+				throw new ArgumentException($"The root folder list contains the duplicate path '{normalizedRootPath}'.", paramName);
+
+			normalizedRootPaths[i] = normalizedRootPath;
+		}
+
+		return normalizedRootPaths;
 	}
 
 	/// <summary>Determines whether a normalized path is a directory itself or lies beneath it.</summary>
@@ -248,5 +289,40 @@ public static class LocalPath
 		}
 
 		return normalizedFolder;
+	}
+
+	// Normalizes a path and reports paramName in the exceptions, so a list of roots names the caller's own parameter.
+	private static string Normalize(string path, string paramName)
+	{
+		ArgumentNullException.ThrowIfNull(path, paramName);
+
+		if (string.IsNullOrWhiteSpace(path))
+			throw new ArgumentException("The path must not be empty.", paramName);
+
+		if (!Path.IsPathFullyQualified(path))
+			throw new ArgumentException("The path must be fully qualified.", paramName);
+
+		string unifiedPath =
+			Path.DirectorySeparatorChar == Path.AltDirectorySeparatorChar
+				? path
+				: path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+
+		string fullPath = Path.GetFullPath(unifiedPath);
+
+		if (OperatingSystem.IsWindows())
+			ThrowIfNotAFilePathOnWindows(fullPath);
+
+		return Path.TrimEndingDirectorySeparator(fullPath);
+	}
+
+	// GetFullPath resolves a reserved name such as c:\NUL to \\.\NUL, so the prefix tells a device from a file. The root holds the volume
+	// identifier, so a colon after it separates a stream name.
+	private static void ThrowIfNotAFilePathOnWindows(string fullPath)
+	{
+		if (fullPath.StartsWith(@"\\.\", StringComparison.Ordinal))
+			throw new NotSupportedException("The path names a device, which is not a file path.");
+
+		if (fullPath.AsSpan(Path.GetPathRoot(fullPath)?.Length ?? 0).Contains(':'))
+			throw new NotSupportedException("The path contains a colon that is not part of a volume identifier.");
 	}
 }

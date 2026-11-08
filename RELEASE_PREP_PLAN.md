@@ -26,14 +26,24 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - **D4.** A recovery capture reuses the fingerprint of an unchanged entry when its length and last write time match and
   that write time is older than the start of the capture that produced it by at least two seconds. A newer write time,
   which a coarse file-system clock can hide, is fingerprinted again. The guide states the trade-off (PF-1).
-- **D5.** Symlink and read-only destinations keep today's behavior and are documented; resolving a link target is in
-  the handoff (SF-2, SF-3).
+- **D5.** Read-only destinations keep today's behavior and are documented (SF-3); D8 settles symlinks.
 - **D6.** On Windows the directory enumeration reports the length and write time that the directory index holds, and
   NTFS updates that index lazily for a file written through a handle that is still open, so the enumeration can show an
   old length and time. A capture therefore confirms a reuse candidate with a stat of the file (one
   `GetFileAttributesEx`, as `FileInfo` does) before it reuses the held fingerprint; a file that is not a reuse candidate
   is fingerprinted anyway. On Unix the enumeration's length and time come from `lstat` and are current, so no extra stat
   is needed.
+
+- **D7.** The handoff's calls are settled: `FuzzyMatcher` and the filter-mode names stay, because subsequence matching
+  is what "fuzzy" means in a picker and a rename moves every adopter; `KeyBindingOutcome.Unspecified` stays as the
+  zero-value guard that `EnumValueStabilityTests` pins; no result type gains `Succeeded`, because `Outcome` already says
+  it without a per-type meaning to agree on; the MCP pipe keeps admitting the token owner, because a second elevated
+  administrator already controls the machine; a failed run keeps sending its exception message, and the threat model
+  says so; the first capture keeps hashing every file, and PROVIDER-36 keeps that cost.
+- **D8.** `AtomicFileWriter` writes through a symbolic link: it resolves the destination to its final target and stages
+  and publishes beside that target, so a linked file keeps its link on every platform (SF-2).
+- **D9.** The key-binding adapters cancel a pending chord when the attached element loses focus or its window
+  deactivates, so a chord never completes in a place the user did not start it (KB-18).
 
 ## Batch 1 - Release holds and correctness
 
@@ -101,8 +111,9 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   `AtomicFilePrimitives.Default` instead of redeclaring the default lambdas.
 - [x] **3.7 (SF-A1, SF-A2, SF-N1)** The recovery procedure moves from `StateFileWriter` to `StateFileRecovery`,
   `StateFileLockSet` folds into `StateFileWriter`, and `StateFileRead` becomes `StateFileReadResult`.
-- [ ] **3.8 (LF-8)** `LocalPath` holds the rules it only forwarded to `LocalPathRules` (CONVENTIONS K4), and
+- [x] **3.8 (LF-8)** `LocalPath` holds the rules it only forwarded to `LocalPathRules` (CONVENTIONS K4), and
   `LocalPathRules` keeps only what other types share.
+  Status: LocalPathRules is deleted, because the one member another type used (the case default) moved into LocalPathComparisonPolicy; its tests moved into LocalPathTests.
 - [ ] **3.9 (QP-T1)** A test in each QuickPick engine test project shows a 1,000-row list realizes only the visible rows.
 - [ ] **3.10 (SF-T2, SF-T3)** AtomicFiles tests cover a read-only destination on Windows and the absence of a staged file
   after a failed publish.
@@ -135,10 +146,34 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   descriptions use "UI-framework-neutral".
 - [ ] **4.14 (QP-D4, AC-D4)** The hard sentence of `docs/QuickPickGuide.md` is rewritten, and the AsyncCoordination
   readme drops its type inventory.
+- [ ] **4.15 (AC-S3)** The threat model of `docs/CommandsGuide.md` says a failed run sends its exception message to the
+  agent (D7).
+- [ ] **4.16 (REPO-40)** `docs/KeyBindingContextDesign.md` keeps its rationale and rejected alternatives and drops the
+  sections that restate signatures, XML docs and internal member names; `BACKLOG.md` REPO-40 is deleted.
+
+## Batch 5 - Handoff items worth doing
+
+- [ ] **5.1 (SF-2, D8)** `AtomicFileWriter` resolves a symbolic-link destination to its final target before staging;
+  tests cover a linked destination (on Unix, and on Windows when the process may create links); the 1.7 text of
+  `docs/AtomicFilesGuide.md` and `BACKLOG.md` WS-60 follow.
+- [ ] **5.2 (PF-2)** `QuickPickRanker` keeps only the top `MaxItemCount` rows per pass and breaks ties with a value it
+  computes while scoring, so `TryMatch` runs for the shown rows alone; the existing ordering tests stay green, the harness
+  re-measures a loose query over 50,000 items, and `BACKLOG.md` CORE-30 is reworded or deleted.
+- [ ] **5.3 (KB-18, D9)** Both key-binding adapters cancel a pending chord on focus loss and window deactivation; tests
+  in each adapter's test project; the key-bindings guide says so.
+- [ ] **5.4 (KB-1, KB-2)** `KeyBindingDispatcher` treats a pending chord at `KeyChord.MaxStrokeCount` strokes as no prefix,
+  so a custom resolver cannot make it throw, with a test; the `KeyBindingService` comment on a concurrent `Validate` says
+  what it guarantees.
+- [ ] **5.5 (SF-S1)** A workspace state store refuses to write into a state folder that is a symbolic link or junction,
+  with a test, so a hostile workspace cannot redirect the state writes; `docs/WorkspaceStateGuide.md` says so.
+- [ ] **5.6 (AC-T3)** A test calls `UiDispatcher.Schedule` from a thread that is not the dispatcher's, in the shared
+  dispatcher tests.
 
 ## Closing
 
-- [ ] **5.1** The whole solution builds with 0 warnings and 0 errors, and `dotnet test .\Nickelony.slnx` passes; a
+- [ ] **6.1** The whole solution builds with 0 warnings and 0 errors, and `dotnet test .\Nickelony.slnx` passes; a
   failure that the change did not cause is reported apart.
-- [ ] **5.2** A final Opus review reads the whole diff for docs that the batches made wrong and for regressions across
+- [ ] **6.2** `BACKLOG.md` PROVIDER-59 adds that a deleted root on Linux and macOS may leave a watcher that reports
+  nothing, which a real-watcher test should cover.
+- [ ] **6.3** A final Opus review reads the whole diff for docs that the batches made wrong and for regressions across
   batches.
