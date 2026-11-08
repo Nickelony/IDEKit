@@ -47,6 +47,16 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_ACommand_CarriesItsDescriptorAsTheTagOfTheItem()
+	{
+		CommandDescriptor save = TestCommands.Simple("file.save", "Save", "File");
+
+		QuickPickItem item = (await ListAsync(CreateProvider(new CommandCatalog([save])))).Single();
+
+		Assert.AreSame(save, item.Tag);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_ACommandWithoutATitleOrACategoryOrAShortcut_ShowsItsIdAndNothingElse()
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("file.closeAll")]);

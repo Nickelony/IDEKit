@@ -135,6 +135,7 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 			TrailingText = string.IsNullOrEmpty(shortcut) ? null : shortcut,
 			IsEnabled = unavailable is null,
 			Group = _otherGroup,
+			Tag = descriptor,
 		};
 	}
 }

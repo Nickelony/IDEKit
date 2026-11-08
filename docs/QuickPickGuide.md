@@ -267,7 +267,8 @@ second `CommandRunner` over a narrower catalog.
 - **Items.** The label is the title from `GetTitle`, else the `Title` of the descriptor, else the id. The description is
   the category from `GetCategory`, else the `Category` of the descriptor, and the icon key is always the `Category` of the
   descriptor, so a translation does not change an icon.
-- **Shortcut and key.** The shortcut is the trailing text, and the key is the command id.
+- **Shortcut, key and tag.** The shortcut is the trailing text, the key is the command id, and the `Tag` is the
+  `CommandDescriptor`, so a host reads the command from an item without a lookup by key.
 - **Order.** The items come ordered by label in the current UI culture, and the `Words` filter keeps that order, so the
   recently run commands come first and the others follow by title.
 - **Availability.** A command whose [availability check](CommandsGuide.md#availability) names a reason is listed dimmed,
