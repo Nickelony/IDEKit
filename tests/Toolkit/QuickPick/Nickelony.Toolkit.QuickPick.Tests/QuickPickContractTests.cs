@@ -159,6 +159,13 @@ public sealed class QuickPickContractTests
 	}
 
 	[TestMethod]
+	public void EmptyText_OfAProviderThatDoesNotOverrideIt_IsTheEmptyTextOfTheListOfModes()
+	{
+		IQuickPickProvider provider = new DefaultEmptyTextProvider();
+		Assert.AreEqual(QuickPickControllerOptions.Default.HelpModeEmptyText, provider.EmptyText);
+	}
+
+	[TestMethod]
 	public void Options_InvalidValues_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => QuickPickControllerOptions.Default with { MaxItemCount = 0 });
@@ -177,5 +184,21 @@ public sealed class QuickPickContractTests
 				BusyDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
+	}
+
+	private sealed class DefaultEmptyTextProvider : IQuickPickProvider
+	{
+		public string Prefix => string.Empty;
+
+		public string Name => "Default";
+
+		public string Placeholder => string.Empty;
+
+		public QuickPickFilterMode FilterMode => QuickPickFilterMode.Fuzzy;
+
+		public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult<IReadOnlyList<QuickPickItem>>([]);
+
+		public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default) => Task.CompletedTask;
 	}
 }

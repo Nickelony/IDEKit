@@ -7,6 +7,9 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </remarks>
 public sealed record QuickPickControllerOptions
 {
+	// The text of the row that an empty result shows, for a provider and for the list of modes.
+	internal const string DefaultEmptyText = "No matching results";
+
 	private readonly TimeSpan _queryDebounceDelay = TimeSpan.FromMilliseconds(50.0);
 	private readonly TimeSpan _busyDelay = TimeSpan.FromMilliseconds(150.0);
 
@@ -14,7 +17,7 @@ public sealed record QuickPickControllerOptions
 	private readonly int _maxRecentCount = 50;
 
 	private readonly string _helpModePlaceholder = "Select a mode";
-	private readonly string _helpModeEmptyText = "No matching results";
+	private readonly string _helpModeEmptyText = DefaultEmptyText;
 
 	/// <summary>
 	/// The default options: a 50-millisecond query debounce delay, a 150-millisecond busy delay, 1000 items, 50 recent keys and the help mode on.
@@ -91,7 +94,9 @@ public sealed record QuickPickControllerOptions
 		init => _helpModePlaceholder = value ?? throw new ArgumentNullException(nameof(HelpModePlaceholder));
 	}
 
-	/// <summary>The text of the row that a query without a matching mode leaves in the list of modes; the default is "No matching results".</summary>
+	/// <summary>
+	/// The text of the row that a query without a matching mode leaves in the mode list; defaults like <see cref="IQuickPickProvider.EmptyText"/>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string HelpModeEmptyText
 	{

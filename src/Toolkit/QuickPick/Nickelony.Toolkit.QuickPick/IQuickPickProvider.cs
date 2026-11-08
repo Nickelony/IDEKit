@@ -79,7 +79,7 @@ public interface IQuickPickProvider
 	/// <remarks>
 	/// The row is not selectable, so accepting does nothing there. An empty query shows no such row.
 	/// </remarks>
-	string EmptyText => "No matching results";
+	string EmptyText => QuickPickControllerOptions.DefaultEmptyText;
 
 	/// <summary>Gets the items that answer a query.</summary>
 	/// <param name="request">The query and the recent keys.</param>
