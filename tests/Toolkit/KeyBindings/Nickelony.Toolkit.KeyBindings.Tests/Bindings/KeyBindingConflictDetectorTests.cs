@@ -267,7 +267,12 @@ public sealed class KeyBindingConflictDetectorTests
 
 	private static PublishedSnapshot BuildMaps(KeyBindingCatalog catalog, KeyBindingOverrides overrides)
 	{
-		var builder = new KeyBindingMapBuilder(catalog, NullLogger.Instance, KeyDisplayTextFormatter.Default);
+		var builder = new KeyBindingMapBuilder(
+			catalog,
+			logger: NullLogger.Instance,
+			displayTextFormatter: KeyDisplayTextFormatter.Default,
+			overrideCodec: new KeyBindingOverrideCodec(NullLogger.Instance)
+		);
 
 		KeyBindingMapBuilder.MapBuildResult result = builder.Build(overrides, logDiagnostics: false);
 

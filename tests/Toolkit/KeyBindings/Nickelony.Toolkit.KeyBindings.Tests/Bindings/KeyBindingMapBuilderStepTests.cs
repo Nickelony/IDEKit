@@ -373,8 +373,15 @@ public sealed class KeyBindingMapBuilderStepTests
 		Assert.IsEmpty(KeyBindingMapBuilder.FindShadowedAlwaysActiveCommands(commandsByChord));
 	}
 
-	private static KeyBindingMapBuilder Builder(ILogger? logger = null, KeyBindingCatalog? catalog = null) =>
-		new(catalog ?? KeyBindingTestHelpers.CreateCatalog(), logger ?? NullLogger.Instance, KeyDisplayTextFormatter.Default);
+	private static KeyBindingMapBuilder Builder(ILogger? logger = null, KeyBindingCatalog? catalog = null)
+	{
+		return new KeyBindingMapBuilder(
+			catalog: catalog ?? KeyBindingTestHelpers.CreateCatalog(),
+			logger: logger ?? NullLogger.Instance,
+			displayTextFormatter: KeyDisplayTextFormatter.Default,
+			overrideCodec: new KeyBindingOverrideCodec(logger ?? NullLogger.Instance)
+		);
+	}
 
 	private static KeyBindingDescriptor Descriptor(string commandId)
 	{

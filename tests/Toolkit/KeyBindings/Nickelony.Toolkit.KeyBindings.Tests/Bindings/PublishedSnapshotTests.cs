@@ -110,7 +110,12 @@ public sealed class PublishedSnapshotTests
 
 	private static PublishedSnapshot BuildMaps(KeyBindingOverrides overrides)
 	{
-		var builder = new KeyBindingMapBuilder(KeyBindingTestHelpers.CreateCatalog(), NullLogger.Instance, KeyDisplayTextFormatter.Default);
+		var builder = new KeyBindingMapBuilder(
+			catalog: KeyBindingTestHelpers.CreateCatalog(),
+			logger: NullLogger.Instance,
+			displayTextFormatter: KeyDisplayTextFormatter.Default,
+			overrideCodec: new KeyBindingOverrideCodec(NullLogger.Instance)
+		);
 
 		KeyBindingMapBuilder.MapBuildResult result = builder.Build(overrides, logDiagnostics: false);
 

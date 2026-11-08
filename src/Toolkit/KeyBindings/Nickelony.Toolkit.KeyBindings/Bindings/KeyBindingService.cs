@@ -95,10 +95,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		_displayTextFormatter = options.DisplayTextFormatter;
 		_catalog = catalog;
 		_overridesStore = overridesStore;
-		_mapBuilder = new KeyBindingMapBuilder(catalog, _logger, _displayTextFormatter);
-
-		// The codec is stateless apart from its logger, so each owner constructs its own instance.
 		_overrideCodec = new KeyBindingOverrideCodec(_logger);
+		_mapBuilder = new KeyBindingMapBuilder(catalog, logger: _logger, displayTextFormatter: _displayTextFormatter, overrideCodec: _overrideCodec);
 		_catalogCommandIds = catalog.Descriptors.Select(descriptor => descriptor.CommandId).ToFrozenSet(StringComparer.Ordinal);
 		_conflictDetector = new KeyBindingConflictDetector(catalog, _catalogCommandIds, _overrideCodec);
 

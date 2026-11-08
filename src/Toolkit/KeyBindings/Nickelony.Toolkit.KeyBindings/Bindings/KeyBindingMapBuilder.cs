@@ -38,14 +38,18 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="catalog">The catalog that supplies descriptors and default bindings.</param>
 	/// <param name="logger">The logger for override diagnostics.</param>
 	/// <param name="displayTextFormatter">The formatter that describes chords in a build failure.</param>
-	internal KeyBindingMapBuilder(KeyBindingCatalog catalog, ILogger logger, IKeyDisplayTextFormatter displayTextFormatter)
+	/// <param name="overrideCodec">The codec that parses override entries; its logger is the one that reports malformed entries.</param>
+	internal KeyBindingMapBuilder(
+		KeyBindingCatalog catalog,
+		ILogger logger,
+		IKeyDisplayTextFormatter displayTextFormatter,
+		KeyBindingOverrideCodec overrideCodec
+	)
 	{
 		_catalog = catalog;
 		_logger = logger;
 		_displayTextFormatter = displayTextFormatter;
-
-		// The codec is stateless apart from its logger, so each owner constructs its own instance.
-		_overrideCodec = new KeyBindingOverrideCodec(logger);
+		_overrideCodec = overrideCodec;
 	}
 
 	/// <summary>Builds the runtime maps for an override state, or reports why the state cannot be built.</summary>

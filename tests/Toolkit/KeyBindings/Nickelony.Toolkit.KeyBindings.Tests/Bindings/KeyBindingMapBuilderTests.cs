@@ -227,7 +227,13 @@ public sealed class KeyBindingMapBuilderTests
 		bool logDiagnostics = false
 	)
 	{
-		var builder = new KeyBindingMapBuilder(catalog, logger ?? NullLogger.Instance, KeyDisplayTextFormatter.Default);
+		var builder = new KeyBindingMapBuilder(
+			catalog,
+			logger: logger ?? NullLogger.Instance,
+			displayTextFormatter: KeyDisplayTextFormatter.Default,
+			overrideCodec: new KeyBindingOverrideCodec(logger ?? NullLogger.Instance)
+		);
+
 		return builder.Build(overrides, logDiagnostics);
 	}
 
