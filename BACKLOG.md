@@ -55,12 +55,13 @@ no documentation comment.
 **P3 · docs**
 
 The nuget.org links in the package README badges and in docs/ClientGuide.md resolve only after the packages are
-published, so they cannot be checked before then. The install lines of the package READMEs and of
-docs/ConsumerIntegration.md carry `--prerelease` while the version has a suffix, because `dotnet add package`
-finds no stable version of a prerelease-only package.
+published, so they cannot be checked before then. The install lines of the package READMEs, of
+README.md and of docs/ConsumerIntegration.md carry `--prerelease` while the version has a suffix, because
+`dotnet add package` finds no stable version of a prerelease-only package.
 
 Done when the nuget.org badge links resolve after publication, and the install lines drop `--prerelease` at the
-first stable version.
+first stable version, because a stable README that keeps the flag installs the next preview once a later preview
+is published. The flag on `roslyn-language-server` belongs to that tool and stays.
 
 ### REPO-14 - Repack the local feed and spot-check before publication
 **P1 · process**
@@ -765,7 +766,7 @@ logger behaves as before.
 ### WS-54 - The quick-open file list over `IDocumentFileSystem`
 **P3 · feature**
 
-The file list reads the local disk through `FileWalker` (a `FileSystemEnumerable` walk), `Directory.Exists` and a `FileWatcher`, while the document store reads through
+The file list reads the local disk through `FileWalker` (a `FileSystemEnumerable` walk), `Directory.Exists`, `File.GetAttributes` in `FileListTracker` and a `FileWatcher`, while the document store reads through
 `IDocumentFileSystem`. A host with a virtual or remote file system lists nothing. `IDocumentFileSystem` has no enumeration or watch
 member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`.
 
@@ -832,8 +833,9 @@ OneDrive and similar providers carry one, so a project in a synced folder can be
 and from the recovery snapshot while the watcher reports its events. Measure on a machine with OneDrive which
 files carry the attribute. Then skip only folders that are reparse points, which is what protects against
 loops and an escape from the root, and include files that are reparse points, as an opt-in option of the
-walkers so today's default holds. Change the walkers, `TryCreateEntry`, the list tracker and
-`docs/FileWatchingGuide.md` together.
+walkers so today's default holds. Change the walkers, `TryCreateEntry`, the list tracker,
+`docs/FileWatchingGuide.md`, `docs/QuickPickGuide.md` and the remarks of `FileSnapshotWalker` and `FileWalker`
+that state the exclusion together.
 
 Done when a placeholder file of a synced folder appears in the file list and in the recovery snapshot under
 the option, and a run without it is unchanged, covered by tests on Windows.
@@ -1624,9 +1626,8 @@ end of the text.
 
 The ranker allocates a `Candidate` class for each match. For a one- or two-character query that ties most of
 the list, it also builds the match of every tied candidate, with the position lists and the range arrays of
-the label and the description. A label of several thousand characters costs a score matrix that grows to the
-bound of about four million cells, rented from the shared array pool, which does not keep arrays that large.
-No benchmark exists. A struct candidate would lose the memoized match that the comparison needs, so it is not
+the label and the description. A label of several thousand characters costs a score matrix that grows to
+`FuzzyMatcher.MaxCellCount` cells, rented from the shared array pool for each match. No benchmark exists. A struct candidate would lose the memoized match that the comparison needs, so it is not
 a safe first step. Add a benchmark that ranks 50,000 files in the Fuzzy and Path modes with queries of 1, 3
 and 8 characters, and records the allocated bytes and the time of each query. Then act on the numbers: a
 parallel array for the memoized matches, ranges built only for the shown rows, or a lower matrix bound or a
@@ -1759,9 +1760,9 @@ Done when a factory returns the failure detail for a document that cannot be app
 **P3 · feature**
 
 `KeyChord.TryParse` and `KeyStroke.TryParse` read the canonical `KeyCode` names, the main-row digits and the
-modifier aliases, which is what the neutral `KeyDisplayProfile.Default` renders. They do not read what
-`KeyDisplayProfile.Windows`, `Linux` and `MacOS` render, such as `Esc`, `/`, `Num 0` and the glyph modifiers,
-so a shortcut editor that shows `Ctrl+/` cannot parse the text back. Add an overload that takes a
+modifier aliases, which is what `KeyDisplayTextFormatter.Default` renders. They do not read what a
+`DesktopKeyDisplayTextFormatter` renders over any profile: `NumPad 0` over `KeyDisplayProfile.Default`, and `Esc`,
+`/`, `Num 0` and the glyph modifiers over `Windows`, `Linux` and `MacOS`, so a shortcut editor that shows `Ctrl+/` cannot parse the text back. Add an overload that takes a
 `KeyDisplayProfile` and reads the text that profile renders, together with the canonical grammar. It builds on
 KEYS-12, whose alias set the overload can share. Additive: the existing overloads keep their grammar.
 
@@ -1863,7 +1864,7 @@ exposed on the guard, and the default guard is unchanged.
 **P3 · feature**
 
 `ProcessRunRequest` has no standard-input member, so a child inherits the standard input of the host. A
-console host whose child reads its input waits on the user, and a run with `Timeout = null` never ends. Add an
+console host whose child reads its input waits on the user, and a run with `Timeout = null` never ends unless its token is canceled. Add an
 opt-in init-only member that closes the input of the child at start, and a text member that feeds it. A
 request that sets neither inherits as today. Additive.
 
@@ -1985,8 +1986,8 @@ Done when a write over a `0600` file never exposes its content with a wider mode
 find in files (WS-50), ignore files (WS-51), a file-system seam (WS-54), or a project walk in a language
 package. Move the two types into a standalone leaf `Nickelony.Toolkit.FileEnumeration` that references only
 `Nickelony.Toolkit.LocalPaths`. Expose a path glob filter and a tree walker with the members of today's
-internal types, take the new package from `QuickPick.Files`, and leave `ExcludeGlobs` as it is. Add
-ignore-file rules as a separate option, so the grammar of `ExcludeGlobs` does not change. Trigger: the second
+internal types, take the new package from `QuickPick.Files`, and leave `ExcludeGlobs` as it is. WS-51
+adds ignore-file rules as a separate option, so the grammar of `ExcludeGlobs` does not change. Trigger: the second
 consumer. Additive.
 
 Done when `QuickPick.Files` lists the same files through the leaf, a test in the leaf covers the anchoring,
@@ -2235,10 +2236,10 @@ answer.
 ### AGENT-15 - Shutdown grace of the bridge
 **P4 · feature**
 
-`CommandMcpServer.DisposeAsync` waits up to five seconds for the accept loop and up to five more for the
-sessions, and the two waits share a static field. A host that must exit quickly cannot shorten them, and one
-whose commands cancel slowly cannot lengthen them. Add an init-only `ShutdownGrace` to
-`CommandMcpServerOptions`, validated as positive, with a default of five seconds. Additive.
+`CommandMcpServer.DisposeAsync` waits for the accept loop and then for the sessions, each up to the same
+static grace of five seconds. A host that must exit quickly cannot shorten the grace, and one whose commands
+cancel slowly cannot lengthen it. Add an init-only `ShutdownGrace` to `CommandMcpServerOptions`, validated as
+positive, with that value as its default. Additive.
 
 Done when a test with a short grace sees `DisposeAsync` return while a handler that ignores its token still
 runs, and sees the existing warning in the log.
