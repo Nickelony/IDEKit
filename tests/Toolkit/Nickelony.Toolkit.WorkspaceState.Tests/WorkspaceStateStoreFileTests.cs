@@ -115,6 +115,31 @@ public sealed class WorkspaceStateStoreFileTests
 	}
 
 	[TestMethod]
+	public async Task ReadAsync_OfAFileOverTheSizeBound_IsFailedWithAnIOExceptionAndLeavesTheFile()
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore store = Create(temp);
+
+		string path = PathOf(store, "tabs.json");
+
+		StateFileTestHelpers.CreateOversized(path);
+
+		WorkspaceStateReadResult<ReadOnlyMemory<byte>> bytes = await store.ReadAsync("tabs.json", Token);
+
+		WorkspaceStateReadResult<FakeEntriesDocument> document = await store.ReadAsync(
+			"tabs.json",
+			TestEntriesSerialization.Default.FakeEntriesDocument,
+			Token
+		);
+
+		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, bytes.Outcome);
+		Assert.IsInstanceOfType<IOException>(bytes.Exception);
+		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, document.Outcome);
+		Assert.IsInstanceOfType<IOException>(document.Exception);
+		Assert.AreEqual(StateFileTestHelpers.OversizedByteCount, new FileInfo(path).Length);
+	}
+
+	[TestMethod]
 	public async Task AnOperationWithACanceledToken_IsCanceledAndTouchesNothing()
 	{
 		using var temp = new TemporaryDirectory();

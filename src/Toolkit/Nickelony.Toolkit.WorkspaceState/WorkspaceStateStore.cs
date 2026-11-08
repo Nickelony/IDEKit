@@ -164,6 +164,10 @@ public sealed class WorkspaceStateStore
 	/// <exception cref="ArgumentException">
 	/// <paramref name="fileName"/> is blank, not a single portable file name, or ends in <c>.recovered</c>.
 	/// </exception>
+	/// <remarks>
+	/// A file over 64 MiB is <see cref="WorkspaceStateReadOutcome.Failed"/> with an <see cref="IOException"/> and stays unchanged. The typed read
+	/// and the update apply the same bound, because a state file is read whole.
+	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public async Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadAsync(string fileName, CancellationToken cancellationToken = default)
 	{

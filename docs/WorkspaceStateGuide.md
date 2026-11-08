@@ -112,6 +112,8 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
 - **A missing file is not a failure.** `ReadAsync` reports `Missing`, and `UpdateAsync` passes `null` to its callback.
 - **A damaged file is a failed read and is left untouched.** A file that is not valid JSON for the document, that holds
   the JSON value `null`, or that another version of the host wrote in a form this one does not know, reports `Failed`.
+- **An oversized file is a failed read and is never overwritten.** A read refuses a file past the bound that
+  `WorkspaceStateStore.ReadAsync` documents and reports `Failed`, so an update stops there and leaves the file.
 - **A failed read stops an update.** `UpdateAsync` fails without calling its callback, so an older version of a host
   never destroys the state that a newer version wrote.
 - **A document carries a version that the host checks.** The store reads and writes any JSON, so a host that evolves a

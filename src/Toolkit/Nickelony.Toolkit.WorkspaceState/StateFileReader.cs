@@ -6,6 +6,9 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <summary>Reads the bytes of a state file and reports a missing file, an unreadable file and a canceled read as outcomes.</summary>
 internal static class StateFileReader
 {
+	/// <summary>The largest state file a read accepts, in bytes; a larger file reads as failed instead of filling memory.</summary>
+	internal const long MaxStateFileBytes = 64L * 1024 * 1024;
+
 	/// <summary>Reads a state file, or its recovery file when the state file is missing and the recovery file exists.</summary>
 	/// <remarks>
 	/// A recovery file exists only after a publish removed the state file and could not move the new content onto it, so it holds the newest content.
@@ -61,7 +64,12 @@ internal static class StateFileReader
 
 			using SafeFileHandle handle = opened ?? throw new InvalidOperationException("The retry ran the open without producing a handle.");
 
-			byte[] buffer = new byte[RandomAccess.GetLength(handle)];
+			long length = RandomAccess.GetLength(handle);
+
+			if (length > MaxStateFileBytes)
+				throw new IOException($"'{filePath}' holds {length} bytes, which is past the {MaxStateFileBytes} bytes that a state file may hold.");
+
+			byte[] buffer = new byte[length];
 			int total = 0;
 
 			while (total < buffer.Length)

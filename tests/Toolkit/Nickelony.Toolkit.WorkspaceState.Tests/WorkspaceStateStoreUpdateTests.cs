@@ -158,6 +158,36 @@ public sealed class WorkspaceStateStoreUpdateTests
 	}
 
 	[TestMethod]
+	public async Task UpdateAsync_OfAFileOverTheSizeBound_FailsWithoutCallingTheCallbackAndLeavesTheFile()
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore store = Create(temp);
+
+		string path = Path.Combine(store.StateFolderPath, FileName);
+		bool called = false;
+
+		StateFileTestHelpers.CreateOversized(path);
+
+		WorkspaceStateWriteResult result = await store.UpdateAsync(
+			FileName,
+			typeInfo: s_typeInfo,
+
+			update: current =>
+			{
+				called = true;
+				return current;
+			},
+
+			cancellationToken: Token
+		);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, result.Outcome);
+		Assert.IsInstanceOfType<IOException>(result.Exception);
+		Assert.IsFalse(called);
+		Assert.AreEqual(StateFileTestHelpers.OversizedByteCount, new FileInfo(path).Length);
+	}
+
+	[TestMethod]
 	public async Task UpdateAsync_OfAnUnreadableFile_FailsAndLeavesIt()
 	{
 		using var temp = new TemporaryDirectory();
