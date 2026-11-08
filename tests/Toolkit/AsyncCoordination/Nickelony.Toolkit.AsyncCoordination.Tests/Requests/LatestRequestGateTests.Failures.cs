@@ -120,6 +120,42 @@ public sealed partial class LatestRequestGateTests
 	}
 
 	[TestMethod]
+	public async Task RunAsync_FailureCallbackThrows_PropagatesTheOriginalExceptionAndStillCleansUp()
+	{
+		var gate = new LatestRequestGate();
+
+		CancellationToken runToken = default;
+		int failureCount = 0;
+
+		InvalidOperationException thrown = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			gate.RunAsync<int, int>(
+				state: 0,
+
+				computeAsync: (state, token) =>
+				{
+					runToken = token;
+					throw new InvalidOperationException("original");
+				},
+
+				canApply: static (state, result) => true,
+				apply: static _ => { },
+
+				onFailure: _ =>
+				{
+					failureCount++;
+					throw new ArgumentException("callback failed");
+				}
+			)
+		);
+
+		Assert.AreEqual("original", thrown.Message);
+		Assert.AreEqual(1, failureCount);
+
+		// The run's own source is disposed when the run completes, so reading its wait handle throws.
+		Assert.ThrowsExactly<ObjectDisposedException>(() => _ = runToken.WaitHandle);
+	}
+
+	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
 	public async Task RunAsync_ComputeException_OnSupersededRun_DoesNotRunFailureCallback()
 	{

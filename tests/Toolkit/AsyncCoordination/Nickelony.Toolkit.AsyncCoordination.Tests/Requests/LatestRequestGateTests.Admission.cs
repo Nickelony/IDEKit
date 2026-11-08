@@ -162,22 +162,6 @@ public sealed partial class LatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void RunIfAsync_NullPredicate_ThrowsSynchronously()
-	{
-		var gate = new LatestRequestGate();
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			gate.RunIfAsync<int, int>(
-				canAdmit: null!,
-				state: 0,
-				computeAsync: static (_, _) => Task.FromResult(0),
-				canApply: static (_, _) => true,
-				apply: static _ => { }
-			)
-		);
-	}
-
-	[TestMethod]
 	public async Task RunIfAsync_NullDelegates_FaultTheReturnedTask()
 	{
 		var gate = new LatestRequestGate();

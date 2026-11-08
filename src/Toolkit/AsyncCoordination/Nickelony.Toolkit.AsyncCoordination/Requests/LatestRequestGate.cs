@@ -38,8 +38,8 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// The predicate-gated admission gate for a host-driven request or a run: it observes the caller's state and mints the request identifier
-	/// and its cancellation source.
+	/// Admits a run after the caller's predicate accepted it, observing the caller's state and minting the request identifier and its
+	/// cancellation source in one critical section.
 	/// </summary>
 	/// <returns>
 	/// <see langword="null"/> when the caller's predicate rejected the admission, in which case the superseded source is never touched.
@@ -118,8 +118,7 @@ public sealed class LatestRequestGate
 
 	/// <summary>Invalidates all outstanding requests so their results are discarded when they complete.</summary>
 	/// <remarks>
-	/// This does not cancel the outstanding work; use <see cref="CancelPendingRequest()"/> to ask it to stop early,
-	/// or <see cref="InvalidateIf(Func{bool})"/> to condition the invalidation on caller state.
+	/// This does not cancel the outstanding work; use <see cref="CancelPendingRequest()"/> to ask it to stop early.
 	/// </remarks>
 	public void Invalidate() => InvalidateCore(canInvalidate: null);
 
@@ -129,12 +128,7 @@ public sealed class LatestRequestGate
 	/// back into the gate. When it returns <see langword="false"/>, nothing is invalidated and any outstanding request keeps its state;
 	/// a request admitted after an accepted invalidation is not affected by it.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="canInvalidate"/> is <see langword="null"/>.</exception>
-	public void InvalidateIf(Func<bool> canInvalidate)
-	{
-		ArgumentNullException.ThrowIfNull(canInvalidate);
-		InvalidateCore(canInvalidate);
-	}
+	internal void InvalidateIf(Func<bool> canInvalidate) => InvalidateCore(canInvalidate);
 
 	private void InvalidateCore(Func<bool>? canInvalidate)
 	{
@@ -200,7 +194,8 @@ public sealed class LatestRequestGate
 	/// <param name="onFailure">
 	/// Reports a run failure that still belongs to the run. It runs on the continuation when the compute delegate, <paramref name="canApply"/>,
 	/// or <paramref name="apply"/> throws an exception other than <see cref="OperationCanceledException"/>, and only when no newer request
-	/// or invalidation replaced the run and its token is not canceled. The original exception still propagates after the callback runs.
+	/// or invalidation replaced the run and its token is not canceled. The original exception still propagates after the callback runs,
+	/// also when the callback throws.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
@@ -255,13 +250,12 @@ public sealed class LatestRequestGate
 	/// <see cref="RequestOutcome.Canceled"/> when the predicate
 	/// rejected the admission; otherwise, the outcome that <see cref="RunAsync{TState, TResult}"/> reports.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="canAdmit"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A rejected admission is a cancellation because the caller's state, such as a disposed owner, ended the request before it began.
 	/// A <see langword="null"/> <paramref name="computeAsync"/>, <paramref name="canApply"/>, or <paramref name="apply"/> faults the returned task,
 	/// as it does for <see cref="RunAsync{TState, TResult}"/>.
 	/// </remarks>
-	public Task<RequestOutcome> RunIfAsync<TState, TResult>(
+	internal Task<RequestOutcome> RunIfAsync<TState, TResult>(
 		Func<bool> canAdmit,
 		TState state,
 		Func<TState, CancellationToken, Task<TResult>> computeAsync,
@@ -270,11 +264,7 @@ public sealed class LatestRequestGate
 		bool continueOnCapturedContext = true,
 		Action<Exception>? onFailure = null,
 		CancellationToken cancellationToken = default
-	)
-	{
-		ArgumentNullException.ThrowIfNull(canAdmit);
-		return RunCoreAsync(canAdmit, state, computeAsync, canApply, apply, continueOnCapturedContext, onFailure, cancellationToken);
-	}
+	) => RunCoreAsync(canAdmit, state, computeAsync, canApply, apply, continueOnCapturedContext, onFailure, cancellationToken);
 
 	private async Task<RequestOutcome> RunCoreAsync<TState, TResult>(
 		Func<bool>? canAdmit,
@@ -348,7 +338,16 @@ public sealed class LatestRequestGate
 			// token was not canceled; a superseded failure must not overwrite the state a newer request
 			// already published, so it is passed through without a report. The exception itself always
 			// propagates.
-			onFailure!(exception);
+			try
+			{
+				onFailure!(exception);
+			}
+			catch
+			{
+				// A failing callback must not replace the exception the caller needs, and the gate has no fault
+				// reporter, so the callback's own failure is dropped and the original propagates.
+			}
+
 			throw;
 		}
 		finally

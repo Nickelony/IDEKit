@@ -32,9 +32,9 @@ call has discarded it:
   `continueOnCapturedContext: false` moves publication off the captured thread, so the same applies.
 - The gate knows nothing about the work it guards: the host supplies the operation state and a `canApply`
   predicate that runs separately from `apply`, so it can reject a result without side effects.
-- `RunIfAsync` takes an admission predicate that runs under the gate's lock, so an owner can refuse a
-  run atomically with its own state, such as a disposal flag. A refused run reports `Canceled`, calls no
-  delegate, and leaves the outstanding request alone.
+- `RequestLifetime` admits a run through a predicate that runs under the gate's lock, so an owner can refuse a
+  run atomically with its own disposal flag. A refused run reports `Canceled`, calls no delegate, and leaves
+  the outstanding request alone.
 - A host that awaits its own work begins a request with `Begin`, then publishes only while `IsCurrent`
   or `CanPublish` accepts the handle; `CanPublish` also rejects a handle whose token a newer request or
   `CancelPendingRequest` canceled.
@@ -55,5 +55,5 @@ that it asked for from one that it did not by the state it holds, not by the out
 `KeyedLatestRequestGate<TKey>` applies the same rule per key. A comparer given to the constructor decides which
 keys share a request, and `Begin` returns a lease whose token a newer request for the key, `Cancel` or the caller's
 token cancels, so a host awaits its work inside `using` and releases the lease when the request settles.
-`CancelAll` closes the gate: a request that begins afterwards gets an already canceled lease. Closing never
+`Close` closes the gate: a request that begins afterwards gets an already canceled lease. Closing never
 waits for a request in flight.

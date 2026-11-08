@@ -10,20 +10,19 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// outside the gate's lock, after the newer request is published, so a cancellation callback never runs under the lock.
 /// </para>
 /// <para>
-/// <see cref="CancelAll"/> closes the gate and cancels every request. Closing never waits for a request in flight, so it can be requested
+/// <see cref="Close"/> closes the gate and cancels every request. Closing never waits for a request in flight, so it can be requested
 /// from inside one. A request that begins after the close receives a lease whose token is already canceled and holds no slot.
 /// </para>
 /// </remarks>
 public sealed class KeyedLatestRequestGate<TKey>
 	where TKey : notnull
 {
-	// Admission and the slot map are read and written under this one lock: a request either supersedes the key's previous source or is
-	// rejected once the gate closed, with no window in which a request can publish a source the close already passed.
+	// Admission, the closed flag and the slot map are read and written under this one lock: a request either supersedes the key's
+	// previous source or is rejected once the gate closed, with no window in which a request can publish a source the close already passed.
 	private readonly object _sync = new();
 	private readonly Dictionary<TKey, CancellationTokenSource> _requests;
 
-	// The gate closes through the stop of this admission and admits no operation: a close never waits for a request.
-	private readonly StopGate<CancellationTokenSource> _admission;
+	private bool _isClosed;
 
 	/// <summary>Initializes a gate with no request.</summary>
 	/// <param name="comparer">Decides which keys share a request slot.</param>
@@ -32,7 +31,6 @@ public sealed class KeyedLatestRequestGate<TKey>
 		ArgumentNullException.ThrowIfNull(comparer);
 
 		_requests = new Dictionary<TKey, CancellationTokenSource>(comparer);
-		_admission = new StopGate<CancellationTokenSource>(_sync);
 	}
 
 	/// <summary>Begins a request for a key, superseding any previous request for that key.</summary>
@@ -40,7 +38,7 @@ public sealed class KeyedLatestRequestGate<TKey>
 	/// <param name="cancellationToken">The caller token that the request's token links against.</param>
 	/// <returns>
 	/// The lease that holds the slot until it is disposed. Its token is canceled by a newer request for the key, by <see cref="Cancel"/>,
-	/// by <see cref="CancelAll"/> and by <paramref name="cancellationToken"/>, and it is already canceled when the gate closed.
+	/// by <see cref="Close"/> and by <paramref name="cancellationToken"/>, and it is already canceled when the gate closed.
 	/// </returns>
 	public KeyedRequestLease<TKey> Begin(TKey key, CancellationToken cancellationToken)
 	{
@@ -51,7 +49,7 @@ public sealed class KeyedLatestRequestGate<TKey>
 
 		lock (_sync)
 		{
-			if (_admission.IsStopping)
+			if (_isClosed)
 				return new KeyedRequestLease<TKey>(gate: this, key, source: null, cancellationToken: new CancellationToken(canceled: true));
 
 			freshSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -91,13 +89,13 @@ public sealed class KeyedLatestRequestGate<TKey>
 	/// The gate closes before the cancellation, so a request that begins after the lock is released is rejected instead of publishing a source
 	/// that this call already passed. The method is idempotent.
 	/// </remarks>
-	public void CancelAll()
+	public void Close()
 	{
 		CancellationTokenSource[] sources;
 
 		lock (_sync)
 		{
-			_ = _admission.TryStop(static _ => Task.CompletedTask, out _);
+			_isClosed = true;
 
 			if (_requests.Count == 0)
 				return;

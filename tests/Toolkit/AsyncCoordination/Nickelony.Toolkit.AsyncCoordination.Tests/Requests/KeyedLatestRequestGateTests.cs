@@ -107,25 +107,25 @@ public sealed class KeyedLatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void CancelAll_CancelsEveryRequestAndClosesTheGate()
+	public void Close_CancelsEveryRequestAndClosesTheGate()
 	{
 		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal);
 
 		using KeyedRequestLease<string> first = gate.Begin("a", CancellationToken.None);
 		using KeyedRequestLease<string> second = gate.Begin("b", CancellationToken.None);
 
-		gate.CancelAll();
+		gate.Close();
 
 		Assert.IsTrue(first.CancellationToken.IsCancellationRequested);
 		Assert.IsTrue(second.CancellationToken.IsCancellationRequested);
 	}
 
 	[TestMethod]
-	public void Begin_AfterCancelAll_ReturnsACanceledLeaseThatHoldsNoSlot()
+	public void Begin_AfterClose_ReturnsACanceledLeaseThatHoldsNoSlot()
 	{
 		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal);
 
-		gate.CancelAll();
+		gate.Close();
 
 		using KeyedRequestLease<string> lease = gate.Begin("a", CancellationToken.None);
 
@@ -133,12 +133,12 @@ public sealed class KeyedLatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void CancelAll_CalledTwice_StaysClosedAndDoesNotThrow()
+	public void Close_CalledTwice_StaysClosedAndDoesNotThrow()
 	{
 		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal);
 
-		gate.CancelAll();
-		gate.CancelAll();
+		gate.Close();
+		gate.Close();
 
 		using KeyedRequestLease<string> lease = gate.Begin("a", CancellationToken.None);
 
@@ -146,14 +146,14 @@ public sealed class KeyedLatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void CancelAll_FromInsideARequest_Completes()
+	public void Close_FromInsideARequest_Completes()
 	{
 		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal);
 
 		using KeyedRequestLease<string> lease = gate.Begin("a", CancellationToken.None);
 
 		// The close never waits for a request in flight, so a request that closes its own gate cannot deadlock.
-		Task.Run(gate.CancelAll).GetAwaiter().GetResult();
+		Task.Run(gate.Close).GetAwaiter().GetResult();
 
 		Assert.IsTrue(lease.CancellationToken.IsCancellationRequested);
 	}
@@ -169,7 +169,7 @@ public sealed class KeyedLatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void Begin_CancelAndCancelAll_ContainACancellationCallbackThatThrows()
+	public void Begin_CancelAndClose_ContainACancellationCallbackThatThrows()
 	{
 		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal);
 
@@ -184,7 +184,7 @@ public sealed class KeyedLatestRequestGateTests
 		using KeyedRequestLease<string> third = gate.Begin("b", CancellationToken.None);
 
 		third.CancellationToken.Register(static () => throw new InvalidOperationException("callback fault"));
-		gate.CancelAll();
+		gate.Close();
 
 		Assert.IsTrue(first.CancellationToken.IsCancellationRequested);
 		Assert.IsTrue(second.CancellationToken.IsCancellationRequested);

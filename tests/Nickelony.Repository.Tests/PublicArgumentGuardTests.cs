@@ -86,7 +86,7 @@ public sealed class PublicArgumentGuardTests
 
 		(
 			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedLatestRequestGate.cs: KeyedLatestRequestGate.Begin(key)",
-			"The dictionary lookup of the key rejects a null with an ArgumentNullException unless the gate has stopped."
+			"The dictionary lookup of the key rejects a null with an ArgumentNullException unless the gate has closed."
 		),
 
 		(

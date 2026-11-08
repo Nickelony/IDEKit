@@ -146,7 +146,7 @@ internal sealed class PerDocumentRequestCoordinator
 	internal void Cancel(string filePath) => _gate.Cancel(filePath);
 
 	/// <summary>Closes admission and cancels every in-flight request.</summary>
-	internal void CancelAll() => _gate.CancelAll();
+	internal void CancelAll() => _gate.Close();
 
 	private async Task RunWithinBoundAsync(
 		MirroredDocumentSnapshot document,

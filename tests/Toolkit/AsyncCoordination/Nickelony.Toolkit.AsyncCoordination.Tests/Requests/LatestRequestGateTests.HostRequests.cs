@@ -91,13 +91,6 @@ public sealed partial class LatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void Invalidate_NullPredicate_Throws()
-	{
-		var gate = new LatestRequestGate();
-		Assert.ThrowsExactly<ArgumentNullException>(() => gate.InvalidateIf(null!));
-	}
-
-	[TestMethod]
 	public void Begin_SupersedesThePreviousRequestAndCancelsItsToken()
 	{
 		var gate = new LatestRequestGate();
