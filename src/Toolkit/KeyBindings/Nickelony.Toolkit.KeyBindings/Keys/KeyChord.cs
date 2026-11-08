@@ -59,7 +59,7 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 
 	/// <summary>The largest number of strokes a chord may hold.</summary>
 	/// <remarks>
-	/// Both constructors throw past the cap, and <see cref="TryParse"/> returns <see langword="false"/> past it.
+	/// The constructor throws past the cap, and <see cref="TryParse"/> returns <see langword="false"/> past it.
 	/// </remarks>
 	public static int MaxStrokeCount { get; } = 8;
 

@@ -15,7 +15,7 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
   value is the model's reserved "no chord" chord, and `IsInitialized` reports whether a chord carries
   strokes.
 - A chord may repeat a stroke: `Control+K, Control+K` and `A, A, A` are chords, as in editors that bind them.
-- A chord holds at most `KeyChord.MaxStrokeCount` strokes, so both constructors throw an `ArgumentException` for a
+- A chord holds at most `KeyChord.MaxStrokeCount` strokes, so the constructor throws an `ArgumentException` for a
   longer sequence.
 - `KeyStroke.ToString()` and `KeyChord.ToString()` render the canonical names (`Control+K, S`) that the default
   formatter renders, for a log line or a debugger, and they are empty for the `default` value. A window shows a
@@ -297,8 +297,8 @@ presets carry no operating-system check, because the host chooses the platform.
 
 `KeyDisplayProfile.Default` renders the neutral labels (`Control`, `Meta`, `NumPad `), and a host can adjust
 one label from a preset (`KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }`). A label or separator is
-never `null`, though an empty string is allowed, and `KeyTextOverrides` is copied on assignment, so a later change
-of the source dictionary leaves the profile alone. A profile compares by value over every member, so it can be a
+never `null`, though an empty string is allowed, a `KeyTextOverrides` text is never `null` either, and the
+dictionary is copied on assignment, so a later change of the source dictionary leaves the profile alone. A profile compares by value over every member, so it can be a
 cache key. The numeric keypad is where `Default` and
 `KeyDisplayTextFormatter` differ: the formatter renders the member name (`NumPad0`, `Add`), and a profile renders its
 `NumPadPrefix` and the symbol (`NumPad 0`, `NumPad +`).

@@ -158,6 +158,27 @@ public sealed class KeyDisplayProfileTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => KeyDisplayProfile.Default with { KeyTextOverrides = null! });
 
 	[TestMethod]
+	public void KeyTextOverrides_NullValue_ThrowsArgumentExceptionNamingTheKey()
+	{
+		var source = new Dictionary<KeyCode, string> { [KeyCode.S] = "s", [KeyCode.K] = null! };
+
+		var exception = Assert.ThrowsExactly<ArgumentException>(() => KeyDisplayProfile.Default with { KeyTextOverrides = source });
+
+		Assert.Contains(nameof(KeyCode.K), exception.Message);
+	}
+
+	[TestMethod]
+	public void KeyTextOverrides_EmptyValue_IsAccepted()
+	{
+		KeyDisplayProfile profile = KeyDisplayProfile.Default with
+		{
+			KeyTextOverrides = new Dictionary<KeyCode, string> { [KeyCode.S] = string.Empty },
+		};
+
+		Assert.AreEqual(string.Empty, profile.KeyTextOverrides[KeyCode.S]);
+	}
+
+	[TestMethod]
 	public void KeyTextOverrides_IsCopiedOnAssignment()
 	{
 		var source = new Dictionary<KeyCode, string> { [KeyCode.S] = "s" };

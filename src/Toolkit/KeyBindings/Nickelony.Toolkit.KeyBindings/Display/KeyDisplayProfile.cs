@@ -15,6 +15,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// with the <c>with</c>-configuration idiom, for example <c>KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
 /// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries.
 /// </para>
+/// <para>
+/// A label, a separator and the numeric keypad prefix are never <see langword="null"/>, and an empty string is accepted for each. A text override is
+/// never <see langword="null"/> either.
+/// </para>
 /// </remarks>
 public sealed record KeyDisplayProfile
 {
@@ -120,7 +124,7 @@ public sealed record KeyDisplayProfile
 		};
 
 	/// <summary>The label the Control modifier renders as.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ControlLabel
 	{
 		get => _controlLabel;
@@ -132,7 +136,7 @@ public sealed record KeyDisplayProfile
 	}
 
 	/// <summary>The label the Shift modifier renders as.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ShiftLabel
 	{
 		get => _shiftLabel;
@@ -144,7 +148,7 @@ public sealed record KeyDisplayProfile
 	}
 
 	/// <summary>The label the Alt modifier renders as.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string AltLabel
 	{
 		get => _altLabel;
@@ -156,7 +160,7 @@ public sealed record KeyDisplayProfile
 	}
 
 	/// <summary>The label the Meta modifier renders as.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string MetaLabel
 	{
 		get => _metaLabel;
@@ -186,7 +190,7 @@ public sealed record KeyDisplayProfile
 	}
 
 	/// <summary>The text appended after each rendered modifier label.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string ModifierSeparator
 	{
 		get => _modifierSeparator;
@@ -198,7 +202,7 @@ public sealed record KeyDisplayProfile
 	}
 
 	/// <summary>The text placed between the strokes of a chord.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string StrokeSeparator
 	{
 		get => _strokeSeparator;
@@ -210,7 +214,7 @@ public sealed record KeyDisplayProfile
 	}
 
 	/// <summary>The prefix the numeric keypad's digit and operator keys render with.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>; an empty string is accepted.</exception>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NumPadPrefix
 	{
 		get => _numPadPrefix;
@@ -223,6 +227,7 @@ public sealed record KeyDisplayProfile
 
 	/// <summary>The per-key text overrides.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The assigned value holds a <see langword="null"/> text.</exception>
 	/// <remarks>
 	/// <para>
 	/// A key that is not listed renders as its canonical <see cref="KeyCode"/> member name, except for the numeric keypad's digit and operator keys,
@@ -238,6 +243,13 @@ public sealed record KeyDisplayProfile
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
+
+			foreach (KeyValuePair<KeyCode, string> pair in value)
+			{
+				if (pair.Value is null)
+					throw new ArgumentException($"The text override of {pair.Key} must not be null.", nameof(value));
+			}
+
 			_keyTextOverrides = value.ToFrozenDictionary();
 		}
 	}
