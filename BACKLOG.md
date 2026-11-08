@@ -2,12 +2,15 @@
 
 Open work only, one entry per GitHub issue. The heading is the title, the bold line is the label set, the body is the issue.
 
-No open entry needs a breaking change under the [evolution policy](docs/ArchitectureGuide.md#evolution-after-publication).
-Each entry adds public surface in an additive form, such as an overload, an init-only option, a default interface
-member, a sibling interface or a new tool of the agent bridge; or it fixes behavior that a document already states; or
-it touches tests, documents, samples, tooling or internals only. So each can land in a minor or patch release after
-publication. An entry whose work needs a breaking change lands before publication and is deleted then, or it is
-rewritten to name the additive form.
+No open entry outside the last section needs a breaking change under the
+[evolution policy](docs/ArchitectureGuide.md#evolution-after-publication). Each of them adds public surface in
+an additive form, such as an overload, an init-only option, a default interface member, a sibling interface or
+a new tool of the agent bridge; or it fixes behavior that a document already states; or it touches tests,
+documents, samples, tooling or internals only. So each can land in a minor or patch release after publication.
+An entry whose work needs a breaking change lands before publication and is deleted then, or it is rewritten
+to name the additive form. The last section, Ideas for 2.0, is the exception: it holds the ideas that need a
+breaking change or a larger effort than a minor release carries, and the ones that need a breaking change wait
+for a major version.
 
 ## Repository, packaging and process
 
@@ -2239,3 +2242,90 @@ whose commands cancel slowly cannot lengthen them. Add an init-only `ShutdownGra
 
 Done when a test with a short grace sees `DisposeAsync` return while a handler that ignores its token still
 runs, and sees the existing warning in the log.
+
+## Ideas for 2.0
+
+### V2-1 - Move the stamped file operations into a Toolkit leaf
+**P4 · design**
+
+The stamp, the write, move and delete that act only while the stamp matches, and the case-only move live in
+`Nickelony.CodeKit.Documents.FileSystem`. A host without a code editor that wants optimistic-concurrency file
+writes cannot take them. The public result records would change package, which breaks a compiled host. Do it
+if a second consumer outside the document store appears.
+
+Done when a leaf `Nickelony.Toolkit.StampedFiles` holds them over `AtomicFiles` and `LocalPaths`, and
+`Documents` adapts over it.
+
+### V2-2 - Move the line-terminator rules and `TextFileFormat` to `TextFiles`
+**P4 · design**
+
+`LineTerminatorStyle`, its detector and normalizer, and `TextFileFormat` describe a text file, yet they live
+in `CodeKit.Text` and `CodeKit.Documents`. Moving them lets a host without an editor round-trip a file with
+one package, but it makes `CodeKit.Text` reference a Toolkit leaf, which rewrites the tier rule that `Text`
+references nothing, and moves public types.
+
+Done when the tier rule is amended and the types live in `Nickelony.Toolkit.TextFiles`.
+
+### V2-3 - Move `ArgbColor` to a neutral color package
+**P4 · design**
+
+`ArgbColor` is an `Editor.Media` type, so `TextMate` and `Markdown` reference all of `Editor` for it. A
+neutral `Nickelony.Toolkit.Colors` would let both drop the reference. The move is a namespace and package
+change for the editor packages that name the type.
+
+Done when `TextMate` and `Markdown` do not reference `Editor`.
+
+### V2-4 - Split `CommandKit` and `QuickPick` into families of their own
+**P4 · design**
+
+If a brand or a repository split calls for it, the command runner, the key bindings and the quick pick leave
+the `Toolkit` family, which renames their packages and namespaces and rewrites the guard tables. Do it only
+with a reason beyond placement, because the family rule already places these packages.
+
+Done when the packages carry the new ids and the old ids are retired through the retirement route of the
+evolution policy.
+
+### V2-5 - Asynchronous stores for key bindings and recent items
+**P4 · design**
+
+`IKeyBindingOverrideStore.Save` and `IQuickPickRecentStore.Save` are synchronous. A synchronous abstract
+member cannot leave an interface in a minor release. A `SaveAsync` default member is additive; removing the
+synchronous member waits for a major version.
+
+Done when both interfaces hold only asynchronous members and the services await them.
+
+### V2-6 - A diff and merge package
+**P4 · design**
+
+`LineDiffer` is in `CodeKit.Text` and the three-way `LineMerger` is internal to `Documents.Views`. Making
+`LineMerger` public is additive; moving `LineDiffer` to a `Nickelony.Toolkit.TextDiff` leaf is not. Do it when
+a host outside CodeKit needs a line diff.
+
+Done when a Toolkit leaf holds both.
+
+### V2-7 - A theme catalog without an editor
+**P4 · design**
+
+`ThemeCatalog<T>` and `ThemeCatalogHooks` name no editor type, yet they live in `CodeKit.Editor.Themes`. A
+host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
+
+Done when a host without an editor consumes the catalog from a Toolkit package.
+
+### V2-8 - Share the sequential delivery and the keyed operation lanes
+**P4 · refactor**
+
+`Lsp.Client` delivers server messages per subscriber on a drain worker, and `Lsp.Provider` serializes
+operations per document in `DocumentOperationScheduler`. Both are internal and generic in shape. Extract them
+when a second consumer appears; the move is not breaking because the types are internal.
+
+Done when a Toolkit leaf holds one of them and two packages use it.
+
+### V2-9 - Rename the public roles that the vocabulary stretches
+**P4 · design**
+
+`FileWatchSupervisorSpecification` carries factories and a display name, which is nearer a request than a
+specification; `StopGate` sits in the `Requests` namespace although it gates owner teardown;
+`PrimaryModifierProfile.Default` is the Control profile while `KeyDisplayProfile.Default` is neutral. Each
+rename is a breaking change for no defect.
+
+Done when the names say what the types do and the retirement route has run.
