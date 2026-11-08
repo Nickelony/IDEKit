@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// </remarks>
 public sealed record KeyDownHandlingOptions
 {
-	/// <summary>The options used when a caller supplies none: AltGr strokes are ignored.</summary>
+	/// <summary>The options used when a caller supplies none: every option takes its default.</summary>
 	public static KeyDownHandlingOptions Default { get; } = new();
 
 	/// <summary>Indicates whether AltGr strokes are ignored.</summary>

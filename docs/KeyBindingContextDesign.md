@@ -215,14 +215,15 @@ KeyStrokeDispatchOutcome HandleKeyDown(this IKeyBindingDispatcher dispatcher,
     KeyEventArgs e, string? context, KeyDownHandlingOptions? options = null);
 ```
 
-The context is a required parameter; `options` is optional and selects the auto-repeat and AltGr filters.
+The context is a required parameter; `options` is optional and selects the key filters and the repeat handling
+([KeyBindingsGuide.md](KeyBindingsGuide.md) describes them).
 The adapter never marks the event handled: the caller marks `Handled` for both `Dispatched` and `Pending`.
 `IKeyBindingDispatcher` carries the `Dispatch` member that `KeyBindingDispatcher` and
 `KeyBindingDispatcherChain` share, so one extension feeds a single dispatcher or a chain.
 
 The Avalonia adapter (`Nickelony.Toolkit.KeyBindings.Avalonia`) has the same `HandleKeyDown` shape, with an
 optional `KeyRepeatGate` before `options`. Avalonia's `KeyEventArgs` exposes no auto-repeat flag, so the gate tracks
-the held keys, and its `options` select the AltGr filter alone.
+the held keys, and its `options` carry no auto-repeat filter.
 
 ## 4. Conflict analysis
 

@@ -7,9 +7,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// </remarks>
 public sealed record KeyDownHandlingOptions
 {
-	/// <summary>
-	/// The options used when a caller supplies none: auto-repeat and AltGr strokes are ignored, and the repeat of a consumed press is consumed.
-	/// </summary>
+	/// <summary>The options used when a caller supplies none: every option takes its default.</summary>
 	public static KeyDownHandlingOptions Default { get; } = new();
 
 	/// <summary>Indicates whether events raised by an auto-repeating (held) key are ignored.</summary>

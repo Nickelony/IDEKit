@@ -37,10 +37,10 @@ public static class KeyBindingDispatcherExtensions
 	/// The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyStroke"/> (IME and dead-character events) apply to what remains.
 	/// </para>
 	/// <para>
-	/// A skipped auto-repeat never runs the command again. When its stroke equals the stroke of the last press the same dispatcher consumed,
-	/// <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> makes the call report that press's outcome, so a host that marks the event
-	/// handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeat from a focused control that binds the same
-	/// gesture. A press that no chord consumed leaves its repeats not handled, so a held unbound key still types.
+	/// A skipped auto-repeat never runs the command again. When the last press that reached the same dispatcher was consumed and the repeat's
+	/// stroke equals it, <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> makes the call report that press's outcome, so a host
+	/// that marks the event handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeat from a focused control
+	/// that binds the same gesture. A press that no chord consumed leaves its repeats not handled, so a held unbound key still types.
 	/// </para>
 	/// <para>
 	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled']/*"/>

@@ -446,7 +446,7 @@ The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignore
 strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` for auto-repeat, because Avalonia
 reports no repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key when
 focus leaves its scope or its window is deactivated. A call without a gate dispatches every repeat. The Avalonia
-`KeyDownHandlingOptions` carries the AltGr filter and the repeat consumption below, which are both on by default.
+`KeyDownHandlingOptions` has no auto-repeat filter, and each of its options is on by default.
 
 AltGr types a character on a layout that has one, so its stroke must not run a Ctrl+Alt binding. Each adapter
 detects AltGr from what its toolkit reports, and `IgnoreAltGr = false` lets every AltGr press through:
