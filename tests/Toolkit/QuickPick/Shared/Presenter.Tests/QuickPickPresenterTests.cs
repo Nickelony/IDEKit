@@ -280,6 +280,52 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void Rows_DrawNoImageAndReportTheFaultWhenTheIconHookThrows()
+	{
+		var provider = new ScriptedQuickPickProvider();
+		var faults = new List<Exception>();
+		var fault = new InvalidOperationException("The icon cannot be loaded.");
+
+		provider.Items.Add(new QuickPickItem("a", "With icon") { IconKey = "file" });
+		provider.Items.Add(new QuickPickItem("b", "Other icon") { IconKey = "folder" });
+
+		using var host = new QuickPickPresenterTestHost(
+			provider,
+
+			hooks: new QuickPickPresenterHooks
+			{
+				ResolveIcon = _ => throw fault,
+				ReportFault = faults.Add,
+			}
+		);
+
+		host.Open();
+
+		Assert.IsTrue(host.Controller.State.IsOpen);
+		Assert.IsEmpty(TestQuickPickInput.ImagesOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+		Assert.IsEmpty(TestQuickPickInput.ImagesOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 1)));
+		Assert.AreEqual(2, faults.Count);
+		Assert.AreSame(fault, faults[0]);
+	}
+
+	[TestMethod]
+	public void Rows_DrawNoImageWhenTheIconHookThrowsAndNoFaultHookIsSet()
+	{
+		var provider = new ScriptedQuickPickProvider();
+
+		provider.Items.Add(new QuickPickItem("a", "With icon") { IconKey = "file" });
+
+		using var host = new QuickPickPresenterTestHost(
+			provider,
+			hooks: new QuickPickPresenterHooks { ResolveIcon = _ => throw new InvalidOperationException("The icon cannot be loaded.") }
+		);
+
+		host.Open();
+
+		Assert.IsEmpty(TestQuickPickInput.ImagesOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+	}
+
+	[TestMethod]
 	public void Rows_UseTheItemTemplateOfTheTheme()
 	{
 		using var host = new QuickPickPresenterTestHost(

@@ -7,6 +7,8 @@ Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Theme.get -> Nickelony.T
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Theme.set -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.QuickPickPresenterHooks() -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ReportFault.get -> System.Action<System.Exception!>?
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ReportFault.init -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ResolveIcon.get -> System.Func<string!, Avalonia.Media.IImage?>?
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ResolveIcon.init -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickTheme

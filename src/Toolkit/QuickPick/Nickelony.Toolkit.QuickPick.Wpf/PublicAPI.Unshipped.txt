@@ -7,6 +7,8 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Theme.get -> Nickelony.Toolki
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Theme.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.QuickPickPresenterHooks() -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ReportFault.get -> System.Action<System.Exception!>?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ReportFault.init -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.get -> System.Func<string!, System.Windows.Media.ImageSource?>?
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.init -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme

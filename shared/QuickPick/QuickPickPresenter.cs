@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIAQUICKPICK
 using Avalonia;
 using Avalonia.Controls;
@@ -5,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Brush = Avalonia.Media.IBrush;
+using IconImage = Avalonia.Media.IImage;
 using PlacementTarget = Avalonia.Controls.Control;
 #else
 using System.Windows;
@@ -12,6 +14,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Brush = System.Windows.Media.Brush;
+using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
 #endif // AVALONIAQUICKPICK
 
@@ -79,7 +82,7 @@ public sealed class QuickPickPresenter : IDisposable
 		_theme = theme ?? QuickPickTheme.Default;
 		_hooks = hooks ?? new QuickPickPresenterHooks();
 
-		List = QuickPickSeam.CreateList(row => QuickPickRowEmitter.Emit(row, _theme, _hooks.ResolveIcon));
+		List = QuickPickSeam.CreateList(row => QuickPickRowEmitter.Emit(row, _theme, ResolveIcon));
 
 		Placeholder.IsHitTestVisible = false;
 		Placeholder.Opacity = 0.55;
@@ -171,6 +174,16 @@ public sealed class QuickPickPresenter : IDisposable
 	}
 
 	private void HandleControllerChanged(object? sender, EventArgs e) => Synchronize();
+
+	// A hook that throws leaves the row without an icon, because an exception here would escape into the list while it builds the row.
+	private IconImage? ResolveIcon(string iconKey)
+	{
+		return _hooks.ResolveIcon is { } resolve
+			? CallbackContainment.Invoke(() => resolve(iconKey), fallbackValue: null, reportFault: ReportHookFault)
+			: null;
+	}
+
+	private void ReportHookFault(Exception exception) => _hooks.ReportFault?.Invoke(exception);
 
 	private void Synchronize()
 	{

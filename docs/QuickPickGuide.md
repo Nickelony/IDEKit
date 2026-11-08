@@ -572,7 +572,8 @@ Avalonia. The window needs no editor, so a host places it against any element of
 - **The item template.** `QuickPickTheme.ItemTemplate` replaces the row template (a `DataTemplate` in WPF, an
   `IDataTemplate` in Avalonia) and receives the `QuickPickRow` as its data context. Assigning `Presenter.Theme`
   restyles an open window.
-- **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row.
+- **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row. A hook that throws
+  leaves the row without an icon, and `ReportFault` receives the exception.
 - **The look.** The default theme takes the colors of the toolkit: the system brushes in WPF and a fixed light
   palette in Avalonia, which a host replaces through the brushes of the theme.
 - **The placement.** The frame hangs from the top of the host at `TopOffset` and is centered on it, and a host

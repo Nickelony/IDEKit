@@ -16,8 +16,8 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 
 /// <summary>Groups the optional host callbacks that a <see cref="QuickPickPresenter"/> calls while it draws a row.</summary>
 /// <remarks>
-/// The hooks carry toolkit values, so they belong to the binding and not to the neutral controller. Host hooks should not throw: an exception escapes
-/// to the code that updates the list.
+/// The hooks carry toolkit values, so they belong to the binding and not to the neutral controller. A hook that throws is contained:
+/// the presenter reports the exception through <see cref="ReportFault"/> and draws the row as if the hook returned <see langword="null"/>.
 /// </remarks>
 public sealed class QuickPickPresenterHooks
 {
@@ -29,4 +29,10 @@ public sealed class QuickPickPresenterHooks
 	/// a cached image rather than loading one.
 	/// </remarks>
 	public Func<string, IconImage?>? ResolveIcon { get; init; }
+
+	/// <summary>Receives the exception that a hook threw, or <see langword="null"/> to drop it.</summary>
+	/// <remarks>
+	/// It runs on the thread that ran the hook, and an exception it throws itself is not contained.
+	/// </remarks>
+	public Action<Exception>? ReportFault { get; init; }
 }
