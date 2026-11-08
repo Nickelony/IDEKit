@@ -39,16 +39,7 @@ if (result.Succeeded)
 ## Remarks
 
 - **Batch-scoped by design.** One request runs one process to a terminal outcome, and redirected standard output and error are drained while it runs, so output larger than the operating-system pipe buffer cannot block the run.
-- **There is no standard-input piping or streaming**; an interactive or streaming process is out of scope.
 - **`IChildProcessLifetimeGuard` ends a child with its parent.** `PlatformChildProcessGuard.Instance.Bind(process)` assigns a started `Process` to a shared kill-on-close job object on Windows, so the operating system terminates it when the host exits, and does nothing on other platforms.
-- **`Bind` never throws and takes no logger.** The returned `ChildProcessBindResult` says whether the process is `Bound`, `NotGuarded` or `Failed`, and the caller logs a failure.
-- **Capture is bounded and can fail.** After the exit is observed, the capture waits a bounded grace period for the pipes to close. The text is reported as unavailable when a descendant keeps a pipe open past that period or the capture fails.
-- **Capture bound.** `ProcessRunnerOptions.MaxCapturedCharactersPerStream` bounds each stream by default and discards the characters past the bound while the pipe keeps being drained and the process keeps running. `StandardOutputTruncated` or `StandardErrorTruncated` reports that output past the bound was discarded, so the text is incomplete, and `null` removes the bound.
-- **Cancellation is an outcome, not an exception.** An already-canceled token yields `CanceledBeforeStart` without launching anything; a token canceled while the runner waits yields `Canceled` after it attempted to terminate the process and its descendants.
-- **`IProcessLauncher.Start` lets the caller drive the process.** It returns an `IProcessHandle` that the caller
-  owns and disposes, and it rejects a request with `UseShellExecute` set, because a shell launch produces no handle.
-  `IProcessRunner.RunAsync` and the blocking `Run` drive a request to completion, and `ProcessRunner` implements
-  both interfaces.
 
 The [subprocess guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SubprocessGuide.md) owns the capture behavior, the request validation, the outcome model, the handle lifetime, the options, and the cancellation contract.
 

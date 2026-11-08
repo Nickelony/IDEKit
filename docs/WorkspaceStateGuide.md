@@ -47,7 +47,7 @@ var inUserData = WorkspaceStateStore.CreateInUserData(rootFolder, userDataFolder
   holds it, and the workspace then starts with no state.
 - **Leave the state folder out of every list and watcher of the workspace.** Each save changes a file in it, so a file
   list, a file watcher, a project scan and a language server that index the root see the change. `StateFolderPath` names
-  the folder.
+  the folder. A host that keeps the folder inside the workspace also ignores it in version control.
 
 Pass one `LocalPathComparisonPolicy` to every component that compares paths, as the
 [local-path rules](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.LocalPaths/README.md)
@@ -67,8 +67,8 @@ inWorkspace.TryGetFilePath("Hall/door.map", out string filePath);        // @"C:
   moved keeps its keys, and a key reads the same on every operating system.
 - **A document elsewhere is keyed by its normalized full path.** It is stored and not refused, and a relative key never
   equals it, because a relative key is not fully qualified.
-- **A key keeps the casing of the path it was made from.** Compare keys with `PathComparison`, whose comparer decides
-  whether `Hall/Door.map` and `hall/door.map` name one document.
+- **A key keeps the casing of the path it was made from.** Compare keys with `PathComparison` and never with `==`.
+  The comparer decides whether `Hall/Door.map` and `hall/door.map` name one document.
 - **A path that cannot be keyed reports `false`.** A blank, relative, stream or device path, and the root folder itself,
   have no key. A key that leaves the root through `..` has no path, as a hand-edited file may hold.
 
