@@ -159,8 +159,8 @@ internal sealed partial class SampleQuickPick : IDisposable
 			],
 
 			recentStore: new JsonQuickPickRecentStore(files.QuickPickRecentsPath),
-			reportFault: exception => LogContainedFailure(logger, exception),
-			options: QuickPickControllerOptions.Default
+			options: QuickPickControllerOptions.Default,
+			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
 		// The list follows the folder on a background thread, so an open window asks for a new list on the UI thread.

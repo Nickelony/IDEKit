@@ -63,9 +63,9 @@ internal sealed class QuickPickTestHost : IDisposable
 		_controller = new QuickPickController(
 			modes: [.. Modes],
 			recentStore,
-			reportFault: Faults.Add,
 			options,
-			timeProvider: Dispatcher.TimeProvider
+			timeProvider: Dispatcher.TimeProvider,
+			reportFault: Faults.Add
 		);
 
 		_controller.Changed += (_, _) => States.Add(_controller.State);

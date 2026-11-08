@@ -75,14 +75,14 @@ public sealed class QuickPickController : IDisposable
 	/// <param name="recentStore">
 	/// The store that keeps the recently accepted items between runs, or <see langword="null"/> to keep them for the life of the controller.
 	/// </param>
+	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="timeProvider">
+	/// The source of the timers behind the debounce and the busy delay, or <see langword="null"/> for the system clock.
+	/// </param>
 	/// <param name="reportFault">
 	/// Receives each failure the controller contained: a provider that threw or canceled its own query, a store, a handler of <see cref="Changed"/>.
 	/// It runs on the thread that created the controller, also for a failure that <see cref="Dispose"/> contains. It must not throw.
 	/// A <see langword="null"/> value drops the failures.
-	/// </param>
-	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
-	/// <param name="timeProvider">
-	/// The source of the timers behind the debounce and the busy delay, or <see langword="null"/> for the system clock.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="modes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -105,17 +105,17 @@ public sealed class QuickPickController : IDisposable
 	public QuickPickController(
 		IReadOnlyList<QuickPickMode> modes,
 		IQuickPickRecentStore? recentStore = null,
-		Action<Exception>? reportFault = null,
 		QuickPickControllerOptions? options = null,
-		TimeProvider? timeProvider = null
+		TimeProvider? timeProvider = null,
+		Action<Exception>? reportFault = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(modes);
 
 		_options = options ?? QuickPickControllerOptions.Default;
+		_reportFault = reportFault;
 		_resolver = new QuickPickModeResolver(modes, _options);
 		_dispatcher = CreateDispatcher(timeProvider);
-		_reportFault = reportFault;
 		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentCount, ReportFault);
 		_preview = new QuickPickPreviewer(ReportFault);
 		_queryDebouncer = new DispatcherDebouncer(_options.QueryDebounceDelay, _dispatcher);

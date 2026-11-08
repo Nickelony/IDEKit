@@ -47,7 +47,7 @@ Nickelony.Toolkit.QuickPick.QuickPickController.Dismiss() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.Dispose() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.MoveActive(int delta, bool wrap = true) -> bool
 Nickelony.Toolkit.QuickPick.QuickPickController.Open(string! text = "") -> void
-Nickelony.Toolkit.QuickPick.QuickPickController.QuickPickController(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickMode!>! modes, Nickelony.Toolkit.QuickPick.IQuickPickRecentStore? recentStore = null, System.Action<System.Exception!>? reportFault = null, Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? options = null, System.TimeProvider? timeProvider = null) -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.QuickPickController(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickMode!>! modes, Nickelony.Toolkit.QuickPick.IQuickPickRecentStore? recentStore = null, Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? options = null, System.TimeProvider? timeProvider = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.Refresh() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.SetActiveRow(int rowIndex) -> bool
 Nickelony.Toolkit.QuickPick.QuickPickController.SetText(string! text) -> void
