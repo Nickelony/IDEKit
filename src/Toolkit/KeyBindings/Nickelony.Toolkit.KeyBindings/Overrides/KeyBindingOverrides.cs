@@ -8,9 +8,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// An override entry replaces its command's catalog defaults:
 /// the command claims exactly the entry's bindings, an empty list unbinds it, and a <see cref="KeyBindingRemappingPolicy.HostReserved"/>
-/// command ignores its entry. An entry whose bindings are all invalid falls back to the catalog defaults and logs a warning when the overrides load;
-/// the key bindings block of the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#log-event-ids">log event ids registry</see>
-/// holds the event ids.
+/// command ignores its entry. An entry whose bindings are all invalid falls back to the catalog defaults and logs a warning when the overrides load.
+/// The warning carries an event id from the key bindings block of the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#log-event-ids">log event ids registry</see>.
 /// Only <see cref="CurrentVersion"/> is read or written; any other version is rejected. The collections stay mutable <see cref="List{T}"/> properties
 /// so the serializers can populate them.
 /// </remarks>

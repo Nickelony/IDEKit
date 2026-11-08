@@ -4,10 +4,10 @@
 and reconciles the changes missed while a watcher was unavailable. This guide owns the debounce and retry
 policy, the supervisor and its recovery, the snapshot tracker, and the seams that substitute the engine.
 
-The package references only `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, and
-`Nickelony.Toolkit.AsyncCoordination`, for the containment of its host callbacks and the observation of its
-background tasks, so a host adopts file
-watching without an editor or UI-framework dependency. `Nickelony.Lsp.Provider` builds its workspace
+The package references `Nickelony.Toolkit.LocalPaths`, for the local-path comparison,
+`Nickelony.Toolkit.AsyncCoordination`, for the cancellation of its lifetime token and the observation of its
+background tasks, and the logging abstractions, so a host adopts file watching without an editor or UI-framework
+dependency. `Nickelony.Lsp.Provider` builds its workspace
 watching on it, and `Nickelony.Toolkit.QuickPick.Files` builds the file list of its quick open on it. The reload coordinator of
 `Nickelony.CodeKit.Documents` takes paths and no batch, so a host connects a batch to it itself, as
 [Reloading changed files](#reloading-changed-files) shows.
@@ -131,8 +131,8 @@ A walk follows the watch specifications and applies these rules:
 
 - It includes hidden and system files, because the file-system watcher observes them.
 - It excludes every entry that carries the reparse-point attribute, such as a symbolic link or a junction, because
-  neither the capture nor the watcher follows them consistently. On Windows the attribute can also mark a cloud-sync
-  placeholder, such as a file that OneDrive keeps on demand, and a deduplicated file, so the walk leaves those out.
+  a link can loop or lead out of the root. On Windows the attribute can also mark a cloud-sync placeholder, such as
+  a file that OneDrive keeps on demand, and a deduplicated file, so the walk leaves those out too.
 - It enumerates a wildcard filter with the runtime's simple matching. A literal filter that recurses enumerates
   every file and keeps the names that match, and a literal filter that does not recurse addresses one root-level
   file.
@@ -201,8 +201,9 @@ await supervisor.EnsureWatcherStartedAsync(lifetime);
 - The pattern applies to folders too, because the engine matches it against the name of every item it reports.
   A `*` filter reports the creation, change and deletion of a folder as a `FileChange` that names the folder, and a
   renamed folder that matches is a deletion of the old path and a creation of the new one, with no change for the
-  files below it. A filter such as `*.cs` reports nothing for a folder whose name does not match, so the files below
-  a folder that moves in under such a name go unreported until `RescanAsync` or a recovery reconciles them.
+  files below it. A filter such as `*.cs` reports nothing for a folder whose name does not match, so the changes
+  to the files below a folder that moves in, moves out or is renamed under such a name go unreported until
+  `RescanAsync` or a recovery reconciles them.
 - Patterns are file-name filters under one root. A host that watches several roots creates one supervisor per root.
 - The snapshot fingerprint samples large files, so a same-length rewrite of the middle of one with an unchanged
   timestamp is not detected during recovery.

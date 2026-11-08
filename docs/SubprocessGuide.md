@@ -86,8 +86,8 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 `ExitCode` is `null` when the exit was not observed.
 
 A `Win32Exception` from the start, such as a missing executable or working directory or a denied access, is a result
-and not an exception, so a host reads `Outcome` and `Exception` instead of wrapping the call in a `try`. Any other
-start failure still throws: `InvalidOperationException` when the process API rejects the start settings as misuse or
+and not an exception, so a host reads `Outcome` and `Exception` instead of wrapping the call in a `try`. Every other
+start failure throws: `InvalidOperationException` when the process API rejects the start settings as misuse or
 cannot wait on the started process, and `PlatformNotSupportedException` when the platform cannot start processes.
 `IProcessLauncher.Start` throws the `Win32Exception`, because it has no result to put it in.
 

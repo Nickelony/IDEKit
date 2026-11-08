@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// <summary>Enumerates the files below a folder of a root folder, skipping the folders and files that the filter excludes.</summary>
 /// <remarks>
 /// The walk includes hidden and system files, and skips every entry that carries the reparse-point attribute, such as a symbolic link or a junction,
-/// so it cannot leave the root or loop. On Windows the attribute can also mark a cloud-sync placeholder or a deduplicated file. A folder that cannot be read, or that vanishes while the walk runs, contributes no files
+/// so it cannot leave the root or loop. On Windows the attribute can also mark a cloud-sync placeholder or a deduplicated file, which the skip also excludes. A folder that cannot be read, or that vanishes while the walk runs, contributes no files
 /// and does not stop the walk. Each folder is read whole before its files are returned, and its subfolders are walked afterwards, so the files
 /// of one folder come out together. The comparison of the filter decides whether an entry lies below the root, so the walk agrees with the list
 /// that asked for it. An entry that does not lie below the root is skipped, because the filter cannot place it and the root bounds the list.

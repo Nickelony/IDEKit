@@ -33,7 +33,7 @@ reported success.
 
 - **The destination holds the old content or the complete new content.** A reader never sees a partial file.
 - **The staged file is beside the destination**, so the publish never crosses a volume, which a replace and a
-  move do not support. A destination that is a volume root is staged in that root.
+  move do not support.
 - **The staged file is removed on every path.** The exceptions are a staged file that holds the only copy of the
   new content, a holder that keeps the file open past the cleanup's retries, and a crash, which skips the
   cleanup and leaves the `.tmp` file behind. The cleanup does not observe the caller's token.
@@ -48,16 +48,18 @@ The guarantee has one exception on Windows: a replace that fails after it moved 
 ## Outcomes
 
 A failure is a result and not an exception. `WriteAsync` throws `ArgumentException` for a blank path, and it
-lets an exception through when the caller's precondition throws anything but an `IOException` or an
-`UnauthorizedAccessException`, or throws an `OperationCanceledException` while the caller's token is not
-canceled. The staged file is removed first in each case.
+lets an exception through when the caller's precondition or a substituted file operation throws anything but an
+`IOException`, an `UnauthorizedAccessException` or a `PlatformNotSupportedException`, or throws an
+`OperationCanceledException` while the caller's token is not canceled. The staged file is removed first in each
+case. A `PlatformNotSupportedException` ends the write as `Failed`, or as `PublishStateUnknown` once the publish
+started, as when a precondition throws it on a rerun before a retry.
 
 | Outcome | Meaning | The destination holds |
 | --- | --- | --- |
 | `Written` | The publish took effect. | The complete new content. |
 | `Rejected` | The precondition declined. | What it held, or what another writer left there. |
-| `Canceled` | The token was canceled before the publish took effect. | What it held before. |
-| `Failed` | The write did not take effect. | The content it held before, or nothing when it did not exist. |
+| `Canceled` | The token was canceled before the publish took effect. | What it held before this write, or what another writer left there. |
+| `Failed` | The write did not take effect. | What it held before this write, or what another writer left there. |
 | `PublishStateUnknown` | The publish raised an error that does not say whether it took effect. | Unknown: read it. |
 
 - **`Canceled` ends only a write that has not published.** The publish is not interrupted, so a token canceled
@@ -69,7 +71,7 @@ canceled. The staged file is removed first in each case.
   or is a directory is detected before a byte is staged.
 - **`PublishStateUnknown` asks the caller to read the destination.** An I/O or platform error after the publish
   started that the writer cannot classify as a failure that published nothing ends this way.
-- **A default-constructed result is `Unknown`**, which does not describe a completed write.
+- **`Unknown`, the zero value of `AtomicWriteOutcome`, is never the outcome of `WriteAsync`.**
 
 ## Modes
 
@@ -112,7 +114,9 @@ AtomicWriteResult result = await writer.WriteAsync(path, content, options);
 - **An `IOException` or an `UnauthorizedAccessException` from it ends the write as `Failed`**, also when it runs
   again before a retry.
 - **It does not close the window between the last check and the publish.** The check detects a change that
-  happened before it ran, and nothing coordinates two writers of one destination: the last publish wins.
+  happened before it ran, and nothing coordinates two writers of one destination: the last publish wins. A host
+  that writes one file from several processes holds its own lock around the write, or supplies a precondition
+  that detects the change it must not overwrite.
 
 ## A replace that leaves the destination free
 

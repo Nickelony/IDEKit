@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
 /// The walk follows the watch specifications and includes hidden and system files because the file-system watcher observes
-/// them as well; every entry that carries the reparse-point attribute is excluded because neither the walk nor the watcher follows them consistently.
-/// That covers symbolic links and junctions, and on Windows the attribute can also mark a cloud-sync placeholder or a deduplicated file.
+/// them as well; every entry that carries the reparse-point attribute is excluded because a symbolic link or a junction can loop or lead out of the root.
+/// The exclusion goes by the attribute, so it also drops a cloud-sync placeholder or a deduplicated file, which Windows marks with it.
 /// Enumeration problems such as a directory that disappears mid-walk are contained and reported at debug level, so a walk does not throw
 /// for file-system races.
 /// </remarks>
@@ -117,8 +117,7 @@ internal sealed class FileSnapshotWalker
 			FileAttributes attributes = File.GetAttributes(normalizedPath);
 
 			// Reparse points (symbolic links and junctions) are excluded from the tracked snapshot on every
-			// read path, matching the walk's AttributesToSkip filter: the watcher does not follow them
-			// consistently, so a tracked entry could never agree with a later full walk.
+			// read path, matching the walk's AttributesToSkip filter, so a tracked entry agrees with a later full walk.
 			if ((attributes & FileAttributes.ReparsePoint) != 0)
 				return false;
 

@@ -40,7 +40,7 @@ public sealed record FileQuickPickOptions
 	/// A trailing <c>/**</c> adds nothing, because a folder excludes everything below it.
 	/// </para>
 	/// <para>
-	/// The grammar is complete: <c>*</c>, <c>?</c>, <c>**</c> and the anchoring. Richer rules, such as negation, arrive as separate options.
+	/// The grammar is complete: <c>*</c>, <c>?</c>, <c>**</c> and the anchoring.
 	/// </para>
 	/// <para>
 	/// Casing follows the path comparison that the provider receives.

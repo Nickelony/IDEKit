@@ -52,9 +52,10 @@ chord and render it back with the configured formatter.
   strokes does not.
 
 The grammar is a superset of the output of `KeyDisplayTextFormatter.Default`, so `Control+K, S` round-trips through
-its `GetDisplayText` and back. A formatter with a platform profile renders text such as `Esc`, `/` and `Num 0`, which
-the parser does not read, so a shortcut editor does not feed the displayed text back to it. It is an input grammar only: the persisted override format keeps its own strict
-parser, so tolerating typed input does not loosen what a stored document may contain.
+its `GetDisplayText` and back. A `DesktopKeyDisplayTextFormatter`, over any profile, renders keypad keys as text
+such as `NumPad 0` or `Num 0`, and a platform profile renders `Esc` and `/`; the parser reads none of them, so a
+shortcut editor does not feed the displayed text back to it. It is an input grammar only: the persisted override
+format keeps its own strict parser, so tolerating typed input does not loosen what a stored document may contain.
 
 ## Commands and platform defaults
 

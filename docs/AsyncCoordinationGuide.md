@@ -22,8 +22,8 @@ with `new SynchronizationContextDispatcher()`: the creating thread is the dispat
 `Invoke` from another thread posts to the context and waits, so it runs on the dispatcher thread whether or not the
 context overrides `Send`. `InvokeAsync` posts to the context and returns a task that completes after the callback ran.
 
-A dispatcher that has shut down never runs a marshaled call, and `Invoke` then throws `OperationCanceledException`
-instead of returning as if the callback had run. The adapters and `SynchronizationContextDispatcher` do so.
+The adapters and `SynchronizationContextDispatcher` follow the shutdown rule of
+[`IUiDispatcher`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Threading/IUiDispatcher.cs).
 
 ## Request coordination
 

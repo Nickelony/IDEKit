@@ -388,7 +388,7 @@ which paths are one file and on the casing of a glob.
   - A glob with a slash before its last name, or at its start, such as `docs/build` or `/bin`, is anchored at the
     root: it matches the path below the root segment by segment, and its `**` segment spans folders, as in
     `src/**/obj` and `**/bin/**`.
-  - The grammar is complete: `*`, `?`, `**` and the anchoring. Richer rules arrive as separate options. The remarks
+  - The grammar is complete: `*`, `?`, `**` and the anchoring. The remarks
     of `FileQuickPickOptions.ExcludeGlobs` give the details.
   - A folder that matches is skipped with everything below it.
 
