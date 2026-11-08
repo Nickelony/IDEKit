@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// The codec is the single home of the strict persisted grammar: it accepts only exact canonical <see cref="KeyCode"/> member names, never a numeric
 /// or alias form, so tolerating typed input in <c>KeyChord.TryParse</c> does not loosen a stored document. A stroke that cannot be parsed is skipped,
 /// and a diagnostic is logged when the caller asks for one. A binding with a skipped stroke is skipped whole, because a chord with a missing stroke
-/// is not the declared chord.
+/// is not the declared chord, and so is a binding of more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
 /// </remarks>
 internal sealed partial class KeyBindingOverrideCodec
 {
@@ -36,6 +36,14 @@ internal sealed partial class KeyBindingOverrideCodec
 		Message = "Key binding override for '{CommandId}' has unknown modifier bits '{Modifiers}'. Skipping."
 	)]
 	private static partial void LogUnknownModifierBits(ILogger logger, string commandId, string modifiers);
+
+	[LoggerMessage(
+		EventId = 4006,
+		EventName = "ChordTooLong",
+		Level = LogLevel.Warning,
+		Message = "Key binding override for '{CommandId}' has a binding of {StrokeCount} strokes, past the limit of {MaxStrokeCount}. Skipping."
+	)]
+	private static partial void LogChordTooLong(ILogger logger, string commandId, int strokeCount, int maxStrokeCount);
 
 	private readonly ILogger _logger;
 
@@ -64,11 +72,11 @@ internal sealed partial class KeyBindingOverrideCodec
 
 	/// <summary>
 	/// Parses an override entry into the chords that dispatch to its command, skipping binding entries that are empty, repeat a chord,
-	/// or contain a stroke that cannot be parsed.
+	/// contain a stroke that cannot be parsed, or hold more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
 	/// </summary>
 	/// <param name="entry">The entry to parse.</param>
 	/// <param name="commandId">The command the entry belongs to, for diagnostics.</param>
-	/// <param name="logDiagnostics"><see langword="true"/> to log an offending stroke; <see langword="false"/> to parse silently.</param>
+	/// <param name="logDiagnostics"><see langword="true"/> to log an offending stroke or binding; <see langword="false"/> to parse silently.</param>
 	/// <returns>The chords the entry declares, in stored order.</returns>
 	internal List<KeyChord> ParseEntryBindings(KeyBindingOverrideEntry entry, string commandId, bool logDiagnostics)
 	{
@@ -94,6 +102,14 @@ internal sealed partial class KeyBindingOverrideCodec
 	{
 		if (binding.Strokes.Count == 0)
 			return null;
+
+		if (binding.Strokes.Count > KeyChord.MaxStrokeCount)
+		{
+			if (logDiagnostics)
+				LogChordTooLong(_logger, commandId, binding.Strokes.Count, KeyChord.MaxStrokeCount);
+
+			return null;
+		}
 
 		var strokes = new List<KeyStroke>(binding.Strokes.Count);
 

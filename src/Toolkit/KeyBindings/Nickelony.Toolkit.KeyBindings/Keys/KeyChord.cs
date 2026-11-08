@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.KeyBindings;
@@ -29,7 +30,9 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 
 	/// <param name="strokes">The strokes in press order; must contain at least one initialized stroke.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="strokes"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="strokes"/> is empty or contains an uninitialized stroke.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke, or holds more than <see cref="MaxStrokeCount"/> strokes.
+	/// </exception>
 	public KeyChord(params KeyStroke[] strokes)
 	{
 		ArgumentNullException.ThrowIfNull(strokes);
@@ -42,7 +45,9 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	}
 
 	/// <param name="strokes">The strokes in press order; validated exactly like the public constructor.</param>
-	/// <exception cref="ArgumentException"><paramref name="strokes"/> is empty or contains an uninitialized stroke.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke, or holds more than <see cref="MaxStrokeCount"/> strokes.
+	/// </exception>
 	internal KeyChord(ReadOnlySpan<KeyStroke> strokes)
 	{
 		ValidateStrokes(strokes);
@@ -51,6 +56,14 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 		_strokes = strokes.ToArray();
 		_hashCode = ComputeHashCode(_strokes);
 	}
+
+	/// <summary>The largest number of strokes a chord may hold.</summary>
+	/// <remarks>
+	/// Both constructors throw <see cref="ArgumentException"/> past the cap, <see cref="TryParse(string?, out KeyChord)"/> returns
+	/// <see langword="false"/> for text that holds more strokes, and a persisted override binding with more strokes is skipped. The cap
+	/// keeps a hostile or corrupt document from building an unbounded chord, and it is far above any chord a user types.
+	/// </remarks>
+	public static int MaxStrokeCount { get; } = 8;
 
 	/// <summary>The number of strokes in the chord; <c>0</c> for the <see langword="default"/> value.</summary>
 	public int StrokeCount => _strokes?.Length ?? 0;
@@ -79,7 +92,7 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	/// <para>
 	/// This is an input grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab, or a comma,
 	/// and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated, and a stroke may repeat,
-	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter</c> renders, so a chord round-trips through that display text.
+	/// as in <c>Ctrl+K Ctrl+K</c>, up to <see cref="MaxStrokeCount"/> strokes. The text is what <c>KeyDisplayTextFormatter</c> renders, so a chord round-trips through that display text.
 	/// </para>
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyChord keyChord)
@@ -93,7 +106,7 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 			.Replace(text, "+")
 			.Split(s_strokeSeparators, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
-		if (strokeTexts.Length == 0)
+		if (strokeTexts.Length == 0 || strokeTexts.Length > MaxStrokeCount)
 			return false;
 
 		var strokes = new List<KeyStroke>(strokeTexts.Length);
@@ -149,6 +162,14 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	{
 		if (strokes.IsEmpty)
 			throw new ArgumentException("A key chord must contain at least one stroke.", nameof(strokes));
+
+		if (strokes.Length > MaxStrokeCount)
+		{
+			throw new ArgumentException(
+				$"A key chord must not contain more than {MaxStrokeCount.ToString(CultureInfo.InvariantCulture)} strokes.",
+				nameof(strokes)
+			);
+		}
 
 		foreach (KeyStroke stroke in strokes)
 		{

@@ -15,6 +15,8 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
   value is the model's reserved "no chord" chord, and `IsInitialized` reports whether a chord carries
   strokes.
 - A chord may repeat a stroke: `Control+K, Control+K` and `A, A, A` are chords, as in editors that bind them.
+- A chord holds at most `KeyChord.MaxStrokeCount` strokes, so both constructors throw an `ArgumentException` for a
+  longer sequence.
 - `KeyStroke.ToString()` and `KeyChord.ToString()` render the canonical names (`Control+K, S`) that the default
   formatter renders, for a log line or a debugger, and they are empty for the `default` value. A window shows a
   chord through the host's own formatter.
@@ -46,7 +48,8 @@ input into a chord and render it back with the configured formatter.
   `super`, `win`, and `windows` for `Meta`. The main-row digits are accepted as `0`-`9` and `D0`-`D9`. Aliases
   are accepted for typed input only and are never emitted.
 - Text that names no key, names two keys in one stroke, or orders a modifier after the key is invalid. A chord
-  may repeat a stroke, so `Ctrl+K Ctrl+K` and `A A A` parse.
+  may repeat a stroke, so `Ctrl+K Ctrl+K` and `A A A` parse, but text of more than `KeyChord.MaxStrokeCount`
+  strokes does not.
 
 The grammar is a superset of the default formatter's output, so `Control+K, S` round-trips through
 `GetDisplayText` and back. It is an input grammar only: the persisted override format keeps its own strict
@@ -637,3 +640,6 @@ The `logger` parameter of the `KeyBindingService` constructor accepts an optiona
 ids](ArchitectureGuide.md#log-event-ids) registry, and each message declares its id and text on the
 `LoggerMessage` attribute that produces it, in `KeyBindingMapBuilder`, `KeyBindingOverrideCodec` and
 `KeyBindingService`.
+
+A persisted binding of more than `KeyChord.MaxStrokeCount` strokes is skipped whole and logs the `ChordTooLong`
+warning, so a corrupt or hostile document cannot build an unbounded chord.

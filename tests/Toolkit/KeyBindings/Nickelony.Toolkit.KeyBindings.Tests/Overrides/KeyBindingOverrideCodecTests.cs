@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
@@ -89,6 +91,49 @@ public sealed class KeyBindingOverrideCodecTests
 
 		Assert.HasCount(3, binding.Strokes);
 		Assert.AreEqual(chord, s_codec.ParseBinding(binding, "Save", logDiagnostics: false));
+	}
+
+	[TestMethod]
+	public void BindingWithExactlyTheCap_ParsesToTheChord()
+	{
+		var stroke = new KeyStroke(KeyCode.A, KeyModifiers.None);
+		var chord = new KeyChord(Enumerable.Repeat(stroke, KeyChord.MaxStrokeCount).ToArray());
+
+		Assert.AreEqual(chord, s_codec.ParseBinding(KeyBindingOverrideCodec.CreateBinding(chord), "Save", logDiagnostics: false));
+	}
+
+	/// <summary>Pins that an oversized binding is skipped before any stroke is parsed, so a hostile document costs a count and no allocation.</summary>
+	[TestMethod]
+	public void BindingPastTheCap_IsSkippedAndLogsTheEvent()
+	{
+		var logger = new RecordingLogger();
+		var codec = new KeyBindingOverrideCodec(logger);
+		var binding = new KeyBindingOverrideChord();
+
+		for (int index = 0; index < 10_000; index++)
+			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "A", Modifiers = 0 });
+
+		var stopwatch = Stopwatch.StartNew();
+		KeyChord? parsed = codec.ParseBinding(binding, "Save", logDiagnostics: true);
+		stopwatch.Stop();
+
+		Assert.IsNull(parsed);
+		Assert.IsLessThan(TimeSpan.FromSeconds(5), stopwatch.Elapsed);
+		WarningLogTestHelpers.AssertSingleWarning(logger, 4006, "Save");
+	}
+
+	[TestMethod]
+	public void BindingPastTheCap_WithDiagnosticsOff_IsSkippedSilently()
+	{
+		var logger = new RecordingLogger();
+		var codec = new KeyBindingOverrideCodec(logger);
+		var binding = new KeyBindingOverrideChord();
+
+		for (int index = 0; index <= KeyChord.MaxStrokeCount; index++)
+			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "A", Modifiers = 0 });
+
+		Assert.IsNull(codec.ParseBinding(binding, "Save", logDiagnostics: false));
+		Assert.IsEmpty(logger.Entries);
 	}
 
 	/// <summary>Pins that a repeated stroke keeps the bad stroke rule: a binding with an unparsable stroke is still dropped whole.</summary>

@@ -342,6 +342,7 @@ static Nickelony.Toolkit.KeyBindings.KeyBindingOverrides.CurrentVersion.get -> i
 static Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.Default.get -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions!
 static Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.operator !=(Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? left, Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.operator ==(Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? left, Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? right) -> bool
+static Nickelony.Toolkit.KeyBindings.KeyChord.MaxStrokeCount.get -> int
 static Nickelony.Toolkit.KeyBindings.KeyChord.TryParse(string? text, out Nickelony.Toolkit.KeyBindings.KeyChord keyChord) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyChord.implicit operator Nickelony.Toolkit.KeyBindings.KeyChord(Nickelony.Toolkit.KeyBindings.KeyStroke stroke) -> Nickelony.Toolkit.KeyBindings.KeyChord
 static Nickelony.Toolkit.KeyBindings.KeyChord.operator !=(Nickelony.Toolkit.KeyBindings.KeyChord left, Nickelony.Toolkit.KeyBindings.KeyChord right) -> bool

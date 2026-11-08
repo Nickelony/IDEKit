@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 [TestClass]
@@ -66,6 +68,55 @@ public sealed class KeyChordTests
 
 		Assert.AreEqual(3, chord.StrokeCount);
 		Assert.AreNotEqual(new KeyChord(stroke, stroke), chord);
+	}
+
+	[TestMethod]
+	public void MaxStrokeCount_IsEight() => Assert.AreEqual(8, KeyChord.MaxStrokeCount);
+
+	[TestMethod]
+	public void Constructor_ExactlyTheCap_BuildsTheChord()
+	{
+		KeyStroke[] strokes = Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount).ToArray();
+
+		var chord = new KeyChord(strokes);
+
+		Assert.AreEqual(KeyChord.MaxStrokeCount, chord.StrokeCount);
+	}
+
+	[TestMethod]
+	public void Constructor_OneStrokePastTheCap_ThrowsAndNamesTheCap()
+	{
+		KeyStroke[] strokes = Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1).ToArray();
+
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(strokes));
+
+		Assert.Contains(KeyChord.MaxStrokeCount.ToString(CultureInfo.InvariantCulture), exception.Message);
+	}
+
+	[TestMethod]
+	public void Constructor_FromSpan_OneStrokePastTheCap_Throws()
+	{
+		KeyStroke[] strokes = Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1).ToArray();
+
+		Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(new ReadOnlySpan<KeyStroke>(strokes)));
+	}
+
+	[TestMethod]
+	public void TryParse_ExactlyTheCap_ReturnsTheChord()
+	{
+		string text = string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount));
+
+		Assert.IsTrue(KeyChord.TryParse(text, out KeyChord chord));
+		Assert.AreEqual(KeyChord.MaxStrokeCount, chord.StrokeCount);
+	}
+
+	[TestMethod]
+	public void TryParse_OneStrokePastTheCap_ReturnsFalseAndDefault()
+	{
+		string text = string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount + 1));
+
+		Assert.IsFalse(KeyChord.TryParse(text, out KeyChord chord));
+		Assert.AreEqual(default, chord);
 	}
 
 	[TestMethod]
