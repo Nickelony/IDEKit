@@ -132,8 +132,11 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **4.4 (SF-D3)** `docs/WorkspaceStateGuide.md` says the state name is stable for ASCII roots, and the caveat follows.
 - [x] **4.5 (AC-D2, XC-27)** The Commands.Mcp readme drops the `10.0.13` literal for a pointer to the version the MCP
   package states.
-- [ ] **4.6 (AC-D1)** The C# blocks of `docs/CommandsGuide.md` concatenate into one program that compiles, checked by a
+- [x] **4.6 (AC-D1)** The C# blocks of `docs/CommandsGuide.md` concatenate into one program that compiles, checked by a
   scratch compile outside the tree.
+  Status: the 12 C# blocks compile as one program (usings hoisted to the top, types to the bottom) in a scratch project
+  outside the tree with 0 errors and 0 warnings; the guide now declares `dispatcher`, which the undo example used without
+  declaring, and ends the relay example with `Environment.Exit` so a program of statements has no path without a return.
 - [ ] **4.7 (AC-K2, AC-N2)** `IUiDispatcher.Schedule` and `Post` say a throwing callback reaches the dispatcher's
   unhandled-exception path, the AsyncCoordination readme sentence on callbacks is made true, and `UiDispatcherPriority`
   states its order.

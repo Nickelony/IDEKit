@@ -58,7 +58,8 @@ public sealed record RoomList(IReadOnlyList<int> Rooms);
 token. `WithTitle` and `WithCategory` add the text that a palette or a shortcut editor shows, `WithDescription` the text
 that an agent reads, and `WithAvailability` the question a key or a menu asks before it runs the command. The runner returns
 the answer as JSON in `Value`, and the schema printed above is generated from the record. The code blocks of this guide
-continue this program and share its variables.
+continue this program and share its variables. A `using` line of a later block belongs at the top of the file and a
+type of a later block at the bottom, as C# requires of a program that starts with statements.
 
 ```json
 {"type":"object","properties":{"quarterTurns":{"type":"integer","description":"Quarter turns. A negative value turns clockwise."},"rooms":{"type":["array","null"],"items":{"type":"integer"},"default":null,"description":"Room ids. Omit to use the selected rooms."}},"required":["quarterTurns"],"additionalProperties":false}
@@ -286,6 +287,8 @@ of one run is:
 ```csharp
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 
+IUiDispatcher dispatcher = new SynchronizationContextDispatcher();
+
 var steps = new List<string>();
 
 var uiRunner = new CommandRunner(
@@ -314,8 +317,9 @@ public sealed class UndoStep(Action close) : IDisposable
 }
 ```
 
-`dispatcher` is the `IUiDispatcher` of the host, such as `UiDispatcher.FromCurrent()` from `Nickelony.Toolkit.AsyncCoordination.Wpf`
-or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, created on the UI thread.
+`dispatcher` is the `IUiDispatcher` of the host. A WPF or Avalonia host passes `UiDispatcher.FromCurrent()` from
+`Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, created on the UI thread,
+and a host with a pump of its own passes the `SynchronizationContextDispatcher` of the example.
 
 The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong to the
 step, so the user can undo them. A host that wants a command to be atomic rolls back inside the handler. A scope that
@@ -591,7 +595,7 @@ the application before it creates a window.
 
 ```csharp
 if (args.Contains("--mcp-relay"))
-    return await CommandMcpRelay.RunAsync("my-app");
+    Environment.Exit(await CommandMcpRelay.RunAsync("my-app"));
 ```
 
 Put the check first in the entry point, and keep the rest of the entry point in a method of its own. The runtime loads the
