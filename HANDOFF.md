@@ -19,6 +19,12 @@ in `temp/healthcheck2/digest.md`. "Recorded" names the `BACKLOG.md` entry that a
   threat-model sentence.
 - **SF-2.** Resolving a symlinked destination before staging changes what a save on Unix writes; the plan documents
   today's behavior.
+- **PF-1, first capture.** A capture with no change now reuses fingerprints, but the first capture still opens and
+  hashes every file: about 10 s at 50,000 files on a machine with real-time scanning, off the UI thread, while
+  `EnsureWatcherStartedAsync` waits. A first capture could fingerprint only the files written within the reuse margin
+  of its start and store a marker for the rest. That needs a reserved value or a flag on the public
+  `FileSnapshotEntry.ContentFingerprint`, and an apply that honors the reuse rule, or an attribute-only event turns a
+  marker into a false `Changed` at the next recovery. Recorded PROVIDER-36 holds the rest of the capture cost.
 - **XC-32.** `Directory.Build.props` pins `VersionSuffix` to `preview.43`; set it at the repack.
 
 ## Correctness
