@@ -19,7 +19,11 @@ internal static class CodeActionTestHelpers
 	/// The <c>ContextMenu</c> is always light-dismissed, so there is no property to assert; the light-dismiss behavior is covered
 	/// by the external-close test instead of by a menu property.
 	/// </remarks>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Wpf twin asserts on the menu, so shared tests call one signature.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The Wpf twin asserts on the menu, so shared tests call one signature."
+	)]
 	internal static void AssertMenuDismissesOnOutsideInteraction(ContextMenu menu) { }
 
 	/// <summary>Asserts that the menu is placed relative to an explicit anchor.</summary>

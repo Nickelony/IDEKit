@@ -84,7 +84,11 @@ internal static class CompletionWindowTestHelpers
 	/// <remarks>
 	/// The failed WPF show closed its window already, so there is nothing to release.
 	/// </remarks>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Avalonia twin releases the presenter, so shared tests call one signature.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The Avalonia twin releases the presenter, so shared tests call one signature."
+	)]
 	internal static void ReleaseAfterFailingShow(CompletionWindowPresenter presenter) { }
 
 	/// <summary>Waits for the posted initial selection to apply the provider's preselection.</summary>
@@ -108,7 +112,11 @@ internal static class CompletionWindowTestHelpers
 	/// <param name="window">The open completion window.</param>
 	/// <param name="items">The items of the window.</param>
 	/// <param name="preselectedIndex">The index of the preselected item.</param>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Avalonia twin asserts on the presenter, so shared tests call one signature.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The Avalonia twin asserts on the presenter, so shared tests call one signature."
+	)]
 	internal static void AssertPreselectedItemScrolledIntoView(
 		CompletionWindowPresenter presenter,
 		CompletionPopup window,
@@ -151,7 +159,11 @@ internal static class CompletionWindowTestHelpers
 	/// <remarks>
 	/// The WPF list holds its items as soon as the window is open, so there is nothing to wait for.
 	/// </remarks>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Avalonia twin waits on the window, so shared tests call one signature.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The Avalonia twin waits on the window, so shared tests call one signature."
+	)]
 	internal static void AwaitPopulatedList(CompletionPopup window) { }
 
 	/// <summary>Lets a selection that the engine applies after the call settle before the selection is read.</summary>
@@ -163,7 +175,11 @@ internal static class CompletionWindowTestHelpers
 	/// <summary>Asserts the sizing of a window that holds one short item.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <param name="options">The window options of the controller.</param>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Avalonia twin pins the height cap of the options, so shared tests call one signature.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The Avalonia twin pins the height cap of the options, so shared tests call one signature."
+	)]
 	internal static void AssertSizedToContent(CompletionPopup window, CompletionWindowOptions options)
 	{
 		window.Frame.UpdateLayout();

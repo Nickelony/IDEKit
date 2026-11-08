@@ -277,7 +277,7 @@ public sealed class ServerMessageDispatcherTests
 		dispatcher.Complete();
 		await loop.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		Assert.HasCount(documentCount,deliveredDocuments);
+		Assert.HasCount(documentCount, deliveredDocuments);
 	}
 
 	private static async Task RunUntilIdleAsync(ServerMessageDispatcher dispatcher)

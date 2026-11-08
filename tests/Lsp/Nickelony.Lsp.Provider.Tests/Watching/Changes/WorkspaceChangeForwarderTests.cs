@@ -723,7 +723,11 @@ public sealed partial class WorkspaceChangeForwarderTests
 
 		public int InvocationCount => Volatile.Read(ref _invocationCount);
 
-		[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The method binds to the forwarder callback delegate, so the signature must stay.")]
+		[SuppressMessage(
+			"Style",
+			"IDE0060:Remove unused parameter",
+			Justification = "The method binds to the forwarder callback delegate, so the signature must stay."
+		)]
 		public Task Invoke(IReadOnlyList<FileChange> changes, CancellationToken cancellationToken)
 		{
 			Interlocked.Increment(ref _invocationCount);

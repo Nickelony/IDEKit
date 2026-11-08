@@ -277,7 +277,7 @@ public sealed class DiagnosticsCoalescerTests
 		coalescer.Complete();
 		await loop.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		Assert.HasCount(documentCount,forwardedDocuments);
+		Assert.HasCount(documentCount, forwardedDocuments);
 	}
 
 	private static async Task RunUntilIdleAsync(DiagnosticsCoalescer coalescer)

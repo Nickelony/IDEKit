@@ -17,25 +17,16 @@ internal static class CommentSyntaxTestHelpers
 	internal static CommentSyntax CStyleLine { get; } = new("//", null, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted);
 
 	/// <summary>Line-only C-style syntax aware of double-quoted, single-quoted, and backtick strings.</summary>
-	internal static CommentSyntax CStyleLineBacktick { get; } = new(
-		"//",
-		null,
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted | StringLiteralStyles.BacktickQuoted
-	);
+	internal static CommentSyntax CStyleLineBacktick { get; } =
+		new("//", null, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted | StringLiteralStyles.BacktickQuoted);
 
 	/// <summary>Line-only C-style syntax aware of double-quoted and single-quoted strings.</summary>
-	internal static CommentSyntax CStyleLineDoubleSingle { get; } = new(
-		"//",
-		null,
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted
-	);
+	internal static CommentSyntax CStyleLineDoubleSingle { get; } =
+		new("//", null, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted);
 
 	/// <summary>Block-aware C-style syntax aware of double-quoted and triple-double-quoted strings.</summary>
-	internal static CommentSyntax CStyle { get; } = new(
-		"//",
-		new BlockCommentSyntax("/*", "*/"),
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted
-	);
+	internal static CommentSyntax CStyle { get; } =
+		new("//", new BlockCommentSyntax("/*", "*/"), StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted);
 
 	/// <summary>Block-aware C-style syntax without string awareness.</summary>
 	internal static CommentSyntax CStylePlain { get; } = new("//", new BlockCommentSyntax("/*", "*/"), StringLiteralStyles.None);
@@ -44,32 +35,24 @@ internal static class CommentSyntaxTestHelpers
 	internal static CommentSyntax CStyleDoubleQuoted { get; } = new("//", new BlockCommentSyntax("/*", "*/"), StringLiteralStyles.DoubleQuoted);
 
 	/// <summary>Nesting block-aware C-style syntax aware of double-quoted and triple-double-quoted strings.</summary>
-	internal static CommentSyntax CStyleNested { get; } = new(
-		"//",
-		new BlockCommentSyntax("/*", "*/", allowNesting: true),
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted
-	);
+	internal static CommentSyntax CStyleNested { get; } =
+		new("//", new BlockCommentSyntax("/*", "*/", allowNesting: true), StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted);
 
 	/// <summary>Nesting block-aware C-style syntax aware of double-quoted strings only.</summary>
-	internal static CommentSyntax CStyleNestedDoubleQuoted { get; } = new(
-		"//",
-		new BlockCommentSyntax("/*", "*/", allowNesting: true),
-		StringLiteralStyles.DoubleQuoted
-	);
+	internal static CommentSyntax CStyleNestedDoubleQuoted { get; } =
+		new("//", new BlockCommentSyntax("/*", "*/", allowNesting: true), StringLiteralStyles.DoubleQuoted);
 
 	/// <summary>Block-aware C-style syntax aware of double-quoted, triple-double-quoted, and verbatim double-quoted strings.</summary>
-	internal static CommentSyntax CStyleVerbatim { get; } = new(
-		"//",
-		new BlockCommentSyntax("/*", "*/"),
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted | StringLiteralStyles.VerbatimDoubleQuoted
-	);
+	internal static CommentSyntax CStyleVerbatim { get; } =
+		new(
+			"//",
+			new BlockCommentSyntax("/*", "*/"),
+			StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted | StringLiteralStyles.VerbatimDoubleQuoted
+		);
 
 	/// <summary>Block-aware C# syntax aware of double-quoted and verbatim double-quoted strings.</summary>
-	internal static CommentSyntax CSharpVerbatim { get; } = new(
-		"//",
-		new BlockCommentSyntax("/*", "*/"),
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.VerbatimDoubleQuoted
-	);
+	internal static CommentSyntax CSharpVerbatim { get; } =
+		new("//", new BlockCommentSyntax("/*", "*/"), StringLiteralStyles.DoubleQuoted | StringLiteralStyles.VerbatimDoubleQuoted);
 
 	/// <summary>Hash line comments aware of double-quoted and single-quoted strings.</summary>
 	internal static CommentSyntax HashLine { get; } = new("#", null, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted);
@@ -81,16 +64,10 @@ internal static class CommentSyntaxTestHelpers
 	internal static CommentSyntax LuaLongBracketLine { get; } = new("--", null, StringLiteralStyles.LongBracketQuoted);
 
 	/// <summary>Nesting block-aware Lua syntax aware of double-quoted and single-quoted strings.</summary>
-	internal static CommentSyntax LuaNested { get; } = new(
-		"--",
-		new BlockCommentSyntax("--[[", "]]", allowNesting: true),
-		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted
-	);
+	internal static CommentSyntax LuaNested { get; } =
+		new("--", new BlockCommentSyntax("--[[", "]]", allowNesting: true), StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted);
 
 	/// <summary>Nesting block-aware Lua syntax aware of single-quoted and long-bracket strings.</summary>
-	internal static CommentSyntax LuaNestedLongBracket { get; } = new(
-		"--",
-		new BlockCommentSyntax("--[[", "]]", allowNesting: true),
-		StringLiteralStyles.SingleQuoted | StringLiteralStyles.LongBracketQuoted
-	);
+	internal static CommentSyntax LuaNestedLongBracket { get; } =
+		new("--", new BlockCommentSyntax("--[[", "]]", allowNesting: true), StringLiteralStyles.SingleQuoted | StringLiteralStyles.LongBracketQuoted);
 }

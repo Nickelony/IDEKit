@@ -30,14 +30,22 @@ internal static class CodeActionMenuSeam
 	/// <remarks>
 	/// Placement must already be applied by <see cref="ApplyPlacement"/>.
 	/// </remarks>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter."
+	)]
 	internal static void Open(ContextMenu menu, UIElement placementTarget) => menu.IsOpen = true;
 
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='FocusFirstItem']/*"/>
 	/// <remarks>
 	/// The WPF context menu focuses its first item when it opens, so the member has nothing to do.
 	/// </remarks>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter."
+	)]
 	internal static void FocusFirstItem(ContextMenu menu) { }
 
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='Close']/*"/>
@@ -46,7 +54,11 @@ internal static class CodeActionMenuSeam
 	/// <summary>Returns the element that currently holds keyboard focus, if any.</summary>
 	/// <param name="textArea">The text area the menu belongs to; the WPF focus source is process-wide, so the argument is unused.</param>
 	/// <returns>The focused element, or <see langword="null"/> when nothing is focused.</returns>
-	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter.")]
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter."
+	)]
 	internal static IInputElement? GetFocusedElement(TextArea textArea) => Keyboard.FocusedElement;
 
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='CanOpenMenu']/*"/>
