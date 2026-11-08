@@ -233,7 +233,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private void StartSession(NamedPipeServerStream pipe)
 	{
 		long id = Interlocked.Increment(ref _lastSessionId);
-		var started = new TaskCompletionSource();
+
+		// The session starts only after the publish below, so its finally block cannot remove an entry that is not there yet.
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		var task = Task.Run(async () =>
 		{

@@ -79,6 +79,34 @@ public sealed class CommandMcpServerExposureTests
 	}
 
 	[TestMethod]
+	[DataRow("describe_command", """{"id":"probe\ninjected"}""")]
+	[DataRow("run_command", """{"id":"probe\ninjected"}""")]
+	[DataRow("describe_command", """{"id":"probe injected"}""")]
+	[DataRow("run_command", """{"id":"probe\u0007injected"}""")]
+	[DataRow("run_command", """{"id":"  "}""")]
+	public async Task EveryTool_AnIdWithWhitespaceOrAControlCharacter_IsInvalidArgumentsAndNeitherEchoedNorLogged(string tool, string arguments)
+	{
+		var commands = new RecordingMcpCommands();
+		using var logger = new RecordingLogger();
+
+		await using var host = McpTestHost.Start(commands.All(), logger: logger);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync(tool, arguments);
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.StartsWith("InvalidArguments: ", result.Text());
+		Assert.DoesNotContain("probe", result.Text());
+		Assert.DoesNotContain("injected", result.Text());
+		Assert.IsEmpty(host.Ran, "An invalid id starts no run.");
+
+		Assert.IsFalse(
+			logger.Messages.Any(message => message.Contains("probe", StringComparison.Ordinal) || message.Contains("injected", StringComparison.Ordinal)),
+			"The raw id reaches no log line."
+		);
+	}
+
+	[TestMethod]
 	public async Task ListCommands_AsksTheRuleOncePerCandidateAndNeverForARefusedCommand()
 	{
 		var asked = new List<string>();

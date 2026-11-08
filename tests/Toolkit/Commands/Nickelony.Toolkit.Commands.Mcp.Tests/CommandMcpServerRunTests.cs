@@ -87,7 +87,7 @@ public sealed class CommandMcpServerRunTests
 	[DataRow("rooms.rotate ")]
 	[DataRow(" ")]
 	[DataRow("rooms.rotate\n{}")]
-	public async Task RunCommand_AnIdWithWhitespace_IsAMissingCommandAndNotAnException(string id)
+	public async Task RunCommand_AnIdWithWhitespace_IsInvalidArgumentsAndNotAnException(string id)
 	{
 		var commands = new RecordingMcpCommands();
 
@@ -97,7 +97,7 @@ public sealed class CommandMcpServerRunTests
 		CallToolResult result = await client.CallAsync("run_command", $$"""{"id":{{System.Text.Json.JsonSerializer.Serialize(id)}}}""");
 
 		Assert.AreEqual(true, result.IsError);
-		Assert.StartsWith("NotFound: No command has the id", result.Text());
+		Assert.StartsWith("InvalidArguments: 'id' holds whitespace or a control character", result.Text());
 		Assert.AreEqual(0, commands.RotateRuns);
 		Assert.IsEmpty(host.Ran, "A name that no command can have starts no run.");
 	}
@@ -111,7 +111,7 @@ public sealed class CommandMcpServerRunTests
 		await using var host = McpTestHost.Start(commands.All(), catalog: new AnyIdCatalog(list));
 		McpClient client = await host.ConnectAsync();
 
-		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms list"}""");
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"list"}""");
 
 		Assert.AreNotEqual(true, result.IsError);
 		Assert.AreEqual("""{"rooms":[1,2,3]}""", result.Text());
@@ -119,7 +119,7 @@ public sealed class CommandMcpServerRunTests
 		Assert.AreEqual(
 			"rooms.list",
 			host.Ran.Single().Request.CommandId,
-			"The request is built from the descriptor, so a name with whitespace never reaches the request."
+			"The request is built from the descriptor, so the id the agent typed never reaches the request."
 		);
 	}
 
@@ -468,7 +468,7 @@ public sealed class CommandMcpServerRunTests
 		Assert.StartsWith("Unavailable: The dispatcher refused the work", result.Text());
 	}
 
-	// A catalog of a host may answer for every id, so the bridge cannot rely on the lookup to keep a name with whitespace out.
+	// A catalog of a host may answer for every id, so the bridge cannot rely on the lookup to run the command under the id the agent typed.
 	private sealed class AnyIdCatalog(CommandDescriptor descriptor) : ICommandCatalog
 	{
 		public IReadOnlyList<CommandDescriptor> Descriptors { get; } = [descriptor];
