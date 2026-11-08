@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>Selects what <see cref="AtomicFileWriter"/> expects to find at the destination.</summary>
+/// <remarks>
+/// The enum can grow as the writer learns another expectation of the destination, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum AtomicWriteMode
 {
 	/// <summary>Replaces the destination when a file exists there and creates it otherwise.</summary>

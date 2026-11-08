@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Controls which users may change a command's key bindings.</summary>
+/// <remarks>
+/// The enum can grow as a command gains another degree of host control, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum KeyBindingRemappingPolicy
 {
 	/// <summary>Users may rebind the command; validation accepts proposed binding sets.</summary>

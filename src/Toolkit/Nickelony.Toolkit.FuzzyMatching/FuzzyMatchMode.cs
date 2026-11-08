@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>Specifies how a <see cref="FuzzyMatcher"/> reads the label and the description of a candidate.</summary>
+/// <remarks>
+/// The enum can grow as the matcher reads another kind of candidate, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum FuzzyMatchMode
 {
 	/// <summary>The label is a name, such as a command title, and the description is an optional qualifier.</summary>

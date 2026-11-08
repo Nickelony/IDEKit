@@ -4,6 +4,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// Controls how <see cref="IKeyBindingService.Apply"/> and <see cref="IKeyBindingService.Validate"/> treat key chords that are currently assigned
 /// to other commands.
 /// </summary>
+/// <remarks>
+/// The enum can grow as the service learns another way to treat a conflict, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum KeyBindingConflictPolicy
 {
 	/// <summary>Reject the proposed set with <see cref="KeyBindingOutcome.Conflict"/> when it collides with another command.</summary>
