@@ -1596,7 +1596,7 @@ public sealed class FileWatcherTests
 	/// </remarks>
 	private static async Task<TResult> RunFileOperationWithEventRetryAsync<TResult>(Action fileOperation, Func<Task<TResult>> waitForDispatch)
 	{
-		const int MaxAttempts = 2;
+		const int maxAttempts = 2;
 
 		for (int attempt = 1; ; attempt++)
 		{
@@ -1606,7 +1606,7 @@ public sealed class FileWatcherTests
 			{
 				return await waitForDispatch().WaitAsync(TimeSpan.FromSeconds(15)).ConfigureAwait(false);
 			}
-			catch (TimeoutException) when (attempt < MaxAttempts)
+			catch (TimeoutException) when (attempt < maxAttempts)
 			{
 				// The event was missed; redo the mutation and wait once more.
 			}

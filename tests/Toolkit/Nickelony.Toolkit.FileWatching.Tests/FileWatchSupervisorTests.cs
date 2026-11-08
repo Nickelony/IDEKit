@@ -446,9 +446,9 @@ public sealed class FileWatchSupervisorTests
 	[TestMethod]
 	public async Task EnsureWatcherStartedAsync_AFailureRacingTheStartInAnyOrder_AlwaysEndsWithTheReplacementActive()
 	{
-		const int Iterations = 200;
+		const int iterations = 200;
 
-		for (int iteration = 0; iteration < Iterations; iteration++)
+		for (int iteration = 0; iteration < iterations; iteration++)
 		{
 			using var fixture = new TestHost();
 

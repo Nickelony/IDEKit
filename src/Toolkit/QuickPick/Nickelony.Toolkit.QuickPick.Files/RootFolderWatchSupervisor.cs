@@ -23,7 +23,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 internal sealed class RootFolderWatchSupervisor : IDisposable
 {
 	/// <summary>The shortest time between two attempts to start the watcher of one root from a query.</summary>
-	internal static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5.0);
+	internal static TimeSpan RetryInterval { get; } = TimeSpan.FromSeconds(5.0);
 
 	private readonly string[] _roots;
 	private readonly FileWatcherFactory _createWatcher;

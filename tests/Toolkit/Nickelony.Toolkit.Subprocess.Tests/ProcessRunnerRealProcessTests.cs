@@ -11,9 +11,9 @@ public sealed class ProcessRunnerRealProcessTests
 {
 	// The descendant's work delay doubles as the absence window's lower bound; the start deadline is generous
 	// because a cold descendant shell takes a moment to launch on a loaded machine.
-	private static readonly TimeSpan DescendantWorkDelay = TimeSpan.FromSeconds(3);
-	private static readonly TimeSpan DescendantStartDeadline = TimeSpan.FromSeconds(20);
-	private static readonly TimeSpan DescendantAbsenceMargin = TimeSpan.FromSeconds(2);
+	private static readonly TimeSpan s_descendantWorkDelay = TimeSpan.FromSeconds(3);
+	private static readonly TimeSpan s_descendantStartDeadline = TimeSpan.FromSeconds(20);
+	private static readonly TimeSpan s_descendantAbsenceMargin = TimeSpan.FromSeconds(2);
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
@@ -207,9 +207,9 @@ public sealed class ProcessRunnerRealProcessTests
 	{
 		// The child copies raw UTF-8 bytes, so the decoding under test is the runner's explicit encoding and not a
 		// code-page side effect of the shell.
-		const string Text = "compilation caf\u00E9";
+		const string text = "compilation caf\u00E9";
 		string payloadFile = Path.Combine(Path.GetTempPath(), "NickelonyProcessesEncoding_" + Guid.NewGuid().ToString("N") + ".txt");
-		File.WriteAllBytes(payloadFile, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(Text));
+		File.WriteAllBytes(payloadFile, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(text));
 
 		try
 		{
@@ -230,7 +230,7 @@ public sealed class ProcessRunnerRealProcessTests
 
 			Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
 			Assert.IsNotNull(result.StandardOutput);
-			Assert.AreEqual(Text, result.StandardOutput.Trim());
+			Assert.AreEqual(text, result.StandardOutput.Trim());
 		}
 		finally
 		{
@@ -245,15 +245,15 @@ public sealed class ProcessRunnerRealProcessTests
 	[DataRow("iso-8859-1", DisplayName = "WithAnEncodingTheMarkOverrides")]
 	public void Run_LeadingUtf8ByteOrderMark_IsConsumedAndSelectsUtf8Decoding(string? encodingName)
 	{
-		const string Text = "compilation caf\u00E9";
-		byte[] payload = [.. Encoding.UTF8.GetPreamble(), .. new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(Text)];
+		const string text = "compilation caf\u00E9";
+		byte[] payload = [.. Encoding.UTF8.GetPreamble(), .. new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(text)];
 
 		ProcessRunResult result = RunPrintingPayload(payload, encodingName is null ? null : Encoding.GetEncoding(encodingName));
 
 		// The captured text starts after the mark, so a host that compares or parses it never meets U+FEFF, and the mark decides the decoding:
 		// read as Latin-1, the same bytes would give mojibake.
 		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
-		Assert.AreEqual(Text, result.StandardOutput?.Trim());
+		Assert.AreEqual(text, result.StandardOutput?.Trim());
 	}
 
 	[TestMethod]
@@ -262,12 +262,12 @@ public sealed class ProcessRunnerRealProcessTests
 	{
 		// A child writing more than the operating-system pipe buffer (4-64 KB) deadlocks when the
 		// runner waits for exit before reading the redirected streams.
-		const int LineCount = 20_000;
-		const string Payload = "0123456789012345678901234567890123456789012345678901234567890123";
+		const int lineCount = 20_000;
+		const string payload = "0123456789012345678901234567890123456789012345678901234567890123";
 
 		string rawArguments = OperatingSystem.IsWindows()
-			? $"/c \"for /L %i in (1,1,{LineCount}) do @echo {Payload}\""
-			: "-c \"i=0; while [ $i -lt " + LineCount + " ]; do echo " + Payload + "; i=$((i+1)); done\"";
+			? $"/c \"for /L %i in (1,1,{lineCount}) do @echo {payload}\""
+			: "-c \"i=0; while [ $i -lt " + lineCount + " ]; do echo " + payload + "; i=$((i+1)); done\"";
 
 		var runner = new ProcessRunner();
 
@@ -420,11 +420,11 @@ public sealed class ProcessRunnerRealProcessTests
 		// Both redirected streams carry more than the operating-system pipe buffer. A runner that drained the
 		// streams one after another would deadlock here: the child blocks writing the second stream while the
 		// first capture waits for a pipe the child never closes, so the run never exits.
-		const string Payload = "0123456789012345678901234567890123456789012345678901234567890123";
-		const int LineCount = 6_000;
+		const string payload = "0123456789012345678901234567890123456789012345678901234567890123";
+		const int lineCount = 6_000;
 
-		string standardOutputFile = WritePayloadFile("stdout", Payload, LineCount);
-		string standardErrorFile = WritePayloadFile("stderr", Payload, LineCount);
+		string standardOutputFile = WritePayloadFile("stdout", payload, lineCount);
+		string standardErrorFile = WritePayloadFile("stderr", payload, lineCount);
 
 		try
 		{
@@ -483,7 +483,7 @@ public sealed class ProcessRunnerRealProcessTests
 			TestRequests.Default with
 			{
 				FileName = TestCommands.ShellFileName,
-				RawArguments = TestCommands.StartAndHoldBackgroundGrandchild(DescendantWorkDelay, startedMarkerPath, finishedMarkerPath),
+				RawArguments = TestCommands.StartAndHoldBackgroundGrandchild(s_descendantWorkDelay, startedMarkerPath, finishedMarkerPath),
 			}
 		);
 
@@ -491,7 +491,7 @@ public sealed class ProcessRunnerRealProcessTests
 		{
 			await TestPolling.UntilAsync(
 				() => File.Exists(startedMarkerPath),
-				DescendantStartDeadline,
+				s_descendantStartDeadline,
 				"The descendant process did not start within the deadline."
 			);
 
@@ -499,7 +499,7 @@ public sealed class ProcessRunnerRealProcessTests
 
 			// The work delay is the absence window's lower bound: a descendant that survived the tree
 			// termination records its completion within the window, so an absence proves it was reaped.
-			bool survived = await TestPolling.ForConditionAsync(() => File.Exists(finishedMarkerPath), DescendantWorkDelay + DescendantAbsenceMargin);
+			bool survived = await TestPolling.ForConditionAsync(() => File.Exists(finishedMarkerPath), s_descendantWorkDelay + s_descendantAbsenceMargin);
 
 			Assert.IsFalse(survived, "The descendant survived the process-tree termination.");
 		}

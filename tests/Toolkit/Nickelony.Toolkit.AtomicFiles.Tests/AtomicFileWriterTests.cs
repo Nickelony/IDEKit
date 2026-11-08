@@ -926,13 +926,13 @@ public sealed class AtomicFileWriterTests
 	{
 		using var temp = new TemporaryDirectory();
 		string destination = await CreateFileAsync(temp, "original");
-		const UnixFileMode Mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead;
+		const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead;
 
-		File.SetUnixFileMode(destination, Mode);
+		File.SetUnixFileMode(destination, mode);
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "replacement"u8.ToArray(), cancellationToken: Token);
 
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
-		Assert.AreEqual(Mode, File.GetUnixFileMode(destination));
+		Assert.AreEqual(mode, File.GetUnixFileMode(destination));
 	}
 }
