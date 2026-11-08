@@ -43,6 +43,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   a test drives the case.
 - [x] **1.5 (LF-2)** `FileWatchSupervisor` links a lifetime token into the baseline and recovery captures, so a dispose
   stops a running walk; a test disposes during a capture.
+  Status: review fixes F5 and F7 applied in this commit; F6 needed no test, because the existing RescanAsync dispose-during-capture test reaches the catch filter (a probe that disabled the filter failed it).
 - [x] **1.6 (SF-1)** `AtomicFilePrimitives` passes `ignoreMetadataErrors: true`; `docs/AtomicFilesGuide.md` states it (D3).
 - [x] **1.7 (SF-2, SF-3, SF-D4)** `docs/AtomicFilesGuide.md` states the symlink and read-only behavior on each platform and
   that `Written` does not promise the directory entry is on disk (D5).

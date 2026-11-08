@@ -412,6 +412,38 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task Dispose_WhenACallbackOfTheLifetimeTokenThrows_StillDisposesTheWatcherAndDoesNotThrow()
+	{
+		using var fixture = new TestHost();
+		using var captureEntered = new ManualResetEventSlim();
+
+		StubFileWatcher watcher = fixture.EnqueueWatcher();
+
+		fixture.Tracker.OnCapture = () =>
+		{
+			// The capture token is linked to the lifetime token, so this callback runs when the disposal cancels it.
+			using CancellationTokenRegistration registration = fixture.Tracker.CaptureToken.Register(
+				static () => throw new InvalidOperationException("The callback failed.")
+			);
+
+			captureEntered.Set();
+			fixture.Tracker.CaptureToken.WaitHandle.WaitOne(TestPolling.DefaultTimeout);
+			fixture.Tracker.CaptureToken.ThrowIfCancellationRequested();
+		};
+
+		Task ensure = fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		fixture.Supervisor.Dispose();
+
+		await ensure.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(1, watcher.DisposeCount);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+	}
+
+	[TestMethod]
 	public async Task EnsureWatcherStartedAsync_WithACanceledToken_StartsNothing()
 	{
 		using var fixture = new TestHost();

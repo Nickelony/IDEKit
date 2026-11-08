@@ -343,7 +343,12 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		if (isFirstDisposal)
 		{
-			_lifetime.Cancel();
+			// A callback registered on the lifetime token that throws must not keep the watcher from being disposed.
+			CallbackContainment.TryCancel(
+				_lifetime,
+				exception => _logger.LogDebug(exception, "A cancellation callback of the {DisplayName} file watch supervisor failed.", _displayName)
+			);
+
 			_lifetime.Dispose();
 		}
 
