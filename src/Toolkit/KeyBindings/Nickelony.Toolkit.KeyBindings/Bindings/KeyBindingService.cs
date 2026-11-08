@@ -121,17 +121,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	public event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 
 	/// <inheritdoc cref="IKeyBindingResolver.TryGetCommandId"/>
-	public bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId)
-	{
-		PublishedSnapshot published = _published;
-
-		if (published.CommandsByChord.TryGetValue(new ContextChord(context, keyChord), out commandId))
-			return true;
-
-		// Only the requested context and the always-active context can be active at the same time, so
-		// the always-active bindings are the only fallback a context-scoped lookup can consider.
-		return context is not null && published.CommandsByChord.TryGetValue(new ContextChord(ContextChord.Always, keyChord), out commandId);
-	}
+	public bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId) =>
+		_published.TryGetCommandId(keyChord, context, out commandId);
 
 	/// <inheritdoc cref="IKeyBindingResolver.IsChordPrefix"/>
 	/// <exception cref="ArgumentNullException"><paramref name="commandPredicate"/> is <see langword="null"/>.</exception>

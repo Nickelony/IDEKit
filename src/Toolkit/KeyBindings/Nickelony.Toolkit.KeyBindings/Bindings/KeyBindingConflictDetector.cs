@@ -75,7 +75,7 @@ internal sealed class KeyBindingConflictDetector
 		foreach (KeyChord binding in bindings)
 		{
 			if (
-				!BindingClaimRules.TryGetOwner(commandsByChord: published.CommandsByChord, chord: binding, context, out string? owner)
+				!published.TryGetCommandId(chord: binding, context, out string? owner)
 				|| string.Equals(owner, descriptor.CommandId, StringComparison.Ordinal)
 			)
 			{

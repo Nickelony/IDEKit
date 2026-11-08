@@ -159,6 +159,7 @@ internal static class BindingClaimRules
 	/// <returns><see langword="true"/> when the chord is claimed in a co-active context; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Only the requested context and the always-active context can be active at the same time, so those are the only buckets a lookup considers.
+	/// <see cref="PublishedSnapshot.TryGetCommandId"/> is the lookup of a published snapshot.
 	/// </remarks>
 	internal static bool TryGetOwner(
 		IReadOnlyDictionary<ContextChord, string> commandsByChord,

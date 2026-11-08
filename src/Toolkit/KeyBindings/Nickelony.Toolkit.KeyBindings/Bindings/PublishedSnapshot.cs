@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
@@ -68,6 +69,14 @@ internal sealed class PublishedSnapshot
 	/// in that context by another command, so a probe in that context leaves the command out of the always-active bucket.
 	/// </remarks>
 	internal FrozenDictionary<ContextChord, ImmutableArray<string>> ShadowedCommandsByChordPrefix { get; }
+
+	/// <summary>Resolves the command a chord dispatches to in a context: the context's own binding first, then the always-active binding.</summary>
+	/// <param name="chord">The chord to resolve.</param>
+	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
+	/// <param name="commandId">Receives the id of the command the chord dispatches to when the method returns <see langword="true"/>.</param>
+	/// <returns><see langword="true"/> when the chord dispatches to a command in the context; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetCommandId(KeyChord chord, string? context, [NotNullWhen(true)] out string? commandId) =>
+		BindingClaimRules.TryGetOwner(CommandsByChord, chord, context, owner: out commandId);
 
 	/// <summary>Determines whether a predicate accepts a command that can complete a prefix in a context.</summary>
 	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
