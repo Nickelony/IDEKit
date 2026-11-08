@@ -1,10 +1,9 @@
 using Avalonia.Input;
-using AvaloniaKeyModifiers = Avalonia.Input.KeyModifiers;
 
 namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 
-[TestClass]
-public sealed class KeyCodeConversionTests
+/// <summary>The half of the conversion tests that names the keys and modifier members of this toolkit.</summary>
+public sealed partial class KeyCodeConversionTests
 {
 	private const string ModifierReason = "A modifier key: a stroke carries it as a modifier and never as its primary key.";
 	private const string LockReason = "A lock key: it toggles a keyboard state, and the package's key model has no member for it.";
@@ -79,18 +78,6 @@ public sealed class KeyCodeConversionTests
 	];
 
 	[TestMethod]
-	[DataRow(Key.S, KeyCode.S)]
-	[DataRow(Key.F9, KeyCode.F9)]
-	[DataRow(Key.F12, KeyCode.F12)]
-	[DataRow(Key.D1, KeyCode.D1)]
-	[DataRow(Key.NumPad5, KeyCode.NumPad5)]
-	[DataRow(Key.Left, KeyCode.Left)]
-	[DataRow(Key.Delete, KeyCode.Delete)]
-	[DataRow(Key.Enter, KeyCode.Enter)]
-	[DataRow(Key.OemQuestion, KeyCode.Slash)]
-	[DataRow(Key.OemComma, KeyCode.Comma)]
-	[DataRow(Key.OemPeriod, KeyCode.Period)]
-	[DataRow(Key.OemTilde, KeyCode.Grave)]
 	[DataRow(Key.PrintScreen, KeyCode.PrintScreen)]
 	[DataRow(Key.PageDown, KeyCode.PageDown)]
 	[DataRow(Key.PageUp, KeyCode.PageUp)]
@@ -98,7 +85,8 @@ public sealed class KeyCodeConversionTests
 	[DataRow(Key.OemBackslash, KeyCode.IntlBackslash)]
 	[DataRow(Key.KanaMode, KeyCode.KanaMode)]
 	[DataRow(Key.HanjaMode, KeyCode.HanjaMode)]
-	public void ToKeyCode_KnownKeys_ReturnsExpectedCode(Key key, KeyCode expected) => Assert.AreEqual(expected, KeyCodeConversion.ToKeyCode(key));
+	public void ToKeyCode_EngineSpecificKeys_ReturnsExpectedCode(Key key, KeyCode expected) =>
+		Assert.AreEqual(expected, KeyCodeConversion.ToKeyCode(key));
 
 	[TestMethod]
 	public void ToKeyCode_AvaloniaAliasMembers_ResolveToTheCanonicalCode()
@@ -116,86 +104,11 @@ public sealed class KeyCodeConversionTests
 	}
 
 	[TestMethod]
-	public void ToKeyCode_UnbindableKeys_ReturnNull()
-	{
-		foreach ((Key key, string reason) in s_unbindableKeys)
-			Assert.IsNull(KeyCodeConversion.ToKeyCode(key), $"Key.{key} is listed as unbindable ({reason}) but converts to a key code.");
-	}
-
-	[TestMethod]
-	public void ToKeyCode_UnbindableKeys_ListEachKeyOnceWithItsReason()
-	{
-		Assert.AreEqual(s_unbindableKeys.Length, s_unbindableKeys.Select(entry => entry.Key).Distinct().Count(), "A key is listed twice.");
-		Assert.IsFalse(s_unbindableKeys.Any(entry => string.IsNullOrWhiteSpace(entry.Reason)), "A listed key has no reason.");
-	}
-
-	[TestMethod]
-	public void ToKeyCode_EveryDefinedKey_IsMappedOrListedAsUnbindable()
-	{
-		HashSet<Key> listed = [.. s_unbindableKeys.Select(entry => entry.Key)];
-
-		string[] undecided =
-		[
-			.. Enum.GetValues<Key>().Distinct().Where(key => KeyCodeConversion.ToKeyCode(key) is null && !listed.Contains(key)).Select(NamesOf),
-		];
-
-		Assert.IsEmpty(
-			undecided,
-			$"{string.Join(", ", undecided)} converts to no key code and is not listed as unbindable. Map it in KeyCodeConversionTable, or list it in s_unbindableKeys with the reason it cannot be the primary key of a binding."
-		);
-	}
-
-	// Names every member that shares the value, because the alias members of the enum give one value several names.
-	private static string NamesOf(Key key) => "Key." + string.Join('/', Enum.GetNames<Key>().Where(name => Enum.Parse<Key>(name) == key));
-
-	[TestMethod]
 	public void ToKeyCode_EveryDefinedKeyCode_IsReachableFromSomeAvaloniaKey()
 	{
 		HashSet<KeyCode> reached = [.. Enum.GetValues<Key>().Select(KeyCodeConversion.ToKeyCode).OfType<KeyCode>()];
 
 		foreach (KeyCode keyCode in Enum.GetValues<KeyCode>())
 			Assert.Contains(keyCode, reached, $"KeyCode.{keyCode} has no Avalonia key that converts to it.");
-	}
-
-	[TestMethod]
-	[DataRow(AvaloniaKeyModifiers.None, KeyModifiers.None)]
-	[DataRow(AvaloniaKeyModifiers.Control, KeyModifiers.Control)]
-	[DataRow(
-		AvaloniaKeyModifiers.Alt | AvaloniaKeyModifiers.Shift | AvaloniaKeyModifiers.Meta,
-		KeyModifiers.Alt | KeyModifiers.Shift | KeyModifiers.Meta
-	)]
-	public void ToKeyModifiers_ReturnsNeutralFlags(AvaloniaKeyModifiers modifiers, KeyModifiers expected) =>
-		Assert.AreEqual(expected, KeyCodeConversion.ToKeyModifiers(modifiers));
-
-	[TestMethod]
-	public void ToKeyModifiers_UndefinedBits_Throws() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToKeyModifiers((AvaloniaKeyModifiers)16));
-
-	[TestMethod]
-	public void ToKeyModifiers_EveryDefinedCombination_MapsEachFlagToItsNeutralFlag()
-	{
-		for (int mask = 0; mask < 16; mask++)
-		{
-			var modifiers = (AvaloniaKeyModifiers)mask;
-			var converted = KeyCodeConversion.ToKeyModifiers(modifiers);
-
-			string combination = $"The 0b{Convert.ToString(mask, 2).PadLeft(4, '0')} combination";
-
-			Assert.AreEqual(modifiers.HasFlag(AvaloniaKeyModifiers.Alt), converted.HasFlag(KeyModifiers.Alt), $"{combination} does not map Alt.");
-
-			Assert.AreEqual(
-				modifiers.HasFlag(AvaloniaKeyModifiers.Control),
-				converted.HasFlag(KeyModifiers.Control),
-				$"{combination} does not map Control."
-			);
-
-			Assert.AreEqual(
-				modifiers.HasFlag(AvaloniaKeyModifiers.Shift),
-				converted.HasFlag(KeyModifiers.Shift),
-				$"{combination} does not map Shift."
-			);
-
-			Assert.AreEqual(modifiers.HasFlag(AvaloniaKeyModifiers.Meta), converted.HasFlag(KeyModifiers.Meta), $"{combination} does not map Meta.");
-		}
 	}
 }

@@ -23,6 +23,8 @@
 		<Compile Include="..\TestSupport\TestCommand.cs" Link="TestSupport\TestCommand.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingOverrideStore.cs" Link="TestSupport\RecordingOverrideStore.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\FakeKeyboardDevice.cs" Link="TestSupport\FakeKeyboardDevice.cs" />
+		<!-- Shared conversion tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIAKEYBINDINGS define. -->
+		<Compile Include="..\Shared\Conversion.Tests\**\*.cs" LinkBase="." />
 	</ItemGroup>
 
 	<ItemGroup>

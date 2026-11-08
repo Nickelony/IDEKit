@@ -27,6 +27,8 @@
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestApp.cs" Link="TestSupport\AvaloniaTestApp.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaToolkitTestHost.cs" Link="TestSupport\AvaloniaToolkitTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
+		<!-- Shared conversion tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIAKEYBINDINGS define. -->
+		<Compile Include="..\Shared\Conversion.Tests\**\*.cs" LinkBase="." />
 	</ItemGroup>
 
 	<ItemGroup>

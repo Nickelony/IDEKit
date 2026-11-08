@@ -404,6 +404,11 @@ The tests of the UI-dispatcher adapters share their body under `tests/Toolkit/As
 `Nickelony.Toolkit.AsyncCoordination.Wpf.Tests` and `Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests` compile with the
 `AVALONIAASYNCCOORDINATION` header.
 
+The conversion tests of the key-binding adapters share their body under
+`tests/Toolkit/KeyBindings/Shared/Conversion.Tests/`, which `Nickelony.Toolkit.KeyBindings.Wpf.Tests` and
+`Nickelony.Toolkit.KeyBindings.Avalonia.Tests` compile with the `AVALONIAKEYBINDINGS` header. The class is
+partial, and each project holds the engine half that names its own keys.
+
 The tests of the sample heads share their body under `tests/Samples/Shared/Samples.Tests/`, which
 `Nickelony.Samples.Wpf.Tests` and `Nickelony.Samples.Avalonia.Tests` compile with the `AVALONIAEDIT` header. Each
 project declares `SampleTestHost` in its `TestSupport\` folder with the members that differ by head: `RunAsync`,

@@ -2,12 +2,8 @@ using System.Windows.Input;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
-/// <summary>Pins the key and modifier conversions of the WPF <see cref="KeyCodeConversion"/> and their round-trips.</summary>
-/// <remarks>
-/// <c>[TestClass]</c> is deliberate: the suite maps values without touching WPF's event pipeline, so it needs no STA thread.
-/// </remarks>
-[TestClass]
-public sealed class KeyCodeConversionTests
+/// <summary>The half of the conversion tests that names the keys and modifier members of this toolkit.</summary>
+public sealed partial class KeyCodeConversionTests
 {
 	private const string ModifierReason = "A modifier key: a stroke carries it as a modifier and never as its primary key.";
 	private const string LockReason = "A lock key: it toggles a keyboard state, and the package's key model has no member for it.";
@@ -57,57 +53,13 @@ public sealed class KeyCodeConversionTests
 	];
 
 	[TestMethod]
-	[DataRow(Key.S, KeyCode.S)]
-	[DataRow(Key.F9, KeyCode.F9)]
-	[DataRow(Key.F12, KeyCode.F12)]
-	[DataRow(Key.D1, KeyCode.D1)]
-	[DataRow(Key.NumPad5, KeyCode.NumPad5)]
-	[DataRow(Key.Left, KeyCode.Left)]
-	[DataRow(Key.Delete, KeyCode.Delete)]
-	[DataRow(Key.Enter, KeyCode.Enter)]
-	[DataRow(Key.OemQuestion, KeyCode.Slash)]
-	[DataRow(Key.OemComma, KeyCode.Comma)]
-	[DataRow(Key.OemPeriod, KeyCode.Period)]
-	[DataRow(Key.OemTilde, KeyCode.Grave)]
 	[DataRow(Key.Snapshot, KeyCode.PrintScreen)]
 	[DataRow(Key.Next, KeyCode.PageDown)]
 	[DataRow(Key.Prior, KeyCode.PageUp)]
 	[DataRow(Key.Oem1, KeyCode.Semicolon)]
 	[DataRow(Key.Oem102, KeyCode.IntlBackslash)]
-	public void ToKeyCode_KnownKeys_ReturnsExpectedCode(Key key, KeyCode expected) => Assert.AreEqual(expected, KeyCodeConversion.ToKeyCode(key));
-
-	[TestMethod]
-	public void ToKeyCode_UnbindableKeys_ReturnNull()
-	{
-		foreach ((Key key, string reason) in s_unbindableKeys)
-			Assert.IsNull(KeyCodeConversion.ToKeyCode(key), $"Key.{key} is listed as unbindable ({reason}) but converts to a key code.");
-	}
-
-	[TestMethod]
-	public void ToKeyCode_UnbindableKeys_ListEachKeyOnceWithItsReason()
-	{
-		Assert.AreEqual(s_unbindableKeys.Length, s_unbindableKeys.Select(entry => entry.Key).Distinct().Count(), "A key is listed twice.");
-		Assert.IsFalse(s_unbindableKeys.Any(entry => string.IsNullOrWhiteSpace(entry.Reason)), "A listed key has no reason.");
-	}
-
-	[TestMethod]
-	public void ToKeyCode_EveryDefinedKey_IsMappedOrListedAsUnbindable()
-	{
-		HashSet<Key> listed = [.. s_unbindableKeys.Select(entry => entry.Key)];
-
-		string[] undecided =
-		[
-			.. Enum.GetValues<Key>().Distinct().Where(key => KeyCodeConversion.ToKeyCode(key) is null && !listed.Contains(key)).Select(NamesOf),
-		];
-
-		Assert.IsEmpty(
-			undecided,
-			$"{string.Join(", ", undecided)} converts to no key code and is not listed as unbindable. Map it in KeyCodeConversionTable, or list it in s_unbindableKeys with the reason it cannot be the primary key of a binding."
-		);
-	}
-
-	// Names every member that shares the value, because the alias members of the enum give one value several names.
-	private static string NamesOf(Key key) => "Key." + string.Join('/', Enum.GetNames<Key>().Where(name => Enum.Parse<Key>(name) == key));
+	public void ToKeyCode_EngineSpecificKeys_ReturnsExpectedCode(Key key, KeyCode expected) =>
+		Assert.AreEqual(expected, KeyCodeConversion.ToKeyCode(key));
 
 	[TestMethod]
 	public void ToWpfKey_EveryDefinedKeyCode_MapsToDefinedWpfKeyAndRoundTrips()
@@ -139,17 +91,6 @@ public sealed class KeyCodeConversionTests
 	[TestMethod]
 	public void ToWpfModifierKeys_UndefinedBits_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToWpfModifierKeys((KeyModifiers)16));
-
-	[TestMethod]
-	[DataRow(ModifierKeys.None, KeyModifiers.None)]
-	[DataRow(ModifierKeys.Control, KeyModifiers.Control)]
-	[DataRow(ModifierKeys.Alt | ModifierKeys.Shift | ModifierKeys.Windows, KeyModifiers.Alt | KeyModifiers.Shift | KeyModifiers.Meta)]
-	public void ToKeyModifiers_ReturnsNeutralFlags(ModifierKeys modifiers, KeyModifiers expected) =>
-		Assert.AreEqual(expected, KeyCodeConversion.ToKeyModifiers(modifiers));
-
-	[TestMethod]
-	public void ToKeyModifiers_UndefinedBits_Throws() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KeyCodeConversion.ToKeyModifiers((ModifierKeys)16));
 
 	[TestMethod]
 	public void ModifierFlags_EveryDefinedCombination_RoundTrips()

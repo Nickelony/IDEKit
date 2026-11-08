@@ -54,12 +54,15 @@ internal static class RepositoryModel
 	/// <summary>The folder below which each subfolder is one shared test tree of the UI-dispatcher adapter packages.</summary>
 	internal const string AsyncCoordinationSharedTreesFolder = "tests/Toolkit/AsyncCoordination/Shared";
 
+	/// <summary>The folder below which each subfolder is one shared test tree of the key-binding adapter packages.</summary>
+	internal const string KeyBindingsSharedTreesFolder = "tests/Toolkit/KeyBindings/Shared";
+
 	/// <summary>The folder below which each subfolder is one shared test tree of the sample heads.</summary>
 	internal const string SamplesSharedTreesFolder = "tests/Samples/Shared";
 
 	/// <summary>Every folder below which each subfolder is one shared test tree.</summary>
 	internal static IReadOnlyList<string> SharedTreeFolders { get; } =
-	[SharedTreesFolder, QuickPickSharedTreesFolder, AsyncCoordinationSharedTreesFolder, SamplesSharedTreesFolder];
+	[SharedTreesFolder, QuickPickSharedTreesFolder, AsyncCoordinationSharedTreesFolder, KeyBindingsSharedTreesFolder, SamplesSharedTreesFolder];
 
 	/// <summary>
 	/// Every folder of source that more than one project compiles: the subfolders of <c>shared/</c> except <c>docs</c>, the shared test trees,
@@ -129,6 +132,13 @@ internal static class RepositoryModel
 			Folder: $"{AsyncCoordinationSharedTreesFolder}/Dispatcher.Tests",
 			Kind: SharedHomeKind.AsyncCoordination,
 			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{KeyBindingsSharedTreesFolder}/Conversion.Tests",
+			Kind: SharedHomeKind.KeyBindings,
+			Namespace: "Nickelony.Toolkit.KeyBindings.{Engine}.Tests",
 			FolderDerived: false
 		),
 
