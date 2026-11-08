@@ -61,8 +61,15 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **2.3 (PF-3)** `BindingClaimRules` indexes the context-scoped claims by chord, so building a catalog is linear in
   its bindings.
 - [x] **2.4 (PF-6)** `WordMatcher.TryMatch` allocates nothing on a miss; an allocation test pins it.
-- [ ] **2.5** The health-check harness re-measures the capture, the catalog and the matcher, and the numbers go in the
+- [x] **2.5** The health-check harness re-measures the capture, the catalog and the matcher, and the numbers go in the
   batch review brief.
+  Status: measured on Release builds with 50,000 files in 2,000 folders, Windows with real-time scanning on, and the
+  machine busier than at the first measurement (the bare enumeration baseline reads 79-128 ms against 65 ms before).
+  The first capture is unchanged at 9.8-10.0 s against 9.4 s, because it still opens and fingerprints every file. A
+  capture with no change takes 127-207 ms against 8.8-9.0 s, `ReplaceTrackedSnapshotWithCurrent` 129-206 ms against
+  7.5 s, and the garbage per file falls from 2.56 KB to 0.55 KB. `KeyBindingCatalog` construction takes 0.08 ms at 200
+  bindings against 0.52 ms, 0.32 ms at 1,000 against 11.4 ms and 0.49 ms at 2,000 against 12.9 ms, and the map build
+  is unchanged. A `WordMatcher.TryMatch` miss allocates 0 B against about 100 B, at 42 ns per call against 46 ns.
 
 ## Batch 3 - Cleanup and tests
 
