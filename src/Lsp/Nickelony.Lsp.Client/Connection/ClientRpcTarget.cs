@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Nickelony.Lsp.Protocol;
 using StreamJsonRpc;
@@ -202,6 +203,7 @@ internal sealed class ClientRpcTarget
 	/// as ignored.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.WorkDoneProgressCreate, UseSingleObjectParameterDeserialization = true)]
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The JSON-RPC binder fills this parameter with the request payload, so the signature must stay.")]
 	public object? CreateWorkDoneProgress(JsonElement parameters)
 	{
 		if (_hooks.Progress is null)
@@ -364,6 +366,7 @@ internal sealed class ClientRpcTarget
 	/// <summary>Ignores telemetry events that the host does not surface.</summary>
 	/// <param name="parameters">The protocol payload ignored by the host.</param>
 	[JsonRpcMethod(LspMethodNames.TelemetryEvent, UseSingleObjectParameterDeserialization = true)]
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The JSON-RPC binder fills this parameter with the request payload, so the signature must stay.")]
 	public void TelemetryEvent(JsonElement parameters) =>
 		LogIgnoredUnsupportedServerMessage(LspMethodNames.TelemetryEvent, "this client does not surface server telemetry events");
 
@@ -397,6 +400,7 @@ internal sealed class ClientRpcTarget
 	/// <summary>Ignores nonstandard hello notifications that some language servers emit during startup.</summary>
 	/// <param name="parameters">The protocol payload ignored by the host.</param>
 	[JsonRpcMethod(LspMethodNames.Hello, UseSingleObjectParameterDeserialization = true)]
+	[SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The JSON-RPC binder fills this parameter with the request payload, so the signature must stay.")]
 	public void Hello(JsonElement parameters) =>
 		LogIgnoredUnsupportedServerMessage(LspMethodNames.Hello, "this client does not surface nonstandard startup notifications");
 

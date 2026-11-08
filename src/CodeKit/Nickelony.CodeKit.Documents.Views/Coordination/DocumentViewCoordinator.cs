@@ -57,19 +57,19 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 		// A dispatcher that queues the action to a thread of its own may not flow the execution context, so
 		// the action carries the mark that tells a stop requested from inside it from one outside.
-		Task dispatchViewActionAsync(Action action) => dispatcher.InvokeAsync(stopGate.Carry(action));
+		Task DispatchViewActionAsync(Action action) => dispatcher.InvokeAsync(stopGate.Carry(action));
 
 		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested);
 
-		var deleteLeases = new DeleteLeaseCoordinator(_views, dispatchViewActionAsync);
-		var synchronizer = new ViewSynchronizer(_views, dispatchViewActionAsync, _store);
+		var deleteLeases = new DeleteLeaseCoordinator(_views, DispatchViewActionAsync);
+		var synchronizer = new ViewSynchronizer(_views, DispatchViewActionAsync, _store);
 
-		_attacher = new ViewAttacher(_views, dispatchViewActionAsync, _store);
+		_attacher = new ViewAttacher(_views, DispatchViewActionAsync, _store);
 
 		_attachedChanges = new AttachedDocumentChangeForwarder(
 			syncRoot: stateLock,
 			views: _views,
-			dispatchViewAction: dispatchViewActionAsync,
+			dispatchViewAction: DispatchViewActionAsync,
 			sender: this,
 			readHandlers: () => AttachedDocumentChanged,
 			post: action => dispatcher.Post(action)
@@ -81,7 +81,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			syncRoot: stateLock,
 			stopGate,
 			views: _views,
-			dispatchViewAction: dispatchViewActionAsync,
+			dispatchViewAction: DispatchViewActionAsync,
 			attachedChanges: _attachedChanges
 		);
 
@@ -91,7 +91,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			synchronizer,
 			deleteLeases,
 			attacher: _attacher,
-			dispatchViewAction: dispatchViewActionAsync,
+			dispatchViewAction: DispatchViewActionAsync,
 			operations: _operations
 		);
 
@@ -102,7 +102,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			store: _store,
 			views: _views,
 			synchronizer,
-			dispatchViewAction: dispatchViewActionAsync,
+			dispatchViewAction: DispatchViewActionAsync,
 			operations: _operations
 		);
 	}

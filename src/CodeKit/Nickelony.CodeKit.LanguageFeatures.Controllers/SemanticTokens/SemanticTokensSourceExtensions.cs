@@ -44,18 +44,18 @@ public static class SemanticTokensSourceExtensions
 			onChanged
 		);
 
-		void handler(object? _, SemanticTokensUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentId, e.SemanticTokens);
+		void Handler(object? _, SemanticTokensUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentId, e.SemanticTokens);
 
-		source.SemanticTokensUpdated += handler;
+		source.SemanticTokensUpdated += Handler;
 
 		try
 		{
-			subscription.Start(() => source.SemanticTokensUpdated -= handler, source.GetSemanticTokens(documentId));
+			subscription.Start(() => source.SemanticTokensUpdated -= Handler, source.GetSemanticTokens(documentId));
 		}
 		catch
 		{
 			// A source that fails to read its current tokens leaves no handler behind for a subscription the caller never received.
-			source.SemanticTokensUpdated -= handler;
+			source.SemanticTokensUpdated -= Handler;
 			throw;
 		}
 

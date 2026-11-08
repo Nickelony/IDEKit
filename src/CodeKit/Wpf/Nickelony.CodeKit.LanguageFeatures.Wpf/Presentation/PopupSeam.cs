@@ -73,7 +73,7 @@ internal static class PopupSeam
 		var window = Window.GetWindow(textArea);
 		IntPtr rootWindow = window is null ? PopupWindowInterop.GetRootWindow(textArea) : IntPtr.Zero;
 
-		void keyHandler(object sender, KeyEventArgs e)
+		void KeyHandler(object sender, KeyEventArgs e)
 		{
 			if (e.Key != Key.Escape || e.Handled)
 				return;
@@ -82,32 +82,32 @@ internal static class PopupSeam
 			close();
 		}
 
-		void focusHandler(object sender, DependencyPropertyChangedEventArgs e)
+		void FocusHandler(object sender, DependencyPropertyChangedEventArgs e)
 		{
 			if (e.NewValue is false)
 				close();
 		}
 
-		void closeHandler(object? sender, EventArgs e) => close();
-		void unloadedHandler(object sender, RoutedEventArgs e) => close();
+		void CloseHandler(object? sender, EventArgs e) => close();
+		void UnloadedHandler(object sender, RoutedEventArgs e) => close();
 
-		textArea.PreviewKeyDown += keyHandler;
-		textArea.IsKeyboardFocusWithinChanged += focusHandler;
-		textArea.Unloaded += unloadedHandler;
+		textArea.PreviewKeyDown += KeyHandler;
+		textArea.IsKeyboardFocusWithinChanged += FocusHandler;
+		textArea.Unloaded += UnloadedHandler;
 
 		if (window is not null)
-			window.Deactivated += closeHandler;
+			window.Deactivated += CloseHandler;
 
 		IDisposable? hostDeactivation = rootWindow != IntPtr.Zero ? PopupWindowInterop.SubscribeDeactivation(rootWindow, close) : null;
 
 		return new ActionSubscription(() =>
 		{
-			textArea.PreviewKeyDown -= keyHandler;
-			textArea.IsKeyboardFocusWithinChanged -= focusHandler;
-			textArea.Unloaded -= unloadedHandler;
+			textArea.PreviewKeyDown -= KeyHandler;
+			textArea.IsKeyboardFocusWithinChanged -= FocusHandler;
+			textArea.Unloaded -= UnloadedHandler;
 
 			if (window is not null)
-				window.Deactivated -= closeHandler;
+				window.Deactivated -= CloseHandler;
 
 			hostDeactivation?.Dispose();
 		});

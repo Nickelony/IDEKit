@@ -20,21 +20,21 @@ internal static class CompletionSeam
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='SubscribeTunnelingTextInput']/*"/>
 	internal static IDisposable SubscribeTunnelingTextInput(TextArea textArea, Action<TextCompositionEventArgs> handler)
 	{
-		void previewHandler(object _, TextCompositionEventArgs e) => handler(e);
+		void PreviewHandler(object _, TextCompositionEventArgs e) => handler(e);
 
-		textArea.PreviewTextInput += previewHandler;
+		textArea.PreviewTextInput += PreviewHandler;
 
-		return new ActionSubscription(() => textArea.PreviewTextInput -= previewHandler);
+		return new ActionSubscription(() => textArea.PreviewTextInput -= PreviewHandler);
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='SubscribeItemClick']/*"/>
 	internal static IDisposable SubscribeItemClick(ListBox listBox, Action<ListBox, MouseButtonEventArgs> handler)
 	{
-		void clickHandler(object _, MouseButtonEventArgs e) => handler(listBox, e);
+		void ClickHandler(object _, MouseButtonEventArgs e) => handler(listBox, e);
 
-		listBox.PreviewMouseLeftButtonUp += clickHandler;
+		listBox.PreviewMouseLeftButtonUp += ClickHandler;
 
-		return new ActionSubscription(() => listBox.PreviewMouseLeftButtonUp -= clickHandler);
+		return new ActionSubscription(() => listBox.PreviewMouseLeftButtonUp -= ClickHandler);
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='FindClickedItem']/*"/>

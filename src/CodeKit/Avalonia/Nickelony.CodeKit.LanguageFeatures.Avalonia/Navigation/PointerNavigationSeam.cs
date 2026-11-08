@@ -16,7 +16,7 @@ internal static class PointerNavigationSeam
 	/// <include file="../../../../../shared/docs/PointerNavigationSeam.xml" path="doc/members/member[@name='SubscribePress']/*"/>
 	internal static IDisposable SubscribePress(TextArea textArea, Func<Point, KeyModifiers, bool> pressed, Func<KeyModifiers>? heldModifiers)
 	{
-		void pressedHandler(object? sender, PointerPressedEventArgs e)
+		void PressedHandler(object? sender, PointerPressedEventArgs e)
 		{
 			// The update kind names the button this press changed, so a press of another button while the left one is held is not taken.
 			if (
@@ -29,8 +29,8 @@ internal static class PointerNavigationSeam
 			}
 		}
 
-		textArea.AddHandler(InputElement.PointerPressedEvent, pressedHandler, RoutingStrategies.Tunnel);
+		textArea.AddHandler(InputElement.PointerPressedEvent, PressedHandler, RoutingStrategies.Tunnel);
 
-		return new ActionSubscription(() => textArea.RemoveHandler(InputElement.PointerPressedEvent, pressedHandler));
+		return new ActionSubscription(() => textArea.RemoveHandler(InputElement.PointerPressedEvent, PressedHandler));
 	}
 }

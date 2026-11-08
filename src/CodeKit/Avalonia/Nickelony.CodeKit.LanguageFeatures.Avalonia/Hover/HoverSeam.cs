@@ -16,22 +16,22 @@ internal static class HoverSeam
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='SubscribePointer']/*"/>
 	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point> moved, Action left)
 	{
-		void movedHandler(object? sender, PointerEventArgs e) => moved(e.GetPosition(textArea));
-		void leftHandler(object? sender, PointerEventArgs e) => left();
+		void MovedHandler(object? sender, PointerEventArgs e) => moved(e.GetPosition(textArea));
+		void LeftHandler(object? sender, PointerEventArgs e) => left();
 
 		textArea.AddHandler(
 			routedEvent: InputElement.PointerMovedEvent,
-			handler: movedHandler,
+			handler: MovedHandler,
 			routes: RoutingStrategies.Tunnel | RoutingStrategies.Bubble,
 			handledEventsToo: true
 		);
 
-		textArea.PointerExited += leftHandler;
+		textArea.PointerExited += LeftHandler;
 
 		return new ActionSubscription(() =>
 		{
-			textArea.RemoveHandler(InputElement.PointerMovedEvent, movedHandler);
-			textArea.PointerExited -= leftHandler;
+			textArea.RemoveHandler(InputElement.PointerMovedEvent, MovedHandler);
+			textArea.PointerExited -= LeftHandler;
 		});
 	}
 }

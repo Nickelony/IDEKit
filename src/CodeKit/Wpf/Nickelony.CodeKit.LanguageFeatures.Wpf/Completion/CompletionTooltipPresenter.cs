@@ -220,7 +220,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 		if (DescriptionOf(item) is { } description)
 		{
-			ApplyContent(subscription.Tooltip, listBox, description);
+			ApplyContent(subscription.Tooltip, description);
 			_shown = (item, description);
 		}
 		else
@@ -315,7 +315,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 			if (description is not null)
 			{
 				if (_shown is not { } shown || !ReferenceEquals(shown.Item, item) || !ReferenceEquals(shown.Description, description))
-					ApplyContent(tooltip, listBox, description);
+					ApplyContent(tooltip, description);
 			}
 			else
 			{
@@ -404,7 +404,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 		if (resolvedDescription is not null)
 		{
-			ApplyContent(tooltip, completionWindow.CompletionList.ListBox, resolvedDescription);
+			ApplyContent(tooltip, resolvedDescription);
 		}
 		else
 		{
@@ -413,7 +413,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		}
 	}
 
-	private void ApplyContent(ToolTip tooltip, ListBox listBox, object content)
+	private void ApplyContent(ToolTip tooltip, object content)
 	{
 		// The editor's stock selection-changed handler (which renders strings in a wrapping TextBlock) and this
 		// debounced path, which additionally awaits the description resolver and updates the presentation state,

@@ -17,13 +17,13 @@ internal static class PointerNavigationSeam
 	{
 		Func<ModifierKeys> readModifiers = heldModifiers ?? (static () => Keyboard.Modifiers);
 
-		void pressedHandler(object sender, MouseButtonEventArgs e)
+		void PressedHandler(object sender, MouseButtonEventArgs e)
 		{
 			if (e.ClickCount <= 1 && pressed(e.GetPosition(textArea), readModifiers()))
 				e.Handled = true;
 		}
 
-		var handler = new MouseButtonEventHandler(pressedHandler);
+		var handler = new MouseButtonEventHandler(PressedHandler);
 
 		textArea.PreviewMouseLeftButtonDown += handler;
 

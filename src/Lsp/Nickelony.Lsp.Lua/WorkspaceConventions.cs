@@ -17,7 +17,7 @@ internal static class WorkspaceConventions
 	/// Configuration files are watched in the workspace root only; every <c>*.lua</c> file is watched recursively because LuaLS analyzes
 	/// the whole tree.
 	/// </remarks>
-	internal static readonly IReadOnlyList<FileWatchSpecification> WatchSpecifications =
+	internal static IReadOnlyList<FileWatchSpecification> WatchSpecifications { get; } =
 	[
 		new FileWatchSpecification(FilePattern, IncludeSubdirectories: true),
 		new FileWatchSpecification(ConfigurationFilePattern, IncludeSubdirectories: false),

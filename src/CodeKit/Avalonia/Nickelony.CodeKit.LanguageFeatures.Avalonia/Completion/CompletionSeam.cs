@@ -30,25 +30,25 @@ internal static class CompletionSeam
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='SubscribeTunnelingTextInput']/*"/>
 	internal static IDisposable SubscribeTunnelingTextInput(TextArea textArea, Action<TextInputEventArgs> handler)
 	{
-		void tunnelHandler(object? _, TextInputEventArgs e) => handler(e);
+		void TunnelHandler(object? _, TextInputEventArgs e) => handler(e);
 
 		// The text area handles the bubbling pass of the event itself and marks it handled, so an instance handler
 		// on that pass never sees typed text; the tunnel pass runs before it and before TextEntering.
-		textArea.AddHandler(InputElement.TextInputEvent, tunnelHandler, RoutingStrategies.Tunnel);
+		textArea.AddHandler(InputElement.TextInputEvent, TunnelHandler, RoutingStrategies.Tunnel);
 
-		return new ActionSubscription(() => textArea.RemoveHandler(InputElement.TextInputEvent, tunnelHandler));
+		return new ActionSubscription(() => textArea.RemoveHandler(InputElement.TextInputEvent, TunnelHandler));
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='SubscribeItemClick']/*"/>
 	internal static IDisposable SubscribeItemClick(ListBox listBox, Action<ListBox, PointerReleasedEventArgs> handler)
 	{
-		void clickHandler(object? _, PointerReleasedEventArgs e) => handler(listBox, e);
+		void ClickHandler(object? _, PointerReleasedEventArgs e) => handler(listBox, e);
 
 		// Subscribe on the tunnel stage so a class handler that marks the bubbling release handled cannot skip
 		// the explicit click-selection.
-		listBox.AddHandler(InputElement.PointerReleasedEvent, clickHandler, RoutingStrategies.Tunnel);
+		listBox.AddHandler(InputElement.PointerReleasedEvent, ClickHandler, RoutingStrategies.Tunnel);
 
-		return new ActionSubscription(() => listBox.RemoveHandler(InputElement.PointerReleasedEvent, clickHandler));
+		return new ActionSubscription(() => listBox.RemoveHandler(InputElement.PointerReleasedEvent, ClickHandler));
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='FindClickedItem']/*"/>

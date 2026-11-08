@@ -62,7 +62,7 @@ internal sealed class DrainWorker
 
 				try
 				{
-					while (reader.TryRead(out _)) { }
+					DiscardPendingSignals(reader);
 					_drain();
 				}
 				finally
@@ -74,6 +74,15 @@ internal sealed class DrainWorker
 		catch (OperationCanceledException)
 		{
 			// Expected on dispose.
+		}
+	}
+
+	// Wake-ups that are already queued are covered by the drain that follows, so they collapse into one pass.
+	private static void DiscardPendingSignals(ChannelReader<bool> reader)
+	{
+		while (reader.TryRead(out _))
+		{
+			// The signal carries no data; reading it is the whole step.
 		}
 	}
 

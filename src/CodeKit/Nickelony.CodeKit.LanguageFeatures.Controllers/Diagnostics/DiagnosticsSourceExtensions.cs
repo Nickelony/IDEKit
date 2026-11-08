@@ -44,18 +44,18 @@ public static class DiagnosticsSourceExtensions
 			onChanged
 		);
 
-		void handler(object? _, DiagnosticsUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentId, e.Diagnostics);
+		void Handler(object? _, DiagnosticsUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentId, e.Diagnostics);
 
-		source.DiagnosticsUpdated += handler;
+		source.DiagnosticsUpdated += Handler;
 
 		try
 		{
-			subscription.Start(() => source.DiagnosticsUpdated -= handler, source.GetDiagnostics(documentId));
+			subscription.Start(() => source.DiagnosticsUpdated -= Handler, source.GetDiagnostics(documentId));
 		}
 		catch
 		{
 			// A source that fails to read its current diagnostics leaves no handler behind for a subscription the caller never received.
-			source.DiagnosticsUpdated -= handler;
+			source.DiagnosticsUpdated -= Handler;
 			throw;
 		}
 

@@ -63,7 +63,7 @@ internal static class PopupSeam
 	{
 		WindowBase? window = OwningWindow(textArea);
 
-		void keyHandler(object? sender, KeyEventArgs e)
+		void KeyHandler(object? sender, KeyEventArgs e)
 		{
 			if (e.Key != Key.Escape || e.Handled)
 				return;
@@ -72,27 +72,27 @@ internal static class PopupSeam
 			close();
 		}
 
-		void focusHandler(object? sender, AvaloniaPropertyChangedEventArgs e)
+		void FocusHandler(object? sender, AvaloniaPropertyChangedEventArgs e)
 		{
 			if (e.Property == InputElement.IsKeyboardFocusWithinProperty && e.NewValue is false)
 				close();
 		}
 
-		void deactivatedHandler(object? sender, EventArgs e) => close();
+		void DeactivatedHandler(object? sender, EventArgs e) => close();
 
-		textArea.AddHandler(InputElement.KeyDownEvent, keyHandler, RoutingStrategies.Tunnel);
-		textArea.PropertyChanged += focusHandler;
+		textArea.AddHandler(InputElement.KeyDownEvent, KeyHandler, RoutingStrategies.Tunnel);
+		textArea.PropertyChanged += FocusHandler;
 
 		if (window is not null)
-			window.Deactivated += deactivatedHandler;
+			window.Deactivated += DeactivatedHandler;
 
 		return new ActionSubscription(() =>
 		{
-			textArea.RemoveHandler(InputElement.KeyDownEvent, keyHandler);
-			textArea.PropertyChanged -= focusHandler;
+			textArea.RemoveHandler(InputElement.KeyDownEvent, KeyHandler);
+			textArea.PropertyChanged -= FocusHandler;
 
 			if (window is not null)
-				window.Deactivated -= deactivatedHandler;
+				window.Deactivated -= DeactivatedHandler;
 		});
 	}
 

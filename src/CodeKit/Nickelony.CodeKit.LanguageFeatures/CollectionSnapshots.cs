@@ -16,7 +16,7 @@ internal static class CollectionSnapshots
 	/// </summary>
 	/// <typeparam name="T">The element type.</typeparam>
 	/// <returns>The shared empty read-only snapshot.</returns>
-	internal static ReadOnlyCollection<T> Empty<T>() => EmptyCache<T>.Value;
+	internal static ReadOnlyCollection<T> Empty<T>() => EmptyCache<T>.s_value;
 
 	/// <summary>Rejects a <see langword="null"/> element in a caller-supplied collection.</summary>
 	/// <typeparam name="T">The element type.</typeparam>
@@ -55,6 +55,6 @@ internal static class CollectionSnapshots
 
 	private static class EmptyCache<T>
 	{
-		internal static readonly ReadOnlyCollection<T> Value = Array.AsReadOnly<T>([]);
+		internal static readonly ReadOnlyCollection<T> s_value = Array.AsReadOnly<T>([]);
 	}
 }

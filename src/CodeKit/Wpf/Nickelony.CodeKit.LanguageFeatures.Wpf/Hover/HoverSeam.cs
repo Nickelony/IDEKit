@@ -15,18 +15,18 @@ internal static class HoverSeam
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='SubscribePointer']/*"/>
 	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point> moved, Action left)
 	{
-		void movedHandler(object sender, MouseEventArgs e) => moved(e.GetPosition(textArea));
-		void leftHandler(object sender, MouseEventArgs e) => left();
+		void MovedHandler(object sender, MouseEventArgs e) => moved(e.GetPosition(textArea));
+		void LeftHandler(object sender, MouseEventArgs e) => left();
 
-		var movedRoutedHandler = new MouseEventHandler(movedHandler);
+		var movedRoutedHandler = new MouseEventHandler(MovedHandler);
 
 		textArea.AddHandler(UIElement.PreviewMouseMoveEvent, movedRoutedHandler, handledEventsToo: true);
-		textArea.MouseLeave += leftHandler;
+		textArea.MouseLeave += LeftHandler;
 
 		return new ActionSubscription(() =>
 		{
 			textArea.RemoveHandler(UIElement.PreviewMouseMoveEvent, movedRoutedHandler);
-			textArea.MouseLeave -= leftHandler;
+			textArea.MouseLeave -= LeftHandler;
 		});
 	}
 }
