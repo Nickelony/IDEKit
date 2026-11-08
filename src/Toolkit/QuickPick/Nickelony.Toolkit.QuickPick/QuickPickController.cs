@@ -47,7 +47,7 @@ public sealed class QuickPickController : IDisposable
 	private readonly QuickPickAcceptGate _acceptGate = new();
 	private readonly RequestLifetime _lifetime = new();
 	private readonly DispatcherDebouncer _queryDebouncer;
-	private readonly QuickPickBusyTimer _busyTimer;
+	private readonly DispatcherDebouncer _busyDebouncer;
 
 	private IQuickPickProvider _mode;
 
@@ -119,7 +119,7 @@ public sealed class QuickPickController : IDisposable
 		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentCount, ReportFault);
 		_preview = new QuickPickPreviewer(ReportFault);
 		_queryDebouncer = new DispatcherDebouncer(_options.QueryDebounceDelay, _dispatcher);
-		_busyTimer = new QuickPickBusyTimer(_dispatcher, _options.BusyDelay);
+		_busyDebouncer = new DispatcherDebouncer(_options.BusyDelay, _dispatcher);
 		_mode = _resolver.Default;
 	}
 
@@ -325,6 +325,7 @@ public sealed class QuickPickController : IDisposable
 
 		_lifetime.Dispose();
 		_queryDebouncer.Dispose();
+		_busyDebouncer.Dispose();
 
 		if (wasOpen)
 			Publish();
@@ -375,7 +376,7 @@ public sealed class QuickPickController : IDisposable
 			// The rows belong to the mode that answered them, and so does the preview.
 			_preview.Cancel();
 			Deactivate(previousMode);
-			_busyTimer.Stop();
+			_busyDebouncer.Cancel();
 
 			_rows = [];
 			_activeRowIndex = -1;
@@ -523,7 +524,7 @@ public sealed class QuickPickController : IDisposable
 		if (!_isOpen || !_lifetime.IsCurrent(generation))
 			return;
 
-		_busyTimer.Stop();
+		_busyDebouncer.Cancel();
 
 		// A refresh keeps the item that is active now, which is not the item that was active when the query started.
 		string? keptKey = _keepsActiveItem ? State.ActiveItem?.Key : null;
@@ -542,7 +543,7 @@ public sealed class QuickPickController : IDisposable
 		if (!_isOpen || !_lifetime.IsCurrent(generation))
 			return;
 
-		_busyTimer.Stop();
+		_busyDebouncer.Cancel();
 
 		_keepsActiveItem = false;
 		_isBusy = false;
@@ -690,7 +691,7 @@ public sealed class QuickPickController : IDisposable
 	private void EndSession(bool cancelPreview)
 	{
 		_queryDebouncer.Cancel();
-		_busyTimer.Stop();
+		_busyDebouncer.Cancel();
 
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
@@ -718,7 +719,7 @@ public sealed class QuickPickController : IDisposable
 
 	private void StartBusyTimer(int generation)
 	{
-		_busyTimer.Start(() =>
+		_busyDebouncer.Arm(() =>
 		{
 			if (_isOpen && !_isBusy && _lifetime.IsCurrent(generation))
 			{
