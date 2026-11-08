@@ -63,6 +63,40 @@ public sealed class FileSnapshotWalkerTests
 	}
 
 	[TestMethod]
+	public void Walk_ReportsTheLengthAndLastWriteTimeThatFileInfoReports()
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+
+		string nested = Path.Combine(folder.Path, "Nested");
+		Directory.CreateDirectory(nested);
+
+		string rootFile = Path.Combine(folder.Path, "root.txt");
+		string nestedFile = Path.Combine(nested, "nested.txt");
+
+		File.WriteAllText(rootFile, "return 1");
+		File.WriteAllText(nestedFile, "return 12345");
+
+		File.SetLastWriteTimeUtc(nestedFile, DateTime.UtcNow.AddDays(-3));
+
+		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
+
+		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk(CancellationToken.None);
+
+		Assert.HasCount(2, snapshot);
+
+		foreach ((string path, FileSnapshotEntry entry) in snapshot)
+		{
+			var fileInfo = new FileInfo(path);
+
+			Assert.IsFalse(entry.IsDirectory);
+			Assert.AreEqual(fileInfo.Length, entry.Length);
+			Assert.AreEqual(fileInfo.LastWriteTimeUtc.Ticks, entry.LastWriteUtcTicks);
+			Assert.IsTrue(FileSnapshotWalker.TryCreateEntry(path, out FileSnapshotEntry statted));
+			Assert.AreEqual(statted, entry, "A walked entry equals the entry a single-path read produces.");
+		}
+	}
+
+	[TestMethod]
 	public void Walk_ForANonRecursiveSpecification_SkipsSubdirectories()
 	{
 		using var folder = new TemporaryDirectory("SnapshotWalker_");

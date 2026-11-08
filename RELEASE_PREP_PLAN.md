@@ -53,7 +53,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 ## Batch 2 - Performance
 
-- [ ] **2.1 (PF-1)** `FileSnapshotWalker` takes the attributes, the length and the last write time of each walked entry from
+- [x] **2.1 (PF-1)** `FileSnapshotWalker` takes the attributes, the length and the last write time of each walked entry from
   a `FileSystemEnumerable`, so a walk does no stat per file; the single-path read keeps its stat.
 - [ ] **2.2 (PF-1)** A recovery capture reuses unchanged fingerprints by D4; `docs/FileWatchingGuide.md` states the rule;
   tests cover a reused entry, a changed length, a changed time and a write inside the two-second window; `BACKLOG.md`

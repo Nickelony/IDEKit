@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Collections.ObjectModel;
+using System.IO.Enumeration;
 using System.Security.Cryptography;
 
 namespace Nickelony.Toolkit.FileWatching;
@@ -137,12 +138,7 @@ internal sealed class FileSnapshotWalker
 
 			var fileInfo = new FileInfo(normalizedPath);
 
-			entry = new FileSnapshotEntry(
-				IsDirectory: false,
-				LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
-				Length: fileInfo.Length,
-				ContentFingerprint: ComputeFileContentFingerprint(normalizedPath)
-			);
+			entry = CreateFileEntry(normalizedPath, fileInfo.LastWriteTimeUtc.Ticks, fileInfo.Length);
 
 			return true;
 		}
@@ -208,28 +204,28 @@ internal sealed class FileSnapshotWalker
 				// A literal filter that does not recurse addresses exactly one root-level file.
 				if (!watchSpecification.IncludeSubdirectories)
 				{
-					AddSnapshotPath(snapshot, Path.Combine(_rootFolderPath, watchSpecification.Filter));
+					AddSinglePath(snapshot, Path.Combine(_rootFolderPath, watchSpecification.Filter));
 					return;
 				}
 
 				// A literal filter that recurses makes the watcher observe a copy in any subdirectory, so the walk
 				// must record every matching copy too. Otherwise a recovery snapshot would omit them and a delta would
 				// report the subdirectory copies as deleted.
-				foreach (string filePath in Directory.EnumerateFiles(_rootFolderPath, "*", s_recursiveLiteralEnumerationOptions))
+				foreach (WalkedFile file in EnumerateFiles("*", s_recursiveLiteralEnumerationOptions))
 				{
 					cancellationToken.ThrowIfCancellationRequested();
 
-					if (watchSpecification.MatchesFileName(filePath, _pathComparison))
-						AddSnapshotPath(snapshot, filePath);
+					if (watchSpecification.MatchesFileName(file.Path, _pathComparison))
+						AddWalkedFile(snapshot, file);
 				}
 
 				return;
 			}
 
-			foreach (string filePath in Directory.EnumerateFiles(_rootFolderPath, watchSpecification.Filter, enumerationOptions))
+			foreach (WalkedFile file in EnumerateFiles(watchSpecification.Filter, enumerationOptions))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				AddSnapshotPath(snapshot, filePath);
+				AddWalkedFile(snapshot, file);
 			}
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
@@ -245,7 +241,34 @@ internal sealed class FileSnapshotWalker
 		}
 	}
 
-	private void AddSnapshotPath(Dictionary<string, FileSnapshotEntry> snapshot, string path)
+	// Enumerates the files that match a simple wildcard filter with the filtering Directory.EnumerateFiles applies,
+	// and reads each file's length and last write time from the directory entry instead of statting the path.
+	private FileSystemEnumerable<WalkedFile> EnumerateFiles(string filter, EnumerationOptions enumerationOptions)
+	{
+		bool ignoreCase =
+			enumerationOptions.MatchCasing == MatchCasing.CaseInsensitive
+			|| (enumerationOptions.MatchCasing == MatchCasing.PlatformDefault && IsPlatformCaseInsensitive);
+
+		return new FileSystemEnumerable<WalkedFile>(
+			_rootFolderPath,
+			static (ref FileSystemEntry entry) => new WalkedFile(entry.ToFullPath(), entry.Length, entry.LastWriteTimeUtc.UtcTicks),
+			enumerationOptions
+		)
+		{
+			ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+				!entry.IsDirectory && FileSystemName.MatchesSimpleExpression(filter, entry.FileName, ignoreCase),
+		};
+	}
+
+	private static bool IsPlatformCaseInsensitive =>
+		OperatingSystem.IsWindows()
+		|| OperatingSystem.IsMacOS()
+		|| OperatingSystem.IsIOS()
+		|| OperatingSystem.IsTvOS()
+		|| OperatingSystem.IsMacCatalyst();
+
+	// A literal, non-recursive specification addresses one path, which is read with a stat because no enumeration produced it.
+	private void AddSinglePath(Dictionary<string, FileSnapshotEntry> snapshot, string path)
 	{
 		if (!LocalPath.TryNormalize(path, out string normalizedPath))
 			return;
@@ -257,6 +280,32 @@ internal sealed class FileSnapshotWalker
 		if (TryCreateEntry(normalizedPath, out FileSnapshotEntry entry, _logger))
 			snapshot[normalizedPath] = entry;
 	}
+
+	private void AddWalkedFile(Dictionary<string, FileSnapshotEntry> snapshot, WalkedFile file)
+	{
+		if (!LocalPath.TryNormalize(file.Path, out string normalizedPath))
+			return;
+
+		// Two specifications can select one file; the first entry stands, so the file is read once.
+		if (snapshot.ContainsKey(normalizedPath))
+			return;
+
+		try
+		{
+			snapshot[normalizedPath] = CreateFileEntry(normalizedPath, file.LastWriteUtcTicks, file.Length);
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			_logger.LogDebug(exception, "Failed to capture a snapshot entry for '{Path}'.", normalizedPath);
+		}
+	}
+
+	// Builds a file entry from an already known length and last write time.
+	private static FileSnapshotEntry CreateFileEntry(string normalizedPath, long lastWriteUtcTicks, long length) =>
+		new(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: ComputeFileContentFingerprint(normalizedPath));
+
+	/// <summary>One file as the enumeration reports it, before its content fingerprint is read.</summary>
+	private readonly record struct WalkedFile(string Path, long Length, long LastWriteUtcTicks);
 
 	/// <summary>Computes a compact content fingerprint for one file.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>
