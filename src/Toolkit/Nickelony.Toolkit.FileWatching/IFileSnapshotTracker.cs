@@ -24,11 +24,17 @@ public interface IFileSnapshotTracker
 
 	/// <summary>Creates a stable clone of the currently tracked snapshot.</summary>
 	/// <returns>The cloned snapshot, keyed by normalized path.</returns>
-	Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot();
+	IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot();
 
 	/// <summary>Captures the current folder state, replaces the tracked snapshot, and returns a stable clone of the fresh snapshot.</summary>
+	/// <param name="cancellationToken">A token that can cancel the capture.</param>
 	/// <returns>The newly captured snapshot as a caller-owned clone that later tracked changes cannot mutate.</returns>
-	Dictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent();
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
+	/// <remarks>
+	/// An implementation observes the token while it walks and leaves the tracked snapshot as it was when it is canceled. A capture that
+	/// already published is complete, so the token cannot undo it.
+	/// </remarks>
+	IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken);
 
 	/// <summary>Applies a set of already forwarded file changes to the tracked snapshot.</summary>
 	/// <param name="changes">The normalized forwarded file changes.</param>

@@ -921,6 +921,27 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task RescanAsync_WhenTheTokenIsCanceledDuringTheCapture_EndsCanceledAndDispatchesNothing()
+	{
+		using var fixture = new TestHost();
+		using var source = new CancellationTokenSource();
+
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [TestPaths.Script("created.test")] = s_entry };
+
+		// A capture that observes its token ends as soon as the token is canceled.
+		fixture.Tracker.OnReplace = source.Cancel;
+
+		fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => fixture.Supervisor.RescanAsync(source.Token));
+
+		Assert.IsEmpty(fixture.Dispatches);
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+	}
+
+	[TestMethod]
 	public async Task RescanAsync_WithoutARunningWatcher_DoesNothing()
 	{
 		using var fixture = new TestHost();

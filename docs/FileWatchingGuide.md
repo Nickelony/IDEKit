@@ -78,9 +78,9 @@ watcher stays inside the root.
      a start disposes the watcher without a failure report.
    - A canceled token stops the capture and disposes the watcher it started, so the next call starts over and
      captures the baseline.
-2. `HandleWatcherFailure` replaces a failed watcher: it clones the tracked snapshot, starts a replacement, and then
-   captures a fresh snapshot on a background thread and dispatches the delta between the two. A failure callback
-   for a watcher that was already replaced is stale and ignored.
+2. A failure that a watcher reports replaces that watcher: the supervisor clones the tracked snapshot, starts a
+   replacement, and then captures a fresh snapshot on a background thread and dispatches the delta between the two.
+   A failure callback for a watcher that was already replaced is stale and ignored.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
    `FileWatchFailure` with the code `StartFailed` or `RecoveryFailed`, until a watcher starts again. A root that
    does not exist reports nothing, because nothing can be watched there.
@@ -107,7 +107,8 @@ The owner also keeps the recovery baseline current:
 - **`ApplyTrackedChanges`.** The owner passes each forwarded batch to it. Without the call, a recovery replays every
   change since the start, because the tracked snapshot never moves.
 - **`RescanAsync`.** The owner calls it after it dropped buffered changes of the root, and the supervisor dispatches
-  what the tracked snapshot lacks. Its token cancels the capture and reaches the dispatch.
+  what the tracked snapshot lacks. Its token stops the capture before the capture replaces the tracked snapshot,
+  and a cancellation after that point still reaches the dispatch.
 - **`IsWatcherActive`.** An owner with nested roots reads it to forward a subtree through the outer watcher while the
   root's own watcher is inactive.
 

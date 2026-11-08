@@ -838,9 +838,9 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 
 		public void CaptureTrackedSnapshot(CancellationToken cancellationToken) { }
 
-		public Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() => new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
+		public IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() => new Dictionary<string, FileSnapshotEntry>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
-		public Dictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent()
+		public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken)
 		{
 			CaptureStarted.Set();
 			ReleaseCapture.Wait(TimeSpan.FromSeconds(10));

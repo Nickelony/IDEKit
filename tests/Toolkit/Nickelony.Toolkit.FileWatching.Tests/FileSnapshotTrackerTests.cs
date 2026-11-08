@@ -41,13 +41,13 @@ public sealed class FileSnapshotTrackerTests
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
-			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
 			File.WriteAllText(changedFilePath, "return 123456");
 			File.Delete(deletedFilePath);
 			File.WriteAllText(createdFilePath, "return 3");
 
-			Dictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
+			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
 			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
@@ -81,7 +81,7 @@ public sealed class FileSnapshotTrackerTests
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
-			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 			var currentSnapshot = new Dictionary<string, FileSnapshotEntry>(StringComparer.OrdinalIgnoreCase);
 
 			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
@@ -111,12 +111,12 @@ public sealed class FileSnapshotTrackerTests
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
-			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
 			File.WriteAllText(changedFilePath, "return 2");
 			File.SetLastWriteTimeUtc(changedFilePath, baselineWriteTime);
 
-			Dictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
+			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
 			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
@@ -157,12 +157,12 @@ public sealed class FileSnapshotTrackerTests
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
-			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
 			File.WriteAllText(changedFilePath, new string(changedContent));
 			File.SetLastWriteTimeUtc(changedFilePath, baselineWriteTime);
 
-			Dictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
+			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
 			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
@@ -197,10 +197,10 @@ public sealed class FileSnapshotTrackerTests
 
 			tracker.ApplyChanges([new FileChange(normalizedCreatedFilePath, FileChangeKind.Created)]);
 
-			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 			File.Delete(createdFilePath);
 
-			Dictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
+			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
 			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
 
 			Assert.AreEqual(1, batch.Count);
@@ -284,7 +284,7 @@ public sealed class FileSnapshotTrackerTests
 			releaseOlderBatch.Set();
 			olderBatch.Wait(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 
-			Dictionary<string, FileSnapshotEntry> trackedSnapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> trackedSnapshot = tracker.CloneTrackedSnapshot();
 
 			// The older observation for the deleted path must not resurrect it from the newer one...
 			Assert.IsFalse(trackedSnapshot.ContainsKey(normalizedFirstFilePath));
@@ -320,7 +320,7 @@ public sealed class FileSnapshotTrackerTests
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
-			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
 
 			Assert.HasCount(2, snapshot);
 			Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(firstFilePath)));
@@ -378,7 +378,7 @@ public sealed class FileSnapshotTrackerTests
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
-			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
 
 			Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(targetFilePath)));
 
@@ -556,7 +556,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(firstFilePath, "return 1");
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			Dictionary<string, FileSnapshotEntry> capturedSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
+			IReadOnlyDictionary<string, FileSnapshotEntry> capturedSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
 
 			int capturedCount = capturedSnapshot.Count;
 
@@ -598,7 +598,7 @@ public sealed class FileSnapshotTrackerTests
 					startGate.Wait(TestContext.CancellationToken);
 
 					for (int i = 0; i < 120; i++)
-						tracker.ReplaceTrackedSnapshotWithCurrent();
+						tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
 				},
 
 				TestContext.CancellationToken
@@ -734,6 +734,98 @@ public sealed class FileSnapshotTrackerTests
 	}
 
 	[TestMethod]
+	public void CaptureTrackedSnapshot_WhenTheTokenIsCanceledAfterTheWalk_KeepsTheTrackedSnapshotAndReleasesTheTicket()
+	{
+		using var folder = new TemporaryDirectory("SnapshotCanceledBeforePublish_");
+		using var source = new CancellationTokenSource();
+
+		string firstFilePath = Path.Combine(folder.Path, "first.txt");
+		string secondFilePath = Path.Combine(folder.Path, "second.txt");
+
+		File.WriteAllText(firstFilePath, "return 1");
+
+		int captureAttempts = 0;
+
+		FileSnapshotTracker tracker = CreateTracker(
+			folder.Path,
+
+			new FileSnapshotTrackerTestHooks
+			{
+				BeforeCapturePublish = () =>
+				{
+					if (Interlocked.Increment(ref captureAttempts) == 2)
+						source.Cancel();
+				},
+			}
+		);
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+
+		File.WriteAllText(secondFilePath, "return 2");
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => tracker.CaptureTrackedSnapshot(source.Token));
+
+		Assert.AreEqual(LocalPath.Normalize(firstFilePath), Assert.ContainsSingle(tracker.CloneTrackedSnapshot().Keys));
+		Assert.AreEqual(0, tracker.LastCommittedApplyTicketCount);
+	}
+
+	[TestMethod]
+	public void ReplaceTrackedSnapshotWithCurrent_WithACanceledToken_ThrowsAndKeepsTheTrackedSnapshot()
+	{
+		using var folder = new TemporaryDirectory("SnapshotCanceledReplace_");
+		using var source = new CancellationTokenSource();
+
+		string firstFilePath = Path.Combine(folder.Path, "first.txt");
+
+		File.WriteAllText(firstFilePath, "return 1");
+
+		FileSnapshotTracker tracker = CreateTracker(folder.Path);
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+
+		File.WriteAllText(Path.Combine(folder.Path, "second.txt"), "return 2");
+		source.Cancel();
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => tracker.ReplaceTrackedSnapshotWithCurrent(source.Token));
+
+		Assert.AreEqual(LocalPath.Normalize(firstFilePath), Assert.ContainsSingle(tracker.CloneTrackedSnapshot().Keys));
+	}
+
+	[TestMethod]
+	public void ReplaceTrackedSnapshotWithCurrent_WhenTheTokenIsCanceledAfterTheWalk_KeepsTheTrackedSnapshot()
+	{
+		using var folder = new TemporaryDirectory("SnapshotCanceledReplaceAfterWalk_");
+		using var source = new CancellationTokenSource();
+
+		string firstFilePath = Path.Combine(folder.Path, "first.txt");
+
+		File.WriteAllText(firstFilePath, "return 1");
+
+		int captureAttempts = 0;
+
+		FileSnapshotTracker tracker = CreateTracker(
+			folder.Path,
+
+			new FileSnapshotTrackerTestHooks
+			{
+				BeforeCapturePublish = () =>
+				{
+					if (Interlocked.Increment(ref captureAttempts) == 2)
+						source.Cancel();
+				},
+			}
+		);
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+
+		File.WriteAllText(Path.Combine(folder.Path, "second.txt"), "return 2");
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => tracker.ReplaceTrackedSnapshotWithCurrent(source.Token));
+
+		Assert.AreEqual(LocalPath.Normalize(firstFilePath), Assert.ContainsSingle(tracker.CloneTrackedSnapshot().Keys));
+	}
+
+	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenTheWalkIsCanceled_DoesNotLeakTheInFlightTicket()
 	{
 		using var folder = new TemporaryDirectory("SnapshotCaptureTicketLeak_");
@@ -788,7 +880,7 @@ public sealed class FileSnapshotTrackerTests
 			// survives, so the later delta does not report every file as created.
 			Directory.Delete(rootFolder, recursive: true);
 
-			Dictionary<string, FileSnapshotEntry> snapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
+			IReadOnlyDictionary<string, FileSnapshotEntry> snapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
 
 			Assert.HasCount(1, snapshot);
 			Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(trackedFilePath)));
@@ -828,7 +920,7 @@ public sealed class FileSnapshotTrackerTests
 
 			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
-			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
+			IReadOnlyDictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
 
 			Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(rootFilePath)));
 			Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(nestedFilePath)));

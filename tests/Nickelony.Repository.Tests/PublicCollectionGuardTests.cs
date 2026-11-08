@@ -87,26 +87,6 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileSnapshotTracker.cs: FileSnapshotTracker.CloneTrackedSnapshot",
-			"The method hands the caller a clone that the caller owns."
-		),
-
-		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileSnapshotTracker.cs: FileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent",
-			"The method hands the caller a clone that the caller owns."
-		),
-
-		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/IFileSnapshotTracker.cs: IFileSnapshotTracker.CloneTrackedSnapshot",
-			"The method hands the caller a clone that the caller owns."
-		),
-
-		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/IFileSnapshotTracker.cs: IFileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent",
-			"The method hands the caller a clone that the caller owns."
-		),
-
-		(
 			"src/Toolkit/Nickelony.Toolkit.TextFiles/TextFileCodec.cs: TextFileCodec.Encode",
 			"The method returns the bytes of a file, which no host reads as a payload collection."
 		),

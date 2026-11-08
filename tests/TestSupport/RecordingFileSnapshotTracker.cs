@@ -40,6 +40,9 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	/// <summary>The token of the latest <see cref="CaptureTrackedSnapshot"/> call, so <see cref="OnCapture"/> can observe it.</summary>
 	public CancellationToken CaptureToken { get; private set; }
 
+	/// <summary>The token of the latest <see cref="ReplaceTrackedSnapshotWithCurrent"/> call, so <see cref="OnReplace"/> can observe it.</summary>
+	public CancellationToken ReplaceToken { get; private set; }
+
 	/// <summary>A stable snapshot of the changes passed to <see cref="ApplyChanges"/>, in call order.</summary>
 	public IReadOnlyList<FileChange> AppliedChanges
 	{
@@ -59,17 +62,20 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <inheritdoc/>
-	public Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot()
+	public IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot()
 	{
 		Interlocked.Increment(ref CloneCount);
 		return CopyOf(TrackedSnapshot);
 	}
 
 	/// <inheritdoc/>
-	public Dictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent()
+	public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken)
 	{
 		Interlocked.Increment(ref ReplaceCount);
+		ReplaceToken = cancellationToken;
 		OnReplace?.Invoke();
+
+		cancellationToken.ThrowIfCancellationRequested();
 
 		return CopyOf(CurrentSnapshot);
 	}

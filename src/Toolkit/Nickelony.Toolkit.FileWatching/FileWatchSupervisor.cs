@@ -63,7 +63,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <remarks>
 	/// The watcher factory and <c>Start</c> run outside the lock, because a start that fails disposes the native watchers it already started
 	/// and waits for the watcher's notification lock, which a failure callback that waits for <see cref="_watcherSyncRoot"/> can hold.
-	/// The start frame observes the start outcome itself, so <see cref="HandleWatcherFailure"/> absorbs a callback raised while the start runs
+	/// The start frame observes the start outcome itself, so <c>HandleWatcherFailure</c> absorbs a callback raised while the start runs
 	/// instead of re-entering recovery, which would start a second watcher the start frame cannot track.
 	/// </remarks>
 	private WatcherStart? _pendingStart;
@@ -210,10 +210,8 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// </summary>
 	/// <param name="watcher">The failed watcher.</param>
 	/// <param name="exception">The watcher error, if one was provided.</param>
-	public void HandleWatcherFailure(IFileWatcher watcher, Exception? exception)
+	internal void HandleWatcherFailure(IFileWatcher watcher, Exception? exception)
 	{
-		ArgumentNullException.ThrowIfNull(watcher);
-
 		if (_isDisposed())
 			return;
 
@@ -288,14 +286,16 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <summary>Captures this root again and dispatches the difference between the tracked snapshot and the files on disk.</summary>
 	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch of the difference.</param>
 	/// <returns>A task that completes when the difference was dispatched.</returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
 	/// <remarks>
 	/// The tracked snapshot holds the changes the owner applied after forwarding them, so the difference is what the receiver missed,
 	/// as after a watcher recovery. An owner calls it when it had to drop buffered changes of this root. A supervisor whose watcher
-	/// is not running does nothing, because its recovery or its next start captures the root itself.
+	/// is not running does nothing, because its recovery or its next start captures the root itself. A cancellation before the capture
+	/// published leaves the tracked snapshot as it was and dispatches nothing; after it, the difference is still dispatched and receives the token.
 	/// </remarks>
 	public Task RescanAsync(CancellationToken cancellationToken)
 	{
-		Dictionary<string, FileSnapshotEntry> previousSnapshot;
+		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot;
 
 		lock (_watcherSyncRoot)
 		{
@@ -346,7 +346,7 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		WatcherStart? start = null;
 
-		Dictionary<string, FileSnapshotEntry>? previousSnapshot = null;
+		IReadOnlyDictionary<string, FileSnapshotEntry>? previousSnapshot = null;
 
 		// Decide under the lock whether recovery is needed, and capture the baseline snapshot required for
 		// reconciliation; the replacement start and the fresh capture that follow run outside the lock (see below).
@@ -493,15 +493,15 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// because the tracked snapshot has no readers then.
 	/// </remarks>
 	private async Task RecoverTrackedSnapshotAndReconcileAsync(
-		Dictionary<string, FileSnapshotEntry> previousSnapshot,
+		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 		CancellationToken cancellationToken
 	)
 	{
 		if (_isDisposed())
 			return;
 
-		Dictionary<string, FileSnapshotEntry> currentSnapshot = await Task.Run(
-				_snapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent,
+		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = await Task.Run(
+				() => _snapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent(cancellationToken),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -514,8 +514,8 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <param name="currentSnapshot">The fresh snapshot captured afterwards.</param>
 	/// <param name="cancellationToken">A token that is passed to the dispatch.</param>
 	private async Task ReconcileSnapshotAsync(
-		Dictionary<string, FileSnapshotEntry> previousSnapshot,
-		Dictionary<string, FileSnapshotEntry> currentSnapshot,
+		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
+		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot,
 		CancellationToken cancellationToken
 	)
 	{

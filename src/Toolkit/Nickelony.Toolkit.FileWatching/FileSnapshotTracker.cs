@@ -97,15 +97,18 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	public void CaptureTrackedSnapshot(CancellationToken cancellationToken) => PublishCapturedSnapshot(clone: false, cancellationToken);
 
 	/// <summary>Creates a stable clone of the currently tracked snapshot.</summary>
-	public Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot()
+	public IReadOnlyDictionary<string, FileSnapshotEntry> CloneTrackedSnapshot()
 	{
 		lock (_snapshotSyncRoot)
 			return CloneSnapshot(_trackedSnapshot);
 	}
 
 	/// <summary>Captures the current folder state, replaces the tracked snapshot, and returns a stable clone of the fresh snapshot.</summary>
+	/// <param name="cancellationToken">A token that can cancel the walk. A canceled capture leaves the tracked snapshot as it was.</param>
 	/// <returns>The newly captured snapshot as a caller-owned clone that later tracked changes cannot mutate.</returns>
-	public Dictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent() => PublishCapturedSnapshot(clone: true, CancellationToken.None);
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
+	public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken) =>
+		PublishCapturedSnapshot(clone: true, cancellationToken);
 
 	// Publishes a fresh capture as the tracked snapshot. The capture claims an ordering ticket before the walk so
 	// that observations an apply committed while the walk was running survive the replacement: by the same ticket
@@ -140,6 +143,9 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		{
 			snapshot = _walker.Walk(cancellationToken);
 			TestHooks.BeforeCapturePublish?.Invoke();
+
+			// The last point before the capture replaces the tracked snapshot: a token canceled during the walk stops it here.
+			cancellationToken.ThrowIfCancellationRequested();
 		}
 		catch
 		{
