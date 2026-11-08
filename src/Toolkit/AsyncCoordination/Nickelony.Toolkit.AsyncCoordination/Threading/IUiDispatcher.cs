@@ -49,6 +49,11 @@ public interface IUiDispatcher
 	/// <param name="callback">The callback to run.</param>
 	/// <param name="priority">The priority the callback is queued at.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A callback that throws is not contained: the exception reaches the unhandled-exception path of the dispatcher,
+	/// such as the <c>UnhandledException</c> event of a WPF dispatcher, and the caller never sees it. A callback that must not take the dispatcher
+	/// thread down runs its work through <c>CallbackContainment</c>.
+	/// </remarks>
 	void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal);
 
 	/// <summary>Schedules <paramref name="callback"/> to run once on the dispatcher thread after <paramref name="delay"/>.</summary>
@@ -59,7 +64,8 @@ public interface IUiDispatcher
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="delay"/> is negative.</exception>
 	/// <remarks>
 	/// Arming a new schedule does not cancel a previous one, so a caller that wants replacement semantics disposes the previous handle first;
-	/// the returned handle is a no-op once the callback has run.
+	/// the returned handle is a no-op once the callback has run. A callback that throws reaches the unhandled-exception path of the dispatcher,
+	/// as for <see cref="Post"/>.
 	/// </remarks>
 	IDisposable Schedule(TimeSpan delay, Action callback);
 }

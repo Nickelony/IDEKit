@@ -137,7 +137,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: the 12 C# blocks compile as one program (usings hoisted to the top, types to the bottom) in a scratch project
   outside the tree with 0 errors and 0 warnings; the guide now declares `dispatcher`, which the undo example used without
   declaring, and ends the relay example with `Environment.Exit` so a program of statements has no path without a return.
-- [ ] **4.7 (AC-K2, AC-N2)** `IUiDispatcher.Schedule` and `Post` say a throwing callback reaches the dispatcher's
+- [x] **4.7 (AC-K2, AC-N2)** `IUiDispatcher.Schedule` and `Post` say a throwing callback reaches the dispatcher's
   unhandled-exception path, the AsyncCoordination readme sentence on callbacks is made true, and `UiDispatcherPriority`
   states its order.
 - [ ] **4.8 (KB-13)** The AltGr and auto-repeat facts have one home in `docs/KeyBindingsGuide.md`; the readmes and XML docs

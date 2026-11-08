@@ -10,8 +10,9 @@ with an implementation over a synchronization context.
 
 A type-ahead search, a live preview and a background validator start work faster than it finishes, and an
 answer to an older input must never replace the answer to the newest one. This package decides which request
-is the newest, cancels the rest, delays work until the input settles, and keeps a failing host callback from
-taking a dispatcher thread down with it. It references nothing, so a host with no editor takes it as it is.
+is the newest, cancels the rest, delays work until the input settles, and contains a failing host callback that a
+caller runs through `CallbackContainment`, so the fault does not reach a dispatcher thread. It references nothing, so a
+host with no editor takes it as it is.
 
 ## Getting started
 
@@ -62,6 +63,10 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 - **A WPF or Avalonia host takes its dispatcher from an adapter package.** It takes `UiDispatcher` from
   `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, and any other host
   implements `IUiDispatcher` over its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.
+- **A callback that `Post` or `Schedule` runs is not contained.** An exception it throws reaches the unhandled-exception
+  path of the dispatcher, such as `Dispatcher.UnhandledException` in WPF, and the caller never sees it.
+- **`UiDispatcherPriority` orders its members from the highest to the lowest priority** as `Normal`, `Render`,
+  `Background` and `ContextIdle`, which is not the order of their values. A dispatcher over one queue ignores it.
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request
 rules and for stopping, containment and observation, and the [architecture
