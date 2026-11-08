@@ -77,6 +77,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   its bindings.
   Status: review fix G8 applied.
 - [x] **2.4 (PF-6)** `WordMatcher.TryMatch` allocates nothing on a miss; an allocation test pins it.
+  Status: review fix G9 applied.
 - [x] **2.5** The health-check harness re-measures the capture, the catalog and the matcher, and the numbers go in the
   batch review brief.
   Status: measured on Release builds with 50,000 files in 2,000 folders, Windows with real-time scanning on, and the

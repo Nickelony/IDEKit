@@ -5,9 +5,7 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// <summary>Turns the ascending matched positions of a text into the runs that a host highlights.</summary>
 internal static class MatchRangeConversion
 {
-	/// <summary>Merges consecutive positions into ranges.</summary>
-	/// <param name="positions">The matched positions, ascending and distinct.</param>
-	/// <returns>The ranges, one per run of consecutive positions; empty when there are no positions.</returns>
+	/// <inheritdoc cref="ToRanges(ReadOnlySpan{int})"/>
 	internal static MatchRange[] ToRanges(List<int> positions) => ToRanges(CollectionsMarshal.AsSpan(positions));
 
 	/// <summary>Merges consecutive positions into ranges.</summary>
