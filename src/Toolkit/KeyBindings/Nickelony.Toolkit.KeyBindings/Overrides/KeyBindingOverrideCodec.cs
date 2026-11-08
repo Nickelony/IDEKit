@@ -106,7 +106,7 @@ internal sealed partial class KeyBindingOverrideCodec
 		if (binding.Strokes.Count > KeyChord.MaxStrokeCount)
 		{
 			if (logDiagnostics)
-				LogChordTooLong(_logger, commandId, binding.Strokes.Count, KeyChord.MaxStrokeCount);
+				LogChordTooLong(logger: _logger, commandId, strokeCount: binding.Strokes.Count, maxStrokeCount: KeyChord.MaxStrokeCount);
 
 			return null;
 		}

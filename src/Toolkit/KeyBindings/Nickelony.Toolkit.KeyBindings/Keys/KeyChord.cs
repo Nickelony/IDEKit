@@ -59,9 +59,7 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 
 	/// <summary>The largest number of strokes a chord may hold.</summary>
 	/// <remarks>
-	/// Both constructors throw <see cref="ArgumentException"/> past the cap, <see cref="TryParse(string?, out KeyChord)"/> returns
-	/// <see langword="false"/> for text that holds more strokes, and a persisted override binding with more strokes is skipped. The cap
-	/// keeps a hostile or corrupt document from building an unbounded chord, and it is far above any chord a user types.
+	/// Both constructors throw past the cap, and <see cref="TryParse"/> returns <see langword="false"/> past it.
 	/// </remarks>
 	public static int MaxStrokeCount { get; } = 8;
 
@@ -92,7 +90,7 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	/// <para>
 	/// This is an input grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab, or a comma,
 	/// and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated, and a stroke may repeat,
-	/// as in <c>Ctrl+K Ctrl+K</c>, up to <see cref="MaxStrokeCount"/> strokes. The text is what <c>KeyDisplayTextFormatter</c> renders, so a chord round-trips through that display text.
+	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter</c> renders, so a chord round-trips through that display text.
 	/// </para>
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyChord keyChord)

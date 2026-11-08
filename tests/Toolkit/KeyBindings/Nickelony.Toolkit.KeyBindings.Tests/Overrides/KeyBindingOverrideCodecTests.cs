@@ -119,6 +119,7 @@ public sealed class KeyBindingOverrideCodecTests
 
 		Assert.IsNull(parsed);
 		Assert.IsLessThan(TimeSpan.FromSeconds(5), stopwatch.Elapsed);
+
 		WarningLogTestHelpers.AssertSingleWarning(logger, 4006, "Save");
 	}
 

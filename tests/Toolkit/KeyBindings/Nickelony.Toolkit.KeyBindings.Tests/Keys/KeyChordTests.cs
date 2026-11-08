@@ -97,7 +97,6 @@ public sealed class KeyChordTests
 	public void Constructor_FromSpan_OneStrokePastTheCap_Throws()
 	{
 		KeyStroke[] strokes = Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1).ToArray();
-
 		Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(new ReadOnlySpan<KeyStroke>(strokes)));
 	}
 
