@@ -11,6 +11,9 @@ namespace Nickelony.Toolkit.Commands;
 /// </remarks>
 public sealed class CommandDescriptor
 {
+	/// <summary>The length of the longest id a command takes, in characters.</summary>
+	public const int MaxIdLength = 256;
+
 	private readonly CommandInvoker _invoker;
 	private readonly Func<string?>? _availability;
 
@@ -263,6 +266,9 @@ public sealed class CommandDescriptor
 				nameof(id)
 			);
 		}
+
+		if (id.Length > MaxIdLength)
+			throw new ArgumentException($"The command id must not be longer than {MaxIdLength} characters.", nameof(id));
 
 		if (!Enum.IsDefined(kind))
 			throw new ArgumentException("The kind must be a defined value.", nameof(kind));

@@ -208,6 +208,10 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	[DataRow("""{"filtr":"rooms"}""", "InvalidArguments: The tool 'list_commands' has no argument 'filtr'. It takes: filter, offset.")]
 	[DataRow("""{"Filter":"rooms","skip":1}""", "InvalidArguments: The tool 'list_commands' has no arguments 'Filter', 'skip'. It takes: filter, offset.")]
+	[DataRow(
+		"""{"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"g":7}""",
+		"InvalidArguments: The tool 'list_commands' has no arguments 'a', 'b', 'c', 'd', 'e' and 2 more. It takes: filter, offset."
+	)]
 	public async Task ListCommands_AKeyOutsideTheSchema_IsAnInvalidArgumentsErrorThatNamesTheAllowedKeys(string arguments, string expected)
 	{
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
@@ -243,7 +247,7 @@ public sealed class CommandMcpServerListingTests
 		Assert.AreEqual(true, tooLong.IsError);
 
 		Assert.AreEqual(
-			"InvalidArguments: 'id' is longer than 256 characters, which no command id is. Use list_commands to find an id.",
+			"InvalidArguments: 'id' is longer than 256 characters, the longest a command id can be.",
 			tooLong.Text()
 		);
 

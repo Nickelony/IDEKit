@@ -46,6 +46,24 @@ public sealed class CommandDescriptorTests
 	}
 
 	[TestMethod]
+	public void Create_AnIdOfTheLongestLength_IsAcceptedAndOneCharacterMoreThrows()
+	{
+		CommandDescriptor longest = CommandDescriptor.Create<int>(
+			new string('a', CommandDescriptor.MaxIdLength),
+			CommandKind.Action,
+			(_, _) => Task.FromResult(1)
+		);
+
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
+			CommandDescriptor.Create<int>(new string('a', CommandDescriptor.MaxIdLength + 1), CommandKind.Action, (_, _) => Task.FromResult(1))
+		);
+
+		Assert.AreEqual(CommandDescriptor.MaxIdLength, longest.Id.Length);
+		Assert.AreEqual("id", exception.ParamName);
+		Assert.Contains("256", exception.Message);
+	}
+
+	[TestMethod]
 	[DataRow("rooms\u0007rotate")]
 	[DataRow("rooms.rotate\u007f")]
 	[DataRow("\u0085rooms")]

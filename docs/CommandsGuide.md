@@ -425,8 +425,8 @@ the id, a space and the arguments as compact JSON.
 
 - The text is one line. The arguments are ASCII, because the JSON escapes every control and non-ASCII character, so a
   string with spaces, quotes or line breaks survives a log file.
-- A command id holds no whitespace and no control character, and it prints as it is, so a non-ASCII id stays
-  readable.
+- A command id holds no whitespace and no control character, is at most `CommandDescriptor.MaxIdLength` characters
+  long, and prints as it is, so a non-ASCII id stays readable.
 - `TryParse` never throws for text. It fails with a sentence that a person can read for an empty text, a second line,
   arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
 - It accepts any JSON value as the arguments, because the runner reports the arguments that are no object.
@@ -514,8 +514,10 @@ the user turns it on.
 An MCP client lists the tools at run time, so a later release can add a tool, as the
 [growth routes](ArchitectureGuide.md#growth-routes) say.
 
-A call with a key that the schema of the tool does not list, such as `argument` for `arguments`, or with an `id` longer
-than 256 characters, is an `InvalidArguments` error that names the keys the tool takes. The call runs nothing.
+A call with a key that the schema of the tool does not list, such as `argument` for `arguments`, is an
+`InvalidArguments` error that names the keys the tool takes, and it echoes at most the first five unknown keys. A call
+with an `id` longer than `CommandDescriptor.MaxIdLength` is an `InvalidArguments` error that names that limit. Neither
+call runs anything. The keys of a tool match case-sensitively, unlike the names of command arguments.
 
 A cell of the list holds the text of the host on one line: line breaks and runs of whitespace become one space and a
 `|` becomes `/`, so a title or a description cannot split a row or add a column.

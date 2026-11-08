@@ -33,10 +33,9 @@ internal sealed class CommandMcpToolSet(
 	/// </summary>
 	internal const int ListedDescriptionLength = 200;
 
-	/// <summary>The longest <c>id</c> a tool call accepts, so a call cannot make the bridge log or echo an arbitrarily long name.</summary>
-	internal const int MaxIdLength = 256;
-
 	private const int MaxKeyEchoLength = 64;
+
+	private const int MaxKeysEchoed = 5;
 
 	internal const string ListCommandsName = "list_commands";
 	internal const string DescribeCommandName = "describe_command";
@@ -434,7 +433,11 @@ internal sealed class CommandMcpToolSet(
 			return true;
 		}
 
-		string names = string.Join(", ", unknown.Select(key => $"'{Cell(key, MaxKeyEchoLength)}'"));
+		string names = string.Join(", ", unknown.Take(MaxKeysEchoed).Select(key => $"'{Cell(key, MaxKeyEchoLength)}'"));
+
+		if (unknown.Length > MaxKeysEchoed)
+			names += $" and {unknown.Length - MaxKeysEchoed} more";
+
 		string noun = unknown.Length == 1 ? "argument" : "arguments";
 
 		problem = $"The tool '{tool}' has no {noun} {names}. It takes: {string.Join(", ", allowed)}.";
@@ -458,9 +461,9 @@ internal sealed class CommandMcpToolSet(
 			return false;
 		}
 
-		if (text.Length > MaxIdLength)
+		if (text.Length > CommandDescriptor.MaxIdLength)
 		{
-			problem = $"'id' is longer than {MaxIdLength} characters, which no command id is. Use list_commands to find an id.";
+			problem = $"'id' is longer than {CommandDescriptor.MaxIdLength} characters, the longest a command id can be.";
 			return false;
 		}
 

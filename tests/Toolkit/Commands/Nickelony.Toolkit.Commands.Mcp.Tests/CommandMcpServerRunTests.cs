@@ -173,7 +173,7 @@ public sealed class CommandMcpServerRunTests
 		Assert.AreEqual(true, result.IsError);
 
 		Assert.AreEqual(
-			"InvalidArguments: 'id' is longer than 256 characters, which no command id is. Use list_commands to find an id.",
+			"InvalidArguments: 'id' is longer than 256 characters, the longest a command id can be.",
 			result.Text()
 		);
 

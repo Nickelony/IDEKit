@@ -35,6 +35,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **1.2 (AC-C1, AC-S2)** `list_commands`, `describe_command` and `run_command` refuse an unknown top-level key and an
   overlong `id` with `InvalidArguments` that names the allowed keys; tests cover a misspelled `arguments` and a
   257-character id.
+  Status: review fixes F1-F3 applied in this commit (the id limit is `CommandDescriptor.MaxIdLength`).
 - [x] **1.3 (AC-D3)** `CommandMcpPipe.cs` and `docs/CommandsGuide.md` say the pipe admits the owner of the process token,
   which is the Administrators group for an elevated process, instead of "the user's SID".
 - [x] **1.4 (QP-C1)** A `Refresh` that arrives while a typed query is pending or running leaves the first row active;
