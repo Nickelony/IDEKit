@@ -138,8 +138,12 @@ caller's token, because a cancellation here would leave the destination missing.
 
 ## The replacement is a new file
 
-On Windows, `File.Replace` carries the attributes and the access control entries of the old file over. On a
-Unix-like system the writer reads the old file's permission bits before the replace and applies them to the
+On Windows, `File.Replace` carries the attributes and the access control entries of the old file over. The writer
+passes `ignoreMetadataErrors`, so a replace that cannot merge them still publishes the content, and the
+replacement can lack some of the old attributes or entries. The alternative is a save that fails on every network
+share that cannot merge them.
+
+On a Unix-like system the writer reads the old file's permission bits before the replace and applies them to the
 replacement afterward, best effort: a failure to read or apply them does not turn a completed write into a failure.
 Ownership and extended attributes are not carried across. A file created by `CreateNew` or by the create half of
 `ReplaceOrCreate` has no old file to copy from.
@@ -183,7 +187,8 @@ var writer = new AtomicFileWriter(primitives);
 ```
 
 - **A substitute keeps the contract of its default.** `ReplaceFile` and `MoveFile` take the staged file and the
-  destination, in that order. The default replace passes no backup, and the default move never overwrites.
+  destination, in that order. The default replace passes no backup and ignores metadata merge errors,
+  and the default move never overwrites.
 - **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
   directory, as `File.Exists` does.
 - **A `null` operation throws `ArgumentNullException`.**

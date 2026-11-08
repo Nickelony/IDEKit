@@ -10,7 +10,14 @@ public sealed record AtomicFilePrimitives
 {
 	private readonly Func<string, bool> _fileExists = static path => File.Exists(path);
 
-	private readonly Action<string, string> _replaceFile = static (stagedPath, destinationPath) => File.Replace(stagedPath, destinationPath, null);
+	// ignoreMetadataErrors: true publishes the content even when the attributes or access control entries cannot be merged, as on a network share.
+	private readonly Action<string, string> _replaceFile = static (stagedPath, destinationPath) =>
+		File.Replace(
+			sourceFileName: stagedPath,
+			destinationFileName: destinationPath,
+			destinationBackupFileName: null,
+			ignoreMetadataErrors: true
+		);
 
 	// overwrite: false keeps a destination that appeared after the check intact on every platform instead of replacing it silently.
 	private readonly Action<string, string> _moveFile = static (stagedPath, destinationPath) =>
