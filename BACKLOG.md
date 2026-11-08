@@ -291,8 +291,15 @@ Done when a test drives a request timeout with a fake `TimeProvider` without rea
 **P3 · perf · trigger-gated**
 
 The initial and recovery captures run on the thread pool, outside the watch-supervisor lock, but no generation
-check gates their results. A fence is the next step if a stale-capture report or a measured recovery latency
-justifies it.
+check gates their results. Two further defects follow. A watcher failure that arrives after the watcher
+started and while the initial baseline capture still runs recovers against an empty tracked snapshot, so the
+reconciliation dispatches a `Created` change for every file of the root. A recovery whose dispatch faults
+loses its delta, because the tracker already holds the fresh snapshot and the supervisor only logs the fault.
+The fence makes a recovery wait for the baseline capture and clone the tracked snapshot after it, and a
+faulted dispatch restores the previous snapshot or schedules the reconciliation again. When the fence lands,
+split the start protocol of `FileWatchSupervisor` from its recovery protocol and add a state diagram of both
+to `docs/FileWatchingGuide.md`. Trigger: a stale-capture report, a bulk `Created` dispatch after a watcher
+error at startup, a lost delta, or a measured recovery latency.
 
 ### PROVIDER-14 - Nested-root ownership index
 **P3 · perf · trigger-gated**
@@ -303,11 +310,16 @@ if host configurations grow many roots.
 ### PROVIDER-15 - Event-raising handler isolation
 **P3 · refactor · trigger-gated**
 
-`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log it, and
-the client also isolates a throwing logger callback. `CallbackContainment.TryRun` is the shared home for the catch.
-The two delivery models differ, because the provider raises synchronously and stops at a handler boundary once it is
-disposed, while the client queues one drain per subscriber, so the move waits for a change that touches one of the
-raise paths.
+`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log
+it, and the client also isolates a throwing logger callback. `ProjectDiagnosticsSource` and
+`CommandRunner.Ran` loop over the invocation list and contain each subscriber with
+`CallbackContainment.TryRun`, the shared home for the catch in `Nickelony.Toolkit.AsyncCoordination`. Add an
+additive `RaiseEach` there over a handler, its sender, its arguments, a fault report and an optional stop
+test, so the loop has one home as well. The attached-document forwarder of `Nickelony.CodeKit.Documents.Views`
+rethrows each fault on the dispatcher, which a fault report can do, so it can use the helper. The two delivery
+models differ, because the provider raises synchronously and stops at a handler boundary once it is disposed,
+while the client queues one drain per subscriber, so the move waits for a change that touches one of the raise
+paths.
 
 ### PROVIDER-18 - Document-identity redesign
 **P3 · feature · trigger-gated**
@@ -607,7 +619,8 @@ A console host or a test host that drives a library controller or `ProjectDiagno
 context writes its own `IUiDispatcher` over a background thread: a queue, a thread-affinity check and a timer that posts to the queue.
 `SynchronizationContextDispatcher` serves a thread that already has a pump, and the WPF and Avalonia adapters serve a host with a UI toolkit.
 Add one public implementation to `Nickelony.Toolkit.AsyncCoordination.Threading` that owns a thread, runs the posted work and the scheduled callbacks on
-it, and stops with `Dispose`. Additive: no contract changes.
+it, and stops with `Dispose`. Additive: no contract changes. The test double in
+`tests/Toolkit/Commands/TestSupport/FakeThreadDispatcher.cs` is the starting point.
 
 Done when a test posts, schedules and cancels a schedule on it, a call from another thread fails `VerifyAccess`, and disposal stops the
 thread and rejects later posts the way the contract allows.
@@ -749,7 +762,7 @@ logger behaves as before.
 ### WS-54 - The quick-open file list over `IDocumentFileSystem`
 **P3 · feature**
 
-The file list reads the local disk through `FileSystemEnumerable`, `Directory.EnumerateFileSystemEntries` and a `FileWatcher`, while the document store reads through
+The file list reads the local disk through `FileWalker` (a `FileSystemEnumerable` walk), `Directory.Exists` and a `FileWatcher`, while the document store reads through
 `IDocumentFileSystem`. A host with a virtual or remote file system lists nothing. `IDocumentFileSystem` has no enumeration or watch
 member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`.
 
@@ -757,6 +770,10 @@ So define
 enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IDocumentFileSystem`
 implementation also implements. Let the provider take one through an init-only property of `FileQuickPickOptions`, use it for the
 enumeration, the existence checks and the watcher, and keep the local disk as the default.
+
+The file list shares no directory walk and no watcher supervisor with `Nickelony.Toolkit.FileWatching`,
+because the snapshot tracker there fingerprints content while the file list needs names only. GLOB-1 is the
+seam that can be shared.
 
 Done when a test lists, follows and opens files of an in-memory `IDocumentFileSystem`, and the default behavior is unchanged.
 
@@ -1565,9 +1582,10 @@ offers a host no way to rank by another matcher. Add an optional init-only membe
 that supplies the matcher, and keep `FuzzyMatcher` as the default. The member needs a public contract for a matcher,
 since a factory that returns the sealed class can only return the same engine: an interface in
 `Nickelony.Toolkit.FuzzyMatching` that offers `IsEmpty`, `TryMatch` and the `Score` overload that reports the
-`FuzzyMatchKind`, which `FuzzyMatcher` implements. A host-written matcher cannot return a `FuzzyMatch` while its
-constructor is internal, so the entry also needs a public constructor, which is additive. The shape of that contract
-is a public design call, so it is settled before the member is added. Additive.
+`FuzzyMatchKind`, which `FuzzyMatcher` implements. A host-written matcher supplies a `FuzzyMatch` with its
+`Kind`, and it cannot construct one while the constructor is internal, so the entry also makes the constructor
+public, which is additive. That settles part of the public design call; the shape of the matcher contract is
+the rest, and it is settled before the member is added. Additive.
 
 Done when a test supplies a matcher and sees it ranked, and the quick-pick suites pass unchanged.
 
@@ -1668,7 +1686,9 @@ it, through a new overload or an options type and never an optional parameter of
 **P4 · perf · measurement-gated**
 
 A prefix probe is a frozen-set hit, but `BindingClaimRules.HasPrefixRelationship` scans every bound chord per
-proposed binding; a trie would make it O(key length). Measure before changing.
+proposed binding; a trie would make it O(key length). `BindingClaimRules.TryGetCoActiveClaim` also scans every
+claim for each always-active candidate, so the catalog constructor and each map build are quadratic in the
+number of chords. Measure both with the benchmark of KEYS-24 before changing.
 
 ### KEYS-17 - Allocation-free dispatch
 **P4 · perf · measurement-gated**
@@ -1783,7 +1803,9 @@ The runner captures each stream as text and returns it once the process has exit
 `ProcessRunnerOptions.MaxCapturedCharactersPerStream` cuts what a run reports, so a host cannot read the output of a
 long run while it runs and cannot see what the bound discarded. Add a streaming or callback seam when a host runs tools
 with unpredictable output volume. A streaming seam changes what a run does, so it is an opt-in init-only member of
-`ProcessRunRequest` or `ProcessRunnerOptions`, and a run that does not set it captures as before.
+`ProcessRunRequest` or `ProcessRunnerOptions`, and a run that does not set it captures as before. The internal
+`BoundedLineReader` of `Nickelony.Lsp.Client` has no tie to the protocol except its
+`ServerOutputLimitException`, so the streaming seam starts from it.
 
 Done when a host that opts in can read output while the process runs, and a run without the option captures as
 before, covered by a test.
@@ -1911,7 +1933,7 @@ members below next, and each is additive, so none waits for a breaking change:
   `BookmarkWorkspaceStore` for the document identifiers.
 - **A synchronous path.** `BookmarkWorkspaceStore` and the sidecar file system block on `GetAwaiter().GetResult()`
   because `IBookmarkStore` is synchronous. Add `Write`, `Read` and `Update` overloads to `WorkspaceStateStore` and a
-  `Write` to `AtomicFileWriter`.
+  `Write` to `AtomicFileWriter`. The file-backed stores of SET-1 need this synchronous write.
 - **A prefix rename.** A folder rename moves the bookmarks by one `TryRename` per file, and each call reads, decodes and
   may publish `bookmarks.json`. Add a default interface member `TryRenameFolder(oldFolderId, newFolderId)` to
   `IBookmarkStore` that `BookmarkWorkspaceStore` overrides with one publish.
@@ -2161,14 +2183,18 @@ Done when a test describes a typed command and reads a `result` schema that matc
 result has no `result` member, and a call with two ids answers both, with an unknown id answering `NotFound` and not
 hiding the other.
 
-### AGENT-10 - A bridge event for a connected agent
+### AGENT-10 - Bridge events for connected agents and a stopped accept loop
 **P3 · feature**
 
-`CommandMcpServer` raises no event, so a host cannot show that an agent is attached or tell the user when one connects
-or leaves. The audit trail of the runs is `CommandRunner.Ran`. Add an event of the server for a session that opens and
-for one that ends, and say in its documentation on which thread it runs. Additive.
+`CommandMcpServer` raises no event, so a host cannot show that an agent is attached or tell the user when one
+connects or leaves. The audit trail of the runs is `CommandRunner.Ran`. The host cannot learn either that the
+accept loop ended after an unexpected error: the loop logs the error, and the server object stays disposable
+and looks running while no agent can connect. Add an event of the server for a session that opens, one for a
+session that ends and one for an accept loop that ended without a disposal, and say in the documentation of
+each on which thread it runs. Additive.
 
-Done when a test connects and disconnects an MCP client and reads one event for each.
+Done when a test connects and disconnects an MCP client and reads one event for each, and a test makes the
+accept loop fail and reads the third event.
 
 ### AGENT-11 - `JsonTypeInfo` overloads for native AOT
 **P4 · feature**
