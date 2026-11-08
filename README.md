@@ -7,7 +7,7 @@ so a package is placed by what it is for, and a host takes only the families it 
 | --- | --- | --- |
 | `Nickelony.CodeKit` | it only means something next to a code editor | The text model, the engine-free editor logic, the language-feature contracts and controllers, Markdown and TextMate support, the document store, and the WPF and Avalonia editor bindings. |
 | `Nickelony.Lsp` | it speaks the Language Server Protocol | The message types, a client, a provider framework, and ready Lua and Roslyn language packages. |
-| `Nickelony.Toolkit` | it is useful to an application with no code editor, such as a 3D map editor | Typed commands, key bindings, a quick pick for a command palette or a quick open, fuzzy matching, file watching, async coordination, local-path rules and a process runner. |
+| `Nickelony.Toolkit` | it is useful to an application with no code editor, such as a 3D map editor | Typed commands, key bindings and a quick pick for a command palette or a quick open, plus leaf libraries for files, paths, state, watching, matching, async work and processes. |
 
 No family has a meta-package. Reference the top package of the feature you use and NuGet brings the rest: for
 example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack. The
@@ -71,6 +71,13 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
   unavailable.
 - **Local paths** - normalize a local file-system path to one spelling, compare paths by the case rule of the
   operating system, and find the casing a path has on disk, with nothing else referenced.
+- **Atomic file writes** - stage beside the destination, flush and publish by a replace or a move, so a crash
+  leaves the old file or the complete new one.
+- **Text-file encoding** - decode and encode a file strictly. A UTF-8 or UTF-16 byte-order mark decides the
+  encoding, an ordered list of candidates, such as UTF-8 and then an ANSI code page, decides the rest, and a
+  write reproduces the bytes that were read for UTF-8, UTF-16 and the Windows code pages.
+- **Workspace state** - choose where the state of a project folder lives, key the documents below the folder
+  by workspace-relative paths, and read and write named state files whole and atomically.
 - **Async coordination** - latest-wins request gates, a debouncer, a stop gate, callback containment and a
   UI-dispatcher contract, with nothing else referenced, and WPF and Avalonia adapters of that contract.
 - **Batch process execution** - run an external process to completion and capture its output.

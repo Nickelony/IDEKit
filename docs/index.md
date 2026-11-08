@@ -11,8 +11,8 @@ Nickelony Toolkit is a set of .NET libraries in three families, and each family 
   serializer options that read and write them, for a client or a server. The client, the provider framework and the
   ready language packages implement the language-feature contracts over a real language server.
 - `Nickelony.Toolkit.*` is useful to an application with no code editor, such as a 3D map editor. It holds
-  typed commands, a keyboard-shortcut system, a quick pick for a command palette or a quick open, fuzzy matching, file
-  watching, async coordination, local-path rules and a process runner.
+  typed commands, key bindings and a quick pick for a command palette or a quick open, plus leaf libraries for
+  files, paths, state, watching, matching, async work and processes.
 
 No family has a meta-package: a host references the top package of a feature and NuGet brings the rest. The
 [import map](ConsumerIntegration.md#packages-and-imports-by-feature) names that package for each common host, and
@@ -86,3 +86,7 @@ page. The README of a package that a host uses directly gives its install comman
 - The [Roslyn design note](RoslynProviderDesign.md) explains why C# and Visual Basic share one package.
 - The [key binding context design](KeyBindingContextDesign.md) explains the design of context-scoped key bindings.
 - The [documentation style guide](DocStyleGuide.md) shows the documentation rules as before-and-after pairs.
+- The [LocalPaths package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.LocalPaths/README.md)
+  covers normalizing, comparing and testing local paths, their casing on disk, and file-URI conversion.
+- The [TextFiles package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/README.md)
+  covers strict text-file encoding with a byte-order mark and an ordered list of candidate encodings.

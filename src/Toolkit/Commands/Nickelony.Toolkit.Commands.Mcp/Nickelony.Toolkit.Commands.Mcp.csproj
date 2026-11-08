@@ -11,8 +11,8 @@
 		<!-- CA1848 is not enforced: this package logs direct diagnostics through the ILogger extension methods (CONVENTIONS.md, rule L1). -->
 		<NoWarn>$(NoWarn);CA1848</NoWarn>
 		<!--
-			ModelContextProtocol.Core needs Microsoft.Extensions.Logging.Abstractions 10.0.13 or later, and the central pin of that package holds an
-			older release, which transitive pinning would force on this project. This project and each project that references it turn pinning off.
+			ModelContextProtocol.Core needs a newer Microsoft.Extensions.Logging.Abstractions than the central pin of that package holds, and
+			transitive pinning would force that older release on this project. This project and each project that references it turn pinning off.
 		-->
 		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
 	</PropertyGroup>
