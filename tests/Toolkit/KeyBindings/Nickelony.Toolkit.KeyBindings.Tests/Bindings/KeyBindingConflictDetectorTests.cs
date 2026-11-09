@@ -4,6 +4,7 @@ using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
+using static Nickelony.Toolkit.KeyBindings.Tests.KeyChordTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
@@ -16,10 +17,7 @@ public sealed class KeyBindingConflictDetectorTests
 	private static readonly KeyChord s_controlQ = Chord(KeyCode.Q);
 	private static readonly KeyChord s_controlW = Chord(KeyCode.W);
 
-	private static readonly KeyChord s_controlQThenW = new(
-		new KeyStroke(KeyCode.Q, KeyModifiers.Control),
-		new KeyStroke(KeyCode.W, KeyModifiers.Control)
-	);
+	private static readonly KeyChord s_controlQThenW = ControlSequence(KeyCode.Q, KeyCode.W);
 
 	[TestMethod]
 	public void Analyze_ChordNoCommandOwns_Succeeds()
@@ -166,7 +164,7 @@ public sealed class KeyBindingConflictDetectorTests
 	public void CollidesWithPreservedEntry_WithoutAPreservedEntry_ReturnsFalse()
 	{
 		Subject subject = CreateSubject(CreateCatalog());
-		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQ)));
+		PublishedSnapshot candidate = BuildMaps(subject.Catalog, Overrides(Entry(nameof(TestCommand.Save), s_controlQ)));
 
 		Assert.IsFalse(subject.Detector.CollidesWithPreservedEntry(candidate, new KeyBindingOverrides(), subject.Published));
 	}
@@ -175,34 +173,34 @@ public sealed class KeyBindingConflictDetectorTests
 	public void CollidesWithPreservedEntry_NewClaimOfThePreservedChord_ReturnsTrue()
 	{
 		Subject subject = CreateSubject(CreateCatalog());
-		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQ)));
+		PublishedSnapshot candidate = BuildMaps(subject.Catalog, Overrides(Entry(nameof(TestCommand.Save), s_controlQ)));
 
-		Assert.IsTrue(subject.Detector.CollidesWithPreservedEntry(candidate, OverridesOf(Entry(PreservedId, s_controlQ)), subject.Published));
+		Assert.IsTrue(subject.Detector.CollidesWithPreservedEntry(candidate, Overrides(Entry(PreservedId, s_controlQ)), subject.Published));
 	}
 
 	[TestMethod]
 	public void CollidesWithPreservedEntry_NewClaimThatExtendsThePreservedChord_ReturnsTrue()
 	{
 		Subject subject = CreateSubject(CreateCatalog());
-		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQThenW)));
+		PublishedSnapshot candidate = BuildMaps(subject.Catalog, Overrides(Entry(nameof(TestCommand.Save), s_controlQThenW)));
 
-		Assert.IsTrue(subject.Detector.CollidesWithPreservedEntry(candidate, OverridesOf(Entry(PreservedId, s_controlQ)), subject.Published));
+		Assert.IsTrue(subject.Detector.CollidesWithPreservedEntry(candidate, Overrides(Entry(PreservedId, s_controlQ)), subject.Published));
 	}
 
 	[TestMethod]
 	public void CollidesWithPreservedEntry_NewClaimThePreservedChordExtends_ReturnsTrue()
 	{
 		Subject subject = CreateSubject(CreateCatalog());
-		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQ)));
+		PublishedSnapshot candidate = BuildMaps(subject.Catalog, Overrides(Entry(nameof(TestCommand.Save), s_controlQ)));
 
-		Assert.IsTrue(subject.Detector.CollidesWithPreservedEntry(candidate, OverridesOf(Entry(PreservedId, s_controlQThenW)), subject.Published));
+		Assert.IsTrue(subject.Detector.CollidesWithPreservedEntry(candidate, Overrides(Entry(PreservedId, s_controlQThenW)), subject.Published));
 	}
 
 	[TestMethod]
 	public void CollidesWithPreservedEntry_ClaimTheCurrentStateAlreadyHolds_ReturnsFalse()
 	{
 		Subject subject = CreateSubject(CreateCatalog());
-		KeyBindingOverrides applied = OverridesOf(Entry(PreservedId, Chord(KeyCode.S)));
+		KeyBindingOverrides applied = Overrides(Entry(PreservedId, Chord(KeyCode.S)));
 
 		// Control+S is Save's default and already published, so a candidate that only keeps it introduces no claim.
 		Assert.IsFalse(subject.Detector.CollidesWithPreservedEntry(subject.Published, applied, subject.Published));
@@ -212,10 +210,10 @@ public sealed class KeyBindingConflictDetectorTests
 	public void CollidesWithPreservedEntry_EntryOfACatalogedCommand_IsNotPreserved()
 	{
 		Subject subject = CreateSubject(CreateCatalog());
-		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQ)));
+		PublishedSnapshot candidate = BuildMaps(subject.Catalog, Overrides(Entry(nameof(TestCommand.Save), s_controlQ)));
 
 		Assert.IsFalse(
-			subject.Detector.CollidesWithPreservedEntry(candidate, OverridesOf(Entry(nameof(TestCommand.NewFile), s_controlQ)), subject.Published)
+			subject.Detector.CollidesWithPreservedEntry(candidate, Overrides(Entry(nameof(TestCommand.NewFile), s_controlQ)), subject.Published)
 		);
 	}
 
@@ -223,9 +221,9 @@ public sealed class KeyBindingConflictDetectorTests
 	public void CollidesWithPreservedEntry_UnrelatedPreservedChord_ReturnsFalse()
 	{
 		Subject subject = CreateSubject(CreateCatalog());
-		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQ)));
+		PublishedSnapshot candidate = BuildMaps(subject.Catalog, Overrides(Entry(nameof(TestCommand.Save), s_controlQ)));
 
-		Assert.IsFalse(subject.Detector.CollidesWithPreservedEntry(candidate, OverridesOf(Entry(PreservedId, s_controlW)), subject.Published));
+		Assert.IsFalse(subject.Detector.CollidesWithPreservedEntry(candidate, Overrides(Entry(PreservedId, s_controlW)), subject.Published));
 	}
 
 	[TestMethod]
@@ -234,27 +232,20 @@ public sealed class KeyBindingConflictDetectorTests
 		var logger = new RecordingLogger();
 
 		Subject subject = CreateSubject(CreateCatalog(), logger);
-		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQ)));
+		PublishedSnapshot candidate = BuildMaps(subject.Catalog, Overrides(Entry(nameof(TestCommand.Save), s_controlQ)));
 
 		var preserved = new KeyBindingOverrideEntry { CommandId = PreservedId };
 
 		preserved.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 }] });
 		preserved.Bindings.Add(KeyBindingOverrideCodec.CreateBinding(s_controlW));
 
-		Assert.IsFalse(subject.Detector.CollidesWithPreservedEntry(candidate, OverridesOf(preserved), subject.Published));
+		Assert.IsFalse(subject.Detector.CollidesWithPreservedEntry(candidate, Overrides(preserved), subject.Published));
 		Assert.IsEmpty(logger.Entries);
 	}
 
 	private sealed record Subject(KeyBindingConflictDetector Detector, KeyBindingCatalog Catalog, PublishedSnapshot Published);
 
 	private sealed record Analysis(KeyBindingOutcome Outcome, Dictionary<string, List<KeyChord>> Conflicts);
-
-	private static KeyChord Chord(KeyCode key, KeyModifiers modifiers = KeyModifiers.Control) => new(new KeyStroke(key, modifiers));
-
-	private static KeyBindingOverrideEntry Entry(string commandId, params KeyChord[] chords) =>
-		KeyBindingOverrideCodec.CreateEntry(commandId, chords);
-
-	private static KeyBindingOverrides OverridesOf(params KeyBindingOverrideEntry[] entries) => new() { Entries = [.. entries] };
 
 	private static Subject CreateSubject(KeyBindingCatalog catalog, ILogger? logger = null)
 	{

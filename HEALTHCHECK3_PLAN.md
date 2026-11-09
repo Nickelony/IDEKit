@@ -103,7 +103,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 - [x] **3.3 (XC-9)** Move `RecordingOverrideStore.cs` and `FuzzyScorerTestHelpers.cs` from `tests/TestSupport` to
   `tests/Toolkit/TestSupport`, with the namespace the test rules give that folder, and update each linking project and
   `tests/TestSupport/README.md`.
-- [ ] **3.4 (KB-5)** The chord fixtures and the `Chord`, `Entry` and `Overrides` helpers of the three KeyBindings
+- [x] **3.4 (KB-5)** The chord fixtures and the `Chord`, `Entry` and `Overrides` helpers of the three KeyBindings
   builder and detector test files have one home in the KeyBindings test support folder.
 
 ## Closing

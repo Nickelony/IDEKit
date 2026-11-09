@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
+using static Nickelony.Toolkit.KeyBindings.Tests.KeyChordTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
@@ -18,22 +19,10 @@ public sealed class KeyBindingMapBuilderStepTests
 	private static readonly KeyChord s_controlQ = Chord(KeyCode.Q);
 	private static readonly KeyChord s_controlY = Chord(KeyCode.Y);
 	private static readonly KeyChord s_controlK = Chord(KeyCode.K);
-	private static readonly KeyChord s_e = new(new KeyStroke(KeyCode.E, KeyModifiers.None));
-
-	private static readonly KeyChord s_controlKThenS = new(
-		new KeyStroke(KeyCode.K, KeyModifiers.Control),
-		new KeyStroke(KeyCode.S, KeyModifiers.Control)
-	);
-
-	private static readonly KeyChord s_controlKThenT = new(
-		new KeyStroke(KeyCode.K, KeyModifiers.Control),
-		new KeyStroke(KeyCode.T, KeyModifiers.Control)
-	);
-
-	private static readonly KeyChord s_controlKThenU = new(
-		new KeyStroke(KeyCode.K, KeyModifiers.Control),
-		new KeyStroke(KeyCode.U, KeyModifiers.Control)
-	);
+	private static readonly KeyChord s_e = Chord(KeyCode.E, KeyModifiers.None);
+	private static readonly KeyChord s_controlKThenS = ControlSequence(KeyCode.K, KeyCode.S);
+	private static readonly KeyChord s_controlKThenT = ControlSequence(KeyCode.K, KeyCode.T);
+	private static readonly KeyChord s_controlKThenU = ControlSequence(KeyCode.K, KeyCode.U);
 
 	[TestMethod]
 	public void TryIndexEntries_OneEntryPerCommand_IndexesEachById()
@@ -403,10 +392,4 @@ public sealed class KeyBindingMapBuilderStepTests
 
 	private static KeyBindingMapBuilder.ResolvedBindings Resolved(string commandId, string? context, params KeyChord[] chords) =>
 		new(commandId, context, Bindings: chords, UsesOverride: true);
-
-	private static KeyChord Chord(KeyCode key) => new(new KeyStroke(key, KeyModifiers.Control));
-
-	private static KeyBindingOverrideEntry Entry(string command, params KeyChord[] chords) => KeyBindingOverrideCodec.CreateEntry(command, chords);
-
-	private static KeyBindingOverrides Overrides(params KeyBindingOverrideEntry[] entries) => new() { Entries = [.. entries] };
 }
