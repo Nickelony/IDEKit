@@ -118,7 +118,7 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <inheritdoc cref="DocumentSynchronizationCommitter.Synchronize"/>
-	internal DocumentSynchronizationDirective? SynchronizeNormalized(
+	internal DocumentSynchronizationCommitResult SynchronizeNormalized(
 		string normalizedFilePath,
 		string content,
 		DocumentLeaseKinds leases,

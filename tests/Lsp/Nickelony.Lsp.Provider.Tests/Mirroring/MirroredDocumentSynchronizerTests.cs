@@ -13,6 +13,20 @@ public sealed class MirroredDocumentSynchronizerTests
 
 	private static int CountSent(FakeLanguageServerClient client, string method) => client.GetSentMethodNames().Count(name => name == method);
 
+	// Starts the connection first, because a request only observes the readiness that its pipeline ensured before it synchronizes.
+	private static async Task<DocumentRequestLease> MirrorForRequestAsync(SynchronizerTestHost fixture, string filePath, string content)
+	{
+		Assert.IsTrue(await fixture.Lifecycle.EnsureConnectionStartedAsync(CancellationToken.None));
+
+		var requestLease = new DocumentRequestLease();
+
+		Assert.IsTrue(
+			await fixture.Synchronizer.SynchronizeForRequestAsync(filePath, content, requestLease, cancellationToken: CancellationToken.None)
+		);
+
+		return requestLease;
+	}
+
 	[TestMethod]
 	public async Task Open_SendsTheOpenAndSignalsTheSynchronizedDocument()
 	{
@@ -57,6 +71,110 @@ public sealed class MirroredDocumentSynchronizerTests
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
+	}
+
+	[TestMethod]
+	public async Task SynchronizeForRequestAsync_ForADocumentNoHostHolds_OpensItAndSignalsNothing()
+	{
+		using var fixture = new SynchronizerTestHost();
+		string filePath = TestPaths.Script("a.lua");
+
+		await MirrorForRequestAsync(fixture, filePath, "local a = 1");
+
+		// A request-driven open is the temporary open of a document the host does not show, so the features refresh nothing.
+		Assert.AreEqual(1, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.IsEmpty(fixture.Signals);
+	}
+
+	[TestMethod]
+	public async Task Open_ForADocumentARequestOpenedAndReleased_SignalsTheOpenThoughNothingIsSent()
+	{
+		using var fixture = new SynchronizerTestHost();
+		string filePath = TestPaths.Script("a.lua");
+
+		DocumentRequestLease requestLease = await MirrorForRequestAsync(fixture, filePath, "local a = 1");
+
+		fixture.Documents.ReleaseRequestByLease(requestLease);
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		// The server holds the text already, so the open sends nothing, yet the host shows the document for the first time and gets its refresh.
+		Assert.AreEqual(1, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.AreSequenceEqual(["synchronized:a.lua:v1"], fixture.Signals);
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
+	}
+
+	[TestMethod]
+	public async Task Open_ForADocumentARunningRequestStillHolds_SignalsTheOpenThoughNothingIsSent()
+	{
+		using var fixture = new SynchronizerTestHost();
+		string filePath = TestPaths.Script("a.lua");
+
+		await MirrorForRequestAsync(fixture, filePath, "local a = 1");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(1, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.AreSequenceEqual(["synchronized:a.lua:v1"], fixture.Signals);
+	}
+
+	[TestMethod]
+	public async Task Open_ForADocumentTheHostAlreadyHolds_SignalsNothingMore()
+	{
+		using var fixture = new SynchronizerTestHost();
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+
+		// A second open lease on the text the host showed already changes nothing the host has not seen.
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(1, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.AreSequenceEqual(["synchronized:a.lua:v1"], fixture.Signals);
+	}
+
+	[TestMethod]
+	public async Task SynchronizeForRequestAsync_ForADocumentTheHostHolds_SendsNothingAndSignalsNothingMore()
+	{
+		using var fixture = new SynchronizerTestHost();
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+
+		await MirrorForRequestAsync(fixture, filePath, "local a = 1");
+
+		Assert.AreEqual(1, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.AreSequenceEqual(["synchronized:a.lua:v1"], fixture.Signals);
+	}
+
+	[TestMethod]
+	public async Task Open_ForADocumentARestartReplayReopenedForARequest_SignalsTheOpenThoughNothingIsSent()
+	{
+		using var fixture = new SynchronizerTestHost();
+		string filePath = TestPaths.Script("a.lua");
+
+		await MirrorForRequestAsync(fixture, filePath, "local a = 1");
+
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+
+		Assert.IsNull(await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None));
+		Assert.IsEmpty(fixture.Signals);
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		// The replay reopened the document for the request and refreshed nothing, so the host's open is the first the features hear of it.
+		// The reopen is the second version of the document, and it is the one the host's open announces.
+		Assert.AreEqual(2, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.AreSequenceEqual(["synchronized:a.lua:v2"], fixture.Signals);
 	}
 
 	[TestMethod]

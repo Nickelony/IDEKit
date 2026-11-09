@@ -97,6 +97,37 @@ public sealed class LanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task OpenDocument_ForADocumentARequestMirroredEarlier_SendsNothingAndAnnouncesTheSynchronizedVersion()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false };
+		using var host = new LanguageServerFeatureProviderTestHost([s_workspaceRoot], client);
+
+		LanguageServerFeatureProvider provider = host.Provider;
+
+		// A request on a document no host shows mirrors it for the request, and the idle record stays tracked afterwards.
+		await provider
+			.GetHoverAsync(
+				filePath: s_filePath,
+				documentText: Content,
+				position: new TextPosition(0, 0),
+				cancellationToken: TestContext.CancellationToken
+			)
+			.ConfigureAwait(false);
+
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
+		Assert.IsEmpty(host.SynchronizedDocumentVersions);
+
+		provider.OpenDocument(s_filePath, Content);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		// The server holds the text already, so the open sends nothing, yet the host gets the refresh for the document it now shows.
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
+		Assert.AreSequenceEqual([1], [.. host.SynchronizedDocumentVersions]);
+	}
+
+	[TestMethod]
 	public async Task DocumentOperations_WhenNoSynchronizationModeWasNegotiated_SkipOnlyTheChange()
 	{
 		// A ready session is a started session: the connection generation starts at 1, mirroring the real client.

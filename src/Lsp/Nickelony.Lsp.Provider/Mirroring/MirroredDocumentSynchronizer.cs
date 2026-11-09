@@ -501,7 +501,8 @@ internal sealed class MirroredDocumentSynchronizer
 		// refresh computed from it would describe stale content (stale semantic tokens, for example). A request-driven
 		// change refreshes too: the host's update with the same text finds nothing to send afterwards, so it would
 		// refresh nothing, and the tokens the server computed for the earlier text would stay. A request-driven open
-		// is the temporary open of a document the host does not show, so it refreshes nothing.
+		// is the temporary open of a document the host does not show, so it refreshes nothing. The host's own first open of a
+		// document that a request mirrored sends nothing and refreshes, because the host shows the document for the first time.
 		if (
 			result.Outcome == DocumentMirrorOutcome.SucceededAndNotified
 			&& result.Document is { } synchronizedDocument
@@ -577,7 +578,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		// The tracker binds the lease while it holds its tracker lock, so the request pipeline releases it on every
 		// exit path, including a failed send.
-		DocumentSynchronizationDirective? request = _documents.SynchronizeNormalized(
+		DocumentSynchronizationCommitResult commit = _documents.SynchronizeNormalized(
 			normalizedFilePath: filePath,
 			content,
 			leases: mode.Leases,
@@ -587,9 +588,14 @@ internal sealed class MirroredDocumentSynchronizer
 			hostVersion
 		);
 
-		// A null request means the tracker already mirrors the document: nothing was sent and no refresh runs.
-		if (request is not { } pendingRequest)
-			return new(DocumentMirrorOutcome.Succeeded, Document: null);
+		// A null directive means the tracker already mirrors the document, so nothing is sent. The host's first open of such a document hands it to
+		// the features that refresh, because a request mirrored it and a request refreshes nothing.
+		if (commit.Directive is not { } pendingRequest)
+		{
+			return commit.OpenedHeldDocument is { } heldDocument
+				? new(DocumentMirrorOutcome.SucceededAndNotified, heldDocument, DocumentSynchronizationKind.Open)
+				: new(DocumentMirrorOutcome.Succeeded, Document: null);
+		}
 
 		bool notificationDelivered;
 
@@ -633,7 +639,10 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <summary>Describes the result of one document synchronization.</summary>
 	/// <param name="Outcome">How far the synchronization got.</param>
 	/// <param name="Document">The synchronized document snapshot, when one remains tracked.</param>
-	/// <param name="NotifiedKind">The kind of notification that brought the server up to date, or <see langword="null"/> when none did.</param>
+	/// <param name="NotifiedKind">
+	/// The kind of notification that brought the server up to date, <see cref="DocumentSynchronizationKind.Open"/> when the open stood unsent,
+	/// or <see langword="null"/> when none did.
+	/// </param>
 	private readonly record struct DocumentSynchronizationResult(
 		DocumentMirrorOutcome Outcome,
 		MirroredDocumentSnapshot? Document,
@@ -673,7 +682,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		/// <summary>
 		/// The tracked state is up to date and the server holds it: an <c>Open</c> or <c>Change</c> notification was sent, or the open stood unsent
-		/// because the server asked for no open and close.
+		/// because the server asked for no open and close, or because a request had opened the document before the host did.
 		/// </summary>
 		SucceededAndNotified,
 	}

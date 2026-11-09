@@ -27,7 +27,16 @@ public sealed class DocumentSynchronizationCommitterTests
 			DocumentRequestLease? requestLease = null
 		)
 		{
-			return Committer.Synchronize(normalizedFilePath: s_path, content, leases, includeChangeRange, requestLease);
+			return Committer.Synchronize(normalizedFilePath: s_path, content, leases, includeChangeRange, requestLease).Directive;
+		}
+
+		internal DocumentSynchronizationCommitResult Commit(
+			string content,
+			DocumentLeaseKinds leases = DocumentLeaseKinds.None,
+			DocumentRequestLease? requestLease = null
+		)
+		{
+			return Committer.Synchronize(normalizedFilePath: s_path, content, leases, includeChangeRange: true, requestLease);
 		}
 
 		internal TrackedDocumentState? Find()
@@ -96,6 +105,73 @@ public sealed class DocumentSynchronizationCommitterTests
 		Assert.AreEqual(2, state.Leases.OpenLeaseCount);
 		Assert.AreEqual(1, state.Version);
 		Assert.IsGreaterThan(stampBefore, state.LastAccessStamp);
+	}
+
+	[TestMethod]
+	public void Synchronize_WhenTheHostOpensARecordOnlyARequestHolds_NamesTheHeldDocumentAndSendsNothing()
+	{
+		var fixture = new TestHost();
+		var requestLease = new DocumentRequestLease();
+
+		fixture.Synchronize("local a = 1", DocumentLeaseKinds.Request, requestLease: requestLease);
+
+		DocumentSynchronizationCommitResult commit = fixture.Commit("local a = 1", DocumentLeaseKinds.Open);
+
+		Assert.IsNull(commit.Directive);
+		Assert.AreEqual("local a = 1", commit.OpenedHeldDocument?.Content);
+		Assert.AreEqual(s_path, commit.OpenedHeldDocument?.FilePath);
+	}
+
+	[TestMethod]
+	public void Synchronize_WhenTheHostOpensAnIdleOpenRecord_NamesTheHeldDocumentAndSendsNothing()
+	{
+		var fixture = new TestHost();
+
+		fixture.Synchronize("local a = 1");
+
+		DocumentSynchronizationCommitResult commit = fixture.Commit("local a = 1", DocumentLeaseKinds.Open);
+
+		Assert.IsNull(commit.Directive);
+		Assert.IsNotNull(commit.OpenedHeldDocument);
+	}
+
+	[TestMethod]
+	public void Synchronize_WhenTheHostHoldsTheRecordAlready_NamesNoHeldDocument()
+	{
+		var fixture = new TestHost();
+
+		fixture.Synchronize("local a = 1", DocumentLeaseKinds.Open);
+
+		DocumentSynchronizationCommitResult commit = fixture.Commit("local a = 1", DocumentLeaseKinds.Open);
+
+		Assert.IsNull(commit.Directive);
+		Assert.IsNull(commit.OpenedHeldDocument);
+	}
+
+	[TestMethod]
+	public void Synchronize_ForARequestOnAHeldRecord_NamesNoHeldDocument()
+	{
+		var fixture = new TestHost();
+
+		fixture.Synchronize("local a = 1");
+
+		DocumentSynchronizationCommitResult commit = fixture.Commit("local a = 1", DocumentLeaseKinds.Request, new DocumentRequestLease());
+
+		Assert.IsNull(commit.Directive);
+		Assert.IsNull(commit.OpenedHeldDocument);
+	}
+
+	[TestMethod]
+	public void Synchronize_WhenTheHostOpensARecordWithOtherText_SendsTheChangeAndNamesNoHeldDocument()
+	{
+		var fixture = new TestHost();
+
+		fixture.Synchronize("local a = 1");
+
+		DocumentSynchronizationCommitResult commit = fixture.Commit("local a = 2", DocumentLeaseKinds.Open);
+
+		Assert.AreEqual(DocumentSynchronizationKind.Change, commit.Directive?.Kind);
+		Assert.IsNull(commit.OpenedHeldDocument);
 	}
 
 	[TestMethod]

@@ -15,14 +15,16 @@ internal static class MirroredDocumentTrackerTestExtensions
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
-		return tracker.SynchronizeNormalized(
-			normalizedFilePath: LocalPath.Normalize(filePath),
-			content,
-			leases,
-			includeChangeRange,
-			requestLease,
-			documentId: null,
-			hostVersion
-		);
+		return tracker
+			.SynchronizeNormalized(
+				normalizedFilePath: LocalPath.Normalize(filePath),
+				content,
+				leases,
+				includeChangeRange,
+				requestLease,
+				documentId: null,
+				hostVersion
+			)
+			.Directive;
 	}
 }

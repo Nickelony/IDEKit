@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Commits a synchronization's content and leases to the tracked records and returns the action that mirrors it to the server.</summary>
+/// <summary>Commits a synchronization's content and leases to the tracked records and returns what mirrors it to the server.</summary>
 /// <param name="syncRoot">The tracker's lock, which the commit takes for the state mutation.</param>
 /// <param name="documents">The set of tracked records.</param>
 /// <remarks>
@@ -44,8 +44,8 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// it beside the version it tracks, and a synchronization that finds the text already tracked restates it for that text.
 	/// </param>
 	/// <returns>
-	/// A directive when the server copy must be updated; otherwise, <see langword="null"/>, which still records the requested leases and refreshes
-	/// the access stamp.
+	/// A commit whose directive is set when the server copy must be updated. Otherwise, the directive is <see langword="null"/>, which still records
+	/// the requested leases and refreshes the access stamp, and the commit names the document when this synchronization took its first open lease.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="requestLease"/> is supplied without <see cref="DocumentLeaseKinds.Request"/>,
@@ -56,7 +56,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// Synchronization can create an idle server-open record when neither lease option is selected. The record is retained until explicitly closed
 	/// or removed by trimming.
 	/// </remarks>
-	internal DocumentSynchronizationDirective? Synchronize(
+	internal DocumentSynchronizationCommitResult Synchronize(
 		string normalizedFilePath,
 		string content,
 		DocumentLeaseKinds leases,
@@ -122,7 +122,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 					requestLease?.Bind(state);
 
 				documents.Set(normalizedFilePath, state);
-				return new(DocumentSynchronizationKind.Open, state.CreateSnapshot());
+				return new(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, state.CreateSnapshot()));
 			}
 
 			if (acquireOpenLease)
@@ -144,7 +144,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 			if (!state.IsOpen)
 			{
 				state.ReopenDocument(content, hostVersion);
-				return new(DocumentSynchronizationKind.Open, state.CreateSnapshot());
+				return new(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, state.CreateSnapshot()));
 			}
 
 			// The server may or may not have received a canceled change, so the tracked text is no base for a range. The whole text goes
@@ -157,14 +157,16 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 				changeSnapshot = state.CreateSnapshot();
 
 				if (serverContentUnknown || !includeChangeRange)
-					return new(DocumentSynchronizationKind.Change, changeSnapshot);
+					return new(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, changeSnapshot));
 			}
 			else
 			{
 				if (hostVersion is { } restatedVersion)
 					state.SetHostVersion(restatedVersion);
 
-				return null;
+				// The server holds the text, so nothing is sent. A record that only requests held had no refresh yet, so the host's first
+				// open lease on it hands the document to the caller, which announces it.
+				return new(Directive: null, OpenedHeldDocument: acquireOpenLease && state.Leases.OpenLeaseCount == 1 ? state.CreateSnapshot() : null);
 			}
 		}
 
@@ -173,9 +175,11 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 		TextIncrementalEdit change = TextIncrementalEditCalculator.Compute(previousContent, content);
 
 		return new(
-			DocumentSynchronizationKind.Change,
-			changeSnapshot,
-			new DocumentChangeEdit(TextLineMap.GetPositionRange(previousContent, change.Range), Text: change.NewText)
+			new DocumentSynchronizationDirective(
+				DocumentSynchronizationKind.Change,
+				changeSnapshot,
+				new DocumentChangeEdit(TextLineMap.GetPositionRange(previousContent, change.Range), Text: change.NewText)
+			)
 		);
 	}
 }
