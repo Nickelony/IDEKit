@@ -9,6 +9,8 @@ public sealed class ClientRpcTargetHooksTests
 {
 	private const long Generation = 3;
 
+	public TestContext TestContext { get; set; }
+
 	private static readonly ApplyWorkspaceEditParams s_edit = new("Fix", new WorkspaceEditPayload(changes: null, documentChanges: null));
 
 	/// <summary>A target over the real collaborators and the given hooks, whose server-message gate the test flips.</summary>
@@ -104,7 +106,7 @@ public sealed class ClientRpcTargetHooksTests
 	}
 
 	[TestMethod]
-	public void ShowMessage_WhenTheHookThrows_LogsAWarningAndKeepsTheConnection()
+	public void ShowMessage_WhenTheHookThrows_LogsTheFailureAndThenTheMessageAsWithoutAHook()
 	{
 		using var fixture = new TestHost(new LanguageServerClientHooks { ShowMessage = _ => throw new InvalidOperationException("hook fault") });
 
@@ -118,6 +120,8 @@ public sealed class ClientRpcTargetHooksTests
 
 			fixture.Logger.Logs
 		);
+
+		Assert.Contains("Error|[LS window/showMessage] boom|", fixture.Logger.Logs);
 	}
 
 	[TestMethod]
@@ -228,6 +232,8 @@ public sealed class ClientRpcTargetHooksTests
 			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("hook fault", StringComparison.Ordinal),
 			fixture.Logger.Logs
 		);
+
+		Assert.Contains("Warn|[LS window/showMessageRequest] Reload?|", fixture.Logger.Logs);
 	}
 
 	[TestMethod]
@@ -348,8 +354,11 @@ public sealed class ClientRpcTargetHooksTests
 	}
 
 	[TestMethod]
-	public async Task ApplyWorkspaceEditAsync_WhenTheHookThrows_LogsItAndTellsTheServerOnlyAFixedReason()
+	public async Task ApplyWorkspaceEditAsync_WhenTheHookThrows_LogsItAndAnswersAsWithoutAHook()
 	{
+		using var withoutHook = new TestHost();
+		ApplyWorkspaceEditResponse unsetAnswer = await withoutHook.Target.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
+
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
@@ -359,8 +368,8 @@ public sealed class ClientRpcTargetHooksTests
 
 		ApplyWorkspaceEditResponse response = await fixture.Target.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
 
-		Assert.IsFalse(response.Applied);
-		Assert.AreEqual("The client failed to apply the edit.", response.FailureReason);
+		Assert.AreEqual(unsetAnswer, response);
+		Assert.DoesNotContain("secret.lua", response.FailureReason ?? string.Empty);
 
 		Assert.Contains(
 			static log =>
@@ -394,5 +403,139 @@ public sealed class ClientRpcTargetHooksTests
 
 		Assert.IsFalse(response.Applied);
 		Assert.AreEqual(0, calls);
+	}
+
+	[TestMethod]
+	public void Progress_WhenTheHookThrows_LogsTheFailureAndDropsTheReport()
+	{
+		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = _ => throw new InvalidOperationException("hook fault") });
+
+		fixture.Target.Progress(ReadProgress("""{ "token": "x", "value": { "kind": "begin" } }"""));
+
+		Assert.Contains(
+			static log =>
+				log.StartsWith("Warn|", StringComparison.Ordinal)
+				&& log.Contains("$/progress", StringComparison.Ordinal)
+				&& log.Contains("hook fault", StringComparison.Ordinal),
+
+			fixture.Logger.Logs
+		);
+	}
+
+	[TestMethod]
+	public async Task ApplyWorkspaceEditAsync_WithTwoOverlappingRequests_RunsTheHookOneAtATimeInArrivalOrder()
+	{
+		var started = new List<string>();
+		var finished = new List<string>();
+		var firstEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var releaseFirst = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int running = 0;
+		int mostRunningAtOnce = 0;
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ApplyWorkspaceEdit = async (parameters, _) =>
+				{
+					int now = Interlocked.Increment(ref running);
+
+					lock (started)
+					{
+						started.Add(parameters.Label ?? string.Empty);
+						mostRunningAtOnce = Math.Max(mostRunningAtOnce, now);
+					}
+
+					if (parameters.Label == "first")
+					{
+						firstEntered.SetResult(true);
+						await releaseFirst.Task.ConfigureAwait(false);
+					}
+
+					lock (started)
+						finished.Add(parameters.Label ?? string.Empty);
+
+					Interlocked.Decrement(ref running);
+					return new ApplyWorkspaceEditResponse(Applied: true);
+				},
+			}
+		);
+
+		Task<ApplyWorkspaceEditResponse> first = fixture.Target.ApplyWorkspaceEditAsync(
+			s_edit with
+			{
+				Label = "first",
+			},
+
+			CancellationToken.None
+		);
+
+		await firstEntered.Task.WaitAsync(TestPolling.DefaultTimeout);
+
+		Task<ApplyWorkspaceEditResponse> second = fixture.Target.ApplyWorkspaceEditAsync(
+			s_edit with
+			{
+				Label = "second",
+			},
+
+			CancellationToken.None
+		);
+
+		// The second request waits at the gate while the first is still applying.
+		await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.CancellationToken);
+
+		Assert.IsFalse(second.IsCompleted);
+		Assert.AreSequenceEqual(["first"], started);
+
+		releaseFirst.SetResult(true);
+
+		Assert.IsTrue((await first.WaitAsync(TestPolling.DefaultTimeout)).Applied);
+		Assert.IsTrue((await second.WaitAsync(TestPolling.DefaultTimeout)).Applied);
+
+		Assert.AreSequenceEqual(["first", "second"], started);
+		Assert.AreSequenceEqual(["first", "second"], finished);
+		Assert.AreEqual(1, mostRunningAtOnce);
+	}
+
+	[TestMethod]
+	public async Task ApplyWorkspaceEditAsync_WhileAnEarlierRequestIsApplying_CancelsTheWaitWithTheTokenOfTheRequest()
+	{
+		var firstEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var releaseFirst = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int calls = 0;
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ApplyWorkspaceEdit = async (_, _) =>
+				{
+					if (Interlocked.Increment(ref calls) == 1)
+					{
+						firstEntered.SetResult(true);
+						await releaseFirst.Task.ConfigureAwait(false);
+					}
+
+					return new ApplyWorkspaceEditResponse(Applied: true);
+				},
+			}
+		);
+
+		Task<ApplyWorkspaceEditResponse> first = fixture.Target.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
+		await firstEntered.Task.WaitAsync(TestPolling.DefaultTimeout);
+
+		using var cancellation = new CancellationTokenSource();
+		Task<ApplyWorkspaceEditResponse> second = fixture.Target.ApplyWorkspaceEditAsync(s_edit, cancellation.Token);
+
+		await cancellation.CancelAsync();
+
+		ApplyWorkspaceEditResponse canceled = await second.WaitAsync(TestPolling.DefaultTimeout);
+
+		Assert.IsFalse(canceled.Applied);
+		Assert.AreEqual(1, Volatile.Read(ref calls));
+
+		releaseFirst.SetResult(true);
+
+		Assert.IsTrue((await first.WaitAsync(TestPolling.DefaultTimeout)).Applied);
 	}
 }

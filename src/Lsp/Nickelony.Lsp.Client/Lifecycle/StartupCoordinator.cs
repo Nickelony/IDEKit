@@ -27,7 +27,6 @@ internal sealed class StartupCoordinator
 	private readonly LanguageServerClientOptions _options;
 	private readonly ILanguageServerTransport _transport;
 	private readonly SemaphoreSlim _startLock;
-	private readonly Action<bool> _throwIfDisposed;
 	private readonly LanguageServerClientTestHooks _testHooks;
 	private readonly ServerMessageRouter _serverMessageRouter;
 	private readonly ConnectionSessionFactory _sessionFactory;
@@ -40,7 +39,6 @@ internal sealed class StartupCoordinator
 	/// <param name="options">The client options, which supply the initialize timeout.</param>
 	/// <param name="transport">The transport that opens the connection of each attempt.</param>
 	/// <param name="startLock">The gate that serializes the startup attempts.</param>
-	/// <param name="throwIfDisposed">Throws when the owning client is disposed and the call does not allow disposed access.</param>
 	/// <param name="testHooks">The observers of the points after activation and before the initialize request.</param>
 	/// <param name="serverMessageRouter">The router whose loops the first attempt starts.</param>
 	/// <param name="sessionFactory">Creates, configures and starts the session.</param>
@@ -53,7 +51,6 @@ internal sealed class StartupCoordinator
 		LanguageServerClientOptions options,
 		ILanguageServerTransport transport,
 		SemaphoreSlim startLock,
-		Action<bool> throwIfDisposed,
 		LanguageServerClientTestHooks testHooks,
 		ServerMessageRouter serverMessageRouter,
 		ConnectionSessionFactory sessionFactory,
@@ -70,7 +67,6 @@ internal sealed class StartupCoordinator
 		_options = options;
 		_transport = transport;
 		_startLock = startLock;
-		_throwIfDisposed = throwIfDisposed;
 		_testHooks = testHooks;
 		_serverMessageRouter = serverMessageRouter;
 		_sessionFactory = sessionFactory;
@@ -85,7 +81,7 @@ internal sealed class StartupCoordinator
 	/// <returns>The result of this call: ready, or not ready with the failure of the attempt this call ran.</returns>
 	internal async Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken)
 	{
-		_throwIfDisposed(false);
+		_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
 		if (_state.IsReady)
 			return LanguageServerStartupResult.Ready;
@@ -120,7 +116,7 @@ internal sealed class StartupCoordinator
 
 		try
 		{
-			_throwIfDisposed(false);
+			_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
 			// A caller that waited behind a start that succeeded reports that session instead of replacing it.
 			if (_state.IsReady)

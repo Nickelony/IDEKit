@@ -31,18 +31,15 @@ internal sealed class ProtocolSender
 	private readonly ILogger _logger;
 	private readonly string _workspaceRootsDisplayText;
 	private readonly ClientLifetime _lifetime;
-	private readonly Action<bool> _throwIfDisposed;
 	private readonly Func<long, bool> _tryMarkConnectionUnhealthy;
 
 	/// <param name="context">The shared connection-collaborator context (connection state, logger, owner callbacks, and lifetime).</param>
-	/// <param name="throwIfDisposed">Guards a call against the owning client's disposal, unless the argument allows disposed access.</param>
 	/// <param name="settingsCache">
 	/// Normalizes the outgoing <c>workspace/didChangeConfiguration</c> payload and learns the settings it carries.
 	/// </param>
 	/// <param name="backgroundTaskObserver">Observes the sends whose caller stopped waiting.</param>
 	internal ProtocolSender(
 		ConnectionCollaboratorContext context,
-		Action<bool> throwIfDisposed,
 		SettingsSnapshotCache settingsCache,
 		BackgroundTaskObserver backgroundTaskObserver
 	)
@@ -53,14 +50,13 @@ internal sealed class ProtocolSender
 		_logger = context.Logger;
 		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
 		_lifetime = context.Lifetime;
-		_throwIfDisposed = throwIfDisposed;
 		_tryMarkConnectionUnhealthy = context.TryMarkConnectionUnhealthy;
 	}
 
 	/// <inheritdoc cref="ILanguageServerClient.SendNotificationAsync(string, object, CancellationToken)"/>
 	internal async Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken)
 	{
-		_throwIfDisposed(false);
+		_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
 		ConnectionSession session = _connectionState.GetRequiredReadySession();
 		object? wireParameters = _settingsCache.NormalizeDidChangeConfigurationParameters(method, parameters);
@@ -73,7 +69,7 @@ internal sealed class ProtocolSender
 	/// <inheritdoc cref="ILanguageServerClient.PushSettingsAsync(CancellationToken)"/>
 	internal async Task PushSettingsAsync(CancellationToken cancellationToken)
 	{
-		_throwIfDisposed(false);
+		_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
 		// The readiness check precedes the refresh, so a client that cannot send never runs the host's settings factory.
 		ConnectionSession session = _connectionState.GetRequiredReadySession();
@@ -93,7 +89,7 @@ internal sealed class ProtocolSender
 	/// <inheritdoc cref="ILanguageServerClient.SendRequestAsync{TResult}(string, object, CancellationToken)"/>
 	internal async Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
 	{
-		_throwIfDisposed(false);
+		_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
 		ConnectionSession session = _connectionState.GetRequiredReadySession();
 
@@ -168,7 +164,7 @@ internal sealed class ProtocolSender
 		CancellationToken cancellationToken
 	)
 	{
-		_throwIfDisposed(disposedAccess == DisposedAccessPolicy.Allow);
+		_lifetime.ThrowIfDisposed(disposedAccess);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -235,7 +231,7 @@ internal sealed class ProtocolSender
 		CancellationToken cancellationToken
 	)
 	{
-		_throwIfDisposed(disposedAccess == DisposedAccessPolicy.Allow);
+		_lifetime.ThrowIfDisposed(disposedAccess);
 
 		JsonRpc jsonRpc = session.JsonRpc ?? throw new IOException("The language server JSON-RPC instance is not available.");
 

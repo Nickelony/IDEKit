@@ -8,7 +8,15 @@ public sealed class BackgroundTaskObserverTests
 	private static BackgroundTaskObserver CreateObserver(ILogger logger, ClientLifetime? lifetime = null, Action? markConnectionUnhealthy = null) =>
 		new(lifetime ?? CreateLifetime(logger), markConnectionUnhealthy: markConnectionUnhealthy ?? (() => { }), logger);
 
-	private static ClientLifetime CreateLifetime(ILogger logger) => new(TimeSpan.FromSeconds(5), workspaceDisplayText: TestPaths.Root, logger);
+	private static ClientLifetime CreateLifetime(ILogger logger)
+	{
+		return new ClientLifetime(
+			disposeWaitTimeout: TimeSpan.FromSeconds(5),
+			workspaceDisplayText: TestPaths.Root,
+			ownerType: typeof(LanguageServerClient),
+			logger
+		);
+	}
 
 	[TestMethod]
 	public async Task ObserveAbandoned_WhenTheTaskLaterFaults_LogsADebugDiagnostic()

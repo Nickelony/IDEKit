@@ -2,15 +2,6 @@ namespace Nickelony.Lsp.Client;
 
 public sealed partial class LanguageServerClient
 {
-	/// <summary>Guards a call against a disposed client, unless <paramref name="allowDisposed"/> allows disposed access.</summary>
-	/// <param name="allowDisposed">Whether disposed access should be allowed.</param>
-	/// <exception cref="ObjectDisposedException">The client has been disposed and the call does not allow disposed access.</exception>
-	private void ThrowIfDisposed(bool allowDisposed)
-	{
-		if (!allowDisposed)
-			ObjectDisposedException.ThrowIf(Composition.Lifetime.IsDisposed, nameof(LanguageServerClient));
-	}
-
 	/// <summary>Stops the language-server process, faults or cancels pending requests, and releases connection resources.</summary>
 	/// <remarks>
 	/// Blocks the calling thread until teardown finishes, for the first caller and for every later caller that waits for the teardown

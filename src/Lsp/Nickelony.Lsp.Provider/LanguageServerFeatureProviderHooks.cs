@@ -13,8 +13,12 @@ namespace Nickelony.Lsp.Provider;
 /// <see cref="ShowMessage"/> and <see cref="Progress"/> run one at a time on a thread-pool thread, in the order the server sent the messages,
 /// so they return promptly: a later server message waits for them, while the answers to the host's own requests do not. A host that touches
 /// its UI posts to it. <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server message waits
-/// for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside them. A hook that throws is logged
-/// and answers as an unset hook does.
+/// for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside them.
+/// </para>
+/// <para>
+/// <see cref="ShowMessageRequest"/> is reentrant: a call can start before an earlier one returns, because a host shows each message
+/// on its own. <see cref="ApplyWorkspaceEdit"/> calls run one at a time in the order the server sent the requests, because two edits applied
+/// at once can interleave on one document. A hook that throws is logged and answers as an unset hook does.
 /// </para>
 /// </remarks>
 public sealed class LanguageServerFeatureProviderHooks
@@ -41,8 +45,9 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// The edit names its documents by their local file paths, and a host that tracks its documents applies it with <c>WorkspaceEditApplier</c>.
 	/// The edit states no version of its documents, so the applier plans it against the text they hold. An edit that the shared
 	/// model cannot represent, such as one that creates, renames or deletes a file, is answered as not applied without reaching the hook.
-	/// The edit can name any file the user can write, whatever the workspace roots are, so a host that confines the server to its workspace refuses
-	/// an edit outside it. A hook that throws is logged, and the server is told only that the host did not apply the edit.
+	/// The edit can name any file the user can write, whatever the workspace roots are, so a host that confines the server to its workspace
+	/// refuses an edit outside it. A hook that throws is logged, and the server is told only what an unset hook tells it: that the host did not apply
+	/// the edit.
 	/// </remarks>
 	public Func<WorkspaceEdit, CancellationToken, Task<bool>>? ApplyWorkspaceEdit { get; init; }
 }

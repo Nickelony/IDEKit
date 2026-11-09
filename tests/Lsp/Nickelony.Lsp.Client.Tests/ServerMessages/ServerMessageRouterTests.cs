@@ -365,7 +365,13 @@ public sealed class ServerMessageRouterTests
 	private static BackgroundTaskObserver CreateObserver(RecordingLogger logger, Action? markConnectionUnhealthy = null)
 	{
 		return new BackgroundTaskObserver(
-			new ClientLifetime(TimeSpan.FromSeconds(5), workspaceDisplayText: TestPaths.Root, logger),
+			new ClientLifetime(
+				disposeWaitTimeout: TimeSpan.FromSeconds(5),
+				workspaceDisplayText: TestPaths.Root,
+				ownerType: typeof(LanguageServerClient),
+				logger
+			),
+
 			markConnectionUnhealthy: markConnectionUnhealthy ?? (static () => { }),
 			logger
 		);

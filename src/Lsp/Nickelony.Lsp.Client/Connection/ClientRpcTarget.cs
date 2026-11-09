@@ -12,6 +12,9 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class ClientRpcTarget
 {
+	// The answer for a hook that is unset or that throws.
+	private static readonly ApplyWorkspaceEditResponse s_noWorkspaceEditsApplied = new(Applied: false, "The client applies no workspace edits.");
+
 	private readonly Func<long, bool> _canAcceptServerMessagesForGeneration;
 	private readonly ServerMessageRouter _serverMessageRouter;
 	private readonly SettingsSnapshotCache _settingsSnapshotCache;
@@ -21,6 +24,7 @@ internal sealed class ClientRpcTarget
 	private readonly CancellationToken _lifetimeToken;
 	private readonly int? _maxLoggedTextCharacters;
 	private readonly long _connectionGeneration;
+	private readonly SemaphoreSlim _applyWorkspaceEditGate;
 
 	/// <param name="context">
 	/// The shared connection-collaborator context (the generation predicate, logger, workspace folders, and host hooks).
@@ -44,6 +48,7 @@ internal sealed class ClientRpcTarget
 		_lifetimeToken = context.Lifetime.Token;
 		_maxLoggedTextCharacters = context.ServerOutput.MaxLoggedTextCharacters;
 		_connectionGeneration = connectionGeneration;
+		_applyWorkspaceEditGate = context.ApplyWorkspaceEditGate;
 	}
 
 	/// <summary>Supplies configuration sections requested by the language server.</summary>
@@ -263,7 +268,7 @@ internal sealed class ClientRpcTarget
 	/// <param name="parameters">The window message payload.</param>
 	/// <remarks>
 	/// A message without text is not surfaced, and a message from a connection generation that does not accept server messages is dropped.
-	/// A hook that throws is logged, and the message is not logged in its place.
+	/// A hook that throws is logged, and the message is then logged as it is without a hook.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.ShowMessage, UseSingleObjectParameterDeserialization = true)]
 	public void ShowMessage(WindowMessageParams parameters)
@@ -277,7 +282,15 @@ internal sealed class ClientRpcTarget
 		if (string.IsNullOrWhiteSpace(parameters.Message) || !CanAcceptMessage(LspMethodNames.ShowMessage))
 			return;
 
-		CallbackContainment.TryRun(() => hook(parameters), exception => LogHookFailure(LspMethodNames.ShowMessage, exception));
+		CallbackContainment.TryRun(
+			() => hook(parameters),
+
+			exception =>
+			{
+				LogHookFailure(LspMethodNames.ShowMessage, exception);
+				LogServerMessage(LspMethodNames.ShowMessage, parameters);
+			}
+		);
 	}
 
 	/// <summary>
@@ -288,7 +301,7 @@ internal sealed class ClientRpcTarget
 	/// <param name="cancellationToken">A token that the server's cancellation of the request cancels.</param>
 	/// <returns>
 	/// The action the hook chose, or <see langword="null"/> when the user chose none, the hook chose an action the server did not offer,
-	/// the hook is unset or failed, or the request was canceled.
+	/// the hook is unset or failed, or the request was canceled. A failed hook is logged, and the message is then logged as it is without a hook.
 	/// </returns>
 	[JsonRpcMethod(LspMethodNames.ShowMessageRequest, UseSingleObjectParameterDeserialization = true)]
 	public async Task<MessageActionItemPayload?> ShowMessageRequestAsync(ShowMessageRequestParams parameters, CancellationToken cancellationToken)
@@ -330,6 +343,8 @@ internal sealed class ClientRpcTarget
 		catch (Exception exception)
 		{
 			LogHookFailure(LspMethodNames.ShowMessageRequest, exception);
+			LogServerMessage(LspMethodNames.ShowMessageRequest, new WindowMessageParams(parameters.Type, parameters.Message));
+
 			return null;
 		}
 	}
@@ -340,11 +355,15 @@ internal sealed class ClientRpcTarget
 	/// <returns>
 	/// The answer of the hook; an answer that did not apply the edit, with a fixed reason, when the hook is unset, failed or was canceled.
 	/// </returns>
+	/// <remarks>
+	/// Requests run one at a time in the order they arrive, because two edits applied at once can interleave on one document. A request that waits
+	/// for the one before it is canceled with its token. A hook that throws is logged and answered as an unset hook is.
+	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.ApplyEdit, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(ApplyWorkspaceEditParams parameters, CancellationToken cancellationToken)
 	{
 		if (_hooks.ApplyWorkspaceEdit is not { } hook)
-			return new ApplyWorkspaceEditResponse(Applied: false, "The client applies no workspace edits.");
+			return s_noWorkspaceEditsApplied;
 
 		if (!CanAcceptMessage(LspMethodNames.ApplyEdit))
 			return new ApplyWorkspaceEditResponse(Applied: false, "The connection that sent the edit ended before the edit was applied.");
@@ -353,7 +372,16 @@ internal sealed class ClientRpcTarget
 
 		try
 		{
-			return await hook(parameters, linked.Token).ConfigureAwait(false);
+			await _applyWorkspaceEditGate.WaitAsync(linked.Token).ConfigureAwait(false);
+
+			try
+			{
+				return await hook(parameters, linked.Token).ConfigureAwait(false);
+			}
+			finally
+			{
+				_applyWorkspaceEditGate.Release();
+			}
 		}
 		catch (OperationCanceledException) when (linked.IsCancellationRequested)
 		{
@@ -363,7 +391,7 @@ internal sealed class ClientRpcTarget
 		{
 			// The reason goes to the server, so it names no detail of the host's fault; the log keeps the exception.
 			LogHookFailure(LspMethodNames.ApplyEdit, exception);
-			return new ApplyWorkspaceEditResponse(Applied: false, "The client failed to apply the edit.");
+			return s_noWorkspaceEditsApplied;
 		}
 	}
 

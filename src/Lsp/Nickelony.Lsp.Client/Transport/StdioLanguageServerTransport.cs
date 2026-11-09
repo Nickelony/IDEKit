@@ -39,6 +39,10 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	/// <paramref name="cancellationToken"/> is canceled before the server process is launched.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The server process could not be started.</exception>
+	/// <exception cref="System.ComponentModel.Win32Exception">
+	/// The operating system could not launch the executable, for example because it does not exist or the caller
+	/// may not run it, or because the working directory does not exist.
+	/// </exception>
 	/// <remarks>
 	/// Each call resolves the working directory and invokes the guard factory of the options. An exception thrown while launching the process
 	/// propagates after the process object is disposed.

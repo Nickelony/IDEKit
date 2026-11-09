@@ -194,7 +194,6 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 			serverMessageGate,
 			TryMarkConnectionUnhealthy,
 			RaiseConnectionUnavailable,
-			ThrowIfDisposed,
 			logger: _logger
 		);
 	}

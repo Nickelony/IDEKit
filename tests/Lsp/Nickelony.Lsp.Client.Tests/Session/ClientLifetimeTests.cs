@@ -9,9 +9,10 @@ public sealed class ClientLifetimeTests
 	private static ClientLifetime Create(ILogger? logger = null, TimeSpan? disposeWaitTimeout = null)
 	{
 		return new(
-			disposeWaitTimeout ?? TimeSpan.FromSeconds(5),
+			disposeWaitTimeout: disposeWaitTimeout ?? TimeSpan.FromSeconds(5),
 			workspaceDisplayText: TestPaths.Root,
-			logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
+			ownerType: typeof(LanguageServerClient),
+			logger: logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
 		);
 	}
 
@@ -23,6 +24,22 @@ public sealed class ClientLifetimeTests
 		Assert.IsFalse(lifetime.IsDisposed);
 		Assert.IsFalse(lifetime.Token.IsCancellationRequested);
 		Assert.AreEqual(TimeSpan.FromSeconds(5), lifetime.DisposeWaitTimeout);
+	}
+
+	[TestMethod]
+	public async Task ThrowIfDisposed_AfterDisposalStarted_ThrowsOnlyWhenTheGuardIsEnforced()
+	{
+		ClientLifetime lifetime = Create();
+
+		lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
+
+		await lifetime.BeginDisposeAsync(static () => Task.CompletedTask).ConfigureAwait(false);
+
+		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() => lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce));
+
+		Assert.EndsWith(nameof(LanguageServerClient), disposed.ObjectName);
+
+		lifetime.ThrowIfDisposed(DisposedAccessPolicy.Allow);
 	}
 
 	[TestMethod]

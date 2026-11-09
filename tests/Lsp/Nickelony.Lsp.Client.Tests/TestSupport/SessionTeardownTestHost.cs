@@ -24,7 +24,12 @@ internal sealed class SessionTeardownTestHost
 		LanguageServerOutputOptions? serverOutput = null
 	)
 	{
-		Lifetime = new ClientLifetime(disposeWaitTimeout ?? TimeSpan.FromMilliseconds(500), TestPaths.Root, logger);
+		Lifetime = new ClientLifetime(
+			disposeWaitTimeout: disposeWaitTimeout ?? TimeSpan.FromMilliseconds(500),
+			workspaceDisplayText: TestPaths.Root,
+			ownerType: typeof(LanguageServerClient),
+			logger
+		);
 
 		var context = new ConnectionCollaboratorContext(
 			State: new ConnectionState(requireTextDocumentSynchronization: false),
@@ -36,14 +41,14 @@ internal sealed class SessionTeardownTestHost
 			WorkspaceRootsDisplayText: TestPaths.Root,
 			Lifetime,
 			Hooks: new LanguageServerClientHooks(),
-			ServerOutput: serverOutput ?? LanguageServerOutputOptions.Default
+			ServerOutput: serverOutput ?? LanguageServerOutputOptions.Default,
+			ApplyWorkspaceEditGate: new SemaphoreSlim(1, 1)
 		);
 
 		var backgroundTaskObserver = new BackgroundTaskObserver(Lifetime, markConnectionUnhealthy: static () => { }, logger);
 
 		var protocolSender = new ProtocolSender(
 			context,
-			throwIfDisposed: static _ => { },
 			settingsCache: new SettingsSnapshotCache(static () => new JsonObject(), logger),
 			backgroundTaskObserver
 		);

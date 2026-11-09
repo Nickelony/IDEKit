@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -221,6 +222,13 @@ public sealed class StdioLanguageServerTransportTests
 			await KillAndDisposeAsync(first).ConfigureAwait(false);
 			await KillAndDisposeAsync(second).ConfigureAwait(false);
 		}
+	}
+
+	[TestMethod]
+	public void ConnectAsync_WithAnExecutableThatDoesNotExist_ThrowsWin32Exception()
+	{
+		var transport = new StdioLanguageServerTransport(Path.Combine(Path.GetTempPath(), "no-such-language-server-directory", "no-such-server"));
+		Assert.ThrowsExactly<Win32Exception>(() => transport.ConnectAsync(s_request, CancellationToken.None));
 	}
 
 	[TestMethod]

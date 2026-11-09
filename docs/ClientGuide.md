@@ -267,12 +267,16 @@ await using var client = new LanguageServerClient(
 - `ShowMessageRequest` and `ApplyWorkspaceEdit` return a task, so no server message waits for them, and they may
   take as long as the answer needs. Their token is canceled when the server cancels the request or the client is
   disposed.
+- `ShowMessageRequest` is reentrant, because a host shows each message on its own. `ApplyWorkspaceEdit` calls run one
+  at a time in the order the server sent the requests, because two edits applied at once can interleave on one
+  document, and a call that waits for the one before it is canceled with its token.
 - A `ShowMessageRequest` answer that names none of the offered actions counts as no choice.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
-- A hook that throws is logged, and the message is answered as if the hook were unset; the server hears only a
-  fixed reason when `ApplyWorkspaceEdit` fails, and not the exception text. A message from a connection generation
-  that does not accept server messages is dropped.
+- A hook that throws is logged, and the message is answered as if the hook were unset: the logger receives a
+  `ShowMessage` or `ShowMessageRequest` message, and the server hears the reason of an unset `ApplyWorkspaceEdit`
+  hook, not the exception text. A message from a connection generation that does not accept server messages is
+  dropped.
 - A `$/progress` notification whose value is not a `begin`, `report` or `end` report, such as a partial result,
   does not reach the hook.
 - The provider framework offers the same hooks as shared models in `LanguageServerFeatureProviderHooks`, so a

@@ -99,7 +99,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 - [x] **2.7 (N1, P2)** Rename `SignatureHelpPayloadParser` to `SignatureHelpResponseParser`. Completion and code actions
   reuse the line map of the requested document instead of building their own, and the resolve factory captures it.
   `TrackedDocumentState` drops the oldest version directly instead of rebuilding a list once past 64 versions.
-- [ ] **2.8 (K3, CL3, CL6, CL8)** `ClientLifetime.ThrowIfDisposed(DisposedAccessPolicy)` replaces the `throwIfDisposed`
+- [x] **2.8 (K3, CL3, CL6, CL8)** `ClientLifetime.ThrowIfDisposed(DisposedAccessPolicy)` replaces the `throwIfDisposed`
   delegate. Apply D7 in `ClientRpcTarget` with a test per hook. Document the `Win32Exception` of
   `StdioLanguageServerTransport.ConnectAsync`.
 - [ ] **2.9 (S7, XC5, XC6, XC7)** Move the six framing files of `Client/Connection` to `Connection/Framing/` and list the

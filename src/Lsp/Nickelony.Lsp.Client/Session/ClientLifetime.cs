@@ -30,6 +30,7 @@ internal sealed class ClientLifetime
 	private readonly CancellationTokenSource _cancellation = new();
 	private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	private readonly string _workspaceDisplayText;
+	private readonly Type _ownerType;
 	private readonly ILogger _logger;
 
 	private volatile bool _isDisposed;
@@ -37,13 +38,15 @@ internal sealed class ClientLifetime
 
 	/// <param name="disposeWaitTimeout">The disposal budget that every teardown stage shares.</param>
 	/// <param name="workspaceDisplayText">The workspace roots that diagnostics name.</param>
+	/// <param name="ownerType">The type of the client that owns the lifetime, which the disposed exception names.</param>
 	/// <param name="logger">The logger that receives the diagnostics.</param>
-	internal ClientLifetime(TimeSpan disposeWaitTimeout, string workspaceDisplayText, ILogger logger)
+	internal ClientLifetime(TimeSpan disposeWaitTimeout, string workspaceDisplayText, Type ownerType, ILogger logger)
 	{
 		DisposeWaitTimeout = disposeWaitTimeout;
 		Token = _cancellation.Token;
 
 		_workspaceDisplayText = workspaceDisplayText;
+		_ownerType = ownerType;
 		_logger = logger;
 	}
 
@@ -68,6 +71,15 @@ internal sealed class ClientLifetime
 
 		_isDisposed = true;
 		return RunTeardownAsync(teardown);
+	}
+
+	/// <summary>Throws when disposal started, unless <paramref name="disposedAccess"/> lets the operation proceed.</summary>
+	/// <param name="disposedAccess">Whether the operation may run while the client is disposing.</param>
+	/// <exception cref="ObjectDisposedException">Disposal started and <paramref name="disposedAccess"/> enforces the guard.</exception>
+	internal void ThrowIfDisposed(DisposedAccessPolicy disposedAccess)
+	{
+		if (disposedAccess == DisposedAccessPolicy.Enforce)
+			ObjectDisposedException.ThrowIf(_isDisposed, _ownerType);
 	}
 
 	/// <summary>Cancels the token without starting teardown, stopping background loops that observe it.</summary>

@@ -24,7 +24,6 @@ internal sealed class ClientComposition
 	/// </param>
 	/// <param name="tryMarkConnectionUnhealthy">Marks one observed connection generation unhealthy and reports whether it was still current.</param>
 	/// <param name="raiseConnectionUnavailable">Raises the connection-unavailable event for a lost ready connection.</param>
-	/// <param name="throwIfDisposed">Throws when the owner is disposed and the call does not allow disposed access.</param>
 	/// <param name="logger">The logger instance.</param>
 	internal ClientComposition(
 		object owner,
@@ -36,12 +35,17 @@ internal sealed class ClientComposition
 		Func<long, bool>? serverMessageGate,
 		Func<long, bool> tryMarkConnectionUnhealthy,
 		Action<long> raiseConnectionUnavailable,
-		Action<bool> throwIfDisposed,
 		ILogger logger
 	)
 	{
 		State = new ConnectionState(options.RequireTextDocumentSynchronization);
-		Lifetime = new ClientLifetime(options.DisposeWaitTimeout, workspaceRoots.DisplayText, logger);
+
+		Lifetime = new ClientLifetime(
+			disposeWaitTimeout: options.DisposeWaitTimeout,
+			workspaceDisplayText: workspaceRoots.DisplayText,
+			ownerType: owner.GetType(),
+			logger
+		);
 
 		Context = new ConnectionCollaboratorContext(
 			State,
@@ -53,7 +57,8 @@ internal sealed class ClientComposition
 			WorkspaceRootsDisplayText: workspaceRoots.DisplayText,
 			Lifetime,
 			hooks,
-			ServerOutput: options.ServerOutput
+			ServerOutput: options.ServerOutput,
+			ApplyWorkspaceEditGate: new SemaphoreSlim(1, 1)
 		);
 
 		Observer = new BackgroundTaskObserver(
@@ -76,7 +81,7 @@ internal sealed class ClientComposition
 			lifetimeToken: Lifetime.Token
 		);
 
-		Sender = new ProtocolSender(Context, throwIfDisposed, SettingsCache, backgroundTaskObserver: Observer);
+		Sender = new ProtocolSender(Context, SettingsCache, backgroundTaskObserver: Observer);
 
 		StandardErrorReader = new StandardErrorReader(Context);
 
@@ -125,7 +130,6 @@ internal sealed class ClientComposition
 			options,
 			transport,
 			StartLock,
-			throwIfDisposed,
 			testHooks,
 			serverMessageRouter: Router,
 			SessionFactory,

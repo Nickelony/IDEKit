@@ -46,7 +46,6 @@ internal sealed class ClientCollaboratorTestHost
 			serverMessageGate: canAcceptServerMessagesForGeneration,
 			tryMarkConnectionUnhealthy: RecordUnhealthyMark,
 			raiseConnectionUnavailable: _unavailableRaises.Enqueue,
-			ThrowIfDisposed,
 			Logger
 		);
 	}
@@ -107,11 +106,5 @@ internal sealed class ClientCollaboratorTestHost
 	{
 		_unhealthyMarks.Enqueue(generation);
 		return Composition.State.TryMarkConnectionUnhealthy(generation, out _);
-	}
-
-	private void ThrowIfDisposed(bool allowDisposed)
-	{
-		if (!allowDisposed)
-			ObjectDisposedException.ThrowIf(Lifetime.IsDisposed, nameof(ClientCollaboratorTestHost));
 	}
 }
