@@ -122,6 +122,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **3.6 (SF-X1, XC-33)** CodeKit's `FileSystemPrimitives` builds its atomic primitives from
   `AtomicFilePrimitives.Default` instead of redeclaring the default lambdas.
   Status: review fix H5 applied.
+  Status: review fix J14 applied.
 - [x] **3.7 (SF-A1, SF-A2, SF-N1)** The recovery procedure moves from `StateFileWriter` to `StateFileRecovery`,
   `StateFileLockSet` folds into `StateFileWriter`, and `StateFileRead` becomes `StateFileReadResult`.
   Status: review fix H8 applied.

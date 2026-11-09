@@ -402,9 +402,8 @@ against `expectedStamp` around it. The write publishes a new file, so on Windows
 keeps its attributes and access control entries when the file system can merge them and otherwise saves the content
 without them, as [the atomic files guide](AtomicFilesGuide.md#the-replacement-is-a-new-file) describes. On a
 Unix-like system the write restores the old file mode (the executable bit) best-effort; ownership and extended
-attributes are not preserved.
-A write goes through a symlink at the destination to its target and keeps the link, and a move carries the link
-itself.
+attributes are not preserved. A write goes through a symlink at the destination to its target and keeps the link,
+and a move carries the link itself.
 
 - A write whose destination appears after a missing-stamp check, or whose destination is removed between
   the check and the publish, reports `ExternalFileConflict`.
