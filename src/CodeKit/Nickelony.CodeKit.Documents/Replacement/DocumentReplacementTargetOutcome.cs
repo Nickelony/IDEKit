@@ -3,7 +3,7 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 /// <summary>Identifies one target's runtime state after workspace-edit application.</summary>
 public enum DocumentReplacementTargetOutcome
 {
-	/// <summary>The target's final state could not be read or determined, or no state was recorded.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>
@@ -14,4 +14,7 @@ public enum DocumentReplacementTargetOutcome
 
 	/// <summary>The target applied successfully or was a confirmed no-op.</summary>
 	Applied = 2,
+
+	/// <summary>The target's final state could not be read or determined.</summary>
+	StateUnknown = 3,
 }

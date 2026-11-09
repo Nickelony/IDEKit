@@ -19,8 +19,11 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
   - `ProcessRunOutcome`, `ChildProcessBindOutcome`, every `Document...Outcome` enum of the document store and the view
     coordinator, `TextEditConversionOutcome`, `FormattingOutcome` and `CodeActionExecutionOutcome` gain `Unknown = 0`
     and renumber the members after it, so an exhaustive `switch` without a default must handle `Unknown` and no
-    numeric value of them may be stored. `DocumentReplacementTargetOutcome.Unknown` moves to zero, ahead of
-    `NotApplied` and `Applied`.
+    numeric value of them may be stored. `DocumentReplacementTargetOutcome` gains `Unknown = 0` for a result no
+    operation returns, and the member that reported an undeterminable target state is now `StateUnknown`. In tomb-gate4,
+    `TombLib.Scripting.UI/Editing/TextWorkspaceEditApplier.cs` (lines 75, 113, 123, 182) and
+    `Tests/TombEditor.Tests/ScriptingStudio/TextWorkspaceEditApplierTests.cs` (line 286) use the old `Unknown` and
+    change to `StateUnknown`.
   - A command id longer than `CommandDescriptor.MaxIdLength` is refused.
   - An atomic write through a symbolic link writes the link's target and keeps the link, and the replace ignores
     metadata-merge errors.

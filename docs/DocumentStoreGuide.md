@@ -211,7 +211,7 @@ failed open has none.
 | `CommitAsync`: `OperationInProgress` | A delete or another disk operation holds the document. |
 
 Each outcome enum starts with `Unknown = 0`, so a result built without an outcome never reads as a success. No
-operation returns it, except that a replacement target reports it when its final state cannot be determined.
+operation returns it.
 
 A commit that reports `ExternalFileConflict` also replaces the tracked stamp with `ObservedOnDiskStamp` when
 one was observed.
@@ -752,12 +752,11 @@ no-op target of that document is still applied, because it never reaches the sto
 
 A store outcome that proves the replacement did not touch the document (a deterministic rejection, returned
 before any mutation) is reported as not applied; any other unrecognized outcome leaves mutation undetermined
-and is reported as `Unknown`, and so is a delegate that throws or faults. A target failure carries a code from `DocumentReplacementFailureCodes`; the codes
-of the document store stay in `DocumentOperationFailureCodes`.
+and is reported as `StateUnknown`, and so is a delegate that throws or faults. A target failure carries a code from
+`DocumentReplacementFailureCodes`; the codes of the document store stay in `DocumentOperationFailureCodes`.
 
 `TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its `Outcome` is a
-`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `Unknown`, which is also the
-zero value. `Changes` is a
+`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `StateUnknown`. `Changes` is a
 `DocumentReplacementChanges` of the confirmed before-and-after changes. It is not atomic and offers no rollback, so
 a host that persists or undoes the changes does so from it.
 

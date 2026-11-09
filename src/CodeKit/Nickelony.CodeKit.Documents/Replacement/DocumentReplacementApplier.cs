@@ -454,7 +454,7 @@ public sealed class DocumentReplacementApplier
 				// mutated cannot be established: the outcome is unknown, not "not changed".
 				return Reject(
 					target,
-					DocumentReplacementTargetOutcome.Unknown,
+					DocumentReplacementTargetOutcome.StateUnknown,
 
 					new DocumentOperationFailure(
 						DocumentReplacementFailureCodes.TargetOutcomeUnknown,
@@ -479,7 +479,7 @@ public sealed class DocumentReplacementApplier
 			{
 				return Reject(
 					target,
-					DocumentReplacementTargetOutcome.Unknown,
+					DocumentReplacementTargetOutcome.StateUnknown,
 					new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetApplicationFailed, exception.Message, exception)
 				);
 			}
@@ -491,7 +491,7 @@ public sealed class DocumentReplacementApplier
 		{
 			_rejectedDocuments.Add(target.Identity.DocumentId);
 
-			if (outcome == DocumentReplacementTargetOutcome.Unknown)
+			if (outcome == DocumentReplacementTargetOutcome.StateUnknown)
 				UnknownDocumentIds.Add(target.Identity.DocumentId);
 
 			TargetResults.Add(

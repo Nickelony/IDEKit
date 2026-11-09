@@ -228,7 +228,7 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementResult result = await applier.ApplyAsync([first, second], TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
-		Assert.AreEqual(DocumentReplacementTargetOutcome.Unknown, result.TargetResults[0].Outcome);
+		Assert.AreEqual(DocumentReplacementTargetOutcome.StateUnknown, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
 		Assert.AreSequenceEqual(["first.txt"], [.. result.UnknownDocumentIds]);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetApplicationFailed, result.Failure?.Code);
@@ -761,7 +761,7 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementResult result = await applier.ApplyAsync([CreateTarget("first.txt", "before", "after")], TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
-		Assert.AreEqual(DocumentReplacementTargetOutcome.Unknown, result.TargetResults[0].Outcome);
+		Assert.AreEqual(DocumentReplacementTargetOutcome.StateUnknown, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetOutcomeUnknown, result.Failure?.Code);
 		Assert.AreSequenceEqual(["first.txt"], [.. result.UnknownDocumentIds]);
 	}
@@ -792,7 +792,7 @@ public sealed class DocumentReplacementApplierTests
 
 		DocumentReplacementResult result = await applier.ApplyAsync([CreateTarget("first.txt", "before", "after")], TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementTargetOutcome.Unknown, result.TargetResults[0].Outcome);
+		Assert.AreEqual(DocumentReplacementTargetOutcome.StateUnknown, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetApplicationFailed, result.Failure?.Code);
 	}
 

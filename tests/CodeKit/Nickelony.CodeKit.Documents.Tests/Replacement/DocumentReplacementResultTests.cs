@@ -211,7 +211,7 @@ public sealed class DocumentReplacementResultTests
 			ExpectedVersion = 4,
 			ActualVersion = null,
 			PreparedOperationCount = 1,
-			Outcome = DocumentReplacementTargetOutcome.Unknown,
+			Outcome = DocumentReplacementTargetOutcome.StateUnknown,
 			Failure = failure,
 		};
 

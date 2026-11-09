@@ -260,8 +260,9 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   shell launch and a bound process; `KeyStrokeDispatchOutcome` keeps `NotHandled` and carries a row.
 - [x] **7.3 (D11)** The CodeKit outcome enums follow the rule or carry a row; the enum stability tests, the public API
   baselines, the switches and the docs that list members follow.
-  Status: 22 enums gain `Unknown = 0` with explicit values for the rest; in `DocumentReplacementTargetOutcome` the existing
-  `Unknown` (state not determined) moves to zero, so a default target result reads as undetermined.
+  Status: 22 enums gain `Unknown = 0` with explicit values for the rest; `DocumentReplacementTargetOutcome` renames its
+  returned state-undetermined member `StateUnknown`, so no operation returns its `Unknown = 0`.
+  Status: review fix L1 applied.
 - [x] **7.4 (D11)** The Lsp outcome enums follow the rule or carry a row, the same way.
   Status: no Lsp package declares a public outcome enum; the three it declares are internal, and D11 covers public enums.
 - [ ] **7.5** An Opus review reads the Batch 7 diff, and the full gate passes.

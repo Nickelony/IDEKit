@@ -679,6 +679,7 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.Identity.init 
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.Applied = 2 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.NotApplied = 1 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.StateUnknown = 3 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.<Clone>$() -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!
