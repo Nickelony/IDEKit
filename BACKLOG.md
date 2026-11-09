@@ -318,6 +318,11 @@ before `SessionTeardown` kills it. A server that has stopped answering makes eve
 restart wait that whole budget. A restart whose cause is an unresponsive server can skip the `shutdown` request
 and kill the process at once.
 
+A server that stops reading its standard input is the same case on the sending side: once the outbound pipe is
+full, every send on that connection waits, including a `didOpen`, which `DocumentNotificationSender` sends
+without a cancellation token so that the server never misses an open. Only the end of the session frees those
+sends, so a faster restart frees them too.
+
 Done when a restart after consecutive timeouts against a fake server that never answers starts the new session
 without the shutdown wait, and a restart of a responsive server still sends `shutdown` and `exit`.
 
