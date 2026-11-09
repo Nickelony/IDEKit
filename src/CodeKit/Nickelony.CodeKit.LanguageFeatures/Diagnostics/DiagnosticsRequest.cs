@@ -2,7 +2,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 /// <summary>Describes a diagnostics request against an immutable document snapshot.</summary>
 /// <remarks>
-/// The request is framework-neutral: rule-set or profile selection is provider configuration captured at construction, so the request carries
+/// The request is UI-framework-neutral: rule-set or profile selection is provider configuration captured at construction, so the request carries
 /// only the document snapshot and its identifier. Record equality compares the identifier and the text.
 /// </remarks>
 public sealed record DiagnosticsRequest

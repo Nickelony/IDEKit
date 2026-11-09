@@ -3,7 +3,7 @@ using Avalonia.Input;
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
 /// <summary>
-/// Adapts Avalonia key events to the toolkit-neutral <see cref="IKeyBindingDispatcher"/>, which a single dispatcher and a dispatcher chain
+/// Adapts Avalonia key events to the UI-framework-neutral <see cref="IKeyBindingDispatcher"/>, which a single dispatcher and a dispatcher chain
 /// both implement.
 /// </summary>
 public static class KeyBindingDispatcherExtensions

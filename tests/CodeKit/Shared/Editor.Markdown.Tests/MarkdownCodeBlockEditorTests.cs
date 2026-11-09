@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 #endif // AVALONIAEDIT
 
 /// <summary>
-/// Pins the toolkit-neutral code-block editor scenarios: the scrolling policy a standalone editor follows, the line-ending normalization,
+/// Pins the engine-neutral code-block editor scenarios: the scrolling policy a standalone editor follows, the line-ending normalization,
 /// and the alias resolution against the engine's highlighting manager.
 /// </summary>
 [STATestClass]

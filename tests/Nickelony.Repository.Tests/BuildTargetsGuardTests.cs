@@ -86,7 +86,7 @@ public sealed class BuildTargetsGuardTests
 		{
 			Assert.IsTrue(
 				target.Elements("Error").Any(error => BuildTargets.ConditionHolds(error, check)),
-				$"The GuardHostAgnosticPackages target holds no Error whose condition is {check}, so a host-agnostic package can break that part of the rule."
+				$"The GuardHostAgnosticPackages target holds no Error whose condition is {check}, so a UI-framework-neutral package can break that part of the rule."
 			);
 		}
 	}
@@ -101,7 +101,7 @@ public sealed class BuildTargetsGuardTests
 		HashSet<string> enginePackages = [.. ReadList(targets, "WpfTypedPackageNames"), .. ReadList(targets, "AvaloniaTypedPackageNames")];
 		HashSet<string> uiFrameworks = [.. ReadList(targets, "UiFrameworkPackageNames")];
 
-		Assert.IsNotEmpty(agnostic, "Directory.Build.targets lists no host-agnostic package, so the guard checks nothing.");
+		Assert.IsNotEmpty(agnostic, "Directory.Build.targets lists no UI-framework-neutral package, so the guard checks nothing.");
 		Assert.IsNotEmpty(enginePackages, "Directory.Build.targets lists no engine-typed package, so the guard checks nothing.");
 		Assert.IsNotEmpty(uiFrameworks, "Directory.Build.targets lists no UI-framework package, so the guard checks nothing.");
 
@@ -142,11 +142,11 @@ public sealed class BuildTargetsGuardTests
 		Assert.IsEmpty(
 			violations,
 
-			"Host-agnostic libraries that take a UI framework:"
+			"UI-framework-neutral libraries that take a UI framework:"
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 				+ Environment.NewLine
-				+ "A package on the host-agnostic list of Directory.Build.targets runs on any host and operating system, so a UI framework belongs in an engine package."
+				+ "A package on the UI-framework-neutral list of Directory.Build.targets runs on any host and operating system, so a UI framework belongs in an engine package."
 		);
 	}
 
@@ -207,7 +207,7 @@ public sealed class BuildTargetsGuardTests
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 				+ Environment.NewLine
-				+ "The host-agnostic guard of the build reads these lists, so a library that is on none of them is not guarded."
+				+ "The UI-framework-neutral guard of the build reads these lists, so a library that is on none of them is not guarded."
 		);
 	}
 
@@ -275,7 +275,7 @@ public sealed class BuildTargetsGuardTests
 
 	/// <summary>
 	/// The engine of a library: an editor binding states it with <c>EditorEngine</c>, the toolkit adapters spell it in their names,
-	/// and every other library is host-agnostic.
+	/// and every other library is UI-framework-neutral.
 	/// </summary>
 	private static Engine EngineOf(ProjectFile project)
 	{

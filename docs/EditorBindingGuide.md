@@ -410,7 +410,7 @@ Dependency-respecting order (each step builds on the previous):
 8. Host wiring: key gestures, and which popup wins when two compete, stay host policy - the
    repository's `Nickelony.Toolkit.KeyBindings` package (with
    `Nickelony.Toolkit.KeyBindings.Wpf` for WPF hosts and `Nickelony.Toolkit.KeyBindings.Avalonia` for
-   Avalonia hosts, and its toolkit-free `DesktopKeyDisplayTextFormatter` for
+   Avalonia hosts, and its UI-framework-neutral `DesktopKeyDisplayTextFormatter` for
    desktop-convention display text) or the
    host's own command code.
 

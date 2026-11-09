@@ -36,7 +36,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 		ShowInTaskbar = false;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-		// The adapter turns the key event into a toolkit-free stroke, which is what the key binding service stores.
+		// The adapter turns the key event into a UI-framework-neutral stroke, which is what the key binding service stores.
 		_recorder.PreviewKeyDown += (_, e) =>
 		{
 			if (e.ToKeyStroke() is { } stroke)

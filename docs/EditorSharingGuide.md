@@ -514,7 +514,7 @@ The optional-integration packages follow the same levers, with new shared trees:
   adapter, and the WPF freeze/clone of the shared decoration values.
 - `tests/CodeKit/Shared/Editor.TextMate.Tests/` shares the suite the same way, so both suites run one body, and
   `Nickelony.CodeKit.TextMate.Tests/` runs the ranking, selector, and color rules once in the neutral project.
-- `Nickelony.CodeKit.Markdown` holds the Markdig parse and the toolkit-neutral mapping.
+- `Nickelony.CodeKit.Markdown` holds the Markdig parse and the UI-framework-neutral mapping.
 - Avalonia has no `FlowDocument`, so the Markdown integration is **not** a like-for-like port: its neutral
   half is the public document model in `Nickelony.CodeKit.Markdown`, with the walk that produces it
   (`MarkdownDocumentModelBuilder`).
@@ -547,7 +547,7 @@ The optional-integration packages follow the same levers, with new shared trees:
 - The facade's common steps (line-terminator normalization, the whitespace test, the guarded render, and the
   plain-text fallback) run in the shared `MarkdownRenderPipeline`, and the fallback of a single failing block
   runs in `MarkdownBlockFallback`, which each emitter calls for every block.
-- `Nickelony.CodeKit.Markdown.Tests/` runs the toolkit-free tests (the model mapping, the block-text
+- `Nickelony.CodeKit.Markdown.Tests/` runs the UI-framework-neutral tests (the model mapping, the block-text
   normalization, the render planner and its layout, and the theme and options) once in the neutral project.
 - `tests/CodeKit/Shared/Editor.Markdown.Tests/` holds the tests of the toolkit-typed render helpers,
   and the viewer-level renderer, global-highlighting, and code-block-editor scenarios; both binding

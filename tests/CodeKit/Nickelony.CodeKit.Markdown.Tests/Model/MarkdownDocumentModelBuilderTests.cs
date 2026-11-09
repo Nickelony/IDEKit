@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>Pins the Markdig-to-model mapping performed by the neutral <see cref="MarkdownDocumentModelBuilder"/>.</summary>
 /// <remarks>
-/// The model is toolkit-free, so these tests cover the walk once, in the neutral project, instead of once per binding.
+/// The model is UI-framework-neutral, so these tests cover the walk once, in the neutral project, instead of once per binding.
 /// </remarks>
 [TestClass]
 public sealed class MarkdownDocumentModelBuilderTests

@@ -3,7 +3,7 @@ using System.Windows.Input;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
-/// <summary>Converts between WPF <see cref="Key"/> values and the toolkit-neutral <see cref="KeyCode"/> values.</summary>
+/// <summary>Converts between WPF <see cref="Key"/> values and the UI-framework-neutral <see cref="KeyCode"/> values.</summary>
 /// <remarks>
 /// <include file="../../../../shared/docs/KeyCodeConversion.xml" path="doc/members/member[@name='KeyCodeConversion.Remarks']/*"/>
 /// </remarks>

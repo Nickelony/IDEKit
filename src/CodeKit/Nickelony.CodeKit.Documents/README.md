@@ -1,6 +1,6 @@
 # Nickelony.CodeKit.Documents
 
-**The UI-framework-free document store and file-system coordination** built on `Nickelony.CodeKit.Text`,
+**The UI-framework-neutral document store and file-system coordination** built on `Nickelony.CodeKit.Text`,
 `Nickelony.Toolkit.AsyncCoordination`, `Nickelony.Toolkit.AtomicFiles`, `Nickelony.Toolkit.LocalPaths` and
 `Nickelony.Toolkit.TextFiles`, with nullable reference types.
 

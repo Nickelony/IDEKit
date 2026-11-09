@@ -57,7 +57,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 - [x] **1.5 (XC-7, XC-6)** Delete the "only the input model (Avalonia.Input) is used" clause of
   `Nickelony.Toolkit.KeyBindings.Avalonia.csproj`. Delete the census of AsyncCoordination's dependents at
   `docs/ArchitectureGuide.md:327-329`, keeping the rule it supports.
-- [ ] **1.6 (XC-4, XC-5)** Apply D3 across the readmes, csproj descriptions, XML docs, guides and
+- [x] **1.6 (XC-4, XC-5)** Apply D3 across the readmes, csproj descriptions, XML docs, guides and
   `Directory.Build.targets` comments; change each use only where it means that concept.
 - [ ] **1.7 (repo, docs/index.md)** The readme's build section says the solution needs the .NET 10 SDK (D6, checking
   `samples/` and `.github/workflows/build.yml` for the version). "Start here" in `docs/index.md` covers every Toolkit

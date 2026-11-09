@@ -1,6 +1,6 @@
 # Nickelony.CodeKit.Documents.Views
 
-**UI-framework-free document-view coordination** for the `Nickelony.CodeKit.Documents` document store, with nullable
+**UI-framework-neutral document-view coordination** for the `Nickelony.CodeKit.Documents` document store, with nullable
 reference types.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views)

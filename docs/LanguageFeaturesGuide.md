@@ -513,7 +513,7 @@ between shows the set shifted by that edit until the next analysis replaces it.
   text area, brush-typed themes, and presenters.
 - The window and menu options that hold only plain numbers and flags (the completion window geometry, the
   code-action menu height) live in the controllers package.
-- The framework-neutral state those surfaces display (the hover evaluation and the code-action request
+- The UI-framework-neutral state those surfaces display (the hover evaluation and the code-action request
   records) lives in the feature slices of the contracts and controllers packages, and the controllers whose
   request logic names no engine type live in the controllers package.
 - A binding supplies the engine to such a controller through a source or a delegate, and a factory builds the

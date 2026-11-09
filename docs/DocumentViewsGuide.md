@@ -11,11 +11,11 @@ Its `Nickelony.CodeKit.Documents.Views` namespace holds the view contract (`IDoc
 synchronizes attached views with the tracked documents of `Nickelony.CodeKit.Documents`. A view author imports the
 first namespace and a host that runs the coordinator imports both.
 
-The package is UI-framework-free: it depends on `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.LanguageFeatures`,
-`Nickelony.CodeKit.Text`, `Nickelony.Toolkit.LocalPaths` and `Nickelony.Toolkit.AsyncCoordination`, and it does not
-reference `Nickelony.CodeKit.Editor`. A view reaches an editor through host code, such as a class derived from
-`DocumentTextViewBase`. The package is optional: a host that needs only a document store (a headless server, a tool,
-a service) adopts `Nickelony.CodeKit.Documents` without it.
+The package is UI-framework-neutral: it depends on `Nickelony.CodeKit.Documents`,
+`Nickelony.CodeKit.LanguageFeatures`, `Nickelony.CodeKit.Text`, `Nickelony.Toolkit.LocalPaths` and
+`Nickelony.Toolkit.AsyncCoordination`, and it does not reference `Nickelony.CodeKit.Editor`. A view reaches an editor
+through host code, such as a class derived from `DocumentTextViewBase`. The package is optional: a host that needs
+only a document store (a headless server, a tool, a service) adopts `Nickelony.CodeKit.Documents` without it.
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents to

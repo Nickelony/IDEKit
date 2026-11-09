@@ -35,7 +35,7 @@ The family decides which packages a package may reference. The `Repository` guar
 | A `CodeKit` package references no `Lsp` package. | `ACodeKitPackageReferencesNoLspPackage` | An editor is useful without a language server, which a host adds through the provider contract. The `Lsp` packages take the text model and the language-feature contracts of `CodeKit`, so the reference runs the other way. |
 | `Nickelony.Lsp.Protocol` and `Nickelony.Lsp.Client` reach no `CodeKit` package, directly or through another reference. | `TheClosureOfTheProtocolAndClientPackagesHoldsNoCodeKitPackage` | A host takes the language-server client with no code editor, and a server takes the message types with no editor. |
 | Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`. | `OnlyTheViewsPackageMayReferenceTheDocumentsPackage`, and the `GuardNoDocumentsPackageReferences` target of `Directory.Build.targets` | An editor binding takes no document store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to it and the host derives the view class. The target also stops a reference that a project file hides from the test. |
-| A host-agnostic library, one on the `HostAgnosticPackageNames` list of `Directory.Build.targets`, enables no WPF or Windows Forms, targets no `-windows` framework, and references no UI-framework package and no package typed to one editor engine. | `AHostAgnosticLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage`, `TheBuildPackageListsNameEveryLibraryOnTheListOfItsEngine`, and the `GuardHostAgnosticPackages` target of `Directory.Build.targets` | A host-agnostic library loads on every operating system that runs .NET 8 and under every UI framework, so the engine stays in the `Wpf` and `Avalonia` packages. The target reads the evaluated properties, which include the ones that another imported file sets, and the list guard keeps the list complete. |
+| A [UI-framework-neutral](#ui-framework-neutral) library, one on the `HostAgnosticPackageNames` list of `Directory.Build.targets`, enables no WPF or Windows Forms, targets no `-windows` framework, and references no UI-framework package and no package typed to one editor engine. | `AHostAgnosticLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage`, `TheBuildPackageListsNameEveryLibraryOnTheListOfItsEngine`, and the `GuardHostAgnosticPackages` target of `Directory.Build.targets` | A UI-framework-neutral library loads on every operating system that runs .NET 8 and under every UI framework, so the engine stays in the `Wpf` and `Avalonia` packages. The target reads the evaluated properties, which include the ones that another imported file sets, and the list guard keeps the list complete. |
 | `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings` reach each other in neither direction. | `TheCommandsAndKeyBindingsPackagesReachEachOtherInNeitherDirection` | An agent or a script has no keyboard, and a host may run commands of its own, so neither package takes the other. |
 | Only `Nickelony.Toolkit.Commands` references `System.Text.Json`. | `OnlyTheCommandsPackageReferencesSystemTextJson` | The runtime of `net8.0` lacks the schema generator, and the cost of the newer package stays on the hosts that run commands. |
 | Only `Nickelony.Toolkit.Commands.Mcp` and the projects that reference it turn central transitive pinning off. | `OnlyTheAgentBridgeAndTheProjectsThatReferenceItTurnCentralPinningOff` | The MCP SDK needs a newer logging abstraction than the central pin holds, and pinning stays on everywhere else so a fixed release of a dependency still reaches every host. |
@@ -489,9 +489,15 @@ for a major version.
 A **binding** connects the neutral editor logic to one editor engine: the `Wpf` packages for AvalonEdit, or the
 `Avalonia` packages for AvaloniaEdit. Each binding has a base package and feature layers, such as language features,
 Markdown and TextMate, and the same feature exists in every binding. The last segment of a package id names the UI
-toolkit (`Wpf`, `Avalonia`) for the editor bindings, the key-binding adapters and the quick-pick windows alike,
+framework (`Wpf`, `Avalonia`) for the editor bindings, the key-binding adapters and the quick-pick windows alike,
 because a host chooses by UI framework. An editor binding project states its engine once, as
 `<EditorEngine>Wpf</EditorEngine>` or `<EditorEngine>Avalonia</EditorEngine>`.
+
+### UI-framework-neutral
+
+A package or type is **UI-framework-neutral** when it references no UI framework, so a host on any UI framework, or on
+none, can take it. The packages with a `.Wpf` or `.Avalonia` suffix are the ones that name a framework, and every
+other package is neutral.
 
 ### Workspace
 

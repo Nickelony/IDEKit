@@ -62,7 +62,7 @@
 	</ItemGroup>
 
 	<!--
-		Host-agnostic guard: a package on the host-agnostic list must not gain a UI-framework dependency, move
+		UI-framework-neutral guard: a package on the UI-framework-neutral list must not gain a UI-framework dependency, move
 		to a -windows TFM, or reference a package on the WPF-typed or Avalonia-typed list.
 	-->
 	<PropertyGroup>
@@ -76,23 +76,23 @@
 	<Target Name="GuardHostAgnosticPackages" BeforeTargets="CoreCompile" Condition="$(HostAgnosticPackageNames.Contains(';$(MSBuildProjectName);'))">
 		<Error
 			Condition="'$(UseWPF)' == 'true' or '$(UseWindowsForms)' == 'true'"
-			Text="'$(MSBuildProjectName)' is declared host-agnostic and must not enable WPF or Windows Forms."
+			Text="'$(MSBuildProjectName)' is declared UI-framework-neutral and must not enable WPF or Windows Forms."
 		/>
 		<Error
 			Condition="$(TargetFramework.Contains('-windows'))"
-			Text="'$(MSBuildProjectName)' is declared host-agnostic and must not target a -windows framework."
+			Text="'$(MSBuildProjectName)' is declared UI-framework-neutral and must not target a -windows framework."
 		/>
 		<Error
 			Condition="$(WpfTypedPackageNames.Contains(';%(ProjectReference.Filename);'))"
-			Text="'$(MSBuildProjectName)' is declared host-agnostic and must not reference '%(ProjectReference.Filename)', which is a WPF-typed package."
+			Text="'$(MSBuildProjectName)' is declared UI-framework-neutral and must not reference '%(ProjectReference.Filename)', which is a WPF-typed package."
 		/>
 		<Error
 			Condition="$(AvaloniaTypedPackageNames.Contains(';%(ProjectReference.Filename);'))"
-			Text="'$(MSBuildProjectName)' is declared host-agnostic and must not reference '%(ProjectReference.Filename)', which is an Avalonia-typed package."
+			Text="'$(MSBuildProjectName)' is declared UI-framework-neutral and must not reference '%(ProjectReference.Filename)', which is an Avalonia-typed package."
 		/>
 		<Error
 			Condition="$(UiFrameworkPackageNames.Contains(';%(PackageReference.Identity);'))"
-			Text="'$(MSBuildProjectName)' is declared host-agnostic and must not reference '%(PackageReference.Identity)', a UI-framework package."
+			Text="'$(MSBuildProjectName)' is declared UI-framework-neutral and must not reference '%(PackageReference.Identity)', a UI-framework package."
 		/>
 	</Target>
 

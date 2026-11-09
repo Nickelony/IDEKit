@@ -5,7 +5,8 @@ using System.Windows.Input;
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 /// <summary>
-/// Adapts WPF key events to the toolkit-neutral <see cref="IKeyBindingDispatcher"/>, which a single dispatcher and a dispatcher chain both implement.
+/// Adapts WPF key events to the UI-framework-neutral <see cref="IKeyBindingDispatcher"/>, which a single dispatcher and a dispatcher chain
+/// both implement.
 /// </summary>
 public static class KeyBindingDispatcherExtensions
 {

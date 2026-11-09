@@ -4,7 +4,8 @@ using Avalonia.Input;
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
 /// <summary>
-/// Converts Avalonia <see cref="Key"/> values and modifier flags to the toolkit-neutral <see cref="KeyCode"/> and <see cref="KeyModifiers"/> values.
+/// Converts Avalonia <see cref="Key"/> values and modifier flags to the UI-framework-neutral <see cref="KeyCode"/>
+/// and <see cref="KeyModifiers"/> values.
 /// </summary>
 /// <remarks>
 /// <include file="../../../../shared/docs/KeyCodeConversion.xml" path="doc/members/member[@name='KeyCodeConversion.Remarks']/*"/>

@@ -42,7 +42,7 @@ internal static class MarkdownLayout
 	/// </returns>
 	/// <remarks>
 	/// The scales are the theme's heading font-size multipliers, one per heading level starting at level one, and an empty
-	/// list uses the body font size. The scale lookup and the rule that the last scale serves every deeper level are toolkit-neutral and defined
+	/// list uses the body font size. The scale lookup and the rule that the last scale serves every deeper level are UI-framework-neutral and defined
 	/// once for every editor binding.
 	/// </remarks>
 	internal static double GetHeadingFontSize(double bodyFontSize, IReadOnlyList<double> scales, int level, double upperBound)

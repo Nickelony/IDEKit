@@ -7,7 +7,7 @@ namespace Nickelony.Testing;
 /// without real keyboard input.
 /// </summary>
 /// <remarks>
-/// It lives in the WPF-only folder of the shared test support, so the toolkit-free helpers beside it stay free of WPF types.
+/// It lives in the WPF-only folder of the shared test support, so the UI-framework-neutral helpers beside it stay free of WPF types.
 /// </remarks>
 internal sealed class FakeKeyboardDevice : KeyboardDevice
 {

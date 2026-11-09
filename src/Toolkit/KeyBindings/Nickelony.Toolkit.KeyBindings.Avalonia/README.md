@@ -48,7 +48,7 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
   too, and `IsAltGr` applies the same test to a key event that you read yourself.
 - **The guide owns the details.** The [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat) describes what the gate admits and forgets, how AltGr is
   detected on each platform, and what a held key does to a chord that repeats its stroke.
-- **No display formatter.** Display text is toolkit-free: use the neutral `KeyDisplayTextFormatter`, or a
+- **No display formatter.** Display text is UI-framework-neutral: use the neutral `KeyDisplayTextFormatter`, or a
   `DesktopKeyDisplayTextFormatter` over a `KeyDisplayProfile` preset, through `KeyBindingServiceOptions.DisplayTextFormatter`.
 
 The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md) owns

@@ -226,23 +226,23 @@ names the package a common host references. Each package name links to its folde
 
 ### CodeKit
 
-| Group | Packages | Purpose |
+| Area | Packages | Purpose |
 |---|---|---|
 | **Text model** (no references) | [`Nickelony.CodeKit.Text`](src/CodeKit/Nickelony.CodeKit.Text/) | Text snapshots, ranges and positions, the offset-based edit kernel, line diffing, identifier boundaries, and diagnostic spans, for any code editor. |
-| **Foundations** (UI-framework-free) | [`Nickelony.CodeKit.Editor`](src/CodeKit/Nickelony.CodeKit.Editor/), [`Nickelony.CodeKit.LanguageFeatures`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures/), [`Nickelony.CodeKit.LanguageFeatures.Controllers`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/), [`Nickelony.CodeKit.Markdown`](src/CodeKit/Nickelony.CodeKit.Markdown/), [`Nickelony.CodeKit.TextMate`](src/CodeKit/Nickelony.CodeKit.TextMate/), [`Nickelony.CodeKit.Documents`](src/CodeKit/Nickelony.CodeKit.Documents/), [`Nickelony.CodeKit.Documents.Views`](src/CodeKit/Nickelony.CodeKit.Documents.Views/) | Editor primitives, editor contracts, document store, and optional document-view coordination. Reusable from any UI toolkit. |
+| **Foundations** (UI-framework-neutral) | [`Nickelony.CodeKit.Editor`](src/CodeKit/Nickelony.CodeKit.Editor/), [`Nickelony.CodeKit.LanguageFeatures`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures/), [`Nickelony.CodeKit.LanguageFeatures.Controllers`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/), [`Nickelony.CodeKit.Markdown`](src/CodeKit/Nickelony.CodeKit.Markdown/), [`Nickelony.CodeKit.TextMate`](src/CodeKit/Nickelony.CodeKit.TextMate/), [`Nickelony.CodeKit.Documents`](src/CodeKit/Nickelony.CodeKit.Documents/), [`Nickelony.CodeKit.Documents.Views`](src/CodeKit/Nickelony.CodeKit.Documents.Views/) | Editor primitives, editor contracts, document store, and optional document-view coordination. Reusable from any UI toolkit. |
 | **Editor bindings** | [`Nickelony.CodeKit.Editor.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/), [`Nickelony.CodeKit.LanguageFeatures.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/), [`Nickelony.CodeKit.Editor.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/), [`Nickelony.CodeKit.LanguageFeatures.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/) | Editor UI bindings: editing, documents, status, and the language-feature controllers, for WPF (AvalonEdit) and cross-platform Avalonia (AvaloniaEdit). |
 | **Optional integrations** | [`Nickelony.CodeKit.Markdown.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf/), [`Nickelony.CodeKit.TextMate.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf/), [`Nickelony.CodeKit.Markdown.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/), [`Nickelony.CodeKit.TextMate.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/) | Leaf packages for a specific feature; each is optional. |
 
 ### Lsp
 
-| Group | Packages | Purpose |
+| Area | Packages | Purpose |
 |---|---|---|
 | **Protocol** (no references) | [`Nickelony.Lsp.Protocol`](src/Lsp/Nickelony.Lsp.Protocol/) | The message types of the Language Server Protocol and the serializer options that read and write them, for a client or a server. |
 | **Language-server packages** | [`Nickelony.Lsp.Provider.Abstractions`](src/Lsp/Nickelony.Lsp.Provider.Abstractions/), [`Nickelony.Lsp.Client`](src/Lsp/Nickelony.Lsp.Client/), [`Nickelony.Lsp.Provider`](src/Lsp/Nickelony.Lsp.Provider/), [`Nickelony.Lsp.Lua`](src/Lsp/Nickelony.Lsp.Lua/), [`Nickelony.Lsp.Roslyn`](src/Lsp/Nickelony.Lsp.Roslyn/) | The provider contract, an LSP client, a provider framework, a Lua provider, and a Roslyn provider for C# and Visual Basic. |
 
 ### Toolkit
 
-| Group | Packages | Purpose |
+| Area | Packages | Purpose |
 |---|---|---|
 | **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.Commands`](src/Toolkit/Commands/Nickelony.Toolkit.Commands/), [`Nickelony.Toolkit.Commands.Mcp`](src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/), [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Typed commands with JSON arguments, a generated parameter schema and a runner, an MCP server that lets a local AI agent run them, and key bindings with a key-binding catalog, persisted overrides, validation, rebinding, and key dispatch, for any application with a command surface. |
 | **Quick pick** (UI-framework-neutral) | [`Nickelony.Toolkit.QuickPick`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/), [`Nickelony.Toolkit.QuickPick.Wpf`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/), [`Nickelony.Toolkit.QuickPick.Avalonia`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/), [`Nickelony.Toolkit.QuickPick.Files`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/), [`Nickelony.Toolkit.QuickPick.Commands`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/), [`Nickelony.Toolkit.FuzzyMatching`](src/Toolkit/Nickelony.Toolkit.FuzzyMatching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, the file list of a quick open, the commands of a catalog as a palette, and the fuzzy matching it ranks with. |
@@ -251,9 +251,9 @@ names the package a common host references. Each package name links to its folde
 
 ### Package notes and non-goals
 
-- **Packages without a `.Wpf` or `.Avalonia` suffix are UI-framework-free.** They target `net8.0` and reference no
-  WPF or AvalonEdit types, and `Directory.Build.targets` fails the build of one that gains a UI-framework
-  dependency.
+- **Packages without a `.Wpf` or `.Avalonia` suffix are UI-framework-neutral.** They target `net8.0` and
+  reference no WPF or AvalonEdit types, and `Directory.Build.targets` fails the build of one that gains a
+  UI-framework dependency.
 - **The AvalonEdit and AvaloniaEdit bindings reuse the `Nickelony.CodeKit.Editor` and
   `Nickelony.CodeKit.LanguageFeatures` slices.**
   The [editor-binding guide](docs/EditorBindingGuide.md) names those slices and the pieces each binding writes.
@@ -300,7 +300,7 @@ prefix; any other name is a NuGet package, and `Logging` stands for
 ```
 CodeKit packages:
   CodeKit.Text                          no references
-  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AtomicFiles, Toolkit.LocalPaths, Toolkit.WorkspaceState (UI-framework-free)
+  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AtomicFiles, Toolkit.LocalPaths, Toolkit.WorkspaceState (UI-framework-neutral)
   CodeKit.LanguageFeatures              -> CodeKit.Text
   CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   CodeKit.Markdown                      -> CodeKit.Text, CodeKit.Editor, Markdig, Logging
@@ -332,12 +332,12 @@ Toolkit UI-dispatcher packages:
   Toolkit.AsyncCoordination.Avalonia    -> Toolkit.AsyncCoordination, Avalonia
 
 Toolkit key-binding packages:
-  Toolkit.KeyBindings                   -> Logging (UI-framework-free)
+  Toolkit.KeyBindings                   -> Logging (UI-framework-neutral)
   Toolkit.KeyBindings.Wpf               -> Toolkit.KeyBindings (WPF)
   Toolkit.KeyBindings.Avalonia          -> Toolkit.KeyBindings, Avalonia
 
 Toolkit quick-pick packages:
-  Toolkit.QuickPick                     -> Toolkit.FuzzyMatching, Toolkit.AsyncCoordination (UI-framework-free)
+  Toolkit.QuickPick                     -> Toolkit.FuzzyMatching, Toolkit.AsyncCoordination (UI-framework-neutral)
   Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination (WPF)
   Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Avalonia
   Toolkit.QuickPick.Files               -> Toolkit.FileWatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths

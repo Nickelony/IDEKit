@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 
 /// <summary>
-/// A toolkit-neutral UI dispatcher: the interface that code uses to marshal work onto the UI thread without referencing a toolkit's dispatcher type.
+/// A UI-framework-neutral dispatcher: the interface that code uses to marshal work onto the UI thread without referencing the dispatcher type
+/// of a UI framework.
 /// </summary>
 /// <remarks>
 /// The WPF and Avalonia adapter packages wrap the dispatcher of their toolkit, so a consumer can configure a component with one dispatcher value;
