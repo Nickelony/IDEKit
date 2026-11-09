@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.Commands.Tests;
 
 [TestClass]
@@ -81,7 +83,7 @@ public sealed class CommandDescriptorTests
 
 		Assert.AreEqual(CommandDescriptor.MaxIdLength, longest.Id.Length);
 		Assert.AreEqual("id", exception.ParamName);
-		Assert.Contains("256", exception.Message);
+		Assert.Contains(CommandDescriptor.MaxIdLength.ToString(CultureInfo.InvariantCulture), exception.Message);
 	}
 
 	[TestMethod]
