@@ -6,12 +6,19 @@ namespace Nickelony.Toolkit.FileWatching.Tests;
 [TestClass]
 public sealed class FileSnapshotWalkerTests
 {
-	private static FileSnapshotWalker CreateWalker(string root, params FileWatchSpecification[] specifications)
+	private static FileSnapshotWalker CreateWalker(string root, params FileWatchSpecification[] specifications) =>
+		CreateWalker(root, TestPaths.PathComparison, specifications);
+
+	private static FileSnapshotWalker CreateWalker(
+		string root,
+		LocalPathComparisonPolicy pathComparison,
+		params FileWatchSpecification[] specifications
+	)
 	{
 		return new(
 			rootFolderPath: LocalPath.Normalize(root),
 			watchSpecifications: specifications,
-			pathComparison: TestPaths.PathComparison,
+			pathComparison,
 			logger: NullLogger.Instance
 		);
 	}
@@ -112,6 +119,42 @@ public sealed class FileSnapshotWalkerTests
 		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk(CancellationToken.None);
 
 		Assert.AreEqual(LocalPath.Normalize(Path.Combine(folder.Path, "root.txt")), Assert.ContainsSingle(snapshot.Keys));
+	}
+
+	[TestMethod]
+	public void Walk_WithACaseSensitivePolicy_SelectsOnlyTheFilesWhoseNameMatchesInCase()
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+
+		File.WriteAllText(Path.Combine(folder.Path, "lower.cs"), "one");
+		File.WriteAllText(Path.Combine(folder.Path, "upper.CS"), "two");
+
+		FileSnapshotWalker walker = CreateWalker(
+			folder.Path,
+			LocalPathComparisonPolicy.CaseSensitive,
+			new FileWatchSpecification("*.CS", IncludeSubdirectories: false)
+		);
+
+		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk(CancellationToken.None);
+
+		Assert.AreEqual(LocalPath.Normalize(Path.Combine(folder.Path, "upper.CS")), Assert.ContainsSingle(snapshot.Keys));
+	}
+
+	[TestMethod]
+	public void Walk_WithACaseInsensitivePolicy_SelectsTheFilesWhateverTheirCasing()
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+
+		File.WriteAllText(Path.Combine(folder.Path, "lower.cs"), "one");
+		File.WriteAllText(Path.Combine(folder.Path, "upper.CS"), "two");
+
+		FileSnapshotWalker walker = CreateWalker(
+			folder.Path,
+			LocalPathComparisonPolicy.CaseInsensitive,
+			new FileWatchSpecification("*.CS", IncludeSubdirectories: false)
+		);
+
+		Assert.HasCount(2, walker.Walk(CancellationToken.None));
 	}
 
 	[TestMethod]

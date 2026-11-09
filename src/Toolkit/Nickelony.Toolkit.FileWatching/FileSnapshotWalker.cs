@@ -254,12 +254,11 @@ internal sealed class FileSnapshotWalker
 	}
 
 	// Enumerates the files that match a simple wildcard filter with the filtering Directory.EnumerateFiles applies,
-	// and reads each file's length and last write time from the directory entry instead of statting the path.
+	// and reads each file's length and last write time from the directory entry instead of statting the path. The
+	// casing follows the path comparison policy, the same rule the specification's own matcher applies.
 	private FileSystemEnumerable<WalkedFile> EnumerateFiles(string filter, EnumerationOptions enumerationOptions)
 	{
-		bool ignoreCase =
-			enumerationOptions.MatchCasing == MatchCasing.CaseInsensitive
-			|| (enumerationOptions.MatchCasing == MatchCasing.PlatformDefault && IsPlatformCaseInsensitive);
+		bool ignoreCase = _pathComparison.IgnoreCase;
 
 		return new FileSystemEnumerable<WalkedFile>(
 			_rootFolderPath,
@@ -271,13 +270,6 @@ internal sealed class FileSnapshotWalker
 				!entry.IsDirectory && FileSystemName.MatchesSimpleExpression(filter, entry.FileName, ignoreCase),
 		};
 	}
-
-	private static bool IsPlatformCaseInsensitive =>
-		OperatingSystem.IsWindows()
-		|| OperatingSystem.IsMacOS()
-		|| OperatingSystem.IsIOS()
-		|| OperatingSystem.IsTvOS()
-		|| OperatingSystem.IsMacCatalyst();
 
 	// A literal, non-recursive specification addresses one path, which is read with a stat because no enumeration produced it.
 	private void AddSinglePath(Dictionary<string, FileSnapshotEntry> snapshot, string path)

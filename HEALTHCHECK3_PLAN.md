@@ -73,7 +73,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 
 ## Batch 2 - Code fixes and hygiene
 
-- [ ] **2.1 (LF-21)** Apply D5 in `FileSnapshotWalker` (`EnumerationOptions.MatchCasing` and `EnumerateFiles`), delete
+- [x] **2.1 (LF-21)** Apply D5 in `FileSnapshotWalker` (`EnumerationOptions.MatchCasing` and `EnumerateFiles`), delete
   `IsPlatformCaseInsensitive`, and add a test that a case-sensitive policy on Windows walks only the exact-case match.
   Fix any guide sentence the change makes wrong.
 - [ ] **2.2 (LF-22)** Delete the null check of the struct `pathComparison` in `FileSnapshotDiffer` and its `<exception>`.
