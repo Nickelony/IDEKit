@@ -51,8 +51,7 @@ var inUserData = WorkspaceStateStore.CreateInUserData(rootFolder, userDataFolder
   the folder. A host that keeps the folder inside the workspace also ignores it in version control.
 
 Pass one `LocalPathComparisonPolicy` to every component that compares paths, as the
-[local-path rules](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.LocalPaths/README.md)
-say, and the store with them.
+[local paths guide](LocalPathsGuide.md) says, and the store with them.
 
 ## Keys
 

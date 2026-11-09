@@ -52,6 +52,8 @@ page. The README of a package that a host uses directly gives its install comman
   [Documents package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
 - To keep the open tabs, the layout or the bookmarks of a project folder in one state folder and not in a file beside
   each document, read the [workspace state guide](WorkspaceStateGuide.md).
+- To give a file path one spelling and one identity, compare paths by a case rule and convert them to `file:` URIs,
+  read the [local paths guide](LocalPathsGuide.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the
   [Client package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md).
 - To read or write the LSP messages in a client or a server, read the
@@ -88,7 +90,5 @@ page. The README of a package that a host uses directly gives its install comman
 - The [Roslyn design note](RoslynProviderDesign.md) explains why C# and Visual Basic share one package.
 - The [key binding context design](KeyBindingContextDesign.md) explains the design of context-scoped key bindings.
 - The [documentation style guide](DocStyleGuide.md) shows the documentation rules as before-and-after pairs.
-- The [LocalPaths package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.LocalPaths/README.md)
-  covers normalizing, comparing and testing local paths, their casing on disk, and file-URI conversion.
 - The [TextFiles package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/README.md)
   covers strict text-file encoding with a byte-order mark and an ordered list of candidate encodings.

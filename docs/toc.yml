@@ -26,6 +26,8 @@
       href: AtomicFilesGuide.md
     - name: Workspace state
       href: WorkspaceStateGuide.md
+    - name: Local paths
+      href: LocalPathsGuide.md
     - name: Subprocess
       href: SubprocessGuide.md
     - name: Commands
