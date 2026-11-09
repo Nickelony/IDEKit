@@ -278,9 +278,48 @@ write today, a payload of a host's own type still serializes through the same op
 **P4 · feature**
 
 `RequestAttemptRunner` (Provider) reads `LanguageServerFeatureProviderOptions.RequestTimeout` and calls
-`CancelAfter`. Inject `TimeProvider` the way `FileChangeDebouncer` does.
+`CancelAfter`. `ProviderContext.TimeProvider` already drives the retry delays of `PerDocumentRequestCoordinator`,
+so the runner can create its timeout source over the same provider.
 
 Done when a test drives a request timeout with a fake `TimeProvider` without real waiting.
+
+### CLIENT-49 - Read a protocol range without a `JsonDocument`
+**P4 · perf · measurement-gated**
+
+`RangePayloadJsonConverter.Read` parses each range into a `JsonDocument` before it reads the two positions. The
+completion converters deserialize every text-edit range of an item from an element that is already parsed, so a
+long completion list parses each of its ranges twice. A forward read of `start` and `end` on the
+`Utf8JsonReader` keeps the same errors without the document. Trigger: a profile of a 5,000-item completion list
+that shows the range reads.
+
+Done when the converter reads forward-only, the malformed-range rows of the protocol suite still fail with
+`JsonException`, and a measurement shows the gain.
+
+### CLIENT-50 - One coalescing stage for published diagnostics
+**P4 · refactor · trigger-gated**
+
+`DiagnosticsCoalescer` keeps the newest payload per connection generation and document on one drain worker, and
+`SequentialDiagnosticsSubscriberSet` then keeps the newest payload per document again for each subscriber on its
+own drain. Both stages coalesce on the same document key, so the first one buys little beyond the generation
+check, while it costs a stage of `ClientTeardown` and a drain of `ServerMessageRouter.IsDrained`. Moving the
+generation check into the subscriber queues removes the stage. The two drains and their teardown order make this
+a concurrency change, so it waits for a change that touches diagnostics delivery.
+
+Done when published diagnostics pass one coalescing stage, a stale generation is still dropped, and the
+diagnostics and teardown suites pass unchanged.
+
+### CLIENT-51 - Restart an unresponsive server without the graceful shutdown wait
+**P3 · feature**
+
+A restart, such as the one the provider requests after consecutive request timeouts, detaches the active session
+in `StartupCoordinator` and disposes it under the start lock. The disposal runs the graceful teardown: the
+`shutdown` request up to `ShutdownRequestTimeout`, the `exit` notification, and the wait for the process to exit
+before `SessionTeardown` kills it. A server that has stopped answering makes every caller queued behind the
+restart wait that whole budget. A restart whose cause is an unresponsive server can skip the `shutdown` request
+and kill the process at once.
+
+Done when a restart after consecutive timeouts against a fake server that never answers starts the new session
+without the shutdown wait, and a restart of a responsive server still sends `shutdown` and `exit`.
 
 ## Nickelony.Lsp.Provider
 
@@ -420,6 +459,17 @@ constructor accept `null` for them. A caller that passes both factories compiles
 Done when a supervisor built without factories watches a real folder, covered by a test, and the guide example
 drops the two lambdas.
 
+### PROVIDER-61 - Replay a request-leased document after a connection boundary
+**P4 · test**
+
+`TrackedDocumentSet.MarkAllClosedForRestart` reopens only the records that hold an open lease. A record that only a
+running request's temporary lease keeps tracked is marked closed and is not replayed, so when that request retries
+on the new connection, the server may not hold the document it asks about. Read only, not reproduced: the retry may
+synchronize the record before it sends. A test settles it.
+
+Done when a test restarts the connection while a request on a document without an open lease is in flight, and
+the retried request reaches a server that holds the document, or the test shows that it already does.
+
 ## Nickelony.Lsp.Lua
 
 ### LUA-1 - Workspace-edit resource operations
@@ -507,7 +557,11 @@ Done when a measurement of the copy cost on a large document decides whether a s
 A new package `Nickelony.Lsp.Server` would reference `Nickelony.Lsp.Protocol` and not `Nickelony.Lsp.Client`. It could
 implement the same `Nickelony.CodeKit.LanguageFeatures` contracts an in-process provider does, so one provider serves a
 host's editor and VS Code. The protocol converters were built for reading, so a server that writes the messages needs a
-test of the written JSON of each message type first.
+test of the written JSON of each message type first. Some writers produce shapes the specification does not allow:
+`HoverResponseJsonConverter` writes several fragments as an array of `MarkupContent` and an empty hover as `{}`
+without `contents`, `SignatureHelpProviderCapabilityJsonConverter` writes a boolean where the specification takes
+only an options object, and `ResolvableProviderCapabilityJsonConverter` writes a boolean that drops
+`resolveProvider`.
 
 Done when a provider written against the contracts answers both an in-process editor and an LSP client over stdio, and
 tests write each message type that the server sends and compare the JSON.
@@ -2326,3 +2380,17 @@ specification; `StopGate` sits in the `Requests` namespace although it gates own
 rename is a breaking change for no defect.
 
 Done when the names say what the types do and the retirement route has run.
+
+### V2-10 - Fold the call order of the provider into the document lanes
+**P4 · refactor**
+
+The synchronizer's calls (open, update, close, save, rename) take a place in `CallOrderTracker` when they are
+called, because each waits for the connection before it joins its document's lane in `DocumentOperationScheduler`.
+Without the place, an open and a close of one document called in that order could join the lane close first, and
+the server would get the close of a document it never opened. The lanes keep the order from the moment a call
+joins them, so each path has two order structures. Joining the lane when the call is made, before the
+connection wait, would leave one. Decide first whether a lane entry that waits for the connection should hold
+back a request on the same document, as a barrier, or let it run past.
+
+Done when the lanes alone order the calls of a path, `CallOrderTracker` is deleted, and the ordering tests of
+the synchronizer pass unchanged.
