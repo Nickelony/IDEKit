@@ -378,4 +378,71 @@ public sealed class StartupCoordinatorTests
 		Assert.Contains("exited with code", failure.Message);
 		Assert.IsNull(host.State.ActiveSession);
 	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task EnsureStartedAsync_WhenAFailureThatIsNoConnectionLossIsFollowedByTheExit_ReturnsThatFailureAndNotAConnectionLoss()
+	{
+		using Process process = ProcessTestHelpers.StartDisposableProcess();
+		var serverRejection = new InvalidOperationException("The server rejected the initialize request.");
+
+		var connection = new RecordingLanguageServerConnection(Stream.Null, Stream.Null, process);
+
+		ClientCollaboratorTestHost host = CreateHost(
+			new RecordingLanguageServerTransport((_, _) => Task.FromResult<ILanguageServerConnection>(connection)),
+
+			testHooks: new LanguageServerClientTestHooks
+			{
+				// The process exits after the failure that ends the attempt, so the result must not depend on that timing.
+				SessionActivated = async cancellationToken =>
+				{
+					process.Kill();
+					await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+
+					throw serverRejection;
+				},
+			}
+		);
+
+		LanguageServerStartupResult result = await host
+			.Startup.EnsureStartedAsync(TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreSame(serverRejection, result.Exception);
+		Assert.IsNull(host.State.ActiveSession);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task EnsureStartedAsync_WhenDisposalEndsALostConnectionDuringTheHandshake_ReturnsANotReadyResultWithoutAFailure()
+	{
+		using Process process = ProcessTestHelpers.StartDisposableProcess();
+		var connection = new RecordingLanguageServerConnection(Stream.Null, Stream.Null, process);
+
+		ClientCollaboratorTestHost? host = null;
+
+		host = CreateHost(
+			new RecordingLanguageServerTransport((_, _) => Task.FromResult<ILanguageServerConnection>(connection)),
+
+			testHooks: new LanguageServerClientTestHooks
+			{
+				SessionActivated = cancellationToken =>
+				{
+					_ = host!.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+					throw new IOException("The connection was closed by the disposal.");
+				},
+			}
+		);
+
+		LanguageServerStartupResult result = await host
+			.Startup.EnsureStartedAsync(TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Exception, "A call that disposal ended reports no failure.");
+		Assert.IsNull(host.State.ActiveSession);
+	}
 }

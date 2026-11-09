@@ -167,6 +167,55 @@ public sealed class DocumentNotificationSenderTests
 	}
 
 	[TestMethod]
+	public async Task SendAsync_ForAnOpenWithACanceledToken_StillSendsDidOpenWithoutTheToken()
+	{
+		bool tokenCouldBeCanceled = true;
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+
+			SendNotificationHandler = (_, _, cancellationToken) =>
+			{
+				tokenCouldBeCanceled = cancellationToken.CanBeCanceled;
+				return Task.CompletedTask;
+			},
+		};
+
+		DocumentNotificationSender sender = CreateSender(client);
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		bool delivered = await sender.SendAsync(
+			new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, CreateDocument()),
+			cancellation.Token
+		);
+
+		Assert.IsTrue(delivered);
+		Assert.AreSequenceEqual(["textDocument/didOpen"], client.GetSentMethodNames());
+		Assert.IsFalse(tokenCouldBeCanceled, "A committed open reaches the connection whatever the caller does.");
+	}
+
+	[TestMethod]
+	public async Task SendAsync_ForAChangeWithACanceledToken_ThrowsAndSendsNothing()
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };
+
+		DocumentNotificationSender sender = CreateSender(client);
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		await Assert
+			.ThrowsAsync<OperationCanceledException>(() =>
+				sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, CreateDocument()), cancellation.Token)
+			);
+
+		Assert.IsEmpty(client.GetSentMethodNames());
+	}
+
+	[TestMethod]
 	public async Task SendAsync_ForAChangeUnderIncrementalSynchronization_SendsTheChangedRange()
 	{
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.Incremental };

@@ -71,6 +71,9 @@ internal sealed class DocumentNotificationSender
 			if (!SendsOpenAndClose)
 				return false;
 
+			// The tracker committed the open before this send, and a server that never saw it would get changes for a document it does not
+			// hold. The send waits only for the client to hand the message to the connection, so the token does not cancel it; a connection
+			// that ends fails it, and the caller's invalidation reopens the document on the next one.
 			await _client
 				.SendNotificationAsync(
 					LspMethodNames.DidOpen,
@@ -84,7 +87,7 @@ internal sealed class DocumentNotificationSender
 						)
 					),
 
-					cancellationToken
+					CancellationToken.None
 				)
 				.ConfigureAwait(false);
 

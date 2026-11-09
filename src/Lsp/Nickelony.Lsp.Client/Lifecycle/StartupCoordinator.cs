@@ -200,13 +200,7 @@ internal sealed class StartupCoordinator
 				await _testHooks.BeforeInitializeRequest(initializeTimeoutSource.Token).ConfigureAwait(false);
 
 			if (!await _handshake.RunAsync(session, initializeTimeoutSource.Token, effectiveCancellationToken).ConfigureAwait(false))
-			{
-				// The session was invalidated while the handshake completed, which is a lost connection or an exited server.
-				int? exitCode = await session.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false);
-
-				await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-				return LanguageServerStartupResult.Failed((Exception?)session.ServerOutputFailure ?? CreateStartupLoss(exitCode, cause: null));
-			}
+				return await FailInvalidatedHandshakeAsync(session).ConfigureAwait(false);
 
 			return LanguageServerStartupResult.Ready;
 		}
@@ -254,34 +248,59 @@ internal sealed class StartupCoordinator
 
 			_standardErrorReader.LogRecentContext(startedSession, sessionActivated ? "Initialization failure" : "Startup failure");
 
-			// The exit code is read before the teardown disposes the process. A lost connection closes a moment before its process reports the
-			// exit, so that case waits a short grace for the code.
-			int? exitCode = startedSession?.ProcessExitCode;
-			bool connectionLost = false;
-
-			if (startedSession is not null && ProtocolSender.IsConnectionOperationFailure(exception))
-			{
-				connectionLost = true;
-				exitCode ??= await startedSession.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false);
-			}
-
-			if (!sessionActivated && startedSession is not null)
-				await _sessionTeardown.DisposeSessionAsync(startedSession).ConfigureAwait(false);
-
-			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-
-			// A server that exceeded a bound ended its own session, so the loss the handshake met is the symptom and the bound is the cause.
-			// A server that exited, or whose connection was lost, reports the loss whether it came before or after the initialize request.
-			return LanguageServerStartupResult.Failed(
-				startedSession?.ServerOutputFailure
-					?? (connectionLost || exitCode is not null ? CreateStartupLoss(exitCode, cause: exception) : exception)
-			);
+			return await FailStartupAsync(exception, startedSession, sessionActivated).ConfigureAwait(false);
 		}
 		finally
 		{
 			initializeTimeout?.Dispose();
 			_startLock.Release();
 		}
+	}
+
+	// The session was invalidated while the handshake completed, which is a disposal, a bound the server exceeded, a lost connection or an
+	// exited server. Only a lost connection waits for the exit code, and never under a disposal.
+	private async Task<LanguageServerStartupResult> FailInvalidatedHandshakeAsync(ConnectionSession session)
+	{
+		ServerOutputLimitException? serverOutputFailure = session.ServerOutputFailure;
+		bool disposalEnded = _lifetime.IsDisposed;
+
+		int? exitCode = serverOutputFailure is null && !disposalEnded
+			? await session.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false)
+			: session.ProcessExitCode;
+
+		await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
+
+		return disposalEnded
+			? LanguageServerStartupResult.NotReady
+			: LanguageServerStartupResult.Failed((Exception?)serverOutputFailure ?? CreateStartupLoss(exitCode, cause: null));
+	}
+
+	private async Task<LanguageServerStartupResult> FailStartupAsync(Exception exception, ConnectionSession? startedSession, bool sessionActivated)
+	{
+		// The exit code is read before the teardown disposes the process. A lost connection closes a moment before its process reports the
+		// exit, so that case waits a short grace for the code, unless a bound the server exceeded or a disposal already explains the loss.
+		bool connectionLost = startedSession is not null && ProtocolSender.IsConnectionOperationFailure(exception);
+		bool disposalEnded = connectionLost && _lifetime.IsDisposed;
+
+		int? exitCode = startedSession?.ProcessExitCode;
+
+		if (startedSession is { ServerOutputFailure: null } && connectionLost && !disposalEnded && exitCode is null)
+			exitCode = await startedSession.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false);
+
+		if (!sessionActivated && startedSession is not null)
+			await _sessionTeardown.DisposeSessionAsync(startedSession).ConfigureAwait(false);
+
+		await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
+
+		if (disposalEnded)
+			return LanguageServerStartupResult.NotReady;
+
+		// A server that exceeded a bound ended its own session, so the loss the handshake met is the symptom and the bound is the cause.
+		// A connection that was lost reports the loss whether it came before or after the initialize request. A server's error answer
+		// stays that answer even when the process exits afterwards.
+		return LanguageServerStartupResult.Failed(
+			startedSession?.ServerOutputFailure ?? (connectionLost ? CreateStartupLoss(exitCode, cause: exception) : exception)
+		);
 	}
 
 	private static LanguageServerConnectionUnavailableException CreateStartupLoss(int? exitCode, Exception? cause)

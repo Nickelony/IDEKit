@@ -192,8 +192,8 @@ already started runs to completion, and a server message that arrives after comp
 
 A server that answers a request with the `RequestCancelled` error (`-32800`) while the caller did not cancel it surfaces
 as `LanguageServerRequestRejectedException` with that code, although StreamJsonRpc completes such a request as a
-canceled task. The provider's request runner retries it like `ContentModified`, and the caller's own cancellation
-still throws `OperationCanceledException`.
+canceled task. The provider's request runner answers it with the fallback value, as it does `ContentModified`, and
+the per-document refreshes retry it. The caller's own cancellation still throws `OperationCanceledException`.
 
 ### `SettingsSnapshotCache`
 
@@ -686,8 +686,8 @@ first rejects a stale payload. Semantic tokens pass the last two stages.
    payload only while no version is cached.
 
 A rejected payload raises no `DiagnosticsUpdated`. `InvalidateServerSynchronization` and `MarkServerContentUnknown`
-reset the cached versions, so the next payload is accepted whatever version it reports. An unchanged pull report advances the stored result
-id only while the tracked version still equals the snapshot version.
+reset the cached versions, so the next payload is accepted whatever version it reports. An unchanged pull report
+advances the stored result id only while the tracked version still equals the snapshot version.
 
 ### Request leases, deferred closes, and restart replay
 

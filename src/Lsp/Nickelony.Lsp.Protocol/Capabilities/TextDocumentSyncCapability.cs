@@ -18,7 +18,8 @@ public readonly record struct TextDocumentSyncCapability(TextDocumentSyncKind Ki
 	/// sends no open and close then. A number the reader does not recognize and a shape that is neither a number nor an object
 	/// read as <see cref="TextDocumentSyncKind.None"/>, so as <see langword="false"/> too. A read therefore never produces <see langword="null"/>.
 	/// Writing uses the number form when the number says what the member says and what <see cref="Save"/> states. The object form writes the member
-	/// only when it is not <see langword="null"/>, so a reader takes an object that left it unset as <see langword="false"/>.
+	/// only when it is not <see langword="null"/>, so a capability of a synchronizing kind that leaves it unset and states a <see cref="Save"/>
+	/// the number form does not say is written as an object that a reader takes as <see langword="false"/>. Set it to <see langword="true"/> there.
 	/// </remarks>
 	public bool? OpenClose { get; init; }
 

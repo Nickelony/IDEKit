@@ -67,6 +67,11 @@ internal sealed class ConnectionSession
 		}
 	}
 
+	/// <summary>
+	/// Reads the exit code of the owned server process now, so <see cref="ProcessExitCode"/> still reports it after the process is disposed.
+	/// </summary>
+	internal void CaptureProcessExitCode() => _ = ProcessExitCode;
+
 	/// <summary>Waits up to a bound for the owned server process to exit and returns its exit code.</summary>
 	/// <param name="timeout">The longest wait for a process that has not exited.</param>
 	/// <returns>The exit code, or <see langword="null"/> when the process did not exit within the bound or is not available.</returns>

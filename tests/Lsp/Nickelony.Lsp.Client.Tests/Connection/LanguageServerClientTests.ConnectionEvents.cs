@@ -46,7 +46,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ActiveSessionDisconnect_WhileRequestIsInFlight_FaultsOrCancelsPendingRequestAndMarksClientNotReady()
+	public async Task ActiveSessionDisconnect_WhileRequestIsInFlight_FailsPendingRequestWithConnectionUnavailableAndMarksClientNotReady()
 	{
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 

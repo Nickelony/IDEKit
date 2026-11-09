@@ -64,16 +64,21 @@ Everything else is in [Rejected](#rejected), with the reason.
   `CanceledRunningUpdate_ReopensTheDocumentOnTheNextSynchronization` to assert no second `didOpen` and a full-text
   `didChange`, and add a test that closes the last lease while an update is running and asserts the `didClose`. Update
   the provider internals page and the comments of the catch.
+  Status: review fix R1-4 applied in the batch 3 review-fix commit (an open is sent without the cancellation token).
 - [x] **1.2 (PR-1)** Apply D2 in `TextDocumentSyncCapabilityJsonConverter.ReadNumber`, update the number-form test rows
   and the `SupportsDidSave` bullet of `docs/ClientGuide.md`.
+  Status: review fix R1-6 applied in the batch 3 review-fix commit (the `OpenClose` remark).
 - [x] **1.3 (CL1, CL7, T4)** Apply D3 in `StartupCoordinator`. Assert the exception in `StartupCoordinatorTests` and in
   the real-process test, and correct `LanguageServerInternals.md` on when a failed startup session is disposed.
+  Status: review fixes R1-1..R1-3 applied in the batch 3 review-fix commit.
 - [x] **1.4 (CL2)** Add a fake-server test that answers a request with `-32800` while the caller's token is not
   canceled. If the client throws `OperationCanceledException`, apply D4; either way the test stays.
+  Status: review fix R1-5 applied in the batch 3 review-fix commit.
 - [x] **1.5 (T2)** `PerDocumentRequestCoordinator` waits its retry delays on the composition's `TimeProvider`, and its
   tests advance a fake time instead of sleeping.
 - [x] **1.6 (T3)** The disconnect-in-flight tests of `LanguageServerClientTests.ConnectionEvents` assert
   `LanguageServerConnectionUnavailableException` exactly.
+  Status: review fix R1-7 applied in the batch 3 review-fix commit.
 
 ## Batch 2 - Public surface, duplicates and structure
 
