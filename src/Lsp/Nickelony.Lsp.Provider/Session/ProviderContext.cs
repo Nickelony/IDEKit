@@ -54,7 +54,7 @@ internal sealed class ProviderContext(
 	/// <summary>Cuts server-supplied text to the length that one log line may carry, so a server cannot make the log grow without bound.</summary>
 	/// <param name="text">A title, label, name, URI or command that the server supplied, or <see langword="null"/>.</param>
 	/// <returns>
-	/// The text to log; it ends with a note of the cut when the text passed <see cref="ServerOutputOptions.MaxLoggedTextCharacters"/>.
+	/// The text to log; it ends with a note of the cut when the text passed <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>.
 	/// </returns>
 	internal string? CutServerText(string? text) => LoggedServerText.Cut(text, Options.ServerOutput.MaxLoggedTextCharacters);
 

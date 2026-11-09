@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>
 /// Passes the server's output through unchanged and throws a <see cref="ServerOutputLimitException"/> as soon as a frame announces more bytes
-/// than <see cref="ServerOutputOptions.MaxFrameBytes"/> allows, or announces its length in a form the stream cannot compare with the bound.
+/// than <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> allows, or announces its length in a form the stream cannot compare with the bound.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -136,7 +136,7 @@ internal sealed class FrameBoundedReadStream : Stream
 				throw Fail(
 					string.Create(
 						CultureInfo.InvariantCulture,
-						$"The header block of a language server frame passed {_maxFrameBytes} bytes without ending, which is the {nameof(ServerOutputOptions.MaxFrameBytes)} of {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
+						$"The header block of a language server frame passed {_maxFrameBytes} bytes without ending, which is the {nameof(LanguageServerOutputOptions.MaxFrameBytes)} of {nameof(LanguageServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
 					)
 				);
 			}
@@ -207,7 +207,7 @@ internal sealed class FrameBoundedReadStream : Stream
 		throw Fail(
 			string.Create(
 				CultureInfo.InvariantCulture,
-				$"The language server announced a frame of {frameBytes} bytes, past the {nameof(ServerOutputOptions.MaxFrameBytes)} of {_maxFrameBytes} bytes in {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
+				$"The language server announced a frame of {frameBytes} bytes, past the {nameof(LanguageServerOutputOptions.MaxFrameBytes)} of {_maxFrameBytes} bytes in {nameof(LanguageServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
 			)
 		);
 	}
@@ -217,7 +217,7 @@ internal sealed class FrameBoundedReadStream : Stream
 		return Fail(
 			string.Create(
 				CultureInfo.InvariantCulture,
-				$"The language server sent a Content-Length header {problem}, so the client cannot compare its frame with the {nameof(ServerOutputOptions.MaxFrameBytes)} of {_maxFrameBytes} bytes in {nameof(ServerOutputOptions)}; the session ended."
+				$"The language server sent a Content-Length header {problem}, so the client cannot compare its frame with the {nameof(LanguageServerOutputOptions.MaxFrameBytes)} of {_maxFrameBytes} bytes in {nameof(LanguageServerOutputOptions)}; the session ended."
 			)
 		);
 	}

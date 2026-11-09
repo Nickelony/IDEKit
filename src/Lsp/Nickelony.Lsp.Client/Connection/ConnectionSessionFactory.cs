@@ -133,7 +133,7 @@ internal sealed class ConnectionSessionFactory
 	/// <remarks>
 	/// A single undecodable server frame cannot fault the connection, and the handler leaves both streams open for the connection to release.
 	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session.
-	/// A frame past <see cref="ServerOutputOptions.MaxFrameBytes"/> faults the connection before the handler buffers its content.
+	/// A frame past <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> faults the connection before the handler buffers its content.
 	/// </remarks>
 	internal TolerantHeaderDelimitedMessageHandler CreateMessageHandler(
 		Stream writeStream,

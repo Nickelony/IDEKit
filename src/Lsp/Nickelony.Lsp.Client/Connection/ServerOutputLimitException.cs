@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Reports that a language server exceeded a bound of <see cref="ServerOutputOptions"/>, or sent a frame header that the bound
+/// Reports that a language server exceeded a bound of <see cref="LanguageServerOutputOptions"/>, or sent a frame header that the bound
 /// cannot be applied to, which ends its session.
 /// </summary>
 /// <remarks>

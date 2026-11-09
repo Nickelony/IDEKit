@@ -17,7 +17,7 @@ public sealed class ClientRpcTargetTests
 	{
 		private bool _gateOpen = true;
 
-		internal TestHost(LogLevel logLevel = LogLevel.Debug, ServerOutputOptions? serverOutput = null)
+		internal TestHost(LogLevel logLevel = LogLevel.Debug, LanguageServerOutputOptions? serverOutput = null)
 		{
 			Logger = new RecordingLogger(logLevel);
 
@@ -28,7 +28,7 @@ public sealed class ClientRpcTargetTests
 
 				options: LanguageServerClientOptions.Default with
 				{
-					ServerOutput = serverOutput ?? ServerOutputOptions.Default,
+					ServerOutput = serverOutput ?? LanguageServerOutputOptions.Default,
 				}
 			);
 
@@ -411,14 +411,14 @@ public sealed class ClientRpcTargetTests
 	[TestMethod]
 	public void LogMessage_PastTheLoggedTextBound_LogsTheCutTextAndStatesTheCut()
 	{
-		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { MaxLoggedTextCharacters = 10 });
+		using var fixture = new TestHost(serverOutput: LanguageServerOutputOptions.Default with { MaxLoggedTextCharacters = 10 });
 
 		fixture.Target.LogMessage(new WindowMessageParams(MessageType.Information, "0123456789-and-the-rest"));
 
 		Assert.Contains(
 			log =>
 				log.StartsWith("Info|[LS window/logMessage] 0123456789 [cut: 23 characters, ", StringComparison.Ordinal)
-				&& log.Contains(nameof(ServerOutputOptions.MaxLoggedTextCharacters) + " is 10]", StringComparison.Ordinal)
+				&& log.Contains(nameof(LanguageServerOutputOptions.MaxLoggedTextCharacters) + " is 10]", StringComparison.Ordinal)
 				&& !log.Contains("and-the-rest", StringComparison.Ordinal),
 
 			fixture.Logger.Logs,
@@ -429,7 +429,7 @@ public sealed class ClientRpcTargetTests
 	[TestMethod]
 	public void LogMessage_WithNoLoggedTextBound_LogsTheWholeText()
 	{
-		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { MaxLoggedTextCharacters = null });
+		using var fixture = new TestHost(serverOutput: LanguageServerOutputOptions.Default with { MaxLoggedTextCharacters = null });
 
 		string text = new('m', 200_000);
 
@@ -441,7 +441,7 @@ public sealed class ClientRpcTargetTests
 	[TestMethod]
 	public void RegisterCapability_PastTheLoggedTextBound_CutsTheNamesTheServerSent()
 	{
-		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { MaxLoggedTextCharacters = 8 });
+		using var fixture = new TestHost(serverOutput: LanguageServerOutputOptions.Default with { MaxLoggedTextCharacters = 8 });
 
 		fixture.Target.RegisterCapability(
 			new CapabilityRegistrationParams([new CapabilityRegistrationPayload("reg-1", "textDocument/some-very-long-method-name")])

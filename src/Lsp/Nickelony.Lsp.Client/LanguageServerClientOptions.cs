@@ -44,7 +44,7 @@ public sealed record LanguageServerClientOptions
 
 	private Func<JsonNode> _settingsFactory = s_defaultSettingsFactory;
 
-	private ServerOutputOptions _serverOutput = ServerOutputOptions.Default;
+	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
 
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
@@ -206,13 +206,15 @@ public sealed record LanguageServerClientOptions
 	/// </remarks>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
-	/// <summary>The bounds on what the server can make the client buffer or log; defaults to <see cref="ServerOutputOptions.Default"/>.</summary>
+	/// <summary>
+	/// The bounds on what the server can make the client buffer or log; defaults to <see cref="LanguageServerOutputOptions.Default"/>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A host that runs a server with unusually large answers
-	/// raises <see cref="ServerOutputOptions.MaxFrameBytes"/> here, or sets it to <see langword="null"/>.
+	/// raises <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> here, or sets it to <see langword="null"/>.
 	/// </remarks>
-	public ServerOutputOptions ServerOutput
+	public LanguageServerOutputOptions ServerOutput
 	{
 		get => _serverOutput;
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));

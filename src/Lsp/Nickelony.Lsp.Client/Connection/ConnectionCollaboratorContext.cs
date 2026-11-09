@@ -32,5 +32,5 @@ internal sealed record ConnectionCollaboratorContext(
 	string WorkspaceRootsDisplayText,
 	ClientLifetime Lifetime,
 	LanguageServerClientHooks Hooks,
-	ServerOutputOptions ServerOutput
+	LanguageServerOutputOptions ServerOutput
 );

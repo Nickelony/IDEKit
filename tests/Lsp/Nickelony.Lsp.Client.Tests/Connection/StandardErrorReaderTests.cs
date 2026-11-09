@@ -37,7 +37,7 @@ public sealed class StandardErrorReaderTests
 
 		await process.WaitForExitAsync().ConfigureAwait(false);
 
-		var fixture = new SessionTeardownTestHost(logger, serverOutput: ServerOutputOptions.Default with { MaxLoggedTextCharacters = 10 });
+		var fixture = new SessionTeardownTestHost(logger, serverOutput: LanguageServerOutputOptions.Default with { MaxLoggedTextCharacters = 10 });
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
 
 		await fixture.StandardErrorReader.Start(session).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
@@ -45,7 +45,7 @@ public sealed class StandardErrorReaderTests
 		Assert.Contains(
 			log =>
 				log.StartsWith("Debug|[LS stderr] 0123456789 [cut: ", StringComparison.Ordinal)
-				&& log.Contains(nameof(ServerOutputOptions.MaxLoggedTextCharacters) + " is 10]", StringComparison.Ordinal),
+				&& log.Contains(nameof(LanguageServerOutputOptions.MaxLoggedTextCharacters) + " is 10]", StringComparison.Ordinal),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -64,7 +64,7 @@ public sealed class StandardErrorReaderTests
 
 		await process.WaitForExitAsync().ConfigureAwait(false);
 
-		var fixture = new SessionTeardownTestHost(logger, serverOutput: ServerOutputOptions.Default with { MaxStandardErrorLineCharacters = 20 });
+		var fixture = new SessionTeardownTestHost(logger, serverOutput: LanguageServerOutputOptions.Default with { MaxStandardErrorLineCharacters = 20 });
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
 
 		ServerOutputLimitException? failure = null;
@@ -75,7 +75,7 @@ public sealed class StandardErrorReaderTests
 			.ConfigureAwait(false);
 
 		Assert.IsNotNull(failure);
-		Assert.Contains(nameof(ServerOutputOptions.MaxStandardErrorLineCharacters), failure.Message);
+		Assert.Contains(nameof(LanguageServerOutputOptions.MaxStandardErrorLineCharacters), failure.Message);
 		Assert.AreEqual("short", session.GetRecentStandardErrorSummary());
 	}
 
@@ -91,7 +91,7 @@ public sealed class StandardErrorReaderTests
 		var fixture = new SessionTeardownTestHost(
 			logger,
 
-			serverOutput: ServerOutputOptions.Default with
+			serverOutput: LanguageServerOutputOptions.Default with
 			{
 				MaxStandardErrorLineCharacters = null,
 				MaxLoggedTextCharacters = null,

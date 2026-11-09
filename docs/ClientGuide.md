@@ -280,7 +280,7 @@ await using var client = new LanguageServerClient(
 
 ## Bounds on server output
 
-A server decides how long its lines and its frames are, so `ServerOutputOptions`, which
+A server decides how long its lines and its frames are, so `LanguageServerOutputOptions`, which
 `LanguageServerClientOptions.ServerOutput` holds, bounds what the client buffers or logs for it:
 
 | Option | Bounds | Past the bound |
@@ -304,7 +304,7 @@ A server decides how long its lines and its frames are, so `ServerOutputOptions`
 - The client truncates no line and no frame in silence: it never answers a request with half of a frame, and it
   keeps no half of a line.
 - The next startup attempt creates a new session, so a server that always exceeds a bound ends each one. A host
-  that runs such a server raises the option, as the example of `ServerOutputOptions` shows.
+  that runs such a server raises the option, as the example of `LanguageServerOutputOptions` shows.
 - A host that drives a provider sets the same bounds in `LanguageServerFeatureProviderOptions.ServerOutput`, which
   the provider hands to the client it creates.
 

@@ -75,7 +75,7 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeout.get -
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeout.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeoutRestartThreshold.get -> int
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeoutRestartThreshold.init -> void
-Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerOutput.get -> Nickelony.Lsp.Client.ServerOutputOptions!
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerOutput.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerOutput.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile
 Nickelony.Lsp.Provider.LanguageServerProfile.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerProfile!

@@ -110,7 +110,7 @@ internal sealed class BoundedLineReader
 			throw new ServerOutputLimitException(
 				string.Create(
 					CultureInfo.InvariantCulture,
-					$"The language server wrote more than {maximum} characters of standard error without a line break, which is the {nameof(ServerOutputOptions.MaxStandardErrorLineCharacters)} of {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
+					$"The language server wrote more than {maximum} characters of standard error without a line break, which is the {nameof(LanguageServerOutputOptions.MaxStandardErrorLineCharacters)} of {nameof(LanguageServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
 				)
 			);
 		}

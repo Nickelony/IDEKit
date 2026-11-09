@@ -118,7 +118,7 @@ public sealed class DiagnosticsSourceTests
 		using var fixture = new SynchronizerTestHost(
 			providerOptions: LanguageServerFeatureProviderOptions.Default with
 			{
-				ServerOutput = ServerOutputOptions.Default with { MaxLoggedTextCharacters = 20 },
+				ServerOutput = LanguageServerOutputOptions.Default with { MaxLoggedTextCharacters = 20 },
 			},
 
 			logger: logger

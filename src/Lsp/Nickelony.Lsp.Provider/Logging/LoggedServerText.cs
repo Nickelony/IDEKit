@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Cuts server text to the length that <see cref="ServerOutputOptions.MaxLoggedTextCharacters"/> allows in one log line.</summary>
+/// <summary>Cuts server text to the length that <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/> allows in one log line.</summary>
 internal static class LoggedServerText
 {
 	/// <summary>Returns the text unchanged when it fits the bound, and its first characters followed by a note of the cut otherwise.</summary>
@@ -21,7 +21,7 @@ internal static class LoggedServerText
 
 		return string.Create(
 			CultureInfo.InvariantCulture,
-			$"{text.AsSpan(0, kept)} [cut: {text.Length} characters, {nameof(ServerOutputOptions.MaxLoggedTextCharacters)} is {limit}]"
+			$"{text.AsSpan(0, kept)} [cut: {text.Length} characters, {nameof(LanguageServerOutputOptions.MaxLoggedTextCharacters)} is {limit}]"
 		);
 	}
 }

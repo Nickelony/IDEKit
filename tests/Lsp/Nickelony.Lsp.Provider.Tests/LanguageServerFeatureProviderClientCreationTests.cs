@@ -113,7 +113,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	[TestMethod]
 	public void Constructor_HandsTheServerOutputBoundsOfTheProviderOptionsToTheClient()
 	{
-		ServerOutputOptions bounds = ServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = 123 };
+		LanguageServerOutputOptions bounds = LanguageServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = 123 };
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
@@ -133,7 +133,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	public void Constructor_WithoutProviderOptions_HandsTheDefaultServerOutputBoundsToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
-		Assert.AreSame(ServerOutputOptions.Default, RequireSpecification(provider).Options.ServerOutput);
+		Assert.AreSame(LanguageServerOutputOptions.Default, RequireSpecification(provider).Options.ServerOutput);
 	}
 
 	[TestMethod]

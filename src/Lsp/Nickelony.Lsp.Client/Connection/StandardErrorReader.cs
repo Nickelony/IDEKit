@@ -5,13 +5,14 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Reads the standard error of a language-server process into the debug log and the recent-line buffer of its session.</summary>
 /// <remarks>
 /// The session keeps the recent lines; this type only reads them and reports them when a connection failure path asks.
-/// A line past <see cref="ServerOutputOptions.MaxStandardErrorLineCharacters"/> ends the read and is reported to the handler the caller passes.
+/// A line past <see cref="LanguageServerOutputOptions.MaxStandardErrorLineCharacters"/> ends the read and is reported to the handler
+/// the caller passes.
 /// </remarks>
 internal sealed class StandardErrorReader
 {
 	private readonly ILogger _logger;
 	private readonly ClientLifetime _lifetime;
-	private readonly ServerOutputOptions _serverOutput;
+	private readonly LanguageServerOutputOptions _serverOutput;
 
 	/// <param name="context">The shared connection-collaborator context (logger, lifetime and the bounds on server output).</param>
 	internal StandardErrorReader(ConnectionCollaboratorContext context)

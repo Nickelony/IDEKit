@@ -16,7 +16,7 @@ public sealed record LanguageServerFeatureProviderOptions
 
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
-	private ServerOutputOptions _serverOutput = ServerOutputOptions.Default;
+	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
 
@@ -193,13 +193,13 @@ public sealed record LanguageServerFeatureProviderOptions
 
 	/// <summary>
 	/// The bounds on what the language server can make the client that the provider creates buffer or log;
-	/// defaults to <see cref="ServerOutputOptions.Default"/>.
+	/// defaults to <see cref="LanguageServerOutputOptions.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The provider also cuts the server text of its own log lines at <see cref="ServerOutputOptions.MaxLoggedTextCharacters"/>.
+	/// The provider also cuts the server text of its own log lines at <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>.
 	/// </remarks>
-	public ServerOutputOptions ServerOutput
+	public LanguageServerOutputOptions ServerOutput
 	{
 		get => _serverOutput;
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));

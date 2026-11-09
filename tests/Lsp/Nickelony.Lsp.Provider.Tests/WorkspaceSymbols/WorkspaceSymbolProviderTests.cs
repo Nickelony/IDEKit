@@ -539,7 +539,7 @@ public sealed class WorkspaceSymbolProviderTests
 
 			LanguageServerFeatureProviderOptions.Default with
 			{
-				ServerOutput = new ServerOutputOptions { MaxLoggedTextCharacters = 4 },
+				ServerOutput = new LanguageServerOutputOptions { MaxLoggedTextCharacters = 4 },
 			},
 
 			logger

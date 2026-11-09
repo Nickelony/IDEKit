@@ -66,7 +66,7 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.PathComparison.get -> Nickelony
 Nickelony.Lsp.Client.LanguageServerClientOptions.PathComparison.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
-Nickelony.Lsp.Client.LanguageServerClientOptions.ServerOutput.get -> Nickelony.Lsp.Client.ServerOutputOptions!
+Nickelony.Lsp.Client.LanguageServerClientOptions.ServerOutput.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!
 Nickelony.Lsp.Client.LanguageServerClientOptions.ServerOutput.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Threading.CancellationToken, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>!
 Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsFactory.init -> void
@@ -92,6 +92,16 @@ Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException
 Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException.LanguageServerConnectionUnavailableException() -> void
 Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException.LanguageServerConnectionUnavailableException(string? message) -> void
 Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException.LanguageServerConnectionUnavailableException(string? message, System.Exception? innerException) -> void
+Nickelony.Lsp.Client.LanguageServerOutputOptions
+Nickelony.Lsp.Client.LanguageServerOutputOptions.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerOutputOptions!
+Nickelony.Lsp.Client.LanguageServerOutputOptions.Equals(Nickelony.Lsp.Client.LanguageServerOutputOptions? other) -> bool
+Nickelony.Lsp.Client.LanguageServerOutputOptions.LanguageServerOutputOptions() -> void
+Nickelony.Lsp.Client.LanguageServerOutputOptions.MaxFrameBytes.get -> int?
+Nickelony.Lsp.Client.LanguageServerOutputOptions.MaxFrameBytes.init -> void
+Nickelony.Lsp.Client.LanguageServerOutputOptions.MaxLoggedTextCharacters.get -> int?
+Nickelony.Lsp.Client.LanguageServerOutputOptions.MaxLoggedTextCharacters.init -> void
+Nickelony.Lsp.Client.LanguageServerOutputOptions.MaxStandardErrorLineCharacters.get -> int?
+Nickelony.Lsp.Client.LanguageServerOutputOptions.MaxStandardErrorLineCharacters.init -> void
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException.ErrorCode.get -> int
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException.LanguageServerRequestRejectedException(int errorCode, string? message, System.Exception? innerException) -> void
@@ -152,16 +162,6 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceSymbols.get -
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceSymbols.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.TextDocumentSyncKind.get -> Nickelony.Lsp.Protocol.TextDocumentSyncKind
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.TextDocumentSyncKind.init -> void
-Nickelony.Lsp.Client.ServerOutputOptions
-Nickelony.Lsp.Client.ServerOutputOptions.<Clone>$() -> Nickelony.Lsp.Client.ServerOutputOptions!
-Nickelony.Lsp.Client.ServerOutputOptions.Equals(Nickelony.Lsp.Client.ServerOutputOptions? other) -> bool
-Nickelony.Lsp.Client.ServerOutputOptions.MaxFrameBytes.get -> int?
-Nickelony.Lsp.Client.ServerOutputOptions.MaxFrameBytes.init -> void
-Nickelony.Lsp.Client.ServerOutputOptions.MaxLoggedTextCharacters.get -> int?
-Nickelony.Lsp.Client.ServerOutputOptions.MaxLoggedTextCharacters.init -> void
-Nickelony.Lsp.Client.ServerOutputOptions.MaxStandardErrorLineCharacters.get -> int?
-Nickelony.Lsp.Client.ServerOutputOptions.MaxStandardErrorLineCharacters.init -> void
-Nickelony.Lsp.Client.ServerOutputOptions.ServerOutputOptions() -> void
 Nickelony.Lsp.Client.SessionStartNotification
 Nickelony.Lsp.Client.SessionStartNotification.<Clone>$() -> Nickelony.Lsp.Client.SessionStartNotification!
 Nickelony.Lsp.Client.SessionStartNotification.Equals(Nickelony.Lsp.Client.SessionStartNotification? other) -> bool
@@ -191,12 +191,12 @@ override Nickelony.Lsp.Client.LanguageServerClientOptions.ToString() -> string!
 override Nickelony.Lsp.Client.LanguageServerConnectRequest.Equals(object? obj) -> bool
 override Nickelony.Lsp.Client.LanguageServerConnectRequest.GetHashCode() -> int
 override Nickelony.Lsp.Client.LanguageServerConnectRequest.ToString() -> string!
+override Nickelony.Lsp.Client.LanguageServerOutputOptions.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.LanguageServerOutputOptions.GetHashCode() -> int
+override Nickelony.Lsp.Client.LanguageServerOutputOptions.ToString() -> string!
 override Nickelony.Lsp.Client.NegotiatedServerCapabilities.Equals(object? obj) -> bool
 override Nickelony.Lsp.Client.NegotiatedServerCapabilities.GetHashCode() -> int
 override Nickelony.Lsp.Client.NegotiatedServerCapabilities.ToString() -> string!
-override Nickelony.Lsp.Client.ServerOutputOptions.Equals(object? obj) -> bool
-override Nickelony.Lsp.Client.ServerOutputOptions.GetHashCode() -> int
-override Nickelony.Lsp.Client.ServerOutputOptions.ToString() -> string!
 override Nickelony.Lsp.Client.SessionStartNotification.Equals(object? obj) -> bool
 override Nickelony.Lsp.Client.SessionStartNotification.GetHashCode() -> int
 override Nickelony.Lsp.Client.SessionStartNotification.ToString() -> string!
@@ -209,15 +209,15 @@ static Nickelony.Lsp.Client.LanguageServerClientOptions.operator !=(Nickelony.Ls
 static Nickelony.Lsp.Client.LanguageServerClientOptions.operator ==(Nickelony.Lsp.Client.LanguageServerClientOptions? left, Nickelony.Lsp.Client.LanguageServerClientOptions? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator !=(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator ==(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
+static Nickelony.Lsp.Client.LanguageServerOutputOptions.Default.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!
+static Nickelony.Lsp.Client.LanguageServerOutputOptions.operator !=(Nickelony.Lsp.Client.LanguageServerOutputOptions? left, Nickelony.Lsp.Client.LanguageServerOutputOptions? right) -> bool
+static Nickelony.Lsp.Client.LanguageServerOutputOptions.operator ==(Nickelony.Lsp.Client.LanguageServerOutputOptions? left, Nickelony.Lsp.Client.LanguageServerOutputOptions? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerStartupResult.Failed(System.Exception! exception) -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.LanguageServerStartupResult.NotReady.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.LanguageServerStartupResult.Ready.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.None.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator !=(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator ==(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
-static Nickelony.Lsp.Client.ServerOutputOptions.Default.get -> Nickelony.Lsp.Client.ServerOutputOptions!
-static Nickelony.Lsp.Client.ServerOutputOptions.operator !=(Nickelony.Lsp.Client.ServerOutputOptions? left, Nickelony.Lsp.Client.ServerOutputOptions? right) -> bool
-static Nickelony.Lsp.Client.ServerOutputOptions.operator ==(Nickelony.Lsp.Client.ServerOutputOptions? left, Nickelony.Lsp.Client.ServerOutputOptions? right) -> bool
 static Nickelony.Lsp.Client.SessionStartNotification.operator !=(Nickelony.Lsp.Client.SessionStartNotification? left, Nickelony.Lsp.Client.SessionStartNotification? right) -> bool
 static Nickelony.Lsp.Client.SessionStartNotification.operator ==(Nickelony.Lsp.Client.SessionStartNotification? left, Nickelony.Lsp.Client.SessionStartNotification? right) -> bool
 static Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.Default.get -> Nickelony.Lsp.Client.StdioLanguageServerTransportOptions!

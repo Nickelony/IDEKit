@@ -17,11 +17,11 @@ namespace Nickelony.Lsp.Client;
 /// <code>
 /// var options = LanguageServerClientOptions.Default with
 /// {
-///     ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = 256 * 1024 * 1024 }
+///     ServerOutput = LanguageServerOutputOptions.Default with { MaxFrameBytes = 256 * 1024 * 1024 }
 /// };
 /// </code>
 /// </example>
-public sealed record ServerOutputOptions
+public sealed record LanguageServerOutputOptions
 {
 	private const int DefaultMaxStandardErrorLineCharacters = 1024 * 1024;
 
@@ -36,7 +36,7 @@ public sealed record ServerOutputOptions
 	private int? _maxLoggedTextCharacters = DefaultMaxLoggedTextCharacters;
 
 	/// <summary>The options with every member at its default.</summary>
-	public static ServerOutputOptions Default { get; } = new();
+	public static LanguageServerOutputOptions Default { get; } = new();
 
 	/// <summary>
 	/// The most characters one line of the server's standard error may hold; defaults to 1,048,576, and <see langword="null"/> sets no bound.

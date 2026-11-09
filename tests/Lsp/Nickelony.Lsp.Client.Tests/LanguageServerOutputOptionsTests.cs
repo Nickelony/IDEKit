@@ -1,12 +1,12 @@
 namespace Nickelony.Lsp.Client.Tests;
 
 [TestClass]
-public sealed class ServerOutputOptionsTests
+public sealed class LanguageServerOutputOptionsTests
 {
 	[TestMethod]
 	public void Default_BoundsEveryMemberAtItsPinnedValue()
 	{
-		ServerOutputOptions options = ServerOutputOptions.Default;
+		LanguageServerOutputOptions options = LanguageServerOutputOptions.Default;
 
 		Assert.AreEqual(1_048_576, options.MaxStandardErrorLineCharacters);
 		Assert.AreEqual(67_108_864, options.MaxFrameBytes);
@@ -16,8 +16,8 @@ public sealed class ServerOutputOptionsTests
 	[TestMethod]
 	public void LanguageServerClientOptions_ServerOutput_DefaultsToTheDefaultBounds()
 	{
-		Assert.AreSame(ServerOutputOptions.Default, LanguageServerClientOptions.Default.ServerOutput);
-		Assert.AreSame(ServerOutputOptions.Default, new LanguageServerClientOptions().ServerOutput);
+		Assert.AreSame(LanguageServerOutputOptions.Default, LanguageServerClientOptions.Default.ServerOutput);
+		Assert.AreSame(LanguageServerOutputOptions.Default, new LanguageServerClientOptions().ServerOutput);
 	}
 
 	[TestMethod]
@@ -27,7 +27,7 @@ public sealed class ServerOutputOptionsTests
 	[TestMethod]
 	public void EachBound_Null_RemovesTheBound()
 	{
-		ServerOutputOptions options = ServerOutputOptions.Default with
+		LanguageServerOutputOptions options = LanguageServerOutputOptions.Default with
 		{
 			MaxStandardErrorLineCharacters = null,
 			MaxFrameBytes = null,
@@ -44,15 +44,15 @@ public sealed class ServerOutputOptionsTests
 	[DataRow(-1)]
 	public void EachBound_ZeroOrNegative_IsRejected(int value)
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { MaxStandardErrorLineCharacters = value });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { MaxFrameBytes = value });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { MaxLoggedTextCharacters = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerOutputOptions { MaxStandardErrorLineCharacters = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerOutputOptions { MaxFrameBytes = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerOutputOptions { MaxLoggedTextCharacters = value });
 	}
 
 	[TestMethod]
 	public void EachBound_OneAndTheLargestCount_AreAccepted()
 	{
-		var options = new ServerOutputOptions
+		var options = new LanguageServerOutputOptions
 		{
 			MaxStandardErrorLineCharacters = 1,
 			MaxFrameBytes = int.MaxValue,

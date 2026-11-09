@@ -9,7 +9,7 @@ public sealed partial class LanguageServerClientTests
 
 	private static LanguageServerClientOptions FrameBoundedOptions(int? maxFrameBytes)
 	{
-		return s_briefTeardownClientOptions with { ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = maxFrameBytes } };
+		return s_briefTeardownClientOptions with { ServerOutput = LanguageServerOutputOptions.Default with { MaxFrameBytes = maxFrameBytes } };
 	}
 
 	[TestMethod]
@@ -40,12 +40,12 @@ public sealed partial class LanguageServerClientTests
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(client.IsReady);
-		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), DescribeChain(failure), DescribeChain(failure));
+		Assert.Contains(nameof(LanguageServerOutputOptions.MaxFrameBytes), DescribeChain(failure), DescribeChain(failure));
 
 		Assert.Contains(
 			log =>
 				log.StartsWith("Error|", StringComparison.Ordinal)
-				&& log.Contains(nameof(ServerOutputOptions.MaxFrameBytes), StringComparison.Ordinal),
+				&& log.Contains(nameof(LanguageServerOutputOptions.MaxFrameBytes), StringComparison.Ordinal),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -79,7 +79,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.IsFalse(result.Succeeded);
 		Assert.IsInstanceOfType<ServerOutputLimitException>(result.Exception);
-		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), result.Exception.Message);
+		Assert.Contains(nameof(LanguageServerOutputOptions.MaxFrameBytes), result.Exception.Message);
 	}
 
 	[TestMethod]
@@ -123,7 +123,7 @@ public sealed partial class LanguageServerClientTests
 			.StartAsync(
 				s_briefTeardownClientOptions with
 				{
-					ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = null },
+					ServerOutput = LanguageServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = null },
 				},
 
 				logger: logger.CreateLogger<LanguageServerClient>()

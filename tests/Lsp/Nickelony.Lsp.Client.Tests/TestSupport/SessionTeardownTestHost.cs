@@ -21,7 +21,7 @@ internal sealed class SessionTeardownTestHost
 		ILogger logger,
 		TimeSpan? shutdownRequestTimeout = null,
 		TimeSpan? disposeWaitTimeout = null,
-		ServerOutputOptions? serverOutput = null
+		LanguageServerOutputOptions? serverOutput = null
 	)
 	{
 		Lifetime = new ClientLifetime(disposeWaitTimeout ?? TimeSpan.FromMilliseconds(500), TestPaths.Root, logger);
@@ -36,7 +36,7 @@ internal sealed class SessionTeardownTestHost
 			WorkspaceRootsDisplayText: TestPaths.Root,
 			Lifetime,
 			Hooks: new LanguageServerClientHooks(),
-			ServerOutput: serverOutput ?? ServerOutputOptions.Default
+			ServerOutput: serverOutput ?? LanguageServerOutputOptions.Default
 		);
 
 		var backgroundTaskObserver = new BackgroundTaskObserver(Lifetime, markConnectionUnhealthy: static () => { }, logger);
