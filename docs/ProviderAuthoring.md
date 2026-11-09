@@ -347,7 +347,7 @@ The profile supplies:
   Visual Basic: its options drive the settings, while a watched build-file change is still forwarded so the
   server reloads the affected projects).
 
-The framework creates each root's watcher itself, with one `FileSystemWatcher` per watch specification; the
+The framework creates each root's watcher itself, with one `FileSystemWatcher` per subdirectory scope; the
 [provider guide](ProviderGuide.md#internal-machinery) describes the machinery. A watcher that fails to start
 is classified as a startup failure and reported once per root through `WorkspaceFileWatchFailed`, until a
 watcher starts again, instead of escaping request APIs.

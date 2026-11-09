@@ -53,11 +53,9 @@ An empty specification list is rejected, so a host that wants no watching create
 rename reports a deleted change for the old path and a created change for the new path, each only when that endpoint
 still matches a specification.
 
-On Windows the watcher starts one `FileSystemWatcher` per specification, because the native filter runs in the kernel
-there. On other platforms it starts one unfiltered `FileSystemWatcher` per `IncludeSubdirectories` value and forwards
-an event only when a specification of that value matches its file name, because before .NET 11 each Linux
-`FileSystemWatcher` holds its own inotify instance, against a default limit of 128 per user, and a root with many
-recursive specifications would exhaust it.
+The watcher starts one unfiltered `FileSystemWatcher` per `IncludeSubdirectories` value and forwards an event only
+when a specification of that value matches its file name. Each `FileSystemWatcher` holds its own OS handle and buffer,
+and before .NET 11 its own inotify instance on Linux, against a default limit of 128 per user.
 
 - Changes within the debounce delay of each other form one batch. A sustained stream still dispatches at least
   once per maximum dispatch delay. Both values are fixed in `FileWatcher`.

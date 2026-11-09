@@ -4,10 +4,10 @@ namespace Nickelony.Toolkit.FileWatching;
 /// Owns the native file-system watchers of one <see cref="FileWatcher"/>, wires their events to its callbacks, and stops them together.
 /// </summary>
 /// <remarks>
-/// Every member takes the set's lock. The activation callbacks run under it, so a watcher error that a starting watcher
-/// raises is handled only after the activation finished. On Windows the set starts one watcher per specification, because the native filter runs
-/// in the kernel there. Elsewhere it starts one unfiltered watcher per <see cref="FileWatchSpecification.IncludeSubdirectories"/> value and filters
-/// in managed code, because before .NET 11 each Linux watcher holds its own inotify instance against a small per-user limit.
+/// Every member takes the set's lock. The activation callbacks run under it, so a watcher error that a starting watcher raises is handled
+/// only after the activation finished. The set starts one unfiltered watcher per <see cref="FileWatchSpecification.IncludeSubdirectories"/>
+/// value and filters file names in managed code, because each <see cref="FileSystemWatcher"/> holds its own OS handle and buffer, and before .NET 11
+/// its own inotify instance on Linux against a small per-user limit.
 /// </remarks>
 internal sealed class FileSystemWatcherSet
 {
@@ -16,7 +16,6 @@ internal sealed class FileSystemWatcherSet
 	private readonly Action<string, FileChangeKind> _queueChange;
 	private readonly Action<Exception?, FileSystemWatcher> _handleError;
 	private readonly Func<string, FileWatchSpecification, FileSystemWatcher> _createFileSystemWatcher;
-	private readonly bool _mergeBySubdirectoryScope;
 	private readonly ILogger _logger;
 	private readonly List<FileSystemWatcher> _watchers = [];
 	private readonly object _syncRoot = new();
@@ -26,12 +25,8 @@ internal sealed class FileSystemWatcherSet
 	/// <param name="queueChange">Queues one changed file for the next dispatch.</param>
 	/// <param name="handleError">Handles an error that a registered watcher raised, naming the watcher.</param>
 	/// <param name="createFileSystemWatcher">
-	/// Creates the file-system watcher of one specification, or <see langword="null"/> for the built-in one. A merged set passes the filter <c>*</c>
-	/// with the shared <see cref="FileWatchSpecification.IncludeSubdirectories"/> value.
-	/// </param>
-	/// <param name="mergeBySubdirectoryScope">
-	/// <see langword="true"/> to start one unfiltered watcher per <see cref="FileWatchSpecification.IncludeSubdirectories"/> value and filter events
-	/// in managed code; <see langword="false"/> to start one watcher per specification with its native filter.
+	/// Creates the file-system watcher of one scope, or <see langword="null"/> for the built-in one. The set passes the scope specification:
+	/// the filter <c>*</c> with the <see cref="FileWatchSpecification.IncludeSubdirectories"/> value the scope shares.
 	/// </param>
 	/// <param name="logger">The logger instance.</param>
 	internal FileSystemWatcherSet(
@@ -40,7 +35,6 @@ internal sealed class FileSystemWatcherSet
 		Action<string, FileChangeKind> queueChange,
 		Action<Exception?, FileSystemWatcher> handleError,
 		Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher,
-		bool mergeBySubdirectoryScope,
 		ILogger logger
 	)
 	{
@@ -49,7 +43,6 @@ internal sealed class FileSystemWatcherSet
 		_queueChange = queueChange;
 		_handleError = handleError;
 		_createFileSystemWatcher = createFileSystemWatcher ?? CreateBuiltInWatcher;
-		_mergeBySubdirectoryScope = mergeBySubdirectoryScope;
 		_logger = logger;
 	}
 
@@ -206,24 +199,15 @@ internal sealed class FileSystemWatcherSet
 		}
 	}
 
-	// The native filter has already dropped a non-matching event in a per-specification set, so only a merged set filters here.
 	private void QueueMatching(WatchScope scope, string fullPath, FileChangeKind kind)
 	{
-		if (!_mergeBySubdirectoryScope || scope.Matches(fullPath, _pathComparison))
+		if (scope.Matches(fullPath, _pathComparison))
 			_queueChange(fullPath, kind);
 	}
 
-	private List<WatchScope> BuildScopes(IReadOnlyList<FileWatchSpecification> specifications)
+	private static List<WatchScope> BuildScopes(IReadOnlyList<FileWatchSpecification> specifications)
 	{
 		var scopes = new List<WatchScope>();
-
-		if (!_mergeBySubdirectoryScope)
-		{
-			for (int i = 0; i < specifications.Count; i++)
-				scopes.Add(new WatchScope(specifications[i], [specifications[i]]));
-
-			return scopes;
-		}
 
 		foreach (IGrouping<bool, FileWatchSpecification> group in specifications.GroupBy(static specification => specification.IncludeSubdirectories))
 			scopes.Add(new WatchScope(new FileWatchSpecification("*", group.Key), [.. group]));

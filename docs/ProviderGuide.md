@@ -98,7 +98,7 @@ provider's internal constructor.
 
 ## Limitations
 
-- `FileWatcher` uses one `FileSystemWatcher` per watch specification with a fixed-size buffer.
+- `FileWatcher` uses one `FileSystemWatcher` per `IncludeSubdirectories` value with a fixed-size buffer.
 - A filter supports the runtime's simple wildcards only: `*` matches zero or more characters and `?`
   matches exactly one. The watcher's rename-endpoint check matches in managed code and first normalizes an
   empty filter and `*.*` to `*`, whereas the snapshot tracker passes a wildcard filter to

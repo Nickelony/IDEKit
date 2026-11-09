@@ -32,11 +32,12 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   UI framework, or on none, can take it. "toolkit-neutral" is retired because "Toolkit" names a package family. The
   architecture guide defines the term once (XC-4). The root readme's catalog column is "Area", so "group" means only a
   folder group (XC-5).
-- **D4.** On a platform other than Windows, `FileSystemWatcherSet` starts one native watcher per distinct
-  `IncludeSubdirectories` value, with no native filter, and forwards an event only when a specification of that value
-  matches its file name. Windows keeps one watcher per specification, because the native filter runs in the kernel
-  there. Before .NET 11 each Linux `FileSystemWatcher` holds its own inotify instance, against a default limit of 128 per
-  user, so a Roslyn root with eight recursive specifications costs eight instances today (LF-20).
+- **D4.** On every platform, `FileSystemWatcherSet` starts one native watcher per distinct `IncludeSubdirectories`
+  value, with no native filter, and forwards an event only when a specification of that value matches its file name.
+  The runtime matches `FileSystemWatcher.Filter` in managed code on Windows too, because `ReadDirectoryChangesW` takes
+  no name pattern, so a watcher per specification buys nothing. Each watcher holds its own OS handle and buffer, and
+  before .NET 11 its own inotify instance on Linux, against a default limit of 128 per user, so a Roslyn root with
+  eight recursive specifications costs eight instances today (LF-20).
 - **D5.** The snapshot walk takes its case sensitivity from the host's `LocalPathComparisonPolicy`, the same policy the
   event matcher uses, so the walked scope and the forwarded events agree under every policy (LF-21).
 - **D6.** The solution's SDK need is stated in the readme rather than pinned by a `global.json`, because a pin would
@@ -94,9 +95,8 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 
 ## Batch 3 - Structure and the Linux watcher
 
-- [x] **3.1 (LF-20)** Apply D4 in `FileSystemWatcherSet`, with an internal switch so tests run the merged path on
-  Windows. Tests: the merged set registers one watcher per `IncludeSubdirectories` value, forwards a matching event,
-  drops a non-matching one, and keeps the rename filter right. `docs/FileWatchingGuide.md` states the platform rule.
+- [x] **3.1 (LF-20)** Apply D4 in `FileSystemWatcherSet`. Tests: the merged set registers one watcher per `IncludeSubdirectories` value, forwards a matching event,
+  drops a non-matching one, and keeps the rename filter right. `docs/FileWatchingGuide.md` states the rule.
 - [x] **3.2 (LF-23)** Group the FileWatching sources into `Watching/`, `Changes/` and `Snapshots/` with `git mv`, and
   leave the supervisor, its specification, its hooks and the factories at the root. The namespace stays
   `Nickelony.Toolkit.FileWatching` (S2). Fix every path that a doc or a guard names.

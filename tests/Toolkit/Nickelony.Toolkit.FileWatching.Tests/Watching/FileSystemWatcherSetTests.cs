@@ -26,15 +26,15 @@ public sealed class FileSystemWatcherSetTests
 
 		internal TestHost(
 			Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher = null,
-			bool mergeBySubdirectoryScope = false,
-			IReadOnlyList<FileWatchSpecification>? specifications = null
+			IReadOnlyList<FileWatchSpecification>? specifications = null,
+			LocalPathComparisonPolicy? pathComparison = null
 		)
 		{
 			_specifications = specifications ?? s_twoSpecifications;
 
 			Set = new FileSystemWatcherSet(
 				rootFolderPath: _folder.Path,
-				pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
+				pathComparison: pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform,
 
 				queueChange: (path, kind) =>
 				{
@@ -44,7 +44,6 @@ public sealed class FileSystemWatcherSetTests
 
 				handleError: (_, _) => { },
 				createFileSystemWatcher,
-				mergeBySubdirectoryScope,
 				logger: NullLogger.Instance
 			);
 		}
@@ -92,7 +91,7 @@ public sealed class FileSystemWatcherSetTests
 	}
 
 	[TestMethod]
-	public void Activate_RegistersOneWatcherPerSpecificationAndRunsTheActivationCallbackOnce()
+	public void Activate_RegistersOneWatcherPerScopeAndRunsTheActivationCallbackOnce()
 	{
 		using var fixture = new TestHost();
 		int activations = 0;
@@ -225,23 +224,6 @@ public sealed class FileSystemWatcherSetTests
 	}
 
 	[TestMethod]
-	public async Task Activate_ForARenameWithinTheWatchedSet_ForwardsADeleteOfTheOldPathAndACreateOfTheNewPath()
-	{
-		using var fixture = new TestHost();
-
-		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
-		string newPath = Path.Combine(fixture.FolderPath, "after.one");
-
-		await File.WriteAllTextAsync(oldPath, "content").ConfigureAwait(false);
-
-		fixture.Activate();
-		File.Move(oldPath, newPath);
-
-		Assert.IsTrue(await fixture.WaitForChangeAsync(oldPath, FileChangeKind.Deleted).ConfigureAwait(false));
-		Assert.IsTrue(await fixture.WaitForChangeAsync(newPath, FileChangeKind.Created).ConfigureAwait(false));
-	}
-
-	[TestMethod]
 	public async Task Activate_ForARenameOutOfTheWatchedSet_ForwardsOnlyTheDeleteOfTheOldPath()
 	{
 		using var fixture = new TestHost();
@@ -282,29 +264,7 @@ public sealed class FileSystemWatcherSetTests
 	}
 
 	[TestMethod]
-	public async Task Activate_WatchesSubdirectoriesOnlyWhereTheSpecificationRecurses()
-	{
-		using var fixture = new TestHost();
-		string subdirectory = Path.Combine(fixture.FolderPath, "nested");
-
-		Directory.CreateDirectory(subdirectory);
-		fixture.Activate();
-
-		string flatPath = Path.Combine(subdirectory, "flat.one");
-		string recursivePath = Path.Combine(subdirectory, "recursive.two");
-
-		await File.WriteAllTextAsync(flatPath, "content").ConfigureAwait(false);
-		await File.WriteAllTextAsync(recursivePath, "content").ConfigureAwait(false);
-
-		Assert.IsTrue(await fixture.WaitForChangeAsync(recursivePath, FileChangeKind.Created).ConfigureAwait(false));
-
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
-
-		Assert.IsFalse(fixture.HasChange(flatPath, FileChangeKind.Created), "A specification without subdirectories ignores nested files.");
-	}
-
-	[TestMethod]
-	public void Activate_WhenMergedBySubdirectoryScope_RegistersOneUnfilteredWatcherPerIncludeSubdirectoriesValue()
+	public void Activate_RegistersOneUnfilteredWatcherPerIncludeSubdirectoriesValue()
 	{
 		var requested = new List<(string Filter, bool IncludeSubdirectories)>();
 
@@ -315,7 +275,6 @@ public sealed class FileSystemWatcherSetTests
 				return new FileSystemWatcher(root, specification.Filter);
 			},
 
-			mergeBySubdirectoryScope: true,
 			specifications: s_fourSpecifications
 		);
 
@@ -328,30 +287,9 @@ public sealed class FileSystemWatcherSetTests
 	}
 
 	[TestMethod]
-	public void Activate_WhenNotMerged_RegistersOneWatcherPerSpecificationWithItsOwnFilter()
+	public async Task Activate_ForwardsEventsOfEverySpecificationOfTheScopeAndDropsTheRest()
 	{
-		var requested = new List<string>();
-
-		using var fixture = new TestHost(
-			(root, specification) =>
-			{
-				requested.Add(specification.Filter);
-				return new FileSystemWatcher(root, specification.Filter);
-			},
-
-			specifications: s_fourSpecifications
-		);
-
-		fixture.Activate();
-
-		Assert.AreEqual(4, fixture.Set.Count);
-		CollectionAssert.AreEqual(new[] { "*.one", "*.two", "*.three", "*.four" }, requested);
-	}
-
-	[TestMethod]
-	public async Task Activate_WhenMerged_ForwardsEventsOfEverySpecificationOfTheScopeAndDropsTheRest()
-	{
-		using var fixture = new TestHost(mergeBySubdirectoryScope: true, specifications: s_fourSpecifications);
+		using var fixture = new TestHost(specifications: s_fourSpecifications);
 
 		fixture.Activate();
 
@@ -377,9 +315,9 @@ public sealed class FileSystemWatcherSetTests
 	}
 
 	[TestMethod]
-	public async Task Activate_WhenMerged_WatchesSubdirectoriesOnlyForTheRecursiveScope()
+	public async Task Activate_WatchesSubdirectoriesOnlyForTheRecursiveScope()
 	{
-		using var fixture = new TestHost(mergeBySubdirectoryScope: true, specifications: s_fourSpecifications);
+		using var fixture = new TestHost(specifications: s_fourSpecifications);
 		string subdirectory = Path.Combine(fixture.FolderPath, "nested");
 
 		Directory.CreateDirectory(subdirectory);
@@ -399,49 +337,9 @@ public sealed class FileSystemWatcherSetTests
 	}
 
 	[TestMethod]
-	public async Task Activate_WhenMerged_ForARenameOutOfTheWatchedSet_ForwardsOnlyTheDeleteOfTheOldPath()
+	public async Task Activate_ForARenameWithinTheWatchedSet_ForwardsADeleteOfTheOldPathAndACreateOfTheNewPath()
 	{
-		using var fixture = new TestHost(mergeBySubdirectoryScope: true);
-
-		string oldPath = Path.Combine(fixture.FolderPath, "inside.one");
-		string newPath = Path.Combine(fixture.FolderPath, "outside.other");
-
-		await File.WriteAllTextAsync(oldPath, "content").ConfigureAwait(false);
-
-		fixture.Activate();
-		File.Move(oldPath, newPath);
-
-		Assert.IsTrue(await fixture.WaitForChangeAsync(oldPath, FileChangeKind.Deleted).ConfigureAwait(false));
-
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
-
-		Assert.IsFalse(fixture.HasAnyChange(newPath), "A path outside the watched set is never forwarded.");
-	}
-
-	[TestMethod]
-	public async Task Activate_WhenMerged_ForARenameIntoTheWatchedSet_ForwardsOnlyTheCreateOfTheNewPath()
-	{
-		using var fixture = new TestHost(mergeBySubdirectoryScope: true);
-
-		string oldPath = Path.Combine(fixture.FolderPath, "outside.other");
-		string newPath = Path.Combine(fixture.FolderPath, "inside.one");
-
-		await File.WriteAllTextAsync(oldPath, "content").ConfigureAwait(false);
-
-		fixture.Activate();
-		File.Move(oldPath, newPath);
-
-		Assert.IsTrue(await fixture.WaitForChangeAsync(newPath, FileChangeKind.Created).ConfigureAwait(false));
-
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
-
-		Assert.IsFalse(fixture.HasAnyChange(oldPath), "A path outside the watched set is never forwarded.");
-	}
-
-	[TestMethod]
-	public async Task Activate_WhenMerged_ForARenameWithinTheWatchedSet_ForwardsADeleteOfTheOldPathAndACreateOfTheNewPath()
-	{
-		using var fixture = new TestHost(mergeBySubdirectoryScope: true, specifications: s_fourSpecifications);
+		using var fixture = new TestHost(specifications: s_fourSpecifications);
 
 		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
 		string newPath = Path.Combine(fixture.FolderPath, "after.two");
@@ -453,5 +351,39 @@ public sealed class FileSystemWatcherSetTests
 
 		Assert.IsTrue(await fixture.WaitForChangeAsync(oldPath, FileChangeKind.Deleted).ConfigureAwait(false));
 		Assert.IsTrue(await fixture.WaitForChangeAsync(newPath, FileChangeKind.Created).ConfigureAwait(false));
+	}
+
+	[TestMethod]
+	public async Task Activate_WhenTheComparisonIgnoresCase_ForwardsAFileWhoseNameDiffersInCase()
+	{
+		using var fixture = new TestHost(pathComparison: LocalPathComparisonPolicy.CaseInsensitive);
+
+		fixture.Activate();
+
+		string filePath = Path.Combine(fixture.FolderPath, "Upper.ONE");
+
+		await File.WriteAllTextAsync(filePath, "content").ConfigureAwait(false);
+
+		Assert.IsTrue(await fixture.WaitForChangeAsync(filePath, FileChangeKind.Created).ConfigureAwait(false));
+	}
+
+	[TestMethod]
+	public async Task Activate_WhenTheComparisonIsCaseSensitive_DropsAFileWhoseNameDiffersInCase()
+	{
+		using var fixture = new TestHost(pathComparison: LocalPathComparisonPolicy.CaseSensitive);
+
+		fixture.Activate();
+
+		string ignoredPath = Path.Combine(fixture.FolderPath, "Upper.ONE");
+		string matchedPath = Path.Combine(fixture.FolderPath, "lower.one");
+
+		await File.WriteAllTextAsync(ignoredPath, "content").ConfigureAwait(false);
+		await File.WriteAllTextAsync(matchedPath, "content").ConfigureAwait(false);
+
+		Assert.IsTrue(await fixture.WaitForChangeAsync(matchedPath, FileChangeKind.Created).ConfigureAwait(false));
+
+		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+
+		Assert.IsFalse(fixture.HasAnyChange(ignoredPath), "A name that differs in case from the filter is not forwarded under a case-sensitive comparison.");
 	}
 }
