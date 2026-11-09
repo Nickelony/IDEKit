@@ -36,6 +36,31 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_FocusMovesIntoAContextMenuOfTheScope_KeepsThePendingChord()
+	{
+		using var rig = new ChordRig();
+
+		var item = new MenuItem { Header = "Item" };
+		var menu = new ContextMenu { Items = { item }, PlacementTarget = rig.Inside };
+
+		menu.IsOpen = true;
+
+		WpfToolkitTestHost.PumpDispatcher(rig.Window.Dispatcher, System.Windows.Threading.DispatcherPriority.Background);
+
+		try
+		{
+			Assert.IsTrue(item.Focus());
+			Assert.AreSame(item, Keyboard.FocusedElement);
+			Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+		}
+		finally
+		{
+			menu.IsOpen = false;
+		}
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_WindowIsDeactivated_DiscardsThePendingChord()
 	{
 		using var rig = new ChordRig();

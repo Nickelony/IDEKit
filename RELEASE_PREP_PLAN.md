@@ -202,6 +202,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   56 B per item against 95 B, and Fuzzy mode `s` takes 10.9 ms and `ser` 25 ms.
 - [x] **5.3 (KB-18, D9)** Both key-binding adapters cancel a pending chord on focus loss and window deactivation; tests
   in each adapter's test project; the key-bindings guide says so.
+  Status: review fix J12 applied.
 - [x] **5.4 (KB-1, KB-2)** `KeyBindingDispatcher` treats a pending chord at `KeyChord.MaxStrokeCount` strokes as no prefix,
   so a custom resolver cannot make it throw, with a test; the `KeyBindingService` comment on a concurrent `Validate` says
   what it guarantees.

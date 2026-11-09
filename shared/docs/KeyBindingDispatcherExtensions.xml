@@ -13,8 +13,8 @@
 			<para>
 			  The dispatcher keeps the buffered chord of a context until the next stroke, so a chord started in one place could complete in
 			  another after the focus left. Focus that moves between two elements inside <c>scope</c> keeps the chord. The element leaving
-			  the visual tree also cancels it. Dispose the result before the scope outlives the dispatcher's use, so the scope stops holding
-			  the dispatcher. The call must run on the UI thread.
+			  the visual tree also cancels it. The scope holds the dispatcher until the result is disposed, so dispose the result when the
+			  dispatcher is no longer in use. The call must run on the UI thread.
 			</para>
 		</member>
 	</members>

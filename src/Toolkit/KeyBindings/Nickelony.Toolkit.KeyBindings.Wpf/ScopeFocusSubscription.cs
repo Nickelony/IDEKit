@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -45,12 +47,17 @@ internal sealed class ScopeFocusSubscription : IDisposable
 		ObserveWindow(null);
 	}
 
+	// The visual tree of a popup ends at its PopupRoot, which reaches the Popup only through the logical tree, and a context menu or a tooltip
+	// reaches the element it belongs to only through its placement target. A walk that stopped at the visual root would take a menu item of the
+	// scope for a stranger.
 	private static DependencyObject? ParentOf(DependencyObject node)
 	{
 		return node switch
 		{
 			ContentElement content => ContentOperations.GetParent(content) ?? LogicalTreeHelper.GetParent(content),
-			Visual or System.Windows.Media.Media3D.Visual3D => VisualTreeHelper.GetParent(node),
+			ContextMenu { PlacementTarget: { } target } => target,
+			Popup popup => VisualTreeHelper.GetParent(popup) ?? LogicalTreeHelper.GetParent(popup) ?? popup.PlacementTarget,
+			Visual or System.Windows.Media.Media3D.Visual3D => VisualTreeHelper.GetParent(node) ?? LogicalTreeHelper.GetParent(node),
 			_ => LogicalTreeHelper.GetParent(node),
 		};
 	}
