@@ -256,6 +256,22 @@ public sealed class QuickPickRankerTests
 		}
 	}
 
+	[TestMethod]
+	public void Rank_ScoredQueryWithGroupsAndNoPracticalBound_ListsEveryMatch()
+	{
+		var provider = new ScriptedQuickPickProvider { FilterMode = QuickPickFilterMode.Fuzzy };
+		var first = new QuickPickGroup("first", "First", order: 1);
+		var second = new QuickPickGroup("second", "Second", order: 2);
+
+		QuickPickItem[] items = ManyFilePaths(200, groups: [second, first, null]);
+
+		string[] unbounded = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: int.MaxValue));
+		string[] large = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: 100_000));
+
+		Assert.IsNotEmpty(unbounded);
+		Assert.AreSequenceEqual(large, unbounded);
+	}
+
 	private static string[] ItemTexts(IEnumerable<QuickPickRow> rows) => [.. rows.Where(row => row.Item is not null).Select(row => row.Item!.Label)];
 
 	[TestMethod]

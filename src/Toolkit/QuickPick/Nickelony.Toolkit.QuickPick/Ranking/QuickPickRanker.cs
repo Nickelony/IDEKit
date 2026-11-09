@@ -215,7 +215,7 @@ internal static class QuickPickRanker
 		}
 
 		bool keepsAll = filterMode == QuickPickFilterMode.RankOnly;
-		List<Candidate> candidates = new(items.Count);
+		var best = new BestOfEachGroup(maxItemCount);
 
 		for (int index = 0; index < items.Count; index++)
 		{
@@ -227,10 +227,10 @@ internal static class QuickPickRanker
 			int score = matcher.Score(label: item.Label, description: item.Description, out FuzzyMatchKind kind, out FuzzyMatchExtent extent);
 
 			if (score > 0 || keepsAll)
-				candidates.Add(new Candidate(item, score, RecentRank: RecentRankOf(item, recentRanks), index) { Kind = kind, Extent = extent });
+				best.Add(new Candidate(item, score, RecentRank: RecentRankOf(item, recentRanks), index) { Kind = kind, Extent = extent });
 		}
 
-		List<Candidate> contenders = KeepBestOfEachGroup(candidates, maxItemCount, cancellationToken);
+		List<Candidate> contenders = best.ToList();
 
 		contenders.Sort(CompareByScore);
 
@@ -397,105 +397,6 @@ internal static class QuickPickRanker
 		return [.. runs.OrderBy(entry => entry.Order).Select(entry => entry.Run)];
 	}
 
-	// Keeps the maxItemCount best candidates of each group. The list takes its rows group after group and caps the total, so a candidate beyond
-	// the cap of its own group never reaches a row, and the best candidate of every group stays, which fixes the order of the groups.
-	private static List<Candidate> KeepBestOfEachGroup(List<Candidate> candidates, int maxItemCount, CancellationToken cancellationToken)
-	{
-		if (candidates.Count <= maxItemCount)
-			return candidates;
-
-		if (!candidates.Exists(static candidate => candidate.Item.Group is not null))
-			return [.. KeepBest(candidates, maxItemCount, cancellationToken)];
-
-		Dictionary<string, List<Candidate>> byGroupId = new(StringComparer.Ordinal);
-		List<Candidate> ungrouped = [];
-
-		foreach (Candidate candidate in candidates)
-		{
-			if (candidate.Item.Group is not { } group)
-				ungrouped.Add(candidate);
-			else if (byGroupId.TryGetValue(group.Id, out List<Candidate>? run))
-				run.Add(candidate);
-			else
-				byGroupId.Add(group.Id, [candidate]);
-		}
-
-		List<Candidate> kept = new(Math.Min(candidates.Count, maxItemCount * (byGroupId.Count + 1)));
-
-		kept.AddRange(KeepBest(ungrouped, maxItemCount, cancellationToken));
-
-		foreach (List<Candidate> run in byGroupId.Values)
-			kept.AddRange(KeepBest(run, maxItemCount, cancellationToken));
-
-		return kept;
-	}
-
-	// Selects the count best candidates with a heap whose root is the worst of them, so a candidate that ranks below the root costs one comparison.
-	private static IEnumerable<Candidate> KeepBest(List<Candidate> candidates, int count, CancellationToken cancellationToken)
-	{
-		if (candidates.Count <= count)
-			return candidates;
-
-		Candidate[] heap = new Candidate[count];
-		int size = 0;
-
-		foreach (Candidate candidate in candidates)
-		{
-			cancellationToken.ThrowIfCancellationRequested();
-
-			if (size < count)
-			{
-				heap[size] = candidate;
-				SiftUp(heap, size++);
-			}
-			else if (CompareByScore(candidate, heap[0]) < 0)
-			{
-				heap[0] = candidate;
-				SiftDown(heap, size);
-			}
-		}
-
-		return heap;
-	}
-
-	private static void SiftUp(Candidate[] heap, int index)
-	{
-		while (index > 0)
-		{
-			int parent = (index - 1) / 2;
-
-			if (CompareByScore(heap[index], heap[parent]) <= 0)
-				return;
-
-			(heap[index], heap[parent]) = (heap[parent], heap[index]);
-			index = parent;
-		}
-	}
-
-	private static void SiftDown(Candidate[] heap, int size)
-	{
-		int index = 0;
-
-		while (true)
-		{
-			int worst = index;
-			int left = (2 * index) + 1;
-			int right = left + 1;
-
-			if (left < size && CompareByScore(heap[left], heap[worst]) > 0)
-				worst = left;
-
-			if (right < size && CompareByScore(heap[right], heap[worst]) > 0)
-				worst = right;
-
-			if (worst == index)
-				return;
-
-			(heap[index], heap[worst]) = (heap[worst], heap[index]);
-			index = worst;
-		}
-	}
-
 	// The item of a candidate that the query matched, with the characters to highlight; the matcher builds them once for the row.
 	private static QuickPickItem Highlighted(Candidate candidate, FuzzyMatcher? matcher)
 	{
@@ -527,6 +428,111 @@ internal static class QuickPickRanker
 		}
 
 		return rows;
+	}
+
+	// Keeps the best maxItemCount candidates of each group as they arrive. The list takes its rows group after group and caps the total, so a
+	// candidate beyond the cap of its own group never reaches a row, and the best candidate of every group stays, which fixes the order of the
+	// groups. The memory is bounded by maxItemCount times the groups, whatever the number of items.
+	private sealed class BestOfEachGroup(int capacity)
+	{
+		private readonly Dictionary<string, BestCandidates> _byGroupId = new(StringComparer.Ordinal);
+		private readonly BestCandidates _ungrouped = new(capacity);
+
+		internal void Add(Candidate candidate)
+		{
+			if (candidate.Item.Group is not { } group)
+			{
+				_ungrouped.Add(candidate);
+				return;
+			}
+
+			if (!_byGroupId.TryGetValue(group.Id, out BestCandidates? best))
+			{
+				best = new BestCandidates(capacity);
+				_byGroupId.Add(group.Id, best);
+			}
+
+			best.Add(candidate);
+		}
+
+		internal List<Candidate> ToList()
+		{
+			List<Candidate> kept = [];
+
+			_ungrouped.CopyTo(kept);
+
+			foreach (BestCandidates best in _byGroupId.Values)
+				best.CopyTo(kept);
+
+			return kept;
+		}
+	}
+
+	// The best candidates seen so far, in a heap whose root is the worst of them, so a candidate that ranks below the root costs one comparison.
+	private sealed class BestCandidates(int capacity)
+	{
+		private Candidate[] _heap = [];
+		private int _size;
+
+		internal void Add(Candidate candidate)
+		{
+			if (capacity <= 0)
+				return;
+
+			if (_size < capacity)
+			{
+				if (_size == _heap.Length)
+					Array.Resize(ref _heap, (int)Math.Min(capacity, Math.Max(4L, _size * 2L)));
+
+				_heap[_size] = candidate;
+				SiftUp(_size++);
+			}
+			else if (CompareByScore(candidate, _heap[0]) < 0)
+			{
+				_heap[0] = candidate;
+				SiftDown();
+			}
+		}
+
+		internal void CopyTo(List<Candidate> destination) => destination.AddRange(new ReadOnlySpan<Candidate>(_heap, 0, _size));
+
+		private void SiftUp(int index)
+		{
+			while (index > 0)
+			{
+				int parent = (index - 1) / 2;
+
+				if (CompareByScore(_heap[index], _heap[parent]) <= 0)
+					return;
+
+				(_heap[index], _heap[parent]) = (_heap[parent], _heap[index]);
+				index = parent;
+			}
+		}
+
+		private void SiftDown()
+		{
+			int index = 0;
+
+			while (true)
+			{
+				int worst = index;
+				int left = (2 * index) + 1;
+				int right = left + 1;
+
+				if (left < _size && CompareByScore(_heap[left], _heap[worst]) > 0)
+					worst = left;
+
+				if (right < _size && CompareByScore(_heap[right], _heap[worst]) > 0)
+					worst = right;
+
+				if (worst == index)
+					return;
+
+				(_heap[index], _heap[worst]) = (_heap[worst], _heap[index]);
+				index = worst;
+			}
+		}
 	}
 
 	// The extent of the match stands in for its ranges while the candidates compete, so a candidate that does not reach the list never allocates them.

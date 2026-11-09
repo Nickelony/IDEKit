@@ -195,8 +195,11 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: the ranker scores every item with the new `FuzzyMatcher.Score(..., out kind, out extent)`, keeps the best `MaxItemCount`
   candidates of each group with a heap, sorts those, and builds the ranges of the listed rows alone. Measured on Release builds
   with 50,000 file-path items, `MaxItemCount` 1000 and a busy machine: Fuzzy mode `s` 96 ms to 12.5 ms and `ser` 148 ms to 27 ms,
-  Path mode `s` 90 ms to 28 ms and `ser` 107 ms to 30 ms; the garbage per item falls from 403-427 B to 95-96 B. A query that
-  matches nothing allocates 2.0 MB against 0.4 MB, because the candidate list is presized to the item count.
+  Path mode `s` 90 ms to 28 ms and `ser` 107 ms to 30 ms; the garbage per item falls from 403-427 B to 95-96 B.
+  Status: review fix J11 applied. Each scored candidate goes straight into the bounded heap of its group, so the candidate
+  list is gone, and the multi-piece `Score(..., out extent)` reuses the thread-static position lists. Re-measured with the
+  harness (50,000 items, a busy machine): a query that matches nothing allocates 1 KB against 2.0 MB, a loose query allocates
+  56 B per item against 95 B, and Fuzzy mode `s` takes 10.9 ms and `ser` 25 ms.
 - [x] **5.3 (KB-18, D9)** Both key-binding adapters cancel a pending chord on focus loss and window deactivation; tests
   in each adapter's test project; the key-bindings guide says so.
 - [x] **5.4 (KB-1, KB-2)** `KeyBindingDispatcher` treats a pending chord at `KeyChord.MaxStrokeCount` strokes as no prefix,

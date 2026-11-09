@@ -277,11 +277,16 @@ public sealed class FuzzyMatcher
 		}
 
 		// Every piece must match, the scores and the bands add, and the matched characters of the pieces merge.
-		List<int>? labelUnion = labelPositions is null ? null : [];
-		List<int>? descriptionUnion = descriptionPositions is null ? null : [];
+		PositionSet scratch = s_positions ??= new PositionSet();
 
-		List<int>? labelOfPiece = labelUnion is null ? null : [];
-		List<int>? descriptionOfPiece = descriptionUnion is null ? null : [];
+		List<int>? labelUnion = labelPositions is null ? null : scratch.LabelUnion;
+		List<int>? descriptionUnion = descriptionPositions is null ? null : scratch.DescriptionUnion;
+
+		List<int>? labelOfPiece = labelUnion is null ? null : scratch.LabelOfPiece;
+		List<int>? descriptionOfPiece = descriptionUnion is null ? null : scratch.DescriptionOfPiece;
+
+		labelUnion?.Clear();
+		descriptionUnion?.Clear();
 
 		int total = 0;
 		long bands = 0;
@@ -617,7 +622,8 @@ public sealed class FuzzyMatcher
 
 	private sealed record Piece(string Text, string Lower, bool ExpectsContiguousRun);
 
-	// The lists of one thread: the matched positions of the label and the description, and of the text that joins them.
+	// The lists of one thread: the matched positions of the label and the description, and of the text that joins them, and the lists
+	// that a query of several pieces merges its pieces into.
 	private sealed class PositionSet
 	{
 		internal List<int> Label { get; } = [];
@@ -625,5 +631,13 @@ public sealed class FuzzyMatcher
 		internal List<int> Description { get; } = [];
 
 		internal List<int> Joined { get; } = [];
+
+		internal List<int> LabelUnion { get; } = [];
+
+		internal List<int> DescriptionUnion { get; } = [];
+
+		internal List<int> LabelOfPiece { get; } = [];
+
+		internal List<int> DescriptionOfPiece { get; } = [];
 	}
 }
