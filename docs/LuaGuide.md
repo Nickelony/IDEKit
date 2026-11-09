@@ -39,10 +39,10 @@ launches itself, so a host-supplied client carries the settings it was built wit
 default and the setting it writes. A host starts from `LuaLanguageServerOptions.Default` and overrides only the members
 it needs, or omits `options` entirely to keep the defaults.
 
-Two LuaLS settings are fixed: `workspace.checkThirdParty` is always `Disable` (a library cannot answer LuaLS's prompts),
-and `completion.callSnippet` is always `Replace` (the provider consumes snippet insert texts end to end). Neither is a
-member of `LuaLanguageServerOptions`. Both live in the hooks of the profile, `SettingsFactory` and
-`InitializationOptionsFactory`, so a host that needs another value replaces the whole hook of the profile.
+Two LuaLS settings are fixed: `workspace.checkThirdParty` is always `Disable` (a library cannot answer LuaLS's
+prompts), and `completion.callSnippet` is always `Replace` (the provider consumes snippet insert texts end to end).
+Neither is a member of `LuaLanguageServerOptions`. Both live in the settings document that the profile's
+`SettingsFactory` builds, so a host that needs another value replaces that hook of the profile.
 
 ### Trust
 
@@ -74,10 +74,10 @@ like `.luarc.json~` does not trigger a reload.
     placeholder so Tab steps to the next ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
   - The server's list is projected unchanged: duplicate entries stay visible in response order, each carrying its own
     resolve round trip.
-- **Diagnostics** are per document, with their server messages (trimmed; a blank message becomes
+- **Diagnostics** are per document, with their server messages (a blank message becomes
   `Unknown Lua diagnostic.`) and the protocol `source`/`code` attribution preserved, delivered through
-  `DiagnosticsUpdated` and cached for on-demand reads. A diagnostic without a severity is presented as an error and
-  an unknown severity as a warning, because the protocol defines no severity default.
+  `DiagnosticsUpdated` and cached for on-demand reads. The
+  [provider guide](ProviderGuide.md#feature-behavior) owns the severity fallback.
 - **Hover** carries rich markdown content.
 - **Navigation** covers go-to-definition and find-references.
 - **Document symbols** map the hierarchical outline tree (names, kinds, full and selection ranges, nested
@@ -93,19 +93,17 @@ like `.luarc.json~` does not trigger a reload.
   - LuaLS lists a global function twice and answers an empty query with every symbol of the workspace.
   - LuaLS answers `null` to a query of several words, so the quick pick sends it the first word only.
 - **Code actions** map quick fixes and refactorings for a document range into `CodeAction` values with their
-  workspace edits or their commands.
-  - The request context carries the diagnostics of the request, or the cached diagnostics reported for the range, so
-    LuaLS's diagnostic quick fixes stay reachable.
+  workspace edits or their commands, and the [request context](ProviderGuide.md#feature-behavior) keeps LuaLS's
+  diagnostic quick fixes reachable.
   - LuaLS lists its commands in `executeCommandProvider`, so a command action stays, and the host runs it through
     `ICodeActionCommandRunner` after it applied the action's edit.
   - Most commands answer by asking the client to apply an edit (`lua.removeSpace`, `lua.solve`, `lua.autoRequire`,
     `lua.jsonToLua`), which reaches the host through `LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit`.
   - `lua.setConfig` ("Mark as defined global", "Disable diagnostics in the workspace") writes `.luarc.json` itself,
     which the configuration-file watcher then reports.
-- **Rename** returns the server's edits as a `WorkspaceEdit`, and a blank new name returns `null` without a
-  request.
+- **Rename** returns the server's edits as a `WorkspaceEdit`.
 - **Formatting** sends the request's formatting options and returns the server's text edits as a
-  `WorkspaceEdit`, or `null` when the server returns none.
+  `WorkspaceEdit`.
 - **Signature help** supplies parameter info for function calls.
 - **Semantic tokens** are shared `SemanticToken` values decoded from the server's full token stream and
   announced through `SemanticTokensUpdated`, with `GetSemanticTokens` as the pull-side read of the same cache.
@@ -113,7 +111,8 @@ like `.luarc.json~` does not trigger a reload.
     refresh keeps the last cached tokens.
   - The option `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` sets how long a run of edits must stay
     quiet.
-  - LuaLS does not serve delta requests, so the provider always requests full payloads.
+  - The client implements full requests only and advertises no delta support, so every server is asked for full
+    payloads.
 - **Workspace coordination** tracks open documents, watches every configured workspace root for external changes,
   and re-opens tracked documents when the server restarts.
 
@@ -126,11 +125,6 @@ like `.luarc.json~` does not trigger a reload.
   - A payload that omits the protocol version is mapped against the content tracked at publish time.
 - **Definition resolves the first target a server returns.** A response that offers several targets surfaces only
   its first usable entry, because the shared definition model carries one location.
-- **Code-action requests that name no diagnostics rebuild the protocol diagnostics context from the last published
-  snapshot.**
-  - When the document changed after that publish, the context stays empty until the next publish instead of sending
-    server coordinates that describe different text.
-  - A request that sets `CodeActionRequest.Diagnostics` sends those diagnostics, whatever the cache holds.
 - **Positions are fixed to UTF-16 code units**; the client does not negotiate another position encoding.
 - **Dynamic registration is unsupported by design**: the client advertises `dynamicRegistration = false` and
   ignores `client/registerCapability` and `client/unregisterCapability` requests.

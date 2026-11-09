@@ -162,7 +162,8 @@ The Roslyn language server is pull-oriented: it delivers diagnostics through `te
 through `workspace/diagnostic/refresh`, rather than pushing `textDocument/publishDiagnostics`.
 
 The framework's pull-diagnostics loop consumes those reports and feeds the same diagnostics cache and
-`DiagnosticsUpdated` event the push path uses, so a host observes one model either way.
+`DiagnosticsUpdated` event the push path uses, so a host observes one model either way. The rules every server
+shares, such as the severity fallback, are in the [provider guide](ProviderGuide.md#feature-behavior).
 
 ## Code actions
 

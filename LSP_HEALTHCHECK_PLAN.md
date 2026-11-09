@@ -114,7 +114,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 
 ## Batch 3 - Docs
 
-- [ ] **3.1 (PF6, PF8)** `docs/LuaGuide.md`: the fixed settings live in the settings document that
+- [x] **3.1 (PF6, PF8)** `docs/LuaGuide.md`: the fixed settings live in the settings document that
   `SettingsFactory` builds; the full-only semantic tokens are the client's rule for every server. Move the
   provider-neutral feature notes (severity fallback, blank rename name, formatting `null`, code-action context) to the
   provider guide, so a Roslyn host finds them too.
