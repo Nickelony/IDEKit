@@ -12,9 +12,9 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>A type name carries one meaning per role suffix, so a new use forces a naming decision.</summary>
 /// <remarks>
-/// An enum that classifies is an outcome and never a result, an outcome's zero value is Unknown, and an event payload is named after its event. A public type takes
-/// no product prefix and never its namespace's name, and it sits in a namespace that names its feature. A key-binding type leaves the word Command
-/// to the command package.
+/// An enum that classifies is an outcome and never a result, an outcome's zero value is Unknown, and an event payload is named after its event.
+/// A public type takes no product prefix and never its namespace's name, and it sits in a namespace that names its feature. A key-binding type leaves
+/// the word Command to the command package.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -318,7 +318,11 @@ public sealed class TypeNameGuardTests
 	// A public ...Outcome enum whose zero value is not Unknown, keyed by the enum name.
 	private static readonly AllowList s_outcomeZeroValues = new(
 		"outcome zero values",
-		("KeyStrokeDispatchOutcome", "A method returns it directly, and NotHandled, which leaves no trace of the stroke, is the natural answer for a stroke nobody took.")
+
+		(
+			"KeyStrokeDispatchOutcome",
+			"A method returns it directly, and NotHandled, which leaves no trace of the stroke, is the natural answer for a stroke nobody took."
+		)
 	);
 
 	[TestMethod]
@@ -352,7 +356,10 @@ public sealed class TypeNameGuardTests
 		foreach (string message in s_outcomeZeroValues.UnmatchedMessages(Guard))
 			violations.Add(message);
 
-		Assert.IsEmpty(violations, "Outcome zero values:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+		Assert.IsEmpty(
+			violations,
+			"Outcome zero values:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
+		);
 	}
 
 	[TestMethod]
@@ -368,10 +375,17 @@ public sealed class TypeNameGuardTests
 				continue;
 
 			foreach (EnumMemberDeclarationSyntax member in declaration.Members.Where(member => member.EqualsValue is null))
-				violations.Add($"{name}.{member.Identifier.ValueText} has no explicit value. Give every member of a public outcome enum its number, so that inserting a member cannot renumber the rest.");
+			{
+				violations.Add(
+					$"{name}.{member.Identifier.ValueText} has no explicit value. Give every member of a public outcome enum its number, so that inserting a member cannot renumber the rest."
+				);
+			}
 		}
 
-		Assert.IsEmpty(violations, "Implicit outcome values:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+		Assert.IsEmpty(
+			violations,
+			"Implicit outcome values:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
+		);
 	}
 
 	[TestMethod]
@@ -712,8 +726,8 @@ public sealed class TypeNameGuardTests
 	}
 
 	/// <summary>
-	/// The name of the member that holds the value 0, or <see langword="null"/> when no member does, together with the first member whose value is no plain
-	/// decimal literal, such as a hexadecimal number or a shift, which ends the search because the later values cannot be counted.
+	/// The name of the member that holds the value 0, or <see langword="null"/> when no member does, together with the first member whose value
+	/// is no plain decimal literal, such as a hexadecimal number or a shift, which ends the search because the later values cannot be counted.
 	/// </summary>
 	private static (string? Zero, string? Unreadable) ZeroMember(EnumDeclarationSyntax declaration)
 	{
