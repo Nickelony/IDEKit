@@ -9,11 +9,6 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// </remarks>
 public static class SharingViolationRetry
 {
-	// The Windows error codes ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION and ERROR_UNABLE_TO_REMOVE_REPLACED as HRESULT values.
-	private const int SharingViolationHResult = unchecked((int)0x80070020);
-	private const int LockViolationHResult = unchecked((int)0x80070021);
-	private const int UnableToRemoveReplacedHResult = unchecked((int)0x80070497);
-
 	// The delays before each further attempt, so an operation runs at most once more than this array holds delays.
 	private static readonly TimeSpan[] s_delays =
 	[
@@ -96,6 +91,6 @@ public static class SharingViolationRetry
 	public static bool IsSharingViolation(IOException exception)
 	{
 		ArgumentNullException.ThrowIfNull(exception);
-		return exception.HResult is SharingViolationHResult or LockViolationHResult or UnableToRemoveReplacedHResult;
+		return exception.HResult is FileErrorCodes.SharingViolation or FileErrorCodes.LockViolation or FileErrorCodes.UnableToRemoveReplaced;
 	}
 }

@@ -15,16 +15,6 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// </remarks>
 public sealed class AtomicFileWriter
 {
-	// The Windows error codes ERROR_UNABLE_TO_MOVE_REPLACEMENT and ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 as HRESULT values.
-	private const int UnableToMoveReplacementHResult = unchecked((int)0x80070498);
-	private const int UnableToMoveReplacement2HResult = unchecked((int)0x80070499);
-
-	// The Windows error codes ERROR_ALREADY_EXISTS and ERROR_FILE_EXISTS as HRESULT values, and the Unix errno EEXIST, which the runtime
-	// reports as the exception's HResult on a Unix-like system.
-	private const int AlreadyExistsHResult = unchecked((int)0x800700B7);
-	private const int FileExistsHResult = unchecked((int)0x80070050);
-	private const int UnixAlreadyExistsErrno = 17;
-
 	// The answer of a precondition that declined, as the retry reports it.
 	private static readonly object s_declined = new();
 
@@ -236,8 +226,8 @@ public sealed class AtomicFileWriter
 
 	private static bool IsAlreadyExists(IOException exception)
 	{
-		return exception.HResult is AlreadyExistsHResult or FileExistsHResult
-			|| (!OperatingSystem.IsWindows() && exception.HResult == UnixAlreadyExistsErrno);
+		return exception.HResult is FileErrorCodes.AlreadyExists or FileErrorCodes.FileExists
+			|| (!OperatingSystem.IsWindows() && exception.HResult == FileErrorCodes.UnixAlreadyExists);
 	}
 
 	// Presents the precondition to the retry, which reports a declination as a non-null answer. It runs again only after an attempt that
@@ -293,7 +283,7 @@ public sealed class AtomicFileWriter
 	// file, and the destination path is free.
 	private bool LeftTheReplacementUnmoved(IOException exception, string destinationPath, string stagedPath)
 	{
-		return exception.HResult is UnableToMoveReplacementHResult or UnableToMoveReplacement2HResult
+		return exception.HResult is FileErrorCodes.UnableToMoveReplacement or FileErrorCodes.UnableToMoveReplacement2
 			&& !_primitives.FileExists(destinationPath)
 			&& _primitives.FileExists(stagedPath);
 	}
