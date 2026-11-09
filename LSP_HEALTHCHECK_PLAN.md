@@ -149,6 +149,10 @@ Everything else is in [Rejected](#rejected), with the reason.
   leases and disposal during the retry are pinned by `LanguageServerFeatureProviderRequestLeaseRestartTests`. Its
   rename test pins only the open and close bookkeeping under the new path, because the retry still sends the old
   URI, which `PROVIDER-62` files. `PROVIDER-61` is deleted from `BACKLOG.md`.
+  Status: the host's first open of a document that a request mirrored sends nothing, and the commit names the
+  document so that the synchronizer announces it as an open and the features refresh. A second open lease and a
+  request-only open signal nothing. `docs/ProviderInternals.md` gives the reason for the request-only replay once,
+  and the repository guards skip `TestResults`.
 
 ## Rejected
 
