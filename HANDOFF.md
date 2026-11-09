@@ -6,32 +6,14 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
 
 ## Owner steps
 
-- The repack with a new preview number, which also replaces the `preview.43` default of `VersionSuffix` in
-  `Directory.Build.props`.
-- The push of branch `overhaul`.
-- The tomb-gate4 update. The plan adds `CommandDescriptor.MaxIdLength`, `CommandDescriptor.IsValidId`,
-  `QuickPickPresenterHooks.ReportFault`, `QuickPickItem.Tag` on command palette items, `FuzzyMatchExtent` with the
-  `FuzzyMatcher.Score` overload that reports it, `SymbolicLinkResolver.Resolve`, and
-  `CancelPendingChordOnFocusLoss`. Changes an adopter meets:
-  - A type that implements `IKeyBindingDispatcher` must add `CancelPendingChord`.
-  - `KeyBindingOutcome.Unspecified` is `Unknown`, and `CommandRunOutcome` and `FileWatcherStartOutcome` gain an
-    `Unknown` member, which an exhaustive `switch` without a default must handle.
-  - `ProcessRunOutcome`, `ChildProcessBindOutcome`, every `Document...Outcome` enum of the document store and the view
-    coordinator, `TextEditConversionOutcome`, `FormattingOutcome` and `CodeActionExecutionOutcome` gain `Unknown = 0`
-    and renumber the members after it, so an exhaustive `switch` without a default must handle `Unknown` and no
-    numeric value of them may be stored. `DocumentReplacementTargetOutcome` gains `Unknown = 0` for a result no
-    operation returns, and the member that reported an undeterminable target state is now `StateUnknown`. In tomb-gate4,
-    `TombLib.Scripting.UI/Editing/TextWorkspaceEditApplier.cs` (lines 75, 113, 123, 182) and
-    `Tests/TombEditor.Tests/ScriptingStudio/TextWorkspaceEditApplierTests.cs` (line 286) use the old `Unknown` and
-    change to `StateUnknown`.
-  - A command id longer than `CommandDescriptor.MaxIdLength` is refused.
-  - An atomic write through a symbolic link writes the link's target and keeps the link, and the replace ignores
-    metadata-merge errors.
-  - A workspace state folder or state file that is a link ends the write as `Failed`; a recovery file that is a link
-    leaves the content in the staged file and the outcome `PublishStateUnknown`.
-  - A quick pick `Refresh` while typed text is unanswered activates the first row instead of keeping the active one.
-  - On Avalonia, a `KeyRepeatGate` forgets its held keys when focus moves into a popup of its scope, because the
-    release of a key there never reaches the scope.
+- Push branch `overhaul`. The feed in `artifacts\packages` holds the 42 packages at `1.0.0-preview.50`, packed from
+  `85fd9d46`; the first pushed run is the first that executes the symlink tests (WS-60).
+- Review and commit tomb-gate4's branch `Nickelony/Toolkit-preview.50`. It moves every pin to `preview.50` and adopts
+  `DocumentReplacementTargetOutcome.StateUnknown`, the `ProcessRunOutcome.StartFailed` result at its three compiler call
+  sites (with three new tests), and one `UiDispatcher.FromCurrent()` captured at composition. Its solution builds, and
+  TombLib.Tests (940) and TombEditor.Tests (368) pass.
+- Decide whether tomb-gate4 replaces its two `Levenshtein` copies with `ApproximateMatcher`: the distances agree, but
+  `FormSearch` ranks an empty object name by a different end index, and four of its projects would take a new package.
 
 ## Dropped
 
