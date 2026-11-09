@@ -193,7 +193,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 			return new IOException($"The state folder '{stateFolderPath}' is a symbolic link or a junction, so nothing is written through it.");
 
 		return new FileInfo(filePath).LinkTarget is not null
-			? new IOException($"The state file '{filePath}' is a symbolic link, so nothing is written through it.")
+			? new IOException($"The state file '{filePath}' is a link, so nothing is written through it.")
 			: null;
 	}
 

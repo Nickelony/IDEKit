@@ -126,6 +126,28 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	}
 
 	[TestMethod]
+	public async Task UpdateAsync_WhenTheRecoveryFileIsALink_KeepsTheContentInTheStagedFileAndLeavesTheTargetAlone()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string target = Path.Combine(temp.Path, "target.txt");
+		WorkspaceStateStore plain = Create(temp);
+
+		await File.WriteAllTextAsync(target, "original", Token);
+
+		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
+		StateFileTestHelpers.CreateFileLinkOrSkip(RecoveryPathOf(plain), target);
+
+		WorkspaceStateWriteResult result = await CreateWith(plain, ReplaceThatRemovesTheFile(FilePathOf(plain)))
+			.UpdateAsync(FileName, typeInfo: s_typeInfo, update: current => FakeEntriesDocument.With(current, "d", 4), cancellationToken: Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.PublishStateUnknown, result.Outcome);
+		Assert.IsNotNull(result.Exception);
+		Assert.AreEqual("original", await File.ReadAllTextAsync(target, Token));
+		Assert.HasCount(1, Directory.GetFiles(plain.StateFolderPath, "*.tmp"), "The staged file keeps the new content.");
+	}
+
+	[TestMethod]
 	public async Task ReadAsync_OfAMissingFileWithARecoveryFile_ReadsTheRecoveryFile()
 	{
 		using var temp = new TemporaryDirectory();

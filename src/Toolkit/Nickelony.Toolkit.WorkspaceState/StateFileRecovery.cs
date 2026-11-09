@@ -63,6 +63,10 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 
 		try
 		{
+			// A recovery file that is a link would send the kept content wherever the link points, as a state file that is a link would.
+			if (new FileInfo(recoveryPath).LinkTarget is not null)
+				throw new IOException($"The recovery file '{recoveryPath}' is a link, so nothing is written through it.");
+
 			await SharingViolationRetry
 				.RunAsync(
 					() =>
