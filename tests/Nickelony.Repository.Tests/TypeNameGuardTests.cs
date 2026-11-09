@@ -333,12 +333,17 @@ public sealed class TypeNameGuardTests
 			if (!name.EndsWith("Outcome", StringComparison.Ordinal) || !IsPublicDeclaration(declaration))
 				continue;
 
-			if (ZeroMemberName(declaration) == "Unknown" || s_outcomeZeroValues.Allows(name))
+			(string? zeroMember, string? unreadableMember) = ZeroMember(declaration);
+
+			if (zeroMember == "Unknown" || s_outcomeZeroValues.Allows(name))
 				continue;
 
 			violations.Add(
 				s_outcomeZeroValues.Rejection(
-					$"{name} is an outcome enum whose zero value is not Unknown. Name its zero member Unknown, so that a result built without an outcome never reads as a success.",
+					unreadableMember is null
+						? $"{name} is an outcome enum whose zero value is not Unknown. Name its zero member Unknown, so that a result built without an outcome never reads as a success."
+						: $"{name}.{unreadableMember} has a value that is not a plain decimal literal, so the guard cannot find the zero member. Write the value as a decimal number.",
+
 					Guard
 				)
 			);
@@ -706,8 +711,11 @@ public sealed class TypeNameGuardTests
 				.All(owner => owner.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword)));
 	}
 
-	/// <summary>The name of the member that holds the value 0, or <see langword="null"/> when no member does or a value is no integer literal.</summary>
-	private static string? ZeroMemberName(EnumDeclarationSyntax declaration)
+	/// <summary>
+	/// The name of the member that holds the value 0, or <see langword="null"/> when no member does, together with the first member whose value is no plain
+	/// decimal literal, such as a hexadecimal number or a shift, which ends the search because the later values cannot be counted.
+	/// </summary>
+	private static (string? Zero, string? Unreadable) ZeroMember(EnumDeclarationSyntax declaration)
 	{
 		long next = 0;
 
@@ -718,16 +726,16 @@ public sealed class TypeNameGuardTests
 				&& !long.TryParse(s: equals.Value.ToString(), style: NumberStyles.Integer, provider: CultureInfo.InvariantCulture, result: out next)
 			)
 			{
-				return null;
+				return (null, member.Identifier.ValueText);
 			}
 
 			if (next == 0)
-				return member.Identifier.ValueText;
+				return (member.Identifier.ValueText, null);
 
 			next++;
 		}
 
-		return null;
+		return (null, null);
 	}
 
 	private static string DeclaringTypeName(SyntaxNode node)
