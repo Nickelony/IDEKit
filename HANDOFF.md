@@ -10,11 +10,17 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
 - The repack with a new preview number, which also replaces the `preview.43` default of `VersionSuffix` in
   `Directory.Build.props`.
 - The push of branch `overhaul`.
-- The tomb-gate4 update: the plan adds `CommandDescriptor.MaxIdLength`, `CommandDescriptor.IsValidId`,
-  `QuickPickPresenterHooks.ReportFault`, `QuickPickItem.Tag` on command palette items, `FuzzyMatchExtent`,
-  `IKeyBindingDispatcher.CancelPendingChord` and `CancelPendingChordOnFocusLoss`; it renames
-  `KeyBindingOutcome.Unspecified` to `Unknown`, gives `CommandRunOutcome` and `FileWatcherStartOutcome` an `Unknown`
-  member, which an exhaustive `switch` without a default must handle, and refuses command ids past 256 characters.
+- The tomb-gate4 update. The plan adds `CommandDescriptor.MaxIdLength`, `CommandDescriptor.IsValidId`,
+  `QuickPickPresenterHooks.ReportFault`, `QuickPickItem.Tag` on command palette items, `FuzzyMatchExtent` with the
+  `FuzzyMatcher.Score` overload that reports it, and `CancelPendingChordOnFocusLoss`. Changes an adopter meets:
+  - A type that implements `IKeyBindingDispatcher` must add `CancelPendingChord`.
+  - `KeyBindingOutcome.Unspecified` is `Unknown`, and `CommandRunOutcome` and `FileWatcherStartOutcome` gain an
+    `Unknown` member, which an exhaustive `switch` without a default must handle.
+  - A command id longer than `CommandDescriptor.MaxIdLength` is refused.
+  - An atomic write through a symbolic link writes the link's target and keeps the link, and the replace ignores
+    metadata-merge errors.
+  - A workspace state folder, state file or recovery file that is a link makes the write end as `Failed`.
+  - A quick pick `Refresh` while typed text is unanswered activates the first row instead of keeping the active one.
 - A repository-wide look at the `...Outcome` enums of CodeKit and Lsp, most of which make a success their zero value,
   so a result built without an outcome reads as a success; decision D10 settles the Toolkit ones only.
 

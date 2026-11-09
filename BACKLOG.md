@@ -334,7 +334,7 @@ is an opt-in option of `LanguageServerFeatureProviderOptions` whose default keep
 **P4 · perf**
 
 A recovery capture reuses the fingerprint of an unchanged file, but the first capture and every applied change still
-open each file and hash it (`FileSnapshotWalker.ComputeFileContentFingerprint`), and the snapshot delta compares whole
+open each file and hash it (`FileSnapshotWalker.ReadFileEntry`), and the snapshot delta compares whole
 entries, fingerprint included. A host that accepts a weaker comparison could take a tracker that compares timestamp and
 length alone and never opens a file.
 
@@ -790,7 +790,9 @@ typed edit, a replacement and the read-only state.
 may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
 create links, so its first run is the first that can pass or fail them. `AtomicFileWriterTests` has the same gap for the
 write-through of a link, a relative link, a dangling link and a link loop, and `FileStampReaderTests` has it for the stamp of
-a link. No Windows run has been able to create a link.
+a link, and `WorkspaceStateStoreFileTests` and `WorkspaceStateStoreRecoveryTests` have it for the refusal of a linked
+state file and recovery file. No local Windows run has been able to create a link; the hosted Windows runner may, because
+it runs as an administrator.
 
 Done when a run that may create links passes those tests.
 
@@ -1712,8 +1714,8 @@ Done when a benchmark project measures the per-stroke allocation of `Dispatch` a
 **P3 · feature**
 
 A host that wants a routing policy other than `KeyBindingDispatcherChain` cannot read
-`KeyBindingDispatcher.PendingContext` (it is `internal`); expose it (or a chain-friendly accessor) on the sealed class when a host
-needs a different policy, and on `IKeyBindingDispatcher` only as a default member.
+`KeyBindingDispatcher.PendingContext` (it is `internal`); expose it, or a chain-friendly accessor, on the sealed class
+when a host needs a different policy. `IKeyBindingDispatcher` already carries `CancelPendingChord`.
 
 ### KEYS-29 - A `when`-expression subset (or several bindings per `(context, chord)`)
 **P3 · feature**

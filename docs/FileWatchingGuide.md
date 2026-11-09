@@ -158,9 +158,10 @@ A walk follows the watch specifications and applies these rules:
   file.
 - A file-system fault such as a directory that vanishes mid-walk is logged at debug level and does not fail the
   capture.
-- It reads the length and the last write time of each file from the directory enumeration instead of a stat per
-  file, and only the content fingerprint opens one. A literal filter that does not recurse reads its one path with
-  a stat.
+- It reads the length and the last write time of each file from the directory enumeration, so a file whose
+  fingerprint it reads needs no stat of its own; on Windows a reuse candidate is confirmed with one stat, as
+  [Fingerprint reuse](#fingerprint-reuse) says. A literal filter that does not recurse reads its one path with a
+  stat.
 - A `FileSnapshotEntry` records the last write time, the length, and a content fingerprint.
 - A capture reuses the held fingerprint of an unchanged file instead of opening it, as
   [Fingerprint reuse](#fingerprint-reuse) describes.

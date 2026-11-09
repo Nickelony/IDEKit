@@ -205,6 +205,6 @@ var writer = new AtomicFileWriter(primitives);
 - **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
   directory, as `File.Exists` does.
 - **A `null` operation throws `ArgumentNullException`.**
-- **Staging, the directory check and the Unix mode use the real file system.** Only the four operations are
-  substituted.
+- **Staging, the link resolution, the directory check and the Unix mode use the real file system.** Only the four
+  operations are substituted, so a substitute cannot fake a link.
 - **Two instances are equal only when they hold the same delegates.**
