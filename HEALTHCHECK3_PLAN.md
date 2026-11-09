@@ -54,7 +54,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 - [x] **1.4 (LF-15, SF-4)** `ProcessRunRequest.FileName` says how a bare name such as `dotnet` is found, after checking
   what `Process.Start` does with `UseShellExecute = false`. `docs/AtomicFilesGuide.md` says a write needs permission to
   create a file in the destination's folder.
-- [ ] **1.5 (XC-7, XC-6)** Delete the "only the input model (Avalonia.Input) is used" clause of
+- [x] **1.5 (XC-7, XC-6)** Delete the "only the input model (Avalonia.Input) is used" clause of
   `Nickelony.Toolkit.KeyBindings.Avalonia.csproj`. Delete the census of AsyncCoordination's dependents at
   `docs/ArchitectureGuide.md:327-329`, keeping the rule it supports.
 - [ ] **1.6 (XC-4, XC-5)** Apply D3 across the readmes, csproj descriptions, XML docs, guides and

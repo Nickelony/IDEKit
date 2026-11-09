@@ -16,8 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows); only the
-		     input model (Avalonia.Input) is used. -->
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
 		<PackageReference Include="Avalonia" />
 	</ItemGroup>
 

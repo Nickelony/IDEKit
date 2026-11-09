@@ -326,7 +326,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The bookmark store of `Nickelony.CodeKit.Editor` keeps its numbers in `WorkspaceState`.
 - The latest-request gates, the debouncer, the stop gate, the containment of host callbacks, the cancellation of a
   source whose callbacks may throw, and the UI-dispatcher contract are in `Nickelony.Toolkit.AsyncCoordination`, which
-  the quick pick, the editor packages, the file watcher and the language-server client and provider reference alike.
+  every package that needs them references, so each exists once.
 - The adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
   and `Nickelony.Toolkit.AsyncCoordination.Avalonia`. The editor bindings that need a dispatcher reference them, and a
   host with no code editor takes them alone, so the adapter exists once.
