@@ -117,6 +117,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			QueueChange,
 			handleError: HandleWatcherFailure,
 			createFileSystemWatcher,
+			mergeBySubdirectoryScope: !OperatingSystem.IsWindows(),
 			logger: _logger
 		);
 

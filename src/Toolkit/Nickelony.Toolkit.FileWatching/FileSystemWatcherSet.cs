@@ -4,8 +4,10 @@ namespace Nickelony.Toolkit.FileWatching;
 /// Owns the native file-system watchers of one <see cref="FileWatcher"/>, wires their events to its callbacks, and stops them together.
 /// </summary>
 /// <remarks>
-/// Every member takes the set's lock. The activation callbacks run under it, so a watcher error that a starting watcher raises is handled
-/// only after the activation finished.
+/// Every member takes the set's lock. The activation callbacks run under it, so a watcher error that a starting watcher
+/// raises is handled only after the activation finished. On Windows the set starts one watcher per specification, because the native filter runs
+/// in the kernel there. Elsewhere it starts one unfiltered watcher per <see cref="FileWatchSpecification.IncludeSubdirectories"/> value and filters
+/// in managed code, because before .NET 11 each Linux watcher holds its own inotify instance against a small per-user limit.
 /// </remarks>
 internal sealed class FileSystemWatcherSet
 {
@@ -14,6 +16,7 @@ internal sealed class FileSystemWatcherSet
 	private readonly Action<string, FileChangeKind> _queueChange;
 	private readonly Action<Exception?, FileSystemWatcher> _handleError;
 	private readonly Func<string, FileWatchSpecification, FileSystemWatcher> _createFileSystemWatcher;
+	private readonly bool _mergeBySubdirectoryScope;
 	private readonly ILogger _logger;
 	private readonly List<FileSystemWatcher> _watchers = [];
 	private readonly object _syncRoot = new();
@@ -23,7 +26,12 @@ internal sealed class FileSystemWatcherSet
 	/// <param name="queueChange">Queues one changed file for the next dispatch.</param>
 	/// <param name="handleError">Handles an error that a registered watcher raised, naming the watcher.</param>
 	/// <param name="createFileSystemWatcher">
-	/// Creates the file-system watcher of one specification, or <see langword="null"/> for the built-in one.
+	/// Creates the file-system watcher of one specification, or <see langword="null"/> for the built-in one. A merged set passes the filter <c>*</c>
+	/// with the shared <see cref="FileWatchSpecification.IncludeSubdirectories"/> value.
+	/// </param>
+	/// <param name="mergeBySubdirectoryScope">
+	/// <see langword="true"/> to start one unfiltered watcher per <see cref="FileWatchSpecification.IncludeSubdirectories"/> value and filter events
+	/// in managed code; <see langword="false"/> to start one watcher per specification with its native filter.
 	/// </param>
 	/// <param name="logger">The logger instance.</param>
 	internal FileSystemWatcherSet(
@@ -32,6 +40,7 @@ internal sealed class FileSystemWatcherSet
 		Action<string, FileChangeKind> queueChange,
 		Action<Exception?, FileSystemWatcher> handleError,
 		Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher,
+		bool mergeBySubdirectoryScope,
 		ILogger logger
 	)
 	{
@@ -40,6 +49,7 @@ internal sealed class FileSystemWatcherSet
 		_queueChange = queueChange;
 		_handleError = handleError;
 		_createFileSystemWatcher = createFileSystemWatcher ?? CreateBuiltInWatcher;
+		_mergeBySubdirectoryScope = mergeBySubdirectoryScope;
 		_logger = logger;
 	}
 
@@ -64,7 +74,7 @@ internal sealed class FileSystemWatcherSet
 			return _watchers.Contains(watcher);
 	}
 
-	/// <summary>Creates, registers and activates one file-system watcher per specification.</summary>
+	/// <summary>Creates, registers and activates the file-system watchers that cover the specifications.</summary>
 	/// <param name="specifications">The specifications to watch.</param>
 	/// <param name="isDisposed">Reports whether the owner is disposed, which ends the activation.</param>
 	/// <param name="onRegistered">
@@ -91,9 +101,11 @@ internal sealed class FileSystemWatcherSet
 			if (_watchers.Count > 0)
 				return FileSystemWatcherActivationOutcome.AlreadyRunning;
 
-			for (int i = 0; i < specifications.Count; i++)
+			List<WatchScope> scopes = BuildScopes(specifications);
+
+			for (int i = 0; i < scopes.Count; i++)
 			{
-				FileSystemWatcher watcher = CreateWatcher(specifications[i]);
+				FileSystemWatcher watcher = CreateWatcher(scopes[i]);
 
 				_watchers.Add(watcher);
 				onRegistered?.Invoke(watcher);
@@ -139,8 +151,8 @@ internal sealed class FileSystemWatcherSet
 			DisposeBestEffort(watchersToDispose[i]);
 	}
 
-	/// <summary>Creates and configures a file-system watcher for one specification without starting it.</summary>
-	/// <param name="specification">The watch specification to apply.</param>
+	/// <summary>Creates and configures a file-system watcher for one scope without starting it.</summary>
+	/// <param name="scope">The native specification and the specifications that decide which events are forwarded.</param>
 	/// <returns>The configured, not yet activated file-system watcher.</returns>
 	/// <remarks>
 	/// The notify filter and buffer size are applied on every platform but interpreted with full fidelity only on Windows; on other platforms
@@ -148,13 +160,13 @@ internal sealed class FileSystemWatcherSet
 	/// Correctness never depends on the buffer size because a reported failure resynchronizes the root folder, and the caller registers the watcher
 	/// before activating it so a failure raised while it starts is never treated as an unknown (superseded) watcher.
 	/// </remarks>
-	private FileSystemWatcher CreateWatcher(FileWatchSpecification specification)
+	private FileSystemWatcher CreateWatcher(WatchScope scope)
 	{
-		FileSystemWatcher watcher = _createFileSystemWatcher(_rootFolderPath, specification);
+		FileSystemWatcher watcher = _createFileSystemWatcher(_rootFolderPath, scope.Native);
 
 		try
 		{
-			watcher.IncludeSubdirectories = specification.IncludeSubdirectories;
+			watcher.IncludeSubdirectories = scope.Native.IncludeSubdirectories;
 
 			watcher.NotifyFilter =
 				NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.DirectoryName | NotifyFilters.Size;
@@ -163,9 +175,9 @@ internal sealed class FileSystemWatcherSet
 			// a buffer overflow through its Error event, which is handled as a watcher failure.
 			watcher.InternalBufferSize = 64 * 1024;
 
-			watcher.Created += (_, e) => _queueChange(e.FullPath, FileChangeKind.Created);
-			watcher.Changed += (_, e) => _queueChange(e.FullPath, FileChangeKind.Changed);
-			watcher.Deleted += (_, e) => _queueChange(e.FullPath, FileChangeKind.Deleted);
+			watcher.Created += (_, e) => QueueMatching(scope, e.FullPath, FileChangeKind.Created);
+			watcher.Changed += (_, e) => QueueMatching(scope, e.FullPath, FileChangeKind.Changed);
+			watcher.Deleted += (_, e) => QueueMatching(scope, e.FullPath, FileChangeKind.Deleted);
 
 			// The raising instance is captured so an error callback that was already queued when this watcher was
 			// superseded cannot stop a replacement watcher set created by a later Start call.
@@ -176,10 +188,10 @@ internal sealed class FileSystemWatcherSet
 				// A rename is raised when either endpoint matches the filter; forward only the endpoints that still
 				// match so a rename out of the watched set cannot forward an unmatched create. The endpoint check uses
 				// simple wildcard matching in managed code, the same grammar the snapshot tracker's enumeration uses.
-				if (specification.MatchesFileName(e.OldFullPath, _pathComparison))
+				if (scope.Matches(e.OldFullPath, _pathComparison))
 					_queueChange(e.OldFullPath, FileChangeKind.Deleted);
 
-				if (specification.MatchesFileName(e.FullPath, _pathComparison))
+				if (scope.Matches(e.FullPath, _pathComparison))
 					_queueChange(e.FullPath, FileChangeKind.Created);
 			};
 
@@ -194,6 +206,31 @@ internal sealed class FileSystemWatcherSet
 		}
 	}
 
+	// The native filter has already dropped a non-matching event in a per-specification set, so only a merged set filters here.
+	private void QueueMatching(WatchScope scope, string fullPath, FileChangeKind kind)
+	{
+		if (!_mergeBySubdirectoryScope || scope.Matches(fullPath, _pathComparison))
+			_queueChange(fullPath, kind);
+	}
+
+	private List<WatchScope> BuildScopes(IReadOnlyList<FileWatchSpecification> specifications)
+	{
+		var scopes = new List<WatchScope>();
+
+		if (!_mergeBySubdirectoryScope)
+		{
+			for (int i = 0; i < specifications.Count; i++)
+				scopes.Add(new WatchScope(specifications[i], [specifications[i]]));
+
+			return scopes;
+		}
+
+		foreach (IGrouping<bool, FileWatchSpecification> group in specifications.GroupBy(static specification => specification.IncludeSubdirectories))
+			scopes.Add(new WatchScope(new FileWatchSpecification("*", group.Key), [.. group]));
+
+		return scopes;
+	}
+
 	private static FileSystemWatcher CreateBuiltInWatcher(string rootFolderPath, FileWatchSpecification specification) =>
 		new(rootFolderPath, specification.Filter);
 
@@ -206,6 +243,23 @@ internal sealed class FileSystemWatcherSet
 		catch (Exception exception)
 		{
 			_logger.LogDebug(exception, "Failed to dispose file watcher resource '{ResourceName}'.", nameof(FileSystemWatcher));
+		}
+	}
+
+	/// <summary>One native watcher: the specification it is created with and the specifications whose file names it forwards.</summary>
+	/// <param name="Native">The specification the native watcher is created with.</param>
+	/// <param name="Members">The specifications that decide which events of the watcher are forwarded.</param>
+	private sealed record WatchScope(FileWatchSpecification Native, FileWatchSpecification[] Members)
+	{
+		internal bool Matches(string filePath, LocalPathComparisonPolicy pathComparison)
+		{
+			for (int i = 0; i < Members.Length; i++)
+			{
+				if (Members[i].MatchesFileName(filePath, pathComparison))
+					return true;
+			}
+
+			return false;
 		}
 	}
 }

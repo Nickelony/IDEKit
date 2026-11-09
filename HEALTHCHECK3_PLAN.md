@@ -94,7 +94,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 
 ## Batch 3 - Structure and the Linux watcher
 
-- [ ] **3.1 (LF-20)** Apply D4 in `FileSystemWatcherSet`, with an internal switch so tests run the merged path on
+- [x] **3.1 (LF-20)** Apply D4 in `FileSystemWatcherSet`, with an internal switch so tests run the merged path on
   Windows. Tests: the merged set registers one watcher per `IncludeSubdirectories` value, forwards a matching event,
   drops a non-matching one, and keeps the rename filter right. `docs/FileWatchingGuide.md` states the platform rule.
 - [ ] **3.2 (LF-23)** Group the FileWatching sources into `Watching/`, `Changes/` and `Snapshots/` with `git mv`, and
