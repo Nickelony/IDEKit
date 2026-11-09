@@ -14,7 +14,8 @@ internal sealed class ProviderContext(
 	ProviderLifetime disposal,
 	string providerDisplayName,
 	LanguageServerFeatureProviderOptions options,
-	ILogger logger
+	ILogger logger,
+	TimeProvider? timeProvider = null
 )
 {
 	private int _pendingBackgroundTasks;
@@ -36,6 +37,9 @@ internal sealed class ProviderContext(
 
 	/// <summary>The provider display name used in log and diagnostic text.</summary>
 	internal string ProviderDisplayName { get; } = providerDisplayName;
+
+	/// <summary>The clock of the provider's timers and waits, which is the system clock unless a test supplies another one.</summary>
+	internal TimeProvider TimeProvider { get; } = timeProvider ?? TimeProvider.System;
 
 	/// <summary>
 	/// The number of observed background tasks that have not finished, which is zero once the provider's detached work has settled.

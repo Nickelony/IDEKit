@@ -432,7 +432,8 @@ A request that ends without a result, because the server rejected it, answered n
 again after each wait of `PerDocumentRequestCoordinator.RetryDelays` while the document keeps the version it
 was requested for. LuaLS, for one, rejects every pending semantic-token request with `ContentModified` when
 any workspace file changes, so without the retry a change to another document would leave the cached tokens
-describing older text until the next edit.
+describing older text until the next edit. The waits run on the provider's `TimeProvider`, the one the
+refresh debouncer uses, so a test advances a fake clock instead of sleeping.
 
 ### `DocumentRefreshDebouncer`
 

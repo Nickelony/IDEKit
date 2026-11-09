@@ -19,6 +19,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				cachedNoun: "widgets",
 				providerDisplayName: "Test",
 				options: LanguageServerFeatureProviderOptions.Default,
+				timeProvider: Time,
 				logger: logger ?? NullLogger.Instance
 			);
 		}
@@ -27,7 +28,20 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		internal ProviderLifetime Disposal { get; } = new();
 
+		internal FakeTimeProvider Time { get; } = new();
+
 		internal PerDocumentRequestCoordinator Runner { get; }
+
+		/// <summary>Advances the clock by one retry wait, once the coordinator is waiting for it.</summary>
+		/// <param name="retry">The zero-based index of the retry wait in <see cref="PerDocumentRequestCoordinator.RetryDelays"/>.</param>
+		internal async Task AdvanceThroughRetryWaitAsync(int retry)
+		{
+			await TestPolling
+				.UntilAsync(() => Time.ArmedTimerCount == 1, TestPolling.DefaultTimeout, "The coordinator must be waiting for its retry.")
+				.ConfigureAwait(false);
+
+			Time.Advance(PerDocumentRequestCoordinator.RetryDelays[retry]);
+		}
 
 		internal MirroredDocumentSnapshot Open(string fileName)
 		{
@@ -266,21 +280,62 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		int attempts = 0;
 
-		await fixture
-			.Runner.RunAsync(
-				document,
+		Task run = fixture.Runner.RunAsync(
+			document,
 
-				_ =>
-				{
-					attempts++;
-					return Task.FromResult(false);
-				},
+			_ =>
+			{
+				Interlocked.Increment(ref attempts);
+				return Task.FromResult(false);
+			},
 
-				CancellationToken.None
-			)
+			CancellationToken.None
+		);
+
+		for (int retry = 0; retry < PerDocumentRequestCoordinator.RetryDelays.Count; retry++)
+			await fixture.AdvanceThroughRetryWaitAsync(retry).ConfigureAwait(false);
+
+		await run.ConfigureAwait(false);
+
+		Assert.AreEqual(1 + PerDocumentRequestCoordinator.RetryDelays.Count, Volatile.Read(ref attempts));
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WaitsEachRetryDelayOnTheTimeProvider()
+	{
+		var fixture = new TestHost();
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
+
+		int attempts = 0;
+
+		Task run = fixture.Runner.RunAsync(
+			document,
+
+			_ =>
+			{
+				Interlocked.Increment(ref attempts);
+				return Task.FromResult(false);
+			},
+
+			CancellationToken.None
+		);
+
+		TimeSpan firstDelay = PerDocumentRequestCoordinator.RetryDelays[0];
+
+		await TestPolling
+			.UntilAsync(() => fixture.Time.ArmedTimerCount == 1, TestPolling.DefaultTimeout, "The coordinator must be waiting for its retry.")
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(1 + PerDocumentRequestCoordinator.RetryDelays.Count, attempts);
+		fixture.Time.Advance(firstDelay - TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(1, Volatile.Read(ref attempts), "The retry must wait the whole delay.");
+
+		fixture.Time.Advance(TimeSpan.FromMilliseconds(1));
+
+		await TestPolling.UntilAsync(() => Volatile.Read(ref attempts) == 2, TestPolling.DefaultTimeout, "The retry must run after the delay.").ConfigureAwait(false);
+
+		fixture.Runner.Cancel(document.FilePath);
+		await run.ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -291,9 +346,13 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		int attempts = 0;
 
-		await fixture.Runner.RunAsync(document, _ => Task.FromResult(++attempts == 2), CancellationToken.None).ConfigureAwait(false);
+		Task run = fixture.Runner.RunAsync(document, _ => Task.FromResult(Interlocked.Increment(ref attempts) == 2), CancellationToken.None);
 
-		Assert.AreEqual(2, attempts);
+		await fixture.AdvanceThroughRetryWaitAsync(0).ConfigureAwait(false);
+		await run.ConfigureAwait(false);
+
+		Assert.AreEqual(2, Volatile.Read(ref attempts));
+		Assert.AreEqual(0, fixture.Time.ArmedTimerCount);
 	}
 
 	[TestMethod]
@@ -304,24 +363,26 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		int attempts = 0;
 
-		await fixture
-			.Runner.RunAsync(
-				document,
+		Task run = fixture.Runner.RunAsync(
+			document,
 
-				_ =>
-				{
-					attempts++;
+			_ =>
+			{
+				Interlocked.Increment(ref attempts);
 
-					// The change advances the tracked version, so the request was for older text and the change brings its own request.
-					fixture.Documents.Synchronize(document.FilePath, "changed content", leases: DocumentLeaseKinds.None);
-					return Task.FromResult(false);
-				},
+				// The change advances the tracked version, so the request was for older text and the change brings its own request.
+				fixture.Documents.Synchronize(document.FilePath, "changed content", leases: DocumentLeaseKinds.None);
+				return Task.FromResult(false);
+			},
 
-				CancellationToken.None
-			)
-			.ConfigureAwait(false);
+			CancellationToken.None
+		);
 
-		Assert.AreEqual(1, attempts);
+		await fixture.AdvanceThroughRetryWaitAsync(0).ConfigureAwait(false);
+		await run.ConfigureAwait(false);
+
+		Assert.AreEqual(1, Volatile.Read(ref attempts));
+		Assert.AreEqual(0, fixture.Time.ArmedTimerCount);
 	}
 
 	[TestMethod]

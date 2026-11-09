@@ -103,7 +103,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// The factory that replaces the snapshot tracker of every root, or <see langword="null"/> for the default.
 	/// </param>
 	/// <param name="testHooks">The observers of the interleaving points, or <see langword="null"/> for none.</param>
-	/// <param name="timeProvider">The time provider of the refresh debounce timers, or <see langword="null"/> for the system provider.</param>
+	/// <param name="timeProvider">
+	/// The time provider of the refresh debounce timers and the request retry waits, or <see langword="null"/> for the system provider.
+	/// </param>
 	/// <remarks>
 	/// Ownership of <paramref name="client"/> transfers to the provider as the constructor's first action, so any construction failure -
 	/// including argument validation - disposes the client as it unwinds and a failed construction never leaks or strands it.

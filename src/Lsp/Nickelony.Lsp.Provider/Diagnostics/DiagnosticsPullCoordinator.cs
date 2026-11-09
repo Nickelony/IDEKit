@@ -64,6 +64,7 @@ internal sealed class DiagnosticsPullCoordinator
 			cachedNoun: "diagnostics",
 			providerDisplayName: context.ProviderDisplayName,
 			options: context.Options,
+			timeProvider: context.TimeProvider,
 			logger: context.Logger
 		);
 	}

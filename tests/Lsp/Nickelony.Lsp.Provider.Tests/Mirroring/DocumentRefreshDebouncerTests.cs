@@ -396,7 +396,8 @@ public sealed class DocumentRefreshDebouncerTests
 				Disposal,
 				providerDisplayName: "Test",
 				options,
-				logger: logger ?? NullLogger.Instance
+				logger: logger ?? NullLogger.Instance,
+				timeProvider: timeProvider ?? Time
 			);
 
 			Debouncer = new DocumentRefreshDebouncer(
@@ -408,9 +409,7 @@ public sealed class DocumentRefreshDebouncerTests
 						_started.Add(document);
 
 					onStart?.Invoke(document);
-				},
-
-				timeProvider ?? Time
+				}
 			);
 		}
 

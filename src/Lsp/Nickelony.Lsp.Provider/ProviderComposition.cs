@@ -35,7 +35,7 @@ internal sealed class ProviderComposition
 		Events = new ProviderEvents(owner, Disposal, logger);
 		Scheduler = new DocumentOperationScheduler(options);
 		Documents = new MirroredDocumentTracker(options);
-		Context = new ProviderContext(client, Documents, Disposal, providerDisplayName, options, logger);
+		Context = new ProviderContext(client, Documents, Disposal, providerDisplayName, options, logger, timeProvider);
 
 		// An empty root list models a folderless provider, matching the folderless client session the shared
 		// path helper also supports; the workspace change dispatcher then creates no watch supervisor, so no external
@@ -101,9 +101,7 @@ internal sealed class ProviderComposition
 			{
 				foreach (IServerPayloadRefresher source in refreshOrder)
 					source.Trigger(document);
-			},
-
-			timeProvider
+			}
 		);
 
 		var signals = new DocumentSignals(

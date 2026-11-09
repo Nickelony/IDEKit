@@ -23,14 +23,13 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 
 	private bool _isDisposed;
 
-	/// <param name="context">The disposal, the tracked documents, the options and the logger the provider shares.</param>
+	/// <param name="context">The disposal, the tracked documents, the options, the time provider and the logger the provider shares.</param>
 	/// <param name="startRefresh">Starts the refresh of one document with the snapshot it is given.</param>
-	/// <param name="timeProvider">The time provider of the debounce timers, or <see langword="null"/> for the system provider.</param>
-	internal DocumentRefreshDebouncer(ProviderContext context, Action<MirroredDocumentSnapshot> startRefresh, TimeProvider? timeProvider = null)
+	internal DocumentRefreshDebouncer(ProviderContext context, Action<MirroredDocumentSnapshot> startRefresh)
 	{
 		_context = context;
 		_startRefresh = startRefresh;
-		_timeProvider = timeProvider ?? TimeProvider.System;
+		_timeProvider = context.TimeProvider;
 		_delay = context.Options.RefreshDebounceDelay;
 		_held = new Dictionary<string, HeldRefresh>(context.Options.PathComparison.Comparer);
 	}

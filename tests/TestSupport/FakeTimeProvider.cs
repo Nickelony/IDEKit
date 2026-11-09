@@ -2,10 +2,12 @@ namespace Nickelony.Testing;
 
 /// <summary>Provides a manually advanced clock and timers so scheduling tests can run without wall-clock waits.</summary>
 /// <remarks>
-/// Timers fire on the thread that calls <see cref="Advance"/>; do not advance from multiple threads.
+/// Timers fire on the thread that calls <see cref="Advance"/>; do not advance from multiple threads. A component may create timers on any
+/// thread while a test reads <see cref="ArmedTimerCount"/>.
 /// </remarks>
 internal sealed class FakeTimeProvider : TimeProvider
 {
+	private readonly object _timersSyncRoot = new();
 	private readonly List<FakeTimer> _timers = [];
 
 	private readonly long _timestampFrequency;
@@ -33,7 +35,14 @@ internal sealed class FakeTimeProvider : TimeProvider
 		(GetTimestamp() / TimestampFrequency * 1000) + (GetTimestamp() % TimestampFrequency * 1000 / TimestampFrequency);
 
 	/// <summary>The number of timers that are neither disposed nor idle, so a test shows that a component left no timer running.</summary>
-	public int ArmedTimerCount => _timers.Count(timer => timer.IsArmed);
+	public int ArmedTimerCount
+	{
+		get
+		{
+			lock (_timersSyncRoot)
+				return _timers.Count(timer => timer.IsArmed);
+		}
+	}
 
 	/// <inheritdoc/>
 	public override long GetTimestamp() => _timestamp;
@@ -50,10 +59,8 @@ internal sealed class FakeTimeProvider : TimeProvider
 		_timestamp += delta.Ticks;
 		UtcNow += delta;
 
-		if (_timers.Count == 0)
-			return;
-
-		dueTimers = [.. _timers.Where(timer => timer.DueTimestamp <= _timestamp)];
+		lock (_timersSyncRoot)
+			dueTimers = [.. _timers.Where(timer => timer.DueTimestamp <= _timestamp)];
 
 		// Callbacks run over a snapshot so a callback that schedules another timer cannot modify the list being enumerated.
 		foreach (FakeTimer timer in dueTimers)
@@ -67,7 +74,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 
 		var timer = new FakeTimer(this, callback, state);
 		timer.Change(dueTime, period);
-		_timers.Add(timer);
+
+		lock (_timersSyncRoot)
+			_timers.Add(timer);
 
 		return timer;
 	}

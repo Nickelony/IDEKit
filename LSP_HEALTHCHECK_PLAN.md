@@ -70,7 +70,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   the real-process test, and correct `LanguageServerInternals.md` on when a failed startup session is disposed.
 - [x] **1.4 (CL2)** Add a fake-server test that answers a request with `-32800` while the caller's token is not
   canceled. If the client throws `OperationCanceledException`, apply D4; either way the test stays.
-- [ ] **1.5 (T2)** `PerDocumentRequestCoordinator` waits its retry delays on the composition's `TimeProvider`, and its
+- [x] **1.5 (T2)** `PerDocumentRequestCoordinator` waits its retry delays on the composition's `TimeProvider`, and its
   tests advance a fake time instead of sleeping.
 - [ ] **1.6 (T3)** The disconnect-in-flight tests of `LanguageServerClientTests.ConnectionEvents` assert
   `LanguageServerConnectionUnavailableException` exactly.

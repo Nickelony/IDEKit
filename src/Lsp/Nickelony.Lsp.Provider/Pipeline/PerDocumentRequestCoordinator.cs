@@ -51,6 +51,8 @@ internal sealed class PerDocumentRequestCoordinator
 
 	private readonly string _providerDisplayName;
 
+	private readonly TimeProvider _timeProvider;
+
 	private readonly ILogger _logger;
 
 	internal PerDocumentRequestCoordinator(
@@ -61,6 +63,7 @@ internal sealed class PerDocumentRequestCoordinator
 		string cachedNoun,
 		string providerDisplayName,
 		LanguageServerFeatureProviderOptions options,
+		TimeProvider timeProvider,
 		ILogger logger
 	)
 	{
@@ -71,6 +74,7 @@ internal sealed class PerDocumentRequestCoordinator
 		_requestKind = requestKind;
 		_cachedNoun = cachedNoun;
 		_providerDisplayName = providerDisplayName;
+		_timeProvider = timeProvider;
 		_logger = logger;
 	}
 
@@ -117,7 +121,7 @@ internal sealed class PerDocumentRequestCoordinator
 		{
 			for (int retry = 0; !await requestAsync(lease.CancellationToken).ConfigureAwait(false) && retry < RetryDelays.Count; retry++)
 			{
-				await Task.Delay(RetryDelays[retry], lease.CancellationToken).ConfigureAwait(false);
+				await Task.Delay(RetryDelays[retry], _timeProvider, lease.CancellationToken).ConfigureAwait(false);
 
 				// A changed or closed document has its own request coming, which supersedes this one.
 				if (_documents.GetDocumentSnapshot(document.FilePath)?.Version != document.Version)
