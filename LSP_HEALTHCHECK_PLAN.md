@@ -126,7 +126,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   sections of `ProviderGuide.md` after moving any fact only they hold; keep one sentence and a link for the watcher
   limitations that `FileWatchingGuide.md` owns, and one home for the retry policy; cut the Roslyn readme bullets that
   repeat its guide to their consequence and a link. Update `docs/toc.yml` and every link to the old page.
-- [ ] **3.5 (PC9, PC10, PR-8, PF9, CL9, CL10)** Lean pass: delete the summaries that restate a member name
+- [x] **3.5 (PC9, PC10, PR-8, PF9, CL9, CL10)** Lean pass: delete the summaries that restate a member name
   (`ProviderComposition`, the Protocol payloads the report names) and the duplicate `<param>`s; restate the settings
   split in `RoslynProviderDesign.md` without history; remove the census in `ClientComposition` and the Provider readme,
   and say that any request or open starts the server; `JsonNode?` in the client readme example.

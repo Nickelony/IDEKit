@@ -35,7 +35,7 @@ LanguageServerStartupResult started = await client.EnsureStartedAsync(Cancellati
 if (started.Succeeded)
 {
     // The server has the document only after a textDocument/didOpen notification.
-    JsonNode hover = await client.SendRequestAsync<JsonNode>(
+    JsonNode? hover = await client.SendRequestAsync<JsonNode?>(
         "textDocument/hover",
         new JsonObject
         {

@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Client;
 /// builds the same composition around its own owner callbacks, so the wiring exists once.
 /// </para>
 /// <para>
-/// The collaborators call back into the owner through the three delegates, which read the owner when they run, not while this constructor does.
+/// The collaborators call back into the owner through delegates, which read the owner when they run, not while this constructor does.
 /// </para>
 /// </remarks>
 internal sealed class ClientComposition

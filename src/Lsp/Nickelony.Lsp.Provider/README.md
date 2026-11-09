@@ -10,10 +10,7 @@ The package sits on
 [`Nickelony.Lsp.Provider.Abstractions`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider.Abstractions/README.md)
 (the editor-facing contracts) and
 [`Nickelony.Lsp.Client`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md)
-(the LSP client). It also references `Nickelony.CodeKit.LanguageFeatures`, the model
-the language packages implement against, `Nickelony.CodeKit.Text`, for the text primitives the document
-machinery uses, and the `Toolkit` packages `FileWatching`, `AsyncCoordination` and `LocalPaths`; StreamJsonRpc arrives
-transitively through the client. The client carries no editor
+(the LSP client), and it implements the `Nickelony.CodeKit.LanguageFeatures` model. The client carries no editor
 dependency, so the document tracker, the forwarding of workspace changes, and the mapping of server responses into
 editor models live here. The file watcher itself is in `Nickelony.Toolkit.FileWatching`.
 
@@ -79,7 +76,7 @@ The reference implementation is [`Nickelony.Lsp.Lua`](https://github.com/Nickelo
 
 ## Remarks
 
-- **Startup is lazy and every failure has a fallback.** A capability-gated request starts the server on demand; a provider constructed with no server path still constructs, reports a persistent startup failure, and returns each request's documented fallback value.
+- **Startup is lazy and every failure has a fallback.** The first request, open or update starts the server, and a close or a save never does; a provider constructed with no server path still constructs, reports a persistent startup failure, and returns each request's documented fallback value.
 - **A hard startup failure is final.** After `HardStartupFailureThreshold` consecutive startup failures the provider stays in its failed state until it is recreated.
 - **The profile's `Launch` holds the process settings.** The provider launches the executable through a
   `StdioLanguageServerTransport` with them, so a host overrides one setting with

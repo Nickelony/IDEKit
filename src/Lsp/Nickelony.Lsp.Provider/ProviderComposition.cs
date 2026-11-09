@@ -230,10 +230,8 @@ internal sealed class ProviderComposition
 	/// <summary>What the features and collaborators share.</summary>
 	internal ProviderContext Context { get; }
 
-	/// <summary>The source of the diagnostics.</summary>
 	internal DiagnosticsSource DiagnosticsSource { get; }
 
-	/// <summary>The source of the semantic tokens.</summary>
 	internal SemanticTokensSource SemanticTokensSource { get; }
 
 	/// <summary>The debouncer that holds the refresh of a changed document until its edits settle.</summary>
@@ -248,37 +246,26 @@ internal sealed class ProviderComposition
 	/// <summary>The pipeline that sends a document-scoped request.</summary>
 	internal DocumentRequestPipeline RequestPipeline { get; }
 
-	/// <summary>The completion feature.</summary>
 	internal CompletionProvider Completion { get; }
 
-	/// <summary>The hover feature.</summary>
 	internal HoverProvider Hover { get; }
 
-	/// <summary>The definition feature.</summary>
 	internal DefinitionProvider Definition { get; }
 
-	/// <summary>The references feature.</summary>
 	internal ReferenceProvider References { get; }
 
-	/// <summary>The rename feature.</summary>
 	internal RenameProvider Rename { get; }
 
-	/// <summary>The formatting feature.</summary>
 	internal FormattingProvider Formatting { get; }
 
-	/// <summary>The signature-help feature.</summary>
 	internal SignatureHelpProvider SignatureHelp { get; }
 
-	/// <summary>The document-symbol feature.</summary>
 	internal DocumentSymbolProvider DocumentSymbols { get; }
 
-	/// <summary>The folding-range feature.</summary>
 	internal FoldingRangeProvider FoldingRanges { get; }
 
-	/// <summary>The workspace-symbol feature.</summary>
 	internal WorkspaceSymbolProvider WorkspaceSymbols { get; }
 
-	/// <summary>The code-action feature.</summary>
 	internal CodeActionProvider CodeActions { get; }
 
 	/// <summary>The dispatcher that watches the workspace roots and forwards their changes to the server.</summary>

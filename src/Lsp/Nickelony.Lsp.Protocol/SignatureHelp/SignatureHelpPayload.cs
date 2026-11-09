@@ -12,7 +12,6 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(SignatureHelpPayloadJsonConverter))]
 public sealed class SignatureHelpPayload
 {
-	/// <summary>The index of the active signature.</summary>
 	[JsonPropertyName("activeSignature")]
 	public int? ActiveSignature { get; init; }
 

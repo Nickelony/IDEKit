@@ -90,9 +90,8 @@ shared rather than reimplemented per provider:
 Keeping the mapping internal avoids committing a large new public surface before an external provider needs it;
 it is promoted to public only then.
 
-The same reasoning produced the settings split: the framework owns the pipeline, and each package owns only
-what is language-specific - the settings document, the configuration-file rule, the failure wording where it
-differs from the default, and the watch patterns.
+The framework owns the pipeline, and each package owns only what is language-specific: the settings document, the
+configuration-file rule, the failure wording where it differs from the default, and the watch patterns.
 
 ## 6. Where the server executable comes from
 
