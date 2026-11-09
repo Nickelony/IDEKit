@@ -270,7 +270,10 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: review fix L5 applied.
 - [x] **7.4 (D11)** The Lsp outcome enums follow the rule or carry a row, the same way.
   Status: no Lsp package declares a public outcome enum; the three it declares are internal, and D11 covers public enums.
-- [ ] **7.5** An Opus review reads the Batch 7 diff, and the full gate passes.
+- [x] **7.5** An Opus review reads the Batch 7 diff, and the full gate passes.
+  Status: the review findings L1 to L6 are applied; the build has 0 warnings and 0 errors, and the full test run gives
+  15,360 passed, 0 failed and 57 skipped across 46 assemblies (the quick pick virtualization test failed once under parallel load
+  and passed when its assembly ran alone).
 
 ## Batch 8 - Repack and adopter
 
