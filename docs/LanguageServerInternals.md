@@ -239,12 +239,14 @@ transport logs a `Failed` outcome at the debug level and carries on, so a server
 The client has one flat namespace too, so its folders carry the structure and `FolderCycleGuardTests` fails a cycle
 between them. The layers read as the [provider folder order](#provider-folder-order) explains them: a folder names only
 folders on the lines above it, `(root)` holds the types that the folders name, and `(composition)` holds the facade,
-`ClientComposition` and `ClientTeardown`.
+`ClientComposition` and `ClientTeardown`. `Connection` stands for the files directly in that folder, and
+`Connection/Framing` is a folder of its own.
 
 ```text
-Configuration, Session, Transport
+Configuration, Transport
 (root)
-Handshake, ServerMessages
+Connection/Framing, Handshake, Session
+ServerMessages
 Connection
 Lifecycle
 (composition)

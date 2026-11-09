@@ -41,7 +41,7 @@ public sealed class FolderCycleGuardTests
 	private const int FoldersThatImplyAnEdge = 5;
 
 	// A folder whose direct subfolders are nodes of their own, keyed "{project}/{folder}". The files that sit directly in it form one more node.
-	private static readonly string[] s_splitFolders = [ProviderProject + "/Watching"];
+	private static readonly string[] s_splitFolders = [ClientProject + "/Connection", ProviderProject + "/Watching"];
 
 	// A group of folders that depend on each other, keyed "{project below Nickelony}: {folders in alphabetical order}".
 	private static readonly AllowList s_knownCycles = new("folder cycles");

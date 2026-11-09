@@ -40,7 +40,7 @@ public sealed class MethodNameGuardTests
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Client/Connection/OutboundStreamForwarder.cs: OutboundStreamForwarder.Start",
+			"src/Lsp/Nickelony.Lsp.Client/Connection/Framing/OutboundStreamForwarder.cs: OutboundStreamForwarder.Start",
 			"The method starts the copy and hands back its task for the owner to keep and observe, as M3 allows."
 		),
 
