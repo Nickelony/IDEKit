@@ -1,18 +1,16 @@
 # Nickelony.Toolkit.AsyncCoordination
 
-**Coordination of asynchronous work** for any application: latest-wins request gates, a debouncer, a stop
-gate, the containment of host callbacks, the observation of a task nobody awaits, and a UI-dispatcher contract
-with an implementation over a synchronization context.
+**Coordination of asynchronous work** for any application: it decides which request is the newest, delays work
+until the input settles, and marshals work to the UI thread.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.AsyncCoordination.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.AsyncCoordination)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 A type-ahead search, a live preview and a background validator start work faster than it finishes, and an
-answer to an older input must never replace the answer to the newest one. This package decides which request
-is the newest, cancels the rest, delays work until the input settles, and contains a failing host callback that a
-caller runs through `CallbackContainment`, so the fault does not reach a dispatcher thread. It references nothing, so a
-host with no editor takes it as it is.
+answer to an older input must never replace the answer to the newest one. This package cancels the requests that a
+newer one supersedes, and it contains a failing host callback that a caller runs through `CallbackContainment`, so the
+fault does not reach a dispatcher thread. It references nothing, so a host with no editor takes it as it is.
 
 ## Getting started
 
