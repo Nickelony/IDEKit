@@ -110,6 +110,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 
 - [ ] **4.1** The Opus reviews of batches 1-2 and 3 ran, and each verified finding is fixed or rejected here with a
   reason.
+  Status 2026-11-09: review fixes R1-R11 applied in 0a2ad80c, 4ec92e83 and e2ed9cd0.
 - [ ] **4.2** Final gate: `dotnet build .\Nickelony.slnx --no-incremental` at 0 warnings and 0 errors, and
   `dotnet test .\Nickelony.slnx` with no failure outside the ones `BACKLOG.md` REPO-41 records.
 
