@@ -14,7 +14,7 @@ internal static class StateFileReader
 	/// A recovery file exists only after a publish removed the state file and could not move the new content onto it, so it holds the newest content.
 	/// A recovery file that cannot be read makes the read fail rather than report the file as missing, so no caller builds on a state
 	/// that omits it. A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads
-	/// the state file once more.
+	/// the state file once more. The two fallback reads probe for the file first, so a state file that was never written costs one failed open.
 	/// </remarks>
 	internal static async Task<StateFileReadResult> ReadAsync(string filePath, CancellationToken cancellationToken)
 	{
@@ -23,13 +23,27 @@ internal static class StateFileReader
 		if (file.Outcome is not WorkspaceStateReadOutcome.Missing)
 			return new StateFileReadResult(file, FromRecovery: false);
 
-		WorkspaceStateReadResult<ReadOnlyMemory<byte>> recovery = await ReadFileAsync(StateFileRecovery.PathOf(filePath), cancellationToken)
+		WorkspaceStateReadResult<ReadOnlyMemory<byte>> recovery = await ReadIfPresentAsync(StateFileRecovery.PathOf(filePath), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (recovery.Outcome is not WorkspaceStateReadOutcome.Missing)
 			return new StateFileReadResult(recovery, FromRecovery: true);
 
-		return new StateFileReadResult(await ReadFileAsync(filePath, cancellationToken).ConfigureAwait(false), FromRecovery: false);
+		return new StateFileReadResult(await ReadIfPresentAsync(filePath, cancellationToken).ConfigureAwait(false), FromRecovery: false);
+	}
+
+	// File.Exists only decides whether an open is worth attempting: a file that vanishes after the probe still ends in the open's own
+	// not-found handling, so the probe adds no race.
+	private static Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadIfPresentAsync(string filePath, CancellationToken cancellationToken)
+	{
+		if (File.Exists(filePath))
+			return ReadFileAsync(filePath, cancellationToken);
+
+		return Task.FromResult(
+			new WorkspaceStateReadResult<ReadOnlyMemory<byte>>(
+				cancellationToken.IsCancellationRequested ? WorkspaceStateReadOutcome.Canceled : WorkspaceStateReadOutcome.Missing
+			)
+		);
 	}
 
 	/// <summary>Reads a whole file.</summary>

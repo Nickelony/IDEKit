@@ -77,7 +77,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   `IsPlatformCaseInsensitive`, and add a test that a case-sensitive policy on Windows walks only the exact-case match.
   Fix any guide sentence the change makes wrong.
 - [x] **2.2 (LF-22)** Delete the null check of the struct `pathComparison` in `FileSnapshotDiffer` and its `<exception>`.
-- [ ] **2.3 (SF-1)** `StateFileReader` probes the `.recovered` file with `File.Exists` before it opens it, so a read of a
+- [x] **2.3 (SF-1)** `StateFileReader` probes the `.recovered` file with `File.Exists` before it opens it, so a read of a
   missing state file throws once, not three times. Behavior is unchanged; the existing tests prove it.
 - [ ] **2.4 (KB-1)** `KeyBindingDispatcher` keeps the pending chord once: delete `_pendingStrokes`, derive
   `HasPendingChord` from `PendingChord`, and build the candidate from `PendingChord.Strokes`.
