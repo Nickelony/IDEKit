@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -9,7 +10,8 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// <summary>Calls an action when the focus leaves an element, its window is deactivated, or it leaves the visual tree.</summary>
 /// <remarks>
 /// Focus that moves between two elements inside the scope does not call the action, because a key pressed after such a move still belongs
-/// to the scope. The subscription is not thread-safe: it observes input events and must be created, used and disposed on the UI thread.
+/// to the scope. A popup of the scope, such as a context menu or a flyout, counts as inside. The subscription is not thread-safe: it observes input
+/// events and must be created, used and disposed on the UI thread.
 /// </remarks>
 internal sealed class ScopeFocusSubscription : IDisposable
 {
@@ -52,12 +54,33 @@ internal sealed class ScopeFocusSubscription : IDisposable
 		ObserveWindow(null);
 	}
 
+	// The visual tree of a popup ends at its host, which reaches the Popup only through the logical tree, and a context menu or a flyout
+	// reaches the element it belongs to only through its placement target. A walk that stopped at the visual root would take a menu item of
+	// the scope for a stranger. The walk ends at a window, whose logical parent leads back into its own visual tree.
+	private static StyledElement? ParentOf(StyledElement node)
+	{
+		if (node.Parent is Popup owner)
+			return owner;
+
+		if (node is PopupRoot)
+			return node.Parent;
+
+		if (node is TopLevel)
+			return null;
+
+		StyledElement? parent = (node as Visual)?.GetVisualParent() as StyledElement ?? node.Parent;
+		return parent ?? (node as Popup)?.PlacementTarget;
+	}
+
 	private void HandleLostFocus(object? sender, RoutedEventArgs e)
 	{
 		IInputElement? focused = TopLevel.GetTopLevel(_scope)?.FocusManager?.GetFocusedElement();
 
-		if (focused is Visual visual && (ReferenceEquals(visual, _scope) || _scope.IsVisualAncestorOf(visual)))
-			return;
+		for (StyledElement? node = focused as StyledElement; node is not null; node = ParentOf(node))
+		{
+			if (ReferenceEquals(node, _scope))
+				return;
+		}
 
 		_onLeft();
 	}

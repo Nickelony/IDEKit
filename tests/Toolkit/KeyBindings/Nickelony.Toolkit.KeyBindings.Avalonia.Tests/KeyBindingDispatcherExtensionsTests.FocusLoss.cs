@@ -43,6 +43,85 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	}
 
 	[TestMethod]
+	public void CancelPendingChordOnFocusLoss_FocusMovesIntoAContextMenuOfTheScope_KeepsThePendingChord()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new ChordRig();
+
+			var item = new MenuItem { Header = "Item" };
+			var menu = new ContextMenu { Items = { item } };
+
+			menu.Open(rig.Inside);
+			Dispatcher.UIThread.RunJobs();
+
+			try
+			{
+				item.Focus();
+
+				Assert.AreSame(item, TopLevel.GetTopLevel(rig.Window)?.FocusManager?.GetFocusedElement());
+				Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+			}
+			finally
+			{
+				menu.Close();
+			}
+		});
+	}
+
+	[TestMethod]
+	public void CancelPendingChordOnFocusLoss_FocusMovesIntoAFlyoutOfTheScope_KeepsThePendingChord()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new ChordRig();
+
+			var content = new TextBox();
+			var flyout = new Flyout { Content = content };
+
+			flyout.ShowAt(rig.Inside);
+			Dispatcher.UIThread.RunJobs();
+
+			try
+			{
+				content.Focus();
+
+				Assert.AreSame(content, TopLevel.GetTopLevel(rig.Window)?.FocusManager?.GetFocusedElement());
+				Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+			}
+			finally
+			{
+				flyout.Hide();
+			}
+		});
+	}
+
+	[TestMethod]
+	public void CancelPendingChordOnFocusLoss_FocusMovesIntoAContextMenuOfAStranger_DiscardsThePendingChord()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new ChordRig();
+
+			var item = new MenuItem { Header = "Item" };
+			var menu = new ContextMenu { Items = { item } };
+
+			menu.Open(rig.Outside);
+			Dispatcher.UIThread.RunJobs();
+
+			try
+			{
+				item.Focus();
+				Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+			}
+			finally
+			{
+				menu.Close();
+			}
+		});
+	}
+
+	[TestMethod]
 	public void CancelPendingChordOnFocusLoss_WindowIsDeactivated_DiscardsThePendingChord()
 	{
 		AvaloniaToolkitTestHost.Run(() =>
