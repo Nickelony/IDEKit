@@ -599,8 +599,10 @@ the application before it creates a window.
 
 ```csharp
 if (args.Contains("--mcp-relay"))
-    Environment.Exit(await CommandMcpRelay.RunAsync("my-app"));
+    return CommandMcpRelay.RunAsync("my-app").GetAwaiter().GetResult();
 ```
+
+The entry point blocks on the relay because an STA `Main`, which a WPF host needs, cannot be `async`.
 
 Put the check first in the entry point, and keep the rest of the entry point in a method of its own. The runtime loads the
 types that a method names when it compiles the method, so a relay that shares a method with the window code loads the UI

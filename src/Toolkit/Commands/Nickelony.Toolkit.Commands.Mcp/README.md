@@ -19,8 +19,9 @@ using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Mcp;
 
 // An agent's configuration starts this executable with --mcp-relay. The relay copies the agent's standard input and output to the running application.
+// The call blocks because an STA Main, which a WPF host needs, cannot be async.
 if (args.Contains("--mcp-relay"))
-    return await CommandMcpRelay.RunAsync("my-app");
+    return CommandMcpRelay.RunAsync("my-app").GetAwaiter().GetResult();
 
 CommandDescriptor rooms = CommandDescriptor
     .Create<RoomList>("rooms.list", CommandKind.Query, (context, cancellationToken) => Task.FromResult(new RoomList([1, 2, 3])))

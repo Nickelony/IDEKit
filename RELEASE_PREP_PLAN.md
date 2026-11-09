@@ -150,6 +150,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   outside the tree with 0 errors and 0 warnings; the guide now declares `dispatcher`, which the undo example used without
   declaring. The scratch program ends with a `return 0;` of its own, because the relay example returns an exit code.
   Status: review fix J1 applied (the dispatcher example says it runs on the UI thread of a host with a message pump).
+  Status: review fix J2 applied (the relay example and the Commands.Mcp readme use the samples' blocking form).
 - [x] **4.7 (AC-K2, AC-N2)** `IUiDispatcher.Schedule` and `Post` say a throwing callback reaches the dispatcher's
   unhandled-exception path, the AsyncCoordination readme sentence on callbacks is made true, and `UiDispatcherPriority`
   states its order.
