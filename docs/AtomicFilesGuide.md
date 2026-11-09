@@ -44,6 +44,9 @@ reported success.
 - **The directory must exist.** The writer does not create it, and a write into a missing directory ends as
   `Failed` with nothing staged. A path with no directory part, such as `level.map`, stages in the current
   directory.
+- **The write needs permission to create a file in the destination's directory.** The staged file lives there, so a
+  directory the process cannot write to ends the write as `Failed`, even when the destination file itself is
+  writable.
 
 The guarantee has one exception on Windows: a replace that fails after it moved the old file away, described in
 [A replace that leaves the destination free](#a-replace-that-leaves-the-destination-free).

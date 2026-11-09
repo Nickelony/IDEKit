@@ -32,7 +32,10 @@ public sealed record ProcessRunRequest
 	/// <exception cref="ArgumentException">The value is blank.</exception>
 	/// <remarks>
 	/// When <see cref="UseShellExecute"/> is <see langword="true"/>, the operating system resolves the target (an executable, a file,
-	/// or a URL); otherwise, the value names the executable directly.
+	/// or a URL); otherwise, the value names the executable directly. A name without a directory, such as <c>dotnet</c>,
+	/// is searched for as <see cref="System.Diagnostics.Process.Start(System.Diagnostics.ProcessStartInfo)"/> does: in the directory
+	/// of the application, in the current directory of the host process, and in each directory of <c>PATH</c>.
+	/// <see cref="WorkingDirectory"/> is not searched.
 	/// </remarks>
 	public required string FileName
 	{

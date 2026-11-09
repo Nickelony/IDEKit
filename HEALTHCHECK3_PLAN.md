@@ -51,7 +51,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   `<Description>`.
 - [x] **1.3 (QP-1, AC-3)** `QuickPickItem.Tag` remark: the palette stores the `CommandDescriptor`, so a host reads the
   command without a lookup by id. `CommandMcpPipe.MaxInstances`: word it so it plainly means eight connected agents.
-- [ ] **1.4 (LF-15, SF-4)** `ProcessRunRequest.FileName` says how a bare name such as `dotnet` is found, after checking
+- [x] **1.4 (LF-15, SF-4)** `ProcessRunRequest.FileName` says how a bare name such as `dotnet` is found, after checking
   what `Process.Start` does with `UseShellExecute = false`. `docs/AtomicFilesGuide.md` says a write needs permission to
   create a file in the destination's folder.
 - [ ] **1.5 (XC-7, XC-6)** Delete the "only the input model (Avalonia.Input) is used" clause of
