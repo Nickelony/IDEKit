@@ -6,7 +6,6 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
 
 ## Owner steps
 
-- The format pass over the files the plan changed.
 - The repack with a new preview number, which also replaces the `preview.43` default of `VersionSuffix` in
   `Directory.Build.props`.
 - The push of branch `overhaul`.
