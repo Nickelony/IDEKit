@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -11,7 +12,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>A type name carries one meaning per role suffix, so a new use forces a naming decision.</summary>
 /// <remarks>
-/// An enum that classifies is an outcome and never a result, and an event payload is named after its event. A public type takes
+/// An enum that classifies is an outcome and never a result, an outcome's zero value is Unknown, and an event payload is named after its event. A public type takes
 /// no product prefix and never its namespace's name, and it sits in a namespace that names its feature. A key-binding type leaves the word Command
 /// to the command package.
 /// </remarks>
@@ -312,6 +313,66 @@ public sealed class TypeNameGuardTests
 			violations.Add(message);
 
 		Assert.IsEmpty(violations, "Enum names:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+	}
+
+	// A public ...Outcome enum whose zero value is not Unknown, keyed by the enum name.
+	private static readonly AllowList s_outcomeZeroValues = new(
+		"outcome zero values",
+		("KeyStrokeDispatchOutcome", "A method returns it directly, and NotHandled, which leaves no trace of the stroke, is the natural answer for a stroke nobody took."),
+		("ChildProcessBindOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("CodeActionExecutionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentCommitOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentConflictResolutionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentDeleteOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentDirectoryDeleteOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentDirectoryRenameOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentMutationOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentOpenOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentReleaseOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentReloadOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentRenameOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentReplacementOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentReplacementTargetOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentSaveAsOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentViewApplyOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentViewCoordinatorOpenOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentViewDeleteLeaseOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentViewIdentityOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentViewOpenOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentViewRefreshOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("DocumentViewSynchronizationOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("FormattingOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("ProcessRunOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
+		("TextEditConversionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member.")
+	);
+
+	[TestMethod]
+	public void APublicOutcomeEnumStartsWithUnknown()
+	{
+		HashSet<string> violations = new(StringComparer.Ordinal);
+
+		foreach (EnumDeclarationSyntax declaration in LibraryNodes().OfType<EnumDeclarationSyntax>())
+		{
+			string name = declaration.Identifier.ValueText;
+
+			if (!name.EndsWith("Outcome", StringComparison.Ordinal) || !IsPublicDeclaration(declaration))
+				continue;
+
+			if (ZeroMemberName(declaration) == "Unknown" || s_outcomeZeroValues.Allows(name))
+				continue;
+
+			violations.Add(
+				s_outcomeZeroValues.Rejection(
+					$"{name} is an outcome enum whose zero value is not Unknown. Name its zero member Unknown, so that a result built without an outcome never reads as a success.",
+					Guard
+				)
+			);
+		}
+
+		foreach (string message in s_outcomeZeroValues.UnmatchedMessages(Guard))
+			violations.Add(message);
+
+		Assert.IsEmpty(violations, "Outcome zero values:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
 	}
 
 	[TestMethod]
@@ -639,6 +700,40 @@ public sealed class TypeNameGuardTests
 					break;
 			}
 		}
+	}
+
+	/// <summary>Reports whether a type and every type that encloses it is declared <c>public</c>.</summary>
+	private static bool IsPublicDeclaration(BaseTypeDeclarationSyntax declaration)
+	{
+		return declaration.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword))
+			&& declaration
+				.Ancestors()
+				.OfType<BaseTypeDeclarationSyntax>()
+				.All(owner => owner.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword)));
+	}
+
+	/// <summary>The name of the member that holds the value 0, or <see langword="null"/> when no member does or a value is no integer literal.</summary>
+	private static string? ZeroMemberName(EnumDeclarationSyntax declaration)
+	{
+		long next = 0;
+
+		foreach (EnumMemberDeclarationSyntax member in declaration.Members)
+		{
+			if (
+				member.EqualsValue is { } equals
+				&& !long.TryParse(s: equals.Value.ToString(), style: NumberStyles.Integer, provider: CultureInfo.InvariantCulture, result: out next)
+			)
+			{
+				return null;
+			}
+
+			if (next == 0)
+				return member.Identifier.ValueText;
+
+			next++;
+		}
+
+		return null;
 	}
 
 	private static string DeclaringTypeName(SyntaxNode node)
