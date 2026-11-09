@@ -137,8 +137,11 @@ Everything else is in [Rejected](#rejected), with the reason.
 
 ## Closing
 
-- [ ] **4.1** File the rejected items that carry a trigger in `BACKLOG.md` (see the table), delete any entry this plan
+- [x] **4.1** File the rejected items that carry a trigger in `BACKLOG.md` (see the table), delete any entry this plan
   closed, and run the full gate: `dotnet build .\Nickelony.slnx --no-incremental` and `dotnet test .\Nickelony.slnx`.
+  Status: filed CLIENT-49 to CLIENT-51, PROVIDER-61, V2-10 and the SERVER-1 writer shapes, and updated CLIENT-37; the
+  plan closed no entry. Full gate at `7f774b81`: build 0 warnings, 0 errors; 15,410 passed, 0 failed, 57 skipped in
+  46 assemblies. The two commits after it touch comments and Markdown only; Provider build and guards green.
 
 ## Rejected
 
