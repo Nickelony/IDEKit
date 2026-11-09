@@ -93,7 +93,9 @@ through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
   - It is `null` only for a snapshot that states nothing, which is `NegotiatedServerCapabilities.None` and a snapshot
     that a host or a test double builds without setting the member, and the provider sends both then.
 - `SupportsDidSave` and `DidSaveIncludesText`, which read the `save` option of `textDocumentSync`: the server asks for
-  `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`.
+  `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`. A
+  `textDocumentSync` that is the number `1` or `2` asks for `didSave` without the text, as vscode-languageclient reads
+  it, and the number `0` asks for none of the notifications.
 - A `Supports*` flag per negotiated request, documented on the snapshot type with the request it covers.
 
 The snapshot reads `NegotiatedServerCapabilities.None` until initialization completes and after the active connection is
@@ -350,7 +352,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **The `textDocumentSync` options `willSave` and `willSaveWaitUntil` are not modeled.** The client sends no
   document notification itself: `Nickelony.Lsp.Provider` sends no `willSave` notification and no
   `willSaveWaitUntil` request. It sends `didOpen`/`didClose` unless the server's `openClose` option is `false`, and
-  `didSave` only for a server that asks for it through `save`.
+  `didSave` only for a server that asks for it through `save` or through a `textDocumentSync` number other than `0`.
 - **Child-process lifetime binding uses a Windows job object.** On other platforms the client relies on the
   graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after
   `exit` before forcing termination.

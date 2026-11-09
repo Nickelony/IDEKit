@@ -8,8 +8,10 @@ namespace Nickelony.Lsp.Protocol;
 /// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag and the <c>save</c> option; the other members
 /// of the object form (<c>willSave</c>, <c>willSaveWaitUntil</c>) are not retained. An unrecognized numeric kind (or a missing <c>change</c> member)
 /// maps to <see cref="TextDocumentSyncKind.None"/>, and so does a value of any other shape, which also reads as asking for neither the open
-/// nor the close. Writing emits the kind as its numeric form when the number says everything the capability states, and as an object with the kind,
-/// the open and close flag and the save option otherwise.
+/// nor the close. The number form of a kind that synchronizes documents asks for the open and the close and for the save without the text,
+/// as vscode-languageclient reads it, and the number form of <see cref="TextDocumentSyncKind.None"/> asks for none of them. Writing emits the kind
+/// as its numeric form when the number says everything the capability states, and as an object with the kind, the open and close flag and the save
+/// option otherwise.
 /// </remarks>
 internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<TextDocumentSyncCapability>
 {
@@ -45,10 +47,12 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 	/// <inheritdoc/>
 	public override void Write(Utf8JsonWriter writer, TextDocumentSyncCapability value, JsonSerializerOptions options)
 	{
-		// The number form already says that a kind other than None asks for open and close and that None asks for neither.
-		bool numberFormSaysIt = value.OpenClose is null || value.OpenClose == (value.Kind != TextDocumentSyncKind.None);
+		// The number form already says that a kind other than None asks for open and close and for the save without the text, and that None asks
+		// for none of them.
+		bool numberFormSaysIt =
+			(value.OpenClose is null || value.OpenClose == (value.Kind != TextDocumentSyncKind.None)) && value.Save == NumberFormSave(value.Kind);
 
-		if (value.Save is null && numberFormSaysIt)
+		if (numberFormSaysIt)
 		{
 			writer.WriteNumberValue((int)value.Kind);
 			return;
@@ -69,17 +73,21 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 		writer.WriteEndObject();
 	}
 
-	// The number form is a synchronization kind: it implies open and close for a kind that synchronizes documents, and none for a kind that does not.
+	// The number form is a synchronization kind: it implies open and close and a save without the text for a kind that synchronizes documents,
+	// and none of them for a kind that does not.
 	private static TextDocumentSyncCapability ReadNumber(int rawSyncKind)
 	{
 		return rawSyncKind switch
 		{
 			0 => new(TextDocumentSyncKind.None) { OpenClose = false },
-			1 => new(TextDocumentSyncKind.Full) { OpenClose = true },
-			2 => new(TextDocumentSyncKind.Incremental) { OpenClose = true },
+			1 => new(TextDocumentSyncKind.Full) { OpenClose = true, Save = NumberFormSave(TextDocumentSyncKind.Full) },
+			2 => new(TextDocumentSyncKind.Incremental) { OpenClose = true, Save = NumberFormSave(TextDocumentSyncKind.Incremental) },
 			_ => NoSynchronization,
 		};
 	}
+
+	private static SaveOptionsPayload? NumberFormSave(TextDocumentSyncKind kind) =>
+		kind == TextDocumentSyncKind.None ? null : new SaveOptionsPayload();
 
 	private static TextDocumentSyncCapability ReadObject(ref Utf8JsonReader reader, JsonSerializerOptions options)
 	{

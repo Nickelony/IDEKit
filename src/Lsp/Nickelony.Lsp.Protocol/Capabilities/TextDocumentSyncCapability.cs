@@ -17,7 +17,7 @@ public readonly record struct TextDocumentSyncCapability(TextDocumentSyncKind Ki
 	/// and a member that is absent or not <see langword="true"/> reads as <see langword="false"/>, because the specification
 	/// sends no open and close then. A number the reader does not recognize and a shape that is neither a number nor an object
 	/// read as <see cref="TextDocumentSyncKind.None"/>, so as <see langword="false"/> too. A read therefore never produces <see langword="null"/>.
-	/// Writing uses the number form when the capability asks for no save and the number says what the member says. The object form writes the member
+	/// Writing uses the number form when the number says what the member says and what <see cref="Save"/> states. The object form writes the member
 	/// only when it is not <see langword="null"/>, so a reader takes an object that left it unset as <see langword="false"/>.
 	/// </remarks>
 	public bool? OpenClose { get; init; }
@@ -27,6 +27,8 @@ public readonly record struct TextDocumentSyncCapability(TextDocumentSyncKind Ki
 	/// </summary>
 	/// <remarks>
 	/// The wire accepts a boolean or an options object; both forms read as a value here, and <see langword="false"/> reads as <see langword="null"/>.
+	/// The number form of <see cref="TextDocumentSyncKind.Full"/> or <see cref="TextDocumentSyncKind.Incremental"/> reads as a value
+	/// without the saved text, and the number form of <see cref="TextDocumentSyncKind.None"/> reads as <see langword="null"/>.
 	/// </remarks>
 	public SaveOptionsPayload? Save { get; init; }
 }

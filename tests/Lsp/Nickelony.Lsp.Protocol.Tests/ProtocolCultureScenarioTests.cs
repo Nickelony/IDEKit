@@ -29,7 +29,7 @@ public sealed class ProtocolCultureScenarioTests
 			static () =>
 				RoundTrip<TextDocumentSyncCapability>("2") + "|" + RoundTrip<TextDocumentSyncCapability>("""{"openClose":true,"change":1}"""),
 
-			"""2|1"""
+			"""2|{"change":1,"openClose":true}"""
 		),
 
 		new("CompletionResponse", static () => RoundTrip<CompletionResponse>(CompletionJson), CompletionJson),

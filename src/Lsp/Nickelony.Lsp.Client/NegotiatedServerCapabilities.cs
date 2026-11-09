@@ -47,6 +47,9 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>
 	/// Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option of <c>textDocumentSync</c>.
 	/// </summary>
+	/// <remarks>
+	/// A <c>textDocumentSync</c> that is the number of a kind other than <see cref="TextDocumentSyncKind.None"/> asks for them without the text.
+	/// </remarks>
 	public bool SupportsDidSave { get; init; }
 
 	/// <summary>Indicates whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.</summary>

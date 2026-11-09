@@ -70,7 +70,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
-	[DataRow("""{ "textDocumentSync": 2 }""", false, false, DisplayName = "A number form")]
+	[DataRow("""{ "textDocumentSync": 2 }""", true, false, DisplayName = "A number form asks for the save without the text")]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "openClose": true } }""", false, false, DisplayName = "An object without save")]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "save": false } }""", false, false, DisplayName = "Declined")]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "save": true } }""", true, false, DisplayName = "Asked for as a boolean")]

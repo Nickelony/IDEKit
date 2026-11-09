@@ -64,7 +64,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   `CanceledRunningUpdate_ReopensTheDocumentOnTheNextSynchronization` to assert no second `didOpen` and a full-text
   `didChange`, and add a test that closes the last lease while an update is running and asserts the `didClose`. Update
   the provider internals page and the comments of the catch.
-- [ ] **1.2 (PR-1)** Apply D2 in `TextDocumentSyncCapabilityJsonConverter.ReadNumber`, update the number-form test rows
+- [x] **1.2 (PR-1)** Apply D2 in `TextDocumentSyncCapabilityJsonConverter.ReadNumber`, update the number-form test rows
   and the `SupportsDidSave` bullet of `docs/ClientGuide.md`.
 - [ ] **1.3 (CL1, CL7, T4)** Apply D3 in `StartupCoordinator`. Assert the exception in `StartupCoordinatorTests` and in
   the real-process test, and correct `LanguageServerInternals.md` on when a failed startup session is disposed.

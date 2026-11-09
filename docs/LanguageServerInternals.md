@@ -706,7 +706,8 @@ The open and the close follow the `openClose` option alone. The converter reads 
 the member is absent, and reads a server that advertises no `textDocumentSync` as `false` too, because the
 specification's default is `None`. The option is unset only in a snapshot that states nothing. The sender
 skips both notifications only for an explicit `false`. An open that the sender skips still starts the refresh of
-the document, because the server answers requests by its URI.
+the document, because the server answers requests by its URI. The number form of a kind other than `None` also asks
+for `textDocument/didSave` without the text.
 
 A start that finds the client not ready calls `MirroredDocumentTracker.PrepareForRestart`, which marks every
 tracked record closed. Only records with an open lease are replayed, in the tracker's enumeration order, which
