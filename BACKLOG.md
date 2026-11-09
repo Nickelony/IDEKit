@@ -112,7 +112,9 @@ Two crashes of the WPF test host appear now and then in a parallel run and pass 
 under load holds a race, so the race is in the test support or in the window code it drives. Find which, fix
 it, and delete the note from that README. `KeyBindingDispatcherExtensionsRepeatTests` of
 `Nickelony.Toolkit.KeyBindings.Wpf.Tests` shows the same pattern without a crash: its backspace test sends real keys to
-a `TextBox`, once read `"hello"` where it expects `"hell"` in a parallel run, and passes alone.
+a `TextBox`, once read `"hello"` where it expects `"hell"` in a parallel run, and passes alone, and
+`QuickPickPresenterTests.Open_WithAThousandRows_RealizesFarFewerContainersThanRows` of
+`Nickelony.Toolkit.QuickPick.Avalonia.Tests` failed twice in a parallel run and passes alone.
 
 Done when 20 parallel runs of the solution tests show neither crash nor that failure, and the README note is gone.
 
