@@ -39,7 +39,7 @@ internal sealed class FileSnapshotWalker
 	private readonly LocalPathComparisonPolicy _pathComparison;
 
 	// Enumeration options for the wildcard specifications, precomputed in the constructor. EnumerationOptions is
-	// immutable once configured and Directory.EnumerateFiles does not mutate it, so a walk must not rebuild a
+	// immutable once configured and FileSystemEnumerable does not mutate it, so a walk must not rebuild a
 	// fresh instance per specification per walk; a non-wildcard specification has no options because its filter
 	// names a single path instead of a search pattern.
 	private readonly EnumerationOptions?[] _enumerationOptions;
@@ -345,9 +345,6 @@ internal sealed class FileSnapshotWalker
 
 			if (statLastWriteUtcTicks == lastWriteUtcTicks && statLength == length)
 				return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: heldFingerprint);
-
-			lastWriteUtcTicks = statLastWriteUtcTicks;
-			length = statLength;
 		}
 
 		return ReadFileEntry(normalizedPath, lastWriteUtcTicks, length);
