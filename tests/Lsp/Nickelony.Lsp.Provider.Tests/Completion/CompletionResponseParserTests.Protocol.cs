@@ -12,9 +12,9 @@ public sealed partial class CompletionResponseParserTests
 		Protocol.CompletionItemPayload unknown = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 99 } });
 		Protocol.CompletionItemPayload mixed = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 99, 1 } });
 
-		CompletionItem? deprecatedItem = CompletionResponseParser.ParseItem(deprecated, 0, "text");
-		CompletionItem? unknownItem = CompletionResponseParser.ParseItem(unknown, 0, "text");
-		CompletionItem? mixedItem = CompletionResponseParser.ParseItem(mixed, 0, "text");
+		CompletionItem? deprecatedItem = CompletionParserTestHelpers.ParseItem(deprecated, 0, "text");
+		CompletionItem? unknownItem = CompletionParserTestHelpers.ParseItem(unknown, 0, "text");
+		CompletionItem? mixedItem = CompletionParserTestHelpers.ParseItem(mixed, 0, "text");
 
 		Assert.IsNotNull(deprecatedItem);
 		Assert.IsNotNull(unknownItem);
@@ -41,9 +41,9 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? legacyItem = CompletionResponseParser.ParseItem(legacy, 0, "text");
-		CompletionItem? notDeprecatedItem = CompletionResponseParser.ParseItem(notDeprecated, 0, "text");
-		CompletionItem? bothItem = CompletionResponseParser.ParseItem(both, 0, "text");
+		CompletionItem? legacyItem = CompletionParserTestHelpers.ParseItem(legacy, 0, "text");
+		CompletionItem? notDeprecatedItem = CompletionParserTestHelpers.ParseItem(notDeprecated, 0, "text");
+		CompletionItem? bothItem = CompletionParserTestHelpers.ParseItem(both, 0, "text");
 
 		Assert.IsNotNull(legacyItem);
 		Assert.IsNotNull(notDeprecatedItem);
@@ -59,7 +59,7 @@ public sealed partial class CompletionResponseParserTests
 	{
 		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(new { label = "item", commitCharacters = new[] { "(", "," } });
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(payload, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(payload, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreSequenceEqual(["(", ","], [.. item.CommitCharacters]);
@@ -78,7 +78,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(payload, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(payload, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreSequenceEqual(["("], [.. item.CommitCharacters]);
@@ -103,7 +103,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(payload, 0, "print()");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(payload, 0, "print()");
 
 		Assert.IsNotNull(item);
 		Assert.HasCount(1, item.AdditionalTextEdits);
@@ -137,7 +137,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(payload, 0, "print");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(payload, 0, "print");
 
 		Assert.IsNotNull(item);
 		Assert.HasCount(1, item.AdditionalTextEdits);
@@ -166,7 +166,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([plain, withImport], "print");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([plain, withImport], "print");
 
 		Assert.HasCount(2, items);
 		Assert.IsEmpty(items[0].AdditionalTextEdits);
@@ -187,7 +187,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([plain, deprecated], "print");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([plain, deprecated], "print");
 
 		Assert.HasCount(2, items);
 	}
@@ -199,7 +199,7 @@ public sealed partial class CompletionResponseParserTests
 		Protocol.CompletionItemPayload missing = DeserializeCompletionItemPayload(new { kind = 3 });
 		Protocol.CompletionItemPayload valid = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([blank, missing, valid], "print");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([blank, missing, valid], "print");
 
 		Assert.HasCount(1, items);
 		Assert.AreEqual("print", items[0].Label);
@@ -219,7 +219,7 @@ public sealed partial class CompletionResponseParserTests
 
 		int factoryCalls = 0;
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse(
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse(
 			[payload],
 			"spa",
 
@@ -250,7 +250,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([plain, withCommitCharacters], "print");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([plain, withCommitCharacters], "print");
 
 		Assert.HasCount(2, items);
 		Assert.IsEmpty(items[0].CommitCharacters);
@@ -281,7 +281,7 @@ public sealed partial class CompletionResponseParserTests
 
 		int factoryCalls = 0;
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse(
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse(
 			[first, second],
 			"spa",
 

@@ -5,7 +5,7 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-internal static class SignatureHelpPayloadParser
+internal static class SignatureHelpResponseParser
 {
 	/// <summary>Parses a signature-help payload from an LSP signature-help response.</summary>
 	/// <returns>

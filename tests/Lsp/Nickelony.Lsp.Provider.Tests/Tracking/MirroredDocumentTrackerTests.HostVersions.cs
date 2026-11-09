@@ -19,6 +19,24 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
+	public void GetHostVersion_ForAVersionOlderThanTheHistory_ReturnsTheUnmappedVersionAndKeepsTheRecentOnes()
+	{
+		string filePath = TestPaths.Script("host-versions-history.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(filePath, content: "return 0", leases: DocumentLeaseKinds.Open, hostVersion: 100);
+
+		for (int step = 1; step <= 70; step++)
+			tracker.Synchronize(filePath, $"return {step}", hostVersion: 100 + step);
+
+		Assert.AreEqual(TrackedDocumentState.UnmappedHostVersion, tracker.GetHostVersion(filePath, version: 1));
+		Assert.AreEqual(TrackedDocumentState.UnmappedHostVersion, tracker.GetHostVersion(filePath, version: 7));
+		Assert.AreEqual(107L, tracker.GetHostVersion(filePath, version: 8));
+		Assert.AreEqual(170L, tracker.GetHostVersion(filePath, version: 71));
+	}
+
+	[TestMethod]
 	public void GetHostVersion_ForATextTheHostStatedNoVersionFor_ReturnsTheUnmappedVersion()
 	{
 		string filePath = TestPaths.Script("host-versions-none.ext");

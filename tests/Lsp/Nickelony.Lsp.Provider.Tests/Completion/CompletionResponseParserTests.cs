@@ -12,7 +12,7 @@ public sealed partial class CompletionResponseParserTests
 	{
 		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(new { label = "arg", detail = "parameter" });
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 
@@ -26,7 +26,7 @@ public sealed partial class CompletionResponseParserTests
 	{
 		Protocol.CompletionItemPayload itemElement = CreateCompletionItem(label: "unknown", kind: 999, detail: null, documentation: null);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 
@@ -40,7 +40,7 @@ public sealed partial class CompletionResponseParserTests
 	{
 		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(new { label = "item" });
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreSame(CompletionItemKind.Generic, item.Kind);
@@ -90,7 +90,7 @@ public sealed partial class CompletionResponseParserTests
 				documentation: null
 			);
 
-			CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+			CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 			Assert.IsNotNull(item);
 
@@ -118,7 +118,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "a\nprint");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "a\nprint");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("print", item.InsertText);
@@ -140,7 +140,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "a\nprint");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "a\nprint");
 
 		// A range that cannot be mapped against the snapshot is rejected instead of producing a
 		// partial edit; the label remains the commit fallback.
@@ -161,7 +161,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "a\nprint");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "a\nprint");
 
 		// A stale edit commits text, so a clamped target would insert it at the wrong place; the label remains the commit fallback.
 		Assert.IsNotNull(item);
@@ -181,7 +181,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "a\nprint");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "a\nprint");
 
 		Assert.IsNotNull(item);
 		Assert.IsNotNull(item.TextEdit);
@@ -206,7 +206,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "print");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "print");
 
 		Assert.IsNotNull(item);
 
@@ -227,7 +227,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "print");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "print");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual(" ", item.TextEdit?.NewText);
@@ -251,7 +251,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "spawn");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "spawn");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("spawn($0)", item.TextEdit?.NewText);
@@ -276,7 +276,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "abcdef");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "abcdef");
 
 		Assert.IsNotNull(item);
 		Assert.IsNotNull(item.TextEdit);
@@ -305,7 +305,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "abcdef");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "abcdef");
 
 		Assert.IsNotNull(item);
 		Assert.IsNotNull(item.TextEdit);
@@ -326,7 +326,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("if ${1:condition} then\r\n\t$0\r\nend", item.InsertText);
@@ -346,7 +346,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("call(${name}, ${0:done})", item.InsertText);
@@ -367,8 +367,8 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? plainItem = CompletionResponseParser.ParseItem(plain, 0, "text");
-		CompletionItem? unknownItem = CompletionResponseParser.ParseItem(unknown, 0, "text");
+		CompletionItem? plainItem = CompletionParserTestHelpers.ParseItem(plain, 0, "text");
+		CompletionItem? unknownItem = CompletionParserTestHelpers.ParseItem(unknown, 0, "text");
 
 		Assert.IsNotNull(plainItem);
 		Assert.IsNotNull(unknownItem);
@@ -386,22 +386,22 @@ public sealed partial class CompletionResponseParserTests
 		Protocol.CompletionItemPayload absent = DeserializeCompletionItemPayload(new { label = "c" });
 		Protocol.CompletionItemPayload unknown = DeserializeCompletionItemPayload(new { label = "d", insertTextMode = 9 });
 
-		Assert.AreEqual(CompletionInsertTextMode.AsIs, CompletionResponseParser.ParseItem(asIs, 0, "text")!.InsertTextMode);
-		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, CompletionResponseParser.ParseItem(adjust, 0, "text")!.InsertTextMode);
-		Assert.IsNull(CompletionResponseParser.ParseItem(absent, 0, "text")!.InsertTextMode);
-		Assert.IsNull(CompletionResponseParser.ParseItem(unknown, 0, "text")!.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, CompletionParserTestHelpers.ParseItem(asIs, 0, "text")!.InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AdjustIndentation, CompletionParserTestHelpers.ParseItem(adjust, 0, "text")!.InsertTextMode);
+		Assert.IsNull(CompletionParserTestHelpers.ParseItem(absent, 0, "text")!.InsertTextMode);
+		Assert.IsNull(CompletionParserTestHelpers.ParseItem(unknown, 0, "text")!.InsertTextMode);
 	}
 
 	[TestMethod]
 	public void ParseItem_ResolvedPayloadWithoutAMode_LeavesTheModeOfTheListedItem()
 	{
-		CompletionItem listed = CompletionResponseParser.ParseItem(
+		CompletionItem listed = CompletionParserTestHelpers.ParseItem(
 			DeserializeCompletionItemPayload(new { label = "a", insertTextMode = 1 }),
 			0,
 			"text"
 		)!;
 
-		CompletionItem resolved = CompletionResponseParser.ParseItem(DeserializeCompletionItemPayload(new { label = "a", detail = "d" }), 0, "text")!;
+		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", detail = "d" }), 0, "text")!;
 
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, listed.WithResolvedContent(resolved).InsertTextMode);
 	}
@@ -409,9 +409,9 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_ResolvedPayloadWithAMode_GivesTheListedItemThatMode()
 	{
-		CompletionItem listed = CompletionResponseParser.ParseItem(DeserializeCompletionItemPayload(new { label = "a" }), 0, "text")!;
+		CompletionItem listed = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a" }), 0, "text")!;
 
-		CompletionItem resolved = CompletionResponseParser.ParseItem(
+		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(
 			DeserializeCompletionItemPayload(new { label = "a", insertTextMode = 1 }),
 			0,
 			"text"
@@ -423,7 +423,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_KeepsServerDuplicatesInResponseOrder()
 	{
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse(
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse(
 			[
 				CreateCompletionItem(label: "Value", kind: 6, detail: "variable", documentation: null, insertText: "Value"),
 				CreateCompletionItem(label: "value", kind: 6, detail: "variable", documentation: null, insertText: "value"),
@@ -444,7 +444,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_PreservesDistinctItemsWithDifferentTextEdits()
 	{
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse(
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse(
 			[
 				DeserializeCompletionItemPayload(
 					new
@@ -488,7 +488,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_KeepsItemsThatDifferOnlyInFilterText()
 	{
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse(
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse(
 			[
 				DeserializeCompletionItemPayload(
 					new
@@ -523,7 +523,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_KeepsIdenticalPayloadsAsDistinctEntries()
 	{
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse(
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse(
 			[
 				DeserializeCompletionItemPayload(
 					new
@@ -573,7 +573,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("Spawns **an** object.", item.Documentation?.Value);
@@ -592,7 +592,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("    local value = 1", item.Documentation?.Value);

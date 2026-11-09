@@ -19,7 +19,7 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Prov
 
 			request: new DocumentRequestDescriptor<DefinitionResponse?, DefinitionLocation?>(
 				method: LspMethodNames.Definition,
-				buildParameters: static (textDocument, position) => new TextDocumentPositionParams(textDocument, position),
+				buildParameters: static (textDocument, position, _) => new TextDocumentPositionParams(textDocument, position),
 
 				parseResponse: (response, document) =>
 					RequestedDocumentIdReplacer.Replace(

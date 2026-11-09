@@ -13,7 +13,9 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 {
 	/// <param name="method">The LSP method name.</param>
-	/// <param name="buildParameters">Builds the request parameters from the normalized document identifier and the clamped protocol position.</param>
+	/// <param name="buildParameters">
+	/// Builds the request parameters from the normalized document identifier, the clamped protocol position and the requested document.
+	/// </param>
 	/// <param name="parseResponse">Parses the response payload against the requested document.</param>
 	/// <param name="fallbackValue">
 	/// The fallback value returned when the request cannot be issued, the server rejects it, or the response is unusable.
@@ -27,7 +29,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 	/// </param>
 	internal DocumentRequestDescriptor(
 		string method,
-		Func<TextDocumentIdentifier, PositionPayload, object> buildParameters,
+		Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object> buildParameters,
 		Func<TResponse, RequestedDocument, TResult> parseResponse,
 		TResult fallbackValue,
 		Func<ILanguageServerClient, bool>? supportsRequest = null,
@@ -44,8 +46,10 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 
 	internal string Method { get; }
 
-	/// <summary>The builder that maps the normalized document identifier and clamped position to the request parameters.</summary>
-	internal Func<TextDocumentIdentifier, PositionPayload, object> BuildParameters { get; }
+	/// <summary>
+	/// The builder that maps the normalized document identifier, the clamped position and the requested document to the request parameters.
+	/// </summary>
+	internal Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object> BuildParameters { get; }
 
 	/// <summary>The parser that maps the response payload and the requested document to the result.</summary>
 	internal Func<TResponse, RequestedDocument, TResult> ParseResponse { get; }

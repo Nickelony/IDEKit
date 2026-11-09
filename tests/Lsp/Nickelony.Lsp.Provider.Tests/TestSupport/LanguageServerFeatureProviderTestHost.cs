@@ -76,7 +76,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 			request: new DocumentRequestDescriptor<object?, HoverInformation?>(
 				method: "test/positionHover",
 
-				buildParameters: (textDocument, protocolPosition) =>
+				buildParameters: (textDocument, protocolPosition, _) =>
 				{
 					LastRequestedPosition = protocolPosition;
 					return textDocument;
@@ -110,7 +110,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 
 			request: new DocumentRequestDescriptor<object?, HoverInformation?>(
 				method: "test/gatedRequest",
-				buildParameters: static (textDocument, _) => textDocument,
+				buildParameters: static (textDocument, _, _) => textDocument,
 				parseResponse: static (_, _) => null,
 				fallbackValue: null,
 				supportsRequest
@@ -136,7 +136,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 
 			request: new DocumentRequestDescriptor<object?, string?>(
 				method: "test/parsedRequest",
-				buildParameters: static (textDocument, _) => textDocument,
+				buildParameters: static (textDocument, _, _) => textDocument,
 				parseResponse: static (response, _) => response?.ToString(),
 				fallbackValue: null,
 				supportsRequest: static _ => true
@@ -162,7 +162,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 
 			request: new DocumentRequestDescriptor<StubStructResponse, string?>(
 				method: "test/structResponse",
-				buildParameters: static (textDocument, _) => textDocument,
+				buildParameters: static (textDocument, _, _) => textDocument,
 				parseResponse: static (response, _) => $"parsed:{response.Value}",
 				fallbackValue: "fallback",
 				supportsRequest: static _ => true
@@ -188,7 +188,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 
 			request: new DocumentRequestDescriptor<object?, string>(
 				method: "test/nullSensitiveRequest",
-				buildParameters: static (textDocument, _) => textDocument,
+				buildParameters: static (textDocument, _, _) => textDocument,
 				parseResponse: static (response, _) => response?.ToString() ?? "parsed-null",
 				fallbackValue: "fallback",
 				supportsRequest: static _ => true

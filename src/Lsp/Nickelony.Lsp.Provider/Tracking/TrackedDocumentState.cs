@@ -47,6 +47,9 @@ internal sealed class TrackedDocumentState
 	// host's number for that text. A version without an entry carries text the host stated no version for.
 	private readonly Dictionary<int, long> _hostVersions = [];
 
+	// The versions of _hostVersions, oldest first, because a version is recorded once and only a later one follows it.
+	private readonly Queue<int> _hostVersionOrder = [];
+
 	// Whether the host ever stated a version for this document, which tells a document the host numbers from one it does not.
 	private bool _hostStatedVersion;
 
@@ -312,13 +315,17 @@ internal sealed class TrackedDocumentState
 			return;
 
 		_hostStatedVersion = true;
-		_hostVersions[_version] = value;
+
+		if (_hostVersions.TryAdd(_version, value))
+			_hostVersionOrder.Enqueue(_version);
+		else
+			_hostVersions[_version] = value;
 
 		if (_hostVersions.Count <= HostVersionHistoryLength)
 			return;
 
-		foreach (int staleVersion in _hostVersions.Keys.Where(tracked => tracked <= _version - HostVersionHistoryLength).ToList())
-			_hostVersions.Remove(staleVersion);
+		while (_hostVersionOrder.Peek() <= _version - HostVersionHistoryLength)
+			_hostVersions.Remove(_hostVersionOrder.Dequeue());
 	}
 
 	/// <summary>Replaces the tracked path, URI and host id after a rename.</summary>

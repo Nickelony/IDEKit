@@ -10,7 +10,7 @@ public sealed class DocumentRequestDescriptorTests
 	{
 		var descriptor = new DocumentRequestDescriptor<string, int>(
 			method: "textDocument/example",
-			buildParameters: static (_, _) => new object(),
+			buildParameters: static (_, _, _) => new object(),
 			parseResponse: static (response, _) => response.Length,
 			fallbackValue: -1
 		);
@@ -24,7 +24,7 @@ public sealed class DocumentRequestDescriptorTests
 	[TestMethod]
 	public void Constructor_KeepsTheDelegatesAndTheCaretOffsetItWasGiven()
 	{
-		var buildParameters = new Func<TextDocumentIdentifier, PositionPayload, object>(static (document, position) => (document, position));
+		var buildParameters = new Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object>(static (document, position, _) => (document, position));
 		var parseResponse = new Func<string, RequestedDocument, int>(static (response, _) => response.Length);
 		var supportsRequest = new Func<ILanguageServerClient, bool>(static client => client.NegotiatedCapabilities.SupportsHover);
 

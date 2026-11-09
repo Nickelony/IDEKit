@@ -20,9 +20,9 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? plainItem = CompletionResponseParser.ParseItem(plain, 0, "text");
-		CompletionItem? preselectedItem = CompletionResponseParser.ParseItem(preselected, 0, "text");
-		CompletionItem? laterItem = CompletionResponseParser.ParseItem(plain, 3, "text");
+		CompletionItem? plainItem = CompletionParserTestHelpers.ParseItem(plain, 0, "text");
+		CompletionItem? preselectedItem = CompletionParserTestHelpers.ParseItem(preselected, 0, "text");
+		CompletionItem? laterItem = CompletionParserTestHelpers.ParseItem(plain, 3, "text");
 
 		Assert.IsNotNull(plainItem);
 		Assert.IsNotNull(preselectedItem);
@@ -47,7 +47,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("0002", item.SortText);
@@ -66,7 +66,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(itemElement, 0, "text");
 
 		Assert.IsNotNull(item);
 		Assert.IsNull(item.SortText);
@@ -94,7 +94,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([late, early], "text");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([late, early], "text");
 
 		Assert.HasCount(2, items);
 		Assert.AreEqual("late", items[0].Label);
@@ -110,7 +110,7 @@ public sealed partial class CompletionResponseParserTests
 		CompletionItemPayload beta = DeserializeCompletionItemPayload(new { label = "beta", kind = 6 });
 		CompletionItemPayload alpha = DeserializeCompletionItemPayload(new { label = "alpha", kind = 6 });
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([beta, alpha], "text");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([beta, alpha], "text");
 
 		Assert.HasCount(2, items);
 		Assert.IsGreaterThan(items[0].Priority, items[1].Priority);
@@ -138,7 +138,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([first, second], "text");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([first, second], "text");
 
 		Assert.HasCount(2, items);
 		Assert.AreEqual("alpha", items[0].Label);
@@ -168,7 +168,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([first, preselected], "text");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([first, preselected], "text");
 
 		Assert.HasCount(2, items);
 		Assert.IsGreaterThan(items[0].Priority, items[1].Priority);
@@ -188,7 +188,7 @@ public sealed partial class CompletionResponseParserTests
 
 		CompletionItemPayload labelFallback = DeserializeCompletionItemPayload(new { label = "0002", kind = 6 });
 
-		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([explicitSortKey, labelFallback], "text");
+		IReadOnlyList<CompletionItem> items = CompletionParserTestHelpers.Parse([explicitSortKey, labelFallback], "text");
 
 		// The ordering key mixes the explicit sortText with the label fallback; when both produce the same
 		// key the server's response order still decides the rank.

@@ -82,7 +82,7 @@ internal sealed class DocumentRequestPipeline(
 			(bool succeeded, TResponse? response) = await requestRunner
 				.SendOutcomeAsync<TResponse>(
 					request.Method,
-					request.BuildParameters(textDocument, ProtocolPositionConversion.ToProtocolPosition(position)),
+					request.BuildParameters(textDocument, ProtocolPositionConversion.ToProtocolPosition(position), document),
 					cancellationToken
 				)
 				.ConfigureAwait(false);

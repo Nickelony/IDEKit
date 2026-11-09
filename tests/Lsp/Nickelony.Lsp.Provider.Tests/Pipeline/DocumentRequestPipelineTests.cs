@@ -17,7 +17,7 @@ public sealed class DocumentRequestPipelineTests
 	{
 		return new DocumentRequestDescriptor<string, string>(
 			Method,
-			buildParameters: static (textDocument, position) => new { textDocument.Uri, position.Line },
+			buildParameters: static (textDocument, position, _) => new { textDocument.Uri, position.Line },
 			parseResponse: static (response, _) => $"parsed:{response}",
 			fallbackValue: "fallback",
 			supportsRequest
@@ -68,7 +68,7 @@ public sealed class DocumentRequestPipelineTests
 		var request = new DocumentRequestDescriptor<string, string>(
 			Method,
 
-			buildParameters: (textDocument, position) =>
+			buildParameters: (textDocument, position, _) =>
 			{
 				sent = position;
 				return textDocument;
@@ -103,7 +103,7 @@ public sealed class DocumentRequestPipelineTests
 		var request = new DocumentRequestDescriptor<string, string>(
 			Method,
 
-			buildParameters: (textDocument, position) =>
+			buildParameters: (textDocument, position, _) =>
 			{
 				sent = position;
 				return textDocument;
@@ -136,7 +136,7 @@ public sealed class DocumentRequestPipelineTests
 
 		var request = new DocumentRequestDescriptor<string, string>(
 			Method,
-			buildParameters: static (textDocument, _) => textDocument,
+			buildParameters: static (textDocument, _, _) => textDocument,
 
 			parseResponse: (response, document) =>
 			{

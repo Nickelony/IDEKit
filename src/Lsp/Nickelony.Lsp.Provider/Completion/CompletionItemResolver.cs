@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -15,8 +16,9 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 	/// <summary>Creates the factory that gives each item of one completion answer its resolve callback.</summary>
 	/// <param name="filePath">The document the completion request was made for.</param>
 	/// <param name="content">The text the request captured, which the offsets of a resolved edit address.</param>
+	/// <param name="lineMap">The line map of <paramref name="content"/>, which each resolve reuses to map the edits of its answer.</param>
 	/// <returns>The factory, or <see langword="null"/> when no client is configured or its server does not resolve completion items.</returns>
-	internal CompletionResolveFactory? CreateFactory(string filePath, string content)
+	internal CompletionResolveFactory? CreateFactory(string filePath, string content, TextLineMap lineMap)
 	{
 		if (context.Client is not { } client)
 			return null;
@@ -37,6 +39,7 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 					priorityRank,
 					filePath,
 					content,
+					lineMap,
 					cancellationToken: resolveCancellationToken
 				);
 	}
@@ -49,6 +52,7 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 		int priorityRank,
 		string filePath,
 		string content,
+		TextLineMap lineMap,
 		CancellationToken cancellationToken
 	)
 	{
@@ -79,7 +83,7 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 							AdditionalTextEdits = null,
 						};
 
-					return CompletionResponseParser.ParseItem(payloadToParse, priorityRank, content) is { } parsedItem
+					return CompletionResponseParser.ParseItem(payloadToParse, priorityRank, lineMap) is { } parsedItem
 						? unresolvedItem.WithResolvedContent(parsedItem)
 						: null;
 				},

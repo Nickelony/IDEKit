@@ -16,7 +16,7 @@ internal static class CompletionResponseParser
 	/// </remarks>
 	internal static IReadOnlyList<CompletionItem> Parse(
 		IEnumerable<Protocol.CompletionItemPayload> itemPayloads,
-		string content,
+		TextLineMap lineMap,
 		CompletionResolveFactory? resolveFactory = null
 	)
 	{
@@ -24,8 +24,6 @@ internal static class CompletionResponseParser
 		// can be ranked across the whole list before each item receives its priority hint.
 		Protocol.CompletionItemPayload[] payloads = [.. itemPayloads];
 		int[] priorityRanks = CompletionPriorityRanker.GetRanks(payloads);
-
-		var lineMap = TextLineMap.Build(content);
 
 		var items = new List<CompletionItem>(payloads.Length);
 
@@ -47,23 +45,7 @@ internal static class CompletionResponseParser
 		return items;
 	}
 
-	/// <summary>Parses a single typed LSP completion-item payload into a <see cref="CompletionItem"/>.</summary>
-	/// <param name="itemPayload">The typed completion-item payload.</param>
-	/// <param name="priorityRank">The zero-based protocol ordering rank used for the priority hint.</param>
-	/// <param name="content">The document content for resolving text-edit offsets.</param>
-	/// <param name="resolveAsync">An optional lazy-resolve callback.</param>
-	/// <returns>The parsed completion item, or <see langword="null"/> when the payload has no usable label.</returns>
-	internal static CompletionItem? ParseItem(
-		Protocol.CompletionItemPayload itemPayload,
-		int priorityRank,
-		string content,
-		Func<CancellationToken, Task<CompletionItem>>? resolveAsync = null
-	)
-	{
-		return ParseItem(itemPayload, priorityRank, lineMap: TextLineMap.Build(content), resolveAsync);
-	}
-
-	/// <summary>Parses a single typed LSP completion-item payload using a prebuilt line map.</summary>
+	/// <summary>Parses a single typed LSP completion-item payload.</summary>
 	/// <param name="itemPayload">The typed completion-item payload.</param>
 	/// <param name="priorityRank">The zero-based protocol ordering rank used for the priority hint.</param>
 	/// <param name="lineMap">The line map of the document content for resolving text-edit offsets.</param>

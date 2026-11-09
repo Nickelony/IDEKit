@@ -96,7 +96,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 - [x] **2.6 (A2)** Extract the resolve skeleton of `CodeActionProvider`, `CompletionItemResolver` and
   `WorkspaceSymbolProvider` (generation check, send, re-check, cancellation passes, other faults logged and the item
   returned unresolved) into one internal helper in `Pipeline/`.
-- [ ] **2.7 (N1, P2)** Rename `SignatureHelpPayloadParser` to `SignatureHelpResponseParser`. Completion and code actions
+- [x] **2.7 (N1, P2)** Rename `SignatureHelpPayloadParser` to `SignatureHelpResponseParser`. Completion and code actions
   reuse the line map of the requested document instead of building their own, and the resolve factory captures it.
   `TrackedDocumentState` drops the oldest version directly instead of rebuilding a list once past 64 versions.
 - [ ] **2.8 (K3, CL3, CL6, CL8)** `ClientLifetime.ThrowIfDisposed(DisposedAccessPolicy)` replaces the `throwIfDisposed`

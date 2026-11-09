@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 using static Nickelony.Lsp.Provider.Tests.PayloadTestHelpers;
 
@@ -55,10 +56,10 @@ public sealed class CompletionItemResolverTests
 	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(SynchronizerTestHost host)
 	{
 		CompletionResolveFactory factory =
-			CreateResolver(host).CreateFactory(s_filePath, RequestedText) ?? throw new InvalidOperationException("No factory.");
+			CreateResolver(host).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText)) ?? throw new InvalidOperationException("No factory.");
 
 		CompletionItem item =
-			CompletionResponseParser.ParseItem(s_listed, priorityRank: 0, RequestedText) ?? throw new InvalidOperationException("No item.");
+			CompletionParserTestHelpers.ParseItem(s_listed, priorityRank: 0, RequestedText) ?? throw new InvalidOperationException("No item.");
 
 		return factory(item, s_listed, 0);
 	}
@@ -67,14 +68,14 @@ public sealed class CompletionItemResolverTests
 	public void CreateFactory_WithoutAClient_ReturnsNull()
 	{
 		(ProviderContext context, RequestRunner runner) = TestProviderContext.CreateWithRunner(client: null);
-		Assert.IsNull(new CompletionItemResolver(context, runner).CreateFactory(s_filePath, RequestedText));
+		Assert.IsNull(new CompletionItemResolver(context, runner).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText)));
 	}
 
 	[TestMethod]
 	public void CreateFactory_ForAServerThatCannotResolve_ReturnsNull()
 	{
 		using SynchronizerTestHost host = CreateHost(client => client.SupportsCompletionResolve = false);
-		Assert.IsNull(CreateResolver(host).CreateFactory(s_filePath, RequestedText));
+		Assert.IsNull(CreateResolver(host).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText)));
 	}
 
 	[TestMethod]

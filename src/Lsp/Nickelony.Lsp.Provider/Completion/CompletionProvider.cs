@@ -22,10 +22,10 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Comp
 				request: new DocumentRequestDescriptor<CompletionResponse?, IReadOnlyList<CompletionItem>>(
 					method: LspMethodNames.Completion,
 
-					buildParameters: (textDocument, protocolPosition) =>
+					buildParameters: (textDocument, protocolPosition, _) =>
 						new CompletionParams(textDocument, protocolPosition, CompletionContextConversion.ToProtocol(request.Context)),
 
-					parseResponse: (response, _) =>
+					parseResponse: (response, document) =>
 					{
 						IReadOnlyList<CompletionItemPayload> itemPayloads = response?.Items ?? [];
 
@@ -34,8 +34,8 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Comp
 
 						return CompletionResponseParser.Parse(
 							itemPayloads,
-							request.DocumentText,
-							resolver.CreateFactory(filePath: request.DocumentId, content: request.DocumentText)
+							document.LineMap,
+							resolver.CreateFactory(filePath: request.DocumentId, content: request.DocumentText, lineMap: document.LineMap)
 						);
 					},
 

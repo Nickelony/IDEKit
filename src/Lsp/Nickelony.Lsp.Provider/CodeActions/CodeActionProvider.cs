@@ -29,9 +29,9 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			request: new DocumentRequestDescriptor<CodeActionResponse?, IReadOnlyList<CodeAction>>(
 				method: LspMethodNames.CodeAction,
 
-				buildParameters: (textDocument, _) =>
+				buildParameters: (textDocument, _, document) =>
 				{
-					var lineMap = TextLineMap.Build(request.DocumentText);
+					TextLineMap lineMap = document.LineMap;
 
 					TextPositionRange range = lineMap.GetPositionRange(request.Range);
 

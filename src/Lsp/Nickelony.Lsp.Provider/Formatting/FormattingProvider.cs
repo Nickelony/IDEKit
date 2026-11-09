@@ -20,7 +20,7 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 				request: new DocumentRequestDescriptor<TextEditPayload[]?, WorkspaceEdit?>(
 					method: LspMethodNames.Formatting,
 
-					buildParameters: (textDocument, _) =>
+					buildParameters: (textDocument, _, _) =>
 						new DocumentFormattingParams(
 							textDocument,
 							new FormattingOptionsPayload(request.Options.TabSize, request.Options.InsertSpaces)

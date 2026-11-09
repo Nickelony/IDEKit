@@ -18,7 +18,7 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 				request: new DocumentRequestDescriptor<LocationPayload[]?, IReadOnlyList<ReferenceLocation>>(
 					method: LspMethodNames.References,
 
-					buildParameters: (textDocument, position) =>
+					buildParameters: (textDocument, position, _) =>
 						new ReferenceParams(textDocument, position, new ReferenceContextPayload(IncludeDeclaration: request.IncludeDeclaration)),
 
 					parseResponse: (response, document) =>
