@@ -216,9 +216,9 @@ framework and the LSP client. Both speak the message types of `Nickelony.Lsp.Pro
   which needs a newer .NET runtime than the packages target ([server runtime](docs/RoslynGuide.md#server-runtime)
   names it and says how a missing one shows). The packages themselves target .NET 8.
 
-## Package groups
+## Package catalog
 
-A host takes the groups that cover its feature and none of the others. The groups are a catalog of what ships;
+A host takes the areas that cover its feature and none of the others. The areas are a catalog of what ships;
 the [architecture guide](docs/ArchitectureGuide.md#tiers) defines tiers as dependency levels and states the
 direction of their references, and the [import map](docs/ConsumerIntegration.md#packages-and-imports-by-feature)
 names the package a common host references. Each package name links to its folder and README, and the

@@ -76,13 +76,13 @@ Done when the feed holds one fresh package set built from the settled tree, and 
 ### REPO-38 - Derive the engine package lists of `Directory.Build.targets` from the project names
 **P4 · refactor**
 
-`GuardHostAgnosticPackages` reads the lists of UI-framework-neutral, WPF-typed and Avalonia-typed libraries that
-`Directory.Build.targets` keeps by hand. `BuildTargetsGuardTests` keeps each list complete, but every new
-library still edits a long property, and the lists repeat what the project name says: a library whose name
-ends in `.Wpf` or `.Avalonia` is typed to that engine, and every other library under `src` is UI-framework-neutral.
-Replace the lists with conditions on `$(MSBuildProjectName)` and on the file name of each project reference,
-and let the guard test derive the same sets from the project names. The list of third-party UI-framework
-packages stays.
+`GuardUiFrameworkNeutralPackages` reads the lists of UI-framework-neutral, WPF-typed and Avalonia-typed
+libraries that `Directory.Build.targets` keeps by hand. `BuildTargetsGuardTests` keeps each list complete, but
+every new library still edits a long property, and the lists repeat what the project name says: a library
+whose name ends in `.Wpf` or `.Avalonia` is typed to that engine, and every other library under `src` is
+UI-framework-neutral. Replace the lists with conditions on `$(MSBuildProjectName)` and on the file name of
+each project reference, and let the guard test derive the same sets from the project names. The list of
+third-party UI-framework packages stays.
 
 Done when a library added without an engine suffix is guarded with no edit to `Directory.Build.targets`, the
 build still refuses a UI-framework reference in it, and `BuildTargetsGuardTests` keeps no list.

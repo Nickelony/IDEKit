@@ -52,7 +52,7 @@ lone CR each end a line, with CRLF counted as one terminator, and a line length 
 
 ```markdown
 // Prefer
-Each language server has a provider package, and the [package groups](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-groups)
+Each language server has a provider package, and the [package catalog](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-catalog)
 table lists them.
 ```
 

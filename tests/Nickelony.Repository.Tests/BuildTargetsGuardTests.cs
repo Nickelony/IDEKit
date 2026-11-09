@@ -27,7 +27,7 @@ public sealed class BuildTargetsGuardTests
 	// The property of Directory.Build.targets that lists the libraries of each engine.
 	private static readonly (string Property, Engine Engine)[] s_packageLists =
 	[
-		("HostAgnosticPackageNames", Engine.None),
+		("UiFrameworkNeutralPackageNames", Engine.None),
 		("WpfTypedPackageNames", Engine.Wpf),
 		("AvaloniaTypedPackageNames", Engine.Avalonia),
 	];
@@ -63,13 +63,13 @@ public sealed class BuildTargetsGuardTests
 	}
 
 	[TestMethod]
-	public void TheBuildHoldsATargetThatFailsAHostAgnosticPackageWithAUiFramework()
+	public void TheBuildHoldsATargetThatFailsAUiFrameworkNeutralPackageWithAUiFramework()
 	{
-		XElement target = BuildTargets.Target("GuardHostAgnosticPackages", "BeforeTargets", "CoreCompile");
+		XElement target = BuildTargets.Target("GuardUiFrameworkNeutralPackages", "BeforeTargets", "CoreCompile");
 
 		Assert.IsTrue(
-			BuildTargets.ConditionHolds(target, "$(HostAgnosticPackageNames.Contains(';$(MSBuildProjectName);'))"),
-			"The condition of the GuardHostAgnosticPackages target does not test the project name against the HostAgnosticPackageNames list, so the target guards no package."
+			BuildTargets.ConditionHolds(target, "$(UiFrameworkNeutralPackageNames.Contains(';$(MSBuildProjectName);'))"),
+			"The condition of the GuardUiFrameworkNeutralPackages target does not test the project name against the UiFrameworkNeutralPackageNames list, so the target guards no package."
 		);
 
 		string[] checks =
@@ -86,17 +86,17 @@ public sealed class BuildTargetsGuardTests
 		{
 			Assert.IsTrue(
 				target.Elements("Error").Any(error => BuildTargets.ConditionHolds(error, check)),
-				$"The GuardHostAgnosticPackages target holds no Error whose condition is {check}, so a UI-framework-neutral package can break that part of the rule."
+				$"The GuardUiFrameworkNeutralPackages target holds no Error whose condition is {check}, so a UI-framework-neutral package can break that part of the rule."
 			);
 		}
 	}
 
 	[TestMethod]
-	public void AHostAgnosticLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage()
+	public void AUiFrameworkNeutralLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage()
 	{
 		XDocument targets = BuildTargets.Load();
 
-		string[] agnostic = [.. ReadList(targets, "HostAgnosticPackageNames")];
+		string[] agnostic = [.. ReadList(targets, "UiFrameworkNeutralPackageNames")];
 
 		HashSet<string> enginePackages = [.. ReadList(targets, "WpfTypedPackageNames"), .. ReadList(targets, "AvaloniaTypedPackageNames")];
 		HashSet<string> uiFrameworks = [.. ReadList(targets, "UiFrameworkPackageNames")];

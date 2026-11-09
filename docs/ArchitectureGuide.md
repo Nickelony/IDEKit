@@ -3,7 +3,7 @@
 This page states the rules that place every package, folder and namespace in the repository, and the reason for
 each. Read it before you add a project, a project reference, a namespace, a `shared/` folder or an
 `InternalsVisibleTo` grant. The [home page](index.md) names the packages by feature, and the root
-[README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-groups) catalogs them.
+[README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-catalog) catalogs them.
 
 ## Families
 
@@ -16,11 +16,12 @@ place a package without reading it:
 | `Nickelony.Lsp` | it speaks the Language Server Protocol |
 | `Nickelony.Toolkit` | it is useful to an application with no code editor, such as a 3D map editor |
 
-`CodeKit` holds the text model, the editor logic and the editor bindings, `Lsp` holds the message types, the client
-and the language packages, and `Toolkit` holds what an application takes with or without an editor, such as the key
-bindings and the quick pick. The package groups of the root README list every package of each family. A feature such
-as the command runner, the key bindings or the quick pick is a group of packages in the `Toolkit` family, not a family
-of its own, because a family answers a placement question and these packages answer it like the leaves around them.
+`CodeKit` holds the text model, the editor logic and the editor bindings, `Lsp` holds the message types, the
+client and the language packages, and `Toolkit` holds what an application takes with or without an editor,
+such as the key bindings and the quick pick. The package catalog of the root README lists every package of
+each family. A feature such as the command runner, the key bindings or the quick pick is a group of packages
+in the `Toolkit` family, not a family of its own, because a family answers a placement question and these
+packages answer it like the leaves around them.
 
 The folder of a project follows its id, so a reader finds a project from its name alone: a package sits in
 `src/{Family}/` and its test project in `tests/{Family}/`, and a sample host sits directly below `samples/`. A
@@ -35,7 +36,7 @@ The family decides which packages a package may reference. The `Repository` guar
 | A `CodeKit` package references no `Lsp` package. | `ACodeKitPackageReferencesNoLspPackage` | An editor is useful without a language server, which a host adds through the provider contract. The `Lsp` packages take the text model and the language-feature contracts of `CodeKit`, so the reference runs the other way. |
 | `Nickelony.Lsp.Protocol` and `Nickelony.Lsp.Client` reach no `CodeKit` package, directly or through another reference. | `TheClosureOfTheProtocolAndClientPackagesHoldsNoCodeKitPackage` | A host takes the language-server client with no code editor, and a server takes the message types with no editor. |
 | Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`. | `OnlyTheViewsPackageMayReferenceTheDocumentsPackage`, and the `GuardNoDocumentsPackageReferences` target of `Directory.Build.targets` | An editor binding takes no document store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to it and the host derives the view class. The target also stops a reference that a project file hides from the test. |
-| A [UI-framework-neutral](#ui-framework-neutral) library, one on the `HostAgnosticPackageNames` list of `Directory.Build.targets`, enables no WPF or Windows Forms, targets no `-windows` framework, and references no UI-framework package and no package typed to one editor engine. | `AHostAgnosticLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage`, `TheBuildPackageListsNameEveryLibraryOnTheListOfItsEngine`, and the `GuardHostAgnosticPackages` target of `Directory.Build.targets` | A UI-framework-neutral library loads on every operating system that runs .NET 8 and under every UI framework, so the engine stays in the `Wpf` and `Avalonia` packages. The target reads the evaluated properties, which include the ones that another imported file sets, and the list guard keeps the list complete. |
+| A [UI-framework-neutral](#ui-framework-neutral) library enables no WPF or Windows Forms, targets no `-windows` framework, and references no UI-framework package and no package typed to one editor engine. | `AUiFrameworkNeutralLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage`, `TheBuildPackageListsNameEveryLibraryOnTheListOfItsEngine`, and the `GuardUiFrameworkNeutralPackages` target of `Directory.Build.targets` | A UI-framework-neutral library loads on every operating system that runs .NET 8 and under every UI framework, so the engine stays in the `Wpf` and `Avalonia` packages. The target reads the evaluated properties, which include the ones that another imported file sets, and the list guard keeps the list complete. |
 | `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings` reach each other in neither direction. | `TheCommandsAndKeyBindingsPackagesReachEachOtherInNeitherDirection` | An agent or a script has no keyboard, and a host may run commands of its own, so neither package takes the other. |
 | Only `Nickelony.Toolkit.Commands` references `System.Text.Json`. | `OnlyTheCommandsPackageReferencesSystemTextJson` | The runtime of `net8.0` lacks the schema generator, and the cost of the newer package stays on the hosts that run commands. |
 | Only `Nickelony.Toolkit.Commands.Mcp` and the projects that reference it turn central transitive pinning off. | `OnlyTheAgentBridgeAndTheProjectsThatReferenceItTurnCentralPinningOff` | The MCP SDK needs a newer logging abstraction than the central pin holds, and pinning stays on everywhere else so a fixed release of a dependency still reaches every host. |
@@ -146,13 +147,13 @@ break the family rule.
 the workspace state file behind it), because a bookmark set is the only `Editor` data that outlives its document session, and the document
 store in `Documents` stores text, not annotations. Every other `Editor` type works on text it is given.
 
-A type belongs in `Editor` when it names no engine type, needs no dependency that `Editor` lacks, and is either
-about editor text or used by two or more packages. A type that every editor package reads and that needs nothing
-from `Editor` belongs in `Nickelony.CodeKit.Text`. A job that is not about editor text, such as process running
-or file watching, is a `Toolkit` package (`Nickelony.Toolkit.Subprocess`), so a host takes it without taking the
-editor packages. The package groups of the root
-[README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-groups) are a catalog of what ships,
-whereas a tier is a dependency level.
+A type belongs in `Editor` when it names no engine type, needs no dependency that `Editor` lacks, and is
+either about editor text or used by two or more packages. A type that every editor package reads and that
+needs nothing from `Editor` belongs in `Nickelony.CodeKit.Text`. A job that is not about editor text, such as
+process running or file watching, is a `Toolkit` package (`Nickelony.Toolkit.Subprocess`), so a host takes it
+without taking the editor packages. The package catalog of the root
+[README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-catalog) lists what ships, whereas a
+tier is a dependency level.
 
 `Nickelony.Lsp.Provider.Abstractions` holds the contract of a language provider that an editor host
 codes against: `ILanguageServerFeatureProvider`, its capability snapshot and its failure payloads. A host, a

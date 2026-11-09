@@ -77,8 +77,8 @@ framework and owns these parts:
 A new language package is a project below `src/Lsp/` with a test project, a readme, both `PublicAPI` baselines and an
 entry in `Nickelony.slnx`. The guards of `tests/Nickelony.Repository.Tests` keep these lists in step with it:
 
-- `HostAgnosticPackageNames` in `Directory.Build.targets` names the package, so the build refuses a UI-framework
-  reference in it.
+- `UiFrameworkNeutralPackageNames` in `Directory.Build.targets` names the package, so the build refuses a
+  UI-framework reference in it.
 - The dependency diagram of the root `README.md` gets a line for the package, and the import map of the
   [consumer integration guide](ConsumerIntegration.md#packages-and-imports-by-feature) gets a row.
 - `ProjectReferenceGuardTests` lists what a language package may reference, so a reference outside that list is a
