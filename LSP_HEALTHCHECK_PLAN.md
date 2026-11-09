@@ -86,7 +86,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 - [x] **2.3 (K5)** Delete `DefinitionResponse.FirstTarget` and the forwarding parameterless constructors of
   `CodeActionResponse`, `DocumentSymbolResponse` and `WorkspaceSymbolResponse`; make `LanguageServerConnectionException`
   abstract with protected constructors.
-- [ ] **2.4 (A4)** Move `ProgressParamsParser` into Protocol as the converter of `ProgressParams` in `Window/`, with its
+- [x] **2.4 (A4)** Move `ProgressParamsParser` into Protocol as the converter of `ProgressParams` in `Window/`, with its
   tests.
 - [ ] **2.5 (A5, PR-3, PR-4, PR-6)** Apply D8 to `CodeActionResponseJsonConverter` and
   `DocumentSymbolResponseJsonConverter`; merge the two identical provider-capability converters; replace the

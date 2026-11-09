@@ -1,10 +1,13 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging.Abstractions;
 
-namespace Nickelony.Lsp.Client.Tests;
+namespace Nickelony.Lsp.Protocol.Tests;
 
 [TestClass]
-public sealed class ProgressParamsParserTests
+public sealed class ProgressParamsJsonConverterTests
 {
+	private static readonly JsonSerializerOptions s_options = LspSerialization.ForMessages(NullLogger.Instance);
+
 	[TestMethod]
 	[DataRow(
 		"""{ "token": "t", "value": { "kind": "begin", "title": "Loading", "message": "m", "percentage": 5 } }""",
@@ -17,11 +20,11 @@ public sealed class ProgressParamsParserTests
 	[DataRow("""{ "token": 42, "value": { "kind": "report", "percentage": 60 } }""", "42", "report", null, null, 60)]
 	[DataRow("""{ "token": "t", "value": { "kind": "end", "message": "done" } }""", "t", "end", null, "done", null)]
 	[DataRow("""{ "token": "t", "value": { "kind": "report", "percentage": "half" } }""", "t", "report", null, null, null)]
-	public void TryParse_ReadsAWorkDoneReport(string json, string token, string kind, string? title, string? message, int? percentage)
+	public void Deserialize_ReadsAWorkDoneReport(string json, string token, string kind, string? title, string? message, int? percentage)
 	{
-		using var document = JsonDocument.Parse(json);
+		ProgressParams? progress = Read(json);
 
-		Assert.IsTrue(ProgressParamsParser.TryParse(document.RootElement, out ProgressParams? progress));
+		Assert.IsNotNull(progress);
 		Assert.AreEqual(token, progress.Token);
 		Assert.AreEqual(new WorkDoneProgressPayload(kind, title, message, percentage), progress.Value);
 	}
@@ -35,11 +38,16 @@ public sealed class ProgressParamsParserTests
 	[DataRow("""{ "token": "t", "value": { "kind": "unknown" } }""", DisplayName = "An unknown kind")]
 	[DataRow("""{ "token": "t", "value": { "title": "x" } }""", DisplayName = "No kind")]
 	[DataRow("[]", DisplayName = "Parameters that are not an object")]
-	public void TryParse_RejectsWhatIsNoWorkDoneReport(string json)
-	{
-		using var document = JsonDocument.Parse(json);
+	[DataRow("null", DisplayName = "A JSON null")]
+	public void Deserialize_ForWhatIsNoWorkDoneReport_YieldsNull(string json) =>
+		Assert.IsNull(Read(json));
 
-		Assert.IsFalse(ProgressParamsParser.TryParse(document.RootElement, out ProgressParams? progress));
-		Assert.IsNull(progress);
+	[TestMethod]
+	public void Serialize_WritesTheTokenAsAStringAndOmitsTheAbsentFields()
+	{
+		var progress = new ProgressParams("7", new WorkDoneProgressPayload(Kind: "report", Title: null, Message: "m", Percentage: null));
+		Assert.AreEqual("""{"token":"7","value":{"kind":"report","message":"m"}}""", WireJsonTestHelpers.Serialize(progress));
 	}
+
+	private static ProgressParams? Read(string json) => JsonSerializer.Deserialize<ProgressParams>(json, s_options);
 }

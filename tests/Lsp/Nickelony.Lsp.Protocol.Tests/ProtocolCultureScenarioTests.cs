@@ -24,6 +24,12 @@ public sealed class ProtocolCultureScenarioTests
 		new("SignatureHelpPayload", static () => RoundTrip<SignatureHelpPayload>(SignatureHelpJson), SignatureHelpJson),
 
 		new(
+			"ProgressParams",
+			static () => RoundTrip<ProgressParams>("""{"token":-123456789012,"value":{"kind":"report","message":"m","percentage":99}}"""),
+			"""{"token":"-123456789012","value":{"kind":"report","message":"m","percentage":99}}"""
+		),
+
+		new(
 			"TextDocumentSyncCapability",
 
 			static () =>

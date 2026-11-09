@@ -379,13 +379,13 @@ internal sealed class ClientRpcTarget
 		LogIgnoredUnsupportedServerMessage(LspMethodNames.TelemetryEvent, "this client does not surface server telemetry events");
 
 	/// <summary>Hands a work-done progress report to the progress hook, and ignores any other progress notification.</summary>
-	/// <param name="parameters">The protocol payload.</param>
+	/// <param name="parameters">The progress parameters, or <see langword="null"/> when the notification carries no work-done report.</param>
 	/// <remarks>
 	/// A notification whose value is not a <c>begin</c>, <c>report</c> or <c>end</c> report, such as a partial result, is logged at debug level
 	/// and not surfaced. A hook that throws is logged.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.Progress, UseSingleObjectParameterDeserialization = true)]
-	public void Progress(JsonElement parameters)
+	public void Progress(ProgressParams? parameters)
 	{
 		if (_hooks.Progress is not { } hook)
 		{
@@ -396,13 +396,13 @@ internal sealed class ClientRpcTarget
 		if (!CanAcceptMessage(LspMethodNames.Progress))
 			return;
 
-		if (!ProgressParamsParser.TryParse(parameters, out ProgressParams? progress))
+		if (parameters is null)
 		{
 			LogIgnoredUnsupportedServerMessage(LspMethodNames.Progress, "the notification carries no work-done progress report");
 			return;
 		}
 
-		CallbackContainment.TryRun(() => hook(progress), exception => LogHookFailure(LspMethodNames.Progress, exception));
+		CallbackContainment.TryRun(() => hook(parameters), exception => LogHookFailure(LspMethodNames.Progress, exception));
 	}
 
 	/// <summary>Ignores nonstandard hello notifications that some language servers emit during startup.</summary>

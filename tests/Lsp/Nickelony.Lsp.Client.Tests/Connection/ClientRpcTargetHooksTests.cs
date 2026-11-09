@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Client.Tests;
 
@@ -49,6 +50,9 @@ public sealed class ClientRpcTargetHooksTests
 			Logger.Dispose();
 		}
 	}
+
+	private static ProgressParams? ReadProgress(string json) =>
+		JsonSerializer.Deserialize<ProgressParams>(json, LspSerialization.ForMessages(NullLogger.Instance));
 
 	private static JsonElement Parse(string json)
 	{
@@ -263,10 +267,10 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = received.Add });
 
 		fixture.Target.Progress(
-			Parse("""{ "token": "load-1", "value": { "kind": "begin", "title": "Loading", "message": "a.csproj", "percentage": 10 } }""")
+			ReadProgress("""{ "token": "load-1", "value": { "kind": "begin", "title": "Loading", "message": "a.csproj", "percentage": 10 } }""")
 		);
 
-		fixture.Target.Progress(Parse("""{ "token": 7, "value": { "kind": "end" } }"""));
+		fixture.Target.Progress(ReadProgress("""{ "token": 7, "value": { "kind": "end" } }"""));
 
 		Assert.HasCount(2, received);
 		Assert.AreEqual("load-1", received[0].Token);
@@ -281,9 +285,9 @@ public sealed class ClientRpcTargetHooksTests
 		int calls = 0;
 		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = _ => calls++ });
 
-		fixture.Target.Progress(Parse("""{ "token": "partial", "value": [1, 2, 3] }"""));
-		fixture.Target.Progress(Parse("""{ "token": "x", "value": { "kind": "unknown" } }"""));
-		fixture.Target.Progress(Parse("""{ "value": { "kind": "begin" } }"""));
+		fixture.Target.Progress(ReadProgress("""{ "token": "partial", "value": [1, 2, 3] }"""));
+		fixture.Target.Progress(ReadProgress("""{ "token": "x", "value": { "kind": "unknown" } }"""));
+		fixture.Target.Progress(ReadProgress("""{ "value": { "kind": "begin" } }"""));
 
 		Assert.AreEqual(0, calls);
 	}
@@ -293,7 +297,7 @@ public sealed class ClientRpcTargetHooksTests
 	{
 		using var fixture = new TestHost();
 
-		fixture.Target.Progress(Parse("""{ "token": "x", "value": { "kind": "begin" } }"""));
+		fixture.Target.Progress(ReadProgress("""{ "token": "x", "value": { "kind": "begin" } }"""));
 
 		Assert.Contains(
 			static log => log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("$/progress", StringComparison.Ordinal),

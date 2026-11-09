@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a <c>$/progress</c> notification that reports the progress of one unit of work.</summary>
@@ -6,9 +8,10 @@ namespace Nickelony.Lsp.Protocol;
 /// </param>
 /// <param name="Value">The report the notification carries.</param>
 /// <remarks>
-/// The client parses the notification by hand, because the token is a string or an integer and the value is a progress report
-/// only for a work-done token, so a notification that carries any other value is not surfaced.
+/// The token is a string or an integer on the wire, and the value is a progress report only for a work-done token, so a notification that carries
+/// any other value deserializes to <see langword="null"/>.
 /// </remarks>
+[JsonConverter(typeof(ProgressParamsJsonConverter))]
 public sealed record ProgressParams(string Token, WorkDoneProgressPayload Value);
 
 /// <summary>Represents one work-done progress report: the start of the work, a step of it, or its end.</summary>
