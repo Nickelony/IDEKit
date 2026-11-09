@@ -12,29 +12,32 @@ namespace Nickelony.CodeKit.Documents;
 /// </remarks>
 public enum DocumentOpenOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The document was loaded from disk, or created as a new empty document when the path does not exist.</summary>
-	Opened,
+	Opened = 1,
 
-	AlreadyOpen,
+	AlreadyOpen = 2,
 
-	InvalidPath,
+	InvalidPath = 3,
 
 	/// <summary>
 	/// The path does not exist and the open options did not allow creating a new document
 	/// (<see cref="DocumentOpenOptions.CreateIfMissing"/> is <see langword="false"/>).
 	/// </summary>
-	NotFound,
+	NotFound = 4,
 
 	/// <summary>The path exists as a directory, not a file.</summary>
 	/// <remarks>
 	/// A directory cannot be tracked as a document: every later write or delete through the store would fail for it.
 	/// </remarks>
-	IsDirectory,
+	IsDirectory = 5,
 
-	LoadFailed,
+	LoadFailed = 6,
 
 	/// <summary>The operation was canceled, either by the caller's token or by the disposal of the store while the call was in flight.</summary>
-	Canceled,
+	Canceled = 7,
 }
 
 /// <summary>Specifies format defaults used when opening or creating a document.</summary>

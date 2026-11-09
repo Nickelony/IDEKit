@@ -18,9 +18,12 @@ public sealed record DocumentViewApplyResult(DocumentViewApplyOutcome Outcome, D
 /// </remarks>
 public enum DocumentViewApplyOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The view adopted the applied document state and is synchronized.</summary>
-	Applied,
+	Applied = 1,
 
 	/// <summary>The view could not adopt the applied state and is unsynchronized.</summary>
-	Failed,
+	Failed = 2,
 }

@@ -15,43 +15,46 @@ public sealed record DocumentSaveAsRequest(DocumentRequestIdentity Identity, Fil
 /// <summary>Describes the outcome of saving a document at a destination path.</summary>
 public enum DocumentSaveAsOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The document was saved at the destination path; a destination that resolves to the document's own file is saved in place.</summary>
-	SavedAs,
+	SavedAs = 1,
 
-	InvalidPath,
+	InvalidPath = 2,
 
-	StaleDocument,
+	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 4,
 
-	DocumentNotFound,
+	DocumentNotFound = 5,
 
-	OperationInProgress,
+	OperationInProgress = 6,
 
-	DestinationExists,
+	DestinationExists = 7,
 
 	/// <summary>
 	/// A tracked document already occupies the destination path. The document issuing the save is excluded: saving onto its own file is a save
 	/// in place and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>.
 	/// </summary>
-	DestinationInUse,
+	DestinationInUse = 8,
 
 	/// <summary>
 	/// The destination path is reserved by another operation: a file move or save-as destination reservation, or a directory whose rename
 	/// or recursive delete is in flight.
 	/// </summary>
-	DestinationBusy,
+	DestinationBusy = 9,
 
 	/// <summary>The source file stamp did not match the expected stamp.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 10,
 
 	/// <summary>The write did not complete because of an unexpected error.</summary>
-	WriteFailed,
+	WriteFailed = 11,
 
-	ReplacementStateUnknown,
+	ReplacementStateUnknown = 12,
 
-	Canceled,
+	Canceled = 13,
 }
 
 /// <summary>Contains the outcome of saving a document at a destination path.</summary>

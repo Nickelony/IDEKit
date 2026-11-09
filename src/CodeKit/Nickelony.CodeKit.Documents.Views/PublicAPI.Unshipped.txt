@@ -45,17 +45,18 @@ Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDirectoryR
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDocumentResult<TStoreResult>
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDocumentResult<TStoreResult>.BlockedSnapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.AlreadyOpen = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.Canceled = 10 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.InvalidPath = 5 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.IsDirectory = 7 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.LoadFailed = 8 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.NotFound = 6 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.OpenFailed = 9 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.Opened = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.ViewInUse = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.ViewRejected = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.ViewUnavailable = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.AlreadyOpen = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.Canceled = 11 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.InvalidPath = 6 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.IsDirectory = 8 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.LoadFailed = 9 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.NotFound = 7 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.OpenFailed = 10 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.Opened = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.ViewInUse = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.ViewRejected = 5 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome.ViewUnavailable = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult!
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenOutcome Outcome, out Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure, out Nickelony.CodeKit.Documents.DocumentOpenResult? StoreResult) -> void
@@ -92,10 +93,11 @@ Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.ViewId.get -> string!
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.ViewId.init -> void
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Blocked = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Canceled = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Synchronized = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Unsynchronized = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Blocked = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Canceled = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Synchronized = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Unsynchronized = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.Equals(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult? other) -> bool
@@ -193,8 +195,9 @@ Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReleaseDeleteLease() -> N
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.TakeStoreText() -> void
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ViewId.get -> string!
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome.Applied = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome.Failed = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome.Applied = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome.Failed = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult!
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
@@ -205,9 +208,10 @@ Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.Failure.init -> void
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome.Entered = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome.Failed = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome.Released = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome.Entered = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome.Failed = 3 -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome.Released = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult
 Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!
 Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
@@ -229,8 +233,9 @@ Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange.OldDocumentKey.init
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot!
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange.Snapshot.init -> void
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome.Failed = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome.Updated = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome.Failed = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome.Updated = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult!
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
@@ -241,9 +246,10 @@ Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult.Failure.init -> voi
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome.AlreadyOpen = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome.Opened = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome.Unavailable = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome.AlreadyOpen = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome.Opened = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome.Unavailable = 3 -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult
 Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult!
 Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.DocumentViewOpenOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
@@ -255,9 +261,10 @@ Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult.Outcome.get -> Nickelon
 Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome.Failed = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome.MarkedStale = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
-Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome.Refreshed = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome.Failed = 3 -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome.MarkedStale = 2 -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome.Refreshed = 1 -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
+Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult!
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void

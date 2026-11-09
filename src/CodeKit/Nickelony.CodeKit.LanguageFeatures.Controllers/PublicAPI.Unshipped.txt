@@ -27,13 +27,14 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerO
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.RequestDebounceDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.RequestDebounceDelay.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.AlreadyRunning = 3 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.CommandFailed = 5 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Completed = 0 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Disposed = 6 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.HookFailed = 4 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.NotResolved = 2 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Stale = 1 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.AlreadyRunning = 4 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.CommandFailed = 6 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Completed = 1 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Disposed = 7 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.HookFailed = 5 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.NotResolved = 3 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Stale = 2 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Unknown = 0 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions!
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.AnchorXOffset.get -> double

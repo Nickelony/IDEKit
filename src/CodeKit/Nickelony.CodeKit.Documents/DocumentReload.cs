@@ -21,31 +21,34 @@ public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, Tex
 /// <summary>Describes the outcome of reloading a document.</summary>
 public enum DocumentReloadOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The logical content and persisted baseline were replaced with the current disk content.</summary>
-	Reloaded,
+	Reloaded = 1,
 
-	Unchanged,
+	Unchanged = 2,
 
-	StaleDocument,
+	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 4,
 
-	DocumentNotFound,
+	DocumentNotFound = 5,
 
 	/// <summary>Another operation is in progress, including a delete in flight.</summary>
-	OperationInProgress,
+	OperationInProgress = 6,
 
 	/// <summary>The logical document is dirty and the disk changed since the store last observed it.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 7,
 
 	/// <summary>The file could not be read or decoded; <see cref="DocumentReloadResult.Failure"/> says why.</summary>
-	ReadFailed,
+	ReadFailed = 8,
 
-	Canceled,
+	Canceled = 9,
 
 	/// <summary>The logical document has unsaved changes and the request asked for an encoding, so the file was not re-read.</summary>
-	UnsavedChanges,
+	UnsavedChanges = 10,
 }
 
 /// <summary>Contains the outcome of reloading a document.</summary>

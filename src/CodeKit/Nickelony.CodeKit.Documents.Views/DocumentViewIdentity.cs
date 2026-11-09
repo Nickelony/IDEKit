@@ -29,8 +29,11 @@ public sealed record DocumentViewIdentityResult(DocumentViewIdentityOutcome Outc
 /// </remarks>
 public enum DocumentViewIdentityOutcome
 {
-	Updated,
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
+	Updated = 1,
 
 	/// <summary>The view rejected the identity change or could not apply it.</summary>
-	Failed,
+	Failed = 2,
 }

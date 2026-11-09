@@ -210,6 +210,9 @@ failed open has none.
 | `CommitAsync`: `DocumentNotFound` | No document is tracked at the request's id. |
 | `CommitAsync`: `OperationInProgress` | A delete or another disk operation holds the document. |
 
+Each outcome enum starts with `Unknown = 0`, so a result built without an outcome never reads as a success. No
+operation returns it, except that a replacement target reports it when its final state cannot be determined.
+
 A commit that reports `ExternalFileConflict` also replaces the tracked stamp with `ObservedOnDiskStamp` when
 one was observed.
 
@@ -753,7 +756,8 @@ and is reported as `Unknown`, and so is a delegate that throws or faults. A targ
 of the document store stay in `DocumentOperationFailureCodes`.
 
 `TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its `Outcome` is a
-`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `Unknown`. `Changes` is a
+`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `Unknown`, which is also the
+zero value. `Changes` is a
 `DocumentReplacementChanges` of the confirmed before-and-after changes. It is not atomic and offers no rollback, so
 a host that persists or undoes the changes does so from it.
 

@@ -36,8 +36,11 @@ public sealed record DocumentViewCoordinatorOpenResult(
 /// <summary>Describes the outcome of a coordinator open operation, with or without view attachment.</summary>
 public enum DocumentViewCoordinatorOpenOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The document was opened, or it was already open and the supplied view was attached.</summary>
-	Opened,
+	Opened = 1,
 
 	/// <summary>The document was already open and the call was a no-op.</summary>
 	/// <remarks>
@@ -45,13 +48,13 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// or when a concurrent <see cref="IDocumentViewCoordinator.DetachView"/> removed the view mid-attach. A registered view result carries
 	/// the current snapshot, or <see langword="null"/> when that document is not tracked.
 	/// </remarks>
-	AlreadyOpen,
+	AlreadyOpen = 2,
 
 	/// <summary>
 	/// The supplied view has a document, pending edits, a conflict, or could not report its id or state, so it cannot be attached
 	/// to another document; <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail when a view member threw.
 	/// </summary>
-	ViewUnavailable,
+	ViewUnavailable = 3,
 
 	/// <summary>
 	/// The supplied view could not be attached because it is already in use: a different registered view reports the same view id, or the view
@@ -61,30 +64,30 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// The loaded snapshot is carried when the conflict was detected after the document was loaded; the supplied view is detached
 	/// again for a duplicate id and stays untouched when its own attach reported the conflict.
 	/// </remarks>
-	ViewInUse,
+	ViewInUse = 4,
 
 	/// <summary>
 	/// The document was loaded but the view did not accept the attachment;
 	/// <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail.
 	/// </summary>
-	ViewRejected,
+	ViewRejected = 5,
 
-	InvalidPath,
+	InvalidPath = 6,
 
 	/// <summary>
 	/// The path does not exist and the open options did not allow creating a new document
 	/// (<see cref="DocumentOpenOptions.CreateIfMissing"/> is <see langword="false"/>).
 	/// </summary>
-	NotFound,
+	NotFound = 7,
 
 	/// <summary>The path exists as a directory, not a file.</summary>
 	/// <remarks>
 	/// A directory cannot be tracked as a document, so the open is rejected: nothing is loaded
 	/// and <see cref="DocumentViewCoordinatorOpenResult.Snapshot"/> is <see langword="null"/>.
 	/// </remarks>
-	IsDirectory,
+	IsDirectory = 8,
 
-	LoadFailed,
+	LoadFailed = 9,
 
 	/// <summary>
 	/// Opening the document and attaching the view threw an unexpected exception, or the store stopped tracking the document
@@ -96,7 +99,7 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// errors that throw instead. A document that a release, a delete or a move removed between the store open and the attach leaves the view
 	/// unopened and unregistered, and a new open of the path loads the document again.
 	/// </remarks>
-	OpenFailed,
+	OpenFailed = 10,
 
-	Canceled,
+	Canceled = 11,
 }

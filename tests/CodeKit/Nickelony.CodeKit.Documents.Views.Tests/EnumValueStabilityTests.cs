@@ -10,10 +10,11 @@ public sealed class EnumValueStabilityTests
 	public void DocumentViewSynchronizationOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
-			(DocumentViewSynchronizationOutcome.Synchronized, 0),
-			(DocumentViewSynchronizationOutcome.Blocked, 1),
-			(DocumentViewSynchronizationOutcome.Unsynchronized, 2),
-			(DocumentViewSynchronizationOutcome.Canceled, 3)
+			(DocumentViewSynchronizationOutcome.Unknown, 0),
+			(DocumentViewSynchronizationOutcome.Synchronized, 1),
+			(DocumentViewSynchronizationOutcome.Blocked, 2),
+			(DocumentViewSynchronizationOutcome.Unsynchronized, 3),
+			(DocumentViewSynchronizationOutcome.Canceled, 4)
 		);
 	}
 

@@ -16,36 +16,39 @@ public sealed record DocumentDirectoryRenameRequest(string SourceDirectoryPath, 
 /// <summary>Describes the outcome of renaming a directory and its tracked documents.</summary>
 public enum DocumentDirectoryRenameOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The directory rename landed and the tracked descendants were rebased onto the destination.</summary>
-	Renamed,
+	Renamed = 1,
 
 	/// <summary>The destination path is identical to the source path after normalization; a case-only difference is a real rename.</summary>
-	NoChange,
+	NoChange = 2,
 
-	InvalidPath,
+	InvalidPath = 3,
 
-	OperationInProgress,
+	OperationInProgress = 4,
 
 	/// <summary>A tracked descendant's file stamp changed before the directory move.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 5,
 
-	DestinationExists,
+	DestinationExists = 6,
 
 	/// <summary>A tracked document already uses a destination identity.</summary>
-	DestinationInUse,
+	DestinationInUse = 7,
 
 	/// <summary>
 	/// Another operation reserves one of the destination identity paths, or an in-flight directory rename or recursive delete covers the destination.
 	/// </summary>
-	DestinationBusy,
+	DestinationBusy = 8,
 
 	/// <summary>The move did not complete because of an unexpected error.</summary>
-	MoveFailed,
+	MoveFailed = 9,
 
 	/// <summary>The move failed and its final state could not be established; the tracked descendants keep their previous identities.</summary>
-	MoveStateUnknown,
+	MoveStateUnknown = 10,
 
-	Canceled,
+	Canceled = 11,
 }
 
 /// <summary>Contains the outcome of renaming a directory and its tracked documents.</summary>

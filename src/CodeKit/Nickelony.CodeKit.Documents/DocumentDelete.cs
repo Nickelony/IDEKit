@@ -14,24 +14,27 @@ public sealed record DocumentDeleteRequest(DocumentRequestIdentity Identity, Fil
 /// <summary>Describes the outcome of deleting a document.</summary>
 public enum DocumentDeleteOutcome
 {
-	Deleted,
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
 
-	StaleDocument,
+	Deleted = 1,
+
+	StaleDocument = 2,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 3,
 
-	DocumentNotFound,
+	DocumentNotFound = 4,
 
-	OperationInProgress,
+	OperationInProgress = 5,
 
 	/// <summary>The on-disk stamp did not match the expected stamp.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 6,
 
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
-	DeleteFailed,
+	DeleteFailed = 7,
 
-	Canceled,
+	Canceled = 8,
 }
 
 /// <summary>Contains the outcome of deleting a document.</summary>

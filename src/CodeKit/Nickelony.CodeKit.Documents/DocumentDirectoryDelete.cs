@@ -15,20 +15,23 @@ public sealed record DocumentDirectoryDeleteRequest(string DirectoryPath);
 /// <summary>Describes the outcome of deleting a directory and its tracked documents.</summary>
 public enum DocumentDirectoryDeleteOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The directory was recursively deleted and the tracked descendants were removed.</summary>
-	Deleted,
+	Deleted = 1,
 
-	InvalidPath,
+	InvalidPath = 2,
 
-	OperationInProgress,
+	OperationInProgress = 3,
 
 	/// <summary>A tracked descendant's file stamp changed before the directory deletion.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 4,
 
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
-	DeleteFailed,
+	DeleteFailed = 5,
 
-	Canceled,
+	Canceled = 6,
 }
 
 /// <summary>Contains the outcome of deleting a directory and its tracked documents.</summary>

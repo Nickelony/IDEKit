@@ -13,12 +13,15 @@ public sealed record DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcom
 /// <summary>Describes the outcome of a view delete-lease operation.</summary>
 public enum DocumentViewDeleteLeaseOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The view entered the lease.</summary>
-	Entered,
+	Entered = 1,
 
 	/// <summary>The view released the lease, or held none to release.</summary>
-	Released,
+	Released = 2,
 
 	/// <summary>The view could not change its lease state.</summary>
-	Failed,
+	Failed = 3,
 }

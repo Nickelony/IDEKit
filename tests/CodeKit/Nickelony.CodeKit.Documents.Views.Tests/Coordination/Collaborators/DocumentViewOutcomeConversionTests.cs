@@ -22,8 +22,8 @@ public sealed class DocumentViewOutcomeConversionTests
 	[TestMethod]
 	public void ToOpenOutcome_NamesEveryDefinedStoreOutcome()
 	{
-		// A new store outcome has to be added to the rows above, where its conversion is decided.
-		Assert.HasCount(7, Enum.GetValues<DocumentOpenOutcome>());
+		// A new store outcome has to be added to the rows above, where its conversion is decided. Unknown is the zero value and no store returns it.
+		Assert.HasCount(7, Enum.GetValues<DocumentOpenOutcome>().Where(outcome => outcome != DocumentOpenOutcome.Unknown));
 	}
 
 	[TestMethod]
@@ -73,4 +73,8 @@ public sealed class DocumentViewOutcomeConversionTests
 
 		Assert.AreEqual("outcome", exception.ParamName);
 	}
+
+	[TestMethod]
+	public void ToOpenOutcome_ForTheZeroValue_Throws() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => DocumentViewOutcomeConversion.ToOpenOutcome(default));
 }

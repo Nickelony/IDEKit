@@ -50,7 +50,8 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 - **Synchronization outcome** - `DocumentViewSynchronizationOutcome` is `Synchronized`, `Blocked` (an
   attached view prevented the operation before the store was reached), `Unsynchronized` (the document
   operation completed but a view stayed unsynchronized), or `Canceled` (only `PublishPendingEditsAsync` reports
-  it; every other operation reports a cancellation through the outcome of its store result).
+  it; every other operation reports a cancellation through the outcome of its store result). `Unknown` is the zero
+  value, which no operation reports.
 
 ## Implementing a view
 

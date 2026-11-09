@@ -26,24 +26,27 @@ public sealed record DocumentDiscardRequest(DocumentRequestIdentity Identity);
 /// </remarks>
 public enum DocumentMutationOutcome
 {
-	Changed,
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
 
-	NoChange,
+	Changed = 1,
 
-	StaleDocument,
+	NoChange = 2,
+
+	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 4,
 
-	DocumentNotFound,
+	DocumentNotFound = 5,
 
-	OperationInProgress,
+	OperationInProgress = 6,
 
 	/// <summary>The caller's token was canceled before the mutation reached the store, so the document did not change.</summary>
 	/// <remarks>
 	/// Only the asynchronous members of the view coordinator report it; the synchronous members of the store never do.
 	/// </remarks>
-	Canceled,
+	Canceled = 7,
 }
 
 /// <summary>Contains the outcome of a logical document mutation.</summary>

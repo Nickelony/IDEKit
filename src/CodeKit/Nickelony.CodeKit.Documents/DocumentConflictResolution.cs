@@ -26,33 +26,36 @@ public sealed record DocumentConflictResolutionRequest(
 /// <summary>Describes the outcome of resolving an external document conflict.</summary>
 public enum DocumentConflictResolutionOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The conflict was resolved with disk content.</summary>
-	ResolvedWithDisk,
+	ResolvedWithDisk = 1,
 
 	/// <summary>The conflict was resolved with logical content.</summary>
-	ResolvedWithLogical,
+	ResolvedWithLogical = 2,
 
-	StaleDocument,
+	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 4,
 
-	DocumentNotFound,
+	DocumentNotFound = 5,
 
-	OperationInProgress,
+	OperationInProgress = 6,
 
 	/// <summary>The disk state changed again while the conflict was being resolved.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 7,
 
 	/// <summary>The read did not complete because of an unexpected error.</summary>
-	ReadFailed,
+	ReadFailed = 8,
 
 	/// <summary>The write did not complete because of an unexpected error.</summary>
-	WriteFailed,
+	WriteFailed = 9,
 
-	ReplacementStateUnknown,
+	ReplacementStateUnknown = 10,
 
-	Canceled,
+	Canceled = 11,
 }
 
 /// <summary>Contains the outcome of resolving an external document conflict.</summary>

@@ -575,9 +575,9 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		// The cases below produce every DocumentOpenOutcome value; the enumeration assertion
-		// fails as soon as the store gains an outcome that is not covered here, which keeps the
-		// coordinator's explicit outcome mapping total.
+		// The cases below produce every DocumentOpenOutcome value except the zero value Unknown, which no store
+		// returns; the enumeration assertion fails as soon as the store gains an outcome that is not covered
+		// here, which keeps the coordinator's explicit outcome mapping total.
 		List<(DocumentOpenOutcome Store, DocumentViewCoordinatorOpenOutcome Coordinator)> observed = [];
 
 		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenAsync(
@@ -641,7 +641,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		observed.Add((DocumentOpenOutcome.Canceled, canceled.Outcome));
 
 		Assert.AreSequenceEqual(
-			expected: Enum.GetValues<DocumentOpenOutcome>(),
+			expected: Enum.GetValues<DocumentOpenOutcome>().Where(outcome => outcome != DocumentOpenOutcome.Unknown),
 			actual: [.. observed.Select(pair => pair.Store)],
 			order: SequenceOrder.InAnyOrder,
 			message: "Every store open outcome must be produced by a case in this test."

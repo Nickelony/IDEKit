@@ -1,14 +1,15 @@
 #nullable enable
 Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.Canceled = 8 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.Committed = 0 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.DocumentNotFound = 3 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.ExternalFileConflict = 5 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.OperationInProgress = 4 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.ReplacementStateUnknown = 7 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.StaleDocument = 1 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.StaleDocumentInstance = 2 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
-Nickelony.CodeKit.Documents.DocumentCommitOutcome.WriteFailed = 6 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.Canceled = 9 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.Committed = 1 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.ExternalFileConflict = 6 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.ReplacementStateUnknown = 8 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.WriteFailed = 7 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
 Nickelony.CodeKit.Documents.DocumentCommitRequest
 Nickelony.CodeKit.Documents.DocumentCommitRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentCommitRequest!
 Nickelony.CodeKit.Documents.DocumentCommitRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp) -> void
@@ -37,17 +38,18 @@ Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.ResolveWithDisk = 0 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.ResolveWithLogical = 1 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.Canceled = 10 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ExternalFileConflict = 6 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ReadFailed = 7 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ReplacementStateUnknown = 9 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ResolvedWithDisk = 0 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ResolvedWithLogical = 1 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
-Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.WriteFailed = 8 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.Canceled = 11 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ExternalFileConflict = 7 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ReadFailed = 8 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ReplacementStateUnknown = 10 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ResolvedWithDisk = 1 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ResolvedWithLogical = 2 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.StaleDocument = 3 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.StaleDocumentInstance = 4 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.WriteFailed = 9 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
 Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest
 Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest!
 Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ObservedOnDiskStamp, out Nickelony.CodeKit.Documents.DocumentConflictResolutionMode Mode) -> void
@@ -77,14 +79,15 @@ Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.RequestedIdentity.i
 Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.Canceled = 7 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.DeleteFailed = 6 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.Deleted = 0 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.DocumentNotFound = 3 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.ExternalFileConflict = 5 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.OperationInProgress = 4 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.StaleDocument = 1 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDeleteOutcome.StaleDocumentInstance = 2 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.Canceled = 8 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.DeleteFailed = 7 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.Deleted = 1 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.ExternalFileConflict = 6 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteRequest
 Nickelony.CodeKit.Documents.DocumentDeleteRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDeleteRequest!
 Nickelony.CodeKit.Documents.DocumentDeleteRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp) -> void
@@ -110,12 +113,13 @@ Nickelony.CodeKit.Documents.DocumentDeleteResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentDeleteResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentDeleteResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Canceled = 5 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.DeleteFailed = 4 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Deleted = 0 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.ExternalFileConflict = 3 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.InvalidPath = 1 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.OperationInProgress = 2 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.DeleteFailed = 5 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Deleted = 1 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.ExternalFileConflict = 4 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.OperationInProgress = 3 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest
 Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest!
 Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest.Deconstruct(out string! DirectoryPath) -> void
@@ -137,17 +141,18 @@ Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Snapshots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult.Snapshots.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Canceled = 10 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationBusy = 7 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationExists = 5 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationInUse = 6 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.ExternalFileConflict = 4 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.MoveFailed = 8 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.MoveStateUnknown = 9 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.NoChange = 1 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.OperationInProgress = 3 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Renamed = 0 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Canceled = 11 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationBusy = 8 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationExists = 6 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.DestinationInUse = 7 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.ExternalFileConflict = 5 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.InvalidPath = 3 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.MoveFailed = 9 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.MoveStateUnknown = 10 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.NoChange = 2 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.OperationInProgress = 4 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Renamed = 1 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest!
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.Deconstruct(out string! SourceDirectoryPath, out string! DestinationDirectoryPath) -> void
@@ -187,13 +192,14 @@ Nickelony.CodeKit.Documents.DocumentKey.Equals(Nickelony.CodeKit.Documents.Docum
 Nickelony.CodeKit.Documents.DocumentKey.Value.get -> System.Guid
 Nickelony.CodeKit.Documents.DocumentKey.Value.init -> void
 Nickelony.CodeKit.Documents.DocumentMutationOutcome
-Nickelony.CodeKit.Documents.DocumentMutationOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
-Nickelony.CodeKit.Documents.DocumentMutationOutcome.Changed = 0 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
-Nickelony.CodeKit.Documents.DocumentMutationOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
-Nickelony.CodeKit.Documents.DocumentMutationOutcome.NoChange = 1 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
-Nickelony.CodeKit.Documents.DocumentMutationOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
-Nickelony.CodeKit.Documents.DocumentMutationOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
-Nickelony.CodeKit.Documents.DocumentMutationOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.Canceled = 7 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.Changed = 1 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.NoChange = 2 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.StaleDocument = 3 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.StaleDocumentInstance = 4 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
 Nickelony.CodeKit.Documents.DocumentMutationResult
 Nickelony.CodeKit.Documents.DocumentMutationResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.DocumentMutationResult.Applied.get -> bool
@@ -217,13 +223,14 @@ Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>!
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NoBomEncodings.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenOutcome
-Nickelony.CodeKit.Documents.DocumentOpenOutcome.AlreadyOpen = 1 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
-Nickelony.CodeKit.Documents.DocumentOpenOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
-Nickelony.CodeKit.Documents.DocumentOpenOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
-Nickelony.CodeKit.Documents.DocumentOpenOutcome.IsDirectory = 4 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
-Nickelony.CodeKit.Documents.DocumentOpenOutcome.LoadFailed = 5 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
-Nickelony.CodeKit.Documents.DocumentOpenOutcome.NotFound = 3 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
-Nickelony.CodeKit.Documents.DocumentOpenOutcome.Opened = 0 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.AlreadyOpen = 2 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.Canceled = 7 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.InvalidPath = 3 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.IsDirectory = 5 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.LoadFailed = 6 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.NotFound = 4 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.Opened = 1 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
+Nickelony.CodeKit.Documents.DocumentOpenOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentOpenOutcome
 Nickelony.CodeKit.Documents.DocumentOpenResult
 Nickelony.CodeKit.Documents.DocumentOpenResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentOpenResult!
 Nickelony.CodeKit.Documents.DocumentOpenResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentOpenOutcome Outcome, out Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
@@ -236,13 +243,14 @@ Nickelony.CodeKit.Documents.DocumentOpenResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentOpenResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentReleaseOutcome
-Nickelony.CodeKit.Documents.DocumentReleaseOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
-Nickelony.CodeKit.Documents.DocumentReleaseOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
-Nickelony.CodeKit.Documents.DocumentReleaseOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
-Nickelony.CodeKit.Documents.DocumentReleaseOutcome.Released = 0 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
-Nickelony.CodeKit.Documents.DocumentReleaseOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
-Nickelony.CodeKit.Documents.DocumentReleaseOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
-Nickelony.CodeKit.Documents.DocumentReleaseOutcome.UnsavedChanges = 1 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.Canceled = 7 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.Released = 1 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.StaleDocument = 3 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.StaleDocumentInstance = 4 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.UnsavedChanges = 2 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
 Nickelony.CodeKit.Documents.DocumentReleaseRequest
 Nickelony.CodeKit.Documents.DocumentReleaseRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentReleaseRequest!
 Nickelony.CodeKit.Documents.DocumentReleaseRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity) -> void
@@ -262,16 +270,17 @@ Nickelony.CodeKit.Documents.DocumentReleaseResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentReleaseResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentReleaseResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.Canceled = 8 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.ExternalFileConflict = 6 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.ReadFailed = 7 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.Reloaded = 0 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.Unchanged = 1 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
-Nickelony.CodeKit.Documents.DocumentReloadOutcome.UnsavedChanges = 9 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.Canceled = 9 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.ExternalFileConflict = 7 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.ReadFailed = 8 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.Reloaded = 1 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.StaleDocument = 3 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.StaleDocumentInstance = 4 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.Unchanged = 2 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.UnsavedChanges = 10 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadRequest
 Nickelony.CodeKit.Documents.DocumentReloadRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentReloadRequest!
 Nickelony.CodeKit.Documents.DocumentReloadRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.Toolkit.TextFiles.TextEncoding? Encoding) -> void
@@ -297,20 +306,21 @@ Nickelony.CodeKit.Documents.DocumentReloadResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentReloadResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentReloadResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.Canceled = 13 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.DestinationBusy = 10 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.DestinationExists = 8 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.DestinationInUse = 9 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.ExternalFileConflict = 7 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.MoveFailed = 11 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.MoveStateUnknown = 12 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.NoChange = 1 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.Renamed = 0 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.StaleDocument = 3 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
-Nickelony.CodeKit.Documents.DocumentRenameOutcome.StaleDocumentInstance = 4 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.Canceled = 14 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.DestinationBusy = 11 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.DestinationExists = 9 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.DestinationInUse = 10 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.DocumentNotFound = 6 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.ExternalFileConflict = 8 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.InvalidPath = 3 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.MoveFailed = 12 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.MoveStateUnknown = 13 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.NoChange = 2 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.OperationInProgress = 7 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.Renamed = 1 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.StaleDocument = 4 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.StaleDocumentInstance = 5 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
 Nickelony.CodeKit.Documents.DocumentRenameRequest
 Nickelony.CodeKit.Documents.DocumentRenameRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentRenameRequest!
 Nickelony.CodeKit.Documents.DocumentRenameRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, out string! DestinationPath) -> void
@@ -360,19 +370,20 @@ Nickelony.CodeKit.Documents.DocumentRequestIdentity.Equals(Nickelony.CodeKit.Doc
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.Version.get -> long
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.Version.init -> void
 Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.Canceled = 12 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DestinationBusy = 8 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DestinationExists = 6 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DestinationInUse = 7 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.ExternalFileConflict = 9 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.InvalidPath = 1 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.ReplacementStateUnknown = 11 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.SavedAs = 0 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
-Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.WriteFailed = 10 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.Canceled = 13 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DestinationBusy = 9 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DestinationExists = 7 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DestinationInUse = 8 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.ExternalFileConflict = 10 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.InvalidPath = 2 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.ReplacementStateUnknown = 12 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.SavedAs = 1 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.StaleDocument = 3 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.StaleDocumentInstance = 4 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
+Nickelony.CodeKit.Documents.DocumentSaveAsOutcome.WriteFailed = 11 -> Nickelony.CodeKit.Documents.DocumentSaveAsOutcome
 Nickelony.CodeKit.Documents.DocumentSaveAsRequest
 Nickelony.CodeKit.Documents.DocumentSaveAsRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentSaveAsRequest!
 Nickelony.CodeKit.Documents.DocumentSaveAsRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, out string! DestinationPath) -> void
@@ -637,10 +648,11 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges.DocumentRepla
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges.HasChanges.get -> bool
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementFailureCodes
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Canceled = 2 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Completed = 1 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.PartiallyApplied = 3 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.ValidationFailed = 0 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Canceled = 3 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Completed = 2 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.PartiallyApplied = 4 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.ValidationFailed = 1 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.ChangedDocumentIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Changes.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges!
@@ -665,9 +677,9 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.Equals(Nickelo
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.Identity.get -> Nickelony.CodeKit.Documents.DocumentRequestIdentity
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.Identity.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.Applied = 1 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.NotApplied = 0 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.Unknown = 2 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.Applied = 2 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.NotApplied = 1 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.<Clone>$() -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.ActualVersion.get -> long?

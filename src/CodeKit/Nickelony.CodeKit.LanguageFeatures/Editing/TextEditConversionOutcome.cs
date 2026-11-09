@@ -3,12 +3,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 /// <summary>Describes how the conversion of language-server text edits to a validated offset batch ended.</summary>
 public enum TextEditConversionOutcome
 {
+	/// <summary>No outcome was recorded; no call returns it.</summary>
+	Unknown = 0,
+
 	/// <summary>Every edit mapped to an offset range and the batch validated.</summary>
-	Converted,
+	Converted = 1,
 
 	/// <summary>An edit ends before it starts.</summary>
-	InvalidRange,
+	InvalidRange = 2,
 
 	/// <summary>The edits overlap or otherwise conflict, so the batch is rejected in full.</summary>
-	Conflict,
+	Conflict = 3,
 }

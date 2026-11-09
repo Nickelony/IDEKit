@@ -11,25 +11,28 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 /// </remarks>
 public enum DocumentReplacementOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>
 	/// Target resolution or edit preparation failed before mutation; the host populates <see cref="DocumentReplacementResult.Issues"/>
 	/// for this outcome.
 	/// </summary>
-	ValidationFailed,
+	ValidationFailed = 1,
 
 	/// <summary>Every prepared target applied successfully or was a no-op.</summary>
-	Completed,
+	Completed = 2,
 
 	/// <summary>
 	/// The application was canceled before any target changed a document; a target already satisfied as a no-op may still be listed as applied.
 	/// </summary>
-	Canceled,
+	Canceled = 3,
 
 	/// <summary>
 	/// A runtime target failure occurred after preflight, or the application was canceled after a confirmed change, so not all targets were applied
 	/// or confirmed.
 	/// </summary>
-	PartiallyApplied,
+	PartiallyApplied = 4,
 }
 
 /// <summary>Describes the outcome of applying prepared whole-content replacements to several documents.</summary>

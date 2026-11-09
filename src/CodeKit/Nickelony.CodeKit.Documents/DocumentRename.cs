@@ -18,48 +18,51 @@ public sealed record DocumentRenameRequest(DocumentRequestIdentity Identity, Fil
 /// <summary>Describes the outcome of renaming a document.</summary>
 public enum DocumentRenameOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>
 	/// The document rename landed; a rename whose source file was missing retargets the identity to the destination without a file-system move.
 	/// </summary>
-	Renamed,
+	Renamed = 1,
 
 	/// <summary>The destination path is identical to the document's path after normalization; a case-only difference is a real rename.</summary>
-	NoChange,
+	NoChange = 2,
 
-	InvalidPath,
+	InvalidPath = 3,
 
-	StaleDocument,
+	StaleDocument = 4,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 5,
 
-	DocumentNotFound,
+	DocumentNotFound = 6,
 
-	OperationInProgress,
+	OperationInProgress = 7,
 
 	/// <summary>The source file stamp did not match the expected stamp.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 8,
 
-	DestinationExists,
+	DestinationExists = 9,
 
 	/// <summary>A tracked document already occupies the destination path.</summary>
-	DestinationInUse,
+	DestinationInUse = 10,
 
 	/// <summary>
 	/// The destination path is reserved by another operation: a file move or save-as destination reservation, or a directory whose rename
 	/// or recursive delete is in flight.
 	/// </summary>
-	DestinationBusy,
+	DestinationBusy = 11,
 
 	/// <summary>The move did not complete because of an unexpected error.</summary>
-	MoveFailed,
+	MoveFailed = 12,
 
 	/// <summary>
 	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move also failed.
 	/// </summary>
-	MoveStateUnknown,
+	MoveStateUnknown = 13,
 
-	Canceled,
+	Canceled = 14,
 }
 
 /// <summary>Contains the outcome of renaming a document.</summary>

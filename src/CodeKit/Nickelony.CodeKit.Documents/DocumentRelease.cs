@@ -11,29 +11,32 @@ public sealed record DocumentReleaseRequest(DocumentRequestIdentity Identity);
 /// <summary>Describes how releasing a document ended.</summary>
 public enum DocumentReleaseOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>The store stopped tracking the document.</summary>
-	Released,
+	Released = 1,
 
 	/// <summary>The document has unsaved changes, so the store still tracks it.</summary>
-	UnsavedChanges,
+	UnsavedChanges = 2,
 
-	StaleDocument,
+	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 4,
 
-	DocumentNotFound,
+	DocumentNotFound = 5,
 
 	/// <summary>
 	/// A file operation holds the document: a commit, a reload, a rename, a save-as, a delete, or a directory operation that covers it.
 	/// </summary>
-	OperationInProgress,
+	OperationInProgress = 6,
 
 	/// <summary>The caller's token was canceled before the release reached the store, so the document stays tracked.</summary>
 	/// <remarks>
 	/// Only the asynchronous member of the view coordinator reports it; the synchronous member of the store never does.
 	/// </remarks>
-	Canceled,
+	Canceled = 7,
 }
 
 /// <summary>Contains the outcome of releasing a document.</summary>

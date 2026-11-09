@@ -318,30 +318,7 @@ public sealed class TypeNameGuardTests
 	// A public ...Outcome enum whose zero value is not Unknown, keyed by the enum name.
 	private static readonly AllowList s_outcomeZeroValues = new(
 		"outcome zero values",
-		("KeyStrokeDispatchOutcome", "A method returns it directly, and NotHandled, which leaves no trace of the stroke, is the natural answer for a stroke nobody took."),
-		("CodeActionExecutionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentCommitOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentConflictResolutionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentDeleteOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentDirectoryDeleteOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentDirectoryRenameOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentMutationOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentOpenOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentReleaseOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentReloadOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentRenameOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentReplacementOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentReplacementTargetOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentSaveAsOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentViewApplyOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentViewCoordinatorOpenOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentViewDeleteLeaseOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentViewIdentityOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentViewOpenOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentViewRefreshOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("DocumentViewSynchronizationOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("FormattingOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("TextEditConversionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member.")
+		("KeyStrokeDispatchOutcome", "A method returns it directly, and NotHandled, which leaves no trace of the stroke, is the natural answer for a stroke nobody took.")
 	);
 
 	[TestMethod]

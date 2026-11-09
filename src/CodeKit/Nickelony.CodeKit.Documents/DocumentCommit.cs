@@ -11,32 +11,35 @@ public sealed record DocumentCommitRequest(DocumentRequestIdentity Identity, Fil
 /// <summary>Describes the outcome of persisting a document.</summary>
 public enum DocumentCommitOutcome
 {
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
 	/// <summary>
 	/// The captured logical content and format were installed as the persisted baseline; a clean existing document commits as a no-op.
 	/// </summary>
-	Committed,
+	Committed = 1,
 
-	StaleDocument,
+	StaleDocument = 2,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance,
+	StaleDocumentInstance = 3,
 
-	DocumentNotFound,
+	DocumentNotFound = 4,
 
-	OperationInProgress,
+	OperationInProgress = 5,
 
 	/// <summary>
 	/// The stamp expected by the commit disagrees with the store's state: it is validated against a fresh capture when the commit writes,
 	/// or against the tracked stamp for a clean no-op.
 	/// </summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 6,
 
 	/// <summary>The write did not complete because of an unexpected error.</summary>
-	WriteFailed,
+	WriteFailed = 7,
 
-	ReplacementStateUnknown,
+	ReplacementStateUnknown = 8,
 
-	Canceled,
+	Canceled = 9,
 }
 
 /// <summary>Contains the outcome of persisting a document.</summary>

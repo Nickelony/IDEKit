@@ -14,11 +14,14 @@ public sealed record DocumentViewRefreshResult(DocumentViewRefreshOutcome Outcom
 /// <summary>Describes the outcome of refreshing a view.</summary>
 public enum DocumentViewRefreshOutcome
 {
-	Refreshed,
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
+	Refreshed = 1,
 
 	/// <summary>The view could not apply the snapshot immediately: it keeps its current content and is marked stale.</summary>
-	MarkedStale,
+	MarkedStale = 2,
 
 	/// <summary>The view could not apply the document content.</summary>
-	Failed,
+	Failed = 3,
 }
