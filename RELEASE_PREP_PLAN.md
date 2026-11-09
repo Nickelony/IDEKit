@@ -124,6 +124,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: review fix H5 applied.
 - [x] **3.7 (SF-A1, SF-A2, SF-N1)** The recovery procedure moves from `StateFileWriter` to `StateFileRecovery`,
   `StateFileLockSet` folds into `StateFileWriter`, and `StateFileRead` becomes `StateFileReadResult`.
+  Status: review fix H8 applied.
 - [x] **3.8 (LF-8)** `LocalPath` holds the rules it only forwarded to `LocalPathRules` (CONVENTIONS K4), and
   `LocalPathRules` keeps only what other types share.
   Status: LocalPathRules is deleted, because the one member another type used (the case default) moved into LocalPathComparisonPolicy; its tests moved into LocalPathTests.

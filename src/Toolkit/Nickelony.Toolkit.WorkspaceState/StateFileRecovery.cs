@@ -58,7 +58,7 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 			}
 		}
 
-		string recoveryPath = StateFileRecovery.PathOf(filePath);
+		string recoveryPath = PathOf(filePath);
 		List<Exception> causes = [.. new[] { publishException, moveException }.OfType<Exception>()];
 
 		try
@@ -106,7 +106,7 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 	{
 		try
 		{
-			primitives.DeleteFile(StateFileRecovery.PathOf(filePath));
+			primitives.DeleteFile(PathOf(filePath));
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
