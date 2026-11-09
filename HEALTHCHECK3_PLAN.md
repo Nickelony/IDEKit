@@ -134,4 +134,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 | SF-3 hide the staged temporary file | Only a crash leaves it, and the guide says so. |
 | Unix mode test for the staged file | It belongs to ATOMIC-1, which fixes the behavior it would test. |
 | XC-8 redundant `TargetFramework` | REPO-39 owns it. |
+| SF-9 `SymbolicLinkResolver.IsLink` | The resolver is public, so the helper would be new public API that wraps one BCL check. |
+| Literal single-path specification under a case-sensitive policy on Windows | Only a host that picks a case-sensitive policy on a case-insensitive file system and names a file in the wrong case reaches it. |
+| The noun "UI toolkit" | D3 retires the adjective "toolkit-neutral"; "UI toolkit" for WPF or Avalonia reads plainly. |
 | Subprocess runner and guard, `RootFolderWatchSupervisor` reuse, `LoggedServerText` copies | 2.0 ideas; each needs a new shared piece or package (D18). |
