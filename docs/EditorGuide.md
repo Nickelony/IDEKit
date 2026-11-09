@@ -245,7 +245,8 @@ if (workspace.TryLoad(id, out var numbers) && numbers.Count == 0 && sidecars.Try
   sharing is reported as a failed operation after a bounded number of retries.
 - **A sidecar rename is one step.** It moves the sidecar onto the new name in one step on one volume, so a crash
   leaves the numbers under one name and never under both. Between volumes it writes the new sidecar and then deletes
-  the old one. `BookmarkWorkspaceStore` moves the key in one publish of its file.
+  the old one.
+- **A bookmark key rename is one publish.** `BookmarkWorkspaceStore` moves the key in one publish of its file.
 - **`BookmarkWorkspaceStore` publishes its state file the same way.** The saves of one process take turns whichever
   store they go through. A save by another process that changed the file before the publish starts again from the
   new file, and a save by another process during the publish itself is lost.
