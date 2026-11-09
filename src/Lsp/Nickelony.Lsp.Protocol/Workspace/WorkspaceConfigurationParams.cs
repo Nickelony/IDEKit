@@ -17,4 +17,7 @@ public readonly record struct WorkspaceConfigurationParams([property: JsonProper
 /// <remarks>
 /// The item models <c>section</c> only; <c>scopeUri</c> is not honored because every item is answered from the single global settings snapshot.
 /// </remarks>
-public readonly record struct WorkspaceConfigurationItemPayload([property: JsonPropertyName("section")] string? Section, bool IsMalformed = false);
+public readonly record struct WorkspaceConfigurationItemPayload(
+	[property: JsonPropertyName("section")] string? Section,
+	[property: JsonIgnore] bool IsMalformed = false
+);

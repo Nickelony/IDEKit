@@ -33,13 +33,13 @@ internal sealed class SemanticTokensFullPayloadJsonConverter : JsonConverter<Sem
 	{
 		// The object form carries only an optional `delta` flag, which this client ignores; its presence means
 		// full requests are supported.
-		using var ignored = JsonDocument.ParseValue(ref reader);
+		reader.Skip();
 		return new SemanticTokensFullPayload(true);
 	}
 
 	private static SemanticTokensFullPayload ReadUnsupported(ref Utf8JsonReader reader)
 	{
-		using var ignored = JsonDocument.ParseValue(ref reader);
+		reader.Skip();
 		return new SemanticTokensFullPayload(false);
 	}
 }

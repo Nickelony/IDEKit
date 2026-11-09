@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
@@ -405,16 +406,36 @@ public sealed class CodeActionResponseTests
 	}
 
 	[TestMethod]
-	public void Serialize_UndefinedData_IsOmittedWithoutThrowing()
+	public void Serialize_UndefinedData_WritesNullWithoutThrowing()
 	{
-		// A non-nullable default(JsonElement) has ValueKind Undefined and must be treated as "no data" rather than
-		// being written, which would throw InvalidOperationException.
+		// A default(JsonElement) has ValueKind Undefined, which the writer rejects, so the payload writes a JSON null for it.
 		var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 		var response = new CodeActionResponse([new CodeActionPayload { Title = "Resolve", Data = default(JsonElement) }]);
 
 		string responseJson = JsonSerializer.Serialize(response, options);
 
-		Assert.IsFalse(responseJson.Contains("\"data\"", StringComparison.Ordinal), responseJson);
+		Assert.AreEqual("""[{"title":"Resolve","data":null}]""", responseJson);
+	}
+
+	[TestMethod]
+	public void Serialize_ACodeActionPayloadForResolve_WritesTheExactProtocolShape()
+	{
+		var action = new CodeActionPayload
+		{
+			Title = "Fix all",
+			Kind = "quickfix",
+			IsPreferred = true,
+			Command = new CommandPayload("Fix", "lua.fix", [JsonSerializer.SerializeToElement(1)]),
+			Data = JsonSerializer.SerializeToElement(new { resolveKey = 7 }),
+			Disabled = new CodeActionDisabledPayload("temporarily unavailable"),
+		};
+
+		string json = JsonSerializer.Serialize(action, LspSerialization.ForMessages(NullLogger.Instance));
+
+		Assert.AreEqual(
+			"""{"title":"Fix all","kind":"quickfix","isPreferred":true,"command":{"title":"Fix","command":"lua.fix","arguments":[1]},"data":{"resolveKey":7},"disabled":{"reason":"temporarily unavailable"}}""",
+			json
+		);
 	}
 
 	private static CodeActionResponse DeserializeRequired(string json)

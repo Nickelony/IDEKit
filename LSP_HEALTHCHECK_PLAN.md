@@ -88,7 +88,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   abstract with protected constructors.
 - [x] **2.4 (A4)** Move `ProgressParamsParser` into Protocol as the converter of `ProgressParams` in `Window/`, with its
   tests.
-- [ ] **2.5 (A5, PR-3, PR-4, PR-6)** Apply D8 to `CodeActionResponseJsonConverter` and
+- [x] **2.5 (A5, PR-3, PR-4, PR-6)** Apply D8 to `CodeActionResponseJsonConverter` and
   `DocumentSymbolResponseJsonConverter`; merge the two identical provider-capability converters; replace the
   `JsonDocument` built only to skip a value with `reader.Skip()`; delete the two unreachable null-URI checks; mark
   `WorkspaceConfigurationItemPayload.IsMalformed` `[JsonIgnore]`. Add a full-JSON test of a `CodeActionPayload` written

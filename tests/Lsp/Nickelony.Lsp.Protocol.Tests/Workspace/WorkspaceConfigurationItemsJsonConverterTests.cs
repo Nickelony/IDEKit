@@ -31,6 +31,10 @@ public sealed class WorkspaceConfigurationItemsJsonConverterTests
 	}
 
 	[TestMethod]
+	public void Serialize_AMalformedPlaceholder_WritesOnlyTheSection() =>
+		Assert.AreEqual("""{"section":null}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload(Section: null, IsMalformed: true)));
+
+	[TestMethod]
 	public void Deserialize_ObjectWithoutSection_RequestsTheRootAsNotMalformed()
 	{
 		var options = new JsonSerializerOptions();

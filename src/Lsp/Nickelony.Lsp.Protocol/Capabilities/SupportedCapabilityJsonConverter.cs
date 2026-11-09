@@ -28,13 +28,13 @@ internal sealed class SupportedCapabilityJsonConverter : JsonConverter<Supported
 
 	private static SupportedCapability ReadObject(ref Utf8JsonReader reader)
 	{
-		using var ignored = JsonDocument.ParseValue(ref reader);
+		reader.Skip();
 		return new(true);
 	}
 
 	private static SupportedCapability ReadUnsupported(ref Utf8JsonReader reader)
 	{
-		using var ignored = JsonDocument.ParseValue(ref reader);
+		reader.Skip();
 		return new(false);
 	}
 }

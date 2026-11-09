@@ -43,7 +43,7 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 		writer.WriteStartArray();
 
 		for (int i = 0; i < value.CodeActions.Count; i++)
-			WriteAction(writer, value.CodeActions[i], options);
+			JsonSerializer.Serialize(writer, value.CodeActions[i], options);
 
 		writer.WriteEndArray();
 	}
@@ -110,83 +110,6 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 				Disabled = ReadDisabled(actionElement),
 			}
 		);
-	}
-
-	private static void WriteAction(Utf8JsonWriter writer, CodeActionPayload action, JsonSerializerOptions options)
-	{
-		writer.WriteStartObject();
-
-		if (action.Title is not null)
-			writer.WriteString("title", action.Title);
-
-		if (action.Kind is not null)
-			writer.WriteString("kind", action.Kind);
-
-		if (action.IsPreferred is { } isPreferred)
-			writer.WriteBoolean("isPreferred", isPreferred);
-
-		if (action.Edit is { } edit)
-		{
-			writer.WritePropertyName("edit");
-			JsonSerializer.Serialize(writer, edit, options);
-		}
-
-		// An attached diagnostics list is written even when it is empty, so a round trip keeps an empty
-		// list distinguishable from an omitted member (the read side preserves the same distinction).
-		if (action.Diagnostics is { } diagnostics)
-		{
-			writer.WritePropertyName("diagnostics");
-			writer.WriteStartArray();
-
-			for (int i = 0; i < diagnostics.Count; i++)
-				JsonSerializer.Serialize(writer, diagnostics[i], options);
-
-			writer.WriteEndArray();
-		}
-
-		if (action.Disabled is { } disabled)
-		{
-			writer.WritePropertyName("disabled");
-			writer.WriteStartObject();
-
-			// The protocol requires the reason member; a missing reason is written as an empty string so the
-			// disabled state stays representable without emitting a schema-invalid empty object.
-			writer.WriteString("reason", disabled.Reason ?? string.Empty);
-			writer.WriteEndObject();
-		}
-
-		if (action.Command is { } command)
-		{
-			writer.WritePropertyName("command");
-			writer.WriteStartObject();
-
-			if (command.Title is not null)
-				writer.WriteString("title", command.Title);
-
-			if (command.Command is not null)
-				writer.WriteString("command", command.Command);
-
-			if (command.Arguments is { Count: > 0 } arguments)
-			{
-				writer.WritePropertyName("arguments");
-				writer.WriteStartArray();
-
-				for (int i = 0; i < arguments.Count; i++)
-					arguments[i].WriteTo(writer);
-
-				writer.WriteEndArray();
-			}
-
-			writer.WriteEndObject();
-		}
-
-		if (action.Data is { } data && data.ValueKind != JsonValueKind.Undefined)
-		{
-			writer.WritePropertyName("data");
-			data.WriteTo(writer);
-		}
-
-		writer.WriteEndObject();
 	}
 
 	/// <summary>Parses the optional diagnostics of a code-action element.</summary>

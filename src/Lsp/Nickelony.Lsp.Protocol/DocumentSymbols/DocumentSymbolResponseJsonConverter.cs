@@ -52,7 +52,7 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 		writer.WriteStartArray();
 
 		for (int i = 0; i < value.Symbols.Count; i++)
-			WriteSymbol(writer, value.Symbols[i]);
+			JsonSerializer.Serialize(writer, value.Symbols[i], options);
 
 		writer.WriteEndArray();
 	}
@@ -228,83 +228,4 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 	/// <returns>The parsed range, or <see langword="null"/> when the property carries none.</returns>
 	private static RangePayload? ReadRange(JsonElement payloadElement, string propertyName) =>
 		RangePayloadJsonConverter.ReadRangeProperty(payloadElement, propertyName, allowNegative: true, allowInverted: true);
-
-	/// <summary>Writes one document-symbol entry with its present members in canonical protocol order.</summary>
-	/// <param name="writer">The writer that receives the symbol object.</param>
-	/// <param name="symbol">The symbol to write.</param>
-	private static void WriteSymbol(Utf8JsonWriter writer, DocumentSymbolPayload symbol)
-	{
-		// Validate before any bytes are written, so a location without a URI fails the same way the definition
-		// converter does instead of leaving a partially written symbol object.
-		if (symbol.Location is { Uri: null })
-			throw new InvalidOperationException("A symbol location without a URI cannot be serialized.");
-
-		writer.WriteStartObject();
-
-		if (symbol.Name is not null)
-			writer.WriteString("name", symbol.Name);
-
-		if (symbol.Detail is not null)
-			writer.WriteString("detail", symbol.Detail);
-
-		// kind is required in each response shape; always write it (even the schema-invalid
-		// default value) so a tolerant read round-trips the member instead of dropping it.
-		writer.WriteNumber("kind", (int)symbol.Kind);
-
-		// An attached empty list writes as an empty array so a round trip keeps an empty list distinguishable
-		// from an absent member.
-		if (symbol.Tags is { } tags)
-		{
-			writer.WritePropertyName("tags");
-			writer.WriteStartArray();
-
-			for (int i = 0; i < tags.Count; i++)
-				writer.WriteNumberValue((int)tags[i]);
-
-			writer.WriteEndArray();
-		}
-
-		if (symbol.Deprecated is { } deprecated)
-			writer.WriteBoolean("deprecated", deprecated);
-
-		if (symbol.Range is { } range)
-		{
-			writer.WritePropertyName("range");
-			RangePayloadJsonConverter.WriteRange(writer, range);
-		}
-
-		if (symbol.SelectionRange is { } selectionRange)
-		{
-			writer.WritePropertyName("selectionRange");
-			RangePayloadJsonConverter.WriteRange(writer, selectionRange);
-		}
-
-		if (symbol.Location is { } location)
-		{
-			writer.WritePropertyName("location");
-			writer.WriteStartObject();
-			writer.WriteString("uri", location.Uri);
-			writer.WritePropertyName("range");
-			RangePayloadJsonConverter.WriteRange(writer, location.Range);
-			writer.WriteEndObject();
-		}
-
-		if (symbol.ContainerName is not null)
-			writer.WriteString("containerName", symbol.ContainerName);
-
-		// An attached empty list writes as an empty array so a round trip keeps an empty list distinguishable
-		// from an absent member.
-		if (symbol.Children is { } children)
-		{
-			writer.WritePropertyName("children");
-			writer.WriteStartArray();
-
-			for (int i = 0; i < children.Count; i++)
-				WriteSymbol(writer, children[i]);
-
-			writer.WriteEndArray();
-		}
-
-		writer.WriteEndObject();
-	}
 }

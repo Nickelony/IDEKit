@@ -75,9 +75,6 @@ internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConve
 
 	private static void WriteDefinitionTarget(Utf8JsonWriter writer, DefinitionTargetPayload target)
 	{
-		if (target.Uri is null)
-			throw new InvalidOperationException("A definition target without a URI cannot be serialized.");
-
 		writer.WriteStartObject();
 
 		if (target.SelectionRange is { } selectionRange)

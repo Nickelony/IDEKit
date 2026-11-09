@@ -47,7 +47,7 @@ internal sealed class SignatureHelpProviderCapabilityJsonConverter : JsonConvert
 
 	private static SignatureHelpProviderCapability ReadUnsupported(ref Utf8JsonReader reader)
 	{
-		using var ignored = JsonDocument.ParseValue(ref reader);
+		reader.Skip();
 		return new SignatureHelpProviderCapability(false, [], []);
 	}
 }

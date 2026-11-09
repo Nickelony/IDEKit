@@ -380,6 +380,35 @@ public sealed class DocumentSymbolResponseTests
 		Assert.Contains("\"children\":[]", json);
 	}
 
+	[TestMethod]
+	public void Serialize_HierarchicalAndFlatEntries_WriteTheExactProtocolShape()
+	{
+		var response = new DocumentSymbolResponse([
+			new DocumentSymbolPayload
+			{
+				Name = "outer",
+				Kind = SymbolKind.Function,
+				Range = Range(startLine: 0, startCharacter: 0, endLine: 3, endCharacter: 3),
+				SelectionRange = Range(startLine: 0, startCharacter: 9, endLine: 0, endCharacter: 14),
+				Children = [new DocumentSymbolPayload { Name = "inner", Kind = SymbolKind.Variable, Range = Range(startLine: 1, startCharacter: 2, endLine: 1, endCharacter: 7) }],
+			},
+
+			new DocumentSymbolPayload
+			{
+				Name = "flat",
+				Kind = SymbolKind.Class,
+				Tags = [SymbolTag.Deprecated],
+				Location = new SymbolLocationPayload("file:///a.lua", Range(startLine: 4, startCharacter: 0, endLine: 4, endCharacter: 4)),
+				ContainerName = "outer",
+			},
+		]);
+
+		Assert.AreEqual(
+			"""[{"name":"outer","kind":12,"range":{"start":{"line":0,"character":0},"end":{"line":3,"character":3}},"selectionRange":{"start":{"line":0,"character":9},"end":{"line":0,"character":14}},"children":[{"name":"inner","kind":13,"range":{"start":{"line":1,"character":2},"end":{"line":1,"character":7}}}]},{"name":"flat","kind":5,"tags":[1],"location":{"range":{"start":{"line":4,"character":0},"end":{"line":4,"character":4}},"uri":"file:///a.lua"},"containerName":"outer"}]""",
+			JsonSerializer.Serialize(response)
+		);
+	}
+
 	private static DocumentSymbolResponse? Deserialize(string json) => JsonSerializer.Deserialize<DocumentSymbolResponse>(json);
 
 	private static DocumentSymbolResponse DeserializeRequired(string json) =>
