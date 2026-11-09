@@ -56,6 +56,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   overlong `id` with `InvalidArguments` that names the allowed keys; tests cover a misspelled `arguments` and a
   257-character id.
   Status: review fixes F1-F3 applied in this commit (the id limit is `CommandDescriptor.MaxIdLength`).
+  Status: review fix H2 applied (the guide says only a descriptor id has the length limit).
 - [x] **1.3 (AC-D3)** `CommandMcpPipe.cs` and `docs/CommandsGuide.md` say the pipe admits the owner of the process token,
   which is the Administrators group for an elevated process, instead of "the user's SID".
   Status: review fix F4 applied in this commit.

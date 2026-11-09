@@ -431,9 +431,10 @@ the id, a space and the arguments as compact JSON.
 
 - The text is one line. The arguments are ASCII, because the JSON escapes every control and non-ASCII character, so a
   string with spaces, quotes or line breaks survives a log file.
-- A command id holds no whitespace and no control character, is at most `CommandDescriptor.MaxIdLength` characters
-  long, and prints as it is, so a non-ASCII id stays readable. `CommandDescriptor.IsValidId` checks a string against
-  that rule, and `Create` and the MCP bridge apply it.
+- A request id holds no whitespace and no control character, and prints as it is, so a non-ASCII id stays
+  readable. The id of a descriptor is also at most `CommandDescriptor.MaxIdLength` characters long, which parsing
+  does not check. `CommandDescriptor.IsValidId` checks a string against both rules, and `Create` and the MCP bridge
+  apply it.
 - `TryParse` never throws for text. It fails with a sentence that a person can read for an empty text, a second line,
   arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
 - It accepts any JSON value as the arguments, because the runner reports the arguments that are no object.
