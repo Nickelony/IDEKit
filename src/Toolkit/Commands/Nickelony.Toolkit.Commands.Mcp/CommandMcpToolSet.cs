@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -290,7 +291,7 @@ internal sealed class CommandMcpToolSet(
 	}
 
 	// A command the catalog lacks and one the rule rejects answer alike, so an agent cannot tell which ids the host hides.
-	private bool TryFind(string id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out CommandDescriptor? descriptor)
+	private bool TryFind(string id, [NotNullWhen(true)] out CommandDescriptor? descriptor)
 	{
 		if (!runner.Catalog.TryGetDescriptor(id, out descriptor))
 		{
@@ -425,7 +426,7 @@ internal sealed class CommandMcpToolSet(
 		IDictionary<string, JsonElement> arguments,
 		string tool,
 		string[] allowed,
-		[System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? problem
+		[NotNullWhen(false)] out string? problem
 	)
 	{
 		string[] unknown = [.. arguments.Keys.Where(key => !allowed.Contains(key, StringComparer.Ordinal))];

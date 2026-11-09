@@ -89,7 +89,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 - [x] **2.6 (PF-2, PF-3, QP-3)** `CommandMcpToolSet.Matches` returns early for an empty filter. Words-mode
   `TryMatchEveryWord` allocates its range lists on the first hit. `QuickPickController.RankAsync` writes the ranker call
   once.
-- [ ] **2.7 (XC-1, AC-4)** Move `CommandRunOutcome` into `CommandRunResult.cs`, as C9 says for a class result. Import
+- [x] **2.7 (XC-1, AC-4)** Move `CommandRunOutcome` into `CommandRunResult.cs`, as C9 says for a class result. Import
   `System.Diagnostics.CodeAnalysis` in `CommandMcpToolSet.cs`.
 
 ## Batch 3 - Structure and the Linux watcher
