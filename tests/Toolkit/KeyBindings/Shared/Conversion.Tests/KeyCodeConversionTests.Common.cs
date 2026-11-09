@@ -14,8 +14,8 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
 /// <summary>Pins the key and modifier conversions of the adapter <see cref="KeyCodeConversion"/>, which both toolkits share.</summary>
 /// <remarks>
-/// <c>[TestClass]</c> is deliberate: the suite maps values without touching the event pipeline of the toolkit, so it needs no STA thread. The key
-/// table of each toolkit, which names its own keys, lives in the engine half of the class.
+/// <c>[TestClass]</c> is deliberate: the suite maps values without touching the event pipeline of the toolkit, so it needs no STA thread.
+/// The key table of each toolkit, which names its own keys, lives in the engine half of the class.
 /// </remarks>
 [TestClass]
 public sealed partial class KeyCodeConversionTests
@@ -91,7 +91,7 @@ public sealed partial class KeyCodeConversionTests
 		for (int mask = 0; mask < 16; mask++)
 		{
 			var modifiers = (PlatformModifierKeys)mask;
-			KeyModifiers converted = KeyCodeConversion.ToKeyModifiers(modifiers);
+			var converted = KeyCodeConversion.ToKeyModifiers(modifiers);
 
 			string combination = $"The 0b{Convert.ToString(mask, 2).PadLeft(4, '0')} combination";
 
@@ -103,7 +103,12 @@ public sealed partial class KeyCodeConversionTests
 				$"{combination} does not map Control."
 			);
 
-			Assert.AreEqual(modifiers.HasFlag(PlatformModifierKeys.Shift), converted.HasFlag(KeyModifiers.Shift), $"{combination} does not map Shift.");
+			Assert.AreEqual(
+				modifiers.HasFlag(PlatformModifierKeys.Shift),
+				converted.HasFlag(KeyModifiers.Shift),
+				$"{combination} does not map Shift."
+			);
+
 			Assert.AreEqual(modifiers.HasFlag(PlatformMeta), converted.HasFlag(KeyModifiers.Meta), $"{combination} does not map Meta.");
 		}
 	}

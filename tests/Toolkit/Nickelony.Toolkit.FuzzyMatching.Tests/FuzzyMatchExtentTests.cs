@@ -61,12 +61,7 @@ public sealed class FuzzyMatchExtentTests
 	{
 		var matcher = new FuzzyMatcher("src/Services/Service.cs", FuzzyMatchMode.Path);
 
-		int score = matcher.Score(
-			label: "Service.cs",
-			description: "src/Services",
-			out FuzzyMatchKind kind,
-			out FuzzyMatchExtent extent
-		);
+		int score = matcher.Score(label: "Service.cs", description: "src/Services", out FuzzyMatchKind kind, out FuzzyMatchExtent extent);
 
 		Assert.IsGreaterThan(0, score);
 		Assert.AreEqual(FuzzyMatchKind.Identity, kind);

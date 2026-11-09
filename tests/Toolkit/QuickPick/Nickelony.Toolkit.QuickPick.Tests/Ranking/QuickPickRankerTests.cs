@@ -213,7 +213,10 @@ public sealed class QuickPickRankerTests
 		[
 			.. Enumerable
 				.Range(0, count)
-				.Select(index => new QuickPickItem($"{folders[index % folders.Length]}/{names[(index * 7) % names.Length]}{index % 13}", $"{names[(index * 3) % names.Length]}{index}.cs")
+				.Select(index => new QuickPickItem(
+					$"{folders[index % folders.Length]}/{names[index * 7 % names.Length]}{index % 13}",
+					$"{names[index * 3 % names.Length]}{index}.cs"
+				)
 				{
 					Description = folders[index % folders.Length],
 					Group = groups?[index % groups.Length],
@@ -235,7 +238,7 @@ public sealed class QuickPickRankerTests
 		string[] capped = Texts(Rank(provider, query, items, maxItemCount: 40));
 
 		Assert.IsGreaterThan(40, full.Length);
-		Assert.AreSequenceEqual(full.Take(40).ToArray(), capped);
+		Assert.AreSequenceEqual([.. full.Take(40)], capped);
 	}
 
 	[TestMethod]
@@ -252,7 +255,7 @@ public sealed class QuickPickRankerTests
 		foreach (int bound in new[] { 7, 40, 1500 })
 		{
 			string[] capped = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: bound));
-			Assert.AreSequenceEqual(full.Take(bound).ToArray(), capped, $"The bound is {bound}.");
+			Assert.AreSequenceEqual([.. full.Take(bound)], capped, $"The bound is {bound}.");
 		}
 	}
 

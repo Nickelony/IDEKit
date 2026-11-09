@@ -37,7 +37,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_NoClaimOfTheChord_ReturnsFalse()
 	{
-		var claims = ClaimSetOf(new ContextChord(null, s_e), TestCommand.Save);
+		ClaimSet claims = ClaimSetOf(new ContextChord(null, s_e), TestCommand.Save);
 
 		Assert.IsFalse(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -52,7 +52,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_TheSameContext_ReturnsThatClaimAndItsOwner()
 	{
-		var claims = ClaimSetOf(new ContextChord(Geometry, s_e), TestCommand.Build);
+		ClaimSet claims = ClaimSetOf(new ContextChord(Geometry, s_e), TestCommand.Build);
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -70,7 +70,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AnAlwaysActiveClaimAgainstAScopedCandidate_ReturnsTheAlwaysActiveClaim()
 	{
-		var claims = ClaimSetOf(new ContextChord(null, s_e), TestCommand.Save);
+		ClaimSet claims = ClaimSetOf(new ContextChord(null, s_e), TestCommand.Save);
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -88,7 +88,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AScopedClaimAgainstAnAlwaysActiveCandidate_ReturnsTheScopedClaim()
 	{
-		var claims = ClaimSetOf(new ContextChord(Texture, s_e), TestCommand.Find);
+		ClaimSet claims = ClaimSetOf(new ContextChord(Texture, s_e), TestCommand.Find);
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -106,7 +106,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AClaimOfAnotherContext_ReturnsFalse()
 	{
-		var claims = ClaimSetOf(new ContextChord(Texture, s_e), TestCommand.Find);
+		ClaimSet claims = ClaimSetOf(new ContextChord(Texture, s_e), TestCommand.Find);
 
 		Assert.IsFalse(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -329,12 +329,7 @@ public sealed class BindingClaimRulesTests
 		claims.Add(new ContextChord(Texture, s_e), TestCommand.Find);
 
 		Assert.IsFalse(
-			BindingClaimRules.TryGetCoActiveClaim(
-				claims,
-				candidate: new ContextChord(null, s_k),
-				conflictingClaim: out _,
-				conflictingOwner: out _
-			)
+			BindingClaimRules.TryGetCoActiveClaim(claims, candidate: new ContextChord(null, s_k), conflictingClaim: out _, conflictingOwner: out _)
 		);
 	}
 

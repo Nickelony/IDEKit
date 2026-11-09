@@ -422,8 +422,8 @@ public sealed class FileWatchSupervisorTests
 		fixture.Tracker.OnCapture = () =>
 		{
 			// The capture token is linked to the lifetime token, so this callback runs when the disposal cancels it.
-			using CancellationTokenRegistration registration = fixture.Tracker.CaptureToken.Register(
-				static () => throw new InvalidOperationException("The callback failed.")
+			using CancellationTokenRegistration registration = fixture.Tracker.CaptureToken.Register(static () =>
+				throw new InvalidOperationException("The callback failed.")
 			);
 
 			captureEntered.Set();
@@ -1022,7 +1022,7 @@ public sealed class FileWatchSupervisorTests
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
-		Task rescan = Task.Run(() => fixture.Supervisor.RescanAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+		var rescan = Task.Run(() => fixture.Supervisor.RescanAsync(TestContext.CancellationToken), TestContext.CancellationToken);
 
 		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
 

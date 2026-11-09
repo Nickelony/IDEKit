@@ -30,7 +30,13 @@ public static partial class KeyCodeConversion
 	public static KeyModifiers ToKeyModifiers(PlatformModifierKeys modifiers)
 	{
 		if ((modifiers & ~DefinedPlatformModifiers) != 0)
-			throw new ArgumentOutOfRangeException(nameof(modifiers), modifiers, "The modifier flags must be defined modifier flags of the UI framework.");
+		{
+			throw new ArgumentOutOfRangeException(
+				nameof(modifiers),
+				modifiers,
+				"The modifier flags must be defined modifier flags of the UI framework."
+			);
+		}
 
 		KeyModifiers result = KeyModifiers.None;
 

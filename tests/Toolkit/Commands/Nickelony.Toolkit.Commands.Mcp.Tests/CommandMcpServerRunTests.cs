@@ -147,7 +147,10 @@ public sealed class CommandMcpServerRunTests
 		"""{"id":"rooms.rotate","args":{},"Id":"x"}""",
 		"InvalidArguments: The tool 'run_command' has no arguments 'args', 'Id'. It takes: id, arguments."
 	)]
-	public async Task RunCommand_AKeyOutsideTheSchema_IsAnInvalidArgumentsErrorThatNamesTheAllowedKeysAndRunsNothing(string arguments, string expected)
+	public async Task RunCommand_AKeyOutsideTheSchema_IsAnInvalidArgumentsErrorThatNamesTheAllowedKeysAndRunsNothing(
+		string arguments,
+		string expected
+	)
 	{
 		var commands = new RecordingMcpCommands();
 
@@ -172,10 +175,7 @@ public sealed class CommandMcpServerRunTests
 
 		Assert.AreEqual(true, result.IsError);
 
-		Assert.AreEqual(
-			"InvalidArguments: 'id' is longer than 256 characters, the longest a command id can be.",
-			result.Text()
-		);
+		Assert.AreEqual("InvalidArguments: 'id' is longer than 256 characters, the longest a command id can be.", result.Text());
 
 		Assert.IsEmpty(host.Ran);
 	}

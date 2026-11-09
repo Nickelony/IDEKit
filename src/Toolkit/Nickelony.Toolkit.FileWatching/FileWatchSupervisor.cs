@@ -196,7 +196,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		// The capture runs outside the supervisor lock so disposal, failure handling, and the owner's
 		// watcher-activity checks stay responsive, and on a background thread because it enumerates the whole
 		// root folder and fingerprints every watched file.
-		using CancellationTokenSource capture = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+		using var capture = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
 
 		try
 		{
@@ -529,7 +529,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		if (_isDisposed() || _lifetimeToken.IsCancellationRequested)
 			return;
 
-		using CancellationTokenSource recovery = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
+		using var recovery = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
 
 		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot;
 

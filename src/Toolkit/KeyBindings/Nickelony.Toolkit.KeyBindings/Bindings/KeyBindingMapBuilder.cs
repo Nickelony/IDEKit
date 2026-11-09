@@ -553,9 +553,5 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="Resolved">The bindings of each catalog command, in catalog order.</param>
 	/// <param name="DefaultClaims">The command that claims each context-and-chord through its catalog defaults.</param>
 	/// <param name="OverrideClaims">The command that claims each context-and-chord through its override.</param>
-	internal readonly record struct ClaimTable(
-		List<ResolvedBindings> Resolved,
-		ClaimSet DefaultClaims,
-		ClaimSet OverrideClaims
-	);
+	internal readonly record struct ClaimTable(List<ResolvedBindings> Resolved, ClaimSet DefaultClaims, ClaimSet OverrideClaims);
 }

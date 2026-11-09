@@ -159,7 +159,10 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			FingerprintCache? fingerprintCache;
 
 			lock (_snapshotSyncRoot)
-				fingerprintCache = _trackedSnapshot.Count == 0 ? null : new FingerprintCache(CloneSnapshot(_trackedSnapshot), _trackedCaptureStartUtc);
+			{
+				fingerprintCache =
+					_trackedSnapshot.Count == 0 ? null : new FingerprintCache(CloneSnapshot(_trackedSnapshot), _trackedCaptureStartUtc);
+			}
 
 			snapshot = _walker.Walk(cancellationToken, fingerprintCache);
 			TestHooks.BeforeCapturePublish?.Invoke();

@@ -207,7 +207,10 @@ public sealed class CommandMcpServerListingTests
 
 	[TestMethod]
 	[DataRow("""{"filtr":"rooms"}""", "InvalidArguments: The tool 'list_commands' has no argument 'filtr'. It takes: filter, offset.")]
-	[DataRow("""{"Filter":"rooms","skip":1}""", "InvalidArguments: The tool 'list_commands' has no arguments 'Filter', 'skip'. It takes: filter, offset.")]
+	[DataRow(
+		"""{"Filter":"rooms","skip":1}""",
+		"InvalidArguments: The tool 'list_commands' has no arguments 'Filter', 'skip'. It takes: filter, offset."
+	)]
 	[DataRow(
 		"""{"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"g":7}""",
 		"InvalidArguments: The tool 'list_commands' has no arguments 'a', 'b', 'c', 'd', 'e' and 2 more. It takes: filter, offset."
@@ -246,10 +249,7 @@ public sealed class CommandMcpServerListingTests
 
 		Assert.AreEqual(true, tooLong.IsError);
 
-		Assert.AreEqual(
-			"InvalidArguments: 'id' is longer than 256 characters, the longest a command id can be.",
-			tooLong.Text()
-		);
+		Assert.AreEqual("InvalidArguments: 'id' is longer than 256 characters, the longest a command id can be.", tooLong.Text());
 
 		Assert.StartsWith("NotFound: ", atLimit.Text());
 	}

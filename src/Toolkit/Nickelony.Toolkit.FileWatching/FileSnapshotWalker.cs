@@ -330,7 +330,10 @@ internal sealed class FileSnapshotWalker
 		FingerprintCache? fingerprintCache
 	)
 	{
-		if (fingerprintCache is { } reuse && reuse.TryGetFingerprint(normalizedPath, lastWriteUtcTicks, length, fingerprint: out ulong heldFingerprint))
+		if (
+			fingerprintCache is { } reuse
+			&& reuse.TryGetFingerprint(normalizedPath, lastWriteUtcTicks, length, fingerprint: out ulong heldFingerprint)
+		)
 		{
 			if (!OperatingSystem.IsWindows())
 				return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: heldFingerprint);

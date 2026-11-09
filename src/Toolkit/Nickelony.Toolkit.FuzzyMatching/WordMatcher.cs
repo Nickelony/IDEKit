@@ -53,8 +53,11 @@ public static class WordMatcher
 
 		try
 		{
-			Span<char> queryBuffer = query.Length <= StackBufferLength ? stackalloc char[query.Length] : (rentedQuery = ArrayPool<char>.Shared.Rent(query.Length));
-			Span<char> textBuffer = text.Length <= StackBufferLength ? stackalloc char[text.Length] : (rentedText = ArrayPool<char>.Shared.Rent(text.Length));
+			Span<char> queryBuffer =
+				query.Length <= StackBufferLength ? stackalloc char[query.Length] : (rentedQuery = ArrayPool<char>.Shared.Rent(query.Length));
+
+			Span<char> textBuffer =
+				text.Length <= StackBufferLength ? stackalloc char[text.Length] : (rentedText = ArrayPool<char>.Shared.Rent(text.Length));
 
 			ReadOnlySpan<char> lowerQuery = queryBuffer[..query.AsSpan().ToLowerInvariant(queryBuffer)];
 			ReadOnlySpan<char> lowerText = textBuffer[..text.AsSpan().ToLowerInvariant(textBuffer)];

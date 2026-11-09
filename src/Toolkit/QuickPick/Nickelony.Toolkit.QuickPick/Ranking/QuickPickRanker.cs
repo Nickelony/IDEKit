@@ -230,7 +230,7 @@ internal static class QuickPickRanker
 				best.Add(new Candidate(item, score, RecentRank: RecentRankOf(item, recentRanks), index) { Kind = kind, Extent = extent });
 		}
 
-		List<Candidate> contenders = best.ToList();
+		var contenders = best.ToList();
 
 		contenders.Sort(CompareByScore);
 
@@ -403,7 +403,11 @@ internal static class QuickPickRanker
 		if (matcher is null || candidate.Score == 0 || !matcher.TryMatch(candidate.Item.Label, candidate.Item.Description, out FuzzyMatch match))
 			return candidate.Item;
 
-		return candidate.Item with { LabelHighlights = match.LabelRanges, DescriptionHighlights = match.DescriptionRanges };
+		return candidate.Item with
+		{
+			LabelHighlights = match.LabelRanges,
+			DescriptionHighlights = match.DescriptionRanges,
+		};
 	}
 
 	// Only the rows that reach the list get their highlight ranges, because the matcher builds them with an allocation for each row.

@@ -64,7 +64,7 @@ internal sealed class ScopeFocusSubscription : IDisposable
 
 	private void HandleLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
 	{
-		for (DependencyObject? node = e.NewFocus as DependencyObject; node is not null; node = ParentOf(node))
+		for (var node = e.NewFocus as DependencyObject; node is not null; node = ParentOf(node))
 		{
 			if (ReferenceEquals(node, _scope))
 				return;

@@ -18,10 +18,11 @@ internal static class StateFileTestHelpers
 	}
 
 	/// <summary>
-	/// Creates a link to a folder, or reports the test inconclusive where the process may create neither a symbolic link nor, on Windows, a
-	/// junction.
+	/// Creates a link to a folder, or reports the test inconclusive where the process may create neither a symbolic link nor, on Windows, a junction.
 	/// </summary>
-	/// <remarks>A symbolic link needs a privilege on Windows, whereas a junction does not.</remarks>
+	/// <remarks>
+	/// A symbolic link needs a privilege on Windows, whereas a junction does not.
+	/// </remarks>
 	internal static void CreateFolderLinkOrSkip(string link, string target)
 	{
 		try

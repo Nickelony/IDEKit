@@ -10,7 +10,7 @@ internal static class KeyModifierRules
 
 	/// <summary>The canonical order in which the text of a stroke lists its modifiers; it names every defined modifier once.</summary>
 	internal static IReadOnlyList<KeyModifiers> CanonicalOrder { get; } =
-		[KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
+	[KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
 
 	/// <summary>Determines whether a value is exactly one defined modifier flag.</summary>
 	/// <param name="modifier">The value to test.</param>

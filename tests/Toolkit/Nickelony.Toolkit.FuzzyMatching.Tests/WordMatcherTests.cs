@@ -119,7 +119,7 @@ public sealed class WordMatcherTests
 	[TestMethod]
 	public void TryMatch_AMissOnATextLongerThanTheStackBuffer_AllocatesNothing()
 	{
-		string query = new string('b', 300);
+		string query = new('b', 300);
 		string text = string.Concat(Enumerable.Repeat("Aa ", 150));
 
 		for (int index = 0; index < 100; index++)

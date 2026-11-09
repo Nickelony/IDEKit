@@ -79,7 +79,7 @@ internal sealed class ScopeFocusSubscription : IDisposable
 	{
 		IInputElement? focused = TopLevel.GetTopLevel(_scope)?.FocusManager?.GetFocusedElement();
 
-		for (StyledElement? node = focused as StyledElement; node is not null; node = ParentOf(node))
+		for (var node = focused as StyledElement; node is not null; node = ParentOf(node))
 		{
 			if (ReferenceEquals(node, _scope))
 				return;
