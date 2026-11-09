@@ -349,6 +349,9 @@ internal sealed class CommandMcpToolSet(
 
 	private static bool Matches(CommandDescriptor descriptor, string[] words)
 	{
+		if (words.Length == 0)
+			return true;
+
 		string text = $"{descriptor.Id} {KindName(descriptor.Kind)} {descriptor.Title} {descriptor.Category} {descriptor.Description}";
 		return words.All(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
 	}

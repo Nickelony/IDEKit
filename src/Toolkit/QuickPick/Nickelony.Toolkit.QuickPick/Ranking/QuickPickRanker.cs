@@ -135,21 +135,22 @@ internal static class QuickPickRanker
 		out IReadOnlyList<MatchRange> descriptionRanges
 	)
 	{
-		List<MatchRange> inLabel = [];
-		List<MatchRange> inDescription = [];
+		// A range list exists only once a word matched into it, so a rejected item allocates none.
+		List<MatchRange>? inLabel = null;
+		List<MatchRange>? inDescription = null;
 
 		foreach (string word in words)
 		{
 			if (WordMatcher.TryMatch(word, item.Label, out IReadOnlyList<MatchRange> labelMatch))
 			{
-				inLabel.AddRange(labelMatch);
+				(inLabel ??= []).AddRange(labelMatch);
 			}
 			else if (
 				!string.IsNullOrEmpty(item.Description)
 				&& WordMatcher.TryMatch(word, item.Description, out IReadOnlyList<MatchRange> descriptionMatch)
 			)
 			{
-				inDescription.AddRange(descriptionMatch);
+				(inDescription ??= []).AddRange(descriptionMatch);
 			}
 			else
 			{
@@ -160,8 +161,8 @@ internal static class QuickPickRanker
 			}
 		}
 
-		labelRanges = MergeRanges(inLabel);
-		descriptionRanges = MergeRanges(inDescription);
+		labelRanges = inLabel is null ? Array.Empty<MatchRange>() : MergeRanges(inLabel);
+		descriptionRanges = inDescription is null ? Array.Empty<MatchRange>() : MergeRanges(inDescription);
 
 		return true;
 	}

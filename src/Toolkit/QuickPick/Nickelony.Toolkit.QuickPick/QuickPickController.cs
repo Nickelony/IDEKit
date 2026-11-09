@@ -495,26 +495,9 @@ public sealed class QuickPickController : IDisposable
 		CancellationToken cancellationToken
 	)
 	{
-		if (items.Count > OffThreadRankingThreshold && _dispatcher.CheckAccess())
+		IReadOnlyList<QuickPickRow> Rank()
 		{
-			return Task.Run(
-				() =>
-					QuickPickRanker.Rank(
-						filterMode,
-						recentGroup,
-						items,
-						query: filterText,
-						recentKeys,
-						maxItemCount: _options.MaxItemCount,
-						cancellationToken
-					),
-
-				cancellationToken
-			);
-		}
-
-		return Task.FromResult(
-			QuickPickRanker.Rank(
+			return QuickPickRanker.Rank(
 				filterMode,
 				recentGroup,
 				items,
@@ -522,8 +505,12 @@ public sealed class QuickPickController : IDisposable
 				recentKeys,
 				maxItemCount: _options.MaxItemCount,
 				cancellationToken
-			)
-		);
+			);
+		}
+
+		return items.Count > OffThreadRankingThreshold && _dispatcher.CheckAccess()
+			? Task.Run(Rank, cancellationToken)
+			: Task.FromResult(Rank());
 	}
 
 	private void ApplyRows(int generation, IReadOnlyList<QuickPickRow> rows)

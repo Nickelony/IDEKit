@@ -86,7 +86,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   holds an `AtomicFilePrimitives` beside `MoveDirectory` instead of mirroring its delegates.
   Status: SF-8 and SF-10 are done. SF-9 is skipped: `SymbolicLinkResolver` is public and `InternalsVisibleTo` names only test
   assemblies, so an `IsLink` that WorkspaceState could call would be new public API for a one-line check.
-- [ ] **2.6 (PF-2, PF-3, QP-3)** `CommandMcpToolSet.Matches` returns early for an empty filter. Words-mode
+- [x] **2.6 (PF-2, PF-3, QP-3)** `CommandMcpToolSet.Matches` returns early for an empty filter. Words-mode
   `TryMatchEveryWord` allocates its range lists on the first hit. `QuickPickController.RankAsync` writes the ranker call
   once.
 - [ ] **2.7 (XC-1, AC-4)** Move `CommandRunOutcome` into `CommandRunResult.cs`, as C9 says for a class result. Import
