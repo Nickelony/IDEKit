@@ -158,6 +158,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: review fix J3 applied.
 - [x] **4.8 (KB-13)** The AltGr and auto-repeat facts have one home in `docs/KeyBindingsGuide.md`; the readmes and XML docs
   keep a sentence and a link.
+  Status: review fix J5 applied.
 - [x] **4.9 (KB-14, KB-15)** The key-bindings guide says a stroke that breaks a pending chord is dropped, and the
   `Dispatch` remarks state the resolver contract once.
 - [x] **4.10 (LF-13)** `docs/FileWatchingGuide.md` gains a short section on how a change travels from the native event to

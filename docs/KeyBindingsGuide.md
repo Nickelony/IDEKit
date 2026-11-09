@@ -287,6 +287,10 @@ the package rule that a public payload collection is typed `IReadOnlyList<T>`. A
 numeric `Modifiers`. The entry types live in the `Nickelony.Toolkit.KeyBindings.OverrideEntries` namespace, which code
 that reads or edits an entry imports.
 
+`Apply`, `Reset`, and `ResetAll` call `Save` before they publish the rebuilt maps, so the next key-down uses
+the new bindings. When `Save` returns `false`, the call returns `KeyBindingOutcome.PersistenceFailed` and
+publishes nothing.
+
 The service persists before it publishes, so a store that writes the snapshot and then throws leaves the
 persisted document ahead of the runtime state; that divergence is not repaired and is reconciled the next
 time the service is constructed. A store that must not diverge makes `Save` atomic and reports failure by
@@ -501,10 +505,6 @@ repeat. `ConsumeRepeatOfConsumedPress` (on by default) prevents it:
   Avalonia dispatches them as well, so the option has no effect there.
 
 Set `ConsumeRepeatOfConsumedPress = false` to receive `NotHandled` for every ignored repeat.
-
-`Apply`, `Reset`, and `ResetAll` call `Save` before they publish the rebuilt maps, so the next key-down uses
-the new bindings. When `Save` returns `false`, the call returns `KeyBindingOutcome.PersistenceFailed` and
-publishes nothing.
 
 ## Connecting to the commands
 
