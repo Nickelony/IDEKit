@@ -49,7 +49,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   reading it, which is how a host resets one, and a test that pins it.
 - [x] **1.2 (XC-3)** Apply D2 to `README.md`, the `Nickelony.Toolkit.Commands.Mcp` readme and its csproj
   `<Description>`.
-- [ ] **1.3 (QP-1, AC-3)** `QuickPickItem.Tag` remark: the palette stores the `CommandDescriptor`, so a host reads the
+- [x] **1.3 (QP-1, AC-3)** `QuickPickItem.Tag` remark: the palette stores the `CommandDescriptor`, so a host reads the
   command without a lookup by id. `CommandMcpPipe.MaxInstances`: word it so it plainly means eight connected agents.
 - [ ] **1.4 (LF-15, SF-4)** `ProcessRunRequest.FileName` says how a bare name such as `dotnet` is found, after checking
   what `Process.Start` does with `UseShellExecute = false`. `docs/AtomicFilesGuide.md` says a write needs permission to

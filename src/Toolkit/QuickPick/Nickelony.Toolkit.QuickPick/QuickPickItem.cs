@@ -81,7 +81,7 @@ public sealed record QuickPickItem
 
 	/// <summary>An object the provider attaches for its own use when the item is accepted or previewed; the controller never reads it.</summary>
 	/// <remarks>
-	/// A command palette puts the command here, so a host whose command ids are not strings needs no mapping from a key.
+	/// The command palette puts the <c>CommandDescriptor</c> here, so a host reads the command from an item without a lookup by id.
 	/// </remarks>
 	public object? Tag { get; init; }
 }

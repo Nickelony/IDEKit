@@ -18,7 +18,7 @@ internal static class CommandMcpPipe
 	/// <summary>The longest name, which keeps the socket path of the pipe under the limit of macOS, where the temporary folder is long.</summary>
 	internal const int MaxNameLength = 24;
 
-	/// <summary>The most pipe instances at once: the connected agents, and the instance that listens for the next one.</summary>
+	/// <summary>The most agents connected at once, which is also the most pipe instances, because the listening one becomes an agent's.</summary>
 	internal const int MaxInstances = 8;
 
 	private const string PipePrefix = "nmcp";
