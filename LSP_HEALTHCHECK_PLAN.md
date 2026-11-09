@@ -146,8 +146,9 @@ Everything else is in [Rejected](#rejected), with the reason.
   after a connection boundary finds its document open on the new connection.
   Status: `TrackedDocumentSet.MarkAllClosedForRestart` returns every leased record and `ReopenAfterRestart` reopens it
   while any lease remains; the replay refreshes only a record an open lease holds. Deferred closes, concurrent request
-  leases, a rename during the request and disposal during the retry are pinned by
-  `LanguageServerFeatureProviderRequestLeaseRestartTests`. `PROVIDER-61` is deleted from `BACKLOG.md`.
+  leases and disposal during the retry are pinned by `LanguageServerFeatureProviderRequestLeaseRestartTests`. Its
+  rename test pins only the open and close bookkeeping under the new path, because the retry still sends the old
+  URI, which `PROVIDER-62` files. `PROVIDER-61` is deleted from `BACKLOG.md`.
 
 ## Rejected
 

@@ -465,6 +465,17 @@ constructor accept `null` for them. A caller that passes both factories compiles
 Done when a supervisor built without factories watches a real folder, covered by a test, and the guide example
 drops the two lambdas.
 
+### PROVIDER-62 - Send the retry of a request under the path its document has after a rename
+**P4 · bug**
+
+`DocumentRequestPipeline` builds the request parameters once, from the document URI the request started with.
+When a rename lands while the request is in flight and the connection drops, the restart reopens the record
+under its new path, and the runner's single retry sends the old URI, which the new connection does not hold
+open.
+
+Done when a test renames a document while a request on it is held at the server, cuts the connection, and
+reads the URI of the retried request, which is the URI of the new path.
+
 ## Nickelony.Lsp.Lua
 
 ### LUA-1 - Workspace-edit resource operations
