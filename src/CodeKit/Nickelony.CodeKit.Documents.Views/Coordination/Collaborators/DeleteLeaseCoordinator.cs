@@ -180,15 +180,15 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 		}
 	}
 
-	// A lease release that reports a failed outcome or throws is a failure; a thrown call gets the
-	// delete-lease failure code with its exception detail, while a failed outcome without a detail stays
+	// A lease release that reports any outcome but Released or throws is a failure; a thrown call gets the
+	// delete-lease failure code with its exception detail, while a reported outcome without a detail stays
 	// null because the view chose to report none.
 	private static (bool Failed, DocumentOperationFailure? Failure) ReleaseLease(IDocumentDeleteLeaseView view)
 	{
 		try
 		{
 			DocumentViewDeleteLeaseResult lease = view.ReleaseDeleteLease();
-			return lease.Outcome == DocumentViewDeleteLeaseOutcome.Failed ? (true, lease.Failure) : (false, null);
+			return lease.Outcome == DocumentViewDeleteLeaseOutcome.Released ? (false, null) : (true, lease.Failure);
 		}
 		catch (Exception exception)
 		{

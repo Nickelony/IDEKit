@@ -263,6 +263,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   Status: 22 enums gain `Unknown = 0` with explicit values for the rest; `DocumentReplacementTargetOutcome` renames its
   returned state-undetermined member `StateUnknown`, so no operation returns its `Unknown = 0`.
   Status: review fix L1 applied.
+  Status: review fix L2 applied.
 - [x] **7.4 (D11)** The Lsp outcome enums follow the rule or carry a row, the same way.
   Status: no Lsp package declares a public outcome enum; the three it declares are internal, and D11 covers public enums.
 - [ ] **7.5** An Opus review reads the Batch 7 diff, and the full gate passes.

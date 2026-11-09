@@ -168,6 +168,23 @@ public sealed class DeleteLeaseCoordinatorTests
 	}
 
 	[TestMethod]
+	[DataRow(DocumentViewDeleteLeaseOutcome.Unknown)]
+	[DataRow(DocumentViewDeleteLeaseOutcome.Entered)]
+	public async Task ReleaseAsync_WhenTheOutcomeIsNotReleased_IsAFailedRelease(DocumentViewDeleteLeaseOutcome outcome)
+	{
+		var fixture = new TestHost();
+
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a") { ReleaseLeaseResult = new(outcome) });
+
+		List<DocumentViewSynchronizationIssue> issues = [];
+
+		await fixture.Leases.ReleaseAsync([view], issues).ConfigureAwait(false);
+
+		Assert.ContainsSingle(issues);
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out _));
+	}
+
+	[TestMethod]
 	public void Release_WithoutRecordingState_ReportsTheFailureButLeavesTheViewSynchronized()
 	{
 		var fixture = new TestHost();
