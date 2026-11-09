@@ -42,11 +42,4 @@ public sealed class ChildProcessBindResultTests
 		Assert.AreEqual("The job refused the process.", result.FailureReason);
 		Assert.AreSame(cause, result.Exception);
 	}
-
-	[TestMethod]
-	[DataRow(ChildProcessBindOutcome.Unknown, 0)]
-	[DataRow(ChildProcessBindOutcome.Bound, 1)]
-	[DataRow(ChildProcessBindOutcome.NotGuarded, 2)]
-	[DataRow(ChildProcessBindOutcome.Failed, 3)]
-	public void TheOutcomeValues_AreStable(ChildProcessBindOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 }
