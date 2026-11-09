@@ -41,8 +41,13 @@ Everything else is in [Rejected](#rejected), with the reason.
   CONVENTIONS vocabulary names a delegate that builds the settings document of a session. None is `required`, because
   each has a valid default (K1, N3).
 - **D6.** `ServerOutputOptions` becomes `LanguageServerOutputOptions` (N10: a public type about the server keeps the
-  prefix), and it owns the surrogate-safe cut of logged server text as one public member, since Client is the lowest
-  package that both Client and Provider reference. `Provider/Logging` is deleted (A1, N2).
+  prefix). The surrogate-safe cut of logged server text has two homes, the fewest the package graph allows, because no
+  package is referenced by both `Lsp.Client` and the CodeKit packages: a public helper in `Nickelony.CodeKit.Text`, the
+  lowest package that `CodeKit.Markdown`, `CodeKit.LanguageFeatures.Controllers` and `Lsp.Provider` reference, and the
+  internal copy in `Lsp.Client`. Both write the same `[cut: N characters]` note. `Provider/Logging` and the two CodeKit
+  copies are deleted (A1, N2). Rejected: a `shared/` home, because source is linked only between UI-toolkit twins and a
+  cross-family link would tie the families together; a public member on the options, because CodeKit.Text is the
+  natural home of a text helper.
 - **D7.** A client hook that throws answers exactly as an unset hook does, which is what the docs promise; the code is
   brought to the docs. `ApplyWorkspaceEdit` calls are serialized in arrival order, because two edits applied at once
   can interleave on one document. `ShowMessage` and `ShowMessageRequest` are documented as reentrant, because a host
@@ -74,8 +79,10 @@ Everything else is in [Rejected](#rejected), with the reason.
 
 - [ ] **2.1 (K1, N3)** Apply D5 to `LanguageServerProfileHooks` and every producer (Lua, Roslyn, samples, tests), the
   baselines and the guides that name the hooks (`LuaGuide`, `ProviderAuthoring`, `ProviderGuide`).
-- [ ] **2.2 (N2, A1)** Apply D6. The provider parsers take the options instead of a loose `int?`; delete
-  `Provider/Logging`, its test and its slice-guard row; update `ClientGuide` and the internals page.
+- [ ] **2.2 (N2, A1)** Apply D6. Add the public helper to `Nickelony.CodeKit.Text` with a direct test and its baseline
+  lines; point the provider parsers, `CodeActionController` and `MarkdownHyperlinkActivator` at it; delete
+  `Provider/Logging`, the two CodeKit copies, their tests and the `Provider/Logging` slice-guard row; align the
+  Client copy's note; update `ClientGuide`, the internals page and any CodeKit guide that describes the cut.
 - [ ] **2.3 (K5)** Delete `DefinitionResponse.FirstTarget` and the forwarding parameterless constructors of
   `CodeActionResponse`, `DocumentSymbolResponse` and `WorkspaceSymbolResponse`; make `LanguageServerConnectionException`
   abstract with protected constructors.
@@ -144,5 +151,4 @@ Everything else is in [Rejected](#rejected), with the reason.
 | PC2 retry after a boundary for a request-leased document | Edge; file it. |
 | Mirrored vs Tracked naming, `LaneNode` underscore fields, `ILanguageServerCapabilitiesSource` | Churn. |
 | Merging the one-file feature folders | W8 makes each one a slice name. |
-| The two CodeKit copies of `LoggedServerText`, one home across families | CodeKit is out of scope, and a shared home needs a new Toolkit leaf; file it. |
 | `CallOrderTracker` folded into the lanes | 2.0 idea. |
