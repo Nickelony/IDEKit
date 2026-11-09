@@ -589,7 +589,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
-	private static string CutForLog(string text) => TextTruncator.Truncate(text, TextTruncator.DefaultMaxLoggedCharacters);
+	private static string CutForLog(string text) => TextTruncator.Truncate(text, TextTruncator.MaxLoggedCharacters);
 
 	private void ClearState()
 	{

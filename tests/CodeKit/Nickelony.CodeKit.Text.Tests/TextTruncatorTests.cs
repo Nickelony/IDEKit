@@ -48,5 +48,5 @@ public sealed class TextTruncatorTests
 	}
 
 	[TestMethod]
-	public void DefaultMaxLoggedCharacters_IsPositive() => Assert.IsGreaterThan(0, TextTruncator.DefaultMaxLoggedCharacters);
+	public void MaxLoggedCharacters_IsPositive() => Assert.IsGreaterThan(0, TextTruncator.MaxLoggedCharacters);
 }

@@ -303,7 +303,7 @@ static Nickelony.CodeKit.Text.TextRange.FromBounds(int startOffset, int endOffse
 static Nickelony.CodeKit.Text.TextRange.Normalize(Nickelony.CodeKit.Text.TextRange range, int textLength) -> Nickelony.CodeKit.Text.TextRange?
 static Nickelony.CodeKit.Text.TextRange.operator !=(Nickelony.CodeKit.Text.TextRange left, Nickelony.CodeKit.Text.TextRange right) -> bool
 static Nickelony.CodeKit.Text.TextRange.operator ==(Nickelony.CodeKit.Text.TextRange left, Nickelony.CodeKit.Text.TextRange right) -> bool
-static Nickelony.CodeKit.Text.TextTruncator.DefaultMaxLoggedCharacters.get -> int
+static Nickelony.CodeKit.Text.TextTruncator.MaxLoggedCharacters.get -> int
 static Nickelony.CodeKit.Text.TextTruncator.Truncate(string? text, int? maxCharacters) -> string?
 static Nickelony.CodeKit.Text.Validation.NumericValidation.Finite(double value, string! parameterName) -> double
 static Nickelony.CodeKit.Text.Validation.NumericValidation.FiniteNonNegative(double value, string! parameterName) -> double

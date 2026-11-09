@@ -698,7 +698,7 @@ public sealed partial class CodeActionControllerTests
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
-		string title = new('t', 10 * TextTruncator.DefaultMaxLoggedCharacters);
+		string title = new('t', 10 * TextTruncator.MaxLoggedCharacters);
 
 		using (host)
 		{
@@ -714,7 +714,7 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(1032, entry.EventId.Id);
 				Assert.Contains($"[cut: {title.Length} characters]", entry.Message);
-				Assert.IsLessThan(TextTruncator.DefaultMaxLoggedCharacters + 200, entry.Message.Length);
+				Assert.IsLessThan(TextTruncator.MaxLoggedCharacters + 200, entry.Message.Length);
 			}
 		}
 	}
@@ -724,7 +724,7 @@ public sealed partial class CodeActionControllerTests
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
-		string title = new('t', 10 * TextTruncator.DefaultMaxLoggedCharacters);
+		string title = new('t', 10 * TextTruncator.MaxLoggedCharacters);
 
 		using (host)
 		{
@@ -757,7 +757,7 @@ public sealed partial class CodeActionControllerTests
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
-		string title = new('t', 10 * TextTruncator.DefaultMaxLoggedCharacters);
+		string title = new('t', 10 * TextTruncator.MaxLoggedCharacters);
 
 		using (host)
 		{
@@ -771,7 +771,7 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(1033, entry.EventId.Id);
 				Assert.Contains($"[cut: {title.Length} characters]", entry.Message);
-				Assert.IsLessThan(TextTruncator.DefaultMaxLoggedCharacters + 200, entry.Message.Length);
+				Assert.IsLessThan(TextTruncator.MaxLoggedCharacters + 200, entry.Message.Length);
 			}
 		}
 	}
@@ -781,7 +781,7 @@ public sealed partial class CodeActionControllerTests
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
-		string longText = new('c', 10 * TextTruncator.DefaultMaxLoggedCharacters);
+		string longText = new('c', 10 * TextTruncator.MaxLoggedCharacters);
 
 		using (host)
 		{
@@ -798,7 +798,7 @@ public sealed partial class CodeActionControllerTests
 				Assert.AreEqual(1034, cutCommand.EventId.Id);
 				Assert.Contains($"[cut: {longText.Length} characters]", cutCommand.Message);
 				Assert.Contains("'Short title'", cutCommand.Message);
-				Assert.IsLessThan(TextTruncator.DefaultMaxLoggedCharacters + 200, cutCommand.Message.Length);
+				Assert.IsLessThan(TextTruncator.MaxLoggedCharacters + 200, cutCommand.Message.Length);
 
 				Publish(host, controller, new CodeAction(longText, command: s_command));
 
@@ -808,7 +808,7 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.Contains("'lua.removeSpace'", cutTitle.Message);
 				Assert.Contains($"[cut: {longText.Length} characters]", cutTitle.Message);
-				Assert.IsLessThan(TextTruncator.DefaultMaxLoggedCharacters + 200, cutTitle.Message.Length);
+				Assert.IsLessThan(TextTruncator.MaxLoggedCharacters + 200, cutTitle.Message.Length);
 			}
 		}
 	}

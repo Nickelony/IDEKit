@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Text;
 public static class TextTruncator
 {
 	/// <summary>The most characters of server text that one log line of the CodeKit packages carries.</summary>
-	public static int DefaultMaxLoggedCharacters { get; } = 2048;
+	public static int MaxLoggedCharacters { get; } = 2048;
 
 	/// <summary>
 	/// Returns the text unchanged when it fits <paramref name="maxCharacters"/>, and its first characters followed by a note of the cut otherwise.

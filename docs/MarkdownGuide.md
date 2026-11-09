@@ -301,7 +301,7 @@ message and the exception attached, so a host learns which block degraded; a fai
 event of its own.
 
 A log line that repeats text from a server, such as the target of a hyperlink that failed to open, is cut at
-`TextTruncator.DefaultMaxLoggedCharacters` and ends with `[cut: N characters]`, so a long target cannot grow the log.
+`TextTruncator.MaxLoggedCharacters` and ends with `[cut: N characters]`, so a long target cannot grow the log.
 
 Without a logger these failures are not reported, and a rendering failure still falls back to plain text.
 Event ids follow the [log event ids](ArchitectureGuide.md#log-event-ids) registry.
