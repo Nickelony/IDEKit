@@ -788,11 +788,12 @@ public sealed partial class MirroredDocumentTrackerTests
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.PrepareForRestart();
 
-		DocumentSynchronizationDirective? reopenRequest = tracker.ReopenAfterRestart(filePath);
+		DocumentReopenDirective? reopen = tracker.ReopenAfterRestart(filePath);
 
-		Assert.IsNotNull(reopenRequest);
-		Assert.AreEqual(DocumentSynchronizationKind.Open, reopenRequest.Value.Kind);
-		Assert.AreEqual("return 1", reopenRequest.Value.Document.Content);
+		Assert.IsNotNull(reopen);
+		Assert.AreEqual(DocumentSynchronizationKind.Open, reopen.Value.Synchronization.Kind);
+		Assert.AreEqual("return 1", reopen.Value.Synchronization.Document.Content);
+		Assert.IsTrue(reopen.Value.HostHoldsDocument);
 
 		MirroredDocumentSnapshot? reopenedDocument = tracker.GetDocumentSnapshot(filePath);
 
@@ -837,7 +838,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
-	public void ReopenAfterRestart_WhenOnlyRequestLeasesRemain_ReturnsNullAndKeepsTheRecordClosed()
+	public void ReopenAfterRestart_WhenOnlyRequestLeasesRemain_ReopensTheRecordWithoutAHostHold()
 	{
 		string filePath = TestPaths.Script("request-only.ext");
 
@@ -846,14 +847,54 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
 
-		// A record held only by a request lease is not replayed; its next synchronization reopens it.
-		Assert.IsEmpty(tracker.PrepareForRestart());
+		// A record that only a request lease holds is replayed, because the request may retry on the new connection.
+		Assert.AreEqual(filePath, Assert.ContainsSingle(tracker.PrepareForRestart()).FilePath);
+
+		DocumentReopenDirective? reopen = tracker.ReopenAfterRestart(filePath);
+
+		Assert.IsNotNull(reopen);
+		Assert.AreEqual(DocumentSynchronizationKind.Open, reopen.Value.Synchronization.Kind);
+		Assert.IsFalse(reopen.Value.HostHoldsDocument);
+
+		// The server holds the document now, so the next synchronization of the request sends nothing.
+		Assert.IsNull(tracker.Synchronize(filePath, "return 1"));
+	}
+
+	[TestMethod]
+	public void ReopenAfterRestart_WhenTheOnlyRequestLeaseWasReleasedMeanwhile_ReturnsNullAndKeepsTheRecordClosed()
+	{
+		string filePath = TestPaths.Script("request-released.ext");
+
+		var tracker = new MirroredDocumentTracker();
+		var requestLease = new DocumentRequestLease();
+
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
+		Assert.HasCount(1, tracker.PrepareForRestart());
+
+		// The request finished while the restart was in flight, so nothing asks about the document any more.
+		tracker.ReleaseRequestByLease(requestLease);
+
 		Assert.IsNull(tracker.ReopenAfterRestart(filePath));
+		Assert.IsEmpty(tracker.GetOpenDocuments());
 
-		DocumentSynchronizationDirective? reopenRequest = tracker.Synchronize(filePath, "return 1");
+		DocumentSynchronizationDirective? laterRequest = tracker.Synchronize(filePath, "return 1");
 
-		Assert.IsNotNull(reopenRequest);
-		Assert.AreEqual(DocumentSynchronizationKind.Open, reopenRequest.Value.Kind);
+		Assert.IsNotNull(laterRequest);
+		Assert.AreEqual(DocumentSynchronizationKind.Open, laterRequest.Value.Kind);
+	}
+
+	[TestMethod]
+	public void ReopenAfterRestart_WhenARequestLeaseAndAnOpenLeaseRemain_ReportsTheHostHold()
+	{
+		string filePath = TestPaths.Script("host-and-request.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open);
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: new DocumentRequestLease());
+
+		Assert.HasCount(1, tracker.PrepareForRestart());
+		Assert.IsTrue(tracker.ReopenAfterRestart(filePath)?.HostHoldsDocument);
 	}
 
 	[TestMethod]

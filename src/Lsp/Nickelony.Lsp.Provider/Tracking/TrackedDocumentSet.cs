@@ -172,7 +172,11 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	}
 
 	/// <summary>Marks every record as closed on the server before a restart.</summary>
-	/// <returns>The snapshots of the records that still hold an open lease, which the restart reopens.</returns>
+	/// <returns>The snapshots of the records that still hold an open or a request lease, which the restart reopens.</returns>
+	/// <remarks>
+	/// A record that only a request lease holds is replayed too, because the request in flight may retry on the new connection and asks
+	/// about the document.
+	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> MarkAllClosedForRestart()
 	{
 		AssertLockHeld();
@@ -183,7 +187,7 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 		{
 			state.MarkDocumentClosed();
 
-			if (state.Leases.HasOpenLeases)
+			if (!state.Leases.IsIdle)
 				documentsToReopen.Add(state.CreateSnapshot());
 		}
 

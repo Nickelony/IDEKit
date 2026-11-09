@@ -77,6 +77,43 @@ public sealed class DocumentRestartReplayRunnerTests
 	}
 
 	[TestMethod]
+	public async Task ReopenTrackedDocumentsAsync_ForADocumentOnlyARequestHolds_SendsItAndSignalsNothing()
+	{
+		using var fixture = new SynchronizerTestHost(client: new FakeLanguageServerClient());
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Documents.Synchronize(filePath, content: "local a = 1", leases: DocumentLeaseKinds.Request, requestLease: new DocumentRequestLease());
+
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+
+		Assert.IsNull(await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None));
+
+		// The server holds the document for the request that retries, and the features refresh nothing for a document the host does not show.
+		Assert.AreEqual(1, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.IsEmpty(fixture.Signals);
+		Assert.IsNotNull(fixture.Documents.GetOpenDocumentSnapshot(filePath));
+	}
+
+	[TestMethod]
+	public async Task ReopenTrackedDocumentsAsync_ForADocumentWhoseOnlyRequestFinishedMeanwhile_SendsNothingForIt()
+	{
+		using var fixture = new SynchronizerTestHost(client: new FakeLanguageServerClient());
+		string filePath = TestPaths.Script("a.lua");
+		var requestLease = new DocumentRequestLease();
+
+		fixture.Documents.Synchronize(filePath, content: "local a = 1", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
+
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+
+		fixture.Documents.ReleaseRequestByLease(requestLease);
+
+		Assert.IsNull(await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None));
+
+		Assert.AreEqual(0, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.IsNull(fixture.Documents.GetOpenDocumentSnapshot(filePath));
+	}
+
+	[TestMethod]
 	public async Task ReopenTrackedDocumentsAsync_WhenAReopenFails_StopsThereAndReturnsTheFailedDocumentWithTheOnesAfterIt()
 	{
 		using var fixture = new SynchronizerTestHost();

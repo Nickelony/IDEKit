@@ -143,9 +143,10 @@ it waited stays ready. A canceled owner marks the provider unavailable unless it
 completed. Restoring workspace watching observes the start's token, so an owner canceled during the baseline
 snapshot capture releases the lock, and the next restore starts the watcher and the capture again.
 
-A restart reopens every tracked document itself instead of waiting for each document's next request, because
-the server pushes diagnostics for open documents that no request touches. The next start resumes an
-interrupted replay even when the client stayed ready.
+A restart reopens every leased document itself instead of waiting for each document's next request, because
+the server pushes diagnostics for open documents that no request touches, and a request that retries asks about
+a document the new connection has never seen. The next start resumes an interrupted replay even when the client
+stayed ready.
 
 ## `StartupFailureReporter`
 
@@ -511,15 +512,16 @@ of the document, because the server answers requests by its URI. The number form
 also asks for `textDocument/didSave` without the text.
 
 A start that finds the client not ready calls `MirroredDocumentTracker.PrepareForRestart`, which marks every
-tracked record closed. Only records with an open lease are replayed, in the tracker's enumeration order, which
-the code does not sort. Each replay runs in its own lane, one record at a time, and skips a record
-that is untracked, has lost its open lease, or is already open. A record held only by request leases is not
-replayed; its next synchronization reopens it.
+tracked record closed. The records that hold a lease are replayed, in the tracker's enumeration order, which the
+code does not sort. A record that only request leases hold is replayed too, because the request retries once on
+the new connection and asks the server about its document. That replay refreshes nothing, as the request's own
+open does not. Each replay runs in its own lane, one record at a time, and skips a record that is untracked,
+holds no lease any more, or is already open.
 
 - A reopen that fails with an `IOException` or `ObjectDisposedException` stops the replay.
 - The failed record is marked closed, but it keeps its leases, so a later start can reopen it.
 - The failed record and every record after it stay pending, and the start counts as a failed startup attempt.
-- A later start resumes the pending records while the client is ready, and otherwise captures the open-lease
+- A later start resumes the pending records while the client is ready, and otherwise captures the leased
   records again.
 
 ## Workspace watching

@@ -79,6 +79,8 @@ internal sealed class DocumentRequestPipeline(
 			// A document-scoped request has no offset and sends the default position, which its parameter builder ignores.
 			TextPosition position = request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default;
 
+			// The document is synchronized once, and the runner's retry after a connection boundary does not synchronize it again: the request
+			// lease makes the restart that the retry waits for reopen the document on the new connection.
 			(bool succeeded, TResponse? response) = await requestRunner
 				.SendOutcomeAsync<TResponse>(
 					request.Method,

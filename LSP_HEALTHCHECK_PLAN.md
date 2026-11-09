@@ -142,6 +142,12 @@ Everything else is in [Rejected](#rejected), with the reason.
   Status: filed CLIENT-49 to CLIENT-51, PROVIDER-61, V2-10 and the SERVER-1 writer shapes, and updated CLIENT-37; the
   plan closed no entry. Full gate at `7f774b81`: build 0 warnings, 0 errors; 15,410 passed, 0 failed, 57 skipped in
   46 assemblies. The two commits after it touch comments and Markdown only; Provider build and guards green.
+- [x] **4.2 (PC2)** The restart replay also reopens a record that only a request lease holds, so a request that retries
+  after a connection boundary finds its document open on the new connection.
+  Status: `TrackedDocumentSet.MarkAllClosedForRestart` returns every leased record and `ReopenAfterRestart` reopens it
+  while any lease remains; the replay refreshes only a record an open lease holds. Deferred closes, concurrent request
+  leases, a rename during the request and disposal during the retry are pinned by
+  `LanguageServerFeatureProviderRequestLeaseRestartTests`. `PROVIDER-61` is deleted from `BACKLOG.md`.
 
 ## Rejected
 
@@ -160,7 +166,6 @@ Everything else is in [Rejected](#rejected), with the reason.
 | Completion resolve callback into `ParseItem` | Two small allocations per item, unmeasured. |
 | One type for both `SymbolInformation.location` readers | The spec has two shapes: a workspace symbol's location may carry only a URI. |
 | Tolerant capability reading, merging the two skip loops | Edge input; borderline. |
-| PC2 retry after a boundary for a request-leased document | Edge; file it. |
 | Mirrored vs Tracked naming, `LaneNode` underscore fields, `ILanguageServerCapabilitiesSource` | Churn. |
 | Merging the one-file feature folders | W8 makes each one a slice name. |
 | `CallOrderTracker` folded into the lanes | 2.0 idea. |

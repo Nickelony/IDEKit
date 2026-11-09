@@ -124,9 +124,9 @@ public sealed partial class MirroredDocumentTrackerTests
 		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 		tracker.PrepareForRestart();
 
-		DocumentSynchronizationDirective? reopened = tracker.ReopenAfterRestart(filePath);
+		DocumentReopenDirective? reopened = tracker.ReopenAfterRestart(filePath);
 
-		Assert.AreEqual(2, reopened?.Document.Version);
+		Assert.AreEqual(2, reopened?.Synchronization.Document.Version);
 		Assert.AreEqual(10L, tracker.GetHostVersion(filePath, version: 2));
 		Assert.AreEqual(10L, tracker.GetHostVersion(filePath, version: 1));
 	}

@@ -300,10 +300,11 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>Marks every tracked document as locally closed before a language-server restart.</summary>
-	/// <returns>The snapshots that should be reopened on the next successful start.</returns>
+	/// <returns>The snapshots of the documents that hold an open or a request lease, which should be reopened on the next successful start.</returns>
 	/// <remarks>
 	/// Replay these snapshots through <see cref="ReopenAfterRestart"/> after the restart: a document that was closed or retracked while the restart
-	/// was in flight must not be reopened on the server.
+	/// was in flight must not be reopened on the server. A document that only a request holds is included, because that request may retry
+	/// on the new connection.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> PrepareForRestart()
 	{
@@ -312,18 +313,18 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>
-	/// Reopens one server-open document captured by <see cref="PrepareForRestart"/> when it is still tracked, still has an open-document lease,
+	/// Reopens one document captured by <see cref="PrepareForRestart"/> when it is still tracked, still holds an open or a request lease,
 	/// and is not open on the server again yet.
 	/// </summary>
 	/// <returns>
-	/// A synchronization directive for the current tracked content, or <see langword="null"/> when the document is untracked, has no open-document
-	/// lease (it was closed while the restart was in flight), or is already open on the server again.
+	/// The open to send for the current tracked content, or <see langword="null"/> when the document is untracked, holds no lease (it was closed
+	/// or its request finished while the restart was in flight), or is already open on the server again.
 	/// </returns>
 	/// <remarks>
 	/// This is the guarded replay counterpart of <see cref="PrepareForRestart"/>. Unlike <see cref="SynchronizeNormalized"/> it never creates
 	/// a new tracked record, so replaying a snapshot for a document the host stopped tracking cannot leave a phantom server-open document behind.
 	/// </remarks>
-	internal DocumentSynchronizationDirective? ReopenAfterRestart(string filePath)
+	internal DocumentReopenDirective? ReopenAfterRestart(string filePath)
 	{
 		string normalizedFilePath = LocalPath.Normalize(filePath);
 
@@ -332,11 +333,12 @@ internal sealed class MirroredDocumentTracker
 			if (!_documents.TryGet(normalizedFilePath, out TrackedDocumentState? state))
 				return null;
 
-			if (state.IsOpen || !state.Leases.HasOpenLeases)
+			if (state.IsOpen || state.Leases.IsIdle)
 				return null;
 
 			state.ReopenDocument(state.Content);
-			return new(DocumentSynchronizationKind.Open, state.CreateSnapshot());
+
+			return new(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, state.CreateSnapshot()), state.Leases.HasOpenLeases);
 		}
 	}
 

@@ -538,6 +538,8 @@ one, and never let an event for generation N affect generation N+1.
   [options](ProviderGuide.md#options)) are trimmed with a `didClose` each time a request releases its lease, but
   documents held by an open lease are never trimmed.
 - A close deferred because a request lease was still active completes when that lease is released.
+- A restart reopens the documents that only a request lease holds as well, so the one retry of a request finds
+  its document open on the new connection.
 - Forward `didClose` only when a server session is running: starting a server merely to close a document is
   wasteful and can race disposal.
 - Closes run in the document's own lane and recheck the tracked state, so a close that arrives

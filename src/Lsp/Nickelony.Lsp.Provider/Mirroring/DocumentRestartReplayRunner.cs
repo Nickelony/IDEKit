@@ -2,9 +2,10 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Reopens the documents that a restart captured, each through its own per-document lane.</summary>
 /// <remarks>
-/// A document that was closed or retracked while the restart was in flight is skipped, so a replay never leaves a phantom
-/// server-open record behind. A reopen that fails invalidates the tracked server copy, and the unfinished documents are handed back so a later
-/// start resumes.
+/// A document that holds a lease is reopened, whether the lease is a host's open or only a request's,
+/// because a request that retries after the restart asks about its document. A document that was closed or retracked while the restart was in flight,
+/// or whose request finished, is skipped, so a replay never leaves a phantom server-open record behind. A reopen that fails invalidates
+/// the tracked server copy, and the unfinished documents are handed back so a later start resumes.
 /// </remarks>
 internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 {
@@ -57,18 +58,23 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 
 						async token =>
 						{
-							// The guarded reopen only mirrors documents that are still tracked with an open lease,
-							// so a document that was closed or retracked while the restart was in flight is skipped
-							// instead of leaving a phantom server-open record behind.
-							DocumentSynchronizationDirective? request = _documents.ReopenAfterRestart(document.FilePath);
+							// The guarded reopen only mirrors documents that are still tracked with a lease, so a document
+							// that was closed or retracked while the restart was in flight, or whose request finished, is
+							// skipped instead of leaving a phantom server-open record behind.
+							DocumentReopenDirective? reopen = _documents.ReopenAfterRestart(document.FilePath);
 
-							if (request is not { } pendingRequest)
+							if (reopen is not { } pendingReopen)
 								return false;
+
+							DocumentSynchronizationDirective pendingRequest = pendingReopen.Synchronization;
 
 							try
 							{
 								await _notificationSender.SendAsync(pendingRequest, token).ConfigureAwait(false);
-								_signals.Synchronized(pendingRequest.Document, pendingRequest.Kind);
+
+								// A document that only a request holds refreshes nothing, as the request's own open does not.
+								if (pendingReopen.HostHoldsDocument)
+									_signals.Synchronized(pendingRequest.Document, pendingRequest.Kind);
 							}
 							catch (Exception replayException)
 								when (replayException is IOException or ObjectDisposedException or OperationCanceledException)

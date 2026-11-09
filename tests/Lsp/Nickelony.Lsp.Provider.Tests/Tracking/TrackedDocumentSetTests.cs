@@ -449,25 +449,28 @@ public sealed class TrackedDocumentSetTests
 	}
 
 	[TestMethod]
-	public void MarkAllClosedForRestart_ClosesEveryRecordAndReturnsOnlyThoseWithAnOpenLease()
+	public void MarkAllClosedForRestart_ClosesEveryRecordAndReturnsOnlyThoseThatHoldALease()
 	{
 		(TestHost fixture, TrackedDocumentSet set) = CreateSet();
 
 		TrackedDocumentState hostOpen = NewState("host.test", openLeases: 1);
 		TrackedDocumentState requestOnly = NewState("request.test", requestLeases: 1);
+		TrackedDocumentState idle = NewState("idle.test");
 
 		fixture.Locked(() =>
 		{
 			set.Set(hostOpen.FilePath, hostOpen);
 			set.Set(requestOnly.FilePath, requestOnly);
+			set.Set(idle.FilePath, idle);
 
 			return 0;
 		});
 
 		IReadOnlyList<MirroredDocumentSnapshot> toReopen = fixture.Locked(set.MarkAllClosedForRestart);
 
-		Assert.AreEqual(hostOpen.FilePath, Assert.ContainsSingle(toReopen).FilePath);
+		Assert.AreSequenceEqual([hostOpen.FilePath, requestOnly.FilePath], toReopen.Select(static snapshot => snapshot.FilePath), SequenceOrder.InAnyOrder);
 		Assert.IsFalse(hostOpen.IsOpen);
 		Assert.IsFalse(requestOnly.IsOpen);
+		Assert.IsFalse(idle.IsOpen);
 	}
 }

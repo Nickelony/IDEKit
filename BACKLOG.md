@@ -465,18 +465,6 @@ constructor accept `null` for them. A caller that passes both factories compiles
 Done when a supervisor built without factories watches a real folder, covered by a test, and the guide example
 drops the two lambdas.
 
-### PROVIDER-61 - Replay a request-leased document after a connection boundary
-**P4 · bug**
-
-`TrackedDocumentSet.MarkAllClosedForRestart` reopens only the records that hold an open lease. A record that only a
-running request's temporary lease keeps tracked is marked closed and is not replayed. The request synchronizes its
-document once, in `DocumentRequestPipeline`, before `RequestRunner` sends it, and the runner's single retry after
-a connection boundary only ensures the connection and sends the same parameters again. So the retried request asks
-the new server about a document it never opened.
-
-Done when a test restarts the connection while a request on a document without an open lease is in flight, and
-the retried request reaches a server that holds the document.
-
 ## Nickelony.Lsp.Lua
 
 ### LUA-1 - Workspace-edit resource operations
