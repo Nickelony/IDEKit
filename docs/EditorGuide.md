@@ -236,8 +236,9 @@ if (workspace.TryLoad(id, out var numbers) && numbers.Count == 0 && sidecars.Try
 - **A sidecar save flushes to the device.** The writer flushes the staged file before the replace, so each save
   costs a device flush.
 - **A sidecar replace carries part of the old file over.** The replace of an existing sidecar keeps its attributes
-  and access control entries on Windows and its permission bits on a Unix-like system, and ownership and extended
-  attributes are not carried across.
+  and access control entries on Windows when the file system can merge them, and otherwise saves the content without
+  them. It keeps the permission bits on a Unix-like system, and ownership and extended attributes are not carried
+  across. [The atomic files guide](AtomicFilesGuide.md#the-replacement-is-a-new-file) owns the rule.
 - **Concurrent access to one sidecar is not coordinated.** A reader of a concurrently saved sidecar observes the
   old or the new contents, and two processes that save one sidecar are not coordinated.
 - **A blocked save fails after retries.** A save blocked by another process that holds the destination open without
