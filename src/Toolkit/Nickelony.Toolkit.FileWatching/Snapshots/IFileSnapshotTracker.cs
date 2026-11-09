@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <summary>Defines the tracked-snapshot engine that a watch supervisor drives for one root folder.</summary>
 /// <remarks>
 /// <para>
-/// A test replaces the tracked-snapshot engine by returning an implementation of this interface from a <see cref="FileSnapshotTrackerFactory"/>.
+/// A test replaces the tracked-snapshot engine by returning an implementation of this interface from a <c>FileSnapshotTrackerFactory</c>.
 /// </para>
 /// <para>
 /// The tracker records the subset of file paths the owner mirrors so that watcher recovery can reconcile the file changes

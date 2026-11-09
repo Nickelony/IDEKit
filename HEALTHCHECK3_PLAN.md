@@ -97,7 +97,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 - [x] **3.1 (LF-20)** Apply D4 in `FileSystemWatcherSet`, with an internal switch so tests run the merged path on
   Windows. Tests: the merged set registers one watcher per `IncludeSubdirectories` value, forwards a matching event,
   drops a non-matching one, and keeps the rename filter right. `docs/FileWatchingGuide.md` states the platform rule.
-- [ ] **3.2 (LF-23)** Group the FileWatching sources into `Watching/`, `Changes/` and `Snapshots/` with `git mv`, and
+- [x] **3.2 (LF-23)** Group the FileWatching sources into `Watching/`, `Changes/` and `Snapshots/` with `git mv`, and
   leave the supervisor, its specification, its hooks and the factories at the root. The namespace stays
   `Nickelony.Toolkit.FileWatching` (S2). Fix every path that a doc or a guard names.
 - [ ] **3.3 (XC-9)** Move `RecordingOverrideStore.cs` and `FuzzyScorerTestHelpers.cs` from `tests/TestSupport` to

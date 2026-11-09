@@ -24,7 +24,7 @@ public sealed class ParameterNameGuardTests
 		"tokens named for their job",
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileChangeDispatcher.cs: FileChangeDispatcher..ctor(lifetimeToken)",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/Changes/FileChangeDispatcher.cs: FileChangeDispatcher..ctor(lifetimeToken)",
 			"The token is the lifetime of the owner, which ends the dispatch loop the type runs; it cancels no single call."
 		),
 

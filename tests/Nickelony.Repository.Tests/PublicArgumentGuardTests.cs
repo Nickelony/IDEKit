@@ -116,7 +116,7 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileWatchSpecification.cs: FileWatchSpecification.Validate(paramName)",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/Watching/FileWatchSpecification.cs: FileWatchSpecification.Validate(paramName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
 		),
 

@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <summary>Defines the file-watching engine that a watch supervisor drives for one root folder.</summary>
 /// <remarks>
 /// <para>
-/// A test replaces the watching engine by returning an implementation of this interface from a <see cref="FileWatcherFactory"/>.
+/// A test replaces the watching engine by returning an implementation of this interface from a <c>FileWatcherFactory</c>.
 /// </para>
 /// <para>
 /// Implementations report runtime failures through the callback supplied to the factory that created them: the callback stays

@@ -66,7 +66,7 @@ public sealed class PublicConstantGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileWatchFailureCodes.cs: FileWatchFailureCodes.*",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/Watching/FileWatchFailureCodes.cs: FileWatchFailureCodes.*",
 			"A failure code is a name that hosts match and that the library never changes; the set is open."
 		)
 	);

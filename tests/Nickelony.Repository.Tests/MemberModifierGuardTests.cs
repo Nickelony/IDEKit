@@ -102,7 +102,7 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileWatcher.cs: FileWatcher..ctor",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/Watching/FileWatcher.cs: FileWatcher..ctor",
 			"A public constructor chains to this one, so the arguments are checked here."
 		),
 
