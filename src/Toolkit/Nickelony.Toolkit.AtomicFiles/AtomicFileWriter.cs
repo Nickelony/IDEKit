@@ -74,7 +74,7 @@ public sealed class AtomicFileWriter
 
 		try
 		{
-			publishPath = ResolveLinks(destinationPath);
+			publishPath = SymbolicLinkResolver.Resolve(destinationPath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -167,14 +167,6 @@ public sealed class AtomicFileWriter
 			if (!keepsStagedFile)
 				await DeleteStagedFileAsync(stagedPath).ConfigureAwait(false);
 		}
-	}
-
-	// Returns the path of the file that a symbolic link at the path finally points at, or the path itself when it is not a link. The probe
-	// of the link target comes first, because resolving the final target of a path that does not exist throws.
-	private static string ResolveLinks(string path)
-	{
-		FileInfo info = new(path);
-		return info.LinkTarget is null ? path : info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
 	}
 
 	// Publishes the staged file by a replace or a move and returns false when the precondition declined. A mode that names the state of the

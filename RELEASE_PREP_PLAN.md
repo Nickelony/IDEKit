@@ -238,6 +238,6 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   parent and `Popup.PlacementTarget` as the WPF one does, so focus that moves into a context menu or a flyout of the
   scope keeps the pending chord and the held keys of `KeyRepeatGate`; a test opens a context menu in the Avalonia
   adapter tests.
-- [ ] **6.5** The link resolution of `AtomicFileWriter` and of CodeKit's `FileStampReader` has one home: a public static
+- [x] **6.5** The link resolution of `AtomicFileWriter` and of CodeKit's `FileStampReader` has one home: a public static
   resolver on `Nickelony.Toolkit.AtomicFiles` that both call, so a stamp and a write cannot disagree about which file a
   link names; the public API baseline and the AtomicFiles guide follow.

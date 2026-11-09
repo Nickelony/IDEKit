@@ -157,6 +157,9 @@ The publish replaces the directory entry, and the writer does not clear attribut
   finally points at, stages beside that file and publishes onto it, so the link stays a link and the target holds the
   new content. A link whose target is absent is written through too, so the target is created when the mode allows it
   (`ReplaceExisting` fails as for a missing file), and a link loop ends the write as `Failed` with an `IOException`.
+  `SymbolicLinkResolver.Resolve` is that resolution, so a read or a stamp of the path names the same file. It returns
+  the path itself for a non-link and the full path of the missing file for a dangling link, and it throws an
+  `IOException` for a loop.
 - **A read-only destination** ends as `Failed` with an `UnauthorizedAccessException` on Windows, because
   `File.Replace` refuses it. On a Unix-like system the rename replaces it, and the restored permission bits keep the
   new file read-only.

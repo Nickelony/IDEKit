@@ -12,7 +12,8 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
 - The push of branch `overhaul`.
 - The tomb-gate4 update. The plan adds `CommandDescriptor.MaxIdLength`, `CommandDescriptor.IsValidId`,
   `QuickPickPresenterHooks.ReportFault`, `QuickPickItem.Tag` on command palette items, `FuzzyMatchExtent` with the
-  `FuzzyMatcher.Score` overload that reports it, and `CancelPendingChordOnFocusLoss`. Changes an adopter meets:
+  `FuzzyMatcher.Score` overload that reports it, `SymbolicLinkResolver.Resolve`, and
+  `CancelPendingChordOnFocusLoss`. Changes an adopter meets:
   - A type that implements `IKeyBindingDispatcher` must add `CancelPendingChord`.
   - `KeyBindingOutcome.Unspecified` is `Unknown`, and `CommandRunOutcome` and `FileWatcherStartOutcome` gain an
     `Unknown` member, which an exhaustive `switch` without a default must handle.

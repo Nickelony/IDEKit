@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
@@ -116,16 +117,10 @@ internal static class FileStampReader
 
 	// The length and the last-write time of a path that is a symbolic link are those of the file the link finally points at, because a
 	// stamp describes the bytes a read returns and Windows reports the length of the link itself, zero, for a link. The resolution
-	// is the one AtomicFileWriter uses to pick the file it replaces.
-	internal static long GetLength(string path) => new FileInfo(ResolveLinks(path)).Length;
+	// is SymbolicLinkResolver, which AtomicFileWriter also uses to pick the file it replaces.
+	internal static long GetLength(string path) => new FileInfo(SymbolicLinkResolver.Resolve(path)).Length;
 
-	internal static DateTime GetLastWriteTimeUtc(string path) => File.GetLastWriteTimeUtc(ResolveLinks(path));
-
-	private static string ResolveLinks(string path)
-	{
-		FileInfo info = new(path);
-		return info.LinkTarget is null ? path : info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
-	}
+	internal static DateTime GetLastWriteTimeUtc(string path) => File.GetLastWriteTimeUtc(SymbolicLinkResolver.Resolve(path));
 
 	// Reads the file into a pre-sized buffer instead of growing a MemoryStream and copying it again
 	// with ToArray, and hashes the bytes while reading so the content is scanned once; a concurrent

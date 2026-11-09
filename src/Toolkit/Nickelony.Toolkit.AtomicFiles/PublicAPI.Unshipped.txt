@@ -46,6 +46,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.get -> string?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.init -> void
 Nickelony.Toolkit.AtomicFiles.SharingViolationRetry
+Nickelony.Toolkit.AtomicFiles.SymbolicLinkResolver
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Equals(object? obj) -> bool
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.GetHashCode() -> int
 override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ToString() -> string!
@@ -66,3 +67,4 @@ static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator ==(Nickelony.Too
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.IsSharingViolation(System.IO.IOException! exception) -> bool
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync(System.Action! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync<TRejection>(System.Action! operation, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TRejection?>!>? precondition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TRejection?>!
+static Nickelony.Toolkit.AtomicFiles.SymbolicLinkResolver.Resolve(string! path) -> string!
