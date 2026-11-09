@@ -46,6 +46,57 @@ public sealed class TrackedDocumentStateTests
 	}
 
 	[TestMethod]
+	public void MarkServerContentUnknown_ForAnOpenRecord_KeepsItOpenUntilAFullTextReplacementOrARenameEndsIt()
+	{
+		TrackedDocumentState state = CreateOpenState();
+
+		state.MarkServerContentUnknown();
+
+		Assert.IsTrue(state.IsOpen);
+		Assert.IsTrue(state.IsServerContentUnknown);
+
+		state.ReplaceContent("return 2");
+
+		Assert.IsFalse(state.IsServerContentUnknown);
+
+		state.MarkServerContentUnknown();
+		state.RenameDocument(s_pathB, s_uriB);
+
+		Assert.IsFalse(state.IsServerContentUnknown);
+		Assert.IsTrue(state.IsOpen);
+	}
+
+	[TestMethod]
+	public void MarkServerContentUnknown_ForAClosedRecord_LeavesItClosedAndKnown()
+	{
+		TrackedDocumentState state = CreateOpenState();
+
+		state.MarkDocumentClosed();
+		state.MarkServerContentUnknown();
+
+		Assert.IsFalse(state.IsOpen);
+		Assert.IsFalse(state.IsServerContentUnknown);
+	}
+
+	[TestMethod]
+	public void MarkDocumentClosed_AndReopenDocument_EndAnUnknownServerContent()
+	{
+		TrackedDocumentState state = CreateOpenState();
+
+		state.MarkServerContentUnknown();
+		state.MarkDocumentClosed();
+
+		Assert.IsFalse(state.IsServerContentUnknown);
+
+		state.ReopenDocument("return 1");
+		state.MarkServerContentUnknown();
+		state.ReopenDocument("return 1");
+
+		Assert.IsFalse(state.IsServerContentUnknown);
+		Assert.IsTrue(state.IsOpen);
+	}
+
+	[TestMethod]
 	public void GetHostVersion_ForAVersionFarOlderThanTheCurrentOne_ReturnsTheUnmappedVersionAndKeepsTheRecentOnes()
 	{
 		var state = new TrackedDocumentState(
@@ -143,6 +194,22 @@ public sealed class TrackedDocumentStateTests
 	}
 
 	private static string FileUri(string fileName) => FileUriConversion.FromPath(TestPaths.Script(fileName));
+
+	private static TrackedDocumentState CreateOpenState()
+	{
+		return new(
+			new TrackedDocumentDescriptor(
+				FilePath: s_pathA,
+				Uri: s_uriA,
+				Content: "return 1",
+				Version: 1,
+				IsOpen: true,
+				OpenLeaseCount: 1,
+				RequestLeaseCount: 0,
+				LastAccessStamp: 0
+			)
+		);
+	}
 
 	public required TestContext TestContext { get; set; }
 }

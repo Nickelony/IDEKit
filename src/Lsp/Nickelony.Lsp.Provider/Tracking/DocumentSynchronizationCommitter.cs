@@ -11,9 +11,10 @@ namespace Nickelony.Lsp.Provider;
 /// The provider normalizes each document path once, as it enters the request pipeline, so the committer does not normalize again.
 /// </para>
 /// <para>
-/// Content and version are committed when the directive is returned, before the caller sends the notification. A caller that fails to deliver
-/// it must invalidate the tracked state (for example by closing the document) so the next synchronization emits a full open instead of incremental
-/// ranges against content the server never received.
+/// Content and version are committed when the directive is returned, before the caller sends the notification. A caller that fails
+/// to deliver it must mark the tracked state, so the next synchronization does not compute incremental ranges against content the server
+/// may not have: closed when the failure ends the session's view of the document, so the next synchronization emits a full open, or server content
+/// unknown when a cancellation aborted the send, so the next one emits a full-text change.
 /// </para>
 /// <para>
 /// The caller must serialize calls for the same document path, because each change range is computed against the content the previous call committed.
@@ -146,12 +147,16 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 				return new(DocumentSynchronizationKind.Open, state.CreateSnapshot());
 			}
 
-			if (!string.Equals(state.Content, content, StringComparison.Ordinal))
+			// The server may or may not have received a canceled change, so the tracked text is no base for a range. The whole text goes
+			// out even when it equals the tracked text, which leaves the server with the tracked text whichever happened.
+			bool serverContentUnknown = state.IsServerContentUnknown;
+
+			if (serverContentUnknown || !string.Equals(state.Content, content, StringComparison.Ordinal))
 			{
 				previousContent = state.ReplaceContent(content, hostVersion);
 				changeSnapshot = state.CreateSnapshot();
 
-				if (!includeChangeRange)
+				if (serverContentUnknown || !includeChangeRange)
 					return new(DocumentSynchronizationKind.Change, changeSnapshot);
 			}
 			else

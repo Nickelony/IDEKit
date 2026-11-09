@@ -371,19 +371,35 @@ internal sealed class MirroredDocumentTracker
 		);
 	}
 
-	/// <summary>Marks the specified document as needing a fresh server-side open/sync before incremental updates can resume.</summary>
+	/// <summary>Marks the specified document as closed on the server, so the next synchronization opens it again.</summary>
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <returns><see langword="true"/> when the document was found and invalidated; otherwise, <see langword="false"/>.</returns>
-	internal bool InvalidateServerSynchronization(string filePath)
+	/// <remarks>
+	/// A connection boundary calls this, because the new session never saw the document. A canceled send on a live connection
+	/// calls <see cref="MarkServerContentUnknown"/> instead, because the server still holds the document open.
+	/// </remarks>
+	internal bool InvalidateServerSynchronization(string filePath) =>
+		ResetServerSynchronization(filePath, static state => state.MarkDocumentClosed());
+
+	/// <summary>Marks the text the server holds for a document as unknown, so the next synchronization sends the whole text.</summary>
+	/// <param name="filePath">The local file path of the document.</param>
+	/// <returns><see langword="true"/> when the document was found; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The record stays open, so closing the document still reports the server copy to close. A record the server does not hold open stays closed.
+	/// </remarks>
+	internal bool MarkServerContentUnknown(string filePath) =>
+		ResetServerSynchronization(filePath, static state => state.MarkServerContentUnknown());
+
+	private bool ResetServerSynchronization(string filePath, Action<TrackedDocumentState> markState)
 	{
 		return WithTrackedDocument(
 			filePath,
 
 			state =>
 			{
-				state.MarkDocumentClosed();
+				markState(state);
 
-				// The server-side synchronization is unknown after the invalidation, so each payload cache drops its version stamp and
+				// The server-side synchronization is unknown after the mark, so each payload cache drops its version stamp and
 				// the next payload of any kind is accepted regardless of the version it reports.
 				state.ResetPayloadVersionStamps();
 

@@ -33,6 +33,11 @@ internal sealed class TrackedDocumentState
 
 	private int _version;
 	private bool _isOpen;
+
+	// Set while the server holds the document open but the tracker cannot vouch for the text it holds, because a send was canceled
+	// after the tracked content was committed. Only a full-text change clears it.
+	private bool _isServerContentUnknown;
+
 	private long _lastAccessStamp;
 
 	// One cache per feature slot, created on first use.
@@ -121,6 +126,20 @@ internal sealed class TrackedDocumentState
 		}
 	}
 
+	/// <summary>Indicates whether the server holds the document open with text the tracker cannot vouch for.</summary>
+	/// <remarks>
+	/// The next synchronization sends the whole text, even when it equals the tracked text, because the server may or may not have received
+	/// the canceled change.
+	/// </remarks>
+	internal bool IsServerContentUnknown
+	{
+		get
+		{
+			lock (_stateSyncRoot)
+				return _isServerContentUnknown;
+		}
+	}
+
 	/// <summary>The access stamp used for idle-document eviction ordering.</summary>
 	internal long LastAccessStamp
 	{
@@ -202,40 +221,55 @@ internal sealed class TrackedDocumentState
 	{
 		lock (_stateSyncRoot)
 		{
-			if (
-				hostVersion is null
-				&& string.Equals(_content, content, StringComparison.Ordinal)
-				&& _hostVersions.TryGetValue(_version, out long kept)
-			)
-			{
-				hostVersion = kept;
-			}
+			AdvanceVersion(content, hostVersion);
 
-			_content = content;
-			_version++;
 			_isOpen = true;
-
-			RecordHostVersion(hostVersion);
+			_isServerContentUnknown = false;
 		}
 	}
 
 	/// <summary>Replaces the tracked content and advances the version.</summary>
 	/// <param name="content">The replacement content.</param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
+	/// <param name="hostVersion">
+	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none; the replacement keeps the host version
+	/// of the tracked text when the content is the same.
+	/// </param>
 	/// <returns>The content tracked before the replacement.</returns>
+	/// <remarks>
+	/// The replacement clears the unknown server content, because the caller sends the whole text when the server content was unknown.
+	/// </remarks>
 	internal string ReplaceContent(string content, long? hostVersion = null)
 	{
 		lock (_stateSyncRoot)
 		{
-			string previousContent = _content;
+			string previousContent = AdvanceVersion(content, hostVersion);
 
-			_content = content;
-			_version++;
-
-			RecordHostVersion(hostVersion);
+			_isServerContentUnknown = false;
 
 			return previousContent;
 		}
+	}
+
+	// Called under _stateSyncRoot. A caller that states no host version for the text it already tracked keeps the host version of that text.
+	private string AdvanceVersion(string content, long? hostVersion)
+	{
+		string previousContent = _content;
+
+		if (
+			hostVersion is null
+			&& string.Equals(previousContent, content, StringComparison.Ordinal)
+			&& _hostVersions.TryGetValue(_version, out long kept)
+		)
+		{
+			hostVersion = kept;
+		}
+
+		_content = content;
+		_version++;
+
+		RecordHostVersion(hostVersion);
+
+		return previousContent;
 	}
 
 	/// <summary>Records the host's version of the text the tracked version holds now.</summary>
@@ -293,6 +327,9 @@ internal sealed class TrackedDocumentState
 	/// <param name="documentId">
 	/// The id the host renamed the document to, or <see langword="null"/> when it equals <paramref name="filePath"/>.
 	/// </param>
+	/// <remarks>
+	/// The server copy under the new identity is opened with the tracked text, so the rename ends an unknown server content.
+	/// </remarks>
 	internal void RenameDocument(string filePath, string uri, string? documentId = null)
 	{
 		lock (_stateSyncRoot)
@@ -300,6 +337,7 @@ internal sealed class TrackedDocumentState
 			_filePath = filePath;
 			_uri = uri;
 			_documentId = documentId ?? filePath;
+			_isServerContentUnknown = false;
 		}
 	}
 
@@ -307,6 +345,22 @@ internal sealed class TrackedDocumentState
 	internal void MarkDocumentClosed()
 	{
 		lock (_stateSyncRoot)
+		{
 			_isOpen = false;
+			_isServerContentUnknown = false;
+		}
+	}
+
+	/// <summary>Marks the text the server holds as unknown while the document stays open on the server.</summary>
+	/// <remarks>
+	/// A document the server does not hold open keeps its closed state, because the next synchronization opens it with the tracked text.
+	/// </remarks>
+	internal void MarkServerContentUnknown()
+	{
+		lock (_stateSyncRoot)
+		{
+			if (_isOpen)
+				_isServerContentUnknown = true;
+		}
 	}
 }

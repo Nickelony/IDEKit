@@ -608,12 +608,13 @@ internal sealed class MirroredDocumentSynchronizer
 		}
 		catch (OperationCanceledException)
 		{
-			// The content and version were committed before the send, so a cancellation that aborts the send (a
-			// superseding open/close cancels a running update, or the caller cancels a request) can leave the tracked
-			// record claiming a server state that was never delivered. Invalidate so the next synchronization reopens
-			// the document instead of computing incremental ranges against unsent content.
+			// The content and version were committed before the send, so a cancellation that aborts the send (an open or
+			// close cancels a running update, or the caller cancels a request) leaves the tracked record claiming a server
+			// state that may not have been delivered. The connection is live, so the server still holds the document: mark
+			// its text unknown instead of closing the record. The next synchronization then sends the whole text, which is
+			// right whether or not the canceled notification arrived, and a close of the document still sends didClose.
 			if (!_context.Disposal.IsDisposed)
-				TrackedSynchronization.Invalidate(_documents, _signals, filePath);
+				TrackedSynchronization.MarkContentUnknown(_documents, _signals, filePath);
 
 			throw;
 		}

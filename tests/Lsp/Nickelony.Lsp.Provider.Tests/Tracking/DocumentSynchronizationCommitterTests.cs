@@ -118,6 +118,69 @@ public sealed class DocumentSynchronizationCommitterTests
 	}
 
 	[TestMethod]
+	public void Synchronize_ForARecordWithUnknownServerContent_SendsTheWholeTextEvenWhenItEqualsTheTrackedText()
+	{
+		var fixture = new TestHost();
+
+		fixture.Synchronize("local a = 1", DocumentLeaseKinds.Open);
+
+		TrackedDocumentState state = fixture.Find() ?? throw new AssertFailedException("The record should be tracked.");
+
+		state.MarkServerContentUnknown();
+
+		DocumentSynchronizationDirective? directive = fixture.Synchronize("local a = 1");
+
+		Assert.IsNotNull(directive);
+		Assert.AreEqual(DocumentSynchronizationKind.Change, directive.Value.Kind);
+		Assert.IsNull(directive.Value.ChangeEdit);
+		Assert.AreEqual("local a = 1", directive.Value.Document.Content);
+		Assert.AreEqual(2, directive.Value.Document.Version);
+		Assert.IsFalse(state.IsServerContentUnknown);
+
+		// The whole text restored what the server holds, so the next synchronization of that text sends nothing.
+		Assert.IsNull(fixture.Synchronize("local a = 1"));
+	}
+
+	[TestMethod]
+	public void Synchronize_ForARecordWithUnknownServerContentAndNewText_SendsTheWholeTextWithoutARange()
+	{
+		var fixture = new TestHost();
+
+		fixture.Synchronize("local a = 1", DocumentLeaseKinds.Open);
+
+		TrackedDocumentState state = fixture.Find() ?? throw new AssertFailedException("The record should be tracked.");
+
+		state.MarkServerContentUnknown();
+
+		DocumentSynchronizationDirective? directive = fixture.Synchronize("local b = 1");
+
+		Assert.IsNotNull(directive);
+		Assert.AreEqual(DocumentSynchronizationKind.Change, directive.Value.Kind);
+		Assert.IsNull(directive.Value.ChangeEdit);
+		Assert.AreEqual("local b = 1", directive.Value.Document.Content);
+		Assert.IsFalse(state.IsServerContentUnknown);
+	}
+
+	[TestMethod]
+	public void Synchronize_AfterMarkingAClosedRecordUnknown_OpensIt()
+	{
+		var fixture = new TestHost();
+
+		fixture.Synchronize("local a = 1", DocumentLeaseKinds.Open);
+
+		TrackedDocumentState state = fixture.Find() ?? throw new AssertFailedException("The record should be tracked.");
+
+		state.MarkDocumentClosed();
+		state.MarkServerContentUnknown();
+
+		DocumentSynchronizationDirective? directive = fixture.Synchronize("local a = 1");
+
+		Assert.IsNotNull(directive);
+		Assert.AreEqual(DocumentSynchronizationKind.Open, directive.Value.Kind);
+		Assert.IsFalse(state.IsServerContentUnknown);
+	}
+
+	[TestMethod]
 	public void Synchronize_WithChangedContent_ReturnsTheChangeWithItsRangeAndTheCommittedVersion()
 	{
 		var fixture = new TestHost();

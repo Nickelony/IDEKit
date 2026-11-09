@@ -55,7 +55,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 
 ## Batch 1 - Correctness
 
-- [ ] **1.1 (PC1, T1, PC6)** Apply D1 in `MirroredDocumentSynchronizer`, `TrackedSynchronization` and the tracker. Rewrite
+- [x] **1.1 (PC1, T1, PC6)** Apply D1 in `MirroredDocumentSynchronizer`, `TrackedSynchronization` and the tracker. Rewrite
   `CanceledRunningUpdate_ReopensTheDocumentOnTheNextSynchronization` to assert no second `didOpen` and a full-text
   `didChange`, and add a test that closes the last lease while an update is running and asserts the `didClose`. Update
   the provider internals page and the comments of the catch.

@@ -199,6 +199,57 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
+	public void MarkServerContentUnknown_KeepsTheDocumentOpenAndTheNextSynchronizationSendsTheWholeText()
+	{
+		string filePath = Script("unknown-content.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
+		tracker.Synchronize(filePath, "return 2");
+
+		Assert.IsTrue(tracker.TryStoreSemanticTokens(filePath, version: 2, [new SemanticToken(new TextRange(0, 6), "variable")]));
+
+		Assert.IsTrue(tracker.MarkServerContentUnknown(filePath));
+		Assert.IsNotNull(tracker.GetOpenDocumentSnapshot(LocalPath.Normalize(filePath)));
+
+		// The server may hold the change or not, so the same text goes out again as a change without a range under incremental
+		// synchronization, and the token cache accepts the payload for the new version.
+		DocumentSynchronizationDirective? resend = tracker.Synchronize(filePath, "return 2");
+
+		Assert.IsNotNull(resend);
+		Assert.AreEqual(DocumentSynchronizationKind.Change, resend.Value.Kind);
+		Assert.IsNull(resend.Value.ChangeEdit);
+		Assert.AreEqual(3, resend.Value.Document.Version);
+		Assert.IsTrue(tracker.TryStoreSemanticTokens(filePath, version: 3, [new SemanticToken(new TextRange(0, 6), "function")]));
+
+		Assert.IsFalse(tracker.MarkServerContentUnknown(Script("unknown.ext")));
+	}
+
+	[TestMethod]
+	public void Close_AfterMarkServerContentUnknown_ReportsTheServerCopyToCloseUnlikeAfterInvalidateServerSynchronization()
+	{
+		string unknownPath = Script("close-unknown.ext");
+		string invalidatedPath = Script("close-invalidated.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(unknownPath, "return 1", leases: DocumentLeaseKinds.Open);
+		tracker.Synchronize(invalidatedPath, "return 1", leases: DocumentLeaseKinds.Open);
+
+		tracker.MarkServerContentUnknown(unknownPath);
+		tracker.InvalidateServerSynchronization(invalidatedPath);
+
+		DocumentCloseResult unknownClose = tracker.Close(unknownPath);
+		DocumentCloseResult invalidatedClose = tracker.Close(invalidatedPath);
+
+		Assert.AreEqual(DocumentCloseOutcome.Closed, unknownClose.Outcome);
+		Assert.IsNotNull(unknownClose.ClosingDocument);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, invalidatedClose.Outcome);
+		Assert.IsNull(invalidatedClose.ClosingDocument);
+	}
+
+	[TestMethod]
 	public void CachedReads_NormalizeTheSuppliedPath()
 	{
 		string filePath = Script("diagnostics.ext");

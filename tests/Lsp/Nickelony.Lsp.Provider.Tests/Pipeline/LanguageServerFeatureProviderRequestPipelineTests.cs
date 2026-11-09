@@ -424,49 +424,56 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 	}
 
 	[TestMethod]
-	public async Task CanceledRunningUpdate_ReopensTheDocumentOnTheNextSynchronization()
+	public async Task CanceledRunningUpdate_SendsTheWholeTextOnTheNextSynchronizationWithoutASecondOpen()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using var host = new LanguageServerFeatureProviderTestHost([s_workspaceRoot], client);
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		client.SendNotificationHandler = async (method, _, cancellationToken) =>
-		{
-			if (string.Equals(method, "textDocument/didChange", StringComparison.Ordinal))
-				await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);
-		};
+		await OpenAndStartARunningUpdateAsync(provider, client).ConfigureAwait(false);
 
-		provider.OpenDocument(s_filePath, Content);
-		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
-
-		provider.UpdateDocument(s_filePath, UpdatedContent);
-
-		Assert.IsTrue(
-			await TestPolling
-				.ForConditionAsync(
-					() => client.GetAttemptedNotificationMethodNames().Contains("textDocument/didChange", StringComparer.Ordinal),
-					s_waitTimeout
-				)
-				.ConfigureAwait(false),
-
-			$"Expected the change to reach the connection. Attempted notifications: {string.Join(", ", client.GetAttemptedNotificationMethodNames())}"
-		);
-
-		// The open cancels the running update after the tracker committed its content. The canceled send must
-		// invalidate the tracked synchronization so the open re-mirrors the document instead of trusting a server
-		// copy that never received the change.
+		// The open cancels the running update after the tracker committed its content. The server holds the document
+		// and may hold the change, so the open sends the whole text as a change, even though it equals the
+		// committed text, and the document is never opened a second time.
 		provider.OpenDocument(s_filePath, UpdatedContent);
 
-		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
+
+		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didChange");
+		JsonElement change = parameters.GetProperty("contentChanges")[0];
+
+		Assert.AreEqual(UpdatedContent, change.GetProperty("text").GetString());
+		Assert.IsFalse(change.TryGetProperty("range", out _));
+		Assert.AreEqual(3, parameters.GetProperty("textDocument").GetProperty("version").GetInt32());
+
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
+		Assert.Contains(s_filePath, host.InvalidatedPaths);
+	}
+
+	[TestMethod]
+	public async Task CloseOfTheLastLease_WhileAnUpdateIsRunning_SendsTheCloseAfterTheCanceledChange()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false };
+		using var host = new LanguageServerFeatureProviderTestHost([s_workspaceRoot], client);
+
+		LanguageServerFeatureProvider provider = host.Provider;
+
+		await OpenAndStartARunningUpdateAsync(provider, client).ConfigureAwait(false);
+
+		// The close cancels the running update. The canceled change leaves the server copy open, so the close reaches it.
+		provider.CloseDocument(s_filePath);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout).ConfigureAwait(false));
 
 		Assert.AreEqual(
-			UpdatedContent,
-			client.GetLastNotificationParameters("textDocument/didOpen").GetProperty("textDocument").GetProperty("text").GetString()
+			new Uri(s_filePath).AbsoluteUri,
+			client.GetLastNotificationParameters("textDocument/didClose").GetProperty("textDocument").GetProperty("uri").GetString()
 		);
 
-		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didChange"));
-		Assert.Contains(s_filePath, host.InvalidatedPaths);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didClose"], client.GetSentMethodNames());
 	}
 
 	[TestMethod]
@@ -997,6 +1004,34 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		);
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+	}
+
+	/// <summary>Opens the document, then holds the first change the client is asked to send until a cancellation aborts it.</summary>
+	private static async Task OpenAndStartARunningUpdateAsync(LanguageServerFeatureProvider provider, FakeLanguageServerClient client)
+	{
+		int changeAttempts = 0;
+
+		client.SendNotificationHandler = async (method, _, cancellationToken) =>
+		{
+			if (string.Equals(method, "textDocument/didChange", StringComparison.Ordinal) && Interlocked.Increment(ref changeAttempts) == 1)
+				await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);
+		};
+
+		provider.OpenDocument(s_filePath, Content);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
+
+		provider.UpdateDocument(s_filePath, UpdatedContent);
+
+		Assert.IsTrue(
+			await TestPolling
+				.ForConditionAsync(
+					() => client.GetAttemptedNotificationMethodNames().Contains("textDocument/didChange", StringComparer.Ordinal),
+					s_waitTimeout
+				)
+				.ConfigureAwait(false),
+
+			$"Expected the change to reach the connection. Attempted notifications: {string.Join(", ", client.GetAttemptedNotificationMethodNames())}"
+		);
 	}
 
 	public required TestContext TestContext { get; set; }

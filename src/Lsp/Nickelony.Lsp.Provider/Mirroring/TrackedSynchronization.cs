@@ -1,9 +1,14 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Marks the server mirror of a tracked document as stale and announces it to the features.</summary>
+/// <summary>Marks the server mirror of a tracked document as stale after a failed send and announces it to the features.</summary>
+/// <remarks>
+/// A send that fails across a connection boundary closes the tracked record, because the new session never saw the document, so the next
+/// synchronization opens it. A send that a cancellation aborts on a live connection leaves the record open with unknown content, because the server
+/// holds the document and may hold the change: the next synchronization sends the whole text, and a close still sends <c>textDocument/didClose</c>.
+/// </remarks>
 internal static class TrackedSynchronization
 {
-	/// <summary>Marks one document's tracked state as not mirrored to the server, and announces the invalidation.</summary>
+	/// <summary>Marks one document's tracked state as closed on the server, and announces the invalidation.</summary>
 	/// <remarks>
 	/// Unlike <see cref="ProviderLifecycleCoordinator.MarkConnectionUnavailable"/> this only touches tracked state, so callers can run
 	/// it while the per-document lane is still held. That keeps the invalidation ordered before any operation queued behind a failed send,
@@ -16,6 +21,16 @@ internal static class TrackedSynchronization
 		// It waits for the failed update to complete, so it observes the invalidated state and reopens the
 		// document; canceling it would drop that recovery.
 		documents.InvalidateServerSynchronization(filePath);
+		signals.Invalidated(filePath);
+	}
+
+	/// <summary>Marks the text the server holds for one document as unknown, and announces the invalidation.</summary>
+	/// <remarks>
+	/// The mark lands while the lane is held, as <see cref="Invalidate"/> does, so an operation queued behind the canceled send observes it.
+	/// </remarks>
+	internal static void MarkContentUnknown(MirroredDocumentTracker documents, DocumentSignals signals, string filePath)
+	{
+		documents.MarkServerContentUnknown(filePath);
 		signals.Invalidated(filePath);
 	}
 }

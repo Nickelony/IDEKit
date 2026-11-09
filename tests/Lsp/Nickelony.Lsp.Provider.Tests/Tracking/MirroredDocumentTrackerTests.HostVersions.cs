@@ -114,6 +114,24 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
+	public void Synchronize_AfterMarkServerContentUnknown_KeepsTheHostVersionOfTheTextItSendsAgain()
+	{
+		string filePath = TestPaths.Script("host-versions-unknown.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		Assert.IsTrue(tracker.MarkServerContentUnknown(filePath));
+
+		DocumentSynchronizationDirective? resend = tracker.Synchronize(filePath, "return 1");
+
+		Assert.AreEqual(DocumentSynchronizationKind.Change, resend?.Kind);
+		Assert.AreEqual(2, resend?.Document.Version);
+		Assert.AreEqual(10L, tracker.GetHostVersion(filePath, version: 2));
+		Assert.AreEqual(10L, tracker.GetHostVersion(filePath, version: 1));
+	}
+
+	[TestMethod]
 	public void Synchronize_AClosedDocumentTheHostReopensWithOtherText_StatesTheVersionOfTheNewText()
 	{
 		string filePath = TestPaths.Script("host-versions-reopened.ext");

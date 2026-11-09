@@ -265,8 +265,11 @@ passes the call on.
   `DocumentRequestReleaseRunner` releases the request leases. `DocumentRenameCoordinator` renames a tracked
   document and its server copy to a new path, and `DocumentRestartReplayRunner` reopens the tracked documents
   after a restart.
-- A failed send invalidates the tracked server copy through `TrackedSynchronization`, so the next synchronization
-  reopens the document.
+- A send that fails with an `IOException` or `ObjectDisposedException` marks the tracked record closed through
+  `TrackedSynchronization`, because the new session never saw the document, so the next synchronization opens it
+  again. A send that a cancellation aborts leaves the record open with unknown content, because the server holds
+  the document and may hold the canceled change: the next synchronization sends the whole text as a change, even
+  when it equals the tracked text, and a close still sends `textDocument/didClose`.
 - `DiagnosticsSource` and `SemanticTokensSource` react to those signals through the
   `IServerPayloadRefresher` contract, and each runs its refreshes through a `PerDocumentRequestCoordinator`. The
   diagnostics source keeps the mapping of a published payload and hands its pull side to a
@@ -661,8 +664,8 @@ first rejects a stale payload. Semantic tokens pass the last two stages.
 4. `VersionFencedCache` rejects a payload older than the cached version, and stores an unversioned
    payload only while no version is cached.
 
-A rejected payload raises no `DiagnosticsUpdated`. `InvalidateServerSynchronization` resets the cached versions, so
-the next payload is accepted whatever version it reports. An unchanged pull report advances the stored result
+A rejected payload raises no `DiagnosticsUpdated`. `InvalidateServerSynchronization` and `MarkServerContentUnknown`
+reset the cached versions, so the next payload is accepted whatever version it reports. An unchanged pull report advances the stored result
 id only while the tracked version still equals the snapshot version.
 
 ### Request leases, deferred closes, and restart replay
