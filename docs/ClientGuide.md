@@ -271,8 +271,8 @@ await using var client = new LanguageServerClient(
   at a time in the order the server sent the requests, because two edits applied at once can interleave on one
   document, and a call that waits for the one before it is canceled with its token. The hook runs while later edits
   wait, so it must not wait on a server request whose answer needs another `workspace/applyEdit`, such as a
-  `workspace/executeCommand` sent from the hook; such a wait holds until the server cancels the request or the client
-  is disposed.
+  `workspace/executeCommand` sent from the hook; such a wait holds until the server cancels the request, the connection
+  ends or the client is disposed.
 - A `ShowMessageRequest` answer that names none of the offered actions counts as no choice.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.

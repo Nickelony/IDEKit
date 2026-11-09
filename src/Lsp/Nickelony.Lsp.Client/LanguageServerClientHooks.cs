@@ -46,7 +46,7 @@ public sealed class LanguageServerClientHooks
 	/// refuses an edit outside it. A hook that throws is logged, and the server is told only what an unset hook tells it: that the client
 	/// did not apply the edit. The hook runs while later edits wait, so it must not wait on a server request whose answer
 	/// needs another <c>workspace/applyEdit</c>, such as <c>workspace/executeCommand</c> sent from the hook; such a wait holds until the server
-	/// cancels the request or the client is disposed.
+	/// cancels the request, the connection ends or the client is disposed.
 	/// </remarks>
 	public Func<ApplyWorkspaceEditParams, CancellationToken, Task<ApplyWorkspaceEditResponse>>? ApplyWorkspaceEdit { get; init; }
 }
