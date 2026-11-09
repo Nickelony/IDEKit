@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Keeps the state of one workspace in named files of a state folder, and keys the documents of the workspace.</summary>
 /// <remarks>
-/// A file is read and written whole. A typed read fails when the content does not decode as the document,
-/// and an update then stops and leaves the file. A document that is read back drops the members its type does not declare, so a host that evolves
+/// A file is read and written whole. A typed read fails when the content does not decode as the document, and an update then stops
+/// and leaves the file. With the default contract, a document that is read back drops the members its type does not declare, so a host that evolves
 /// a file puts a version in the document and treats a version it does not know as a failed read. Every member is safe to call from any thread.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md">workspace state guide</see> describes the places
 /// of the state folder, the limits of concurrent writes and the recovery copy.

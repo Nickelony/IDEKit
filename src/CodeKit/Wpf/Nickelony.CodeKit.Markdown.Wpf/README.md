@@ -8,9 +8,9 @@ pipeline and emits tooltip-shaped WPF content or a `FlowDocument`.
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 It targets `net8.0-windows` (WPF) and depends on `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor`,
-`Nickelony.CodeKit.Text` and the neutral `Nickelony.CodeKit.Markdown` package (the Markdig parse, the UI-framework-neutral
-content model, and the render theme and options). It references `Microsoft.Extensions.Logging.Abstractions` for the
-optional logger.
+`Nickelony.CodeKit.Text` and the neutral `Nickelony.CodeKit.Markdown` package (the Markdig parse, the
+engine-neutral content model, and the render theme and options). It references
+`Microsoft.Extensions.Logging.Abstractions` for the optional logger.
 
 ## Getting started
 

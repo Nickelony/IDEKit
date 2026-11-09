@@ -647,7 +647,8 @@ of the samples does, and take an optional version so an edit fails when the docu
 - **What steers an agent.** An agent obeys what it reads, and a document, a command answer or a description can tell it
   to run something. A narrow reach is the defense, because a hostile text can ask only for what the rule exposes.
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
-  machine cannot reach it. The pipe refuses other users, and the bridge refuses interactive commands and presets.
+  machine cannot reach it. The pipe refuses other users (on Windows, apart from the Administrators group
+  when the host is elevated), and the bridge refuses interactive commands and presets.
 - **What it does not stop.** A process of the same user, such as malware, can connect and run what an agent can, and
   a token would not change that, because the same user can read the file that holds it.
 - **What to do about it.** Keep a command that must not run unattended out of the rule, or declare it `Interactive`.

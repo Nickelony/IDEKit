@@ -132,7 +132,8 @@ An override may shadow only a remappable command's default, and the [context rul
 contexts it shadows the default in. A loaded document obeys the same rules, including when a preserved
 entry's command becomes cataloged, so a document can never win a chord the catalog refuses to give it.
 
-The constructor throws `InvalidOperationException` when a loaded document cannot be applied:
+The `KeyBindingService` constructor throws `InvalidOperationException` when a loaded document cannot be
+applied:
 
 - The document has two entries for one command.
 - Two entries claim the same chord in co-active contexts.

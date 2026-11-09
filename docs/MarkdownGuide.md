@@ -2,7 +2,7 @@
 
 `Nickelony.CodeKit.Markdown.Wpf` (WPF) and `Nickelony.CodeKit.Markdown.Avalonia` (Avalonia) render
 Markdown inside an editor for a host. Both are a static facade over the neutral `Nickelony.CodeKit.Markdown`
-package (the Markdig parse and the UI-framework-neutral content model) and emit that model into their engine's
+package (the Markdig parse and the engine-neutral content model) and emit that model into their engine's
 controls.
 
 The wiring reads the same in either binding; the divergences are noted where they are real. The tier model

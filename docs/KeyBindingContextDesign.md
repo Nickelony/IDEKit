@@ -73,8 +73,9 @@ TryGetCommandId(chord, "geometry") -> probe ("geometry", chord); if miss, probe 
 The order decides one asymmetric case. A context-scoped command's override, under
 `KeyBindingConflictPolicy.Replace` or in a loaded document, may shadow a remappable always-active default.
 Both claims stay in the map: the token probe finds the override in its own context, and the default still
-dispatches, and `GetBindings` still reports it, in every other context. The reverse is refused: an always-active override never displaces a context-scoped binding,
-because that binding's command would become unreachable in its own context.
+dispatches, and `GetBindings` still reports it, in every other context. The reverse is refused: an
+always-active override never displaces a context-scoped binding, because that binding's command would become
+unreachable in its own context.
 
 `IsChordPrefix(chord, token, predicate)` uses the same two buckets, except that it does not offer the
 predicate an always-active command whose every chord under the prefix the token's context claims, because

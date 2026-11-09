@@ -3,7 +3,7 @@
 	<members>
 		<member name="MarkdownEmitters.Remarks">
 			<para>
-			  The Markdig parse and the toolkit-neutral mapping decisions live in the engine-neutral <see cref="MarkdownDocumentModelBuilder" />,
+			  The Markdig parse and the mapping decisions live in the engine-neutral <see cref="MarkdownDocumentModelBuilder" />,
 			  and the layout decisions (spacing, heading size, list markers, spacing suppression, table structure)
 			  live in the render plan that <see cref="MarkdownRenderPlanner" /> builds from the model.
 			  This emitter only resolves the toolkit concerns (fonts, brushes, element types) while it walks that plan, and code blocks are delegated

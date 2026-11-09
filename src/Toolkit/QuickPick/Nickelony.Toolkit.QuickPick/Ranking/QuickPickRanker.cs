@@ -135,7 +135,7 @@ internal static class QuickPickRanker
 		out IReadOnlyList<MatchRange> descriptionRanges
 	)
 	{
-		// A range list exists only once a word matched into it, so a rejected item allocates none.
+		// A range list is allocated only once a word matches into it, so an item no word matches allocates none.
 		List<MatchRange>? inLabel = null;
 		List<MatchRange>? inDescription = null;
 
