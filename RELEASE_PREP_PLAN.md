@@ -283,5 +283,13 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   nuspecs of Toolkit.Commands, CodeKit.Editor.Wpf, CodeKit.Editor.Avalonia, Lsp.Client and KeyBindings.Avalonia name
   every in-repo dependency as `[1.0.0-preview.50]`, bound the engines below the next major, and carry the README and the
   icon.
-- [ ] **8.2** tomb-gate4 moves to `1.0.0-preview.50` on a new branch: the edits of `temp/healthcheck/adopter.md` and the
+- [x] **8.2** tomb-gate4 moves to `1.0.0-preview.50` on a new branch: the edits of `temp/healthcheck/adopter.md` and the
   adopter list of `HANDOFF.md` are applied, and its solution builds and its tests pass.
+  Status: branch `Nickelony/Toolkit-preview.50` of tomb-gate4, uncommitted. `Tomb Editor.sln` builds with 0 errors against
+  the preview.50 feed; TombLib.Tests passes 940 and TombEditor.Tests 368 (0 failed, 0 skipped). Edits: the version pins;
+  `StateUnknown` in `TextWorkspaceEditApplier` and its test; `ProcessRunOutcome.StartFailed` handled in `ScriptCompiler`,
+  `NGCompiler` and `TR4Compiler`, with a fake-runner test for each; `UiDispatcher.FromCurrent()` captured once at
+  composition. Left undone: the `ApproximateMatcher` replacement of `Levenshtein` (it needs a new package reference in
+  four projects, and `FormSearch` would rank an empty name differently because the old end index was the query length
+  there); the `FileWatcherStartOutcome` and `CommandRunOutcome` `Unknown` members, `CancelPendingChord`, the quick pick
+  and the command id limit need no edit because tomb-gate4 uses none of them.
