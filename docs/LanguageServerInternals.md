@@ -583,6 +583,9 @@ connection boundary, `RequestAttemptRunner` sends one attempt under its own time
     already have acted on the first.
 - The document-request pipeline, the completion-item resolve, and the semantic-token and pull-diagnostics
   requests all route through it, sharing the same policy.
+- `ResolveRunner` is the shared skeleton of the code-action, completion-item and workspace-symbol resolves: it sends
+  the request, adopts the answer only while the connection that listed the item is still active, and returns the
+  unresolved item for every other outcome except the caller's cancellation.
 - A server-side rejection is deterministic and is not retried.
 - A response payload that cannot be deserialized as the expected type is logged and reported as the fallback value
   instead of leaking the serializer fault.

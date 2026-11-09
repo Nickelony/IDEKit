@@ -57,52 +57,43 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 		if (!client.NegotiatedCapabilities.SupportsCompletionResolve || client.ConnectionGeneration != connectionGeneration)
 			return unresolvedItem;
 
-		try
-		{
-			CompletionItemPayload? resolvedItem = await requestRunner
-				.SendAsync<CompletionItemPayload?>(
-					method: LspMethodNames.CompletionResolve,
-					parameters: itemPayload,
-					fallbackValue: null,
-					cancellationToken
-				)
-				.ConfigureAwait(false);
+		return await ResolveRunner
+			.RunAsync<CompletionItemPayload, CompletionItem>(
+				requestRunner,
+				method: LspMethodNames.CompletionResolve,
+				parameters: itemPayload,
+				unresolvedItem,
+				isListingConnectionActive: () => client.ConnectionGeneration == connectionGeneration,
 
-			// A connection that changed while the server computed the answer, or that the request was retried on, never saw the data it was listed by.
-			if (resolvedItem is not null && client.ConnectionGeneration == connectionGeneration)
-			{
-				// The resolved payload's text edits are offset-mapped against the content the completion request
-				// captured. If the tracked document has moved on since, those offsets do not describe the current
-				// text, so the edit fields are dropped before parsing and only the content fields are adopted, rather
-				// than committing text at stale offsets.
-				CompletionItemPayload payloadToParse = context.Documents.HoldsContent(filePath, content)
-					? resolvedItem
-					: resolvedItem with
-					{
-						TextEdit = null,
-						AdditionalTextEdits = null,
-					};
+				adopt: resolvedItem =>
+				{
+					// The resolved payload's text edits are offset-mapped against the content the completion request
+					// captured. If the tracked document has moved on since, those offsets do not describe the current
+					// text, so the edit fields are dropped before parsing and only the content fields are adopted, rather
+					// than committing text at stale offsets.
+					CompletionItemPayload payloadToParse = context.Documents.HoldsContent(filePath, content)
+						? resolvedItem
+						: resolvedItem with
+						{
+							TextEdit = null,
+							AdditionalTextEdits = null,
+						};
 
-				CompletionItem? parsedItem = CompletionResponseParser.ParseItem(payloadToParse, priorityRank, content);
+					return CompletionResponseParser.ParseItem(payloadToParse, priorityRank, content) is { } parsedItem
+						? unresolvedItem.WithResolvedContent(parsedItem)
+						: null;
+				},
 
-				if (parsedItem is not null)
-					return unresolvedItem.WithResolvedContent(parsedItem);
-			}
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception exception)
-		{
-			context.Logger.LogWarning(
-				exception,
-				"Failed to resolve {DisplayName} completion item '{Label}'; falling back to the unresolved item.",
-				context.ProviderDisplayName,
-				context.CutServerText(unresolvedItem.Label)
-			);
-		}
+				logFailure: exception =>
+					context.Logger.LogWarning(
+						exception,
+						"Failed to resolve {DisplayName} completion item '{Label}'; falling back to the unresolved item.",
+						context.ProviderDisplayName,
+						context.CutServerText(unresolvedItem.Label)
+					),
 
-		return unresolvedItem;
+				cancellationToken
+			)
+			.ConfigureAwait(false);
 	}
 }

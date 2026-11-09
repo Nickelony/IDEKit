@@ -69,44 +69,38 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 			return symbol;
 		}
 
-		try
-		{
-			(bool succeeded, WorkspaceSymbolPayload? resolved) = await requestRunner
-				.SendOutcomeAsync<WorkspaceSymbolPayload?>(LspMethodNames.WorkspaceSymbolResolve, offer.Payload, cancellationToken)
-				.ConfigureAwait(false);
+		return await ResolveRunner
+			.RunAsync<WorkspaceSymbolPayload, WorkspaceSymbol>(
+				requestRunner,
+				method: LspMethodNames.WorkspaceSymbolResolve,
+				parameters: offer.Payload,
+				unresolvedItem: symbol,
+				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
 
-			// A connection that changed while the server computed the answer, or that the request was retried on, never saw the data it was minted by.
-			if (!succeeded || resolved is null || offer.ConnectionGeneration != client.ConnectionGeneration)
-				return symbol;
+				adopt: resolved =>
+					// An answer without a range gains the host nothing, so the symbol the user chose stays as it was.
+					WorkspaceSymbolResponseParser.ParseResolved(
+						resolved,
+						offer,
+						logger: context.Logger,
+						authority: context.Options.FileUriAuthority,
+						maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+					)
+						is { Location.Range: not null } resolvedSymbol
+						? resolvedSymbol
+						: null,
 
-			// An answer without a range gains the host nothing, so the symbol the user chose stays as it was.
-			return
-				WorkspaceSymbolResponseParser.ParseResolved(
-					resolved,
-					offer,
-					logger: context.Logger,
-					authority: context.Options.FileUriAuthority,
-					maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
-				)
-					is { Location.Range: not null } resolvedSymbol
-				? resolvedSymbol
-				: symbol;
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception exception)
-		{
-			context.Logger.LogWarning(
-				exception,
-				"Failed to resolve {DisplayName} workspace symbol '{Name}'; falling back to the unresolved symbol.",
-				context.ProviderDisplayName,
-				context.CutServerText(symbol.Name)
-			);
+				logFailure: exception =>
+					context.Logger.LogWarning(
+						exception,
+						"Failed to resolve {DisplayName} workspace symbol '{Name}'; falling back to the unresolved symbol.",
+						context.ProviderDisplayName,
+						context.CutServerText(symbol.Name)
+					),
 
-			return symbol;
-		}
+				cancellationToken
+			)
+			.ConfigureAwait(false);
 	}
 
 	private async Task<bool> EnsureStartedAsync(CancellationToken cancellationToken)

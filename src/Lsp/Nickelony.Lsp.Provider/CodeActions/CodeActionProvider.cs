@@ -106,82 +106,71 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			return action;
 		}
 
-		try
+		return await ResolveRunner
+			.RunAsync<CodeActionPayload, CodeAction>(
+				requestRunner,
+				method: LspMethodNames.CodeActionResolve,
+				parameters: offer.Payload,
+				unresolvedItem: action,
+				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
+				adopt: resolved => ParseResolved(resolved, offer, client, action),
+
+				logFailure: exception =>
+					context.Logger.LogWarning(
+						exception,
+						"Failed to resolve {DisplayName} code action '{Title}'; falling back to the unresolved action.",
+						context.ProviderDisplayName,
+						context.CutServerText(action.Title)
+					),
+
+				cancellationToken,
+
+				logConnectionChanged: () =>
+					context.Logger.LogDebug(
+						"Discarding the resolution of code action '{Title}' because the connection changed while the server computed it.",
+						context.CutServerText(action.Title)
+					)
+			)
+			.ConfigureAwait(false);
+	}
+
+	private CodeAction? ParseResolved(CodeActionPayload resolved, CodeActionOffer offer, ILanguageServerClient client, CodeAction action)
+	{
+		// The edit of the answer addresses the offered text, and the document can change while the server computes it.
+		if (!DocumentHolds(offer))
 		{
-			CodeActionPayload? resolved = await requestRunner
-				.SendAsync<CodeActionPayload?>(
-					method: LspMethodNames.CodeActionResolve,
-					parameters: offer.Payload,
-					fallbackValue: null,
-					cancellationToken
-				)
-				.ConfigureAwait(false);
-
-			if (resolved is null)
-				return action;
-
-			// A connection that changed while the server computed the answer, or that the request was retried on, never saw the data it was offered by.
-			if (offer.ConnectionGeneration != client.ConnectionGeneration)
-			{
-				context.Logger.LogDebug(
-					"Discarding the resolution of code action '{Title}' because the connection changed while the server computed it.",
-					context.CutServerText(action.Title)
-				);
-
-				return action;
-			}
-
-			// The edit of the answer addresses the offered text, and the document can change while the server computes it.
-			if (!DocumentHolds(offer))
-			{
-				context.Logger.LogDebug(
-					"Discarding the resolution of code action '{Title}' because '{DocumentId}' changed while the server computed it.",
-					context.CutServerText(action.Title),
-					offer.DocumentId
-				);
-
-				return action;
-			}
-
-			CodeAction? resolvedAction = CodeActionResponseParser.ParseResolved(
-				resolved,
-				offer,
-				capabilities: client.NegotiatedCapabilities,
-				pathComparison: context.Options.PathComparison,
-				logger: context.Logger,
-				hostVersionOf: context.Documents.GetHostVersion,
-				authority: context.Options.FileUriAuthority,
-				maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+			context.Logger.LogDebug(
+				"Discarding the resolution of code action '{Title}' because '{DocumentId}' changed while the server computed it.",
+				context.CutServerText(action.Title),
+				offer.DocumentId
 			);
 
-			if (resolvedAction is null)
-				return action;
+			return null;
+		}
 
-			// An offer whose document cannot be normalized names no requested document, so the resolved action stays as the server described it.
-			return LocalPath.TryNormalize(offer.DocumentId, out string offerFilePath)
-				? RequestedDocumentIdReplacer.Replace(
-					actions: [resolvedAction],
-					requestDocumentId: offer.DocumentId,
-					requestFilePath: offerFilePath,
-					pathComparison: context.Options.PathComparison
-				)[0]
-				: resolvedAction;
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception exception)
-		{
-			context.Logger.LogWarning(
-				exception,
-				"Failed to resolve {DisplayName} code action '{Title}'; falling back to the unresolved action.",
-				context.ProviderDisplayName,
-				context.CutServerText(action.Title)
-			);
+		CodeAction? resolvedAction = CodeActionResponseParser.ParseResolved(
+			resolved,
+			offer,
+			capabilities: client.NegotiatedCapabilities,
+			pathComparison: context.Options.PathComparison,
+			logger: context.Logger,
+			hostVersionOf: context.Documents.GetHostVersion,
+			authority: context.Options.FileUriAuthority,
+			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+		);
 
-			return action;
-		}
+		if (resolvedAction is null)
+			return null;
+
+		// An offer whose document cannot be normalized names no requested document, so the resolved action stays as the server described it.
+		return LocalPath.TryNormalize(offer.DocumentId, out string offerFilePath)
+			? RequestedDocumentIdReplacer.Replace(
+				actions: [resolvedAction],
+				requestDocumentId: offer.DocumentId,
+				requestFilePath: offerFilePath,
+				pathComparison: context.Options.PathComparison
+			)[0]
+			: resolvedAction;
 	}
 
 	/// <inheritdoc/>

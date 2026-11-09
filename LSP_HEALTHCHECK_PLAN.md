@@ -93,7 +93,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   `JsonDocument` built only to skip a value with `reader.Skip()`; delete the two unreachable null-URI checks; mark
   `WorkspaceConfigurationItemPayload.IsMalformed` `[JsonIgnore]`. Add a full-JSON test of a `CodeActionPayload` written
   for `codeAction/resolve`.
-- [ ] **2.6 (A2)** Extract the resolve skeleton of `CodeActionProvider`, `CompletionItemResolver` and
+- [x] **2.6 (A2)** Extract the resolve skeleton of `CodeActionProvider`, `CompletionItemResolver` and
   `WorkspaceSymbolProvider` (generation check, send, re-check, cancellation passes, other faults logged and the item
   returned unresolved) into one internal helper in `Pipeline/`.
 - [ ] **2.7 (N1, P2)** Rename `SignatureHelpPayloadParser` to `SignatureHelpResponseParser`. Completion and code actions
