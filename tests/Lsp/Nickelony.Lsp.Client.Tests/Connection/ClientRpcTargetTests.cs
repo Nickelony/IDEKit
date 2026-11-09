@@ -416,11 +416,7 @@ public sealed class ClientRpcTargetTests
 		fixture.Target.LogMessage(new WindowMessageParams(MessageType.Information, "0123456789-and-the-rest"));
 
 		Assert.Contains(
-			log =>
-				log.StartsWith("Info|[LS window/logMessage] 0123456789 [cut: 23 characters, ", StringComparison.Ordinal)
-				&& log.Contains(nameof(LanguageServerOutputOptions.MaxLoggedTextCharacters) + " is 10]", StringComparison.Ordinal)
-				&& !log.Contains("and-the-rest", StringComparison.Ordinal),
-
+			log => log == "Info|[LS window/logMessage] 0123456789 [cut: 23 characters]|",
 			fixture.Logger.Logs,
 			string.Join(Environment.NewLine, fixture.Logger.Logs)
 		);

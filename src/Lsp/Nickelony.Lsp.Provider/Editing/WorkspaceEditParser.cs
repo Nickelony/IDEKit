@@ -150,7 +150,7 @@ internal static class WorkspaceEditParser
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a change-map URI could not be resolved to a local file path (uri: '{Uri}').",
-					LoggedServerText.Cut(uri, maxLoggedTextCharacters)
+					TextTruncator.Truncate(uri, maxLoggedTextCharacters)
 				);
 
 				return false; // Fail closed so an unresolvable target cannot produce a partial edit.
@@ -183,10 +183,10 @@ internal static class WorkspaceEditParser
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because it contains unsupported resource operation '{Kind}' (uri: '{Uri}', oldUri: '{OldUri}', newUri: '{NewUri}').",
-					LoggedServerText.Cut(documentChange.Kind, maxLoggedTextCharacters),
-					LoggedServerText.Cut(documentChange.Uri, maxLoggedTextCharacters) ?? string.Empty,
-					LoggedServerText.Cut(documentChange.OldUri, maxLoggedTextCharacters) ?? string.Empty,
-					LoggedServerText.Cut(documentChange.NewUri, maxLoggedTextCharacters) ?? string.Empty
+					TextTruncator.Truncate(documentChange.Kind, maxLoggedTextCharacters),
+					TextTruncator.Truncate(documentChange.Uri, maxLoggedTextCharacters) ?? string.Empty,
+					TextTruncator.Truncate(documentChange.OldUri, maxLoggedTextCharacters) ?? string.Empty,
+					TextTruncator.Truncate(documentChange.NewUri, maxLoggedTextCharacters) ?? string.Empty
 				);
 
 				return false; // Resource operations cannot be represented by the shared edit model (see WorkspaceEdit), so fail closed.
@@ -196,7 +196,7 @@ internal static class WorkspaceEditParser
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a document-change URI could not be resolved to a local file path (uri: '{Uri}').",
-					LoggedServerText.Cut(documentChange.TextDocument?.Uri, maxLoggedTextCharacters) ?? string.Empty
+					TextTruncator.Truncate(documentChange.TextDocument?.Uri, maxLoggedTextCharacters) ?? string.Empty
 				);
 
 				return false; // Fail closed so an unresolvable target cannot produce a partial edit.

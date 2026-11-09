@@ -11,14 +11,8 @@ public sealed class LoggedServerTextTests
 	}
 
 	[TestMethod]
-	public void Cut_TextPastTheBound_KeepsTheBoundAndStatesTheLengths()
-	{
-		string cut = LoggedServerText.Cut("abcdefghijkl", maximum: 5)!;
-
-		Assert.StartsWith("abcde [cut: 12 characters, ", cut);
-		Assert.Contains(nameof(LanguageServerOutputOptions.MaxLoggedTextCharacters) + " is 5]", cut);
-		Assert.DoesNotContain("abcdef", cut);
-	}
+	public void Cut_TextPastTheBound_KeepsTheBoundAndStatesTheLength() =>
+		Assert.AreEqual("abcde [cut: 12 characters]", LoggedServerText.Cut("abcdefghijkl", maximum: 5));
 
 	[TestMethod]
 	public void Cut_BetweenTheHalvesOfASurrogatePair_KeepsNeitherHalf()

@@ -300,9 +300,8 @@ finds no highlighting is reported at debug level. A failed block is reported onc
 message and the exception attached, so a host learns which block degraded; a failure of the whole content has an
 event of its own.
 
-A log line that repeats text from a server, such as the target of a hyperlink that failed to open, is cut at the
-bound of the internal `LoggedServerText.MaxLoggedTextCharacters` and ends with `[cut: N characters]`, so a long
-target cannot grow the log.
+A log line that repeats text from a server, such as the target of a hyperlink that failed to open, is cut at
+`TextTruncator.DefaultMaxLoggedCharacters` and ends with `[cut: N characters]`, so a long target cannot grow the log.
 
 Without a logger these failures are not reported, and a rendering failure still falls back to plain text.
 Event ids follow the [log event ids](ArchitectureGuide.md#log-event-ids) registry.

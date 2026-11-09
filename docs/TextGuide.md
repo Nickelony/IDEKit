@@ -27,6 +27,8 @@ types of every other area document themselves.
   throws `ArgumentNullException`.
 - **`LineTerminatorNormalizer` returns the original instance** when nothing changed, so a caller detects a no-op
   by reference.
+- **`TextTruncator.Truncate` cuts text for a log line** and appends `[cut: N characters]`, where N is the length of
+  the whole text. The cut never splits a surrogate pair, and a `null` bound keeps the whole text.
 - **Identifier vocabulary**: "identifier" names the feature area, "token" names a resolved span
   (`IdentifierOperations.FindTokenSpan`), and "word" names the caret-adjacent text that is being typed
   (`IdentifierOperations.GetWordEndingAt`).

@@ -133,7 +133,7 @@ public sealed class DiagnosticsSourceTests
 
 		string log = Assert.ContainsSingle(logger.Logs);
 
-		Assert.Contains("MaxLoggedTextCharacters is 20]", log);
+		Assert.Contains(" [cut: 309 characters]", log);
 		Assert.DoesNotContain(new string('u', 100), log);
 	}
 

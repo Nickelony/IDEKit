@@ -43,10 +43,7 @@ public sealed class StandardErrorReaderTests
 		await fixture.StandardErrorReader.Start(session).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
 		Assert.Contains(
-			log =>
-				log.StartsWith("Debug|[LS stderr] 0123456789 [cut: ", StringComparison.Ordinal)
-				&& log.Contains(nameof(LanguageServerOutputOptions.MaxLoggedTextCharacters) + " is 10]", StringComparison.Ordinal),
-
+			log => log.StartsWith("Debug|[LS stderr] 0123456789 [cut: ", StringComparison.Ordinal) && log.EndsWith(" characters]|", StringComparison.Ordinal),
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);

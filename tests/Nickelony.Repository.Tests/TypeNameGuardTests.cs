@@ -166,7 +166,8 @@ public sealed class TypeNameGuardTests
 		("TextPosition", "Text is the subject: a line and character position in text."),
 		("TextRange", "Text is the subject: an offset span in text."),
 		("TextRunStyle", "Begins with the engine's text run, whose style the type describes."),
-		("TextSnapshot", "Text is the subject: an immutable snapshot of text.")
+		("TextSnapshot", "Text is the subject: an immutable snapshot of text."),
+		("TextTruncator", "Text is the subject: the cut of text to a length.")
 	);
 
 	// A public type whose name begins with "Lsp" names the protocol as a whole, never a server, a session or a library part.

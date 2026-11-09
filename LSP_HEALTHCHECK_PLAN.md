@@ -79,7 +79,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 
 - [x] **2.1 (K1, N3)** Apply D5 to `LanguageServerProfileHooks` and every producer (Lua, Roslyn, samples, tests), the
   baselines and the guides that name the hooks (`LuaGuide`, `ProviderAuthoring`, `ProviderGuide`).
-- [ ] **2.2 (N2, A1)** Apply D6. Add the public helper to `Nickelony.CodeKit.Text` with a direct test and its baseline
+- [x] **2.2 (N2, A1)** Apply D6. Add the public helper to `Nickelony.CodeKit.Text` with a direct test and its baseline
   lines; point the provider parsers, `CodeActionController` and `MarkdownHyperlinkActivator` at it; delete
   `Provider/Logging`, the two CodeKit copies, their tests and the `Provider/Logging` slice-guard row; align the
   Client copy's note; update `ClientGuide`, the internals page and any CodeKit guide that describes the cut.

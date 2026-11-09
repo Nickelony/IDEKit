@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
@@ -27,7 +28,7 @@ public sealed class MarkdownHyperlinkActivatorTests
 		var logger = new RecordingLogger();
 		var options = new MarkdownRenderOptions { OpenHyperlink = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
 
-		string target = "https://example.com/" + new string('a', 10 * LoggedServerText.MaxLoggedTextCharacters);
+		string target = "https://example.com/" + new string('a', 10 * TextTruncator.DefaultMaxLoggedCharacters);
 
 		Assert.IsFalse(MarkdownHyperlinkActivator.TryOpenHyperlink(new Uri(target), options));
 
@@ -35,6 +36,6 @@ public sealed class MarkdownHyperlinkActivatorTests
 
 		Assert.StartsWith("Opening hyperlink 'https://example.com/aaaa", message);
 		Assert.Contains($"[cut: {target.Length} characters]", message);
-		Assert.IsLessThan(LoggedServerText.MaxLoggedTextCharacters + 200, message.Length);
+		Assert.IsLessThan(TextTruncator.DefaultMaxLoggedCharacters + 200, message.Length);
 	}
 }

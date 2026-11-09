@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -110,7 +111,7 @@ internal static class CodeActionResponseParser
 			{
 				logger?.LogWarning(
 					"Ignoring code action '{Title}' because its workspace edit could not be represented.",
-					LoggedServerText.Cut(payload.Title, maxLoggedTextCharacters)
+					TextTruncator.Truncate(payload.Title, maxLoggedTextCharacters)
 				);
 
 				return null;
@@ -125,8 +126,8 @@ internal static class CodeActionResponseParser
 			{
 				logger?.LogDebug(
 					"Ignoring code action '{Title}' because the server does not execute its command '{Command}'.",
-					LoggedServerText.Cut(payload.Title, maxLoggedTextCharacters),
-					LoggedServerText.Cut(commandPayload.Command, maxLoggedTextCharacters)
+					TextTruncator.Truncate(payload.Title, maxLoggedTextCharacters),
+					TextTruncator.Truncate(commandPayload.Command, maxLoggedTextCharacters)
 				);
 
 				return null;

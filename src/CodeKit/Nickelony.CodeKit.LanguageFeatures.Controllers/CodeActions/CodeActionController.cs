@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -442,7 +443,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		// The text is read before anything awaits, so a publication that replaces the actions while the provider works cannot change it.
 		if (OfferedTextOf(action) is not { } offeredText || !EditorHolds(offeredText))
 		{
-			LogStale(_logger, LoggedServerText.Cut(action.Title));
+			LogStale(_logger, CutForLog(action.Title));
 			return CodeActionExecutionOutcome.Stale;
 		}
 
@@ -471,13 +472,13 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			// The user can type while the provider computes the edit, and the edit addresses the text the action was offered for.
 			if (!EditorHolds(offeredText))
 			{
-				LogStale(_logger, LoggedServerText.Cut(action.Title));
+				LogStale(_logger, CutForLog(action.Title));
 				return CodeActionExecutionOutcome.Stale;
 			}
 
 			if (resolved.Edit is null && resolved.Command is null)
 			{
-				LogNotResolved(_logger, LoggedServerText.Cut(action.Title));
+				LogNotResolved(_logger, CutForLog(action.Title));
 				return CodeActionExecutionOutcome.NotResolved;
 			}
 		}
@@ -507,7 +508,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			if (await runner.TryRunAsync(command, cancellationToken).ConfigureAwait(true))
 				return CodeActionExecutionOutcome.Completed;
 
-			LogCommandNotRun(_logger, LoggedServerText.Cut(command.Name), LoggedServerText.Cut(action.Title));
+			LogCommandNotRun(_logger, CutForLog(command.Name), CutForLog(action.Title));
 			return CodeActionExecutionOutcome.CommandFailed;
 		}
 		catch (OperationCanceledException) when (_lifetime.IsDisposed)
@@ -587,6 +588,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
+
+	private static string CutForLog(string text) => TextTruncator.Truncate(text, TextTruncator.DefaultMaxLoggedCharacters);
 
 	private void ClearState()
 	{

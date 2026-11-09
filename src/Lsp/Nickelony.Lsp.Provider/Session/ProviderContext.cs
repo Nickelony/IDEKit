@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -56,7 +57,7 @@ internal sealed class ProviderContext(
 	/// <returns>
 	/// The text to log; it ends with a note of the cut when the text passed <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>.
 	/// </returns>
-	internal string? CutServerText(string? text) => LoggedServerText.Cut(text, Options.ServerOutput.MaxLoggedTextCharacters);
+	internal string? CutServerText(string? text) => TextTruncator.Truncate(text, Options.ServerOutput.MaxLoggedTextCharacters);
 
 	/// <summary>Tries to normalize a caller-supplied document path for one entry point, logging the rejection when the path cannot be used.</summary>
 	/// <param name="filePath">The caller-supplied path.</param>

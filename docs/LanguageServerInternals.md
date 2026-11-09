@@ -134,6 +134,8 @@ A request or a startup attempt that fails with the loss of the connection theref
 A frame failure arrives at the supervisor as the JSON-RPC disconnect that carries it, and a line failure as
 `HandleServerOutputLimit`, which detaches and disposes the session as a disconnect does. Both log at error level.
 `LoggedServerText.Cut` cuts the server text of a log line to `MaxLoggedTextCharacters` and appends the length it cut.
+The provider cuts with `TextTruncator` of `Nickelony.CodeKit.Text`, which writes the same note, because the client
+references no `CodeKit` package.
 
 ### `ConnectionState`
 
@@ -303,7 +305,7 @@ types that the folders name, and `(composition)` holds the facade, the provider 
 compose them. `Watching` stands for the files directly in that folder, and `Watching/Changes` is a folder of its own.
 
 ```text
-ClientCapabilities, Logging, Markup, Ranges
+ClientCapabilities, Markup, Ranges
 Editing
 (root)
 Scheduling, Tracking

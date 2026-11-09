@@ -219,6 +219,7 @@ Nickelony.CodeKit.Text.TextRange.Length.get -> int
 Nickelony.CodeKit.Text.TextRange.Offset.get -> int
 Nickelony.CodeKit.Text.TextRange.TextRange() -> void
 Nickelony.CodeKit.Text.TextRange.TextRange(int offset, int length) -> void
+Nickelony.CodeKit.Text.TextTruncator
 Nickelony.CodeKit.Text.Validation.NumericValidation
 Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer
 Nickelony.CodeKit.Text.WhitespaceScan
@@ -302,6 +303,8 @@ static Nickelony.CodeKit.Text.TextRange.FromBounds(int startOffset, int endOffse
 static Nickelony.CodeKit.Text.TextRange.Normalize(Nickelony.CodeKit.Text.TextRange range, int textLength) -> Nickelony.CodeKit.Text.TextRange?
 static Nickelony.CodeKit.Text.TextRange.operator !=(Nickelony.CodeKit.Text.TextRange left, Nickelony.CodeKit.Text.TextRange right) -> bool
 static Nickelony.CodeKit.Text.TextRange.operator ==(Nickelony.CodeKit.Text.TextRange left, Nickelony.CodeKit.Text.TextRange right) -> bool
+static Nickelony.CodeKit.Text.TextTruncator.DefaultMaxLoggedCharacters.get -> int
+static Nickelony.CodeKit.Text.TextTruncator.Truncate(string? text, int? maxCharacters) -> string?
 static Nickelony.CodeKit.Text.Validation.NumericValidation.Finite(double value, string! parameterName) -> double
 static Nickelony.CodeKit.Text.Validation.NumericValidation.FiniteNonNegative(double value, string! parameterName) -> double
 static Nickelony.CodeKit.Text.Validation.NumericValidation.FinitePositive(double value, string! parameterName) -> double

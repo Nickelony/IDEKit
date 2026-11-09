@@ -958,6 +958,5 @@ and checks once more that its request is still current, so a result that a newer
 
 Controllers accept an optional `Microsoft.Extensions.Logging.ILogger` and default to `NullLogger` when none is
 supplied, so hosts control where request failures are logged. A log line that repeats text from a server, such as the
-title of a code action or the name of its command, is cut at the bound of the internal
-`LoggedServerText.MaxLoggedTextCharacters` and ends with `[cut: N characters]`. Event ids follow the [log event
-ids](ArchitectureGuide.md#log-event-ids) registry.
+title of a code action or the name of its command, is cut at `TextTruncator.DefaultMaxLoggedCharacters` and ends with
+`[cut: N characters]`. Event ids follow the [log event ids](ArchitectureGuide.md#log-event-ids) registry.

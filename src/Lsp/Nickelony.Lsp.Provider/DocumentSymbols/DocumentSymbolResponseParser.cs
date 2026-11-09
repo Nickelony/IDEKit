@@ -83,7 +83,7 @@ internal static class DocumentSymbolResponseParser
 			{
 				logger.LogDebug(
 					"Document symbol '{Name}' carried both a flat location and hierarchical ranges; the flat entry wins.",
-					LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters)
+					TextTruncator.Truncate(payload.Name, maxLoggedTextCharacters)
 				);
 			}
 

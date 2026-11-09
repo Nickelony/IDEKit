@@ -76,8 +76,8 @@ internal static class WorkspaceSymbolResponseParser
 		{
 			logger.LogDebug(
 				"Dropping workspace symbol '{Name}' because its URI '{Uri}' is no local file.",
-				LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters),
-				LoggedServerText.Cut(location.Uri, maxLoggedTextCharacters)
+				TextTruncator.Truncate(payload.Name, maxLoggedTextCharacters),
+				TextTruncator.Truncate(location.Uri, maxLoggedTextCharacters)
 			);
 
 			return null;

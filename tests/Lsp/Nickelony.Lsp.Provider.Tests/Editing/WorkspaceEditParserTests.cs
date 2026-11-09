@@ -330,7 +330,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNull(WorkspaceEditParser.Parse(response, pathComparison: TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
 		Assert.HasCount(1, logger.Logs);
-		Assert.Contains("MaxLoggedTextCharacters is 20]", logger.Logs[0]);
+		Assert.Contains(" [cut: 315 characters]", logger.Logs[0]);
 		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
 	}
 
@@ -352,7 +352,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNull(WorkspaceEditParser.Parse(response, pathComparison: TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
 		Assert.HasCount(1, logger.Logs);
-		Assert.Contains("MaxLoggedTextCharacters is 20]", logger.Logs[0]);
+		Assert.Contains(" [cut: 309 characters]", logger.Logs[0]);
 		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
 
 		using var unboundedLogger = new RecordingLogger(LogLevel.Warning);

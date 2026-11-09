@@ -3,6 +3,10 @@ using System.Globalization;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>Cuts server text to the length that <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/> allows in one log line.</summary>
+/// <remarks>
+/// This package references no <c>CodeKit</c> package, so it keeps its own copy of <c>Nickelony.CodeKit.Text.TextTruncator</c>, and the two write
+/// the same note.
+/// </remarks>
 internal static class LoggedServerText
 {
 	/// <summary>Returns the text unchanged when it fits the bound, and its first characters followed by a note of the cut otherwise.</summary>
@@ -19,9 +23,6 @@ internal static class LoggedServerText
 
 		int kept = char.IsHighSurrogate(text[limit - 1]) ? limit - 1 : limit;
 
-		return string.Create(
-			CultureInfo.InvariantCulture,
-			$"{text.AsSpan(0, kept)} [cut: {text.Length} characters, {nameof(LanguageServerOutputOptions.MaxLoggedTextCharacters)} is {limit}]"
-		);
+		return string.Create(CultureInfo.InvariantCulture, $"{text.AsSpan(0, kept)} [cut: {text.Length} characters]");
 	}
 }
