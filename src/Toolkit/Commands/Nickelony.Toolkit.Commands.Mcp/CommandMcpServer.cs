@@ -3,7 +3,7 @@ using System.IO.Pipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Serves the commands of a catalog to local AI agents as an MCP server, over a pipe that only the current user can open.</summary>
+/// <summary>Serves the commands of a catalog to local AI agents as an MCP server, over a pipe that the current user can open.</summary>
 /// <remarks>
 /// Nothing listens until a host calls <see cref="Start"/>. Each agent gets a session of its own, and a session
 /// that ends leaves the others running. The commands an agent reaches are those of the catalog of the runner that the host's rule exposes,

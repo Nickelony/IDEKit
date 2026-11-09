@@ -55,9 +55,10 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
   way, with JSON arguments, a generated parameter schema and a runner.
 - **Key bindings** - a UI-framework-neutral key-binding catalog with persisted overrides, key dispatch and
   typed-text handling.
-- **Agent bridge** - an MCP server over a pipe that only the current user can open, so a local AI agent lists,
-  describes and runs the commands of a running desktop application, and a host that does not start it exposes
-  nothing.
+- **Agent bridge** - an MCP server over a local pipe that the current user can open, and on Windows the
+  Administrators group too when the application runs elevated ([threat model](docs/CommandsGuide.md#threat-model)),
+  so a local AI agent lists, describes and runs the commands of a running desktop application, and a host that
+  does not start it exposes nothing.
 - **Rebinding and display text** - validated user overrides with a defined precedence order, plus Windows,
   macOS, and Linux display-text formatters that need no UI framework, and WPF and Avalonia input adapters.
 - **Command palette and quick open** - a UI-framework-neutral controller that picks a mode by the typed prefix,

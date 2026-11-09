@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The bridge serves a [`Nickelony.Toolkit.Commands`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md) catalog through the tools `list_commands`, `describe_command` and `run_command`, so an agent's context holds one definition for each tool and none for a command, however many commands the application has. It listens on a named pipe that only the current user can open, opens no TCP port, reaches only the commands a rule of the host exposes, and refuses interactive commands and presets.
+The bridge serves a [`Nickelony.Toolkit.Commands`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md) catalog through the tools `list_commands`, `describe_command` and `run_command`, so an agent's context holds one definition for each tool and none for a command, however many commands the application has. It listens on a named pipe that the current user can open, and on Windows the Administrators group too when the application runs elevated (the [threat model](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#threat-model) lists who can connect), opens no TCP port, reaches only the commands a rule of the host exposes, and refuses interactive commands and presets.
 
 ## Getting started
 

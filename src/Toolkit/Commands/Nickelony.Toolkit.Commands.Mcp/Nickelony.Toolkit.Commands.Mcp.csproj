@@ -3,7 +3,7 @@
 		<RootNamespace>Nickelony.Toolkit.Commands.Mcp</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.Commands.Mcp</AssemblyName>
 		<PackageId>Nickelony.Toolkit.Commands.Mcp</PackageId>
-		<Description>An MCP server that lets a local AI agent list, describe and run the commands of a desktop application, over a named pipe that only the current user can open and a relay the application's own executable provides.</Description>
+		<Description>An MCP server that lets a local AI agent list, describe and run the commands of a desktop application, over a named pipe that the current user, and an elevated administrator on Windows, can open, and a relay the application's own executable provides.</Description>
 		<PackageTags>mcp;model-context-protocol;agents;commands;named-pipe;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
