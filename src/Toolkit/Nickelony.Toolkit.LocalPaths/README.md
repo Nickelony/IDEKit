@@ -32,6 +32,7 @@ A path written in another casing, such as one typed on Windows, fails to open on
 and back:
 
 ```csharp
+string projectFolder = @"C:\Projects\Tomb"; // an example folder that holds maps\Level.map
 string onDisk = LocalPathResolver.Uncached.Resolve(Path.Combine(projectFolder, "maps", "LEVEL.MAP")); // <projectFolder>/Maps/Level.map
 string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");                                       // file:///C:/Maps/Level%201.map
 ```
@@ -40,7 +41,8 @@ string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");                
 
 - **A path must be fully qualified.** A relative path would make its identity depend on the current directory, so `Normalize` throws for it and `TryNormalize` returns `false`.
 - **Normalizing keeps the casing**, so compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`.
-- **The case rule is an assumption.** `ForCurrentPlatform` ignores case on Windows and macOS and never probes the volume, so every component that compares paths needs the same policy.
+- **The case rule is an assumption.** `ForCurrentPlatform` ignores case on Windows and macOS and never probes the volume, so a case-sensitive volume on Windows or a case-insensitive one on Linux compares by the wrong rule.
+- **Components share one policy.** Pass the same `LocalPathComparisonPolicy` to every component that compares paths, because two rules disagree about which documents are open.
 - **A remote `file:` authority is not a local path.** `TryGetPath` returns `false` for it unless the host passes `FileUriAuthorityPolicy.AllowRemote`.
 
 The [local paths guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md) owns the case policy, the identity rule, the resolver and the URI rules.
