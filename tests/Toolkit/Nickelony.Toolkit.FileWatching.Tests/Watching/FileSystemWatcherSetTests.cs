@@ -240,7 +240,7 @@ public sealed class FileSystemWatcherSetTests
 
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 
-		Assert.IsFalse(fixture.HasChange(newPath, FileChangeKind.Created), "A path outside the watched set is never forwarded.");
+		Assert.IsFalse(fixture.HasAnyChange(newPath), "A path outside the watched set is never forwarded.");
 	}
 
 	[TestMethod]
@@ -260,7 +260,7 @@ public sealed class FileSystemWatcherSetTests
 
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 
-		Assert.IsFalse(fixture.HasChange(oldPath, FileChangeKind.Deleted), "A path outside the watched set is never forwarded.");
+		Assert.IsFalse(fixture.HasAnyChange(oldPath), "A path outside the watched set is never forwarded.");
 	}
 
 	[TestMethod]

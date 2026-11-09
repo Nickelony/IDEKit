@@ -37,7 +37,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   The runtime matches `FileSystemWatcher.Filter` in managed code on Windows too, because `ReadDirectoryChangesW` takes
   no name pattern, so a watcher per specification buys nothing. Each watcher holds its own OS handle and buffer, and
   before .NET 11 its own inotify instance on Linux, against a default limit of 128 per user, so a Roslyn root with
-  eight recursive specifications costs eight instances today (LF-20).
+  eight recursive specifications cost eight instances and now costs one (LF-20).
 - **D5.** The snapshot walk takes its case sensitivity from the host's `LocalPathComparisonPolicy`, the same policy the
   event matcher uses, so the walked scope and the forwarded events agree under every policy (LF-21).
 - **D6.** The solution's SDK need is stated in the readme rather than pinned by a `global.json`, because a pin would
@@ -95,8 +95,9 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 
 ## Batch 3 - Structure and the Linux watcher
 
-- [x] **3.1 (LF-20)** Apply D4 in `FileSystemWatcherSet`. Tests: the merged set registers one watcher per `IncludeSubdirectories` value, forwards a matching event,
-  drops a non-matching one, and keeps the rename filter right. `docs/FileWatchingGuide.md` states the rule.
+- [x] **3.1 (LF-20)** Apply D4 in `FileSystemWatcherSet`. Tests: the merged set registers one watcher per
+  `IncludeSubdirectories` value, forwards a matching event, drops a non-matching one, and keeps the rename filter
+  right. `docs/FileWatchingGuide.md` states the rule.
 - [x] **3.2 (LF-23)** Group the FileWatching sources into `Watching/`, `Changes/` and `Snapshots/` with `git mv`, and
   leave the supervisor, its specification, its hooks and the factories at the root. The namespace stays
   `Nickelony.Toolkit.FileWatching` (S2). Fix every path that a doc or a guard names.
@@ -108,11 +109,13 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 
 ## Closing
 
-- [ ] **4.1** The Opus reviews of batches 1-2 and 3 ran, and each verified finding is fixed or rejected here with a
+- [x] **4.1** The Opus reviews of batches 1-2 and 3 ran, and each verified finding is fixed or rejected here with a
   reason.
   Status 2026-11-09: review fixes R1-R11 applied in 0a2ad80c, 4ec92e83 and e2ed9cd0.
   Status 2026-11-09: batch 3 review fixes T1-T6 applied in b1651aeb, 85fd4883, 1dfaf6aa and 8542aff2.
-- [ ] **4.2** Final gate: `dotnet build .\Nickelony.slnx --no-incremental` at 0 warnings and 0 errors, and
+  Status 2026-11-09: the follow-up review of the fixes found nothing that holds the release; its Low items are fixed in
+  the closing commit, where the snapshot walk reads `*.*` as `*` as the watcher does, so the two select the same files.
+- [x] **4.2** Final gate: `dotnet build .\Nickelony.slnx --no-incremental` at 0 warnings and 0 errors, and
   `dotnet test .\Nickelony.slnx` with no failure outside the ones `BACKLOG.md` REPO-41 records.
 
 ## Rejected
@@ -138,5 +141,6 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 | XC-8 redundant `TargetFramework` | REPO-39 owns it. |
 | SF-9 `SymbolicLinkResolver.IsLink` | The resolver is public, so the helper would be new public API that wraps one BCL check. |
 | Literal single-path specification under a case-sensitive policy on Windows | Only a host that picks a case-sensitive policy on a case-insensitive file system and names a file in the wrong case reaches it. |
+| Rename `KeyChordTestHelpers` | It holds the chord, entry and override helpers of one test project; a longer name buys nothing. |
 | The noun "UI toolkit" | D3 retires the adjective "toolkit-neutral"; "UI toolkit" for WPF or Avalonia reads plainly. |
 | Subprocess runner and guard, `RootFolderWatchSupervisor` reuse, `LoggedServerText` copies | 2.0 ideas; each needs a new shared piece or package (D18). |

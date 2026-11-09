@@ -32,25 +32,27 @@ public readonly record struct FileWatchSpecification(string Filter, bool Include
 		}
 	}
 
+	/// <summary>The filter as the simple wildcard grammar applies it: an empty filter and <c>*.*</c> read as <c>*</c>.</summary>
+	/// <remarks>
+	/// The watcher's event filter and the snapshot tracker's wildcard walk both match with it, so the two select the same files.
+	/// </remarks>
+	internal string MatchFilter =>
+		// FileSystemWatcher normalizes an empty filter and "*.*" to "*" before matching, so either spelling matches
+		// every name, including names without an extension.
+		string.IsNullOrEmpty(Filter) || string.Equals(Filter, "*.*", StringComparison.Ordinal) ? "*" : Filter;
+
 	/// <summary>Reports whether a file path still matches this specification's filter.</summary>
 	/// <param name="filePath">The file path to test against the filter.</param>
 	/// <param name="pathComparison">The comparison that decides whether the casing of the file name matters.</param>
 	/// <returns><see langword="true"/> when the file name matches the filter; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The match uses the runtime's simple wildcard grammar: an empty filter and <c>*.*</c> are normalized to <c>*</c>, and <c>*</c> matches
-	/// zero or more characters while <c>?</c> matches exactly one. The watcher's rename-endpoint filter and the snapshot tracker's literal-filter
-	/// capture call this method, whereas the tracker's wildcard enumeration hands the filter to the runtime with its simple match type,
-	/// which uses the same grammar. Character casing follows the configured local-path comparison policy.
+	/// The match applies <see cref="MatchFilter"/> with the runtime's simple wildcard grammar: <c>*</c> matches zero
+	/// or more characters while <c>?</c> matches exactly one. The watcher filters every event with it, and the snapshot tracker's literal-filter
+	/// capture calls it. Character casing follows the configured local-path comparison policy.
 	/// </remarks>
 	internal bool MatchesFileName(string filePath, LocalPathComparisonPolicy pathComparison)
 	{
 		string fileName = Path.GetFileName(filePath);
-		bool ignoreCase = pathComparison.IgnoreCase;
-
-		// FileSystemWatcher normalizes an empty filter and "*.*" to "*" before matching, so either spelling matches
-		// every name, including names without an extension.
-		string filter = string.IsNullOrEmpty(Filter) || string.Equals(Filter, "*.*", StringComparison.Ordinal) ? "*" : Filter;
-
-		return FileSystemName.MatchesSimpleExpression(filter.AsSpan(), fileName.AsSpan(), ignoreCase);
+		return FileSystemName.MatchesSimpleExpression(MatchFilter.AsSpan(), fileName.AsSpan(), pathComparison.IgnoreCase);
 	}
 }

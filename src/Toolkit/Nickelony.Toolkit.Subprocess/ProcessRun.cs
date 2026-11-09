@@ -32,12 +32,9 @@ public sealed record ProcessRunRequest
 	/// <exception cref="ArgumentException">The value is blank.</exception>
 	/// <remarks>
 	/// When <see cref="UseShellExecute"/> is <see langword="true"/>, the operating system resolves the target (an executable, a file,
-	/// or a URL); otherwise, the value names the executable directly. A name without a directory, such as <c>dotnet</c>,
-	/// is resolved the way <see cref="System.Diagnostics.Process.Start(System.Diagnostics.ProcessStartInfo)"/> resolves it. The search covers
-	/// the directory of the host's executable, the current directory of the host process, and then the <c>PATH</c>
-	/// of the host process, not one set in <see cref="EnvironmentVariables"/>. <see cref="WorkingDirectory"/> is not searched.
-	/// Windows also searches its system directories and appends <c>.exe</c> to a name without an extension,
-	/// as <see href="https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessa">CreateProcess</see> documents.
+	/// or a URL); otherwise, the value names the executable. A name without a directory, such as <c>dotnet</c>, is searched in the directory
+	/// of the host's executable, the host's current directory, on Windows the system directories, and then the host's <c>PATH</c>, never one set
+	/// in <see cref="EnvironmentVariables"/> or the <see cref="WorkingDirectory"/>. Windows appends <c>.exe</c> to a name without an extension.
 	/// </remarks>
 	public required string FileName
 	{

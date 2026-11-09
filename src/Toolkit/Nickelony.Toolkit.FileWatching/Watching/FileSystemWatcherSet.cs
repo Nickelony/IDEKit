@@ -21,7 +21,7 @@ internal sealed class FileSystemWatcherSet
 	private readonly object _syncRoot = new();
 
 	/// <param name="rootFolderPath">The root folder that each watcher observes.</param>
-	/// <param name="pathComparison">The comparison that decides whether file-name casing matters when a rename endpoint is matched.</param>
+	/// <param name="pathComparison">The comparison that decides whether file-name casing matters when an event's file name is matched.</param>
 	/// <param name="queueChange">Queues one changed file for the next dispatch.</param>
 	/// <param name="handleError">Handles an error that a registered watcher raised, naming the watcher.</param>
 	/// <param name="createFileSystemWatcher">
@@ -105,7 +105,7 @@ internal sealed class FileSystemWatcherSet
 				watcher.EnableRaisingEvents = true;
 
 				// A watcher error raised while it was starting already stopped and cleared the set and notified
-				// the owner; stop starting specifications instead of resurrecting a set the owner was told failed.
+				// the owner; stop starting scopes instead of resurrecting a set the owner was told failed.
 				if (_watchers.Count == 0)
 					return FileSystemWatcherActivationOutcome.FailedDuringActivation;
 			}

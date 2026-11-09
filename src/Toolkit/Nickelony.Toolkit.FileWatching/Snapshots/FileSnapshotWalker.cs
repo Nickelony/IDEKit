@@ -231,7 +231,7 @@ internal sealed class FileSnapshotWalker
 				return;
 			}
 
-			foreach (WalkedFile file in EnumerateFiles(watchSpecification.Filter, enumerationOptions))
+			foreach (WalkedFile file in EnumerateFiles(watchSpecification.MatchFilter, enumerationOptions))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				AddWalkedFile(snapshot, file, fingerprintCache);
@@ -251,9 +251,9 @@ internal sealed class FileSnapshotWalker
 	}
 
 	// Enumerates the files that match a simple wildcard filter and reads each file's length and last write time from the
-	// directory entry instead of statting the path. The predicate applies the simple wildcard grammar of the watch
-	// specification matcher, so the walked scope and the forwarded-event scope cannot disagree on exotic patterns, and
-	// the casing follows the path comparison policy. EnumerationOptions.MatchType is not read by this enumerable.
+	// directory entry instead of statting the path. The caller passes the specification's match filter, and the predicate
+	// applies it with the grammar and the casing policy of the watcher's event filter, so the walked scope and the
+	// forwarded-event scope agree. EnumerationOptions.MatchType is not read by this enumerable.
 	private FileSystemEnumerable<WalkedFile> EnumerateFiles(string filter, EnumerationOptions enumerationOptions)
 	{
 		bool ignoreCase = _pathComparison.IgnoreCase;

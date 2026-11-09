@@ -100,9 +100,8 @@ provider's internal constructor.
 
 - `FileWatcher` uses one `FileSystemWatcher` per `IncludeSubdirectories` value with a fixed-size buffer.
 - A filter supports the runtime's simple wildcards only: `*` matches zero or more characters and `?`
-  matches exactly one. The watcher's rename-endpoint check matches in managed code and first normalizes an
-  empty filter and `*.*` to `*`, whereas the snapshot tracker passes a wildcard filter to
-  `Directory.EnumerateFiles` unchanged.
+  matches exactly one. The watcher and the snapshot walk both match in managed code and read `*.*` as `*`,
+  so they select the same files.
 - A watch specification rejects empty or whitespace-only filters, directory aliases (`.` and `..`), rooted
   patterns, and patterns containing directory separators.
 - A watcher can lose changes: a dispatch that keeps failing stops it, and disposal drops undelivered changes.

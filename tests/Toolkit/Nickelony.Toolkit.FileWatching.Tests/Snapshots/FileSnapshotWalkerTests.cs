@@ -158,6 +158,19 @@ public sealed class FileSnapshotWalkerTests
 	}
 
 	[TestMethod]
+	public void Walk_WithTheFilterStarDotStar_SelectsAFileWithoutAnExtension()
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+
+		File.WriteAllText(Path.Combine(folder.Path, "README"), "one");
+		File.WriteAllText(Path.Combine(folder.Path, "notes.txt"), "two");
+
+		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.*", IncludeSubdirectories: false));
+
+		Assert.HasCount(2, walker.Walk(CancellationToken.None));
+	}
+
+	[TestMethod]
 	public void TryCreateEntry_FingerprintsTheContentOfAFile()
 	{
 		using var folder = new TemporaryDirectory("SnapshotWalker_");
