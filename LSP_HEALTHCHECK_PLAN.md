@@ -72,7 +72,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   canceled. If the client throws `OperationCanceledException`, apply D4; either way the test stays.
 - [x] **1.5 (T2)** `PerDocumentRequestCoordinator` waits its retry delays on the composition's `TimeProvider`, and its
   tests advance a fake time instead of sleeping.
-- [ ] **1.6 (T3)** The disconnect-in-flight tests of `LanguageServerClientTests.ConnectionEvents` assert
+- [x] **1.6 (T3)** The disconnect-in-flight tests of `LanguageServerClientTests.ConnectionEvents` assert
   `LanguageServerConnectionUnavailableException` exactly.
 
 ## Batch 2 - Public surface, duplicates and structure

@@ -147,7 +147,7 @@ public sealed partial class LanguageServerClientTests
 
 		scripted.Session.JsonRpc!.Dispose();
 
-		await AssertFaultedOrCanceledAsync(requestTask).ConfigureAwait(false);
+		await Assert.ThrowsExactlyAsync<LanguageServerConnectionUnavailableException>(() => requestTask).ConfigureAwait(false);
 		Assert.IsFalse(client.IsReady);
 
 		Assert.Contains(

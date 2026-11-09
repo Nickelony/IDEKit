@@ -42,7 +42,7 @@ public sealed partial class LanguageServerClientTests
 
 		session.JsonRpc!.Dispose();
 
-		await AssertFaultedOrCanceledAsync(requestTask).ConfigureAwait(false);
+		await Assert.ThrowsExactlyAsync<LanguageServerConnectionUnavailableException>(() => requestTask).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -79,7 +79,7 @@ public sealed partial class LanguageServerClientTests
 			)
 			.ConfigureAwait(false);
 
-		await AssertFaultedOrCanceledAsync(requestTask).ConfigureAwait(false);
+		await Assert.ThrowsExactlyAsync<LanguageServerConnectionUnavailableException>(() => requestTask).ConfigureAwait(false);
 	}
 
 	[TestMethod]

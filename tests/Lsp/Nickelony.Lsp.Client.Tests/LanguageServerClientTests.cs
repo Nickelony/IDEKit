@@ -104,19 +104,6 @@ public sealed partial class LanguageServerClientTests
 		cancellationToken.ThrowIfCancellationRequested();
 	}
 
-	private static async Task AssertFaultedOrCanceledAsync(Task task)
-	{
-		try
-		{
-			await task.ConfigureAwait(false);
-			Assert.Fail("Expected the task to fault or be canceled.");
-		}
-		catch (Exception exception) when (exception is not UnitTestAssertException)
-		{
-			Assert.IsTrue(task.IsFaulted || task.IsCanceled, $"Expected the task to fault or be canceled, but its status was '{task.Status}'.");
-		}
-	}
-
 	// Deadline-bounded poll: the request id appears once the connection wrote the outgoing payload, so the wait
 	// only fails red when the write never happens.
 	private static async Task<int> WaitForRequestIdAsync(RecordingStream stream)
