@@ -94,6 +94,24 @@ public sealed class KeyBindingDispatcherChordTests
 	}
 
 	[TestMethod]
+	public void Dispatch_StrokeBoundOnItsOwnAfterTheFirstStrokeOfAChord_IsDroppedWithTheChord()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
+
+		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
+
+		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.Z), null);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
+		Assert.IsFalse(dispatcher.HasPendingChord);
+		Assert.IsEmpty(ran);
+
+		// The next press starts fresh, so the binding runs.
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.Z), null));
+		Assert.AreSequenceEqual([TestCommand.Undo], ran);
+	}
+
+	[TestMethod]
 	public void Dispatch_SingleStrokeBinding_StillRunsWithNoPendingChord()
 	{
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());

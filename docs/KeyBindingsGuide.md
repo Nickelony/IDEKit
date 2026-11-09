@@ -638,6 +638,9 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   never steal a chord continuation. The
   [design note](KeyBindingContextDesign.md#35-keybindingdispatcherchain) gives the pending-chord scan and how the
   chain abandons a stale buffer.
+- A stroke that does not continue the pending chord ends it and is dropped: the call reports `NotHandled`, and a
+  command bound to that stroke on its own does not run, so the user presses it again. A context change between two
+  strokes differs, because the dispatcher then drops the buffer and dispatches the stroke as a fresh one.
 - A condition that can vary independently of a mode - a popup being open, a read-only document - belongs in
   the `CanRunCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
   because the token is a single value.
