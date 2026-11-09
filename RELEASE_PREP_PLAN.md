@@ -277,7 +277,11 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 ## Batch 8 - Repack and adopter
 
-- [ ] **8.1** `VersionSuffix` becomes `preview.50`, the feed is emptied and repacked from the settled tree, and one
+- [x] **8.1** `VersionSuffix` becomes `preview.50`, the feed is emptied and repacked from the settled tree, and one
   package of each family and each editor engine is spot-checked as `docs/ReleaseGuide.md` step 5 says.
+  Status: the feed holds 42 packages and their symbol packages at `1.0.0-preview.50`, packed from `85fd9d46`. The
+  nuspecs of Toolkit.Commands, CodeKit.Editor.Wpf, CodeKit.Editor.Avalonia, Lsp.Client and KeyBindings.Avalonia name
+  every in-repo dependency as `[1.0.0-preview.50]`, bound the engines below the next major, and carry the README and the
+  icon.
 - [ ] **8.2** tomb-gate4 moves to `1.0.0-preview.50` on a new branch: the edits of `temp/healthcheck/adopter.md` and the
   adopter list of `HANDOFF.md` are applied, and its solution builds and its tests pass.
