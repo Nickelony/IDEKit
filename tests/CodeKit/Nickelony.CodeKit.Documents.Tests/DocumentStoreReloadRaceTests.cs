@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -31,16 +32,20 @@ public sealed class DocumentStoreReloadRaceTests
 		using var release = new ManualResetEventSlim();
 
 		// The commit has written its temporary file; this replace unlinks the destination and stops before it links the new file.
-		FileSystemPrimitives primitives = FileSystemPrimitives.Default with
-		{
-			Replace = (source, target) =>
+		var primitives = new FileSystemPrimitives(
+			Atomic: new AtomicFilePrimitives
 			{
-				File.Delete(target);
-				reached.Advance();
-				release.Wait(TestContext.CancellationToken);
-				File.Move(source, target);
+				ReplaceFile = (source, target) =>
+				{
+					File.Delete(target);
+					reached.Advance();
+					release.Wait(TestContext.CancellationToken);
+					File.Move(source, target);
+				},
 			},
-		};
+
+			MoveDirectory: FileSystemPrimitives.Default.MoveDirectory
+		);
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem(pathComparison: null, primitives));
 

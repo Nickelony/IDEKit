@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -979,21 +980,25 @@ public sealed partial class DocumentStoreTests
 			options.PathComparison,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
-
-				MoveFile: (source, destination) =>
+				Atomic: new AtomicFilePrimitives
 				{
-					if (moveCount++ == 0)
-					{
-						File.Move(source, destination, overwrite: false);
-						return;
-					}
+					ReplaceFile = static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
 
-					throw moveCount == 2 ? moveFailure : rollbackFailure;
+					MoveFile = (source, destination) =>
+					{
+						if (moveCount++ == 0)
+						{
+							File.Move(source, destination, overwrite: false);
+							return;
+						}
+
+						throw moveCount == 2 ? moveFailure : rollbackFailure;
+					},
+
+					DeleteFile = File.Delete,
 				},
 
-				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory."),
-				DeleteFile: File.Delete
+				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory.")
 			)
 		);
 

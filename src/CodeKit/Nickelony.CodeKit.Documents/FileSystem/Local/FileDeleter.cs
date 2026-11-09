@@ -30,7 +30,7 @@ internal sealed class FileDeleter
 					() =>
 					{
 						if (File.Exists(path))
-							_primitives.DeleteFile(path);
+							_primitives.Atomic.DeleteFile(path);
 					},
 
 					token => CheckFileDeletePreconditionsAsync(path, expectedStamp, isRetry: true, cancellationToken: token),

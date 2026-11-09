@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -25,10 +26,14 @@ internal static class FileSystemTestHelpers
 		FileSystemPrimitives local = FileSystemPrimitives.Default;
 
 		return new FileSystemPrimitives(
-			Replace: replace ?? local.Replace,
-			MoveFile: moveFile ?? local.MoveFile,
-			MoveDirectory: moveDirectory ?? local.MoveDirectory,
-			DeleteFile: deleteFile ?? local.DeleteFile
+			Atomic: new AtomicFilePrimitives
+			{
+				ReplaceFile = replace ?? local.Atomic.ReplaceFile,
+				MoveFile = moveFile ?? local.Atomic.MoveFile,
+				DeleteFile = deleteFile ?? local.Atomic.DeleteFile,
+			},
+
+			MoveDirectory: moveDirectory ?? local.MoveDirectory
 		);
 	}
 

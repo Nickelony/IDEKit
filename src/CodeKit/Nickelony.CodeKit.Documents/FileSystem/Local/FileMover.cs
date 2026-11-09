@@ -55,7 +55,7 @@ internal sealed class FileMover
 					sourcePath,
 					destinationPath,
 					isCaseOnlyMove,
-					move: _primitives.MoveFile,
+					move: _primitives.Atomic.MoveFile,
 					pathExists: File.Exists,
 
 					checkPreconditionsAsync: token =>

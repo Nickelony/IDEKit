@@ -1,6 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -1001,10 +1002,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			pathComparison,
 
 			new FileSystemPrimitives(
-				Replace: replace ?? (static (_, _) => throw new InvalidOperationException("The test does not replace a file.")),
-				MoveFile: moveFile ?? (static (_, _) => throw new InvalidOperationException("The test does not move a file.")),
-				MoveDirectory: moveDirectory ?? (static (_, _) => throw new InvalidOperationException("The test does not move a directory.")),
-				DeleteFile: deleteFile ?? File.Delete
+				Atomic: new AtomicFilePrimitives
+				{
+					ReplaceFile = replace ?? (static (_, _) => throw new InvalidOperationException("The test does not replace a file.")),
+					MoveFile = moveFile ?? (static (_, _) => throw new InvalidOperationException("The test does not move a file.")),
+					DeleteFile = deleteFile ?? File.Delete,
+				},
+
+				MoveDirectory: moveDirectory ?? (static (_, _) => throw new InvalidOperationException("The test does not move a directory."))
 			)
 		);
 	}

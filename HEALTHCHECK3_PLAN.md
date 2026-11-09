@@ -81,9 +81,11 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   missing state file throws once, not three times. Behavior is unchanged; the existing tests prove it.
 - [x] **2.4 (KB-1)** `KeyBindingDispatcher` keeps the pending chord once: delete `_pendingStrokes`, derive
   `HasPendingChord` from `PendingChord`, and build the candidate from `PendingChord.Strokes`.
-- [ ] **2.5 (SF-8, SF-9, SF-10)** One internal home for the Windows error codes of AtomicFiles; a
+- [x] **2.5 (SF-8, SF-9, SF-10)** One internal home for the Windows error codes of AtomicFiles; a
   `SymbolicLinkResolver.IsLink` for the three `LinkTarget is not null` checks; CodeKit's internal `FileSystemPrimitives`
   holds an `AtomicFilePrimitives` beside `MoveDirectory` instead of mirroring its delegates.
+  Status: SF-8 and SF-10 are done. SF-9 is skipped: `SymbolicLinkResolver` is public and `InternalsVisibleTo` names only test
+  assemblies, so an `IsLink` that WorkspaceState could call would be new public API for a one-line check.
 - [ ] **2.6 (PF-2, PF-3, QP-3)** `CommandMcpToolSet.Matches` returns early for an empty filter. Words-mode
   `TryMatchEveryWord` allocates its range lists on the first hit. `QuickPickController.RankAsync` writes the ranker call
   once.

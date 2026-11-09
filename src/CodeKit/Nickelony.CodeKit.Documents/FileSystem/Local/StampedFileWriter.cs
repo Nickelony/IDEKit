@@ -15,17 +15,7 @@ internal sealed class StampedFileWriter
 {
 	private readonly AtomicFileWriter _writer;
 
-	internal StampedFileWriter(FileSystemPrimitives primitives)
-	{
-		_writer = new AtomicFileWriter(
-			new AtomicFilePrimitives
-			{
-				ReplaceFile = primitives.Replace,
-				MoveFile = primitives.MoveFile,
-				DeleteFile = primitives.DeleteFile,
-			}
-		);
-	}
+	internal StampedFileWriter(FileSystemPrimitives primitives) => _writer = new AtomicFileWriter(primitives.Atomic);
 
 	internal async Task<FileReplacementResult> WriteAsync(
 		string destinationPath,

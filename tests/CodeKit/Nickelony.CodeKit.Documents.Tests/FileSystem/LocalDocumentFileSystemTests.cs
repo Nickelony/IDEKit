@@ -1,6 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -286,15 +287,19 @@ public sealed partial class LocalDocumentFileSystemTests
 			null,
 
 			new FileSystemPrimitives(
-				Replace: static (_, targetPath) =>
+				Atomic: new AtomicFilePrimitives
 				{
-					File.Delete(targetPath);
-					throw new FileNotFoundException("The destination vanished before the replace.");
+					ReplaceFile = static (_, targetPath) =>
+					{
+						File.Delete(targetPath);
+						throw new FileNotFoundException("The destination vanished before the replace.");
+					},
+
+					MoveFile = static (_, _) => throw new InvalidOperationException("An existing destination must use the replace operation."),
+					DeleteFile = File.Delete,
 				},
 
-				MoveFile: static (_, _) => throw new InvalidOperationException("An existing destination must use the replace operation."),
-				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file write never moves a directory."),
-				DeleteFile: File.Delete
+				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file write never moves a directory.")
 			)
 		);
 
@@ -332,18 +337,22 @@ public sealed partial class LocalDocumentFileSystemTests
 			null,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new InvalidOperationException("A missing destination must use the move operation."),
-
-				MoveFile: (sourcePath, path) =>
+				Atomic: new AtomicFilePrimitives
 				{
-					movedSourcePath = sourcePath;
-					File.WriteAllText(path, "concurrent");
+					ReplaceFile = static (_, _) => throw new InvalidOperationException("A missing destination must use the move operation."),
 
-					throw new IOException("Cannot create a file when that file already exists.");
+					MoveFile = (sourcePath, path) =>
+					{
+						movedSourcePath = sourcePath;
+						File.WriteAllText(path, "concurrent");
+
+						throw new IOException("Cannot create a file when that file already exists.");
+					},
+
+					DeleteFile = File.Delete,
 				},
 
-				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file write never moves a directory."),
-				DeleteFile: File.Delete
+				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file write never moves a directory.")
 			)
 		);
 
@@ -567,10 +576,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			null,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new IOException("The replacement failed."),
-				MoveFile: static (_, _) => throw new IOException("The replacement failed."),
-				MoveDirectory: static (_, _) => throw new IOException("The replacement failed."),
-				DeleteFile: File.Delete
+				Atomic: new AtomicFilePrimitives
+				{
+					ReplaceFile = static (_, _) => throw new IOException("The replacement failed."),
+					MoveFile = static (_, _) => throw new IOException("The replacement failed."),
+					DeleteFile = File.Delete,
+				},
+
+				MoveDirectory: static (_, _) => throw new IOException("The replacement failed.")
 			)
 		);
 
@@ -605,15 +618,19 @@ public sealed partial class LocalDocumentFileSystemTests
 			null,
 
 			new FileSystemPrimitives(
-				Replace: (_, path) =>
+				Atomic: new AtomicFilePrimitives
 				{
-					File.WriteAllBytes(path, replacementBytes);
-					throw new IOException("The replacement failed after the write.");
+					ReplaceFile = (_, path) =>
+					{
+						File.WriteAllBytes(path, replacementBytes);
+						throw new IOException("The replacement failed after the write.");
+					},
+
+					MoveFile = static (_, _) => throw new IOException("The replacement failed."),
+					DeleteFile = File.Delete,
 				},
 
-				MoveFile: static (_, _) => throw new IOException("The replacement failed."),
-				MoveDirectory: static (_, _) => throw new IOException("The replacement failed."),
-				DeleteFile: File.Delete
+				MoveDirectory: static (_, _) => throw new IOException("The replacement failed.")
 			)
 		);
 
@@ -646,15 +663,19 @@ public sealed partial class LocalDocumentFileSystemTests
 			null,
 
 			new FileSystemPrimitives(
-				Replace: (_, path) =>
+				Atomic: new AtomicFilePrimitives
 				{
-					File.WriteAllText(path, "unrelated");
-					throw new IOException("The replacement failed with an unrelated destination state.");
+					ReplaceFile = (_, path) =>
+					{
+						File.WriteAllText(path, "unrelated");
+						throw new IOException("The replacement failed with an unrelated destination state.");
+					},
+
+					MoveFile = static (_, _) => throw new IOException("The replacement failed."),
+					DeleteFile = File.Delete,
 				},
 
-				MoveFile: static (_, _) => throw new IOException("The replacement failed."),
-				MoveDirectory: static (_, _) => throw new IOException("The replacement failed."),
-				DeleteFile: File.Delete
+				MoveDirectory: static (_, _) => throw new IOException("The replacement failed.")
 			)
 		);
 
@@ -692,10 +713,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			LocalPathComparisonPolicy.CaseInsensitive,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
-				MoveFile: (source, destination) => moves.Add((source, destination)),
-				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory."),
-				DeleteFile: File.Delete
+				Atomic: new AtomicFilePrimitives
+				{
+					ReplaceFile = static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
+					MoveFile = (source, destination) => moves.Add((source, destination)),
+					DeleteFile = File.Delete,
+				},
+
+				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory.")
 			)
 		);
 
@@ -740,10 +765,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			LocalPathComparisonPolicy.CaseInsensitive,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
-				MoveFile: static (_, _) => throw new InvalidOperationException("A directory rename never moves a file."),
-				MoveDirectory: (source, destination) => moves.Add((source, destination)),
-				DeleteFile: File.Delete
+				Atomic: new AtomicFilePrimitives
+				{
+					ReplaceFile = static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
+					MoveFile = static (_, _) => throw new InvalidOperationException("A directory rename never moves a file."),
+					DeleteFile = File.Delete,
+				},
+
+				MoveDirectory: (source, destination) => moves.Add((source, destination))
 			)
 		);
 
@@ -785,23 +814,27 @@ public sealed partial class LocalDocumentFileSystemTests
 			LocalPathComparisonPolicy.CaseInsensitive,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
-
-				MoveFile: (source, destination) =>
+				Atomic: new AtomicFilePrimitives
 				{
-					if (moveCount++ == 0)
+					ReplaceFile = static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
+
+					MoveFile = (source, destination) =>
 					{
-						intermediatePath = destination;
-						File.Move(source, destination, overwrite: false);
+						if (moveCount++ == 0)
+						{
+							intermediatePath = destination;
+							File.Move(source, destination, overwrite: false);
 
-						return;
-					}
+							return;
+						}
 
-					throw moveCount == 2 ? moveFailure : rollbackFailure;
+						throw moveCount == 2 ? moveFailure : rollbackFailure;
+					},
+
+					DeleteFile = File.Delete,
 				},
 
-				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory."),
-				DeleteFile: File.Delete
+				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory.")
 			)
 		);
 
@@ -855,24 +888,28 @@ public sealed partial class LocalDocumentFileSystemTests
 			LocalPathComparisonPolicy.CaseInsensitive,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
-
-				MoveFile: (source, destination) =>
+				Atomic: new AtomicFilePrimitives
 				{
-					if (moveCount++ == 0)
+					ReplaceFile = static (_, _) => throw new InvalidOperationException("A rename never replaces a file."),
+
+					MoveFile = (source, destination) =>
 					{
-						intermediatePath = destination;
+						if (moveCount++ == 0)
+						{
+							intermediatePath = destination;
+							File.Move(source, destination, overwrite: false);
+
+							return;
+						}
+
 						File.Move(source, destination, overwrite: false);
+						throw moveFailure;
+					},
 
-						return;
-					}
-
-					File.Move(source, destination, overwrite: false);
-					throw moveFailure;
+					DeleteFile = File.Delete,
 				},
 
-				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory."),
-				DeleteFile: File.Delete
+				MoveDirectory: static (_, _) => throw new InvalidOperationException("A file rename never moves a directory.")
 			)
 		);
 
@@ -918,10 +955,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			null,
 
 			new FileSystemPrimitives(
-				Replace: static (_, _) => throw new UnauthorizedAccessException("The destination is read-only."),
-				MoveFile: static (_, _) => throw new UnauthorizedAccessException("The destination is read-only."),
-				MoveDirectory: static (_, _) => throw new UnauthorizedAccessException("The destination is read-only."),
-				DeleteFile: File.Delete
+				Atomic: new AtomicFilePrimitives
+				{
+					ReplaceFile = static (_, _) => throw new UnauthorizedAccessException("The destination is read-only."),
+					MoveFile = static (_, _) => throw new UnauthorizedAccessException("The destination is read-only."),
+					DeleteFile = File.Delete,
+				},
+
+				MoveDirectory: static (_, _) => throw new UnauthorizedAccessException("The destination is read-only.")
 			)
 		);
 
