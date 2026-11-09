@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Nickelony.Testing;
+namespace Nickelony.Toolkit.Testing;
 
 /// <summary>
 /// A transcription of the scoring and ordering of VS Code's <c>fuzzyScorer</c> (<c>prepareQuery</c>, <c>scoreFuzzy</c>,

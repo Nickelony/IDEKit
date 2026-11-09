@@ -100,7 +100,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 - [x] **3.2 (LF-23)** Group the FileWatching sources into `Watching/`, `Changes/` and `Snapshots/` with `git mv`, and
   leave the supervisor, its specification, its hooks and the factories at the root. The namespace stays
   `Nickelony.Toolkit.FileWatching` (S2). Fix every path that a doc or a guard names.
-- [ ] **3.3 (XC-9)** Move `RecordingOverrideStore.cs` and `FuzzyScorerTestHelpers.cs` from `tests/TestSupport` to
+- [x] **3.3 (XC-9)** Move `RecordingOverrideStore.cs` and `FuzzyScorerTestHelpers.cs` from `tests/TestSupport` to
   `tests/Toolkit/TestSupport`, with the namespace the test rules give that folder, and update each linking project and
   `tests/TestSupport/README.md`.
 - [ ] **3.4 (KB-5)** The chord fixtures and the `Chord`, `Entry` and `Overrides` helpers of the three KeyBindings

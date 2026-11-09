@@ -172,6 +172,7 @@ internal static class RepositoryModel
 			FolderDerived: false
 		),
 
+		new(Folder: "tests/Toolkit/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.Testing", FolderDerived: false),
 		new(Folder: "tests/Lsp/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Lsp.Testing", FolderDerived: false),
 		new(Folder: "tests/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Testing", FolderDerived: false),
 	];

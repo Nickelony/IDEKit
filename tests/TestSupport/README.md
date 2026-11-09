@@ -213,8 +213,8 @@ A helper lives in the nearest `TestSupport/` folder that every project compiling
 
 - `tests/TestSupport` holds the helpers that several families link; its `Wpf/` and `Avalonia/` subfolders hold the
   ones that need the types of one toolkit.
-- The `TestSupport` folder of a family (`tests/CodeKit`, `tests/Lsp`) or of a `Toolkit` group (`tests/Toolkit/QuickPick`,
-  `tests/Toolkit/KeyBindings`) holds the helpers that several of its projects link.
+- The `TestSupport` folder of a family (`tests/CodeKit`, `tests/Lsp`, `tests/Toolkit`) or of a `Toolkit` group
+  (`tests/Toolkit/QuickPick`, `tests/Toolkit/KeyBindings`) holds the helpers that several of its projects link.
 - A project's own `TestSupport/` holds the rest.
 
 A `TestSupport` folder adds what names its own types to a toolkit helper by deriving from it. `WpfToolkitTestHost` and

@@ -18,7 +18,7 @@
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\FakePumpedUiThread.cs" Link="TestSupport\FakePumpedUiThread.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
-		<Compile Include="..\..\..\TestSupport\FuzzyScorerTestHelpers.cs" Link="TestSupport\FuzzyScorerTestHelpers.cs" />
+		<Compile Include="..\..\TestSupport\FuzzyScorerTestHelpers.cs" Link="TestSupport\FuzzyScorerTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\QuickPickTestHost.cs" Link="TestSupport\QuickPickTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingSynchronizationContext.cs" Link="TestSupport\RecordingSynchronizationContext.cs" />
 		<Compile Include="..\TestSupport\ScriptedQuickPickProvider.cs" Link="TestSupport\ScriptedQuickPickProvider.cs" />
@@ -29,5 +29,6 @@
 		<Using Include="Nickelony.Toolkit.FuzzyMatching" />
 		<Using Include="Nickelony.Toolkit.QuickPick.Testing" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.Testing" />
 	</ItemGroup>
 </Project>
