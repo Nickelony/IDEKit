@@ -49,6 +49,11 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   guidelines lands now: an `...Outcome` enum names its zero value, `Unknown` when no operation returns it, and a static
   group of checks ends in `...Validation` (CONVENTIONS N1, N7).
 
+- **D11.** Every public `...Outcome` enum of the repository starts with `Unknown = 0`, which no operation returns, so a
+  result built or read without an outcome never reads as a success. An enum that a method returns directly and whose
+  zero value is the natural answer, such as `KeyStrokeDispatchOutcome.NotHandled`, carries a row with its reason in the
+  guard that keeps the rule.
+
 ## Batch 1 - Release holds and correctness
 
 - [x] **1.1 (QP-D1)** `CommandQuickPickProvider.CreateItem` sets `Tag = descriptor`; a test reads it back.
@@ -244,3 +249,21 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   resolver on `Nickelony.Toolkit.AtomicFiles` that both call, so a stamp and a write cannot disagree about which file a
   link names; the public API baseline and the AtomicFiles guide follow.
   Status: review fix K2 applied.
+
+## Batch 7 - Outcome zero values
+
+- [ ] **7.1 (D11)** CONVENTIONS N7 states the zero-value rule, and a guard in `Nickelony.Repository.Tests` fails on a public
+  `...Outcome` enum whose zero member is not `Unknown`, with an allow-list row for each exception and its reason.
+- [ ] **7.2 (D11)** The remaining Toolkit outcome enums follow the rule or carry a row: `ProcessRunOutcome`,
+  `ChildProcessBindOutcome`, `KeyStrokeDispatchOutcome`.
+- [ ] **7.3 (D11)** The CodeKit outcome enums follow the rule or carry a row; the enum stability tests, the public API
+  baselines, the switches and the docs that list members follow.
+- [ ] **7.4 (D11)** The Lsp outcome enums follow the rule or carry a row, the same way.
+- [ ] **7.5** An Opus review reads the Batch 7 diff, and the full gate passes.
+
+## Batch 8 - Repack and adopter
+
+- [ ] **8.1** `VersionSuffix` becomes `preview.50`, the feed is emptied and repacked from the settled tree, and one
+  package of each family and each editor engine is spot-checked as `docs/ReleaseGuide.md` step 5 says.
+- [ ] **8.2** tomb-gate4 moves to `1.0.0-preview.50` on a new branch: the edits of `temp/healthcheck/adopter.md` and the
+  adopter list of `HANDOFF.md` are applied, and its solution builds and its tests pass.
