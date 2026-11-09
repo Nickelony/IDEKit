@@ -97,6 +97,6 @@ public static class KeyBindingDispatcherExtensions
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(scope);
 
-		return new ScopeFocusSubscription(scope, dispatcher.CancelPendingChord);
+		return new ScopeFocusSubscription(scope, dispatcher.CancelPendingChord, countsPopupsAsInside: true);
 	}
 }

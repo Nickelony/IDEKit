@@ -236,8 +236,10 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   and four Low doc gaps; all are fixed in `b7b6e079`. Its two code findings are 6.4 and 6.5.
 - [x] **6.4** The Avalonia `ScopeFocusSubscription` counts a popup of the scope as inside it, following the popup's
   parent and `Popup.PlacementTarget` as the WPF one does, so focus that moves into a context menu or a flyout of the
-  scope keeps the pending chord and the held keys of `KeyRepeatGate`; a test opens a context menu in the Avalonia
-  adapter tests.
+  scope keeps the pending chord; a test opens a context menu in the Avalonia adapter tests. `KeyRepeatGate` shares the
+  class but counts a popup as outside, because a key release that goes to a popup never reaches the scope: it
+  forgets its held keys when focus moves into one.
+  Status: review fix K1 applied.
 - [x] **6.5** The link resolution of `AtomicFileWriter` and of CodeKit's `FileStampReader` has one home: a public static
   resolver on `Nickelony.Toolkit.AtomicFiles` that both call, so a stamp and a write cannot disagree about which file a
   link names; the public API baseline and the AtomicFiles guide follow.

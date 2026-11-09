@@ -8,10 +8,10 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The gate records each admitted key and forgets it when the key is released. It observes <see cref="InputElement.KeyUpEvent"/> on the tunnel stage
-/// of the scope, handled events included, so a release that another handler consumed still clears the key. It forgets every key when focus leaves
-/// the scope and when the window that contains the scope is deactivated, because a release that goes to another element or window never reaches
-/// the scope.
+/// The gate records each admitted key and forgets it when the key is released. It observes <see cref="InputElement.KeyUpEvent"/> on the tunnel
+/// stage of the scope, handled events included, so a release that another handler consumed still clears the key. It forgets every key when focus
+/// leaves the scope, also into a popup of the scope, and when the window that contains the scope is deactivated, because a release that goes
+/// to another element, a popup or another window never reaches the scope.
 /// </para>
 /// <para>
 /// The gate is not thread-safe: it observes input events and must be created, used and disposed on the UI thread.
@@ -37,7 +37,7 @@ public sealed class KeyRepeatGate : IDisposable
 
 		_scope.AddHandler(routedEvent: InputElement.KeyUpEvent, handler: HandleKeyUp, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
 
-		_focus = new ScopeFocusSubscription(_scope, Reset);
+		_focus = new ScopeFocusSubscription(_scope, Reset, countsPopupsAsInside: false);
 	}
 
 	/// <summary>Records a key press and tells whether the key was up before it.</summary>

@@ -462,9 +462,10 @@ is a running version of this wiring.
 
 The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignores auto-repeat and AltGr
 strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` for auto-repeat, because Avalonia
-reports no repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key when
-focus leaves its scope or its window is deactivated. A call without a gate dispatches every repeat. The Avalonia
-`KeyDownHandlingOptions` has no auto-repeat filter, and each of its options is on by default.
+reports no repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key
+when focus leaves its scope, popups of the scope included, or its window is deactivated. A call without a gate
+dispatches every repeat. The Avalonia `KeyDownHandlingOptions` has no auto-repeat filter, and each of its
+options is on by default.
 
 AltGr types a character on a layout that has one, so its stroke must not run a Ctrl+Alt binding. Each adapter
 detects AltGr from what its toolkit reports, and `IgnoreAltGr = false` lets every AltGr press through:
@@ -638,6 +639,9 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   elements inside the scope keeps the chord, and the scope leaving the visual tree cancels it. Each adapter also
   counts a popup of the scope as inside, such as a context menu or a flyout whose placement target is in the scope. It
   returns an `IDisposable` that detaches the handlers, and it runs on the UI thread.
+- The Avalonia `KeyRepeatGate` applies the opposite rule to a popup: focus that moves into a popup of its scope, such
+  as a context menu or a flyout, forgets the held keys, because a key release that goes to a popup never reaches the
+  scope.
 - `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one

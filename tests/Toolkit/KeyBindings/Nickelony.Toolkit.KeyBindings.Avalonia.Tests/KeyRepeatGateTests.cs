@@ -148,6 +148,65 @@ public sealed class KeyRepeatGateTests
 	}
 
 	[TestMethod]
+	public void Admit_AReleaseInsideAContextMenuOfTheScope_ForgetsTheKey()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+
+			var item = new MenuItem { Header = "Item" };
+			var menu = new ContextMenu { Items = { item } };
+
+			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
+
+			menu.Open(rig.Inside);
+			Dispatcher.UIThread.RunJobs();
+
+			try
+			{
+				item.Focus();
+				rig.Release(Key.A);
+			}
+			finally
+			{
+				menu.Close();
+			}
+
+			Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
+		});
+	}
+
+	[TestMethod]
+	public void Admit_AReleaseInsideAFlyoutOfTheWindowScope_ForgetsTheKey()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			using var windowGate = new KeyRepeatGate(rig.Window);
+
+			var content = new TextBox();
+			var flyout = new Flyout { Content = content };
+
+			Assert.IsTrue(windowGate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
+
+			flyout.ShowAt(rig.Inside);
+			Dispatcher.UIThread.RunJobs();
+
+			try
+			{
+				content.Focus();
+				rig.Release(Key.A);
+			}
+			finally
+			{
+				flyout.Hide();
+			}
+
+			Assert.IsTrue(windowGate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
+		});
+	}
+
+	[TestMethod]
 	public void Admit_AfterTheWindowIsDeactivated_AdmitsTheHeldKeyAgain()
 	{
 		AvaloniaToolkitTestHost.Run(() =>
