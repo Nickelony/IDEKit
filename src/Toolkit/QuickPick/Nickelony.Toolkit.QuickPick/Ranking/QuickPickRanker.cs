@@ -435,82 +435,69 @@ internal static class QuickPickRanker
 	// groups. The memory is bounded by maxItemCount times the groups, whatever the number of items.
 	private sealed class BestOfEachGroup(int capacity)
 	{
-		private readonly Dictionary<string, BestCandidates> _byGroupId = new(StringComparer.Ordinal);
-		private readonly BestCandidates _ungrouped = new(capacity);
+		private readonly Dictionary<string, List<Candidate>> _heapsByGroupId = new(StringComparer.Ordinal);
+		private readonly List<Candidate> _ungroupedHeap = [];
 
 		internal void Add(Candidate candidate)
 		{
 			if (candidate.Item.Group is not { } group)
 			{
-				_ungrouped.Add(candidate);
+				AddToHeap(_ungroupedHeap, candidate);
 				return;
 			}
 
-			if (!_byGroupId.TryGetValue(group.Id, out BestCandidates? best))
+			if (!_heapsByGroupId.TryGetValue(group.Id, out List<Candidate>? heap))
 			{
-				best = new BestCandidates(capacity);
-				_byGroupId.Add(group.Id, best);
+				heap = [];
+				_heapsByGroupId.Add(group.Id, heap);
 			}
 
-			best.Add(candidate);
+			AddToHeap(heap, candidate);
 		}
 
 		internal List<Candidate> ToList()
 		{
-			List<Candidate> kept = [];
+			List<Candidate> kept = [.. _ungroupedHeap];
 
-			_ungrouped.CopyTo(kept);
-
-			foreach (BestCandidates best in _byGroupId.Values)
-				best.CopyTo(kept);
+			foreach (List<Candidate> heap in _heapsByGroupId.Values)
+				kept.AddRange(heap);
 
 			return kept;
 		}
-	}
 
-	// The best candidates seen so far, in a heap whose root is the worst of them, so a candidate that ranks below the root costs one comparison.
-	private sealed class BestCandidates(int capacity)
-	{
-		private Candidate[] _heap = [];
-		private int _size;
-
-		internal void Add(Candidate candidate)
+		// A heap whose root is the worst of the kept candidates, so a candidate that ranks below the root costs one comparison.
+		private void AddToHeap(List<Candidate> heap, Candidate candidate)
 		{
 			if (capacity <= 0)
 				return;
 
-			if (_size < capacity)
+			if (heap.Count < capacity)
 			{
-				if (_size == _heap.Length)
-					Array.Resize(ref _heap, (int)Math.Min(capacity, Math.Max(4L, _size * 2L)));
-
-				_heap[_size] = candidate;
-				SiftUp(_size++);
+				heap.Add(candidate);
+				SiftUp(heap, heap.Count - 1);
 			}
-			else if (CompareByScore(candidate, _heap[0]) < 0)
+			else if (CompareByScore(candidate, heap[0]) < 0)
 			{
-				_heap[0] = candidate;
-				SiftDown();
+				heap[0] = candidate;
+				SiftDown(heap);
 			}
 		}
 
-		internal void CopyTo(List<Candidate> destination) => destination.AddRange(new ReadOnlySpan<Candidate>(_heap, 0, _size));
-
-		private void SiftUp(int index)
+		private static void SiftUp(List<Candidate> heap, int index)
 		{
 			while (index > 0)
 			{
 				int parent = (index - 1) / 2;
 
-				if (CompareByScore(_heap[index], _heap[parent]) <= 0)
+				if (CompareByScore(heap[index], heap[parent]) <= 0)
 					return;
 
-				(_heap[index], _heap[parent]) = (_heap[parent], _heap[index]);
+				(heap[index], heap[parent]) = (heap[parent], heap[index]);
 				index = parent;
 			}
 		}
 
-		private void SiftDown()
+		private static void SiftDown(List<Candidate> heap)
 		{
 			int index = 0;
 
@@ -520,16 +507,16 @@ internal static class QuickPickRanker
 				int left = (2 * index) + 1;
 				int right = left + 1;
 
-				if (left < _size && CompareByScore(_heap[left], _heap[worst]) > 0)
+				if (left < heap.Count && CompareByScore(heap[left], heap[worst]) > 0)
 					worst = left;
 
-				if (right < _size && CompareByScore(_heap[right], _heap[worst]) > 0)
+				if (right < heap.Count && CompareByScore(heap[right], heap[worst]) > 0)
 					worst = right;
 
 				if (worst == index)
 					return;
 
-				(_heap[index], _heap[worst]) = (_heap[worst], _heap[index]);
+				(heap[index], heap[worst]) = (heap[worst], heap[index]);
 				index = worst;
 			}
 		}
