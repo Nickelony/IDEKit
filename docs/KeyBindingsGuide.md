@@ -132,6 +132,17 @@ An override may shadow only a remappable command's default, and the [context rul
 contexts it shadows the default in. A loaded document obeys the same rules, including when a preserved
 entry's command becomes cataloged, so a document can never win a chord the catalog refuses to give it.
 
+The constructor throws `InvalidOperationException` when a loaded document cannot be applied:
+
+- The document has two entries for one command.
+- Two entries claim the same chord in co-active contexts.
+- The document binds a chord that an unremappable command owns.
+- Two chords in a co-active context make one a strict prefix of the other.
+- A claim leaves a context-scoped command unreachable.
+
+A host that lets users hand-edit the document catches the failure and constructs the service again from an empty
+document, so the application still starts with the catalog defaults instead of failing to open.
+
 `Validate` returns the `KeyBindingOutcome` for a proposed binding set without changing state. `Apply` stores
 the set as an override, persists it through the overrides store, and publishes the rebuilt runtime maps. Under
 the default `KeyBindingConflictPolicy.Reject`, any conflict is refused.
@@ -190,11 +201,10 @@ the host passes the token of its active mode with each stroke.
   `null`. The same chord may therefore be bound in geometry mode and in texture mode, while a catalog that
   declares one chord for a context-scoped and an always-active command is rejected.
 
-A lookup probes the active token first and the always-active context second. An override, under `Replace`
-or in a loaded document, follows that order: a context-scoped override shadows a remappable always-active
-default only in its own context, so the default still dispatches, and `GetBindings` still reports it, in
-every other context. An always-active override never displaces a context-scoped binding, because that
-binding's command would become unreachable in its own context.
+A lookup probes the active token first and the always-active context second, and an override follows that order: a
+context-scoped override shadows a remappable always-active default only in its own context, and an always-active
+override never displaces a context-scoped binding. The
+[context-token design](KeyBindingContextDesign.md#22-precedence-and-lookup) states the rule and why.
 
 The strokes buffered at the start of a chord belong to the context it was started in, so a token change
 between strokes abandons the buffer and the next stroke starts a fresh chord.
@@ -312,10 +322,8 @@ dependency. A host assigns `new DesktopKeyDisplayTextFormatter(profile)` to
 presets carry no operating-system check, because the host chooses the platform.
 
 `KeyDisplayProfile.Default` renders the neutral labels (`Control`, `Meta`, `NumPad `), and a host can adjust
-one label from a preset (`KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }`). A label or separator is
-never `null`, though an empty string is allowed, a `KeyTextOverrides` text is never `null` either, and the
-dictionary is copied on assignment, so a later change of the source dictionary leaves the profile alone. A profile compares by value over every member, so it can be a
-cache key. The numeric keypad is where `Default` and
+one label from a preset (`KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }`). The members of `KeyDisplayProfile`
+document the values each accepts and how profiles compare. The numeric keypad is where `Default` and
 `KeyDisplayTextFormatter` differ: the formatter renders the member name (`NumPad0`, `Add`), and a profile renders its
 `NumPadPrefix` and the symbol (`NumPad 0`, `NumPad +`).
 
@@ -670,14 +678,6 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   remarks of [`IKeyBindingService`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
   state what a mutation publishes, when it raises `BindingsChanged`, and which malformed calls throw instead
   of returning a `KeyBindingOutcome`.
-- The constructor throws `InvalidOperationException` when a loaded document cannot be applied:
-  - the document has two entries for one command;
-  - two entries claim the same chord in co-active contexts;
-  - the document binds a chord that an unremappable command owns;
-  - two chords in a co-active context make one a strict prefix of the other;
-  - a claim leaves a context-scoped command unreachable.
-- A host that lets users hand-edit the document catches the failure and constructs the service again from an
-  empty document, so the application still starts with the catalog defaults instead of failing to open.
 
 ## Logging
 

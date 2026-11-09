@@ -8,11 +8,11 @@ documents by workspace-relative paths, and read and write named state files whol
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 An application that opens a project folder remembers things about it: the open tabs, the layout, the bookmarks
-of each document. Visual Studio keeps this state in `.vs` of the solution, and Visual Studio Code keeps it in
-a per-user store keyed by the workspace. This package gives an application either place from the same code,
-and it references no editor package, so an application with no editor takes it as it is. The
-[guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md) says what a sidecar file
-beside each document costs instead.
+of each document. This package gives an application the choice between a hidden folder in the workspace and
+a per-user store keyed by the workspace, from the same code, and it references no editor package, so an
+application with no editor takes it as it is. The
+[guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md) says why that beats a sidecar
+file beside each document.
 
 ## Getting started
 

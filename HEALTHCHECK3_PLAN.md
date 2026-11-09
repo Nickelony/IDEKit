@@ -62,7 +62,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 - [x] **1.7 (repo, docs/index.md)** The readme's build section says the solution needs the .NET 10 SDK (D6, checking
   `samples/` and `.github/workflows/build.yml` for the version). "Start here" in `docs/index.md` covers every Toolkit
   guide, in the shape of its other bullets.
-- [ ] **1.8 (KB-3, KB-4, LF-25, SF-6)** One home per fact:
+- [x] **1.8 (KB-3, KB-4, LF-25, SF-6)** One home per fact:
   - `KeyBindingsGuide.md:314-318` drops the `KeyDisplayProfile` rules its XML doc owns, and the constructor-exception
     list at `:673-680` moves to the overrides section.
   - The shadow-order paragraph lives in `KeyBindingContextDesign.md` and the guide links it; the design note's section

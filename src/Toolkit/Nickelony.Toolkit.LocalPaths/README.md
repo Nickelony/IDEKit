@@ -39,13 +39,11 @@ string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");                
 
 ## Remarks
 
-- **A path must be fully qualified.** A relative path would make its identity depend on the current directory, so `Normalize` throws for it and `TryNormalize` returns `false`.
-- **Normalizing keeps the casing**, so compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`.
-- **The case rule is an assumption.** `ForCurrentPlatform` ignores case on Windows and macOS and never probes the volume, so a case-sensitive volume on Windows or a case-insensitive one on Linux compares by the wrong rule.
-- **Components share one policy.** Pass the same `LocalPathComparisonPolicy` to every component that compares paths, because two rules disagree about which documents are open.
-- **A remote `file:` authority is not a local path.** `TryGetPath` returns `false` for it unless the host passes `FileUriAuthorityPolicy.AllowRemote`.
+- **Identity.** What counts as the same file, and why a path must be fully qualified, is in the [identity rule](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-identity-rule).
+- **Comparison.** Compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`; the [case policy](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-case-policy) says why every component shares one.
+- **URIs.** Which `file:` URIs convert to a local path is in the [file URI rules](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#file-uris).
 
-The [local paths guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md) owns the case policy, the identity rule, the resolver and the URI rules.
+The [local paths guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md) owns the resolver as well.
 
 ## License
 

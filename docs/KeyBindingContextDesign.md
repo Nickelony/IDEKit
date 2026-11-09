@@ -73,7 +73,7 @@ TryGetCommandId(chord, "geometry") -> probe ("geometry", chord); if miss, probe 
 The order decides one asymmetric case. A context-scoped command's override, under
 `KeyBindingConflictPolicy.Replace` or in a loaded document, may shadow a remappable always-active default.
 Both claims stay in the map: the token probe finds the override in its own context, and the default still
-dispatches in every other context. The reverse is refused: an always-active override never displaces a context-scoped binding,
+dispatches, and `GetBindings` still reports it, in every other context. The reverse is refused: an always-active override never displaces a context-scoped binding,
 because that binding's command would become unreachable in its own context.
 
 `IsChordPrefix(chord, token, predicate)` uses the same two buckets, except that it does not offer the
@@ -131,17 +131,10 @@ that chord resolves to the command of the context.
 
 ## 5. How this composes with the priority chain
 
-A host picks its mechanism per dimension:
-
-| Need | Mechanism |
-|---|---|
-| Mutually exclusive modes inside one control | one dispatcher, the active context token |
-| Several panes that can each hold focus, with a fallback order | one dispatcher per pane, `KeyBindingDispatcherChain`, which passes the one active token to each |
-| Nothing context-specific | pass `null` everywhere; every binding is always active |
-
-Modes and panes compose without interference: every pane's dispatcher receives the one active token, so a
-mode-scoped binding resolves only while its mode is active, and the chain still routes a chord continuation to
-the dispatcher that owns it.
+The [guide](KeyBindingsGuide.md#dispatch-and-hosting) says which mechanism serves modes and which serves panes.
+The two compose without interference: every pane's dispatcher receives the one active token, so a mode-scoped
+binding resolves only while its mode is active, and the chain still routes a chord continuation to the dispatcher
+that owns it.
 
 ## 6. Rejected alternatives
 

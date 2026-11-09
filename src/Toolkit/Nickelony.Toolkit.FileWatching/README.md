@@ -6,8 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, `Nickelony.Toolkit.AsyncCoordination`, for the cancellation of its lifetime token and the observation of its background tasks, and the logging abstractions, so a host takes it without the editor packages. The language-server
-provider framework builds its workspace watching on it, and a host that owns its own watcher glue can use it directly.
+A host takes the package without an editor or a UI framework, and the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md) names its dependencies. The language-server provider framework builds its workspace watching on it, and a host that owns its own watcher glue can use it directly.
 
 ## Getting started
 
