@@ -163,9 +163,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// and raises <see cref="ConnectionUnavailable"/>; a failure with no ready session has nothing to invalidate, so no event is raised.
 	/// </exception>
 	/// <exception cref="LanguageServerRequestRejectedException">
-	/// The server answered with a JSON-RPC error response; the connection stays ready and usable,
-	/// so the caller can map the rejection to a fallback value. A rejection that arrives after the connection was superseded is reported
-	/// as <see cref="LanguageServerConnectionSupersededException"/> instead.
+	/// The server answered with a JSON-RPC error response, including the <c>RequestCancelled</c> error (<c>-32800</c>) for a request the caller
+	/// did not cancel; the connection stays ready and usable, so the caller can map the rejection to a fallback value. A rejection that arrives
+	/// after the connection was superseded is reported as <see cref="LanguageServerConnectionSupersededException"/> instead.
 	/// </exception>
 	/// <exception cref="LanguageServerConnectionSupersededException">
 	/// The connection was superseded or marked unhealthy after the response completed, so the completed result or rejection is discarded.

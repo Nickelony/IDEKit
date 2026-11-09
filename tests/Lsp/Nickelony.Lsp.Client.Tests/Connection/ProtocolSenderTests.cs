@@ -75,6 +75,29 @@ public sealed class ProtocolSenderTests
 	}
 
 	[TestMethod]
+	public async Task SendRequestAsync_ServerAnswersRequestCancelledWhileTheCallerDidNotCancel_ThrowsRejectedWithTheCode()
+	{
+		const int requestCancelled = -32800;
+
+		var host = new ClientCollaboratorTestHost();
+		using var link = new FakeServerLink();
+
+		host.MakeReady(link.Session);
+		link.RejectRequestsWith(requestCancelled);
+
+		// The server canceled the request on its own, so the caller's token stays unsignaled and the answer is a rejection like any other error.
+		LanguageServerRequestRejectedException exception = await Assert
+			.ThrowsExactlyAsync<LanguageServerRequestRejectedException>(() =>
+				host.Sender.SendRequestAsync<string>("test/request", s_parameters, TestContext.CancellationToken)
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(requestCancelled, exception.ErrorCode);
+		Assert.IsTrue(host.State.IsReady);
+		Assert.IsEmpty(host.UnhealthyMarks);
+	}
+
+	[TestMethod]
 	public async Task SendRequestAsync_ConnectionLost_MarksTheGenerationUnhealthyAndThrowsConnectionUnavailable()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);

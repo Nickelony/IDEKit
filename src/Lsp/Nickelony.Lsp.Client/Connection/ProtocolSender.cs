@@ -9,10 +9,10 @@ namespace Nickelony.Lsp.Client;
 /// <para>
 /// Outbound sends apply the connection failure semantics of the client facade: a send that fails with a connection-classified
 /// exception (<see cref="System.IO.IOException"/>, <see cref="ObjectDisposedException"/>, or <see cref="StreamJsonRpc.ConnectionLostException"/>)
-/// marks the observed connection generation unhealthy and is reported as <see cref="LanguageServerConnectionUnavailableException"/>.
-/// A JSON-RPC error response is reported as <see cref="LanguageServerRequestRejectedException"/>
-/// and any other failure is rethrown unchanged, and neither invalidates the session. A superseded request result or rejection is discarded
-/// as <see cref="LanguageServerConnectionSupersededException"/>.
+/// marks the observed connection generation unhealthy and is reported as <see cref="LanguageServerConnectionUnavailableException"/>. A JSON-RPC error
+/// response is reported as <see cref="LanguageServerRequestRejectedException"/>, including the <c>RequestCancelled</c> answer to a request
+/// the caller did not cancel, and any other failure is rethrown unchanged. Neither invalidates the session. A superseded request result or rejection
+/// is discarded as <see cref="LanguageServerConnectionSupersededException"/>.
 /// </para>
 /// <para>
 /// A settings push refreshes the settings snapshot cache from the host before it sends, and any other successful
@@ -22,6 +22,9 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class ProtocolSender
 {
+	// The LSP error code of a request that the server canceled.
+	private const int RequestCancelledErrorCode = -32800;
+
 	private readonly ConnectionState _connectionState;
 	private readonly SettingsSnapshotCache _settingsCache;
 	private readonly BackgroundTaskObserver _backgroundTaskObserver;
@@ -112,34 +115,22 @@ internal sealed class ProtocolSender
 
 			throw new LanguageServerConnectionUnavailableException(innerException: session.ServerOutputFailure ?? exception, message: null);
 		}
+		catch (OperationCanceledException exception)
+		{
+			// StreamJsonRpc completes a request that the server answers with the RequestCancelled error as a canceled task, though the caller did
+			// not cancel it (the first clause rethrows the caller's own cancellation, and the connection loss that StreamJsonRpc also reports as a
+			// cancellation is classified above). The answer is the server's rejection, like any other error response.
+			throw CreateRejection(
+				session,
+				method,
+				errorCode: RequestCancelledErrorCode,
+				message: "The language server canceled the request.",
+				innerException: exception
+			);
+		}
 		catch (RemoteInvocationException exception)
 		{
-			// A rejection from a superseded connection generation is discarded like a superseded result: the
-			// server that answered is not the active one, so its outcome must not be reported as this
-			// request's failure.
-			if (!_connectionState.CanAcceptRequestResultForSession(session))
-			{
-				_logger.LogDebug(
-					"Discarding language server request '{Method}' rejection from connection generation {Generation} because the connection was superseded or marked unavailable before completion.",
-					method,
-					session.ConnectionGeneration
-				);
-
-				throw new LanguageServerConnectionSupersededException();
-			}
-
-			// A JSON-RPC error response is a server-side outcome: the connection stays ready and usable, and the
-			// rejection is surfaced with a dedicated exception type so hosts can map it to a fallback value.
-			_logger.LogDebug(
-				exception,
-				"Language server request '{Method}' for workspace '{Workspace}' was rejected with error code {ErrorCode} on connection generation {Generation}.",
-				method,
-				_workspaceRootsDisplayText,
-				exception.ErrorCode,
-				session.ConnectionGeneration
-			);
-
-			throw new LanguageServerRequestRejectedException(exception.ErrorCode, exception.Message, exception);
+			throw CreateRejection(session, method, errorCode: exception.ErrorCode, message: exception.Message, innerException: exception);
 		}
 		catch (Exception exception)
 		{
@@ -296,6 +287,46 @@ internal sealed class ProtocolSender
 			LogNonInvalidatingOperationFailure(operationKind: "notification", method, connectionGeneration: session.ConnectionGeneration, exception);
 			throw;
 		}
+	}
+
+	/// <summary>Builds the exception for a request that the server answered with an error.</summary>
+	/// <param name="session">The session the request ran on.</param>
+	/// <param name="method">The JSON-RPC method name.</param>
+	/// <param name="errorCode">The JSON-RPC error code of the answer.</param>
+	/// <param name="message">The error message of the answer.</param>
+	/// <param name="innerException">The exception the JSON-RPC instance raised for the answer.</param>
+	/// <returns>
+	/// A <see cref="LanguageServerRequestRejectedException"/>, or a <see cref="LanguageServerConnectionSupersededException"/> when the session
+	/// was superseded or marked unavailable before the answer arrived.
+	/// </returns>
+	private Exception CreateRejection(ConnectionSession session, string method, int errorCode, string message, Exception innerException)
+	{
+		// A rejection from a superseded connection generation is discarded like a superseded result: the
+		// server that answered is not the active one, so its outcome must not be reported as this
+		// request's failure.
+		if (!_connectionState.CanAcceptRequestResultForSession(session))
+		{
+			_logger.LogDebug(
+				"Discarding language server request '{Method}' rejection from connection generation {Generation} because the connection was superseded or marked unavailable before completion.",
+				method,
+				session.ConnectionGeneration
+			);
+
+			return new LanguageServerConnectionSupersededException();
+		}
+
+		// A JSON-RPC error response is a server-side outcome: the connection stays ready and usable, and the
+		// rejection is surfaced with a dedicated exception type so hosts can map it to a fallback value.
+		_logger.LogDebug(
+			innerException,
+			"Language server request '{Method}' for workspace '{Workspace}' was rejected with error code {ErrorCode} on connection generation {Generation}.",
+			method,
+			_workspaceRootsDisplayText,
+			errorCode,
+			session.ConnectionGeneration
+		);
+
+		return new LanguageServerRequestRejectedException(errorCode, message, innerException);
 	}
 
 	/// <summary>Logs one public request or notification failure with connection-generation context.</summary>

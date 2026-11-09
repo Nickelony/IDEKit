@@ -68,7 +68,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   and the `SupportsDidSave` bullet of `docs/ClientGuide.md`.
 - [x] **1.3 (CL1, CL7, T4)** Apply D3 in `StartupCoordinator`. Assert the exception in `StartupCoordinatorTests` and in
   the real-process test, and correct `LanguageServerInternals.md` on when a failed startup session is disposed.
-- [ ] **1.4 (CL2)** Add a fake-server test that answers a request with `-32800` while the caller's token is not
+- [x] **1.4 (CL2)** Add a fake-server test that answers a request with `-32800` while the caller's token is not
   canceled. If the client throws `OperationCanceledException`, apply D4; either way the test stays.
 - [ ] **1.5 (T2)** `PerDocumentRequestCoordinator` waits its retry delays on the composition's `TimeProvider`, and its
   tests advance a fake time instead of sleeping.

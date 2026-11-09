@@ -188,6 +188,11 @@ already started runs to completion, and a server message that arrives after comp
 
 `ProtocolSender` owns request/notification dispatch to the active session.
 
+A server that answers a request with the `RequestCancelled` error (`-32800`) while the caller did not cancel it surfaces
+as `LanguageServerRequestRejectedException` with that code, although StreamJsonRpc completes such a request as a
+canceled task. The provider's request runner retries it like `ContentModified`, and the caller's own cancellation
+still throws `OperationCanceledException`.
+
 ### `SettingsSnapshotCache`
 
 `SettingsSnapshotCache` holds the host settings as one serialized snapshot that the
