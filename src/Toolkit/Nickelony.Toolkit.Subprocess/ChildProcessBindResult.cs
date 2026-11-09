@@ -29,15 +29,18 @@ public sealed record ChildProcessBindResult
 /// <summary>Classifies how an attempt to bind a process to an <see cref="IChildProcessLifetimeGuard"/> ended.</summary>
 public enum ChildProcessBindOutcome
 {
+	/// <summary>No outcome was recorded; no attempt ends as it, and a default-constructed result does not describe an attempt.</summary>
+	Unknown = 0,
+
 	/// <summary>The guard now ends the process with its parent.</summary>
-	Bound = 0,
+	Bound = 1,
 
 	/// <summary>
 	/// The guard applied nothing. The platform has no guard, the guard was released, or its mechanism failed on an earlier call,
 	/// which reported that failure; the process is not guarded, and there is nothing new to report.
 	/// </summary>
-	NotGuarded = 1,
+	NotGuarded = 2,
 
 	/// <summary>The guard tried and failed; <see cref="ChildProcessBindResult.FailureReason"/> says why, and the process is not guarded.</summary>
-	Failed = 2,
+	Failed = 3,
 }

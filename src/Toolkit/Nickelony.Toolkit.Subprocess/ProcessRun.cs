@@ -398,36 +398,39 @@ public sealed record ProcessRunResult
 /// </remarks>
 public enum ProcessRunOutcome
 {
+	/// <summary>No outcome was recorded; no run ends as it, and a default-constructed result does not describe a run.</summary>
+	Unknown = 0,
+
 	/// <summary>
 	/// No process handle was produced, so there was nothing to wait for. Shell execution can launch the target through the operating system
 	/// without returning a process; the target may still have started.
 	/// </summary>
-	NoProcessHandle = 0,
+	NoProcessHandle = 1,
 
 	/// <summary>
 	/// The token was canceled before the run produced a process handle: it was already canceled when the run was requested, so nothing was launched,
 	/// or it was canceled by the time a launch that returned no handle completed, so the target may still have started.
 	/// </summary>
-	CanceledBeforeStart = 1,
+	CanceledBeforeStart = 2,
 
 	/// <summary>The process exited and the exit was observed; <see cref="ProcessRunResult.ExitCode"/> reports the exit code.</summary>
-	Exited = 2,
+	Exited = 3,
 
 	/// <summary>
 	/// The timeout ended the wait and termination was attempted; <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/>
 	/// when the termination could not be confirmed.
 	/// </summary>
-	TimedOut = 3,
+	TimedOut = 4,
 
 	/// <summary>
 	/// Cancellation ended the wait and termination was attempted; <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/>
 	/// when the termination could not be confirmed.
 	/// </summary>
-	Canceled = 4,
+	Canceled = 5,
 
 	/// <summary>
 	/// The operating system refused to start the process, such as when the executable or the working directory does not exist or access is denied.
 	/// Nothing was launched, and <see cref="ProcessRunResult.Exception"/> holds the <see cref="System.ComponentModel.Win32Exception"/>.
 	/// </summary>
-	StartFailed = 5,
+	StartFailed = 6,
 }

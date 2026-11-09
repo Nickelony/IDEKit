@@ -254,8 +254,10 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 - [x] **7.1 (D11)** CONVENTIONS N7 states the zero-value rule, and a guard in `Nickelony.Repository.Tests` fails on a public
   `...Outcome` enum whose zero member is not `Unknown`, with an allow-list row for each exception and its reason.
-- [ ] **7.2 (D11)** The remaining Toolkit outcome enums follow the rule or carry a row: `ProcessRunOutcome`,
+- [x] **7.2 (D11)** The remaining Toolkit outcome enums follow the rule or carry a row: `ProcessRunOutcome`,
   `ChildProcessBindOutcome`, `KeyStrokeDispatchOutcome`.
+  Status: `ProcessRunOutcome` and `ChildProcessBindOutcome` gain `Unknown = 0`, because their zero values claimed a
+  shell launch and a bound process; `KeyStrokeDispatchOutcome` keeps `NotHandled` and carries a row.
 - [ ] **7.3 (D11)** The CodeKit outcome enums follow the rule or carry a row; the enum stability tests, the public API
   baselines, the switches and the docs that list members follow.
 - [ ] **7.4 (D11)** The Lsp outcome enums follow the rule or carry a row, the same way.

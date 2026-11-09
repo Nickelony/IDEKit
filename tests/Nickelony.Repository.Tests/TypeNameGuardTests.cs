@@ -319,7 +319,6 @@ public sealed class TypeNameGuardTests
 	private static readonly AllowList s_outcomeZeroValues = new(
 		"outcome zero values",
 		("KeyStrokeDispatchOutcome", "A method returns it directly, and NotHandled, which leaves no trace of the stroke, is the natural answer for a stroke nobody took."),
-		("ChildProcessBindOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
 		("CodeActionExecutionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
 		("DocumentCommitOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
 		("DocumentConflictResolutionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
@@ -342,7 +341,6 @@ public sealed class TypeNameGuardTests
 		("DocumentViewRefreshOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
 		("DocumentViewSynchronizationOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
 		("FormattingOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
-		("ProcessRunOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member."),
 		("TextEditConversionOutcome", "Its zero value is a real answer; the enum is still to gain an Unknown member.")
 	);
 

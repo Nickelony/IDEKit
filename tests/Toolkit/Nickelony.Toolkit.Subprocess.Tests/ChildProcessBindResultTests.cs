@@ -44,8 +44,9 @@ public sealed class ChildProcessBindResultTests
 	}
 
 	[TestMethod]
-	[DataRow(ChildProcessBindOutcome.Bound, 0)]
-	[DataRow(ChildProcessBindOutcome.NotGuarded, 1)]
-	[DataRow(ChildProcessBindOutcome.Failed, 2)]
+	[DataRow(ChildProcessBindOutcome.Unknown, 0)]
+	[DataRow(ChildProcessBindOutcome.Bound, 1)]
+	[DataRow(ChildProcessBindOutcome.NotGuarded, 2)]
+	[DataRow(ChildProcessBindOutcome.Failed, 3)]
 	public void TheOutcomeValues_AreStable(ChildProcessBindOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 }

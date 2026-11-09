@@ -1,8 +1,9 @@
 #nullable enable
 Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
-Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.Bound = 0 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
-Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.Failed = 2 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
-Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.NotGuarded = 1 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.Bound = 1 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.Failed = 3 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.NotGuarded = 2 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.Unknown = 0 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
 Nickelony.Toolkit.Subprocess.ChildProcessBindResult
 Nickelony.Toolkit.Subprocess.ChildProcessBindResult.<Clone>$() -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
 Nickelony.Toolkit.Subprocess.ChildProcessBindResult.ChildProcessBindResult() -> void
@@ -36,12 +37,13 @@ Nickelony.Toolkit.Subprocess.IProcessRunner.Run(Nickelony.Toolkit.Subprocess.Pro
 Nickelony.Toolkit.Subprocess.IProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.ProcessRunResult!>!
 Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome
-Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 4 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
-Nickelony.Toolkit.Subprocess.ProcessRunOutcome.CanceledBeforeStart = 1 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
-Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Exited = 2 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
-Nickelony.Toolkit.Subprocess.ProcessRunOutcome.NoProcessHandle = 0 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
-Nickelony.Toolkit.Subprocess.ProcessRunOutcome.StartFailed = 5 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
-Nickelony.Toolkit.Subprocess.ProcessRunOutcome.TimedOut = 3 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 5 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.CanceledBeforeStart = 2 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Exited = 3 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.NoProcessHandle = 1 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.StartFailed = 6 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.TimedOut = 4 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Unknown = 0 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunRequest
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunRequest!
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.ArgumentList.get -> System.Collections.Generic.IReadOnlyList<string!>!

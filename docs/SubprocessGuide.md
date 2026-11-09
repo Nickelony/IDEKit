@@ -83,7 +83,8 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 | `Canceled` | Cancellation ended the wait, and termination was attempted. |
 | `StartFailed` | The operating system refused to start the process, and nothing was launched. `Exception` holds the `Win32Exception`. |
 
-`ExitCode` is `null` when the exit was not observed.
+`ExitCode` is `null` when the exit was not observed. `Unknown` is the zero value, so a result built without an outcome
+never reads as a run that ended; no run ends as it.
 
 A `Win32Exception` from the start, such as a missing executable or working directory or a denied access, is a result
 and not an exception, so a host reads `Outcome` and `Exception` instead of wrapping the call in a `try`. Every other
@@ -133,6 +134,8 @@ carries the outcome and leaves the logging to the caller:
 | `Bound` | The guard now ends the process with its parent. |
 | `NotGuarded` | The guard applied nothing and nothing new went wrong: the platform has no guard, the guard was released, or its job could not be created on an earlier call, which reported that. |
 | `Failed` | The guard tried and failed. `FailureReason` names the step and carries the Win32 error code, and `Exception` holds the exception when one ended the attempt. |
+
+`Unknown` is the zero value, so a result built without an outcome never reads as `Bound`; no attempt ends as it.
 
 A failed assignment is a diagnostic and not a fault: the operating system refuses, for example, a process that has
 already exited, and the process runs unguarded. A host that owns a container or a job of its own implements
