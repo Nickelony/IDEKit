@@ -14,13 +14,13 @@ Nickelony Toolkit is a set of .NET libraries in three families, and each family 
   typed commands, key bindings and a quick pick for a command palette or a quick open, plus leaf libraries for
   files, paths, state, watching, matching, async work and processes.
 
-No family has a meta-package: a host references the top package of a feature and NuGet brings the rest. The
-[import map](ConsumerIntegration.md#packages-and-imports-by-feature) names that package for each common host, and
-the [architecture guide](ArchitectureGuide.md#families) states which family may reference which.
+The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) names the package to reference for each
+common host, and the [architecture guide](ArchitectureGuide.md#families) states which family may reference which.
 
-The guides cover the model, the lifecycles, and the deliberate trade-offs. The API reference is generated from
-the XML documentation in the source, so a member's parameters, returns, exceptions, and remarks appear on its
-page. The README of a package that a host uses directly gives its install command and a runnable example.
+The guides cover the model, the lifecycles, and the deliberate trade-offs, and the sidebar lists every one of them.
+The API reference is generated from the XML documentation in the source, so a member's parameters, returns,
+exceptions, and remarks appear on its page. The README of a package that a host uses directly gives its install
+command and a runnable example.
 
 ## Start here
 
@@ -58,37 +58,7 @@ page. The README of a package that a host uses directly gives its install comman
   [Client package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md).
 - To read or write the LSP messages in a client or a server, read the
   [Protocol package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Protocol/README.md).
+- To read and write text files in the encoding they had, with or without a byte-order mark, read the
+  [TextFiles package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/README.md).
 - To see how the packages relate before you add a project, a reference or a namespace, read the
   [architecture guide](ArchitectureGuide.md).
-
-## Reference
-
-- The [text guide](TextGuide.md) covers the editor-neutral text model and the text-edit kernel, with diagnostic
-  anchoring and line diffing.
-- The [editor guide](EditorGuide.md) covers comment and string scanning, and the behavior rules of auto-closing, find
-  and replace, indentation, and bookmarks.
-- The [async coordination guide](AsyncCoordinationGuide.md) covers the latest-request gates that keep an older answer
-  from replacing a newer one, and the stop gate, callback containment and task observation.
-- The [language features guide](LanguageFeaturesGuide.md) covers the editor-agnostic language-feature
-  contracts and payloads.
-- The [editor language-features guide](EditorLanguageFeaturesGuide.md) covers completion, hover, signature help, code
-  actions, folding, and navigation in a binding.
-- The [editor binding guide](EditorBindingGuide.md) covers the structure of an editor binding and how to add one.
-- The [editor sharing guide](EditorSharingGuide.md) covers how the two bindings share one copy of each file, test, and
-  documentation block.
-- The [Markdown guide](MarkdownGuide.md) covers Markdown rendering in the editor bindings.
-- The [TextMate guide](TextMateGuide.md) covers TextMate grammar highlighting in the editor bindings.
-- The [file watching guide](FileWatchingGuide.md) covers debounced file watching with snapshot-based recovery.
-- The [subprocess guide](SubprocessGuide.md) covers running an external process to completion.
-- The [atomic files guide](AtomicFilesGuide.md) covers writing a file so that a crash or a failed write leaves the old
-  file or the complete new one.
-- The [document views guide](DocumentViewsGuide.md) covers the document-view contract and the view-aware document
-  coordinator.
-- The [provider guide](ProviderGuide.md) covers the public surface and conventions of the Provider package.
-- The [language server internals](LanguageServerInternals.md) covers the connection and provider machinery behind the Client
-  and Provider packages.
-- The [Roslyn design note](RoslynProviderDesign.md) explains why C# and Visual Basic share one package.
-- The [key binding context design](KeyBindingContextDesign.md) explains the design of context-scoped key bindings.
-- The [documentation style guide](DocStyleGuide.md) shows the documentation rules as before-and-after pairs.
-- The [TextFiles package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/README.md)
-  covers strict text-file encoding with a byte-order mark and an ordered list of candidate encodings.
