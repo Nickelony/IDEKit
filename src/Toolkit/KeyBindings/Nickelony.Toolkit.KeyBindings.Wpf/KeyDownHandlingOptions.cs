@@ -21,24 +21,17 @@ public sealed record KeyDownHandlingOptions
 	/// Indicates whether the repeat of a key press that <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> consumed is consumed too.
 	/// </summary>
 	/// <remarks>
-	/// <para>
-	/// Defaults to <see langword="true"/>: the ignored repeat of a held key reports the outcome of the press it repeats, so a host that marks
-	/// the event handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeats from the focused control,
-	/// which may bind the same gesture and would otherwise run its own command on every repeat. The command does not run again.
-	/// </para>
-	/// <para>
-	/// The repeat of a key whose press reported <see cref="KeyStrokeDispatchOutcome.NotHandled"/> stays not handled, so a held unbound
-	/// key still types. The option has no effect when <see cref="IgnoreAutoRepeat"/> is <see langword="false"/>, because the repeats then dispatch
-	/// like presses.
-	/// </para>
+	/// Defaults to <see langword="true"/>: an ignored repeat reports the outcome of the press it repeats, so a host that marks the event handled
+	/// for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeat from a focused control that binds the same gesture.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see> lists the cases.
 	/// </remarks>
 	public bool ConsumeRepeatOfConsumedPress { get; init; } = true;
 
 	/// <summary>Indicates whether AltGr strokes are ignored.</summary>
 	/// <remarks>
-	/// Defaults to <see langword="true"/>: an AltGr stroke types a character on the layouts that have one, so it must not match a Ctrl+Alt binding;
-	/// a Ctrl+Alt binding on a non-character key such as an F-key is unaffected. Set to <see langword="false"/> on a host that binds Ctrl+Alt
-	/// deliberately and knows its layouts never report AltGr. Detection is described by <see cref="KeyEventArgsExtensions.IsAltGr"/>.
+	/// Defaults to <see langword="true"/>, because an AltGr
+	/// stroke types a character and must not match a Ctrl+Alt binding. Set to <see langword="false"/> on a host that binds Ctrl+Alt deliberately.
+	/// <see cref="KeyEventArgsExtensions.IsAltGr"/> describes the detection.
 	/// </remarks>
 	public bool IgnoreAltGr { get; init; } = true;
 }

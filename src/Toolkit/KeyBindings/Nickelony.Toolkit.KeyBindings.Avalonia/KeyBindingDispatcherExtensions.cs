@@ -34,15 +34,14 @@ public static class KeyBindingDispatcherExtensions
 	/// skipped (AltGr by default). The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyStroke"/> apply to what remains.
 	/// </para>
 	/// <para>
-	/// A repeat the gate ignores never runs the command again. When its stroke equals the stroke of the consumed press that the gate admitted,
-	/// <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> makes the call report that press's outcome, so a host that marks the event
-	/// handled for every outcome but <see cref="KeyStrokeDispatchOutcome.NotHandled"/> keeps the repeat from a focused control that binds the same
-	/// gesture. A press that no chord consumed leaves its repeats not handled, so a held unbound key still types.
+	/// A repeat that the gate ignores never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> decides
+	/// what the call reports for it.
 	/// </para>
 	/// <para>
-	/// Avalonia's <see cref="KeyEventArgs"/> exposes no auto-repeat flag, so the adapter ignores repeats only through <paramref name="repeatGate"/>.
-	/// Without a gate, a held key completes a chord that repeats its stroke, such as <c>Ctrl+K Ctrl+K</c>, and runs its command on every
-	/// second event. The AltGr filter acts on Windows only; <see cref="KeyEventArgsExtensions.IsAltGr"/> says why and what it does elsewhere.
+	/// Avalonia's <see cref="KeyEventArgs"/> exposes no auto-repeat flag,
+	/// so the adapter ignores repeats only through <paramref name="repeatGate"/>; without a gate, every repeat dispatches. The AltGr filter acts
+	/// on Windows only. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see> owns
+	/// the repeat and AltGr rules.
 	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled']/*"/>
 	/// </para>
 	/// </remarks>

@@ -43,20 +43,11 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
 - **Handled events are skipped.** An event another handler already marked handled is never dispatched.
 - **Auto-repeat needs a gate.** Avalonia's `KeyEventArgs` exposes no auto-repeat flag, so the adapter tracks held keys
   in a `KeyRepeatGate`, which you create over the element that routes the key events (`new KeyRepeatGate(window)`) and
-  dispose with it.
-- **The gate admits a press once**, forgets a key on its release (handled releases included), and forgets
-  every key when focus leaves its scope or its window is deactivated.
-- **A call without a gate dispatches every repeat**, so a held key completes a chord that repeats its stroke, such as
-  `Ctrl+K Ctrl+K`, and runs the command on every second event.
-- **AltGr is ignored on Windows.** Windows sends AltGr as left Ctrl plus right Alt, which Avalonia reports as Control
-  and Alt.
-- **`HandleKeyDown` drops a press that reports both modifiers together with a printable `KeySymbol`**, the character
-  the layout types, so a Ctrl+Alt binding on a key that types nothing, such as an F-key, still dispatches.
-- **`IgnoreAltGr` opts out.** Pass `new KeyDownHandlingOptions { IgnoreAltGr = false }` to dispatch AltGr presses too;
-  `IsAltGr` applies the same test to a key event that you read yourself.
-- **AltGr is not filtered on Linux and macOS.** The X11 and Wayland backends do not report AltGr as Control and Alt,
-  and the macOS symbol ignores the Control key, so a printable symbol would mark a genuine Ctrl+Option chord as AltGr.
-- **The Linux and macOS behavior follows the Avalonia sources** of those backends and has not been run there.
+  dispose with it. A call without a gate dispatches every repeat.
+- **AltGr is ignored on Windows only.** `new KeyDownHandlingOptions { IgnoreAltGr = false }` dispatches AltGr presses
+  too, and `IsAltGr` applies the same test to a key event that you read yourself.
+- **The guide owns the details.** The [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat) describes what the gate admits and forgets, how AltGr is
+  detected on each platform, and what a held key does to a chord that repeats its stroke.
 - **No display formatter.** Display text is toolkit-free: use the neutral `KeyDisplayTextFormatter`, or a
   `DesktopKeyDisplayTextFormatter` over a `KeyDisplayProfile` preset, through `KeyBindingServiceOptions.DisplayTextFormatter`.
 

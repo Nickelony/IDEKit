@@ -51,13 +51,10 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 
 - **Key conversion.** `ToKeyStroke` normalizes `Key.System`, reads modifiers from the event's keyboard
   device, and returns no stroke for IME or dead-character events.
-- **AltGr.** `IsAltGr` reports an AltGr stroke, which Windows synthesizes as left Ctrl plus right Alt on a key
-  that types a character, so a Ctrl+Alt chord on an F-key is not AltGr. It cannot read the layout, so a layout
-  with no AltGr level reports that chord on a character key as AltGr too; `IgnoreAltGr = false` turns the filter off.
 - **Handled events.** An event another handler already marked handled is never dispatched.
-- **Dropped strokes.** Auto-repeat and AltGr strokes are dropped unless `KeyDownHandlingOptions` opts them back in.
-  Pass `new KeyDownHandlingOptions { IgnoreAutoRepeat = false }` for commands meant to repeat while the key is
-  held, which also lets a held key complete a chord that repeats its stroke, such as `Ctrl+K Ctrl+K`.
+- **Dropped strokes.** Auto-repeat and AltGr strokes are dropped unless `KeyDownHandlingOptions` opts them back in, as
+  `new KeyDownHandlingOptions { IgnoreAutoRepeat = false }` does for a command meant to repeat while the key is held. The
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat) owns the AltGr detection and the repeat rules.
 - **Display text.** `KeyGestureDisplayTextFormatter` renders the text WPF's converter produces: `Meta` as
   `Windows+`, letters and main-row digits as characters, WPF's key text for the rest (so `Slash` renders as
   `OemQuestion`), and a chord's strokes joined with a comma.

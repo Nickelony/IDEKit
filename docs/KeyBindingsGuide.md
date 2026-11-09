@@ -444,6 +444,8 @@ sealed class EditorHost
 `KeyBindingDispatcherChain` share, so the same call feeds a single dispatcher or a chain. [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
 is a running version of this wiring.
 
+### AltGr and auto-repeat
+
 The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignores auto-repeat and AltGr
 strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` for auto-repeat, because Avalonia
 reports no repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key when
@@ -453,10 +455,13 @@ focus leaves its scope or its window is deactivated. A call without a gate dispa
 AltGr types a character on a layout that has one, so its stroke must not run a Ctrl+Alt binding. Each adapter
 detects AltGr from what its toolkit reports, and `IgnoreAltGr = false` lets every AltGr press through:
 
-- **WPF** drops a character key pressed while the left Ctrl and the right Alt are down. It cannot read the layout,
-  so it drops that chord on a layout with no AltGr level too.
+- **WPF** drops a character key pressed while the left Ctrl and the right Alt are down. A letter, a main-row digit
+  and OEM punctuation type a character; a chord with the left Alt, the right Ctrl or a key that types none is not
+  AltGr. WPF cannot read the layout, so it drops that chord on a layout with no AltGr level too.
 - **Avalonia on Windows** drops a press that reports Control and Alt together with a printable `KeySymbol`, which is
-  the character the layout types for it.
+  the character the layout types for it. An empty, whitespace or control symbol does not count, so a key without an
+  AltGr character and every key of a layout without an AltGr level, such as the US layout, are not AltGr. On a layout
+  that has AltGr, Windows reads left Ctrl plus left Alt as AltGr too, and so does the adapter.
 - **Avalonia on Linux and macOS** drops nothing, because the X11 and Wayland backends do not report AltGr as Control
   and Alt, and the macOS symbol ignores the Control key, so a symbol would mark a genuine Ctrl+Option chord as AltGr.
 
