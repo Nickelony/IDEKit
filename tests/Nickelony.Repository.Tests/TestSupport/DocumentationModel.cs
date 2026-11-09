@@ -385,7 +385,7 @@ internal static partial class DocumentationModel
 			{
 				string name = Path.GetFileName(child);
 
-				if (name is ".git" or ".vs" or "bin" or "obj" or "artifacts" or "node_modules")
+				if (RepositoryPaths.SkippedFolders.Contains(name, StringComparer.Ordinal))
 					continue;
 
 				if (s_generatedPaths.Contains(RepoPath(child), StringComparer.Ordinal))

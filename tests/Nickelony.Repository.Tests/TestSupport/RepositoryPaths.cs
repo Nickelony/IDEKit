@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace Nickelony.Repository.Tests;
@@ -7,6 +8,12 @@ namespace Nickelony.Repository.Tests;
 internal static class RepositoryPaths
 {
 	private const string SolutionFile = "Nickelony.slnx";
+
+	/// <summary>
+	/// The folder names that hold version control, tool state, build output and test output, which no guard reads. Parallel test hosts create and
+	/// delete folders below <c>TestResults</c> while a guard walks, so a walk that descended into one could fail on a folder that vanished.
+	/// </summary>
+	internal static IReadOnlyList<string> SkippedFolders { get; } = [".git", ".vs", "bin", "obj", "artifacts", "node_modules", "TestResults"];
 
 	/// <summary>Finds the root by walking up for the solution file, and fails when it is absent.</summary>
 	internal static string Root()

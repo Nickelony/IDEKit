@@ -8,8 +8,6 @@ namespace Nickelony.Repository.Tests;
 /// <summary>Reads the repository's project and source files once per run and answers structural questions about them.</summary>
 internal static class RepositoryModel
 {
-	private static readonly string[] s_skippedFolders = [".git", ".vs", "bin", "obj", "node_modules"];
-
 	// The folders below which the project files sit. A project below tests is a test project, and one below samples is a sample.
 	private static readonly string[] s_projectFolders = ["src", "samples", "tests"];
 
@@ -339,7 +337,7 @@ internal static class RepositoryModel
 					.EnumerateDirectories(directory)
 					.Select(Path.GetFileName)
 					.OfType<string>()
-					.Where(name => !s_skippedFolders.Contains(name, StringComparer.OrdinalIgnoreCase))
+					.Where(name => !RepositoryPaths.SkippedFolders.Contains(name, StringComparer.OrdinalIgnoreCase))
 					.Order(StringComparer.Ordinal)
 					.Select(name => folder + "/" + name),
 			]
@@ -421,7 +419,7 @@ internal static class RepositoryModel
 
 			foreach (string child in Directory.EnumerateDirectories(current))
 			{
-				if (!s_skippedFolders.Contains(Path.GetFileName(child), StringComparer.OrdinalIgnoreCase))
+				if (!RepositoryPaths.SkippedFolders.Contains(Path.GetFileName(child), StringComparer.OrdinalIgnoreCase))
 					pending.Push(child);
 			}
 
