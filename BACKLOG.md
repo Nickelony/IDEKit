@@ -397,8 +397,12 @@ attempt. Add the code `RootUnavailable` to `FileWatchFailureCodes`, reported onc
 again, and an opt-in retry interval taken through a new constructor overload with a `TimeProvider`, which
 starts the watcher on a timer. A host that does not opt in sees today's behavior. Additive.
 
-Done when a supervisor whose root reappears starts its watcher without an owner call, and a host that opts out
-gets no report, covered by tests with a fake `TimeProvider`.
+On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that looks active
+and reports nothing; no test has run that case on a real watcher.
+
+Done when a supervisor whose root reappears starts its watcher without an owner call, a host that opts out gets
+no report, and a real-watcher test on the Linux leg shows what a deleted root raises, covered by tests with a fake
+`TimeProvider`.
 
 ### PROVIDER-60 - Default factories for `FileWatchSupervisorSpecification`
 **P4 · feature**

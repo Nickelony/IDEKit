@@ -225,7 +225,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 
 - [ ] **6.1** The whole solution builds with 0 warnings and 0 errors, and `dotnet test .\Nickelony.slnx` passes; a
   failure that the change did not cause is reported apart.
-- [ ] **6.2** `BACKLOG.md` PROVIDER-59 adds that a deleted root on Linux and macOS may leave a watcher that reports
+- [x] **6.2** `BACKLOG.md` PROVIDER-59 adds that a deleted root on Linux and macOS may leave a watcher that reports
   nothing, which a real-watcher test should cover.
 - [ ] **6.3** A final Opus review reads the whole diff for docs that the batches made wrong and for regressions across
   batches.
