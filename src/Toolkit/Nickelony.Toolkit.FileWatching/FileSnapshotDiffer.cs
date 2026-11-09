@@ -12,8 +12,7 @@ public static class FileSnapshotDiffer
 	/// </param>
 	/// <returns>The sorted file change batch needed to reconcile the snapshots.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="previousSnapshot"/>, <paramref name="currentSnapshot"/>, <paramref name="pathComparison"/> or <paramref name="isPathMissing"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="previousSnapshot"/>, <paramref name="currentSnapshot"/> or <paramref name="isPathMissing"/> is <see langword="null"/>.
 	/// </exception>
 	public static FileChangeBatch Build(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
@@ -24,7 +23,6 @@ public static class FileSnapshotDiffer
 	{
 		ArgumentNullException.ThrowIfNull(previousSnapshot);
 		ArgumentNullException.ThrowIfNull(currentSnapshot);
-		ArgumentNullException.ThrowIfNull(pathComparison);
 		ArgumentNullException.ThrowIfNull(isPathMissing);
 
 		var changes = new List<FileChange>();
