@@ -287,6 +287,8 @@ of one run is:
 ```csharp
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 
+// Runs on the UI thread of a host with a message pump: the constructor throws on a thread
+// without a synchronization context.
 IUiDispatcher dispatcher = new SynchronizationContextDispatcher();
 
 var steps = new List<string>();
@@ -319,7 +321,8 @@ public sealed class UndoStep(Action close) : IDisposable
 
 `dispatcher` is the `IUiDispatcher` of the host. A WPF or Avalonia host passes `UiDispatcher.FromCurrent()` from
 `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, created on the UI thread,
-and a host with a pump of its own passes the `SynchronizationContextDispatcher` of the example.
+and a host with a pump of its own passes the `SynchronizationContextDispatcher` of the example, created on the thread
+that runs the pump. A console program has no pump, so the example throws `InvalidOperationException` there.
 
 The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong to the
 step, so the user can undo them. A host that wants a command to be atomic rolls back inside the handler. A scope that
