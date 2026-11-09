@@ -351,6 +351,25 @@ public sealed class TypeNameGuardTests
 	}
 
 	[TestMethod]
+	public void APublicOutcomeEnumGivesEveryMemberAnExplicitValue()
+	{
+		List<string> violations = [];
+
+		foreach (EnumDeclarationSyntax declaration in LibraryNodes().OfType<EnumDeclarationSyntax>())
+		{
+			string name = declaration.Identifier.ValueText;
+
+			if (!name.EndsWith("Outcome", StringComparison.Ordinal) || !IsPublicDeclaration(declaration))
+				continue;
+
+			foreach (EnumMemberDeclarationSyntax member in declaration.Members.Where(member => member.EqualsValue is null))
+				violations.Add($"{name}.{member.Identifier.ValueText} has no explicit value. Give every member of a public outcome enum its number, so that inserting a member cannot renumber the rest.");
+		}
+
+		Assert.IsEmpty(violations, "Implicit outcome values:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+	}
+
+	[TestMethod]
 	public void ATypeWithARestrictedRoleSuffixIsListed()
 	{
 		List<string> violations = [];

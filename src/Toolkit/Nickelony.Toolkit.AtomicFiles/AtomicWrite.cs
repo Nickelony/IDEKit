@@ -66,21 +66,21 @@ public enum AtomicWriteOutcome
 	Unknown = 0,
 
 	/// <summary>The destination holds the complete new content.</summary>
-	Written,
+	Written = 1,
 
 	/// <summary>The <see cref="AtomicWriteOptions.Precondition"/> declined, and nothing was published.</summary>
-	Rejected,
+	Rejected = 2,
 
 	/// <summary>The token was canceled before the destination was touched.</summary>
-	Canceled,
+	Canceled = 3,
 
 	/// <summary>The write did not take effect, so the destination holds the content it held before, or nothing when it did not exist.</summary>
-	Failed,
+	Failed = 4,
 
 	/// <summary>
 	/// The publish raised an error that does not say whether it took effect, so the caller reads the destination to learn what it holds.
 	/// </summary>
-	PublishStateUnknown,
+	PublishStateUnknown = 5,
 }
 
 /// <summary>Contains the outcome of an atomic write.</summary>

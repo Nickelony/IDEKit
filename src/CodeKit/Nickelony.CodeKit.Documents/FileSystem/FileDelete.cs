@@ -9,15 +9,15 @@ public enum FileDeleteOutcome
 	Unknown = 0,
 
 	/// <summary>The file or directory is absent after the delete operation.</summary>
-	Deleted,
+	Deleted = 1,
 
 	/// <summary>The expected stamp did not match for a delete operation that validates a stamp.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 2,
 
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
-	DeleteFailed,
+	DeleteFailed = 3,
 
-	Canceled,
+	Canceled = 4,
 }
 
 /// <summary>Contains the outcome of deleting a file or directory.</summary>

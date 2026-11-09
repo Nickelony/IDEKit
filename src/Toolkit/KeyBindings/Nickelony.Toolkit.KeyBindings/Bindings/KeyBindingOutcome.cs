@@ -13,36 +13,36 @@ public enum KeyBindingOutcome
 	/// It is the zero value, so an unassigned variable or a <see langword="default"/> value is Unknown and never <see cref="Succeeded"/>.
 	/// A host never has to handle it as the outcome of an operation.
 	/// </remarks>
-	Unknown,
+	Unknown = 0,
 
 	/// <summary>The proposed binding set is valid, or the requested change was applied.</summary>
-	Succeeded,
+	Succeeded = 1,
 
 	/// <summary>The command is not present in the catalog.</summary>
-	UnknownCommand,
+	UnknownCommand = 2,
 
 	/// <summary>The command is <see cref="KeyBindingRemappingPolicy.HostManaged"/>.</summary>
-	HostManaged,
+	HostManaged = 3,
 
 	/// <summary>The command is <see cref="KeyBindingRemappingPolicy.HostReserved"/>.</summary>
-	HostReserved,
+	HostReserved = 4,
 
 	/// <summary>The proposed binding set contains the same key chord more than once.</summary>
-	DuplicateInCommand,
+	DuplicateInCommand = 5,
 
 	/// <summary>
 	/// A chord is already assigned to another command and the operation cannot take it over: a refused request, a non-remappable owner,
 	/// a preserved entry, or a restoring default that would collide with a binding another command holds.
 	/// </summary>
-	Conflict,
+	Conflict = 6,
 
 	/// <summary>
 	/// A chord stands in a strict prefix relationship with another co-active bound chord, in either direction, so the longer
 	/// chord could never dispatch. <see cref="KeyBindingConflictPolicy.Replace"/> does not resolve this: the relationship is a declaration error
 	/// rather than a competing claim.
 	/// </summary>
-	PrefixConflict,
+	PrefixConflict = 7,
 
 	/// <summary>The overrides store rejected the snapshot; no runtime state was changed.</summary>
-	PersistenceFailed,
+	PersistenceFailed = 8,
 }

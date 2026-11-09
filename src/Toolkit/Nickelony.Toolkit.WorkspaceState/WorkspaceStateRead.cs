@@ -10,19 +10,19 @@ public enum WorkspaceStateReadOutcome
 	Unknown = 0,
 
 	/// <summary>The file was read and, for a typed read, decoded to a document.</summary>
-	Read,
+	Read = 1,
 
 	/// <summary>The file does not exist, so the workspace holds no such state yet.</summary>
-	Missing,
+	Missing = 2,
 
 	/// <summary>
 	/// The file exists, but it could not be read or does not decode to the requested document, for example because another version of the host wrote
 	/// it in a form this one does not know.
 	/// </summary>
-	Failed,
+	Failed = 3,
 
 	/// <summary>The token was canceled before the read finished.</summary>
-	Canceled,
+	Canceled = 4,
 }
 
 /// <summary>Contains the outcome of a read of a state file and, when it succeeded, the content.</summary>

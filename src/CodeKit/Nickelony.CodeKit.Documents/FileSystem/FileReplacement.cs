@@ -9,24 +9,24 @@ public enum FileReplacementOutcome
 	Unknown = 0,
 
 	/// <summary>The destination was replaced after its stamp matched the expected stamp.</summary>
-	Replaced,
+	Replaced = 1,
 
 	/// <summary>The destination stamp did not match the expected stamp.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 2,
 
 	/// <summary>
 	/// A directory occupies the destination path where the replacement expected no file, so the temporary file cannot be moved onto it.
 	/// </summary>
-	DestinationExists,
+	DestinationExists = 3,
 
 	/// <summary>The replacement may have occurred, but its final state could not be determined.</summary>
-	ReplacementStateUnknown,
+	ReplacementStateUnknown = 4,
 
 	/// <summary>The replacement did not complete because of an unexpected error.</summary>
-	Failed,
+	Failed = 5,
 
 	/// <summary>The replacement was canceled before the destination was touched.</summary>
-	Canceled,
+	Canceled = 6,
 }
 
 /// <summary>Contains the outcome of replacing a destination file.</summary>

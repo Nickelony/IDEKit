@@ -12,13 +12,13 @@ public enum KeyStrokeDispatchOutcome
 	/// <remarks>
 	/// A priority chain may offer the stroke to another dispatcher.
 	/// </remarks>
-	NotHandled,
+	NotHandled = 0,
 
 	/// <summary>The stroke started or continued a chord, which the dispatcher now owns.</summary>
 	/// <remarks>
 	/// The stroke is consumed: a priority chain must not offer it to another dispatcher.
 	/// </remarks>
-	Pending,
+	Pending = 1,
 
 	/// <summary>The stroke completed a bound chord and the dispatcher handed the command to the run callback.</summary>
 	/// <remarks>
@@ -26,5 +26,5 @@ public enum KeyStrokeDispatchOutcome
 	/// or fails reports it to the host that owns the callback. A key-event adapter also reports this outcome for the repeat of a consumed press,
 	/// which hands nothing to the callback.
 	/// </remarks>
-	Dispatched,
+	Dispatched = 2,
 }

@@ -8,22 +8,22 @@ public enum FileMoveOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	Moved,
+	Moved = 1,
 
-	DestinationExists,
+	DestinationExists = 2,
 
 	/// <summary>The source stamp did not match the expected stamp.</summary>
-	ExternalFileConflict,
+	ExternalFileConflict = 3,
 
 	/// <summary>The move did not complete because of an unexpected error.</summary>
-	MoveFailed,
+	MoveFailed = 4,
 
 	/// <summary>
 	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move also failed.
 	/// </summary>
-	MoveStateUnknown,
+	MoveStateUnknown = 5,
 
-	Canceled,
+	Canceled = 6,
 }
 
 /// <summary>Contains the outcome of moving a file or directory.</summary>
