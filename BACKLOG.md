@@ -286,10 +286,10 @@ Done when a test drives a request timeout with a fake `TimeProvider` without rea
 ### CLIENT-49 - Read a protocol range without a `JsonDocument`
 **P4 · perf · measurement-gated**
 
-`RangePayloadJsonConverter.Read` parses each range into a `JsonDocument` before it reads the two positions. The
-completion converters deserialize every text-edit range of an item from an element that is already parsed, so a
-long completion list parses each of its ranges twice. A forward read of `start` and `end` on the
-`Utf8JsonReader` keeps the same errors without the document. Trigger: a profile of a 5,000-item completion list
+`RangePayloadJsonConverter.Read` parses each range into a `JsonDocument` before it reads the two positions.
+`CompletionTextEditPayloadJsonConverter` parses its text edit into a document of its own and deserializes the
+range from that element, so each text-edit range of a completion list is parsed again in two nested converters.
+A forward read of `start` and `end` on the `Utf8JsonReader` keeps the same errors without the document. Trigger: a profile of a 5,000-item completion list
 that shows the range reads.
 
 Done when the converter reads forward-only, the malformed-range rows of the protocol suite still fail with
@@ -298,15 +298,16 @@ Done when the converter reads forward-only, the malformed-range rows of the prot
 ### CLIENT-50 - One coalescing stage for published diagnostics
 **P4 · refactor · trigger-gated**
 
-`DiagnosticsCoalescer` keeps the newest payload per connection generation and document on one drain worker, and
-`SequentialDiagnosticsSubscriberSet` then keeps the newest payload per document again for each subscriber on its
-own drain. Both stages coalesce on the same document key, so the first one buys little beyond the generation
-check, while it costs a stage of `ClientTeardown` and a drain of `ServerMessageRouter.IsDrained`. Moving the
-generation check into the subscriber queues removes the stage. The two drains and their teardown order make this
-a concurrency change, so it waits for a change that touches diagnostics delivery.
+A published diagnostics payload is coalesced three times on the same document key: `DiagnosticsCoalescer` keeps
+the newest per connection generation and document, `ServerMessageDispatcher` keeps the newest per document, and
+`SequentialDiagnosticsSubscriberSet` keeps the newest per document for each subscriber. The dispatcher already
+drops a stale generation when it delivers, through `QueuedDiagnostics.DeliverPending`, so the coalescer looks
+redundant, while it costs a stage of `ClientTeardown` and a drain of `ServerMessageRouter.IsDrained`. Its drain
+and the teardown order make the removal a concurrency change, so it waits for a change that touches diagnostics
+delivery.
 
-Done when published diagnostics pass one coalescing stage, a stale generation is still dropped, and the
-diagnostics and teardown suites pass unchanged.
+Done when `DiagnosticsCoalescer` is deleted, a stale generation is still dropped, and the diagnostics and
+teardown suites pass unchanged.
 
 ### CLIENT-51 - Restart an unresponsive server without the graceful shutdown wait
 **P3 · feature**
@@ -465,15 +466,16 @@ Done when a supervisor built without factories watches a real folder, covered by
 drops the two lambdas.
 
 ### PROVIDER-61 - Replay a request-leased document after a connection boundary
-**P4 · test**
+**P4 · bug**
 
 `TrackedDocumentSet.MarkAllClosedForRestart` reopens only the records that hold an open lease. A record that only a
-running request's temporary lease keeps tracked is marked closed and is not replayed, so when that request retries
-on the new connection, the server may not hold the document it asks about. Read only, not reproduced: the retry may
-synchronize the record before it sends. A test settles it.
+running request's temporary lease keeps tracked is marked closed and is not replayed. The request synchronizes its
+document once, in `DocumentRequestPipeline`, before `RequestRunner` sends it, and the runner's single retry after
+a connection boundary only ensures the connection and sends the same parameters again. So the retried request asks
+the new server about a document it never opened.
 
 Done when a test restarts the connection while a request on a document without an open lease is in flight, and
-the retried request reaches a server that holds the document, or the test shows that it already does.
+the retried request reaches a server that holds the document.
 
 ## Nickelony.Lsp.Lua
 
@@ -2390,12 +2392,14 @@ Done when the names say what the types do and the retirement route has run.
 **P4 · refactor**
 
 The synchronizer's calls (open, update, close, save, rename) take a place in `CallOrderTracker` when they are
-called, because each waits for the connection before it joins its document's lane in `DocumentOperationScheduler`.
-Without the place, an open and a close of one document called in that order could join the lane close first, and
-the server would get the close of a document it never opened. The lanes keep the order from the moment a call
-joins them, so each path has two order structures. Joining the lane when the call is made, before the
-connection wait, would leave one. Decide first whether a lane entry that waits for the connection should hold
-back a request on the same document, as a barrier, or let it run past.
+called. An open and an update wait for the connection before they join their document's lane in
+`DocumentOperationScheduler`, while a close, a save and a rename do not, so without the place an open and a close
+called in that order could join the lane close first, and the server would get the close of a document it never
+opened. The lanes keep the order from the moment a call joins them, so each path has two order structures.
+Joining the lane when the call is made would leave one, but the connection wait cannot move into the lane: a
+restart replay queues lane operations under the start lock, and an operation that waits on that lock deadlocks
+its own lane (`MirroredDocumentSynchronizer.OpenDocumentAsync` documents it). Decide first how a lane entry waits
+for the connection without that deadlock, and whether such an entry holds back a request on the same document.
 
 Done when the lanes alone order the calls of a path, `CallOrderTracker` is deleted, and the ordering tests of
 the synchronizer pass unchanged.
