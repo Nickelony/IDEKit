@@ -40,8 +40,8 @@ internal sealed class FileSnapshotWalker
 
 	// Enumeration options for the wildcard specifications, precomputed in the constructor. EnumerationOptions is
 	// immutable once configured and FileSystemEnumerable does not mutate it, so a walk must not rebuild a
-	// fresh instance per specification per walk; a non-wildcard specification has no options because its filter
-	// names a single path instead of a search pattern.
+	// fresh instance per specification per walk. A non-wildcard specification has no options of its own: a
+	// non-recursive one names a single path, and a recursive one walks with the shared literal options.
 	private readonly EnumerationOptions?[] _enumerationOptions;
 
 	/// <param name="rootFolderPath">The root folder whose files are walked.</param>
@@ -251,9 +251,9 @@ internal sealed class FileSnapshotWalker
 	}
 
 	// Enumerates the files that match a simple wildcard filter and reads each file's length and last write time from the
-	// directory entry instead of statting the path. The caller passes the specification's match filter, and the predicate
-	// applies it with the grammar and the casing policy of the watcher's event filter, so the walked scope and the
-	// forwarded-event scope agree. EnumerationOptions.MatchType is not read by this enumerable.
+	// directory entry instead of statting the path. The filter is a specification's match filter, or * for a recursive
+	// literal walk, and the predicate applies it with the grammar and the casing policy of the watcher's event filter,
+	// so the walked scope and the forwarded-event scope agree. EnumerationOptions.MatchType is not read by this enumerable.
 	private FileSystemEnumerable<WalkedFile> EnumerateFiles(string filter, EnumerationOptions enumerationOptions)
 	{
 		bool ignoreCase = _pathComparison.IgnoreCase;

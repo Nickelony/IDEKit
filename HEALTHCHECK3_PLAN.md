@@ -36,8 +36,8 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   value, with no native filter, and forwards an event only when a specification of that value matches its file name.
   The runtime matches `FileSystemWatcher.Filter` in managed code on Windows too, because `ReadDirectoryChangesW` takes
   no name pattern, so a watcher per specification buys nothing. Each watcher holds its own OS handle and buffer, and
-  before .NET 11 its own inotify instance on Linux, against a default limit of 128 per user, so a Roslyn root with
-  eight recursive specifications cost eight instances and now costs one (LF-20).
+  before .NET 11 its own inotify instance on Linux, against a default limit of 128 per user, so a C# root's nine
+  recursive specifications took nine instances where the merged set takes one (LF-20).
 - **D5.** The snapshot walk takes its case sensitivity from the host's `LocalPathComparisonPolicy`, the same policy the
   event matcher uses, so the walked scope and the forwarded events agree under every policy (LF-21).
 - **D6.** The solution's SDK need is stated in the readme rather than pinned by a `global.json`, because a pin would

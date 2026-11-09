@@ -178,9 +178,9 @@ internal sealed class FileSystemWatcherSet
 
 			watcher.Renamed += (_, e) =>
 			{
-				// A rename is raised when either endpoint matches the filter; forward only the endpoints that still
-				// match so a rename out of the watched set cannot forward an unmatched create. The endpoint check uses
-				// simple wildcard matching in managed code, the same grammar the snapshot tracker's enumeration uses.
+				// The unfiltered watcher raises every rename in its scope; forward only the endpoints that a specification
+				// of the scope matches, so a rename out of the watched set cannot forward an unmatched create. The check
+				// uses the same simple wildcard grammar as the snapshot walk.
 				if (scope.Matches(e.OldFullPath, _pathComparison))
 					_queueChange(e.OldFullPath, FileChangeKind.Deleted);
 
