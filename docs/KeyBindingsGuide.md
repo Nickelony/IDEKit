@@ -169,6 +169,16 @@ A command's bindings can be scoped to a context token: an opaque, host-authored 
 exclusive state of the host, such as one of an editor's view modes. The token is declared on the catalog
 descriptor and never persisted, so an override keeps working regardless of the active token.
 
+```csharp
+var extrude = new KeyBindingDescriptor(
+    "edit.extrude",
+    KeyBindingRemappingPolicy.Remappable,
+    new KeyStroke(KeyCode.E, KeyModifiers.None)) { Context = "geometry" };
+```
+
+A second command can bind `E` in `"texture"` mode, so one catalog, one service and one dispatcher serve both modes, and
+the host passes the token of its active mode with each stroke.
+
 - `null` is the only always-active token, which is the default and where bindings shared by every mode belong,
   for example `Ctrl+S`. An empty or whitespace-only token cannot be declared (the catalog rejects it), so
   a lookup with one resolves only the always-active bindings.
