@@ -636,8 +636,8 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
 - The chain stops at the first dispatcher that dispatches the stroke or starts a chord.
 - A stroke that continues a pending chord goes to the dispatcher that started it, so a lower-priority context can
   never steal a chord continuation. The
-  [design note](KeyBindingContextDesign.md#35-keybindingdispatcherchain) gives the pending-chord scan and how the
-  chain abandons a stale buffer.
+  [design note](KeyBindingContextDesign.md#3-decisions) says why the chain returns that dispatcher's outcome
+  directly and when it abandons a stale buffer.
 - A stroke that does not continue the pending chord ends it and is dropped: the call reports `NotHandled`, and a
   command bound to that stroke on its own does not run, so the user presses it again. A context change between two
   strokes differs, because the dispatcher then drops the buffer and dispatches the stroke as a fresh one.

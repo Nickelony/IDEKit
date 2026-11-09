@@ -102,17 +102,6 @@ Done when no library project states those lines, a pack of one package of each f
 the icon and the same dependency ranges, an unlisted public member still fails the build with RS0016, and
 `ProjectNamingGuardTests` asserts that no project states `RootNamespace`, `AssemblyName` or `PackageId`.
 
-### REPO-40 - Trim the restated API from the KeyBindings design note
-**P3 · docs**
-
-`docs/KeyBindingContextDesign.md` sections 3.3 to 3.6 and 6 repeat member signatures that the XML docs and the
-key bindings guide own, and `docs/KeyBindingsGuide.md` covers the key model, typed input, platform defaults,
-overrides, persistence, display text, the shortcut editor, wiring and dispatch on one page. Keep the rationale
-and the rejected alternatives in the design note, keep the signatures in the XML docs, and consider moving the
-persistence and display-text topics of the guide to pages of their own.
-
-Done when each fact in these pages has one home, and the Repository guards pass.
-
 ### REPO-41 - Remove two races from the WPF test host
 **P3 · test**
 
