@@ -54,6 +54,13 @@ command and a runnable example.
   each document, read the [workspace state guide](WorkspaceStateGuide.md).
 - To give a file path one spelling and one identity, compare paths by a case rule and convert them to `file:` URIs,
   read the [local paths guide](LocalPathsGuide.md).
+- To write a file so that a crash leaves the old file or the complete new one, read the
+  [atomic files guide](AtomicFilesGuide.md).
+- To watch the files of a folder and receive them as coalesced batches of changes, read the
+  [file watching guide](FileWatchingGuide.md).
+- To run an external process to completion and capture its output, read the [subprocess guide](SubprocessGuide.md).
+- To keep asynchronous work consistent with latest-request gates, a debouncer and a UI-dispatcher contract, read the
+  [async coordination guide](AsyncCoordinationGuide.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the
   [Client package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md).
 - To read or write the LSP messages in a client or a server, read the

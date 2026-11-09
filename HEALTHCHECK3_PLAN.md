@@ -59,7 +59,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
   `docs/ArchitectureGuide.md:327-329`, keeping the rule it supports.
 - [x] **1.6 (XC-4, XC-5)** Apply D3 across the readmes, csproj descriptions, XML docs, guides and
   `Directory.Build.targets` comments; change each use only where it means that concept.
-- [ ] **1.7 (repo, docs/index.md)** The readme's build section says the solution needs the .NET 10 SDK (D6, checking
+- [x] **1.7 (repo, docs/index.md)** The readme's build section says the solution needs the .NET 10 SDK (D6, checking
   `samples/` and `.github/workflows/build.yml` for the version). "Start here" in `docs/index.md` covers every Toolkit
   guide, in the shape of its other bullets.
 - [ ] **1.8 (KB-3, KB-4, LF-25, SF-6)** One home per fact:
