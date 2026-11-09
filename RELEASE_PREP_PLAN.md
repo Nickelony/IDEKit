@@ -153,7 +153,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   descriptions use "UI-framework-neutral".
 - [x] **4.14 (QP-D4, AC-D4)** The hard sentence of `docs/QuickPickGuide.md` is rewritten, and the AsyncCoordination
   readme drops its type inventory.
-- [ ] **4.15 (AC-S3)** The threat model of `docs/CommandsGuide.md` says a failed run sends its exception message to the
+- [x] **4.15 (AC-S3)** The threat model of `docs/CommandsGuide.md` says a failed run sends its exception message to the
   agent (D7).
 - [ ] **4.16 (REPO-40)** `docs/KeyBindingContextDesign.md` keeps its rationale and rejected alternatives and drops the
   sections that restate signatures, XML docs and internal member names; `BACKLOG.md` REPO-40 is deleted.

@@ -635,6 +635,9 @@ of the samples does, and take an optional version so an edit fails when the docu
 - **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers
   accept, and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the
   host's to restrict, because the agent supplies the argument.
+- **What a failure tells it.** A run that fails answers with the message of the exception, and so does a catalog or a
+  rule that throws. The agent reads that message and never a stack trace, so a handler keeps a path, a connection
+  string and other private data out of the message of an exception it throws.
 - **What steers an agent.** An agent obeys what it reads, and a document, a command answer or a description can tell it
   to run something. A narrow reach is the defense, because a hostile text can ask only for what the rule exposes.
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
