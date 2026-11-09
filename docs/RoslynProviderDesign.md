@@ -62,7 +62,7 @@ The chosen model keeps the framework's fixed-root shape: the roots are advertise
 profile turns them into the notifications the C# extension of Visual Studio Code sends, one solution when a root
 holds exactly one, otherwise the language's project files. The notifications travel through a framework seam,
 the client's `SessionStartNotificationsFactory`, which the profile fills from its
-`BuildSessionStartNotifications` hook.
+`SessionStartNotificationsFactory` hook.
 
 The client sends them on every session start, after `initialized` and before the session reports ready, so they
 precede every document notification and a restart reloads the projects without host code. A factory fault is logged

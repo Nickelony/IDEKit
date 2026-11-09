@@ -20,14 +20,14 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 
 		var options = new LanguageServerClientOptions
 		{
-			SettingsFactory = profile.Hooks.BuildSettings,
+			SettingsFactory = profile.Hooks.SettingsFactory,
 			ClientCapabilitiesFactory = _ => LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities),
-			InitializationOptionsFactory = _ => profile.Hooks.BuildInitializationOptions(),
+			InitializationOptionsFactory = _ => profile.Hooks.InitializationOptionsFactory(),
 			PathComparison = tunables.PathComparison,
 			ServerOutput = tunables.ServerOutput,
 		};
 
-		if (profile.Hooks.BuildSessionStartNotifications is { } buildSessionStartNotifications)
+		if (profile.Hooks.SessionStartNotificationsFactory is { } buildSessionStartNotifications)
 			options = options with { SessionStartNotificationsFactory = buildSessionStartNotifications };
 
 		return new ClientSpecification(options, profile.Launch);

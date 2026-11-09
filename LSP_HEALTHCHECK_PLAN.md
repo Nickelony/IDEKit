@@ -77,7 +77,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 
 ## Batch 2 - Public surface, duplicates and structure
 
-- [ ] **2.1 (K1, N3)** Apply D5 to `LanguageServerProfileHooks` and every producer (Lua, Roslyn, samples, tests), the
+- [x] **2.1 (K1, N3)** Apply D5 to `LanguageServerProfileHooks` and every producer (Lua, Roslyn, samples, tests), the
   baselines and the guides that name the hooks (`LuaGuide`, `ProviderAuthoring`, `ProviderGuide`).
 - [ ] **2.2 (N2, A1)** Apply D6. Add the public helper to `Nickelony.CodeKit.Text` with a direct test and its baseline
   lines; point the provider parsers, `CodeActionController` and `MarkdownHyperlinkActivator` at it; delete

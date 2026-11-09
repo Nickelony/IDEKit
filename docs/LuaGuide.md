@@ -41,8 +41,8 @@ it needs, or omits `options` entirely to keep the defaults.
 
 Two LuaLS settings are fixed: `workspace.checkThirdParty` is always `Disable` (a library cannot answer LuaLS's prompts),
 and `completion.callSnippet` is always `Replace` (the provider consumes snippet insert texts end to end). Neither is a
-member of `LuaLanguageServerOptions`. Both live in the hooks of the profile, `BuildSettings` and
-`BuildInitializationOptions`, so a host that needs another value replaces the whole hook of the profile.
+member of `LuaLanguageServerOptions`. Both live in the hooks of the profile, `SettingsFactory` and
+`InitializationOptionsFactory`, so a host that needs another value replaces the whole hook of the profile.
 
 ### Trust
 

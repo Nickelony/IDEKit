@@ -380,8 +380,8 @@ Done when a language package sends such a request through the route, covered by 
 ### PROVIDER-58 - A declarative configuration-file rule on the profile
 **P3 · feature**
 
-`LanguageServerProfileHooks.IsConfigurationPath` is a required delegate, so each language package writes the file-name
-test as code, and the Lua package compares names under `LocalPathComparisonPolicy.ForCurrentPlatform` instead of the
+`LanguageServerProfileHooks.IsConfigurationPath` is a delegate with no declarative form, so each language package writes
+the file-name test as code, and the Lua package compares names under `LocalPathComparisonPolicy.ForCurrentPlatform` instead of the
 `PathComparison` of the provider's options. Add an optional init-only property of `LanguageServerProfile` that names the
 configuration files and takes the comparison from the provider, and keep the hook for a rule that code must decide.
 The Lua profile keeps its hook until a host with a non-default `PathComparison` needs the rule, because the options

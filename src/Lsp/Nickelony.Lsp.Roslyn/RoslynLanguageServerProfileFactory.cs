@@ -86,10 +86,10 @@ public static class RoslynLanguageServerProfileFactory
 			Hooks = new LanguageServerProfileHooks
 			{
 				IsConfigurationPath = s_isConfigurationPath,
-				BuildSettings = () => SettingsBuilder.Build(serverOptions),
-				BuildInitializationOptions = () => InitializationOptionsBuilder.Build(serverOptions),
+				SettingsFactory = () => SettingsBuilder.Build(serverOptions),
+				InitializationOptionsFactory = () => InitializationOptionsBuilder.Build(serverOptions),
 
-				BuildSessionStartNotifications = (roots, cancellationToken) =>
+				SessionStartNotificationsFactory = (roots, cancellationToken) =>
 					ProjectLoadNotificationBuilder.Build(descriptor, options: serverOptions, workspaceRootDirectoryPaths: roots, cancellationToken),
 			},
 		};

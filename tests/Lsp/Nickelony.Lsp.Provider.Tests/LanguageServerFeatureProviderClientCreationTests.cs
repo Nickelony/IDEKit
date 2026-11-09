@@ -58,19 +58,19 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 					return false;
 				},
 
-				BuildSettings = () =>
+				SettingsFactory = () =>
 				{
 					delegateRuns++;
 					return new System.Text.Json.Nodes.JsonObject();
 				},
 
-				BuildInitializationOptions = () =>
+				InitializationOptionsFactory = () =>
 				{
 					delegateRuns++;
 					return null;
 				},
 
-				BuildSessionStartNotifications = (_, _) =>
+				SessionStartNotificationsFactory = (_, _) =>
 				{
 					delegateRuns++;
 					return [];
@@ -348,9 +348,9 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			Hooks = new LanguageServerProfileHooks
 			{
 				IsConfigurationPath = defaults.IsConfigurationPath,
-				BuildSettings = buildSettings ?? defaults.BuildSettings,
-				BuildInitializationOptions = buildInitializationOptions ?? defaults.BuildInitializationOptions,
-				BuildSessionStartNotifications = buildSessionStartNotifications,
+				SettingsFactory = buildSettings ?? defaults.SettingsFactory,
+				InitializationOptionsFactory = buildInitializationOptions ?? defaults.InitializationOptionsFactory,
+				SessionStartNotificationsFactory = buildSessionStartNotifications,
 			},
 		};
 	}

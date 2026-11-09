@@ -43,8 +43,6 @@ internal static class TestProviders
 			Hooks = new LanguageServerProfileHooks
 			{
 				IsConfigurationPath = isConfigurationPath ?? (static path => Path.GetFileName(path).StartsWith(".test", StringComparison.Ordinal)),
-				BuildSettings = LanguageServerProfileHooks.Default.BuildSettings,
-				BuildInitializationOptions = LanguageServerProfileHooks.Default.BuildInitializationOptions,
 			},
 
 			TransientStartupFailureMessage = "The test language server failed to start.",

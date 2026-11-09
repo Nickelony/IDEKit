@@ -104,15 +104,15 @@ Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.init
 Nickelony.Lsp.Provider.LanguageServerProfile.WatchSpecifications.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>!
 Nickelony.Lsp.Provider.LanguageServerProfile.WatchSpecifications.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks
-Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildInitializationOptions.get -> System.Func<object?>!
-Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildInitializationOptions.init -> void
-Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSessionStartNotifications.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Threading.CancellationToken, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>?
-Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSessionStartNotifications.init -> void
-Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSettings.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
-Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSettings.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.InitializationOptionsFactory.get -> System.Func<object?>!
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.InitializationOptionsFactory.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.IsConfigurationPath.get -> System.Func<string!, bool>!
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.IsConfigurationPath.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.LanguageServerProfileHooks() -> void
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.SessionStartNotificationsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Threading.CancellationToken, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>?
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.SessionStartNotificationsFactory.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.SettingsFactory.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.SettingsFactory.init -> void
 Nickelony.Lsp.Provider.WindowMessage
 Nickelony.Lsp.Provider.WindowMessage.<Clone>$() -> Nickelony.Lsp.Provider.WindowMessage!
 Nickelony.Lsp.Provider.WindowMessage.Actions.get -> System.Collections.Generic.IReadOnlyList<string!>!

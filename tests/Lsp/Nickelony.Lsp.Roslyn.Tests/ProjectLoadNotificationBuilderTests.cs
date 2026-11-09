@@ -286,9 +286,9 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp);
 
-		Assert.IsNotNull(profile.Hooks.BuildSessionStartNotifications);
+		Assert.IsNotNull(profile.Hooks.SessionStartNotificationsFactory);
 
-		Assert.ThrowsExactly<OperationCanceledException>(() => profile.Hooks.BuildSessionStartNotifications([root.Path], cancellation.Token));
+		Assert.ThrowsExactly<OperationCanceledException>(() => profile.Hooks.SessionStartNotificationsFactory([root.Path], cancellation.Token));
 	}
 
 	[TestMethod]
@@ -299,10 +299,10 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp);
 
-		Assert.IsNotNull(profile.Hooks.BuildSessionStartNotifications);
+		Assert.IsNotNull(profile.Hooks.SessionStartNotificationsFactory);
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			profile.Hooks.BuildSessionStartNotifications([root.Path], CancellationToken.None)
+			profile.Hooks.SessionStartNotificationsFactory([root.Path], CancellationToken.None)
 		);
 
 		Assert.AreEqual("solution/open", notification.Method);

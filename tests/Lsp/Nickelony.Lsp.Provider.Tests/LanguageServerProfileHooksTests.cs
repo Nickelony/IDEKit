@@ -11,40 +11,28 @@ public sealed class LanguageServerProfileHooksTests
 		LanguageServerProfileHooks hooks = LanguageServerProfileHooks.Default;
 
 		Assert.IsFalse(hooks.IsConfigurationPath("any.file"));
-		Assert.IsEmpty(hooks.BuildSettings().AsObject());
-		Assert.IsNotNull(hooks.BuildInitializationOptions());
-		Assert.IsNull(hooks.BuildSessionStartNotifications);
+		Assert.IsEmpty(hooks.SettingsFactory().AsObject());
+		Assert.IsNotNull(hooks.InitializationOptionsFactory());
+		Assert.IsNull(hooks.SessionStartNotificationsFactory);
 	}
 
 	[TestMethod]
-	public void RequiredHooks_RejectNull()
+	public void NullHooks_AreRejected()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new LanguageServerProfileHooks
-			{
-				IsConfigurationPath = null!,
-				BuildSettings = static () => new JsonObject(),
-				BuildInitializationOptions = static () => null,
-			}
-		);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new LanguageServerProfileHooks { IsConfigurationPath = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new LanguageServerProfileHooks { SettingsFactory = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new LanguageServerProfileHooks { InitializationOptionsFactory = null! });
+	}
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new LanguageServerProfileHooks
-			{
-				IsConfigurationPath = static _ => false,
-				BuildSettings = null!,
-				BuildInitializationOptions = static () => null,
-			}
-		);
+	[TestMethod]
+	public void UnsetHooks_KeepTheirDefaults()
+	{
+		var hooks = new LanguageServerProfileHooks { IsConfigurationPath = static path => path == "settings.json" };
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new LanguageServerProfileHooks
-			{
-				IsConfigurationPath = static _ => false,
-				BuildSettings = static () => new JsonObject(),
-				BuildInitializationOptions = null!,
-			}
-		);
+		Assert.IsTrue(hooks.IsConfigurationPath("settings.json"));
+		Assert.AreSame(LanguageServerProfileHooks.Default.SettingsFactory, hooks.SettingsFactory);
+		Assert.AreSame(LanguageServerProfileHooks.Default.InitializationOptionsFactory, hooks.InitializationOptionsFactory);
+		Assert.IsNull(hooks.SessionStartNotificationsFactory);
 	}
 
 	[TestMethod]
@@ -52,8 +40,8 @@ public sealed class LanguageServerProfileHooksTests
 	{
 		LanguageServerProfileHooks hooks = LanguageServerProfileHooks.Default;
 
-		JsonNode first = hooks.BuildSettings();
-		JsonNode second = hooks.BuildSettings();
+		JsonNode first = hooks.SettingsFactory();
+		JsonNode second = hooks.SettingsFactory();
 
 		Assert.AreNotSame(first, second);
 	}

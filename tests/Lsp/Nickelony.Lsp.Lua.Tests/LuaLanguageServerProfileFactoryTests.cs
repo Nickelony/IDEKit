@@ -77,7 +77,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	[TestMethod]
 	public void Create_DisablesTheInteractiveFlowsInTheInitializationOptions()
 	{
-		JsonElement options = JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create().Hooks.BuildInitializationOptions());
+		JsonElement options = JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create().Hooks.InitializationOptionsFactory());
 
 		// A library cannot answer LuaLS's interactive prompts, so trust stays client-disabled; and the client cannot serve LuaLS's
 		// configuration-modification or document-reveal flows, so those flags stay disabled too (LuaLS falls back to its own configuration
@@ -97,12 +97,12 @@ public sealed class LuaLanguageServerProfileFactoryTests
 
 		Assert.AreEqual(
 			JsonSerializer.SerializeToElement(SettingsBuilder.Build(LuaLanguageServerOptions.Default)).GetRawText(),
-			JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create().Hooks.BuildSettings()).GetRawText()
+			JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create().Hooks.SettingsFactory()).GetRawText()
 		);
 
 		Assert.AreEqual(
 			JsonSerializer.SerializeToElement(SettingsBuilder.Build(luaOptions)).GetRawText(),
-			JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create(luaOptions).Hooks.BuildSettings()).GetRawText()
+			JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create(luaOptions).Hooks.SettingsFactory()).GetRawText()
 		);
 	}
 

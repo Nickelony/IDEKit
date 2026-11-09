@@ -142,12 +142,12 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 
 		Assert.AreEqual(
 			JsonSerializer.SerializeToElement(InitializationOptionsBuilder.Build(sessionOptions)).GetRawText(),
-			JsonSerializer.SerializeToElement(profile.Hooks.BuildInitializationOptions()).GetRawText()
+			JsonSerializer.SerializeToElement(profile.Hooks.InitializationOptionsFactory()).GetRawText()
 		);
 
 		Assert.AreEqual(
 			JsonSerializer.SerializeToElement(SettingsBuilder.Build(sessionOptions)).GetRawText(),
-			JsonSerializer.SerializeToElement(profile.Hooks.BuildSettings()).GetRawText()
+			JsonSerializer.SerializeToElement(profile.Hooks.SettingsFactory()).GetRawText()
 		);
 	}
 

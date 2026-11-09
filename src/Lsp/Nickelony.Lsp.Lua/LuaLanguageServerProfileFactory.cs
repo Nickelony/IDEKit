@@ -68,8 +68,8 @@ public static class LuaLanguageServerProfileFactory
 			Hooks = new LanguageServerProfileHooks
 			{
 				IsConfigurationPath = WorkspaceConventions.IsConfigurationPath,
-				BuildSettings = () => SettingsBuilder.Build(luaOptions),
-				BuildInitializationOptions = static () => s_initializationOptions,
+				SettingsFactory = () => SettingsBuilder.Build(luaOptions),
+				InitializationOptionsFactory = static () => s_initializationOptions,
 			},
 		};
 	}

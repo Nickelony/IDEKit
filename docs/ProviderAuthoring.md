@@ -48,7 +48,8 @@ framework and owns these parts:
   identifier, the display names, the watch specifications, the diagnostic mapping policy (when the language
   exposes diagnostics), the client capabilities, the launch settings (`Launch`) and the hooks.
 - The hooks cover the configuration-file rule, the settings document, the initialization options and,
-  optionally, the notifications sent on each session start (`BuildSessionStartNotifications`).
+  optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`).
+  Each hook has a default, so the profile sets only the ones its language has, and
   `LanguageServerProfileHooks.Default` fits a language that has none of them.
 - The profile sets the startup-failure messages only when its wording differs from the defaults, which the
   profile builds from the display names.
@@ -149,8 +150,8 @@ public static class MyLanguageServerProfileFactory
                 IsConfigurationPath = static path =>
                     string.Equals(Path.GetFileName(path), ".mylangrc", StringComparison.OrdinalIgnoreCase),
 
-                BuildSettings = static () => new JsonObject { ["MyLang"] = new JsonObject { ["Strict"] = true } },
-                BuildInitializationOptions = static () => null,
+                SettingsFactory = static () => new JsonObject { ["MyLang"] = new JsonObject { ["Strict"] = true } },
+                InitializationOptionsFactory = static () => null,
             },
         };
     }
@@ -217,12 +218,12 @@ apply only to a client that the provider creates.
   - `Launch` configures the `StdioLanguageServerTransport` that the provider creates over the executable path: the
     arguments, the working directory, the environment variables and the child-process guard.
   - `ClientCapabilities` feeds the client capabilities through `LanguageServerClientCapabilitiesBuilder`.
-  - `Hooks.BuildSettings` is the `SettingsFactory` (a `Func<JsonNode>` that returns the settings document). The
-    client caches it for `workspace/configuration` answers, pushes it through `workspace/didChangeConfiguration` at
-    startup, and pushes it again when the provider calls `PushSettingsAsync`.
-  - `Hooks.BuildInitializationOptions` is the initialization options.
-  - `Hooks.BuildSessionStartNotifications`, when set, is the `SessionStartNotificationsFactory`, which also receives
-    a token that is canceled when the start is canceled, so a hook that walks the disk observes it.
+  - `Hooks.SettingsFactory` is the `SettingsFactory` of the client (a `Func<JsonNode>` that returns the settings
+    document). The client caches it for `workspace/configuration` answers, pushes it through
+    `workspace/didChangeConfiguration` at startup, and pushes it again when the provider calls `PushSettingsAsync`.
+  - `Hooks.InitializationOptionsFactory` is the `InitializationOptionsFactory` of the client.
+  - `Hooks.SessionStartNotificationsFactory`, when set, is the `SessionStartNotificationsFactory` of the client, which
+    also receives a token that is canceled when the start is canceled, so a hook that walks the disk observes it.
 - A host that needs the `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the
   client itself.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.
