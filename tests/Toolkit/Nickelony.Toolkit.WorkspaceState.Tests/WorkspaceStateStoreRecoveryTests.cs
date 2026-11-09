@@ -260,6 +260,19 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	}
 
 	[TestMethod]
+	public async Task ReadAsync_WhenTheRecoveryPathIsADirectory_FailsInsteadOfReportingTheFileMissing()
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore store = Create(temp);
+		Directory.CreateDirectory(RecoveryPathOf(store));
+
+		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(FileName, s_typeInfo, Token);
+
+		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, read.Outcome);
+		Assert.IsFalse(File.Exists(FilePathOf(store)));
+	}
+
+	[TestMethod]
 	public async Task UpdateAsync_WhenTheMoveOntoTheFileWorksOnALaterAttempt_PublishesTheFileAndKeepsNoRecoveryFile()
 	{
 		using var temp = new TemporaryDirectory();

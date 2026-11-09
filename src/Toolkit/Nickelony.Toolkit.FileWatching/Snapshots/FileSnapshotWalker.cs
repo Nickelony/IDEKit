@@ -76,9 +76,6 @@ internal sealed class FileSnapshotWalker
 				// Hidden and system files are captured because the file-system watcher observes them; reparse points
 				// are skipped so the walk cannot escape the root folder through symbolic links or junctions.
 				AttributesToSkip = FileAttributes.ReparsePoint,
-				// The walk must apply the same simple wildcard grammar the watch specification matcher uses, so the
-				// walked scope and the forwarded-event scope cannot disagree on exotic patterns.
-				MatchType = MatchType.Simple,
 			};
 		}
 	}
@@ -253,9 +250,10 @@ internal sealed class FileSnapshotWalker
 		}
 	}
 
-	// Enumerates the files that match a simple wildcard filter with the filtering Directory.EnumerateFiles applies,
-	// and reads each file's length and last write time from the directory entry instead of statting the path. The
-	// casing follows the path comparison policy, the same rule the specification's own matcher applies.
+	// Enumerates the files that match a simple wildcard filter and reads each file's length and last write time from the
+	// directory entry instead of statting the path. The predicate applies the simple wildcard grammar of the watch
+	// specification matcher, so the walked scope and the forwarded-event scope cannot disagree on exotic patterns, and
+	// the casing follows the path comparison policy. EnumerationOptions.MatchType is not read by this enumerable.
 	private FileSystemEnumerable<WalkedFile> EnumerateFiles(string filter, EnumerationOptions enumerationOptions)
 	{
 		bool ignoreCase = _pathComparison.IgnoreCase;
