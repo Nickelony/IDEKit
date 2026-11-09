@@ -149,12 +149,7 @@ internal sealed class FileSnapshotWalker
 
 			var fileInfo = new FileInfo(normalizedPath);
 
-			entry = new FileSnapshotEntry(
-				IsDirectory: false,
-				LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
-				Length: fileInfo.Length,
-				ContentFingerprint: ComputeFileContentFingerprint(normalizedPath)
-			);
+			entry = ReadFileEntry(normalizedPath, fileInfo.LastWriteTimeUtc.Ticks, fileInfo.Length);
 
 			return true;
 		}
@@ -325,8 +320,9 @@ internal sealed class FileSnapshotWalker
 	// Builds a file entry from the length and last write time that the directory enumeration reported. An unchanged
 	// file reuses its held fingerprint when the reuse rule allows it; any other file is opened and fingerprinted.
 	// On Windows the enumeration reads the directory index, which NTFS updates lazily for a file written through a
-	// handle that is still open, so a reuse candidate is confirmed with a stat of the file first. On Unix the
-	// enumeration's metadata comes from lstat and is current.
+	// handle that is still open, so a reuse candidate is confirmed with a stat of the file first, and ReadFileEntry
+	// records the length and write time of the handle it fingerprints. On Unix the enumeration's metadata comes from
+	// lstat and is current.
 	private static FileSnapshotEntry CreateWalkedFileEntry(
 		string normalizedPath,
 		long lastWriteUtcTicks,
@@ -351,20 +347,17 @@ internal sealed class FileSnapshotWalker
 			length = statLength;
 		}
 
-		return new FileSnapshotEntry(
-			IsDirectory: false,
-			lastWriteUtcTicks,
-			length,
-			ContentFingerprint: ComputeFileContentFingerprint(normalizedPath)
-		);
+		return ReadFileEntry(normalizedPath, lastWriteUtcTicks, length);
 	}
 
 	/// <summary>One file as the enumeration reports it, before its content fingerprint is read.</summary>
 	private readonly record struct WalkedFile(string Path, long Length, long LastWriteUtcTicks);
 
-	/// <summary>Computes a compact content fingerprint for one file.</summary>
+	/// <summary>Opens one file and builds its snapshot entry with a compact content fingerprint.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>
-	/// <returns>The first eight bytes of the SHA-256 hash over the hashed sample.</returns>
+	/// <param name="lastWriteUtcTicks">The last write time to record on a platform whose file metadata is current.</param>
+	/// <param name="length">The length to record on a platform whose file metadata is current.</param>
+	/// <returns>The entry; on Windows it records the length and last write time of the opened handle instead of the arguments.</returns>
 	/// <remarks>
 	/// The fingerprint disambiguates entries whose timestamp and length are equal, for example when a file
 	/// is rewritten twice within one file-system timestamp tick. It is computed for every created or changed path, because a tracked entry
@@ -372,7 +365,7 @@ internal sealed class FileSnapshotWalker
 	/// A file up to twice <see cref="FingerprintSampleLength"/> is hashed in full; a larger file is hashed from a bounded head and tail sample, which
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#the-snapshot-tracker">the file-watching guide</see> explains.
 	/// </remarks>
-	private static ulong ComputeFileContentFingerprint(string normalizedPath)
+	private static FileSnapshotEntry ReadFileEntry(string normalizedPath, long lastWriteUtcTicks, long length)
 	{
 		// A writer or a deleter that holds the file must not drop its entry from the snapshot.
 		using var stream = new FileStream(
@@ -384,9 +377,22 @@ internal sealed class FileSnapshotWalker
 			options: FileOptions.SequentialScan
 		);
 
+		// One open serves the fingerprint and the metadata, so consecutive captures of a file held open for writing agree
+		// even while the directory index keeps the length and time of an earlier write.
+		if (OperatingSystem.IsWindows())
+		{
+			length = stream.Length;
+			lastWriteUtcTicks = File.GetLastWriteTimeUtc(stream.SafeFileHandle).Ticks;
+		}
+
 		byte[] hash = stream.Length <= FingerprintSampleLength * 2 ? SHA256.HashData(stream) : HashHeadAndTailFingerprint(stream);
 
-		return BinaryPrimitives.ReadUInt64LittleEndian(hash.AsSpan(0, sizeof(ulong)));
+		return new FileSnapshotEntry(
+			IsDirectory: false,
+			lastWriteUtcTicks,
+			length,
+			ContentFingerprint: BinaryPrimitives.ReadUInt64LittleEndian(hash.AsSpan(0, sizeof(ulong)))
+		);
 	}
 
 	/// <summary>Hashes a bounded head and tail sample of a file that is too large to hash in full.</summary>

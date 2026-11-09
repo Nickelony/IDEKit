@@ -87,6 +87,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   tests cover a reused entry, a changed length, a changed time and a write inside the two-second window; `BACKLOG.md`
   PROVIDER-36 is reworded to what remains, or deleted if nothing does.
   Status: review fixes G3 to G5 and G7 applied.
+  Status: review fix H1 applied.
 - [x] **2.3 (PF-3)** `BindingClaimRules` indexes the context-scoped claims by chord, so building a catalog is linear in
   its bindings.
   Status: review fix G8 applied.
@@ -103,6 +104,10 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   s), so it is now most of the capture. `KeyBindingCatalog` construction takes 0.08 ms at 200 bindings against 0.52 ms,
   0.32 ms at 1,000 against 11.4 ms and 0.49 ms at 2,000 against 12.9 ms, and the map build is unchanged. A
   `WordMatcher.TryMatch` miss allocates 0 B against about 100 B, at 42 ns per call against 46 ns.
+  After review fix H1 (every fingerprinted file records the length and write time of its handle on Windows), the same
+  set measures 1.11-1.44 s for a capture with no change and 1.31-1.42 s for `ReplaceTrackedSnapshotWithCurrent`, so
+  the handle metadata costs nothing visible. The first capture took 2.5 s on a warm run and 48.9 s on a cold run
+  right after the files were generated, which the real-time scanner dominates.
 
 ## Batch 3 - Cleanup and tests
 

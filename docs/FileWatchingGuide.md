@@ -177,9 +177,10 @@ The file's length and last write time equal the held entry's, and that write tim
 older than the start of the capture that produced the held entry. Every other file is fingerprinted again.
 
 On Windows the directory index that the enumeration reads can lag behind a file that a process still holds open
-for writing, so a capture confirms a reuse candidate with a stat of the file before it reuses the fingerprint,
-and a file that is not a candidate is fingerprinted anyway. On Unix the enumeration reads `lstat`, which is
-current, so no extra stat runs.
+for writing, so a capture confirms a reuse candidate with a stat of the file before it reuses the fingerprint.
+Every file it fingerprints records the length and last write time of the handle that the fingerprint opens, so
+consecutive captures of such a file agree. On Unix the enumeration reads `lstat`, which is current, so no extra
+stat runs.
 
 The two-second margin exists because a file system with a coarse clock can give a write that follows a
 fingerprint read the same timestamp, so a recent write cannot vouch for the content read earlier. The tracker
@@ -188,8 +189,9 @@ except an entry whose fingerprint a capture reused from the snapshot before it; 
 test against the earlier start, so the margin holds for all of them. The rule assumes file times from the local
 clock, so a network share whose clock runs more than two seconds behind can hide a same-length rewrite.
 
-A same-length rewrite that restores a write time older than the margin is not detected. A capture of files
-that are unchanged and older than the margin opens none of them.
+A rewrite that leaves both the length and the write time unchanged is not detected, such as a same-length
+rewrite that restores an older write time or a write through a memory-mapped view. A capture of files that are
+unchanged and older than the margin opens none of them.
 
 ## Substituting the engine
 

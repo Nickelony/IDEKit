@@ -239,6 +239,46 @@ public sealed class FileSnapshotFingerprintReuseTests
 
 		Assert.AreEqual(before.Length + 1000, after.Length);
 		Assert.AreNotEqual(before.ContentFingerprint, after.ContentFingerprint);
+
+		// The writer is still open and unflushed, so the directory index is still stale: a third capture must agree with
+		// the second and report no further change.
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+
+		Assert.AreEqual(after, tracker.CloneTrackedSnapshot()[path]);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void CaptureTrackedSnapshot_ForAFileWrittenThroughAnOpenHandleBeforeTheFirstCapture_RecordsTheCurrentMetadata()
+	{
+		using var folder = new TemporaryDirectory("FingerprintReuse_");
+
+		DateTimeOffset now = DateTimeOffset.UtcNow;
+		string path = CreateFile(folder, name: "open.txt", content: "return 1", writtenAt: now.AddHours(-1));
+		long writtenLength = new FileInfo(path).Length + 1000;
+
+		FileSnapshotTracker tracker = CreateTracker(folder.Path, new FakeTimeProvider { UtcNow = now });
+
+		// The directory index still holds the length of the file before this unflushed write.
+		using var writer = new FileStream(
+			path,
+			mode: FileMode.Open,
+			access: FileAccess.ReadWrite,
+			share: FileShare.ReadWrite | FileShare.Delete,
+			bufferSize: 0
+		);
+
+		writer.Seek(0, SeekOrigin.End);
+		writer.Write(new byte[1000]);
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+		FileSnapshotEntry first = tracker.CloneTrackedSnapshot()[path];
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+		FileSnapshotEntry second = tracker.CloneTrackedSnapshot()[path];
+
+		Assert.AreEqual(writtenLength, first.Length);
+		Assert.AreEqual(first, second, "A capture with no change records the same entry as the capture before it.");
 	}
 
 	[TestMethod]
