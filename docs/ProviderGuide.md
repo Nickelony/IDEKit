@@ -90,9 +90,9 @@ These rules hold for every language package, whichever server answers.
   `DiagnosticMappingPolicy.UnknownMessage`.
 - **A rename with a blank new name returns `null` without a request.**
 - **Formatting returns the server's edits as one `WorkspaceEdit`, or `null` when the server returns none.**
-- **A code-action request sends the diagnostics it names in `CodeActionRequest.Diagnostics`, whatever the cache
-  holds.** A request that names none sends the cached diagnostics that intersect its range, so a server's
-  diagnostic quick fixes stay reachable.
+- **A code-action request sends the diagnostics it names in `CodeActionRequest.Diagnostics`, whatever the
+  cache holds.** A request that names none sends the cached diagnostics that intersect its range, so a
+  server's diagnostic quick fixes stay reachable.
   - The cached diagnostics describe the content of the last publish. When the document changed after it, the
     context stays empty until the next publish, because the cached positions would describe different text.
 

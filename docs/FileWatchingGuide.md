@@ -41,13 +41,13 @@ A host that watches for the life of a window uses a [supervisor](#the-supervisor
 
 ## Specifications
 
-A `FileWatchSpecification` is a file-name filter and a flag that recurses into subdirectories. The filter is not
-empty or whitespace-only, holds no directory separator and is neither rooted nor `.` or `..`; the watcher and the
-tracker validate it and throw `ArgumentException` otherwise. Matching uses the runtime's simple wildcard grammar,
-where `*` matches any run of characters and `?` matches one, and `*.*` reads as `*`, so the watcher and the
-tracker's wildcard walk select the same files. The casing rule follows the `LocalPathComparisonPolicy` that the host
-passes.
-An empty specification list is rejected, so a host that wants no watching creates no watcher.
+A `FileWatchSpecification` is a file-name filter and a flag that recurses into subdirectories. The filter is
+not empty or whitespace-only, holds no directory separator and is neither rooted nor `.` or `..`; the watcher
+and the tracker validate it and throw `ArgumentException` otherwise. Matching uses the runtime's simple
+wildcard grammar, where `*` matches any run of characters and `?` matches one, and `*.*` reads as `*`, so the
+watcher and the tracker's wildcard walk select the same files. The casing rule follows the
+`LocalPathComparisonPolicy` that the host passes. An empty specification list is rejected, so a host that
+wants no watching creates no watcher.
 
 ## The watcher
 
@@ -261,8 +261,9 @@ await supervisor.EnsureWatcherStartedAsync(lifetime);
   to the files below a folder that moves in, moves out or is renamed under such a name go unreported until
   `RescanAsync` or a recovery reconciles them.
 - Patterns are file-name filters under one root. A host that watches several roots creates one supervisor per root.
-- A watcher can lose changes: a dispatch that keeps failing stops it, and disposal drops the changes it has not
-  delivered. The supervisor replaces a failed watcher and reconciles the missed changes through the tracked snapshot.
+- A watcher can lose changes: a dispatch that keeps failing stops it, and disposal drops the changes it has
+  not delivered. The supervisor replaces a failed watcher and reconciles the missed changes through the
+  tracked snapshot.
 - The snapshot fingerprint samples large files, and a capture reuses the fingerprint of an unchanged file, so
   a same-length rewrite of the middle of a large file, or one that restores an older timestamp, is not detected
   during recovery.
