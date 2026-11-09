@@ -23,6 +23,8 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
   - A workspace state folder or state file that is a link ends the write as `Failed`; a recovery file that is a link
     leaves the content in the staged file and the outcome `PublishStateUnknown`.
   - A quick pick `Refresh` while typed text is unanswered activates the first row instead of keeping the active one.
+  - On Avalonia, a `KeyRepeatGate` forgets its held keys when focus moves into a popup of its scope, because the
+    release of a key there never reaches the scope.
 - A repository-wide look at the `...Outcome` enums of CodeKit and Lsp, most of which make a success their zero value,
   so a result built without an outcome reads as a success; decision D10 settles the Toolkit ones only.
 
