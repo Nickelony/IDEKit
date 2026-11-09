@@ -11,7 +11,6 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	private readonly IKeyBindingResolver _keyBindings;
 	private readonly Func<string, bool> _canRunCommand;
 	private readonly Action<string> _runCommand;
-	private readonly List<KeyStroke> _pendingStrokes = [];
 
 	/// <param name="keyBindings">The lookup that resolves chords to commands, typically the binding service.</param>
 	/// <param name="hooks">The command callbacks the dispatcher invokes.</param>
@@ -29,7 +28,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 		_runCommand = hooks.RunCommand;
 	}
 
-	public bool HasPendingChord => _pendingStrokes.Count > 0;
+	public bool HasPendingChord => PendingChord.IsInitialized;
 
 	/// <summary>The chord buffered so far, or the <see langword="default"/> chord when no chord is pending.</summary>
 	public KeyChord PendingChord { get; private set; }
@@ -47,8 +46,6 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// </remarks>
 	public void CancelPendingChord()
 	{
-		_pendingStrokes.Clear();
-
 		PendingContext = null;
 		PendingChord = default;
 	}
@@ -71,25 +68,23 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 
 		// A chord belongs to the context it was started in. A context change abandons the buffered
 		// strokes instead of letting them complete under a context they were never started in.
-		if (_pendingStrokes.Count > 0 && !string.Equals(PendingContext, context, StringComparison.Ordinal))
+		if (HasPendingChord && !string.Equals(PendingContext, context, StringComparison.Ordinal))
 			CancelPendingChord();
 
 		// A chord of the largest stroke count cannot grow, whatever the resolver reports for it, so it is no prefix of a longer chord and the
 		// stroke would only build a chord that KeyChord refuses.
-		if (_pendingStrokes.Count >= KeyChord.MaxStrokeCount)
+		if (PendingChord.StrokeCount >= KeyChord.MaxStrokeCount)
 		{
 			CancelPendingChord();
 			return KeyStrokeDispatchOutcome.NotHandled;
 		}
 
-		// Build the candidate from a stack buffer so no throwaway array is materialized, and extend the
-		// buffer only once the stroke is known to continue a chord.
-		int bufferedCount = _pendingStrokes.Count;
+		// Build the candidate from a stack buffer so no throwaway array is materialized, and keep it as
+		// the pending chord only once the stroke is known to continue a chord.
+		int bufferedCount = PendingChord.StrokeCount;
 		Span<KeyStroke> candidateStrokes = stackalloc KeyStroke[bufferedCount + 1];
 
-		for (int strokeIndex = 0; strokeIndex < bufferedCount; strokeIndex++)
-			candidateStrokes[strokeIndex] = _pendingStrokes[strokeIndex];
-
+		PendingChord.Strokes.CopyTo(candidateStrokes);
 		candidateStrokes[bufferedCount] = keyStroke;
 
 		var candidate = new KeyChord(candidateStrokes);
@@ -106,10 +101,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 		// left to the next dispatcher exactly like a complete chord whose command cannot run.
 		if (_keyBindings.IsChordPrefix(candidate, context, _canRunCommand))
 		{
-			_pendingStrokes.Add(keyStroke);
 			PendingContext = context;
-
-			// The candidate already names the extended buffer, so it is the cached pending chord.
 			PendingChord = candidate;
 
 			return KeyStrokeDispatchOutcome.Pending;
