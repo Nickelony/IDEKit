@@ -230,5 +230,14 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   symlink tests on a machine that may not create links.
 - [x] **6.2** `BACKLOG.md` PROVIDER-59 adds that a deleted root on Linux and macOS may leave a watcher that reports
   nothing, which a real-watcher test should cover.
-- [ ] **6.3** A final Opus review reads the whole diff for docs that the batches made wrong and for regressions across
+- [x] **6.3** A final Opus review reads the whole diff for docs that the batches made wrong and for regressions across
   batches.
+  Status: the final review found one Medium, a FileWatching guide sentence that said a walk needs no stat on Windows,
+  and four Low doc gaps; all are fixed in `b7b6e079`. Its two code findings are 6.4 and 6.5.
+- [ ] **6.4** The Avalonia `ScopeFocusSubscription` counts a popup of the scope as inside it, following the popup's
+  parent and `Popup.PlacementTarget` as the WPF one does, so focus that moves into a context menu or a flyout of the
+  scope keeps the pending chord and the held keys of `KeyRepeatGate`; a test opens a context menu in the Avalonia
+  adapter tests.
+- [ ] **6.5** The link resolution of `AtomicFileWriter` and of CodeKit's `FileStampReader` has one home: a public static
+  resolver on `Nickelony.Toolkit.AtomicFiles` that both call, so a stamp and a write cannot disagree about which file a
+  link names; the public API baseline and the AtomicFiles guide follow.
