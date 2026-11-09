@@ -35,7 +35,7 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 		if (root.ValueKind != JsonValueKind.Array)
 		{
 			Logger.LogWarning("Ignoring malformed document-symbol payload because its JSON kind {Kind} is not an array.", root.ValueKind);
-			return new DocumentSymbolResponse();
+			return new DocumentSymbolResponse([]);
 		}
 
 		var symbols = new List<DocumentSymbolPayload>();

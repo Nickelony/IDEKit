@@ -371,7 +371,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Lsp.Client: LanguageServerConnectionException",
-			"scenario: A host catches it to cover every connection failure of the client, and a host with a client-shaped boundary of its own throws it to report the same family (ConsumerIntegration)."
+			"scenario: A host catches it to cover every connection failure of the client, and a host with a client-shaped boundary of its own derives from it to report the same family (ConsumerIntegration)."
 		),
 
 		("Lsp.Lua: LuaLanguageServerOptions", "adopter: tomb-gate4 creates it to configure the Lua language server profile."),

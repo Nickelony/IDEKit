@@ -106,7 +106,6 @@ Nickelony.Lsp.Protocol.CodeActionProviderCapability.IsSupported.init -> void
 Nickelony.Lsp.Protocol.CodeActionProviderCapability.ResolveProvider.get -> bool?
 Nickelony.Lsp.Protocol.CodeActionProviderCapability.ResolveProvider.init -> void
 Nickelony.Lsp.Protocol.CodeActionResponse
-Nickelony.Lsp.Protocol.CodeActionResponse.CodeActionResponse() -> void
 Nickelony.Lsp.Protocol.CodeActionResponse.CodeActionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>? codeActions) -> void
 Nickelony.Lsp.Protocol.CodeActionResponse.CodeActions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>!
 Nickelony.Lsp.Protocol.CodeDescriptionPayload
@@ -244,7 +243,6 @@ Nickelony.Lsp.Protocol.CompletionTriggerKind.TriggerCharacter = 2 -> Nickelony.L
 Nickelony.Lsp.Protocol.CompletionTriggerKind.TriggerForIncompleteCompletions = 3 -> Nickelony.Lsp.Protocol.CompletionTriggerKind
 Nickelony.Lsp.Protocol.DefinitionResponse
 Nickelony.Lsp.Protocol.DefinitionResponse.DefinitionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DefinitionTargetPayload!>? targets) -> void
-Nickelony.Lsp.Protocol.DefinitionResponse.FirstTarget.get -> Nickelony.Lsp.Protocol.DefinitionTargetPayload?
 Nickelony.Lsp.Protocol.DefinitionResponse.Targets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DefinitionTargetPayload!>!
 Nickelony.Lsp.Protocol.DefinitionTargetPayload
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.<Clone>$() -> Nickelony.Lsp.Protocol.DefinitionTargetPayload!
@@ -410,7 +408,6 @@ Nickelony.Lsp.Protocol.DocumentSymbolPayload.SelectionRange.init -> void
 Nickelony.Lsp.Protocol.DocumentSymbolPayload.Tags.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.SymbolTag>?
 Nickelony.Lsp.Protocol.DocumentSymbolPayload.Tags.init -> void
 Nickelony.Lsp.Protocol.DocumentSymbolResponse
-Nickelony.Lsp.Protocol.DocumentSymbolResponse.DocumentSymbolResponse() -> void
 Nickelony.Lsp.Protocol.DocumentSymbolResponse.DocumentSymbolResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DocumentSymbolPayload!>? symbols) -> void
 Nickelony.Lsp.Protocol.DocumentSymbolResponse.Symbols.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DocumentSymbolPayload!>!
 Nickelony.Lsp.Protocol.EmptyParams
@@ -1041,7 +1038,6 @@ Nickelony.Lsp.Protocol.WorkspaceSymbolProviderCapability.WorkspaceSymbolProvider
 Nickelony.Lsp.Protocol.WorkspaceSymbolProviderCapability.WorkspaceSymbolProviderCapability(bool IsSupported, bool? ResolveProvider) -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolResponse
 Nickelony.Lsp.Protocol.WorkspaceSymbolResponse.Symbols.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceSymbolPayload!>!
-Nickelony.Lsp.Protocol.WorkspaceSymbolResponse.WorkspaceSymbolResponse() -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolResponse.WorkspaceSymbolResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceSymbolPayload!>? symbols) -> void
 abstract Nickelony.Lsp.Protocol.CompletionTextEditPayload.<Clone>$() -> Nickelony.Lsp.Protocol.CompletionTextEditPayload!
 const Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.FullKind = "full" -> string!

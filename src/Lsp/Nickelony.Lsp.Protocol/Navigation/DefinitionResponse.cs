@@ -17,7 +17,4 @@ public sealed class DefinitionResponse
 
 	/// <summary>The usable definition targets returned by the server, in response order.</summary>
 	public IReadOnlyList<DefinitionTargetPayload> Targets { get; }
-
-	/// <summary>The first usable definition target, or <see langword="null"/> when none was returned.</summary>
-	public DefinitionTargetPayload? FirstTarget => Targets.Count > 0 ? Targets[0] : null;
 }

@@ -25,7 +25,7 @@ internal sealed class WorkspaceSymbolResponseJsonConverter : TolerantPayloadJson
 		if (root.ValueKind != JsonValueKind.Array)
 		{
 			Logger.LogWarning("Ignoring malformed workspace-symbol payload because its JSON kind {Kind} is not an array.", root.ValueKind);
-			return new WorkspaceSymbolResponse();
+			return new WorkspaceSymbolResponse([]);
 		}
 
 		var symbols = new List<WorkspaceSymbolPayload>();

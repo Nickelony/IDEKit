@@ -11,24 +11,24 @@ namespace Nickelony.Lsp.Client;
 /// as an I/O failure keeps working.
 /// </para>
 /// <para>
-/// The client only ever throws the derived types
-/// (<see cref="LanguageServerConnectionUnavailableException"/> and <see cref="LanguageServerConnectionSupersededException"/>); the base is public
-/// so a host that surfaces its own connection failure through a client-shaped boundary can report the same family.
+/// The client throws the derived types
+/// (<see cref="LanguageServerConnectionUnavailableException"/> and <see cref="LanguageServerConnectionSupersededException"/>); the base is abstract
+/// and public so a host that surfaces its own connection failure through a client-shaped boundary can derive a type that reports the same family.
 /// </para>
 /// </remarks>
-public class LanguageServerConnectionException : IOException
+public abstract class LanguageServerConnectionException : IOException
 {
 	private const string DefaultMessage = "The language server connection is unusable.";
 
-	public LanguageServerConnectionException()
+	protected LanguageServerConnectionException()
 		: base(DefaultMessage) { }
 
 	/// <param name="message">The exception message.</param>
-	public LanguageServerConnectionException(string? message)
+	protected LanguageServerConnectionException(string? message)
 		: base(message ?? DefaultMessage) { }
 
 	/// <param name="message">The exception message.</param>
 	/// <param name="innerException">The inner exception.</param>
-	public LanguageServerConnectionException(string? message, Exception? innerException)
+	protected LanguageServerConnectionException(string? message, Exception? innerException)
 		: base(message ?? DefaultMessage, innerException) { }
 }

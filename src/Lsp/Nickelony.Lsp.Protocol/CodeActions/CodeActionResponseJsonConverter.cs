@@ -26,7 +26,7 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 		if (root.ValueKind != JsonValueKind.Array)
 		{
 			Logger.LogWarning("Ignoring malformed code-action payload because its JSON kind {Kind} is not an array.", root.ValueKind);
-			return new CodeActionResponse();
+			return new CodeActionResponse([]);
 		}
 
 		var actions = new List<CodeActionPayload>();

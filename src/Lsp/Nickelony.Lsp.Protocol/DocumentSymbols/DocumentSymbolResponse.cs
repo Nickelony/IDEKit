@@ -10,9 +10,6 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(DocumentSymbolResponseJsonConverter))]
 public sealed class DocumentSymbolResponse
 {
-	public DocumentSymbolResponse()
-		: this(null) { }
-
 	/// <param name="symbols">The usable symbol entries returned by the server.</param>
 	public DocumentSymbolResponse(IReadOnlyList<DocumentSymbolPayload>? symbols) => Symbols = symbols is null ? [] : Array.AsReadOnly([.. symbols]);
 

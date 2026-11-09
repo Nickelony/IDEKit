@@ -196,7 +196,6 @@ public sealed class DefinitionResponseTests
 		);
 
 		Assert.IsEmpty(response.Targets);
-		Assert.IsNull(response.FirstTarget);
 	}
 
 	[TestMethod]

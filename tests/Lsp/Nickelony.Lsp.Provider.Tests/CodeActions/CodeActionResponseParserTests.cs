@@ -262,7 +262,7 @@ public sealed class CodeActionResponseParserTests
 	public void Parse_NullOrEmptyResponse_ReturnsEmptyList()
 	{
 		Assert.IsEmpty(Parse(null));
-		Assert.IsEmpty(Parse(new CodeActionResponse()));
+		Assert.IsEmpty(Parse(new CodeActionResponse([])));
 	}
 
 	private static readonly NegotiatedServerCapabilities s_resolvingServer = new()
