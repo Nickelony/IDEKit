@@ -16,6 +16,11 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
   - A type that implements `IKeyBindingDispatcher` must add `CancelPendingChord`.
   - `KeyBindingOutcome.Unspecified` is `Unknown`, and `CommandRunOutcome` and `FileWatcherStartOutcome` gain an
     `Unknown` member, which an exhaustive `switch` without a default must handle.
+  - `ProcessRunOutcome`, `ChildProcessBindOutcome`, every `Document...Outcome` enum of the document store and the view
+    coordinator, `TextEditConversionOutcome`, `FormattingOutcome` and `CodeActionExecutionOutcome` gain `Unknown = 0`
+    and renumber the members after it, so an exhaustive `switch` without a default must handle `Unknown` and no
+    numeric value of them may be stored. `DocumentReplacementTargetOutcome.Unknown` moves to zero, ahead of
+    `NotApplied` and `Applied`.
   - A command id longer than `CommandDescriptor.MaxIdLength` is refused.
   - An atomic write through a symbolic link writes the link's target and keeps the link, and the replace ignores
     metadata-merge errors.
@@ -24,8 +29,6 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
   - A quick pick `Refresh` while typed text is unanswered activates the first row instead of keeping the active one.
   - On Avalonia, a `KeyRepeatGate` forgets its held keys when focus moves into a popup of its scope, because the
     release of a key there never reaches the scope.
-- A repository-wide look at the `...Outcome` enums of CodeKit and Lsp, most of which make a success their zero value,
-  so a result built without an outcome reads as a success; decision D10 settles the Toolkit ones only.
 
 ## Dropped
 
