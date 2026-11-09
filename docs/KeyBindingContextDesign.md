@@ -87,7 +87,7 @@ that chord resolves to the command of the context.
 - **An empty or whitespace token is rejected, never normalized.** Treating it as the always-active context would make
   a mistyped token resolve the always-active bindings instead of failing at declaration. Tokens compare ordinally,
   like command ids.
-- **The catalog exposes the tokens it declares.** A host that publishes `"Geometry"` while the catalog declares
+- **The service exposes the tokens the catalog declares.** A host that publishes `"Geometry"` while the catalog declares
   `"geometry"` would silently fall back to the always-active bindings, and the set lets the host fail at startup.
 - **A lookup takes a required context, and `null` means always active.** A one-argument overload would only forward,
   because `x` and `x, null` mean the same.

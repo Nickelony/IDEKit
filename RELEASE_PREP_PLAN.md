@@ -177,6 +177,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   agent (D7).
 - [x] **4.16 (REPO-40)** `docs/KeyBindingContextDesign.md` keeps its rationale and rejected alternatives and drops the
   sections that restate signatures, XML docs and internal member names; `BACKLOG.md` REPO-40 is deleted.
+  Status: review fix J9 applied.
 
 ## Batch 5 - Handoff items worth doing
 
