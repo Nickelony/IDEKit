@@ -68,7 +68,7 @@ public sealed class MemberModifierGuardTests
 
 		(
 			"src/Toolkit/Nickelony.Toolkit.LocalPaths/LocalPath.cs: LocalPath.Normalize",
-			"Public members forward their argument to this member, which names the caller's argument expression."
+			"Public members forward their argument to this member, which reports it under the parameter name they pass."
 		),
 
 		(

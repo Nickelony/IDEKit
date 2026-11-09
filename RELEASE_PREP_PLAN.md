@@ -127,6 +127,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **3.8 (LF-8)** `LocalPath` holds the rules it only forwarded to `LocalPathRules` (CONVENTIONS K4), and
   `LocalPathRules` keeps only what other types share.
   Status: LocalPathRules is deleted, because the one member another type used (the case default) moved into LocalPathComparisonPolicy; its tests moved into LocalPathTests.
+  Status: review fix H6 applied.
 - [x] **3.9 (QP-T1)** A test in each QuickPick engine test project shows a 1,000-row list realizes only the visible rows.
 - [x] **3.10 (SF-T2, SF-T3)** AtomicFiles tests cover a read-only destination on Windows and the absence of a staged file
   after a failed publish.
