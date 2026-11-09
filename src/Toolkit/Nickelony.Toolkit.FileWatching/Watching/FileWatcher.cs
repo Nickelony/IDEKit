@@ -75,7 +75,9 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// <param name="rootFolderPath">The root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
 	/// <param name="watchSpecifications">The explicit file patterns that should be watched under the root folder.</param>
-	/// <param name="createFileSystemWatcher">Creates the file-system watcher of one specification, so a test can force the creation to fail.</param>
+	/// <param name="createFileSystemWatcher">
+	/// Creates the file-system watcher of one scope from its synthesized specification, so a test can force the creation to fail.
+	/// </param>
 	internal FileWatcher(
 		string rootFolderPath,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,

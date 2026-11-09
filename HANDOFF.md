@@ -33,10 +33,9 @@ These findings are not filed, for the reason each bullet gives:
   for the key-binding outcome.
 - **A raised `LangVersion`.** C# 12 is the version that .NET 8, the floor, supports; a later version on that target
   is not supported.
-- **Costs no one meets.** A key press's 32-byte chord, the full re-sort of the file list on a pool thread, one walk and
-  one `FileSystemWatcher` per specification, the debouncer's timer move per event, the tracker's marker scan, a missing
-  state file's three first-chance exceptions, the staged-file flush (it runs after an asynchronous write, so on a pool
-  thread), the eager request text of a run and the MCP listing's per-command string.
+- **Costs no one meets.** A key press's 32-byte chord, the full re-sort of the file list on a pool thread, one walk per
+  specification, the debouncer's timer move per event, the tracker's marker scan, the staged-file
+  flush (it runs after an asynchronous write, so on a pool thread), and the eager request text of a run.
 - **Edges no host reaches.** A `|` in a command id, an unreachable catch, a stale tracked entry after a version skip,
   the `/c:/` hoist on Unix, a passed-through `PublishStateUnknown`, Avalonia's `Handled` check before `Admit`, an
   elevated second administrator on the MCP pipe, MCP attachment totals, and the number of bindings in an override
