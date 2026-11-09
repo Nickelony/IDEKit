@@ -117,6 +117,24 @@ The owner also keeps the recovery baseline current:
 
 [Reloading changed files](#reloading-changed-files) wires a supervisor in one example.
 
+## How a change travels
+
+A change reaches the owner in four steps under a supervisor:
+
+1. A `FileSystemWatcher` raises an event, and the watcher drops it unless it matches a specification. A rename is
+   split into its two endpoints, and each endpoint is matched on its own.
+2. The debouncer coalesces the change by path with the other pending changes and restarts its timer, which is held to
+   the maximum dispatch delay.
+3. When the timer fires, the dispatcher drains the pending changes into a `FileChangeBatch` and calls the dispatch
+   callback of the watcher. A batch that fails is requeued ahead of newer changes and retried with backoff, and once
+   the retries run out the watcher stops and reports through its failure callback.
+4. The callback of a watcher that a supervisor made is `FileWatchSupervisorHooks.DispatchAsync`, which receives the
+   supervisor and the batch. The owner passes the batch to `ApplyTrackedChanges` so the tracked snapshot follows, and
+   it forwards the batch to its consumer.
+
+A recovery or a rescan skips the first three steps: the delta between two snapshots reaches the same
+`DispatchAsync` as a batch of its own, so the owner handles it as it handles any other.
+
 ## The snapshot tracker
 
 `FileSnapshotTracker` tracks the last known file set of a root so that a recovery reports a delta instead of a

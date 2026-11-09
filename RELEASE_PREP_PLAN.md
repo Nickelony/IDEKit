@@ -144,7 +144,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   keep a sentence and a link.
 - [x] **4.9 (KB-14, KB-15)** The key-bindings guide says a stroke that breaks a pending chord is dropped, and the
   `Dispatch` remarks state the resolver contract once.
-- [ ] **4.10 (LF-13)** `docs/FileWatchingGuide.md` gains a short section on how a change travels from the native event to
+- [x] **4.10 (LF-13)** `docs/FileWatchingGuide.md` gains a short section on how a change travels from the native event to
   the owner.
 - [ ] **4.11 (LF-12)** `docs/LocalPathsGuide.md` owns the case policy, the identity rule and the URI rules, and the
   LocalPaths readme becomes a front page; `docs/toc.yml` and `docs/index.md` link it.
