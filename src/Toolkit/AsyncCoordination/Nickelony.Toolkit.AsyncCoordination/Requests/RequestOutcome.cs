@@ -7,10 +7,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// </remarks>
 public enum RequestOutcome
 {
-	/// <summary>The outcome was not produced by a request run.</summary>
-	/// <remarks>
-	/// It is the enum's default value, so a default-initialized member reports it instead of an accidental success.
-	/// </remarks>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The request completed and its result was published.</summary>

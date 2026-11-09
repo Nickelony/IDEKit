@@ -62,7 +62,7 @@ public sealed record AtomicWriteOptions
 /// <summary>Classifies how an atomic write ended.</summary>
 public enum AtomicWriteOutcome
 {
-	/// <summary>No outcome was recorded. <see cref="AtomicFileWriter"/> never reports this value, so a host reads it as a defect.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The destination holds the complete new content.</summary>

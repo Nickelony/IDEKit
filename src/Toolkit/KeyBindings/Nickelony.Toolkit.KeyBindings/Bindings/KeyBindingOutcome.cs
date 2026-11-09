@@ -8,11 +8,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </remarks>
 public enum KeyBindingOutcome
 {
-	/// <summary>No outcome has been assigned; no operation returns it.</summary>
-	/// <remarks>
-	/// It is the zero value, so an unassigned variable or a <see langword="default"/> value is Unknown and never <see cref="Succeeded"/>.
-	/// A host never has to handle it as the outcome of an operation.
-	/// </remarks>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The proposed binding set is valid, or the requested change was applied.</summary>
