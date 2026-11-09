@@ -144,9 +144,9 @@ completed. Restoring workspace watching observes the start's token, so an owner 
 snapshot capture releases the lock, and the next restore starts the watcher and the capture again.
 
 A restart reopens every leased document itself instead of waiting for each document's next request, because
-the server pushes diagnostics for open documents that no request touches, and a request that retries asks about
-a document the new connection has never seen. The next start resumes an interrupted replay even when the client
-stayed ready.
+the server pushes diagnostics for open documents that no request touches. That includes a document that only
+a request holds, as [the request lease section](#request-leases-deferred-closes-and-restart-replay) explains.
+The next start resumes an interrupted replay even when the client stayed ready.
 
 ## `StartupFailureReporter`
 
