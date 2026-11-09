@@ -163,6 +163,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
   `Dispatch` remarks state the resolver contract once.
 - [x] **4.10 (LF-13)** `docs/FileWatchingGuide.md` gains a short section on how a change travels from the native event to
   the owner.
+  Status: review fix J6 applied.
 - [x] **4.11 (LF-12)** `docs/LocalPathsGuide.md` owns the case policy, the identity rule and the URI rules, and the
   LocalPaths readme becomes a front page; `docs/toc.yml` and `docs/index.md` link it.
 - [x] **4.12 (XC-28)** `docs/index.md` drops its second guide list and the restated no-meta-package rule.

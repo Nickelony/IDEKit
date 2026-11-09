@@ -107,8 +107,8 @@ a task nobody awaits.
 
 The owner also keeps the recovery baseline current:
 
-- **`ApplyTrackedChanges`.** The owner passes each forwarded batch to it. Without the call, a recovery replays every
-  change since the start, because the tracked snapshot never moves.
+- **`ApplyTrackedChanges`.** The owner passes the changes of each forwarded batch to it. Without the call, a
+  recovery replays every change since the start, because the tracked snapshot never moves.
 - **`RescanAsync`.** The owner calls it after it dropped buffered changes of the root, and the supervisor dispatches
   what the tracked snapshot lacks. Its token stops the capture before the capture replaces the tracked snapshot,
   and a cancellation after that point still reaches the dispatch.
@@ -129,8 +129,8 @@ A change reaches the owner in four steps under a supervisor:
    callback of the watcher. A batch that fails is requeued ahead of newer changes and retried with backoff, and once
    the retries run out the watcher stops and reports through its failure callback.
 4. The callback of a watcher that a supervisor made is `FileWatchSupervisorHooks.DispatchAsync`, which receives the
-   supervisor and the batch. The owner passes the batch to `ApplyTrackedChanges` so the tracked snapshot follows, and
-   it forwards the batch to its consumer.
+   supervisor and the batch. The owner passes the changes of the batch to `ApplyTrackedChanges` so the tracked snapshot
+   follows, and it forwards the batch to its consumer.
 
 A recovery or a rescan skips the first three steps: the delta between two snapshots reaches the same
 `DispatchAsync` as a batch of its own, so the owner handles it as it handles any other.
@@ -216,8 +216,8 @@ from the pass would count as a failed dispatch, which the watcher retries and th
 A host that keeps reloading for the life of a window watches through a `FileWatchSupervisor`, so the reloads
 survive an engine error that would stop a [bare watcher](#the-watcher) for good. The supervisor
 replaces the failed watcher and dispatches the changes it missed, and `ReportFailure` tells the host when it
-cannot. The dispatch hands the batch to `ApplyTrackedChanges`, so a later recovery replays only what the reload
-did not see:
+cannot. The dispatch passes the changes of the batch to `ApplyTrackedChanges`, so a later recovery replays only what
+the reload did not see:
 
 ```csharp
 var supervisor = new FileWatchSupervisor(
