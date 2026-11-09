@@ -266,7 +266,7 @@ internal sealed class StartupCoordinator
 
 		int? exitCode = serverOutputFailure is null && !disposalEnded
 			? await session.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false)
-			: session.ProcessExitCode;
+			: null;
 
 		await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
 

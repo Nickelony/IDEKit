@@ -107,6 +107,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 - [x] **2.8 (K3, CL3, CL6, CL8)** `ClientLifetime.ThrowIfDisposed(DisposedAccessPolicy)` replaces the `throwIfDisposed`
   delegate. Apply D7 in `ClientRpcTarget` with a test per hook. Document the `Win32Exception` of
   `StdioLanguageServerTransport.ConnectAsync`.
+  Status: a request that waited at the workspace-edit gate checks its connection again once it holds the gate.
 - [x] **2.9 (S7, XC5, XC6, XC7)** Move the six framing files of `Client/Connection` to `Connection/Framing/` and list the
   folder in `FolderCycleGuardTests`. Move `LanguageServerClientTestHooks` to `Client/Session/`, and
   `LanguageServerFeatureProviderRefreshDebounceTests` to `Mirroring/`. Move the `LanguageServerClientTests` partials into

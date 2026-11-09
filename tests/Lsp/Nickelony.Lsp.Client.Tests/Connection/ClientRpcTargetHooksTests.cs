@@ -406,6 +406,52 @@ public sealed class ClientRpcTargetHooksTests
 	}
 
 	[TestMethod]
+	public async Task ApplyWorkspaceEditAsync_WhenTheConnectionEndsWhileTheRequestWaitsAtTheGate_DoesNotCallTheHook()
+	{
+		var firstEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var releaseFirst = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int calls = 0;
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ApplyWorkspaceEdit = async (_, _) =>
+				{
+					if (Interlocked.Increment(ref calls) == 1)
+					{
+						firstEntered.SetResult(true);
+						await releaseFirst.Task.ConfigureAwait(false);
+					}
+
+					return new ApplyWorkspaceEditResponse(Applied: true);
+				},
+			}
+		);
+
+		Task<ApplyWorkspaceEditResponse> first = fixture.Target.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
+		await firstEntered.Task.WaitAsync(TestPolling.DefaultTimeout);
+
+		Task<ApplyWorkspaceEditResponse> second = fixture.Target.ApplyWorkspaceEditAsync(s_edit, CancellationToken.None);
+
+		// The second request passed its first check and waits at the gate; its connection ends before the first hook returns.
+		await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.CancellationToken);
+
+		Assert.IsFalse(second.IsCompleted);
+
+		fixture.CloseGate();
+		releaseFirst.SetResult(true);
+
+		Assert.IsTrue((await first.WaitAsync(TestPolling.DefaultTimeout)).Applied);
+
+		ApplyWorkspaceEditResponse stale = await second.WaitAsync(TestPolling.DefaultTimeout);
+
+		Assert.IsFalse(stale.Applied);
+		Assert.Contains("ended", stale.FailureReason ?? string.Empty);
+		Assert.AreEqual(1, Volatile.Read(ref calls));
+	}
+
+	[TestMethod]
 	public void Progress_WhenTheHookThrows_LogsTheFailureAndDropsTheReport()
 	{
 		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = _ => throw new InvalidOperationException("hook fault") });

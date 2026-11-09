@@ -15,6 +15,11 @@ internal sealed class ClientRpcTarget
 	// The answer for a hook that is unset or that throws.
 	private static readonly ApplyWorkspaceEditResponse s_noWorkspaceEditsApplied = new(Applied: false, "The client applies no workspace edits.");
 
+	private static readonly ApplyWorkspaceEditResponse s_connectionEndedBeforeEdit = new(
+		Applied: false,
+		"The connection that sent the edit ended before the edit was applied."
+	);
+
 	private readonly Func<long, bool> _canAcceptServerMessagesForGeneration;
 	private readonly ServerMessageRouter _serverMessageRouter;
 	private readonly SettingsSnapshotCache _settingsSnapshotCache;
@@ -357,7 +362,8 @@ internal sealed class ClientRpcTarget
 	/// </returns>
 	/// <remarks>
 	/// Requests run one at a time in the order they arrive, because two edits applied at once can interleave on one document. A request that waits
-	/// for the one before it is canceled with its token. A hook that throws is logged and answered as an unset hook is.
+	/// for the one before it is canceled with its token, and it checks that its connection is still current once it holds the gate,
+	/// because the connection can end while it waits. A hook that throws is logged and answered as an unset hook is.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.ApplyEdit, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(ApplyWorkspaceEditParams parameters, CancellationToken cancellationToken)
@@ -366,7 +372,7 @@ internal sealed class ClientRpcTarget
 			return s_noWorkspaceEditsApplied;
 
 		if (!CanAcceptMessage(LspMethodNames.ApplyEdit))
-			return new ApplyWorkspaceEditResponse(Applied: false, "The connection that sent the edit ended before the edit was applied.");
+			return s_connectionEndedBeforeEdit;
 
 		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken);
 
@@ -376,6 +382,9 @@ internal sealed class ClientRpcTarget
 
 			try
 			{
+				if (!CanAcceptMessage(LspMethodNames.ApplyEdit))
+					return s_connectionEndedBeforeEdit;
+
 				return await hook(parameters, linked.Token).ConfigureAwait(false);
 			}
 			finally
