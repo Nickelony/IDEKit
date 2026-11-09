@@ -44,7 +44,7 @@ real defect, or is quick hygiene that leaves the code objectively cleaner. Every
 
 ## Batch 1 - Docs
 
-- [ ] **1.1 (SF-5, SF-7)** Reword `WorkspaceStateStore` remarks and the "damaged file" and "failed read" bullets of
+- [x] **1.1 (SF-5, SF-7)** Reword `WorkspaceStateStore` remarks and the "damaged file" and "failed read" bullets of
   `docs/WorkspaceStateGuide.md` per D1. Add one sentence that `WriteAsync` replaces a damaged or oversized file without
   reading it, which is how a host resets one, and a test that pins it.
 - [ ] **1.2 (XC-3)** Apply D2 to `README.md`, the `Nickelony.Toolkit.Commands.Mcp` readme and its csproj

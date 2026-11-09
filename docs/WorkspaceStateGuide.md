@@ -115,15 +115,16 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
   follows the link. The recovery file is checked the same way before the kept content moves to it, and a link there
   leaves the content in the staged file named by the `PublishStateUnknown` exception.
 - **A missing file is not a failure.** `ReadAsync` reports `Missing`, and `UpdateAsync` passes `null` to its callback.
-- **A damaged file is a failed read and is left untouched.** A file that is not valid JSON for the document, that holds
-  the JSON value `null`, or that another version of the host wrote in a form this one does not know, reports `Failed`.
-- **An oversized file is a failed read and is never overwritten.** A read refuses a file past the bound that
-  `WorkspaceStateStore.ReadAsync` documents and reports `Failed`, so an update stops there and leaves the file.
-- **A failed read stops an update.** `UpdateAsync` fails without calling its callback, so an older version of a host
-  never destroys the state that a newer version wrote.
-- **A document carries a version that the host checks.** The store reads and writes any JSON, so a host that evolves a
-  file puts a version in the document and treats a version it does not know as a failed read, as the bookmark store
-  does.
+- **A file that does not decode is a failed read and is left untouched.** A file that is not valid JSON for the
+  document, or that holds the JSON value `null`, reports `Failed`.
+- **An oversized file is a failed read.** A read refuses a file past the bound that `WorkspaceStateStore.ReadAsync`
+  documents and reports `Failed`, and the file stays.
+- **A failed read stops an update.** `UpdateAsync` fails without calling its callback and leaves the file.
+- **A write replaces a damaged or oversized file without reading it.** `WriteAsync` is how a host resets one.
+- **A document carries a version that the host checks.** The default JSON contract drops a member that the document
+  type does not declare, so an older host that reads and updates a newer file would write it back without that
+  member. A host that evolves a file puts a version in the document and treats a version it does not know as a failed
+  read, which stops the update, as the bookmark store does.
 - **Keep a file small.** Each write costs a device flush, which suits the state a user changes by hand and not a value
   that changes on every keystroke.
 

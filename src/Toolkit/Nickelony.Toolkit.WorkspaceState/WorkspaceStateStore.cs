@@ -7,8 +7,9 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Keeps the state of one workspace in named files of a state folder, and keys the documents of the workspace.</summary>
 /// <remarks>
-/// A file is read and written whole, and a file that is damaged or written
-/// by a newer version of the host is reported as a failed read and never overwritten by an update. Every member is safe to call from any thread.
+/// A file is read and written whole. A typed read fails when the content does not decode as the document,
+/// and an update then stops and leaves the file. A document that is read back drops the members its type does not declare, so a host that evolves
+/// a file puts a version in the document and treats a version it does not know as a failed read. Every member is safe to call from any thread.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md">workspace state guide</see> describes the places
 /// of the state folder, the limits of concurrent writes and the recovery copy.
 /// </remarks>
@@ -217,8 +218,8 @@ public sealed class WorkspaceStateStore
 	/// <paramref name="fileName"/> is blank, not a single portable file name, or ends in <c>.recovered</c>.
 	/// </exception>
 	/// <remarks>
-	/// The write replaces the file without looking at it, so state that several writers share goes
-	/// through <see cref="UpdateAsync{T}(string, JsonTypeInfo{T}, Func{T, T}, CancellationToken)"/>.
+	/// The write replaces the file without looking at it, including a damaged or oversized one, which is how a host resets a file. State that several
+	/// writers share goes through <see cref="UpdateAsync{T}(string, JsonTypeInfo{T}, Func{T, T}, CancellationToken)"/>.
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public async Task<WorkspaceStateWriteResult> WriteAsync(

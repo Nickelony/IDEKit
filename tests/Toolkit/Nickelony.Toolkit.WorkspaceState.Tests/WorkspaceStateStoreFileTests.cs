@@ -241,6 +241,45 @@ public sealed class WorkspaceStateStoreFileTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_OverADamagedFile_ReplacesItWithoutReadingAndTheNextReadSucceeds()
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore store = Create(temp);
+
+		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
+
+		Directory.CreateDirectory(store.StateFolderPath);
+		await File.WriteAllTextAsync(PathOf(store, "entries.json"), "{ this is not json", Token);
+
+		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, (await store.ReadAsync("entries.json", typeInfo, Token)).Outcome);
+
+		FakeEntriesDocument document = FakeEntriesDocument.With(current: null, "a", 1);
+
+		WorkspaceStateWriteResult written = await store.WriteAsync(fileName: "entries.json", document, typeInfo, cancellationToken: Token);
+		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync("entries.json", typeInfo, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, written.Outcome);
+		Assert.AreEqual(WorkspaceStateReadOutcome.Read, read.Outcome);
+		Assert.AreEqual(1, read.Value?.Entries["a"]);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_OverAnOversizedFile_ReplacesIt()
+	{
+		using var temp = new TemporaryDirectory();
+		WorkspaceStateStore store = Create(temp);
+
+		string path = PathOf(store, "tabs.bin");
+
+		StateFileTestHelpers.CreateOversized(path);
+
+		WorkspaceStateWriteResult written = await store.WriteAsync("tabs.bin", new byte[] { 1, 2, 3 }, Token);
+
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, written.Outcome);
+		Assert.AreEqual(3, new FileInfo(path).Length);
+	}
+
+	[TestMethod]
 	[DataRow("console")]
 	[DataRow("com10")]
 	[DataRow("com")]
