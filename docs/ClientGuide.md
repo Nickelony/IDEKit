@@ -5,8 +5,8 @@ of the `Nickelony.Lsp` family. This guide is its host-facing reference: it owns 
 capability negotiation, the protocol wire-shape conventions, and the client's limitations.
 
 The lifecycle, threading, restart, failure-classification, and disposal contract is in the [consumer
-integration guide](ConsumerIntegration.md). The machinery behind those contracts is in the [LanguageServer
-internals guide](LanguageServerInternals.md). A host that wants editor-facing language features consumes a
+integration guide](ConsumerIntegration.md). The machinery behind those contracts is in the [client internals
+guide](ClientInternals.md). A host that wants editor-facing language features consumes a
 provider package such as
 [`Nickelony.Lsp.Lua`](https://www.nuget.org/packages/Nickelony.Lsp.Lua) instead.
 

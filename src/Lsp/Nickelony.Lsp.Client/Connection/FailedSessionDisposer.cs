@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// A disposal never runs on the connection thread that reported the failure, and it starts only after every earlier disposal has finished,
 /// so two failures in quick succession never tear down their resources concurrently. The session lifecycle and its rationale live
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class FailedSessionDisposer
 {

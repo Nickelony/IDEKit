@@ -102,7 +102,7 @@ The reference implementation is [`Nickelony.Lsp.Lua`](https://github.com/Nickelo
   restart the connection, which discards the server's warm-up work. Raise `RequestTimeout`, or set
   `RequestTimeoutRestartThreshold` to zero to disable timeout-driven restarts.
 
-The [provider framework guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md) owns the options, the internal machinery, the limitations, and the naming and slice conventions. The [LanguageServer internals guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md) owns the machinery behind the provider, and the [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the host-facing lifecycle, threading, and disposal contract.
+The [provider framework guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md) owns the options, the host hooks, the behavior every provider shares, and the limitations. The [provider internals guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md) owns the machinery behind the provider, and the [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the host-facing lifecycle, threading, and disposal contract.
 
 ## License
 

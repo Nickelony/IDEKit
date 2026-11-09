@@ -1,12 +1,11 @@
 # Provider framework guide
 
 This guide is the reference for the public surface and conventions of `Nickelony.Lsp.Provider`, the
-language-neutral framework of the `Nickelony.Lsp` family. It owns the option type, the
-[workspace](ArchitectureGuide.md#workspace)-watching rules, the framework's limitations, and its naming and
-slice conventions.
+language-neutral framework of the `Nickelony.Lsp` family. It owns the option type, the host hooks, the behavior
+that every provider shares, and the framework's limitations.
 
 The recipe for implementing a provider is in the [provider authoring guide](ProviderAuthoring.md); the
-machinery behind the provider is in the [LanguageServer internals guide](LanguageServerInternals.md); the
+machinery behind the provider is in the [provider internals guide](ProviderInternals.md); the
 host-facing lifecycle, threading, and disposal contract is in the
 [consumer integration guide](ConsumerIntegration.md).
 
@@ -25,7 +24,7 @@ document tracker computes incremental edits through `TextIncrementalEditCalculat
 with `TextLineMap.GetPositionRange`, and the semantic-token decoder resolves line and character coordinates
 through the line map. The client package carries no editor dependency, so the code that converts protocol
 payloads into editor models lives in this package, in the response parsers beside the internal feature
-providers. Its rules are in the [internals guide](LanguageServerInternals.md#response-mapping).
+providers. Its rules are in the [internals guide](ProviderInternals.md#response-mapping).
 
 ## Options
 
@@ -58,7 +57,7 @@ semantic tokens and pulls the diagnostics of that document. A burst of edits the
 where each request in the middle of the burst would be superseded by the next edit before the server answered it.
 An open, a restart replay, a rename and a refresh request from the server start at once, and `didChange` never
 waits. A host that wants a request at every change sets the delay to zero, and
-[the debouncer](LanguageServerInternals.md#documentrefreshdebouncer) owns the rules.
+[the debouncer](ProviderInternals.md#documentrefreshdebouncer) owns the rules.
 
 ## Host hooks
 
@@ -97,31 +96,10 @@ These rules hold for every language package, whichever server answers.
   - The cached diagnostics describe the content of the last publish. When the document changed after it, the
     context stays empty until the next publish, because the cached positions would describe different text.
 
-## Internal machinery
-
-The document tracker with its snapshots, leases, and records, the per-document operation scheduler, and the
-change forwarding to the server are internal framework machinery, not surface: a language package builds on the
-provider, and only `FileWatchSpecification` crosses the package boundary, as the profile member that names the
-files to watch.
-
-The watching engine is the `Nickelony.Toolkit.FileWatching` package; the [file watching guide](FileWatchingGuide.md)
-owns its debounce, retry and recovery rules. The provider supplies the default engine, forwards the changes it
-dispatches, and reports an unrecoverable watcher failure through `WorkspaceFileWatchFailed`, whose payload
-`Provider.Abstractions` carries because the provider contract raises the event. The framework's tests
-substitute the engine, and the tracked-snapshot engine with it, through two factory parameters of the
-provider's internal constructor.
-
 ## Limitations
 
-- `FileWatcher` uses one `FileSystemWatcher` per `IncludeSubdirectories` value with a fixed-size buffer.
-- A filter supports the runtime's simple wildcards only: `*` matches zero or more characters and `?`
-  matches exactly one. The watcher and the snapshot walk both match in managed code and read `*.*` as `*`,
-  so they select the same files.
-- A watch specification rejects empty or whitespace-only filters, directory aliases (`.` and `..`), rooted
-  patterns, and patterns containing directory separators.
-- A watcher can lose changes: a dispatch that keeps failing stops it, and disposal drops undelivered changes.
-  Recovery is a replacement watcher whose missed changes are reconciled through the workspace snapshot, and the
-  retry policy is in the [internals guide](LanguageServerInternals.md#workspace-watching).
+- The watching limits belong to the engine: the [file watching guide](FileWatchingGuide.md) owns the filter
+  grammar, the `FileSystemWatcher` buffers, the retry policy and what a watcher can lose.
 - A recoverable forwarding failure replays the whole batch, so a settings push that reached the server before
   the failure is sent again. The repeat is safe because `workspace/didChangeConfiguration` and
   `workspace/didChangeWatchedFiles` are idempotent, and per-notification progress would need a new forwarding
@@ -133,27 +111,3 @@ provider's internal constructor.
   `WorkspaceEditPayload` without a root converter, so a workspace-edit shape that the strict payload type
   rejects yields the fallback `null`. A tolerant root converter waits for a real server that sends such a
   shape.
-
-## Naming and slice placement
-
-The file-watching package names the change pipeline with the `FileChange*` noun (`FileChangeBatch`,
-`FileChangeDebouncer`, `FileChangeCoalescer`), its native watcher `FileWatcher*` and its supervision and failure
-`FileWatch*`.
-
-The protocol side of this package uses `WorkspaceChange*` (`WorkspaceChangeForwarder`, `WorkspaceChangeDispatcher`);
-document ownership uses `*Lease*`; and "reference" is reserved for LSP code navigation. Wire DTOs follow the
-`*Response`/`*Payload` rule.
-
-The package uses one flat namespace (`Nickelony.Lsp.Provider`); folders express slice ownership
-only. A feature folder (`Completion/`, `Hover/`, `Navigation/` and so on) holds the internal provider of that
-feature, its response parser, and its converters, and `Markup/` and `Ranges/` hold only the rules several
-features share.
-
-The provider's cross-cutting partials sit at the project root, `Session/` holds the context and the services that
-every collaborator shares, and the role folders that the slice guard lists keep role names. `ParsedDiagnostics`
-and the `DiagnosticEntry` it holds live in `Diagnostics/`; the document tracker caches them through a
-`PayloadSlot` that the diagnostics slice declares. A file keeps one top-level type, except where
-[rule C9](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#contracts-and-shapes) lets a type
-share its file with the enum or record that describes one of its members, as `WindowMessage` does with
-`WindowMessageKind`. The [internals guide](LanguageServerInternals.md#provider-folder-order) lists the direction in
-which the folders depend on each other.

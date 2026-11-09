@@ -1,260 +1,18 @@
-# LanguageServer internals
+# Provider internals
 
-The framework-internal machinery of `Nickelony.Lsp.Client` and `Nickelony.Lsp.Provider`
-manages connection sessions, provider state, requests, documents, and workspace watching behind the public
-contracts. This guide gives the design rationale for that machinery. The types it describes are `internal`
-composition details, not host API, and the [provider guide](ProviderGuide.md) lists the public surface.
+The framework-internal machinery of `Nickelony.Lsp.Provider` manages provider state, requests, documents, and
+workspace watching behind the public contracts. This guide gives the design rationale for that machinery. The types
+it describes are `internal` composition details, not host API: the document tracker with its snapshots, leases and
+records, the per-document operation scheduler and the change forwarding are not surface, and only
+`FileWatchSpecification` crosses the package boundary, as the profile member that names the files to watch. The
+[provider guide](ProviderGuide.md) lists the public surface.
 
 Host-facing contracts are documented in the package `README.md` files, the
-[consumer integration guide](ConsumerIntegration.md), and the [provider authoring guide](ProviderAuthoring.md).
-This guide is only about what happens behind those contracts.
+[consumer integration guide](ConsumerIntegration.md), and the [provider authoring guide](ProviderAuthoring.md). This
+guide is only about what happens behind those contracts. The machinery of the client under the provider is in the
+[client internals guide](ClientInternals.md).
 
-## Client connection machinery
-
-### `ClientComposition`, `StartupCoordinator` and `HandshakeRunner`
-
-`ClientComposition` builds the collaborators of one client from the values that the `LanguageServerClient` constructor
-validated, and the client reaches them through it. A collaborator test builds the same composition around its own
-owner callbacks, so the wiring exists once. The collaborators call back into the client through delegates that read the
-client when they run, not while the composition is built.
-
-`StartupCoordinator` sequences one startup attempt. `EnsureStartedAsync` returns a ready `LanguageServerStartupResult`
-at once for a ready client and starts no process. Otherwise it takes the single-permit start lock, and a caller that
-waits for the lock checks readiness again. When an earlier start succeeded, the waiting caller reuses that session and
-gets a ready result. When the earlier start failed, the waiting caller starts its own attempt and gets that attempt's
-result, so a result never carries the failure of another caller's attempt.
-
-An attempt that fails, is canceled or times
-out disposes the session it created, and an attempt that failed with an exception returns it as the `Exception` of its
-result. A caller that is canceled while it waits for the lock has no attempt, so it throws `OperationCanceledException`
-and leaves the active session alone, and disposal ends such a wait with a result that is not ready and has no failure.
-
-Only disposal ends a call with a result that is not ready and has no failure. A server that exits during startup fails
-the attempt with a `LanguageServerConnectionUnavailableException` that names the exit code, whichever step met the
-exit: the check right after the session is activated, the `initialize` request that the loss ended, or the handshake
-that found its session invalidated. A lost connection closes a moment before its process reports the exit, so the
-attempt waits a short grace for the exit code. A server that exceeded an output bound reports that bound instead.
-
-`HandshakeRunner` completes the handshake of an activated session: the initialize request, the capability
-capture, the `initialized` notification, the host's session-start notifications, the settings push and the
-readiness publication. Each publication is fenced on the connection generation, so a session that was
-invalidated meanwhile is not reported as ready. `SessionStartNotificationBuilder` runs the host's factory and
-serializes the payloads before anything is sent, so a factory or payload fault is logged and the start goes on
-without those notifications.
-
-### `ConnectionSessionFactory`
-
-`ConnectionSessionFactory` assembles a connection session around the connection that the client's transport returns:
-
-1. `Create` makes the session with the next connection generation.
-2. `AttachJsonRpc` adds the message handler, the RPC target and the JSON-RPC instance,
-   and subscribes to the exit of the server process.
-3. `StartListening` starts the JSON-RPC listener and the standard-error loop.
-
-`StartupCoordinator` runs these steps itself, because it checks for disposal after creating the session
-and for an early process exit after activating it.
-The factory reports a process exit or a disconnect only by calling the handler it receives for that event.
-
-### `ConnectionSessionSupervisor` and `FailedSessionDisposer`
-
-`ConnectionSessionSupervisor` handles the failure of the active connection session.
-It reports an unexpected process exit or JSON-RPC disconnect and detaches the affected session.
-`FailedSessionDisposer` then disposes it in the background after every earlier disposal,
-so a slow teardown cannot block the connection thread that reported the failure,
-and two failures never tear down their resources at the same time.
-A session that fails during startup is disposed before `EnsureStartedAsync` returns, except a session that the
-supervisor already detached for a process exit or a disconnect: it went to `FailedSessionDisposer`, so its disposal
-can finish after the call returns.
-
-### `SessionTeardown`
-
-`SessionTeardown` disposes one connection session. For a session whose channel the client can observe (a
-running process, or a connection that has no process) it sends the `shutdown` request and then the `exit`
-notification, each bounded by the configured shutdown request timeout. It waits a short grace period for a
-voluntary exit and forces termination only when the server did not exit. A session disposed before its
-JSON-RPC instance was attached has no graceful channel, so its live process is terminated directly.
-
-A sent message has only reached the outbound pipe of the client's message handler, which an
-`OutboundStreamForwarder` copies to the connection's write stream. The handler and the forwarder leave both
-streams open for the connection to release, and the release closes them, so after disposing the JSON-RPC
-instance and the handler, teardown waits for that copy to finish before it releases the connection.
-
-The exit dispatch and this wait share one shutdown request timeout, which starts when the exit notification is
-dispatched, so the graceful sequence costs at most two timeouts plus the exit grace period. A write stream
-that stops draining loses what the copy has not written yet.
-
-A failure in one stage is logged and never skips the release of the connection or the wait for the background
-loops, which the dispose timeout bounds. A second disposal of the same session sends no further messages and
-disposes the connection again, which `ILanguageServerConnection` requires `DisposeAsync` to tolerate.
-
-### `ClientLifetime` and `ClientTeardown`
-
-`ClientLifetime` owns the disposed flag, the cancellation token, the disposal budget and the completion of one client's
-disposal. The first `Dispose` or `DisposeAsync` call claims disposal, sets the flag and runs the teardown. A later
-caller receives the completion of that teardown instead of returning while it continues, and the completion is set
-even when the teardown throws. The collaborators read the flag and the token through the lifetime, so one value serves
-the facade, the sender, the supervisor, the standard-error reader and the background loops.
-
-`ClientTeardown` runs the ordered shutdown: the signal channels and subscribers complete, the lifetime is
-canceled, the active session and the queued cleanup of failed sessions are disposed, the server-message loops
-finish, and the start lock is disposed last, while it is held. Every stage spends from the one disposal budget
-(`LanguageServerClientOptions.DisposeWaitTimeout`). A stage that does not finish within it, or that finds the budget
-already used up, is reported and observed, so a later fault is logged instead of surfacing as an unobserved task
-exception. The loop records and the cancellation source are released even when a stage throws.
-
-### Standard error
-
-`StandardErrorReader` reads the server's standard error line by line for a session that has a process.
-Each non-blank line goes to the debug log as `[LS stderr]`, and the session keeps the last five lines. A kept
-line is trimmed and cut to 200 characters plus an ellipsis. A startup, initialization, shutdown, or unexpected
-exit or disconnect failure logs the kept lines in one warning, joined with ` | `.
-
-No public member returns these lines. `ConnectionSession` is internal, so a host reads them only in its logs.
-
-### Bounds on server output
-
-`BoundedLineReader` reads the standard error, so a line that passes `MaxStandardErrorLineCharacters` without a
-line break fails the read instead of growing one string. `ConnectionSessionFactory.CreateMessageHandler` wraps the
-read stream of the connection in a `FrameBoundedReadStream`, which tracks the header lines of each frame as the
-bytes pass and throws as soon as the announced size, header block included, passes `MaxFrameBytes`. The message
-handler has buffered the header block and one read by then, and no content.
-
-The stream reads one `Content-Length`
-line per frame, in its plain form: digits with optional spaces or tabs around them, under the name in any letter
-case. StreamJsonRpc also reads a sign and other whitespace, matches the name in one letter case only and keeps the
-last of several lines, so the stream fails any other form, a second line and a line past its tracked window instead of
-counting a length the handler does not read. All of these failures are a `ServerOutputLimitException`, an
-`IOException` whose message names the option.
-
-`ConnectionSession.ServerOutputFailure` keeps the first such failure, and the stream records it before it throws.
-A request or a startup attempt that fails with the loss of the connection therefore reports the bound as its cause:
-`ProtocolSender` passes it as the inner exception of the `LanguageServerConnectionUnavailableException`, and
-`StartupCoordinator` returns it as the `Exception` of the start.
-
-A frame failure arrives at the supervisor as the JSON-RPC disconnect that carries it, and a line failure as
-`HandleServerOutputLimit`, which detaches and disposes the session as a disconnect does. Both log at error level.
-`LoggedServerText.Cut` cuts the server text of a log line to `MaxLoggedTextCharacters` and appends the length it cut.
-The provider cuts with `TextTruncator` of `Nickelony.CodeKit.Text`, which writes the same note, because the client
-references no `CodeKit` package.
-
-### `ConnectionState`
-
-`ConnectionState` publishes the immutable capability snapshot the public surface reads. The snapshot carries a
-connection generation. Publishing a capability update is fenced on that generation, so a stale session cannot
-republish readiness. `IsReady`, `ConnectionGeneration`, and `NegotiatedCapabilities` all read a single snapshot
-reference, so a reader never observes a half-updated capability set.
-
-`NegotiatedServerCapabilitiesConversion` turns the initialize response into that capability set before
-`ConnectionState` publishes it. It rejects a response without a capabilities payload, a position encoding other than
-UTF-16, and a server without text synchronization when the client requires it, each with a `NotSupportedException`
-that startup reports as an initialization failure.
-
-Marking a generation unhealthy republishes the default snapshot for that generation and records an invalidation
-marker, which makes a second mark a no-op and stops a late startup completion from republishing the generation as
-ready.
-
-Each new connection session takes the next generation from `NextConnectionGeneration`, an interlocked counter,
-so a restart never reuses a generation. The first session is generation 1, and generation 0 means that no
-connection exists. `TryMarkConnectionUnhealthy` returns `false` for a generation that does not own the published
-snapshot, so a stale value cannot invalidate a newer connection.
-
-### `ServerMessageRouter`
-
-`ServerMessageRouter` routes the diagnostics payloads and refresh requests (semantic tokens and pull
-diagnostics) that the server sends to the client's subscribers through a chain of background loops.
-
-- `DiagnosticsCoalescer` keeps the newest payload per connection generation and document identity, which is the
-  normalized local path for a file URI and the raw URI text for any other document, and it forwards a payload
-  only while its generation still accepts server messages.
-- `ServerMessageDispatcher` delivers the semantic-token refresh, then the diagnostic refresh, then the pending
-  diagnostics of every document, whose generation it checks again before delivery.
-- Repeated refresh requests collapse into one flag per kind, and a newer payload for a document replaces the
-  queued one.
-- `ServerMessageSubscriberSet` holds the subscribers of the client's server-message events and delivers each message
-  to the subscribers of its kind, so the events add and remove their handlers there and the router only routes.
-- A subscriber set drains each subscriber on its own background work item, so a subscriber sees one callback
-  at a time, and a handler that throws is logged without stopping the later subscribers.
-- A `DrainWorker` runs each loop and wakes it on a bounded channel of capacity one,
-  so bursty notifications collapse to one wake-up instead of an ever-growing queue.
-- A pass takes its snapshot of the pending payloads through the dictionary's own `ToArray`, which stays correct while
-  payloads are queued from other threads. A copy that sizes its array from the count would throw when a payload
-  arrives in between, and the exception would end the loop.
-- Both are observed background loops; an unexpected termination marks the connection unhealthy rather
-  than recreating locally, because only a fresh session can guarantee that no queued delivery was lost.
-
-Disposal completes the server-message dispatcher and then the diagnostics coalescer, which drops what is still
-queued, and then completes the subscriber sets, which drops the deliveries that have not started. A handler that
-already started runs to completion, and a server message that arrives after completion is dropped.
-
-### `ProtocolSender`
-
-`ProtocolSender` owns request/notification dispatch to the active session.
-
-A server that answers a request with the `RequestCancelled` error (`-32800`) while the caller did not cancel it surfaces
-as `LanguageServerRequestRejectedException` with that code, although StreamJsonRpc completes such a request as a
-canceled task. The provider's request runner answers it with the fallback value, as it does `ContentModified`, and
-the per-document refreshes retry it. The caller's own cancellation still throws `OperationCanceledException`.
-
-### `SettingsSnapshotCache`
-
-`SettingsSnapshotCache` holds the host settings as one serialized snapshot that the
-`workspace/didChangeConfiguration` push and the server's `workspace/configuration` requests share. The
-settings factory runs synchronously on the JSON-RPC read loop under the snapshot lock, so the host factory
-must be cheap, non-blocking, and must not re-enter the client. `ProtocolSender.PushSettingsAsync` refreshes
-the snapshot from the factory before it sends, and contains a factory fault by logging it and skipping the
-push, whereas the initialize handshake lets the same fault fail the startup attempt.
-
-### `BackgroundTaskObserver`
-
-`BackgroundTaskObserver` logs the late fault of a task whose caller stopped waiting, at debug level, through
-`TaskFaultObserver`, so the fault does not surface as an unobserved exception. It also reports a background loop
-that ends while the client is active: one warning per loop, and the connection is marked unhealthy. It records the
-reported loops, so disposal logs no second warning for them.
-
-### Handshake payloads
-
-`WorkspaceRoots` normalizes the host's root directories once, so the host providers, the `rootUri`, the
-workspace folders, and the log text all read the same normalized paths. `InitializeParamsBuilder` builds the
-`InitializeParams` record from the roots and the providers, and `ClientCapabilitiesBuilder` rewrites the
-host's capabilities into the payload; the [client guide](ClientGuide.md#capability-negotiation) lists the
-flags it forces.
-
-### Serializer options
-
-The client takes its serializer options from `LspSerialization` in `Nickelony.Lsp.Protocol`. The message options
-register the tolerant converters of every server message with the client's logger, so the session factory builds
-them once per client. The payload options are one shared, read-only instance with lower-camel member names, for the
-payloads the client serializes itself.
-
-### Child-process lifetime guard
-
-The transport binds the server process to an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess`, which
-on Windows places the process in a job object with kill-on-close, so a host crash does not strand the server. The
-guard is injectable (`StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`); non-Windows platforms
-are a documented no-op. The guard has no logger: it reports a failure in its `ChildProcessBindResult`, and the
-transport logs a `Failed` outcome at the debug level and carries on, so a server without a guard still runs.
-
-### Client folder order
-
-The client has one flat namespace too, so its folders carry the structure and `FolderCycleGuardTests` fails a cycle
-between them. The layers read as the [provider folder order](#provider-folder-order) explains them: a folder names only
-folders on the lines above it, `(root)` holds the types that the folders name, and `(composition)` holds the facade,
-`ClientComposition` and `ClientTeardown`. `Connection` stands for the files directly in that folder, and
-`Connection/Framing` is a folder of its own.
-
-```text
-Configuration, Transport
-(root)
-Connection/Framing, Handshake, Session
-ServerMessages
-Connection
-Lifecycle
-(composition)
-```
-
-## Provider machinery
-
-### Provider composition
+## Provider composition
 
 `LanguageServerFeatureProvider` builds one set of collaborators per session. Each reads what it needs
 from `ProviderContext` or from a context record of its own, so no collaborator reads a field of the provider. A
@@ -286,7 +44,8 @@ passes the call on.
   `TrackedSynchronization`, because the new session never saw the document, so the next synchronization opens it
   again. A send that a cancellation aborts leaves the record open with unknown content, because the server holds
   the document and may hold the canceled change: the next synchronization sends the whole text as a change, even
-  when it equals the tracked text, and a close still sends `textDocument/didClose`.
+  when it equals the tracked text, and a close still sends `textDocument/didClose`. An open is sent without the
+  cancellation token, so a committed open always reaches the connection.
 - `DiagnosticsSource` and `SemanticTokensSource` react to those signals through the
   `IServerPayloadRefresher` contract, and each runs its refreshes through a `PerDocumentRequestCoordinator`. The
   diagnostics source keeps the mapping of a published payload and hands its pull side to a
@@ -298,13 +57,15 @@ The composition drives the sources in one order per signal: a synchronized docum
 before it pulls its diagnostics, an invalidated document cancels both in that order, and a renamed document announces
 its diagnostics before its tokens.
 
-### Provider folder order
+## Provider folder order
 
 The provider has one flat namespace, so its folders carry the structure and `FolderCycleGuardTests` fails a
 cycle between them. Each line below is a layer: a folder names only folders on the lines above it, and a
 reference in a doc comment counts as a name. The package root is two layers of its own: `(root)` holds the
 types that the folders name, and `(composition)` holds the facade, the provider partials and the types that
 compose them. `Watching` stands for the files directly in that folder, and `Watching/Changes` is a folder of its own.
+A feature folder (`Completion/`, `Hover/`, `Navigation/` and so on) holds the internal provider of that feature, its
+response parser and its converters, and `Markup/` and `Ranges/` hold only the rules several features share.
 
 ```text
 ClientCapabilities, Markup, Ranges
@@ -320,7 +81,7 @@ CodeActions, WorkspaceSymbols
 (composition)
 ```
 
-### `StartupState`
+## `StartupState`
 
 `StartupState` holds the startup flags, the consecutive start-failure count, and the connection generations that
 fence stale connection events. It serializes them with every write to the provider state under one lock.
@@ -329,7 +90,7 @@ readiness check requires that flag. The provider therefore reports itself unavai
 gone, even while its state still reads ready. The coordinator states that check once, as the startup flag together
 with the client's readiness, and both the start path and the readiness snapshot read it.
 
-### `ProviderLifecycleCoordinator`
+## `ProviderLifecycleCoordinator`
 
 `ProviderLifecycleCoordinator` runs the provider's startup and restart replay. One startup lock serializes
 startup and restart, so concurrent callers share one recovery flow. It never starts from inside a document's
@@ -381,7 +142,7 @@ A restart reopens every tracked document itself instead of waiting for each docu
 the server pushes diagnostics for open documents that no request touches. The next start resumes an interrupted
 replay even when the client stayed ready.
 
-### `StartupFailureReporter`
+## `StartupFailureReporter`
 
 `StartupFailureReporter` logs every failed start, a persistent failure as an error and a transient one as a
 warning. It reports a failure to the host through the startup-failed event only for the first transient failure
@@ -390,7 +151,7 @@ report is claimed before the language package's message hook runs, so a blank me
 uses up the report of its persistence. A provider with no client reports its persistent failure through the
 same claim.
 
-### `ProviderLifetime` and `ProviderEvents`
+## `ProviderLifetime` and `ProviderEvents`
 
 `ProviderLifetime` claims the provider's one teardown. The first `Dispose` or `DisposeAsync` call wins
 `TryBegin`, and a later caller waits for the teardown instead of returning while it continues. `Signal` cancels
@@ -410,7 +171,7 @@ raise copies the subscribers under the lock and invokes them outside it, so no s
 is held and a handler that throws does not stop the later ones. The provider closes the events right after it
 signals the disposal, which releases every subscriber.
 
-### `BackgroundFailurePolicy`
+## `BackgroundFailurePolicy`
 
 `BackgroundFailurePolicy` decides the log level of a failure in the provider's own background work, so every site
 that logs one agrees: detached tasks, the best-effort notifications of the document closes and the per-document
@@ -423,7 +184,7 @@ who owns the token.
 | `IOException`, or `ObjectDisposedException` while the provider is live | debug | The connection is lost, and the next call recovers or falls back. |
 | Anything else | warning | Nothing expected it. |
 
-### `PerDocumentRequestCoordinator`
+## `PerDocumentRequestCoordinator`
 
 `PerDocumentRequestCoordinator` coordinates the background requests of a push-model feature, such as semantic
 tokens or pulled diagnostics. A newer request for a path cancels the previous one, and a refresh of every open
@@ -439,7 +200,7 @@ any workspace file changes, so without the retry a change to another document wo
 describing older text until the next edit. The waits run on the provider's `TimeProvider`, the one the
 refresh debouncer uses, so a test advances a fake clock instead of sleeping.
 
-### `DocumentRefreshDebouncer`
+## `DocumentRefreshDebouncer`
 
 `DocumentRefreshDebouncer` holds the refresh of a changed document until its edits settle, so a burst of changes
 starts one semantic-token request and one diagnostics pull instead of one per change, each of which the next
@@ -468,7 +229,7 @@ for a refresh itself.
 A timer that fires for a document the tracker has dropped, or after disposal, starts nothing. A fault of the
 start is logged and contained, because the timer callback is the top of its thread.
 
-### Provider state
+## Provider state
 
 The table lists how the provider enters each `LanguageServerFeatureProviderState` value, and which methods
 write it. `ProviderLifecycleCoordinator` owns every listed method except
@@ -483,7 +244,7 @@ write it. `ProviderLifecycleCoordinator` owns every listed method except
 | `Failed` | The consecutive start failures reach `HardStartupFailureThreshold`, or a call finds no configured client. The provider stops starting until it is recreated. | `RegisterFailedStartupAttempt`, `ReportMissingClientFailure`, `TryLatchHardFailure` |
 | `Disposed` | The first `Dispose` or `DisposeAsync` call begins teardown. Later transitions are ignored. | `DisposeCore` |
 
-### `DocumentOperationScheduler`
+## `DocumentOperationScheduler`
 
 `DocumentOperationScheduler` serializes per-document operations, coalesces pending latest-only updates, runs
 exclusive operations that temporarily take ownership of one or two document paths, and keeps the order of the calls
@@ -531,7 +292,7 @@ Provider-owned work that must be detached from the operation that started it run
 re-entrancy scope (this is how the semantic-token refresh and diagnostics pull run without inheriting their
 document operation).
 
-### Newest wins and admit until closed
+## Newest wins and admit until closed
 
 A newer request replaces an older one in several places, and the older one meets a different fate in each:
 
@@ -567,7 +328,7 @@ the current call runs inside. Each uses it to refuse, with an `InvalidOperationE
 on its own flow: a stop requested from inside an operation, or an enqueue from inside a queued delegate. The two
 share the idea and no code, because one guards a drain and the other an ordered lane.
 
-### `RequestRunner`
+## `RequestRunner`
 
 `RequestRunner` applies the timeout and restart policy to provider requests. It owns the single retry across a
 connection boundary, `RequestAttemptRunner` sends one attempt under its own timeout and classifies how it settled, and
@@ -599,7 +360,7 @@ The `Provider/Pipeline` folder sends requests to the server under that policy, a
 which of an editor's own requests may publish. The per-document coordinator of the folder supersedes through the
 keyed gate of `AsyncCoordination`, and the two share no other code.
 
-### Response mapping
+## Response mapping
 
 The response parsers, `DiagnosticsParser`, and `WorkspaceEditParser` turn server payloads into shared editor
 models with one stance: a malformed piece is dropped or degraded, and never approximated into something the
@@ -639,7 +400,7 @@ Each range that goes to the server passes through `ProtocolRangeConversion` and 
 `ProtocolPositionConversion`, and both clamp a negative coordinate to zero. A mapping from a request into a
 wire structure follows the home rule of the [provider authoring guide](ProviderAuthoring.md#6-feature-slices).
 
-### `MirroredDocumentTracker`
+## `MirroredDocumentTracker`
 
 `MirroredDocumentTracker` tracks each document as content plus a version, counts the leases that keep a record tracked,
 and fences the payloads it caches for each record (diagnostics, semantic tokens) against the version they were
@@ -652,6 +413,9 @@ parsed for. `LanguageServerFeatureProvider` creates one per provider, so a langu
   returns the directive that mirrors it to the server.
 - `DocumentVersionPolicy` is the version-acceptance rule.
 - `VersionFencedCache` is the version-fenced cache behind it.
+- A feature declares the payload cache it keeps in every record as a static `PayloadSlot` in its own folder, so
+  `Tracking/` names no feature type. The diagnostics slice declares its slot beside `ParsedDiagnostics` and the
+  `DiagnosticEntry` it holds.
 
 `MirroredDocumentTracker` owns the lock that guards its tracked state, shares it with the set and the committer, which assert it
 in a debug build, and never blocks inside it on work that needs another thread to take that lock:
@@ -671,7 +435,7 @@ the older text after the host moved on.
 A synchronization that a request makes states no host version. When the host's own update for the same text
 follows, the tracker restates the version for the version the request created, without advancing it.
 
-### Diagnostics version fence
+## Diagnostics version fence
 
 A diagnostics payload reaches the cache through one path for push and pull delivery, and each stage after the
 first rejects a stale payload. Semantic tokens pass the last two stages.
@@ -689,7 +453,7 @@ A rejected payload raises no `DiagnosticsUpdated`. `InvalidateServerSynchronizat
 reset the cached versions, so the next payload is accepted whatever version it reports. An unchanged pull report
 advances the stored result id only while the tracked version still equals the snapshot version.
 
-### Request leases, deferred closes, and restart replay
+## Request leases, deferred closes, and restart replay
 
 A request takes a request lease while it synchronizes its document, which happens only when the connection is
 ready and the capability gate, if any, passes. A `finally` block releases the lease through
@@ -742,7 +506,7 @@ replayed; its next synchronization reopens it.
 - A later start resumes the pending records while the client is ready, and otherwise captures the open-lease
   records again.
 
-### Workspace watching
+## Workspace watching
 
 The watching engine (the watcher, the debouncer, the supervisor and the snapshot tracker) is the
 `Nickelony.Toolkit.FileWatching` package, which the [file watching guide](FileWatchingGuide.md) describes. The
@@ -752,7 +516,8 @@ provider adds the part that talks to the server:
   that forwards their changes to the server, and routes each change to the root with the longest matching
   prefix. An empty watch-specification list disables workspace watching entirely.
 - `FileWatchFailureConversion` turns a supervisor's `FileWatchFailure` into the `WorkspaceFileWatchFailure`
-  that a host receives, with the provider's wording and failure code.
+  that a host receives through `WorkspaceFileWatchFailed`, with the provider's wording and failure code. The payload
+  is declared in `Provider.Abstractions`, because the provider contract raises the event.
 - `WorkspaceChangeSender` sends a forwarded batch to the server as a `workspace/didChangeWatchedFiles`
   notification, preceded by a settings push through the client when the batch touched a configuration path.
   `ProtocolFileChangeConversion` maps each `FileChangeKind` to the protocol's `FileChangeType`.
@@ -785,35 +550,12 @@ dispose the forwarder: the release then follows the exit of that operation.
 
 ## Test seams
 
-A test reaches an internal point of these packages in one of the three ways that
-[CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#tests) defines, and no type keeps
-static mutable state for tests:
+A test reaches an internal point of the provider in one of the three ways that
+[rule T1](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#tests) defines.
 
-- A **collaborator** that the test builds and passes in replaces a dependency.
-  - `StdioLanguageServerTransport` takes its child-process lifetime guard through
-    `StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`, and the platform guard of
-    `Nickelony.Toolkit.Subprocess` serves every transport that sets none and nothing disposes it.
-  - A test of the client passes a guard of its own, and a test of the job object creates its own and disposes it,
-    which releases only that job.
-  - `LanguageServerFeatureProvider` takes the workspace file watcher factory and the snapshot tracker factory
-    through its internal constructor.
-- An **observer** marks an interleaving point or a signal and arrives as an internal sealed `{Owner}TestHooks`
-  object.
-  - The provider exposes `TestHooks` with the startup lock wait, the local commit and the document signals.
-  - `FileWatcher` and `FileSnapshotTracker` of the file watching package take theirs through an object initializer.
-  - `LanguageServerClient` takes `LanguageServerClientTestHooks` as a constructor argument.
-  - Production code calls a hook only through `?.Invoke()` and branches on nothing it returns.
-- An **internal read-only state property** exposes a value that a test reads and production code never
-  branches on.
-
-A settable factory on a hooks type is not a kind of seam: a test that must replace a dependency passes a
-collaborator instead.
-
-## Shared source
-
-No language-server package links shared source: the client takes the local-path rules from the public API of
-`Nickelony.Toolkit.LocalPaths` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)). A project that sees
-a package's internals through `InternalsVisibleTo`, such as its test project, must not link a copy of one of
-that package's files either.
-The project would then see two copies of each linked internal type, and the compiler warns CS0436 at every use and
-binds it to the project's own copy, a type distinct from the package's.
+- `LanguageServerFeatureProvider` takes the workspace file watcher factory and the snapshot tracker factory through
+  its internal constructor, so the framework's tests substitute the watching engine and the tracked-snapshot
+  engine.
+- The provider exposes `TestHooks` with the startup lock wait, the local commit and the document signals.
+- `FileWatcher` and `FileSnapshotTracker` of the file watching package take their test hooks through an object
+  initializer.

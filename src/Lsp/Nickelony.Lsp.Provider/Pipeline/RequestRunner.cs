@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// A collaborator internal to the provider framework:
 /// the feature providers and sources send their requests through it by way of <see cref="ProviderContext"/>. The full policy and its rationale live
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
 /// </remarks>
 internal sealed class RequestRunner
 {

@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Provider;
 /// Startup state and every write to the owning provider's state
 /// value are serialized by one lock, so connection-unavailable callbacks and startup completions observe a consistent view: a completion that records
 /// success on a generation fences itself against unavailability notifications for that same generation, and vice versa. The rationale lives
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
 /// </remarks>
 internal sealed class StartupState
 {

@@ -53,8 +53,8 @@ internal static class ProtocolRangeConversion
 	/// </para>
 	/// <para>
 	/// A completion edit and a diagnostic follow other rules on purpose,
-	/// which the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md#response-mapping">response mapping</see>
-	/// section of the internals guide describes.
+	/// which the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md#response-mapping">response mapping</see> section
+	/// of the internals guide describes.
 	/// </para>
 	/// </remarks>
 	internal static bool TryGetOffsetRange(RangePayload? rangePayload, TextLineMap lineMap, out TextRange offsetRange)

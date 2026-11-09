@@ -42,20 +42,17 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
 
 ## Remarks
 
-- **Pass `null` for the executable path** to construct a provider whose language features stay unavailable: it
-  reports a persistent startup failure instead of throwing, and every call returns its documented fallback
-  value.
-- **The provider asks the server to load the workspace's projects.** Each session start sends `solution/open`
-  for a root that holds exactly one solution at its top level, and otherwise `project/open` with the language's
-  project files under the roots; the [Roslyn guide](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#project-loading)
-  owns the rules.
+- **A `null` executable path** constructs a provider that reports a persistent startup failure and answers every
+  call with its fallback value ([acquisition](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#server-acquisition)).
+- **The provider asks the server to load the workspace's projects** at each session start
+  ([project loading](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#project-loading)).
 - **Pass only [trusted](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#trust) roots.** The walk is
   bounded by default, and loading a project can run code that the folder supplies.
 - **One profile serves one language.** A workspace that holds both languages uses two providers, one per profile, and each starts its own server process.
-- **Diagnostics are pull-oriented.** The server answers `textDocument/diagnostic` requests and asks the client
-  to re-query through `workspace/diagnostic/refresh`; the framework's pull loop feeds the same cache and
-  `DiagnosticsUpdated` event the push path uses, so a host observes one model either way.
-- **Loose source files with no project** are loaded in the server's miscellaneous-files mode, where cross-file features are reduced; add the file to a project for full fidelity.
+- **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsUpdated` event
+  ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)).
+- **A loose source file with no project** gets reduced cross-file features; add it to a project
+  ([limitations](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#limitations)).
 
 The [Roslyn guide](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md) owns the server installation, the options, the launch arguments, the project loading, the settings document, the watch set, and the limitations. The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the host-facing lifecycle, threading, and disposal contract. The [Roslyn design note](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynProviderDesign.md) owns the rationale for one provider that serves both languages and for the pull-diagnostics design.
 

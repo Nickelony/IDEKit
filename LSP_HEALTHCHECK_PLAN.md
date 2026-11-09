@@ -122,7 +122,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   `WorkspaceChangeDispatcher`, `TextDocumentSyncKind`; mark `LspMethodNames.Hello` as a nonstandard notification the
   client ignores.
 - [x] **3.3 (K4)** Add the provider's after-disposal fallbacks to the exceptions of CONVENTIONS C7.
-- [ ] **3.4 (PC7, XC8, XC9, PF10)** Apply D9. Delete the "Internal machinery" and "Naming and slice placement"
+- [x] **3.4 (PC7, XC8, XC9, PF10)** Apply D9. Delete the "Internal machinery" and "Naming and slice placement"
   sections of `ProviderGuide.md` after moving any fact only they hold; keep one sentence and a link for the watcher
   limitations that `FileWatchingGuide.md` owns, and one home for the retry policy; cut the Roslyn readme bullets that
   repeat its guide to their consequence and a link. Update `docs/toc.yml` and every link to the old page.

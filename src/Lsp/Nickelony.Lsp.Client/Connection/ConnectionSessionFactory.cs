@@ -9,9 +9,8 @@ namespace Nickelony.Lsp.Client;
 /// Assembles the connection sessions of <see cref="ILanguageServerClient"/> around the connections that the client's transport returns.
 /// </summary>
 /// <remarks>
-/// The factory reports
-/// a process exit or a JSON-RPC disconnect only by calling the handler it was given for that event. The order of the steps and the reason for it live
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// The factory reports a process exit or a JSON-RPC disconnect only by calling the handler it was given for that event. The order of the steps
+/// and the reason for it live in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ConnectionSessionFactory
 {

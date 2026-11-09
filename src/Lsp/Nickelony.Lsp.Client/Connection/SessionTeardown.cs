@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// The stages run in a fixed order, and a failure
 /// in one stage never skips the release of the session's resources or the wait for its background loops. The order and its rationale live
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class SessionTeardown
 {

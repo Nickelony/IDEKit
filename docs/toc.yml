@@ -62,8 +62,10 @@
       href: EditorBindingGuide.md
     - name: Editor sharing
       href: EditorSharingGuide.md
-    - name: Language server internals
-      href: LanguageServerInternals.md
+    - name: Client internals
+      href: ClientInternals.md
+    - name: Provider internals
+      href: ProviderInternals.md
     - name: Key-binding context tokens
       href: KeyBindingContextDesign.md
     - name: Roslyn-backed providers

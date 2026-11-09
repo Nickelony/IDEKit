@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// Exactly one session is active at a time: the supervisor handles process exits and JSON-RPC disconnects, detaches the affected session,
 /// and queues its cleanup so connection threads are never blocked by teardown. The session lifecycle and its rationale live
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ConnectionSessionSupervisor
 {

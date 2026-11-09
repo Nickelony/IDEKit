@@ -166,6 +166,7 @@ Each concept below has one word in every package.
 | **W12** In `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings`, a "command" is an entry of a catalog: an id, an arguments record and a typed answer. A command is run, never "executed", and what runs it is a runner. A key press dispatches a command to the host, which runs it. `KeyCode.Execute` names a key and keeps its name. | review |
 | **W13** A "preset" is a command that runs another command with its arguments filled in (`CommandDescriptor.Preset`), so a key, a menu or a palette entry can run it. No alias, macro or shortcut takes that meaning. | review |
 | **W14** In `Nickelony.Toolkit.KeyBindings` and its adapters, a public type name says `KeyBinding` and never starts with `Command`, because `Nickelony.Toolkit.Commands` owns the word; the member that joins a key binding to its command is the `CommandId`. | `TypeNameGuardTests` |
+| **W15** In the provider, `WorkspaceChange...` names the forwarding of file changes to the server (`WorkspaceChangeForwarder`, `WorkspaceChangeDispatcher`), `...Lease` names the ownership of a tracked document, and `reference` names only LSP code navigation. | review |
 
 ## Member names
 

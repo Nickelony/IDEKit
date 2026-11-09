@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Client;
 /// The active session identity and its published snapshot transition under one lock,
 /// while readers observe lock-free immutable snapshots through single atomic swaps. Generation fencing lets callers discard stale work:
 /// transitions and publications only apply while the requesting connection generation still owns the published snapshot. The rationale lives
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ConnectionState
 {

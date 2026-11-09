@@ -20,7 +20,7 @@ internal interface IDocumentRequestPipeline
 	/// </exception>
 	/// <remarks>
 	/// The capability gate runs before the document is synchronized, so an unsupported request is neither synchronized nor temporarily tracked.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md#provider-composition">provider composition</see>
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md#provider-composition">provider composition</see>
 	/// section of the internals guide describes the gate, the outcome classification and the caller-supplied delegates.
 	/// </remarks>
 	Task<TResult> SendAsync<TResponse, TResult>(

@@ -156,12 +156,11 @@ public sealed class FolderCycleGuardTests
 	}
 
 	[TestMethod]
-	public void TheInternalsGuideListsTheFolderOrderOfTheClientAndTheProvider()
+	public void TheInternalsGuidesListTheFolderOrderOfTheClientAndTheProvider()
 	{
-		string guide = File.ReadAllText(RepositoryPaths.Below("docs", "LanguageServerInternals.md")).ReplaceLineEndings("\n");
-
-		foreach (string project in new[] { ClientProject, ProviderProject })
+		foreach ((string project, string guideFile) in new[] { (ClientProject, "ClientInternals.md"), (ProviderProject, "ProviderInternals.md") })
 		{
+			string guide = File.ReadAllText(RepositoryPaths.Below("docs", guideFile)).ReplaceLineEndings("\n");
 			FolderGraph folders = Folders(project);
 
 			// A cycle that the known list holds closes no layer of the order, so the order is read over the edges that remain.
@@ -173,7 +172,7 @@ public sealed class FolderCycleGuardTests
 
 			Assert.IsTrue(
 				guide.Contains(order, StringComparison.Ordinal),
-				$"docs/LanguageServerInternals.md lists the folders of {project}, one layer per line, lowest first. It holds no block that reads:{Environment.NewLine}{order}"
+				$"docs/{guideFile} lists the folders of {project}, one layer per line, lowest first. It holds no block that reads:{Environment.NewLine}{order}"
 			);
 		}
 	}

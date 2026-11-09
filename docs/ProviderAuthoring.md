@@ -24,7 +24,7 @@ A language package sits on the framework packages:
     `FileWatchSpecification` list and `LanguageServerProfileHooks`, the optional `DiagnosticMappingPolicy`,
     and the `LanguageServerClientCapabilitiesOptions` with its capability deltas.
   - The tunables are the provider options (`LanguageServerFeatureProviderOptions`).
-  - The internal [response mapping](LanguageServerInternals.md#response-mapping), document tracking,
+  - The internal [response mapping](ProviderInternals.md#response-mapping), document tracking,
     semantic-token decoding, forwarding, snapshot tracking, scheduling, lifecycle, synchronization, watching,
     and request machinery sit behind the provider.
 - `Nickelony.Lsp.Provider.Abstractions` holds the editor-facing contracts: the provider interface
@@ -296,7 +296,7 @@ capability snapshot that states nothing, such as a host's test double, gets both
 An open, a restart replay and a rename start their refresh at once. A change holds it until
 `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` passes without a later change, so a burst of edits
 starts one request per feature, and the `didChange` notifications themselves never wait. The
-[debouncer](LanguageServerInternals.md#documentrefreshdebouncer) owns the rules.
+[debouncer](ProviderInternals.md#documentrefreshdebouncer) owns the rules.
 
 A host reports a written file with `SaveDocument`. The provider sends `textDocument/didSave` only when the server asked
 for it through the `save` option of `textDocumentSync`, with the tracked text when the option asks for the text, and
@@ -349,7 +349,7 @@ The profile supplies:
   server reloads the affected projects).
 
 The framework creates each root's watcher itself, with one `FileSystemWatcher` per `IncludeSubdirectories` value; the
-[provider guide](ProviderGuide.md#internal-machinery) describes the machinery. A watcher that fails to start
+[file watching guide](FileWatchingGuide.md#the-watcher) describes the machinery. A watcher that fails to start
 is classified as a startup failure and reported once per root through `WorkspaceFileWatchFailed`, until a
 watcher starts again, instead of escaping request APIs.
 
@@ -499,8 +499,8 @@ encoding.
 ### Generation invariants
 
 The startup state, the client's connection state, and the request runner each fence their state by
-connection generation, as the [LanguageServer internals guide](LanguageServerInternals.md) describes. A
-change to one keeps the shared rule: act on a generation only after observing that it is still the current
+connection generation, as the [client](ClientInternals.md) and [provider](ProviderInternals.md) internals guides
+describe. A change to one keeps the shared rule: act on a generation only after observing that it is still the current
 one, and never let an event for generation N affect generation N+1.
 
 ### Request dispatch and timeout policy

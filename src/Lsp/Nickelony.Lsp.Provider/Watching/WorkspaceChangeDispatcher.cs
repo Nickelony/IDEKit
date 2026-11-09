@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Provider;
 /// and a path is normally forwarded only by the supervisor that owns it (longest prefix wins when roots nest). The dispatcher hands
 /// the changes to a shared change forwarder, which sends them through the change sender. Change buffering is reserved for recoverable
 /// connection or startup gaps after a client exists, and an empty watch-specification list disables workspace watching entirely. The rationale lives
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
 /// </remarks>
 internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRestorer
 {

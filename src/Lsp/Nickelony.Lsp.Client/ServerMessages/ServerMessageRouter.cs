@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Client;
 /// Diagnostics flow through the diagnostics coalescer,
 /// which keeps the newest payload per document, into the server-message dispatcher, which also delivers the refresh requests; both are observed
 /// background loops whose unexpected termination marks the connection unhealthy rather than recreating locally. The recovery model is documented
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ServerMessageRouter
 {

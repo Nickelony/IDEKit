@@ -158,7 +158,7 @@ The policy for the category:
   to a file or folder inside the test's own temporary folder through an access-control rule, remove the rule in
   cleanup, and report themselves inconclusive where the denial does not hold.
 - A non-Windows run reports the cases as excluded, so the gap is visible in the test count instead of being
-  inferred. `docs/LanguageServerInternals.md` records the platform split for the lifetime guard.
+  inferred. `docs/ClientInternals.md` records the platform split for the lifetime guard.
 - A test that needs Windows carries the attribute and not an `Assert.Inconclusive` guard in its body, because the
   attribute excludes the test before it runs.
 - The `linux` job of `.github/workflows/build.yml` runs the suites that carry these cases on every push, so its
