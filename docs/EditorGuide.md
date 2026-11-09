@@ -182,7 +182,9 @@ host:
 
 - **`BookmarkWorkspaceStore` for a host that opens a project folder.** It keeps the bookmarks of every document in one
   state file of a `WorkspaceStateStore`, so the folders hold no file per document and the host chooses where the
-  file lives. The [workspace state guide](WorkspaceStateGuide.md) describes the places, keys and concurrent saves.
+  file lives. A file that does not parse or has an unknown `version` fails every load, save and rename and stays as
+  it is, so a host that cannot read a newer file never overwrites it. The
+  [workspace state guide](WorkspaceStateGuide.md) describes the places, keys and concurrent saves.
 - **`BookmarkSidecarStore` for a host with no workspace.** It writes the numbers to a sidecar file next to each
   document, one decimal line number per line in ascending order, and a reader skips a line that is not a whole
   number of at least one.
