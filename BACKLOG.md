@@ -790,8 +790,9 @@ typed edit, a replacement and the read-only state.
 may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
 create links, so its first run is the first that can pass or fail them. `AtomicFileWriterTests` has the same gap for the
 write-through of a link, a relative link, a dangling link and a link loop, and `FileStampReaderTests` has it for the stamp of
-a link, and `WorkspaceStateStoreFileTests` and `WorkspaceStateStoreRecoveryTests` have it for the refusal of a linked
-state file and recovery file. No local Windows run has been able to create a link; the hosted Windows runner may, because
+a link, `SymbolicLinkResolverTests` has it for the resolution of a link, a chain, a relative link, a dangling link and a
+loop, and `WorkspaceStateStoreFileTests` and `WorkspaceStateStoreRecoveryTests` have it for the refusal of a linked state
+folder, state file and recovery file. No local Windows run has been able to create a link; the hosted Windows runner may, because
 it runs as an administrator.
 
 Done when a run that may create links passes those tests.

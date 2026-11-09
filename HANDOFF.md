@@ -20,7 +20,8 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
   - A command id longer than `CommandDescriptor.MaxIdLength` is refused.
   - An atomic write through a symbolic link writes the link's target and keeps the link, and the replace ignores
     metadata-merge errors.
-  - A workspace state folder, state file or recovery file that is a link makes the write end as `Failed`.
+  - A workspace state folder or state file that is a link ends the write as `Failed`; a recovery file that is a link
+    leaves the content in the staged file and the outcome `PublishStateUnknown`.
   - A quick pick `Refresh` while typed text is unanswered activates the first row instead of keeping the active one.
 - A repository-wide look at the `...Outcome` enums of CodeKit and Lsp, most of which make a success their zero value,
   so a result built without an outcome reads as a success; decision D10 settles the Toolkit ones only.
