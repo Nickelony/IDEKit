@@ -2,14 +2,14 @@ namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>Finds the file that a symbolic link finally points at.</summary>
 /// <remarks>
-/// The resolver is the one place that decides which file a link names, so a write through a link and the stamp of that link agree.
+/// The resolver is the one place that decides which file a link names, so a write through a link and a read of that link agree.
 /// </remarks>
 public static class SymbolicLinkResolver
 {
 	/// <summary>Returns the file that the symbolic link at <paramref name="path"/> finally points at.</summary>
 	/// <param name="path">The path to resolve; it need not exist.</param>
-	/// <returns><paramref name="path"/> when it is not a link, the missing file that a dangling link names, otherwise, the final target.</returns>
-	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, white space or not a valid path.</exception>
+	/// <returns><paramref name="path"/> when it is not a link; otherwise, the full path of the final target, which may not exist.</returns>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="IOException">The links form a loop, or a link in the chain cannot be read.</exception>
 	/// <exception cref="UnauthorizedAccessException">The caller may not read a link in the chain.</exception>
 	public static string Resolve(string path)
