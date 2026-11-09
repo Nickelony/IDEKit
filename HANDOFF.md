@@ -11,8 +11,10 @@ or are already recorded in `BACKLOG.md`. Delete this file once these steps are d
   `Directory.Build.props`.
 - The push of branch `overhaul`.
 - The tomb-gate4 update: the plan adds `CommandDescriptor.MaxIdLength`, `CommandDescriptor.IsValidId`,
-  `QuickPickPresenterHooks.ReportFault` and `QuickPickItem.Tag` on command palette items, renames
-  `KeyBindingOutcome.Unspecified` to `Unknown`, and refuses command ids past 256 characters.
+  `QuickPickPresenterHooks.ReportFault`, `QuickPickItem.Tag` on command palette items, `FuzzyMatchExtent`,
+  `IKeyBindingDispatcher.CancelPendingChord` and `CancelPendingChordOnFocusLoss`; it renames
+  `KeyBindingOutcome.Unspecified` to `Unknown`, gives `CommandRunOutcome` and `FileWatcherStartOutcome` an `Unknown`
+  member, which an exhaustive `switch` without a default must handle, and refuses command ids past 256 characters.
 - A repository-wide look at the `...Outcome` enums of CodeKit and Lsp, most of which make a success their zero value,
   so a result built without an outcome reads as a success; decision D10 settles the Toolkit ones only.
 
