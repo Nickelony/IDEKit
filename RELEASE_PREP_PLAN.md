@@ -132,6 +132,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **3.10 (SF-T2, SF-T3)** AtomicFiles tests cover a read-only destination on Windows and the absence of a staged file
   after a failed publish.
 - [x] **3.11 (KB-11)** The two `KeyCodeConversionTests` become one shared tree under `tests/Toolkit/KeyBindings/Shared`.
+  Status: review fix H7 applied.
 
 ## Batch 4 - Docs
 
