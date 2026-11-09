@@ -181,24 +181,24 @@ of the provider, except that a provider with a recent group lists its recent ite
 
 - **The kind of the match orders before the score.** For a query of one piece, the kinds rank in this order, and the
   score orders the items of one kind:
-  1. In `Path` mode, a query equal to the whole path.
-  2. A label that starts with the query.
-  3. A match in the label.
-  4. A match that needs the description.
+  1. In `Path` mode, a query equal to the whole path ranks first.
+  2. A label that starts with the query ranks next.
+  3. A match in the label ranks after it.
+  4. A match that needs the description ranks last.
 
   A query of several pieces ranks by the summed bands of its pieces, so two pieces that each match inside the label rank
   as a label that starts with the query. The `FuzzyMatchKind` of the
   [fuzzy matching guide](FuzzyMatchingGuide.md#what-a-score-rewards) keeps a long match in a description from
   outranking a match in a label.
 - **Equal scores order as the scorer of VS Code orders them.** The first rule that tells two items apart decides:
-  1. The recent item comes first.
-  2. The more compact match.
-  3. The shorter label.
-  4. A match in the label.
-  5. The shorter distance between the first and the last matched character.
-  6. The shorter text.
-  7. The label in alphabetical order.
-  8. The order of the provider.
+  1. A recent item wins.
+  2. A more compact match wins.
+  3. A shorter label wins.
+  4. A match in the label wins.
+  5. A shorter distance between the first and the last matched character wins.
+  6. A shorter text wins.
+  7. The label that sorts first alphabetically wins.
+  8. The item that comes first in the order of the provider wins.
 - **`MaxItemCount` bounds the list after the ranking.** The ranker keeps the best `MaxItemCount` candidates of each
   group, sorts those, and builds the highlight ranges of the listed rows only, so a loose query over many items costs
   one score per item. A list of many items is ranked on a pool thread, and a newer query cancels the ranking between
