@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// </remarks>
 public enum WorkspaceStateReadOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed read.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The file was read and, for a typed read, decoded to a document.</summary>

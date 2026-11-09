@@ -398,7 +398,7 @@ public sealed record ProcessRunResult
 /// </remarks>
 public enum ProcessRunOutcome
 {
-	/// <summary>No outcome was recorded; no run ends as it, and a default-constructed result does not describe a run.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>

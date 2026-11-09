@@ -11,7 +11,7 @@ public sealed record DocumentReleaseRequest(DocumentRequestIdentity Identity);
 /// <summary>Describes how releasing a document ended.</summary>
 public enum DocumentReleaseOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The store stopped tracking the document.</summary>

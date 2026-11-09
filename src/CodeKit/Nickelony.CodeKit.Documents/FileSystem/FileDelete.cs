@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// <summary>Describes the outcome of deleting a file or directory.</summary>
 public enum FileDeleteOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The file or directory is absent after the delete operation.</summary>

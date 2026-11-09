@@ -36,7 +36,7 @@ public sealed record DocumentViewCoordinatorOpenResult(
 /// <summary>Describes the outcome of a coordinator open operation, with or without view attachment.</summary>
 public enum DocumentViewCoordinatorOpenOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The document was opened, or it was already open and the supplied view was attached.</summary>

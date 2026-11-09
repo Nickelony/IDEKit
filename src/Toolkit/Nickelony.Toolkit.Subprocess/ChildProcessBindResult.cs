@@ -29,7 +29,7 @@ public sealed record ChildProcessBindResult
 /// <summary>Classifies how an attempt to bind a process to an <see cref="IChildProcessLifetimeGuard"/> ended.</summary>
 public enum ChildProcessBindOutcome
 {
-	/// <summary>No outcome was recorded; no attempt ends as it, and a default-constructed result does not describe an attempt.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The guard now ends the process with its parent.</summary>

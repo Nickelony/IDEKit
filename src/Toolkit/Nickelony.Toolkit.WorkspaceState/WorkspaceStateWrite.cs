@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <summary>Classifies how a write or an update of a state file ended.</summary>
 public enum WorkspaceStateWriteOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed write.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The file holds the complete new content.</summary>

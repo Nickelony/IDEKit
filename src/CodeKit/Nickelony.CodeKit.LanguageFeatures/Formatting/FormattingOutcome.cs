@@ -3,7 +3,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 /// <summary>How a provider-backed document formatting ended.</summary>
 public enum FormattingOutcome
 {
-	/// <summary>No outcome was recorded; no call returns it.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The provider's edits were applied to the editor's document.</summary>

@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.Documents;
 /// </remarks>
 public enum DocumentOpenOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The document was loaded from disk, or created as a new empty document when the path does not exist.</summary>

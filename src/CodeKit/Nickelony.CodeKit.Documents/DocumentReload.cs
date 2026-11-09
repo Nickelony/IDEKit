@@ -21,7 +21,7 @@ public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, Tex
 /// <summary>Describes the outcome of reloading a document.</summary>
 public enum DocumentReloadOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The logical content and persisted baseline were replaced with the current disk content.</summary>

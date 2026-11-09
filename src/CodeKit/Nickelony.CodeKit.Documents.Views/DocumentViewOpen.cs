@@ -10,7 +10,7 @@ public sealed record DocumentViewOpenResult(DocumentViewOpenOutcome Outcome, Doc
 /// <summary>Describes the outcome of attaching a view.</summary>
 public enum DocumentViewOpenOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>
 	Unknown = 0,
 
 	/// <summary>The view was attached.</summary>

@@ -16,7 +16,7 @@ public sealed record DocumentDirectoryRenameRequest(string SourceDirectoryPath, 
 /// <summary>Describes the outcome of renaming a directory and its tracked documents.</summary>
 public enum DocumentDirectoryRenameOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The directory rename landed and the tracked descendants were rebased onto the destination.</summary>

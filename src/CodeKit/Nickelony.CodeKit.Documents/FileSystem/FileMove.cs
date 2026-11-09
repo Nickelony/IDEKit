@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// <summary>Describes the outcome of moving a file or directory after validating the source when applicable.</summary>
 public enum FileMoveOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	Moved,

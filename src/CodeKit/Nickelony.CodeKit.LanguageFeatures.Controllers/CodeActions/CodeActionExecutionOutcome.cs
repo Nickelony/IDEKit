@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </summary>
 public enum CodeActionExecutionOutcome
 {
-	/// <summary>No outcome was recorded; no call returns it.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The execute hook ran, and so did the action's command when it has one.</summary>

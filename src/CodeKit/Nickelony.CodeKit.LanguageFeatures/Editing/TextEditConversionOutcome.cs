@@ -3,7 +3,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 /// <summary>Describes how the conversion of language-server text edits to a validated offset batch ended.</summary>
 public enum TextEditConversionOutcome
 {
-	/// <summary>No outcome was recorded; no call returns it.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>Every edit mapped to an offset range and the batch validated.</summary>

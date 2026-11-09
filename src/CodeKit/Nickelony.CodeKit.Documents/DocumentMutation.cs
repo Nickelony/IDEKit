@@ -26,7 +26,7 @@ public sealed record DocumentDiscardRequest(DocumentRequestIdentity Identity);
 /// </remarks>
 public enum DocumentMutationOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	Changed = 1,

@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// <summary>Describes the outcome of conditionally replacing a destination file.</summary>
 public enum FileReplacementOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The destination was replaced after its stamp matched the expected stamp.</summary>

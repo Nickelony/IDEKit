@@ -14,7 +14,7 @@ public sealed record DocumentViewRefreshResult(DocumentViewRefreshOutcome Outcom
 /// <summary>Describes the outcome of refreshing a view.</summary>
 public enum DocumentViewRefreshOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>
 	Unknown = 0,
 
 	Refreshed = 1,

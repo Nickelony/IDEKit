@@ -18,7 +18,7 @@ public sealed record DocumentRenameRequest(DocumentRequestIdentity Identity, Fil
 /// <summary>Describes the outcome of renaming a document.</summary>
 public enum DocumentRenameOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>

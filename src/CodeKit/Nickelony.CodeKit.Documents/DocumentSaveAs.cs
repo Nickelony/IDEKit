@@ -15,7 +15,7 @@ public sealed record DocumentSaveAsRequest(DocumentRequestIdentity Identity, Fil
 /// <summary>Describes the outcome of saving a document at a destination path.</summary>
 public enum DocumentSaveAsOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The document was saved at the destination path; a destination that resolves to the document's own file is saved in place.</summary>

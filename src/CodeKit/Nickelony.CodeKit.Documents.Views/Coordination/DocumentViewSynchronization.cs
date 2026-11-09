@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Describes how attached views synchronized around a coordinator operation.</summary>
 public enum DocumentViewSynchronizationOutcome
 {
-	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>No attached view needed synchronization, or every view operation succeeded.</summary>
