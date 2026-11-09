@@ -104,7 +104,7 @@ internal static class FileStampReader
 
 		try
 		{
-			return new FileInfo(path).Length != expectedStamp.Length || File.GetLastWriteTimeUtc(path) != expectedStamp.LastWriteTimeUtc;
+			return GetLength(path) != expectedStamp.Length || GetLastWriteTimeUtc(path) != expectedStamp.LastWriteTimeUtc;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -112,6 +112,19 @@ internal static class FileStampReader
 			// read: report a difference so the rejection path captures the observed state.
 			return true;
 		}
+	}
+
+	// The length and the last-write time of a path that is a symbolic link are those of the file the link finally points at, because a
+	// stamp describes the bytes a read returns and Windows reports the length of the link itself, zero, for a link. The resolution
+	// is the one AtomicFileWriter uses to pick the file it replaces.
+	internal static long GetLength(string path) => new FileInfo(ResolveLinks(path)).Length;
+
+	internal static DateTime GetLastWriteTimeUtc(string path) => File.GetLastWriteTimeUtc(ResolveLinks(path));
+
+	private static string ResolveLinks(string path)
+	{
+		FileInfo info = new(path);
+		return info.LinkTarget is null ? path : info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
 	}
 
 	// Reads the file into a pre-sized buffer instead of growing a MemoryStream and copying it again
@@ -194,7 +207,7 @@ internal static class FileStampReader
 		return new FileStamp(
 			Exists: true,
 			length,
-			LastWriteTimeUtc: File.GetLastWriteTimeUtc(path),
+			LastWriteTimeUtc: GetLastWriteTimeUtc(path),
 			ContentHash: Convert.ToHexString(hash.GetHashAndReset())
 		);
 	}
@@ -202,7 +215,7 @@ internal static class FileStampReader
 	private static FileStamp CreateStampFromBytes(string path, ReadOnlyMemory<byte> bytes, string contentHash, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
-		return new FileStamp(Exists: true, Length: bytes.Length, LastWriteTimeUtc: File.GetLastWriteTimeUtc(path), contentHash);
+		return new FileStamp(Exists: true, Length: bytes.Length, LastWriteTimeUtc: GetLastWriteTimeUtc(path), contentHash);
 	}
 
 	internal static async Task<FileStamp?> CaptureOrNullAsync(string path)

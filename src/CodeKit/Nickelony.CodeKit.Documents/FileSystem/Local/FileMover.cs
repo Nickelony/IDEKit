@@ -82,8 +82,8 @@ internal sealed class FileMover
 			// the next write.
 			FileStamp movedStamp = expectedSourceStamp with
 			{
-				Length = new FileInfo(destinationPath).Length,
-				LastWriteTimeUtc = File.GetLastWriteTimeUtc(destinationPath),
+				Length = FileStampReader.GetLength(destinationPath),
+				LastWriteTimeUtc = FileStampReader.GetLastWriteTimeUtc(destinationPath),
 			};
 
 			return new FileMoveResult(FileMoveOutcome.Moved, movedStamp);

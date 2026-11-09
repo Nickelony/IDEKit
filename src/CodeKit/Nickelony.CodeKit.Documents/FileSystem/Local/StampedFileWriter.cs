@@ -67,7 +67,7 @@ internal sealed class StampedFileWriter
 			switch (result.Outcome)
 			{
 				case AtomicWriteOutcome.Written:
-					DateTime lastWriteTimeUtc = File.GetLastWriteTimeUtc(destinationPath);
+					DateTime lastWriteTimeUtc = FileStampReader.GetLastWriteTimeUtc(destinationPath);
 
 					return new FileReplacementResult(
 						FileReplacementOutcome.Replaced,

@@ -185,6 +185,10 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **5.1 (SF-2, D8)** `AtomicFileWriter` resolves a symbolic-link destination to its final target before staging;
   tests cover a linked destination (on Unix, and on Windows when the process may create links); the 1.7 text of
   `docs/AtomicFilesGuide.md` and `BACKLOG.md` WS-60 follow.
+  Status: review fix J10 applied. `FileStampReader` read the length and time of the link itself, which is zero bytes for a
+  file link on Windows (checked on the Office symlinks of this machine), so `ShapeDiffers` was true for every linked
+  document and every save of one ended as `ExternalFileConflict`; the stamp, the write result and the move result now read
+  the file the link finally points at.
 - [x] **5.2 (PF-2)** `QuickPickRanker` keeps only the top `MaxItemCount` rows per pass and breaks ties with a value it
   computes while scoring, so `TryMatch` runs for the shown rows alone; the existing ordering tests stay green, the harness
   re-measures a loose query over 50,000 items, and `BACKLOG.md` CORE-30 is reworded or deleted.

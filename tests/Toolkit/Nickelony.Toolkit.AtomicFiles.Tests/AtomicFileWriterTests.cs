@@ -308,6 +308,28 @@ public sealed class AtomicFileWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_ToALinkWithARelativeTarget_ReplacesTheTargetAndKeepsTheLink()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
+		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
+		string target = Path.Combine(targetDirectory, "target.txt");
+		string link = Path.Combine(linkDirectory, "link.txt");
+
+		await File.WriteAllTextAsync(target, "original", Token);
+		CreateFileLinkOrSkip(link, Path.Combine("..", "elsewhere", "target.txt"));
+
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(link, "replacement"u8.ToArray(), cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+		Assert.AreEqual("replacement", await File.ReadAllTextAsync(target, Token));
+		Assert.AreEqual(Path.Combine("..", "elsewhere", "target.txt"), new FileInfo(link).LinkTarget, "The link keeps its relative target.");
+		Assert.IsEmpty(Directory.GetFiles(linkDirectory, "*.tmp"), "Nothing is staged beside the link.");
+		Assert.IsEmpty(Directory.GetFiles(targetDirectory, "*.tmp"));
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_ToALinkWhoseTargetIsAbsent_CreatesTheTargetAndKeepsTheLink()
 	{
 		using var temp = new TemporaryDirectory();

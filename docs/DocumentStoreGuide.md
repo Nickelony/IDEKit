@@ -403,7 +403,8 @@ keeps its attributes and access control entries when the file system can merge t
 without them, as [the atomic files guide](AtomicFilesGuide.md#the-replacement-is-a-new-file) describes. On a
 Unix-like system the write restores the old file mode (the executable bit) best-effort; ownership and extended
 attributes are not preserved. A write goes through a symlink at the destination to its target and keeps the link,
-and a move carries the link itself.
+and a move carries the link itself. The stamp of a link describes the file behind it, because a stamp records the bytes
+a read returns.
 
 - A write whose destination appears after a missing-stamp check, or whose destination is removed between
   the check and the publish, reports `ExternalFileConflict`.

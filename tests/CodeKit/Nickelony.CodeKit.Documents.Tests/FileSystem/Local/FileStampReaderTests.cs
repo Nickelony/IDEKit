@@ -191,6 +191,29 @@ public sealed class FileStampReaderTests
 	}
 
 	[TestMethod]
+	public async Task ShapeDiffers_OfAFileLink_ReadsTheLengthAndTimeOfTheTarget()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string target = Path.Combine(temp.Path, "target.txt");
+		string link = Path.Combine(temp.Path, "link.txt");
+
+		await File.WriteAllTextAsync(target, "content", TestContext.CancellationToken);
+
+		if (!TryCreateFileLink(link, target))
+			Assert.Inconclusive("The session may not create a symbolic link to a file.");
+
+		FileStamp stamp = await FileStampReader.CaptureAsync(link, TestContext.CancellationToken);
+
+		Assert.AreEqual(new FileInfo(target).Length, stamp.Length);
+		Assert.IsFalse(FileStampReader.ShapeDiffers(link, stamp), "A link whose target is unchanged agrees with its own stamp.");
+
+		await File.WriteAllTextAsync(target, "longer content", TestContext.CancellationToken);
+
+		Assert.IsTrue(FileStampReader.ShapeDiffers(link, stamp), "A change of the target shows through the link.");
+	}
+
+	[TestMethod]
 	public async Task CaptureOrNullAsync_OfAMissingPathAndOfAFile_ReturnsTheStamp()
 	{
 		using var temp = new TemporaryDirectory();
