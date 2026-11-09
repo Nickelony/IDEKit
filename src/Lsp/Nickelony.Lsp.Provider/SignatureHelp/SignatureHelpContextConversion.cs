@@ -26,8 +26,8 @@ internal static class SignatureHelpContextConversion
 
 	/// <summary>Rebuilds the visible signature-help payload as a spec-shaped <c>SignatureHelp</c> object.</summary>
 	/// <remarks>
-	/// The editor model is a plain-text projection, so labels are forwarded as label text and documentation as plain-text markup,
-	/// and the signature-level active parameter is left to the payload-level index, which carries the effective selection.
+	/// Parameter labels are forwarded as label text, so the offset range the editor model may carry is dropped, and documentation keeps
+	/// its markup kind. The signature-level active parameter is left to the payload-level index, which carries the effective selection.
 	/// </remarks>
 	private static SignatureHelpPayload? ToProtocolResponse(SignatureHelpInformation? activeSignatureHelp)
 	{

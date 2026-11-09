@@ -2,7 +2,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Delivers each external workspace change to the watch supervisor of the root that owns its path.</summary>
+/// <summary>
+/// Forwards the external workspace changes that the watch supervisors deliver to the language server, and applies each forwarded change
+/// to the tracked snapshot of the root that owns its path.
+/// </summary>
 /// <remarks>
 /// Per-root watcher lifecycle, snapshot capture, and recovery reconciliation are delegated to the watch supervisors,
 /// and a path is normally forwarded only by the supervisor that owns it (longest prefix wins when roots nest). The dispatcher hands

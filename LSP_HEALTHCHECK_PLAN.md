@@ -118,7 +118,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   `SettingsFactory` builds; the full-only semantic tokens are the client's rule for every server. Move the
   provider-neutral feature notes (severity fallback, blank rename name, formatting `null`, code-action context) to the
   provider guide, so a Roslyn host finds them too.
-- [ ] **3.2 (PF7, PC8, PR-9)** Correct the false comments: `MarkupContentParser`, `SignatureHelpContextConversion`,
+- [x] **3.2 (PF7, PC8, PR-9)** Correct the false comments: `MarkupContentParser`, `SignatureHelpContextConversion`,
   `WorkspaceChangeDispatcher`, `TextDocumentSyncKind`; mark `LspMethodNames.Hello` as a nonstandard notification the
   client ignores.
 - [ ] **3.3 (K4)** Add the provider's after-disposal fallbacks to the exceptions of CONVENTIONS C7.

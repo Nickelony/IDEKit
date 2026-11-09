@@ -2,8 +2,7 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Describes the text-document synchronization mode negotiated with the language server.</summary>
 /// <remarks>
-/// The numeric values match the protocol values and are serialized as numbers. A value outside the defined range stays representable as an unnamed
-/// enum value.
+/// The numeric values match the protocol values and are serialized as numbers. A number outside the defined range reads as <see cref="None"/>.
 /// </remarks>
 public enum TextDocumentSyncKind
 {
