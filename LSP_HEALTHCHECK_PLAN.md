@@ -121,7 +121,7 @@ Everything else is in [Rejected](#rejected), with the reason.
 - [x] **3.2 (PF7, PC8, PR-9)** Correct the false comments: `MarkupContentParser`, `SignatureHelpContextConversion`,
   `WorkspaceChangeDispatcher`, `TextDocumentSyncKind`; mark `LspMethodNames.Hello` as a nonstandard notification the
   client ignores.
-- [ ] **3.3 (K4)** Add the provider's after-disposal fallbacks to the exceptions of CONVENTIONS C7.
+- [x] **3.3 (K4)** Add the provider's after-disposal fallbacks to the exceptions of CONVENTIONS C7.
 - [ ] **3.4 (PC7, XC8, XC9, PF10)** Apply D9. Delete the "Internal machinery" and "Naming and slice placement"
   sections of `ProviderGuide.md` after moving any fact only they hold; keep one sentence and a link for the watcher
   limitations that `FileWatchingGuide.md` owns, and one home for the retry policy; cut the Roslyn readme bullets that
