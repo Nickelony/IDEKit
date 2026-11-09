@@ -102,7 +102,7 @@ public sealed class KeyBindingConflictDetectorTests
 	public void Analyze_ChordAnotherCommandsChordPrefixes_ReturnsPrefixConflict()
 	{
 		Subject subject = CreateSubject(CreateChordCatalog());
-		var longer = new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control), new KeyStroke(KeyCode.X, KeyModifiers.Control));
+		KeyChord longer = ControlSequence(KeyCode.S, KeyCode.X);
 
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, Replace(subject, TestCommand.Build, [longer]).Outcome);
 	}
@@ -131,7 +131,7 @@ public sealed class KeyBindingConflictDetectorTests
 	public void Analyze_AlwaysActiveChordAScopedCommandOwns_ReturnsConflictUnderBothPolicies()
 	{
 		Subject subject = CreateSubject(CreateContextCatalog());
-		KeyChord e = new(new KeyStroke(KeyCode.E, KeyModifiers.None));
+		KeyChord e = Chord(KeyCode.E, KeyModifiers.None);
 
 		Assert.AreEqual(KeyBindingOutcome.Conflict, Reject(subject, TestCommand.Save, [e]).Outcome);
 		Assert.AreEqual(KeyBindingOutcome.Conflict, Replace(subject, TestCommand.Save, [e]).Outcome);
