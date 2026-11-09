@@ -149,7 +149,7 @@ The items of the 2026-11-08 Toolkit health check (`overhaul` at `4af3ca64`) that
 - [x] **4.11 (LF-12)** `docs/LocalPathsGuide.md` owns the case policy, the identity rule and the URI rules, and the
   LocalPaths readme becomes a front page; `docs/toc.yml` and `docs/index.md` link it.
 - [x] **4.12 (XC-28)** `docs/index.md` drops its second guide list and the restated no-meta-package rule.
-- [ ] **4.13 (XC-29, XC-31)** The KeyBindings adapter csproj comments say the adapters share the key table, and the package
+- [x] **4.13 (XC-29, XC-31)** The KeyBindings adapter csproj comments say the adapters share the key table, and the package
   descriptions use "UI-framework-neutral".
 - [ ] **4.14 (QP-D4, AC-D4)** The hard sentence of `docs/QuickPickGuide.md` is rewritten, and the AsyncCoordination
   readme drops its type inventory.

@@ -3,7 +3,7 @@
 		<RootNamespace>Nickelony.Toolkit.QuickPick.Files</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.QuickPick.Files</AssemblyName>
 		<PackageId>Nickelony.Toolkit.QuickPick.Files</PackageId>
-		<Description>UI-framework-free file list of a quick open: the files below the root folders, kept current by file watchers, as the files mode of a Nickelony quick pick.</Description>
+		<Description>UI-framework-neutral file list of a quick open: the files below the root folders, kept current by file watchers, as the files mode of a Nickelony quick pick.</Description>
 		<PackageTags>quick-open;quick-pick;file-list;root-folder;file-system;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

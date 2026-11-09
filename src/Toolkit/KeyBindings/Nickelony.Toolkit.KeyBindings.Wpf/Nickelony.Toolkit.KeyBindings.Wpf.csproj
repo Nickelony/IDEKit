@@ -21,7 +21,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The adapter is one source with the Avalonia package; the AVALONIAKEYBINDINGS define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- The WPF and Avalonia adapters share the key table and the modifier conversion; the AVALONIAKEYBINDINGS define of the Avalonia project picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\KeyBindings\**\*.cs" LinkBase="." />
 	</ItemGroup>
 
