@@ -82,8 +82,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel startup.</param>
 	/// <returns>
-	/// A ready result when the client is ready. Otherwise, a result that is not ready, which carries the exception of the attempt this call ran
-	/// and carries none when no exception ended the call, as when disposal ended it.
+	/// A ready result when the client is ready. Otherwise, a result that is not ready, which carries the exception of the attempt this call
+	/// ran and carries none when no exception ended the call, as when disposal ended it. A server that exits during startup ends the attempt
+	/// with a <see cref="LanguageServerConnectionUnavailableException"/> that names the exit code when the client could read it.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before startup completes, whether the caller is waiting for another start or running its own.

@@ -29,6 +29,12 @@ out disposes the session it created, and an attempt that failed with an exceptio
 result. A caller that is canceled while it waits for the lock has no attempt, so it throws `OperationCanceledException`
 and leaves the active session alone, and disposal ends such a wait with a result that is not ready and has no failure.
 
+Only disposal ends a call with a result that is not ready and has no failure. A server that exits during startup fails
+the attempt with a `LanguageServerConnectionUnavailableException` that names the exit code, whichever step met the
+exit: the check right after the session is activated, the `initialize` request that the loss ended, or the handshake
+that found its session invalidated. A lost connection closes a moment before its process reports the exit, so the
+attempt waits a short grace for the exit code. A server that exceeded an output bound reports that bound instead.
+
 `HandshakeRunner` completes the handshake of an activated session: the initialize request, the capability
 capture, the `initialized` notification, the host's session-start notifications, the settings push and the
 readiness publication. Each publication is fenced on the connection generation, so a session that was
@@ -56,7 +62,9 @@ It reports an unexpected process exit or JSON-RPC disconnect and detaches the af
 `FailedSessionDisposer` then disposes it in the background after every earlier disposal,
 so a slow teardown cannot block the connection thread that reported the failure,
 and two failures never tear down their resources at the same time.
-A session that fails during startup is disposed before `EnsureStartedAsync` returns.
+A session that fails during startup is disposed before `EnsureStartedAsync` returns, except a session that the
+supervisor already detached for a process exit or a disconnect: it went to `FailedSessionDisposer`, so its disposal
+can finish after the call returns.
 
 ### `SessionTeardown`
 

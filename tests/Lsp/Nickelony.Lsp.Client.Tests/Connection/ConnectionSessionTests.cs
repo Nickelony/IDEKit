@@ -125,4 +125,56 @@ public sealed class ConnectionSessionTests
 
 		Assert.IsTrue(session.HasProcessExited);
 	}
+
+	[TestMethod]
+	public void ProcessExitCode_ForASessionWithoutAProcess_IsNull() => Assert.IsNull(CreateSession().ProcessExitCode);
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task ProcessExitCode_AfterTheProcessExited_KeepsTheCodeOnceTheProcessIsDisposed()
+	{
+		Process process = ProcessTestHelpers.StartProcessThatExitsWithCode(5);
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
+
+		await process.WaitForExitAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(5, session.ProcessExitCode);
+
+		process.Dispose();
+
+		Assert.AreEqual(5, session.ProcessExitCode);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task WaitForProcessExitCodeAsync_ForAProcessThatExitsWithinTheBound_ReturnsItsCode()
+	{
+		using Process process = ProcessTestHelpers.StartProcessThatExitsWithCode(6);
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
+
+		Assert.AreEqual(6, await session.WaitForProcessExitCodeAsync(TestPolling.DefaultTimeout).ConfigureAwait(false));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task WaitForProcessExitCodeAsync_ForAProcessThatKeepsRunning_ReturnsNullAfterTheBound()
+	{
+		using Process process = ProcessTestHelpers.StartDisposableProcess();
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
+
+		try
+		{
+			Assert.IsNull(await session.WaitForProcessExitCodeAsync(TimeSpan.FromMilliseconds(50)).ConfigureAwait(false));
+		}
+		finally
+		{
+			process.Kill(entireProcessTree: true);
+		}
+	}
+
+	[TestMethod]
+	public async Task WaitForProcessExitCodeAsync_ForASessionWithoutAProcess_ReturnsNullAtOnce() =>
+		Assert.IsNull(await CreateSession().WaitForProcessExitCodeAsync(TimeSpan.FromMinutes(1)).ConfigureAwait(false));
+
+	public TestContext TestContext { get; set; } = null!;
 }

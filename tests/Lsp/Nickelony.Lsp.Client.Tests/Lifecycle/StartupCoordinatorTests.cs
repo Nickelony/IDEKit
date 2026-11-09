@@ -306,9 +306,9 @@ public sealed class StartupCoordinatorTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public async Task EnsureStartedAsync_WhenTheServerProcessAlreadyExited_ReturnsANotReadyResultBeforeTheHandshake()
+	public async Task EnsureStartedAsync_WhenTheServerProcessAlreadyExited_ReturnsAFailedResultThatNamesTheExitCodeBeforeTheHandshake()
 	{
-		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError("exited");
+		using Process process = ProcessTestHelpers.StartProcessThatExitsWithCode(7);
 
 		Assert.IsTrue(await ProcessTestHelpers.WaitForProcessExitAsync(process.Id).ConfigureAwait(false));
 
@@ -328,11 +328,54 @@ public sealed class StartupCoordinatorTests
 			}
 		);
 
-		Assert.IsFalse((await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
+		LanguageServerStartupResult result = await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+
+		// Only a call that disposal ended reports no failure, so an exited server is a failure that names its exit code.
+		LanguageServerConnectionUnavailableException failure = Assert.IsExactInstanceOfType<LanguageServerConnectionUnavailableException>(result.Exception);
+
+		Assert.Contains("exited with code 7", failure.Message);
 
 		Assert.IsFalse(handshakeStarted, "A server that exited during startup is reported before the handshake begins.");
 		Assert.IsNull(host.State.ActiveSession);
 
 		await connection.Disposed.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task EnsureStartedAsync_WhenTheServerProcessExitsDuringTheHandshake_ReturnsAFailedResultThatNamesTheExitCode()
+	{
+		using Process process = ProcessTestHelpers.StartDisposableProcess();
+		using var readStream = new GatedReadStream();
+
+		var connection = new RecordingLanguageServerConnection(readStream, Stream.Null, process);
+
+		ClientCollaboratorTestHost host = CreateHost(
+			new RecordingLanguageServerTransport((_, _) => Task.FromResult<ILanguageServerConnection>(connection)),
+
+			testHooks: new LanguageServerClientTestHooks
+			{
+				// The server answers nothing, so the initialize request waits until the exit ends the session.
+				SessionActivated = async cancellationToken =>
+				{
+					process.Kill();
+					await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+				},
+			}
+		);
+
+		LanguageServerStartupResult result = await host
+			.Startup.EnsureStartedAsync(TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+
+		LanguageServerConnectionUnavailableException failure = Assert.IsExactInstanceOfType<LanguageServerConnectionUnavailableException>(result.Exception);
+
+		Assert.Contains("exited with code", failure.Message);
+		Assert.IsNull(host.State.ActiveSession);
 	}
 }

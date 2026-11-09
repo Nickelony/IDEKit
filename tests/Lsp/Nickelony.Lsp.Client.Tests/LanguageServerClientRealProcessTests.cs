@@ -163,7 +163,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 	[TestMethod]
 	[Timeout(180000, CooperativeCancellation = true)]
-	public async Task EnsureStartedAsync_WhenTheServerExitsBeforeTheHandshake_ReturnsANotReadyResultAndKeepsTheStandardErrorContext()
+	public async Task EnsureStartedAsync_WhenTheServerExitsBeforeTheHandshake_ReturnsAFailedResultThatNamesTheExitCodeAndKeepsTheStandardErrorContext()
 	{
 		string fakeServerAssemblyPath = GetFakeServerAssemblyPath();
 
@@ -197,7 +197,14 @@ public sealed class LanguageServerClientRealProcessTests
 
 			Assert.IsFalse(result.Succeeded);
 			Assert.IsFalse(client.IsReady);
-			Assert.IsNotNull(result.Exception);
+
+			// The result does not depend on whether the exit came before or after the initialize request.
+			LanguageServerConnectionUnavailableException failure = Assert.IsExactInstanceOfType<LanguageServerConnectionUnavailableException>(
+				result.Exception,
+				$"The failure was: {result.Exception}"
+			);
+
+			Assert.Contains("exited with code 3", failure.Message);
 
 			// The crash output written before the exit must still be captured for diagnostics.
 			await WaitForLogAsync(logger, "fake-server exiting immediately by request", TimeSpan.FromSeconds(10)).ConfigureAwait(false);

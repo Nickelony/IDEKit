@@ -16,7 +16,10 @@ public sealed class LanguageServerStartupResult
 	/// <summary>The result of a call that left the client ready.</summary>
 	public static LanguageServerStartupResult Ready { get; } = new(succeeded: true, exception: null);
 
-	/// <summary>The result of a call that left the client not ready without an exception to report, such as a call that disposal ended.</summary>
+	/// <summary>The result of a call that disposal ended, which reports no exception.</summary>
+	/// <remarks>
+	/// A server that exits during startup is a failure, so its result is a <see cref="Failed"/> one.
+	/// </remarks>
 	public static LanguageServerStartupResult NotReady { get; } = new(succeeded: false, exception: null);
 
 	/// <summary>Whether the client was ready when the call returned.</summary>

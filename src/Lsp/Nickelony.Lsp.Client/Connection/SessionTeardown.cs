@@ -175,6 +175,9 @@ internal sealed class SessionTeardown
 	/// </remarks>
 	private async Task ReleaseSessionResourcesAsync(ConnectionSession session)
 	{
+		// The session keeps the exit code of a process that exited, so a startup that failed on this session still reads it after the disposal.
+		_ = session.ProcessExitCode;
+
 		try
 		{
 			await session.Connection.DisposeAsync().ConfigureAwait(false);

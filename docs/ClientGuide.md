@@ -378,5 +378,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
   untouched, so tabstop expansion and indentation stay the consuming host's commit-time concern.
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A
   startup failure is the `Exception` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
-  caller whose attempt failed.
+  caller whose attempt failed. A server that exits during startup, before or after the `initialize` request, fails with
+  a `LanguageServerConnectionUnavailableException` that names the exit code when the client could read it, and only
+  disposal ends a call with a result that is not ready and carries no `Exception`.
 - **`EnsureStartedAsync` requires a cancellation token.** No overload without one exists.

@@ -66,7 +66,7 @@ Everything else is in [Rejected](#rejected), with the reason.
   the provider internals page and the comments of the catch.
 - [x] **1.2 (PR-1)** Apply D2 in `TextDocumentSyncCapabilityJsonConverter.ReadNumber`, update the number-form test rows
   and the `SupportsDidSave` bullet of `docs/ClientGuide.md`.
-- [ ] **1.3 (CL1, CL7, T4)** Apply D3 in `StartupCoordinator`. Assert the exception in `StartupCoordinatorTests` and in
+- [x] **1.3 (CL1, CL7, T4)** Apply D3 in `StartupCoordinator`. Assert the exception in `StartupCoordinatorTests` and in
   the real-process test, and correct `LanguageServerInternals.md` on when a failed startup session is disposed.
 - [ ] **1.4 (CL2)** Add a fake-server test that answers a request with `-32800` while the caller's token is not
   canceled. If the client throws `OperationCanceledException`, apply D4; either way the test stays.

@@ -38,6 +38,23 @@ internal static class ProcessTestHelpers
 		return Process.Start(startInfo) ?? throw new InvalidOperationException("Unable to start the one-line test process.");
 	}
 
+	/// <summary>Starts a process that exits at once with the given exit code.</summary>
+	internal static Process StartProcessThatExitsWithCode(int exitCode)
+	{
+		var startInfo = new ProcessStartInfo
+		{
+			FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+			Arguments = "/c exit " + exitCode,
+			UseShellExecute = false,
+			CreateNoWindow = true,
+			RedirectStandardInput = true,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+		};
+
+		return Process.Start(startInfo) ?? throw new InvalidOperationException("Unable to start the exit-code test process.");
+	}
+
 	/// <summary>Starts a process that writes the given lines to its standard error and exits; an empty string writes a blank line.</summary>
 	internal static Process StartProcessThatWritesToStandardError(params string[] lines)
 	{

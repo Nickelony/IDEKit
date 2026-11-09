@@ -366,6 +366,9 @@ internal sealed class ProtocolSender
 		);
 	}
 
-	private static bool IsConnectionOperationFailure(Exception exception) =>
+	/// <summary>Indicates whether an exception means that the connection itself failed.</summary>
+	/// <param name="exception">The exception a send or a request ended with.</param>
+	/// <returns><see langword="true"/> for an <see cref="IOException"/>, an <see cref="ObjectDisposedException"/> or a connection loss.</returns>
+	internal static bool IsConnectionOperationFailure(Exception exception) =>
 		exception is IOException or ObjectDisposedException or ConnectionLostException;
 }

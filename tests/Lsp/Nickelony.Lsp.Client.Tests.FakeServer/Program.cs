@@ -11,7 +11,7 @@ Console.Error.WriteLine("fake-server stderr marker");
 if (args.Contains("--exit-immediately", StringComparer.Ordinal))
 {
 	Console.Error.WriteLine("fake-server exiting immediately by request");
-	return;
+	Environment.Exit(3);
 }
 
 // The capability payload the server advertises in its initialize result. A host passes a JSON object after

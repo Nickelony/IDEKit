@@ -17,6 +17,9 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class StartupCoordinator
 {
+	// A lost connection closes a moment before its process reports the exit, so a startup that met one waits this long for the exit code.
+	private static readonly TimeSpan s_exitCodeGracePeriod = TimeSpan.FromMilliseconds(500);
+
 	private readonly ConnectionState _state;
 	private readonly ILogger _logger;
 	private readonly ClientLifetime _lifetime;
@@ -172,10 +175,12 @@ internal sealed class StartupCoordinator
 			// startup can be missed. Surface it now that the session is active instead of leaving a dead server ready.
 			if (session.HasProcessExited)
 			{
+				int? exitCode = session.ProcessExitCode;
+
 				_sessionSupervisor.HandleProcessExited(session);
 				await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
 
-				return LanguageServerStartupResult.NotReady;
+				return LanguageServerStartupResult.Failed(CreateStartupLoss(exitCode, cause: null));
 			}
 
 			_sessionFactory.StartListening(session);
@@ -200,8 +205,11 @@ internal sealed class StartupCoordinator
 
 			if (!await _handshake.RunAsync(session, initializeTimeoutSource.Token, effectiveCancellationToken).ConfigureAwait(false))
 			{
+				// The session was invalidated while the handshake completed, which is a lost connection or an exited server.
+				int? exitCode = await session.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false);
+
 				await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-				return LanguageServerStartupResult.NotReady;
+				return LanguageServerStartupResult.Failed((Exception?)session.ServerOutputFailure ?? CreateStartupLoss(exitCode, cause: null));
 			}
 
 			return LanguageServerStartupResult.Ready;
@@ -250,18 +258,42 @@ internal sealed class StartupCoordinator
 
 			_standardErrorReader.LogRecentContext(startedSession, sessionActivated ? "Initialization failure" : "Startup failure");
 
+			// The exit code is read before the teardown disposes the process. A lost connection closes a moment before its process reports the
+			// exit, so that case waits a short grace for the code.
+			int? exitCode = startedSession?.ProcessExitCode;
+			bool connectionLost = false;
+
+			if (startedSession is not null && ProtocolSender.IsConnectionOperationFailure(exception))
+			{
+				connectionLost = true;
+				exitCode ??= await startedSession.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false);
+			}
+
 			if (!sessionActivated && startedSession is not null)
 				await _sessionTeardown.DisposeSessionAsync(startedSession).ConfigureAwait(false);
 
 			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
 
 			// A server that exceeded a bound ended its own session, so the loss the handshake met is the symptom and the bound is the cause.
-			return LanguageServerStartupResult.Failed(startedSession?.ServerOutputFailure ?? exception);
+			// A server that exited, or whose connection was lost, reports the loss whether it came before or after the initialize request.
+			return LanguageServerStartupResult.Failed(
+				startedSession?.ServerOutputFailure
+					?? (connectionLost || exitCode is not null ? CreateStartupLoss(exitCode, cause: exception) : exception)
+			);
 		}
 		finally
 		{
 			initializeTimeout?.Dispose();
 			_startLock.Release();
 		}
+	}
+
+	private static LanguageServerConnectionUnavailableException CreateStartupLoss(int? exitCode, Exception? cause)
+	{
+		string message = exitCode is { } code
+			? $"The language server process exited with code {code} before startup completed."
+			: "The language server connection was lost before startup completed.";
+
+		return new LanguageServerConnectionUnavailableException(message, cause);
 	}
 }

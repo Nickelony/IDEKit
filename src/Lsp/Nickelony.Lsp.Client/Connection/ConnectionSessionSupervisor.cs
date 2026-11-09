@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using StreamJsonRpc;
 
 namespace Nickelony.Lsp.Client;
@@ -57,7 +56,7 @@ internal sealed class ConnectionSessionSupervisor
 	{
 		// Read the exit code before the detached-session cleanup can dispose the process, and before the
 		// session detach decides whether this exit belongs to the active connection.
-		int? exitCode = ReadProcessExitCode(session.Process);
+		int? exitCode = session.ProcessExitCode;
 
 		if (!_connectionState.TryDetachSpecificActiveSession(session, out bool wasReady))
 		{
@@ -218,23 +217,5 @@ internal sealed class ConnectionSessionSupervisor
 		);
 
 		_standardErrorReader.LogRecentContext(session, "Server output bound");
-	}
-
-	/// <summary>Tries to read the exit code for a process that may already be disposed.</summary>
-	/// <param name="process">The process to inspect.</param>
-	/// <returns>The exit code, or <see langword="null"/> when unavailable.</returns>
-	private static int? ReadProcessExitCode(Process? process)
-	{
-		if (process is null)
-			return null;
-
-		try
-		{
-			return process.HasExited ? process.ExitCode : null;
-		}
-		catch (InvalidOperationException)
-		{
-			return null;
-		}
 	}
 }

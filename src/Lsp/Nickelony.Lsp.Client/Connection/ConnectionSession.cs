@@ -11,8 +11,10 @@ internal sealed class ConnectionSession
 
 	private readonly object _recentStandardErrorSyncRoot = new();
 	private readonly Queue<string> _recentStandardErrorLines = [];
+	private readonly object _processExitCodeSyncRoot = new();
 
 	private ServerOutputLimitException? _serverOutputFailure;
+	private int? _processExitCode;
 
 	/// <param name="connectionGeneration">The monotonically increasing connection generation.</param>
 	/// <param name="process">The owned language-server process, when available.</param>
@@ -34,6 +36,65 @@ internal sealed class ConnectionSession
 
 	/// <summary>Whether the owned server process has exited, which is <see langword="false"/> for a session without a process.</summary>
 	internal bool HasProcessExited => Process is { HasExited: true };
+
+	/// <summary>
+	/// The exit code of the owned server process, or <see langword="null"/> when it has not exited or the process is not available.
+	/// </summary>
+	/// <remarks>
+	/// The first successful read is kept, so a read after the process was disposed still reports the code a read before the disposal saw.
+	/// </remarks>
+	internal int? ProcessExitCode
+	{
+		get
+		{
+			lock (_processExitCodeSyncRoot)
+			{
+				if (_processExitCode is null && Process is { } process)
+				{
+					try
+					{
+						if (process.HasExited)
+							_processExitCode = process.ExitCode;
+					}
+					catch (InvalidOperationException)
+					{
+						// The process was disposed, or never started, so there is no code to read.
+					}
+				}
+
+				return _processExitCode;
+			}
+		}
+	}
+
+	/// <summary>Waits up to a bound for the owned server process to exit and returns its exit code.</summary>
+	/// <param name="timeout">The longest wait for a process that has not exited.</param>
+	/// <returns>The exit code, or <see langword="null"/> when the process did not exit within the bound or is not available.</returns>
+	internal async Task<int?> WaitForProcessExitCodeAsync(TimeSpan timeout)
+	{
+		if (ProcessExitCode is { } exitCode)
+			return exitCode;
+
+		if (Process is not { } process)
+			return null;
+
+		using var timeoutSource = new CancellationTokenSource(timeout);
+
+		try
+		{
+			await process.WaitForExitAsync(timeoutSource.Token).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			// The process did not exit within the bound.
+		}
+		catch (InvalidOperationException)
+		{
+			// The teardown disposed the process while this call waited; it kept the exit code if the process had exited.
+		}
+
+		return ProcessExitCode;
+	}
 
 	/// <summary>The stream for reading responses and notifications from the server (the server's standard output).</summary>
 	internal Stream ReadStream { get; }
