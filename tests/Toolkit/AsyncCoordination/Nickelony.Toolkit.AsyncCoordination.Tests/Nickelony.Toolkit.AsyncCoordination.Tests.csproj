@@ -19,11 +19,12 @@
 		<Compile Include="..\..\..\TestSupport\FakePumpedUiThread.cs" Link="TestSupport\FakePumpedUiThread.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
-		<Compile Include="..\..\..\TestSupport\RecordingSynchronizationContext.cs" Link="TestSupport\RecordingSynchronizationContext.cs" />
+		<Compile Include="..\..\TestSupport\RecordingSynchronizationContext.cs" Link="TestSupport\RecordingSynchronizationContext.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.Testing" />
 	</ItemGroup>
 </Project>

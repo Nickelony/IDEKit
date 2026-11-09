@@ -1,4 +1,4 @@
-namespace Nickelony.Testing;
+namespace Nickelony.Toolkit.Testing;
 
 /// <summary>A synchronization context that queues a post for the test to run, so a test states when work reaches the owner thread.</summary>
 /// <remarks>
