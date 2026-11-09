@@ -97,6 +97,7 @@ public sealed class VocabularyGuardTests
 				"Claim",
 				"Closing",
 				"Code",
+				"Codes",
 				"Color",
 				"Command",
 				"Conflict",
