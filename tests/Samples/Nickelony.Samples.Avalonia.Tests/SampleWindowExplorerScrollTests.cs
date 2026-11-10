@@ -42,11 +42,11 @@ public sealed class SampleWindowExplorerScrollTests
 				);
 
 				scroller.Offset = new Vector(0, 300);
-				await Task.Delay(300);
+
+				await SampleTestHost.WaitUntilAsync(() => scroller.Offset.Y > 0.0, "The explorer did not scroll.");
+				await SettleAsync();
 
 				double before = scroller.Offset.Y;
-
-				Assert.IsGreaterThan(0.0, before, "The explorer did not scroll.");
 
 				// The explorer is rebuilt after a change of the folder, and the rebuild must leave the scroll position alone.
 				window.Workbench.Explorer.Refresh();
@@ -56,6 +56,9 @@ public sealed class SampleWindowExplorerScrollTests
 			}
 		);
 	}
+
+	/// <summary>Returns once every job queued at a higher priority than the background, such as a layout pass or a scroll into view, has run.</summary>
+	private static Task SettleAsync() => Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background).GetTask();
 
 	[TestMethod]
 	public async Task Explorer_KeepsTheRowOfAFileWhereItIsWhileItIsInView_AndScrollsItIntoViewWhenItIsNot()
@@ -82,14 +85,18 @@ public sealed class SampleWindowExplorerScrollTests
 					row.TranslatePoint(default, scroller) is { } top && top.Y >= -1.0 && top.Y + row.Bounds.Height <= scroller.Viewport.Height + 1.0;
 
 				scroller.Offset = new Vector(0, 300);
-				await Task.Delay(300);
+
+				await SampleTestHost.WaitUntilAsync(() => scroller.Offset.Y > 0.0, "The explorer did not scroll.");
+				await SettleAsync();
 
 				// A row in the middle of the view is the selected one, as it is when its file opens from a double-click.
 				TreeViewItem[] visible = [.. explorer.GetVisualDescendants().OfType<TreeViewItem>().Where(row => InView(row, scroller))];
 				TreeViewItem middle = visible[visible.Length / 2];
 
 				explorer.SelectedItem = middle;
-				await Task.Delay(300);
+
+				await SampleTestHost.WaitUntilAsync(() => middle.IsSelected, "The row did not become selected.");
+				await SettleAsync();
 
 				double before = scroller.Offset.Y;
 				double rowTop = middle.TranslatePoint(default, scroller)!.Value.Y;
@@ -102,7 +109,7 @@ public sealed class SampleWindowExplorerScrollTests
 				// A file whose row is in view opens without moving the list, as a double-click opens it.
 				await window.Workbench.Tabs.OpenAsync(((SampleExplorerNode)middle.Tag!).Path);
 				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
-				await Task.Delay(300);
+				await SettleAsync();
 
 				Assert.AreEqual(expected: before, actual: scroller.Offset.Y, delta: 1.0, message: "The row of the opened file moved.");
 
@@ -110,14 +117,18 @@ public sealed class SampleWindowExplorerScrollTests
 				string last = Path.Combine(directory.Path, "zfile79.txt");
 				await window.Workbench.Tabs.OpenAsync(last);
 				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
-				await Task.Delay(300);
 
-				TreeViewItem opened = explorer
-					.GetVisualDescendants()
-					.OfType<TreeViewItem>()
-					.Single(row => row.Tag is SampleExplorerNode node && node.Path == last);
+				await SampleTestHost.WaitUntilAsync(
+					() =>
+						explorer
+							.GetVisualDescendants()
+							.OfType<TreeViewItem>()
+							.SingleOrDefault(row => row.Tag is SampleExplorerNode node && node.Path == last) is { } opened
+						&& InView(opened, scroller),
 
-				Assert.IsTrue(InView(opened, scroller), "The row of the opened file is out of view.");
+					"The row of the opened file is out of view."
+				);
+
 				Assert.IsGreaterThan(-1.0, rowTop);
 			}
 		);

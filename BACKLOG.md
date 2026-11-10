@@ -126,14 +126,6 @@ and `CONTRIBUTING.md` carry both rules.
 
 Done when AGENTS.md states each rule in one line.
 
-### REPO-44 - Replace the fixed delays of the explorer scroll test
-**P4 · test**
-
-`SampleWindowExplorerScrollTests` waits five times with `Task.Delay(300)`, which is slow on a fast machine and
-can fail on a slow one. Wait on each condition with `TestPolling` instead.
-
-Done when the file has no fixed delay and passes 20 runs.
-
 ## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration

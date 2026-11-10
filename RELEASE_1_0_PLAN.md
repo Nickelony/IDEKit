@@ -81,7 +81,10 @@ and the executor writes the design into the guide that owns the topic.
   no entry for. The backspace test no longer reads the ambient keyboard modifiers, and the thousand-rows test waits
   for the rows and the first layout pass. 204 stress runs after the change were green. The 20 parallel solution runs
   stay with the owner; `BACKLOG.md` REPO-41 keeps that check.
-- [ ] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.
+- [x] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.
+  Status: the test waits with `SampleTestHost.WaitUntilAsync`, which resumes on the UI thread, and a dispatcher barrier
+  where it asserts that nothing moved; `TestPolling` resumes off the UI thread and is not linked into that project.
+  The file passed 20 runs in a row.
 - [ ] **0.6 (REPO-38, REPO-39)** Derive the engine package lists from the project names; hoist the repeated
   library properties.
 - [ ] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
