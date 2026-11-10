@@ -35,9 +35,9 @@ jobs:
       - name: Test
         run: dotnet test .\Nickelony.slnx --no-build --filter "TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=Performance"
 
-  # The platform-neutral packages target net8.0 and run on Linux. This job builds the test projects of the Client, Lua, Provider, Roslyn,
-  # Protocol, LocalPaths, FileWatching, Commands and document-store packages, and runs the suites whose path, file-URI, file-system, pipe and
-  # process rules differ by operating system. The WPF and AvalonEdit projects target net8.0-windows, so they stay on the Windows job.
+  # The platform-neutral packages target net8.0 and run on Linux. This job builds and runs the test projects of every package that has no
+  # editor-engine or Windows dependency, which includes the suites whose path, file-URI, file-system, pipe and process rules differ by
+  # operating system. The WPF and AvalonEdit projects target net8.0-windows, so they stay on the Windows job.
   linux:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -54,9 +54,9 @@ jobs:
           global-json-file: global.json
           dotnet-version: 8.0.x
 
-      # A test project builds the product projects it references, so these lines cover the Protocol, Client, Lua, Roslyn, Provider,
-      # Provider.Abstractions, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, Subprocess, FileWatching, Commands, Commands.Mcp and Documents packages. The Roslyn test project compiles here
-      # and its suites run on the Windows job. The runner has no sibling Stanza checkout, so the ZA rules do not run, as on the Windows job.
+      # A test project builds the product projects it references, so these lines cover the packages they test. The Roslyn test project
+      # compiles here and its suites run on the Windows job. The runner has no sibling Stanza checkout, so the ZA rules do not run, as on
+      # the Windows job.
       - name: Build
         run: |
           dotnet build tests/Lsp/Nickelony.Lsp.Client.Tests
@@ -74,6 +74,19 @@ jobs:
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.Text.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.Editor.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.Markdown.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.TextMate.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests
+          dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
+          dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
+          dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Tests
+          dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files.Tests
+          dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands.Tests
 
       # A test that needs Windows carries [OSCondition], so this run excludes it (tests/TestSupport/README.md, "Windows-only coverage").
       - name: Test Client
@@ -133,3 +146,57 @@ jobs:
       - name: Test Documents
         if: success() || failure()
         run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Tests --no-build --filter "$TEST_FILTER"
+
+      # The editor-engine-free packages, the toolkit leaves and the key-binding, quick-pick and document-view suites run here too. The
+      # Avalonia and WPF binding suites need a desktop or the Windows targets and stay on the Windows job.
+      - name: Test Text
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Text.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Editor
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Editor.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test LanguageFeatures
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test LanguageFeatures.Controllers
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Markdown
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Markdown.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test TextMate
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.TextMate.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Documents.Views
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test AsyncCoordination
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test FuzzyMatching
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test KeyBindings
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test QuickPick
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test QuickPick.Files
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test QuickPick.Commands
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands.Tests --no-build --filter "$TEST_FILTER"

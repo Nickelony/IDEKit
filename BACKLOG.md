@@ -25,19 +25,18 @@ move what it repeats from the signature or from the guide that owns the topic.
 Done when every block the report lists has been read, and each one left past the aim holds only facts its signature
 and its guide do not carry.
 
-### REPO-1 - Confirm the Linux leg and widen it
-**P2 Â· platform**
+### REPO-1 - Confirm the Linux leg
+**P2 · platform**
 
-The `linux` job of `.github/workflows/build.yml` builds the test projects of Client, Lua, Provider.Abstractions,
-Provider, Roslyn, Protocol, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, Subprocess, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
-runs every one of them except Roslyn, whose suites run on the Windows job. The suites were read for Windows
-assumptions, such as drive-letter paths and sharing violations, but no Linux runner has executed them, so only a
-push can show that the job passes. A macOS leg does not exist yet.
+The `linux` job of `.github/workflows/build.yml` builds and runs the test projects of every package that has no
+editor-engine or Windows dependency on `ubuntu-latest`, except Roslyn, whose suites run on the Windows job. The suites
+were read for Windows assumptions, such as drive-letter paths and sharing violations, but no Linux runner has executed
+them, so only a push can show that the job passes. The Avalonia binding suites and `Nickelony.Repository.Tests` stay on
+the Windows job, and a macOS leg does not exist yet.
 
-`docs/CommandsGuide.md` says that a relay exits
-when every connection is in use, which holds for a Windows pipe; a Unix socket queues the connection, so a ninth relay
-there may wait for a session instead, and `AnAgentBeyondTheLimit_WaitsUntilASessionEnds` runs on Windows only for that
-reason.
+`docs/CommandsGuide.md` says that a relay exits when every connection is in use, which holds for a Windows pipe; a Unix
+socket queues the connection, so a ninth relay there may wait for a session instead, and
+`AnAgentBeyondTheLimit_WaitsUntilASessionEnds` runs on Windows only for that reason.
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 

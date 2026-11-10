@@ -65,6 +65,15 @@ and the executor writes the design into the guide that owns the topic.
   The pins and the `global-json-file` setup take effect on the owner's next push, and the first run must show
   `setup-dotnet` installing from `global.json`, the 8.x runtime beside it, and a Linux restore without NU3034.
 - [ ] **0.3 (REPO-1)** Confirm the Linux leg and widen it.
+  Status: the `linux` job now also builds and runs the suites of Text, Editor, LanguageFeatures,
+  LanguageFeatures.Controllers, Markdown, TextMate, Documents.Views, AsyncCoordination, FuzzyMatching, KeyBindings,
+  QuickPick, QuickPick.Files and QuickPick.Commands; their tests were read for Windows assumptions and the
+  drive-letter ones already carry `OSCondition` or take the path policy as a parameter. Unticked until a push shows
+  the first run: every Linux step green or a failure that names a Windows assumption (suspects are the
+  drive-letter string cases of `FileQuickPickProviderTests`, the file-system tests of `SidecarLineFileTests` and
+  `BookmarkWorkspaceStoreTests`, and the pipe tests of Commands), plus what a ninth relay does on a Unix socket for
+  `docs/CommandsGuide.md`. The Avalonia suites (headless Skia), `Nickelony.Repository.Tests` and a macOS leg were
+  left out and stay in the entry.
 - [ ] **0.4 (REPO-41)** Remove the two races from the WPF test host.
 - [ ] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.
 - [ ] **0.6 (REPO-38, REPO-39)** Derive the engine package lists from the project names; hoist the repeated
