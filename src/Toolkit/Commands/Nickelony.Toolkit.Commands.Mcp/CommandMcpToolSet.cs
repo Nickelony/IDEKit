@@ -48,6 +48,16 @@ internal sealed class CommandMcpToolSet(
 		+ "the whole description and the arguments of one, and run_command to run it. A command of kind query reads state and an action changes it, so run "
 		+ "a query after an action to check the result.";
 
+	/// <summary>Describes the approval policy to an agent, for a server whose host asks the person before a command runs.</summary>
+	/// <param name="timeout">How long the bridge waits for the person.</param>
+	internal static string ApprovalInstructions(TimeSpan timeout)
+	{
+		return "The person at the application approves the commands you run: the first run_command call for a command asks them and waits up to "
+			+ Duration(timeout)
+			+ " for the answer, and an approved command runs without another question for the rest of this session. If they refuse, or do not "
+			+ "answer in time, the call returns Refused and does not run the command; call it again to ask again. list_commands and describe_command never ask.";
+	}
+
 	private const string ListSchema = """
 		{"type":"object","properties":{"filter":{"type":"string","description":"Words that must all appear, in any case, in the id, kind, title, category or description of a command. Example: query rooms."},"offset":{"type":"integer","minimum":0,"description":"How many matching commands to skip, to read the next page."}},"additionalProperties":false}
 		""";
@@ -116,8 +126,17 @@ internal sealed class CommandMcpToolSet(
 	public void Dispose() => _actionGate.Dispose();
 
 	/// <summary>Answers one tool call.</summary>
+	/// <param name="request">The call.</param>
+	/// <param name="approvals">The approvals of the session that sent the call.</param>
+	/// <param name="clientName">The name the client of that session gave itself, or an empty string.</param>
+	/// <param name="cancellationToken">A token that is canceled when the call, the session or the server ends.</param>
 	/// <exception cref="McpProtocolException"><paramref name="request"/> names a tool that does not exist.</exception>
-	internal async ValueTask<CallToolResult> CallToolAsync(CallToolRequestParams request, CancellationToken cancellationToken)
+	internal async ValueTask<CallToolResult> CallToolAsync(
+		CallToolRequestParams request,
+		CommandMcpApprovalGate approvals,
+		string clientName,
+		CancellationToken cancellationToken
+	)
 	{
 		IDictionary<string, JsonElement> arguments = request.Arguments ?? new Dictionary<string, JsonElement>();
 
@@ -127,7 +146,7 @@ internal sealed class CommandMcpToolSet(
 			{
 				ListCommandsName => ListCommands(arguments),
 				DescribeCommandName => DescribeCommand(arguments),
-				RunCommandName => await RunCommandAsync(arguments, cancellationToken).ConfigureAwait(false),
+				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, cancellationToken).ConfigureAwait(false),
 				_ => throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams),
 			};
 		}
@@ -229,7 +248,12 @@ internal sealed class CommandMcpToolSet(
 		);
 	}
 
-	private async ValueTask<CallToolResult> RunCommandAsync(IDictionary<string, JsonElement> arguments, CancellationToken cancellationToken)
+	private async ValueTask<CallToolResult> RunCommandAsync(
+		IDictionary<string, JsonElement> arguments,
+		CommandMcpApprovalGate approvals,
+		string clientName,
+		CancellationToken cancellationToken
+	)
 	{
 		if (
 			!TryGetKnownKeys(arguments, tool: RunCommandName, allowed: ["id", "arguments"], out string? problem)
@@ -251,6 +275,10 @@ internal sealed class CommandMcpToolSet(
 				: null;
 
 		var request = new CommandRunRequest(descriptor.Id, commandArguments);
+
+		// The person is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
+		if (approvals.IsEnabled && await AskAsync(descriptor, commandArguments, approvals, clientName, cancellationToken).ConfigureAwait(false) is { } refusal)
+			return refusal;
 
 		// A query changes nothing, so it needs no turn.
 		if (descriptor.Kind == CommandKind.Query)
@@ -287,6 +315,60 @@ internal sealed class CommandMcpToolSet(
 		finally
 		{
 			_actionGate.Release();
+		}
+	}
+
+	// Returns the answer that ends the call when the host did not allow the command, and null when it did.
+	private async ValueTask<CallToolResult?> AskAsync(
+		CommandDescriptor descriptor,
+		JsonElement? commandArguments,
+		CommandMcpApprovalGate approvals,
+		string clientName,
+		CancellationToken cancellationToken
+	)
+	{
+		CommandMcpApprovalOutcome outcome;
+
+		try
+		{
+			outcome = await approvals.RequestAsync(command: descriptor, arguments: commandArguments, clientName, cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.Canceled), "The call was canceled while it waited for approval.");
+		}
+
+		string id = descriptor.Id;
+
+		switch (outcome)
+		{
+			case CommandMcpApprovalOutcome.Allowed:
+				return null;
+
+			case CommandMcpApprovalOutcome.Denied:
+				logger.LogWarning("The host refused the agent's run of the command '{CommandId}'.", id);
+
+				return CommandMcpToolResultFactory.CreateError(
+					CommandMcpToolResultFactory.Refused,
+					$"The person at the application did not allow the command '{id}', so it did not run. Calling it again asks again."
+				);
+
+			case CommandMcpApprovalOutcome.TimedOut:
+				logger.LogWarning("Nobody answered the approval of the agent's run of the command '{CommandId}' in time.", id);
+
+				return CommandMcpToolResultFactory.CreateError(
+					CommandMcpToolResultFactory.Refused,
+					$"Nobody at the application answered within {Duration(approvals.Timeout)}, so the command '{id}' did not run. A later call asks again."
+				);
+
+			case CommandMcpApprovalOutcome.Canceled:
+				return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.Canceled), "The question was canceled before the person answered.");
+
+			default:
+				return CommandMcpToolResultFactory.CreateError(
+					CommandMcpToolResultFactory.Refused,
+					$"The application could not ask for approval, so the command '{id}' did not run. A later call asks again."
+				);
 		}
 	}
 
@@ -401,6 +483,17 @@ internal sealed class CommandMcpToolSet(
 
 		return $"{cell.ToString(0, length).TrimEnd()}...";
 	}
+
+	private static string Duration(TimeSpan timeout)
+	{
+		double seconds = Math.Ceiling(timeout.TotalSeconds);
+		return seconds == 1 ? "1 second" : $"{seconds.ToString("0", CultureInfo.InvariantCulture)} seconds";
+	}
+
+	/// <summary>Reduces the name a client gave itself to one short line, because the host shows it to the person and the client chose it.</summary>
+	/// <param name="name">The name from the handshake, or <see langword="null"/> when the client sent none.</param>
+	/// <returns>The name on one line, cut to a short length, or an empty string when there is none.</returns>
+	internal static string SanitizeClientName(string? name) => string.IsNullOrWhiteSpace(name) ? string.Empty : Cell(name, MaxKeyEchoLength);
 
 	private static bool TryGetText(IDictionary<string, JsonElement> arguments, string name, out string? text, out string? problem)
 	{

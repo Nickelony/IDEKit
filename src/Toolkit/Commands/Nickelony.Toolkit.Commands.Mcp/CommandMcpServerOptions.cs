@@ -7,9 +7,17 @@ public sealed record CommandMcpServerOptions
 {
 	private const int DefaultMaxAttachmentBytes = 3 * 1024 * 1024;
 
-	private int? _maxAttachmentBytes = DefaultMaxAttachmentBytes;
+	private static readonly TimeSpan s_defaultApprovalTimeout = TimeSpan.FromMinutes(2);
 
-	/// <summary>The options with every member at its default: no text of the host for the agent, and the default bound on an attachment.</summary>
+	private static readonly TimeSpan s_maxApprovalTimeout = TimeSpan.FromDays(1);
+
+	private int? _maxAttachmentBytes = DefaultMaxAttachmentBytes;
+	private TimeSpan _approvalTimeout = s_defaultApprovalTimeout;
+
+	/// <summary>
+	/// The options with every member at its default: no text of the host for the agent, no approval of a run, and the default bound on an attachment
+	/// and on the wait for an approval.
+	/// </summary>
 	public static CommandMcpServerOptions Default { get; } = new();
 
 	/// <summary>Text for the agent about the application, such as what a coordinate means, or <see langword="null"/> for none.</summary>
@@ -17,6 +25,49 @@ public sealed record CommandMcpServerOptions
 	/// The server appends it to its own instructions about the tools, which every agent receives when it connects.
 	/// </remarks>
 	public string? Instructions { get; init; }
+
+	/// <summary>
+	/// Asks the host whether an agent may run a command, or <see langword="null"/> to run every command that the rule exposes without a question.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The bridge asks before <c>run_command</c> starts a command, never for <c>list_commands</c> or <c>describe_command</c>. The callback returns
+	/// <see langword="true"/> to allow the run and <see langword="false"/> to refuse it. It runs on a bridge thread, so a host that shows
+	/// a dialog marshals to its UI thread first. The token is canceled when the wait ends, when every call that waits for the answer is canceled,
+	/// and when the session ends.
+	/// </para>
+	/// <para>
+	/// An allowed command stays allowed for the rest of the session, so the person answers once for each command,
+	/// and concurrent calls for one command share one question. A refusal, an unanswered question within <see cref="ApprovalTimeout"/>
+	/// and a callback that throws are not remembered: the agent gets <c>Refused</c> with a reason that says a later
+	/// call asks again. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-person-first">guide</see> describes
+	/// the policy and what an approval does not cover.
+	/// </para>
+	/// </remarks>
+	public Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>>? ApproveAsync { get; init; }
+
+	/// <summary>How long the bridge waits for <see cref="ApproveAsync"/> to answer before it refuses the run; defaults to two minutes.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is zero, negative or longer than one day.</exception>
+	/// <remarks>
+	/// The wait ends at the bound even when the callback ignores its token, so a callback that never answers cannot hold a call for good.
+	/// </remarks>
+	public TimeSpan ApprovalTimeout
+	{
+		get => _approvalTimeout;
+		init
+		{
+			if (value <= TimeSpan.Zero || value > s_maxApprovalTimeout)
+			{
+				throw new ArgumentOutOfRangeException(
+					nameof(value),
+					value,
+					"The approval timeout must be positive and at most one day."
+				);
+			}
+
+			_approvalTimeout = value;
+		}
+	}
 
 	/// <summary>
 	/// The most bytes one attachment of a run may hold before the bridge withholds the answer; defaults to 3 MiB, and <see langword="null"/> sets

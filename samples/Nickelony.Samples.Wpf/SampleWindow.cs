@@ -89,6 +89,7 @@ internal sealed class SampleWindow : Window
 
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
+		Workbench.AgentBridge.ApproveAsync = ApproveAgentRunAsync;
 
 		Subscribe();
 
@@ -906,6 +907,23 @@ internal sealed class SampleWindow : Window
 			BorderThickness = new Thickness(left: 0, top: 1, right: 0, bottom: 0),
 			BorderBrush = Brushes.Gray,
 		};
+	}
+
+	// A message box cannot close itself when the bridge stops waiting, so an answer that comes late changes nothing.
+	private async Task<bool> ApproveAgentRunAsync(string command, string client, CancellationToken cancellationToken)
+	{
+		return await Dispatcher.InvokeAsync(
+			() =>
+				MessageBox.Show(
+					owner: this,
+					messageBoxText: $"The agent client \"{client}\" (a name it chose) asks to run \"{command}\". Allow this command for the session?",
+					caption: "Agent bridge",
+					button: MessageBoxButton.YesNo
+				) == MessageBoxResult.Yes,
+
+			System.Windows.Threading.DispatcherPriority.Normal,
+			cancellationToken
+		);
 	}
 
 	private Task<SampleSaveDecision> DecideSaveAllAsync(IReadOnlyList<SamplePane> panes)

@@ -145,6 +145,12 @@ public sealed class CommandMcpServerActionGateTests
 			Arguments = document.RootElement.EnumerateObject().ToDictionary(property => property.Name, property => property.Value.Clone()),
 		};
 
-		return await tools.CallToolAsync(request, cancellationToken);
+		var approvals = new CommandMcpApprovalGate(
+			CommandMcpServerOptions.Default,
+			Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance,
+			cancellationToken: CancellationToken.None
+		);
+
+		return await tools.CallToolAsync(request, approvals, clientName: string.Empty, cancellationToken);
 	}
 }

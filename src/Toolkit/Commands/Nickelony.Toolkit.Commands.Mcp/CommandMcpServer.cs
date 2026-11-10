@@ -19,6 +19,8 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private readonly string _pipeName;
 	private readonly string _instructions;
 
+	private readonly CommandMcpServerOptions _options;
+
 	private readonly CommandMcpToolSet _tools;
 	private readonly ILogger _logger;
 	private readonly CancellationTokenSource _lifetime = new();
@@ -46,9 +48,13 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		_logger = logger ?? NullLogger.Instance;
 		_tools = new CommandMcpToolSet(runner, isExposed, options, logger: _logger);
 
-		_instructions = string.IsNullOrWhiteSpace(options.Instructions)
+		_options = options;
+
+		string policy = options.ApproveAsync is null
 			? CommandMcpToolSet.Instructions
-			: $"{CommandMcpToolSet.Instructions}\n\n{options.Instructions}";
+			: $"{CommandMcpToolSet.Instructions}\n\n{CommandMcpToolSet.ApprovalInstructions(options.ApprovalTimeout)}";
+
+		_instructions = string.IsNullOrWhiteSpace(options.Instructions) ? policy : $"{policy}\n\n{options.Instructions}";
 	}
 
 	/// <summary>
@@ -253,7 +259,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		try
 		{
-			await new CommandMcpSession(pipe, name: _name, instructions: _instructions, tools: _tools).RunAsync(_lifetimeToken).ConfigureAwait(false);
+			await new CommandMcpSession(pipe, name: _name, instructions: _instructions, tools: _tools, options: _options, logger: _logger).RunAsync(
+				_lifetimeToken
+			).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{

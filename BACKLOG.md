@@ -2353,9 +2353,9 @@ and the person who watches see no sign that it works, and an MCP client may give
 Let a handler report progress through `CommandContext`, and send it to the client as an MCP progress notification
 when the request carries a progress token. Additive.
 
-While a call waits for the person (AGENT-16), send a progress notification at once with a message that names
-the wait and its bound, as Passenger does every 10 s (`AgentCall`), so a client that gives up on silence keeps
-waiting.
+While a call waits for the person's approval (`CommandMcpServerOptions.ApproveAsync`), send a progress notification at
+once with a message that names the wait and its bound, as Passenger does every 10 s (`AgentCall`), so a client that
+gives up on silence keeps waiting.
 
 Done when a test runs a handler that reports three steps through the relay and reads three notifications before the
 answer.
@@ -2370,22 +2370,6 @@ positive, with that value as its default. Additive.
 
 Done when a test with a short grace sees `DisposeAsync` return while a handler that ignores its token still
 runs, and sees the existing warning in the log.
-
-### AGENT-16 - Ask the host before an agent runs a command
-**P2 · feature · pre-1.0**
-
-The bridge lets an agent run every command a fixed rule admits (`docs/CommandsGuide.md`), and the person at
-the window is never asked, so any client that connects can run any admitted command. Add an optional async
-approval callback to `CommandMcpServerOptions` that receives the command, its arguments and the client's
-`clientInfo` name, and answers allow or deny within a bounded wait. Ask before each command that `run_command`
-runs, remember an approval per command for the session, share one question between concurrent calls, and
-answer a deny or a timeout as `Refused` with a reason that says a later call asks again. The server
-instructions name the policy so an agent expects the wait. Passenger asks the same way and times out after two
-minutes (`AgentSocket`). Before 1.0, because the bridge should offer consent from its first release, and the
-refusal is part of the error contract that agents read.
-
-Done when a test runs a command through the relay with a callback that allows, one that denies and one that
-never answers, and reads the three outcomes, while `list_commands` and `describe_command` never ask.
 
 ## Ideas for 2.0
 

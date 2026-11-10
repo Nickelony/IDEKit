@@ -9,7 +9,14 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// A command that is running when the agent disconnects gets its token canceled, because nobody waits for its answer. The SDK would let
 /// it run on, and the session would stay until it ended.
 /// </remarks>
-internal sealed class CommandMcpSession(NamedPipeServerStream pipe, string name, string instructions, CommandMcpToolSet tools)
+internal sealed class CommandMcpSession(
+	NamedPipeServerStream pipe,
+	string name,
+	string instructions,
+	CommandMcpToolSet tools,
+	CommandMcpServerOptions options,
+	ILogger logger
+)
 {
 	/// <summary>Serves the agent until it disconnects, or until <paramref name="cancellationToken"/> is canceled.</summary>
 	internal async Task RunAsync(CancellationToken cancellationToken)
@@ -26,7 +33,9 @@ internal sealed class CommandMcpSession(NamedPipeServerStream pipe, string name,
 			scheduler: TaskScheduler.Default
 		);
 
-		var server = McpServer.Create(transport, CreateOptions(disconnected.Token));
+		var approvals = new CommandMcpApprovalGate(options, logger, cancellationToken: disconnected.Token);
+
+		var server = McpServer.Create(transport, CreateOptions(approvals, disconnected.Token));
 
 		try
 		{
@@ -51,7 +60,7 @@ internal sealed class CommandMcpSession(NamedPipeServerStream pipe, string name,
 		}
 	}
 
-	private McpServerOptions CreateOptions(CancellationToken cancellationToken)
+	private McpServerOptions CreateOptions(CommandMcpApprovalGate approvals, CancellationToken cancellationToken)
 	{
 		return new()
 		{
@@ -66,7 +75,9 @@ internal sealed class CommandMcpSession(NamedPipeServerStream pipe, string name,
 				CallToolHandler = async (context, requestToken) =>
 				{
 					using var linked = CancellationTokenSource.CreateLinkedTokenSource(requestToken, cancellationToken);
-					return await tools.CallToolAsync(context.Params!, linked.Token).ConfigureAwait(false);
+					string clientName = CommandMcpToolSet.SanitizeClientName(context.Server.ClientInfo?.Name);
+
+					return await tools.CallToolAsync(request: context.Params!, approvals, clientName, cancellationToken: linked.Token).ConfigureAwait(false);
 				},
 			},
 		};

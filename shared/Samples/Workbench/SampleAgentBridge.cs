@@ -7,8 +7,10 @@ namespace Nickelony.Samples;
 
 /// <summary>Serves the commands of the window that the rule below allows to an agent that connects over a pipe.</summary>
 /// <remarks>
-/// The keys and the menus reach commands that an agent must not, so <see cref="IsExposedToAgents"/> decides which commands the bridge exposes.
-/// The action commands take the document as an optional path and report their result, so an agent can work on a document that is not the active one.
+/// The keys and the menus reach commands that an agent must not, so <see cref="IsExposedToAgents"/> decides
+/// which commands the bridge exposes. The action commands take the document as an optional path and report their result, so an agent can work
+/// on a document that is not the active one. The person approves each command the first time an agent runs it in a session, through the question
+/// that <see cref="ApproveAsync"/> asks.
 /// </remarks>
 internal sealed class SampleAgentBridge : IAsyncDisposable
 {
@@ -46,6 +48,15 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 		_statusBar = statusBar;
 	}
 
+	/// <summary>
+	/// Asks the person whether an agent may run a command, given the title of the command, the name the agent's client gave itself and a token
+	/// that is canceled when the bridge stops waiting. The window sets it; until then, no agent runs a command.
+	/// </summary>
+	/// <remarks>
+	/// The bridge calls it on a thread of its own, so the window marshals to the UI thread before it shows a dialog.
+	/// </remarks>
+	internal Func<string, string, CancellationToken, Task<bool>> ApproveAsync { get; set; } = (_, _, _) => Task.FromResult(false);
+
 	/// <summary>Whether an agent reaches a command through the bridge: every command of the catalog except the ones it must not run.</summary>
 	internal static bool IsExposedToAgents(CommandDescriptor command) => !s_keptFromAgents.Contains(command.Id);
 
@@ -66,7 +77,7 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 				name,
 				runner,
 				isExposed: IsExposedToAgents,
-				options: new CommandMcpServerOptions { Instructions = AgentInstructions },
+				options: new CommandMcpServerOptions { Instructions = AgentInstructions, ApproveAsync = AskAsync },
 				logger: _logger
 			);
 
@@ -77,6 +88,9 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 			_statusBar.Report(exception.Message);
 		}
 	}
+
+	private Task<bool> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken) =>
+		ApproveAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken);
 
 	/// <summary>Stops the agent bridge when it runs.</summary>
 	internal async Task StopAsync()

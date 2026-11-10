@@ -126,6 +126,10 @@ One window serves the bridge at a time, and a second one says so in the status l
 the commands of the window that `SampleAgentBridge.IsExposedToAgents` allows, which are all of them except **Run > Run
 command**, because that command starts the program named in the settings, and an agent can edit the settings.
 
+The window asks you before an agent runs a command for the first time in a session, and shows the name the agent's client gave
+itself as the client's own claim. Refusing, or leaving the question unanswered for the bridge's wait, answers the agent
+`Refused`, and its next call for that command asks again.
+
 Each command an agent can reach has a description that says what it does and when to prefer it, and `edit.replaceText`
 calls itself the safe way to edit. A command that finds, changes or moves answers with data, such as the matches of
 `find.inFiles` or the document after `edit.format`, and a command that cannot do its work ends as unavailable with the

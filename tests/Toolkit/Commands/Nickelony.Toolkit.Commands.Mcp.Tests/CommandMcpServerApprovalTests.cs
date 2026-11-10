@@ -1,0 +1,397 @@
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+
+namespace Nickelony.Toolkit.Commands.Mcp.Tests;
+
+/// <summary>
+/// Pins the approval of a run: the callback decides each command once per session, concurrent calls share a question, and a refusal,
+/// a timeout and a fault are answered as <c>Refused</c> with a reason that says a later call asks again.
+/// </summary>
+[TestClass]
+public sealed class CommandMcpServerApprovalTests
+{
+	private const string Rotate = """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""";
+
+	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
+	[TestMethod]
+	public async Task RunCommand_TheCallbackAllows_RunsTheCommandAndGivesTheCallbackWhatTheAgentAsked()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new ApprovalProbe();
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1,"rooms":[4]}}""");
+
+		Assert.AreNotEqual(true, result.IsError);
+		Assert.AreEqual("""{"rooms":[4]}""", result.Text());
+		Assert.AreEqual(1, commands.RotateRuns);
+
+		ApprovalProbe.Ask ask = probe.Single();
+
+		Assert.AreEqual("rooms.rotate", ask.CommandId);
+		Assert.AreEqual(1, ask.Arguments!.Value.GetProperty("quarterTurns").GetInt32());
+		Assert.IsNotEmpty(ask.ClientName);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_AnAllowedCommand_IsNotAskedAgainInTheSessionButAnotherCommandIs()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new ApprovalProbe();
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
+		await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":2}}""");
+		await client.CallAsync("run_command", """{"id":"rooms.list"}""");
+
+		Assert.AreSequenceEqual(["rooms.rotate", "rooms.list"], [.. probe.Asks.Select(ask => ask.CommandId)]);
+		Assert.AreEqual(2, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_AnAllowedCommand_IsAskedAgainInAnotherSession()
+	{
+		var probe = new ApprovalProbe();
+
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options());
+
+		McpClient first = await host.ConnectAsync();
+		McpClient second = await host.ConnectAsync();
+
+		await first.CallAsync("run_command", """{"id":"rooms.list"}""");
+		await second.CallAsync("run_command", """{"id":"rooms.list"}""");
+
+		Assert.HasCount(2, probe.Asks);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_TheCallbackDenies_AnswersRefusedWithoutRunningAndAsksAgainOnTheNextCall()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new ApprovalProbe { Decide = _ => false };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult denied = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
+
+		Assert.AreEqual(true, denied.IsError);
+		Assert.StartsWith("Refused: ", denied.Text());
+		Assert.Contains("rooms.rotate", denied.Text());
+		Assert.Contains("asks again", denied.Text());
+		Assert.AreEqual(0, commands.RotateRuns);
+		Assert.IsEmpty(host.Ran, "A refused run starts no run.");
+
+		probe.Decide = _ => true;
+
+		CallToolResult allowed = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
+
+		Assert.AreNotEqual(true, allowed.IsError);
+		Assert.HasCount(2, probe.Asks);
+		Assert.AreEqual(1, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_TheCallbackNeverAnswers_AnswersRefusedAtTheBoundAndCancelsTheTokenOfTheCallback()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new ApprovalProbe { NeverAnswers = true };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options(timeout: TimeSpan.FromMilliseconds(300)));
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.StartsWith("Refused: ", result.Text());
+		Assert.Contains("Nobody", result.Text());
+		Assert.Contains("A later call asks again", result.Text());
+		Assert.AreEqual(0, commands.RotateRuns);
+
+		await TestPolling.UntilAsync(() => probe.Single().Token.IsCancellationRequested, s_timeout);
+
+		probe.NeverAnswers = false;
+		CallToolResult retry = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreNotEqual(true, retry.IsError);
+		Assert.HasCount(2, probe.Asks);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_TheCallbackThrows_AnswersRefusedAndAsksAgainOnTheNextCall()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new ApprovalProbe { Decide = _ => throw new InvalidOperationException("secret detail") };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.StartsWith("Refused: ", result.Text());
+		Assert.DoesNotContain("secret detail", result.Text());
+		Assert.Contains("A later call asks again", result.Text());
+		Assert.AreEqual(0, commands.RotateRuns);
+
+		probe.Decide = _ => true;
+		await client.CallAsync("run_command", Rotate);
+
+		Assert.HasCount(2, probe.Asks);
+		Assert.AreEqual(1, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_ConcurrentCallsForOneCommand_ShareOneQuestion()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new ApprovalProbe { Hold = true };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		Task<CallToolResult> first = client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
+		await TestPolling.UntilAsync(() => probe.Asks.Count == 1, s_timeout);
+
+		Task<CallToolResult> second = client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":2}}""");
+		await Task.Delay(300);
+
+		Assert.HasCount(1, probe.Asks, "The second call waits for the question of the first.");
+		Assert.IsFalse(first.IsCompleted);
+		Assert.IsFalse(second.IsCompleted);
+
+		probe.Answer(true);
+
+		Assert.AreNotEqual(true, (await first.WaitAsync(s_timeout)).IsError);
+		Assert.AreNotEqual(true, (await second.WaitAsync(s_timeout)).IsError);
+		Assert.HasCount(1, probe.Asks);
+		Assert.AreEqual(2, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_ConcurrentCallsForOneCommand_ShareARefusal()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new ApprovalProbe { Hold = true };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		Task<CallToolResult> first = client.CallAsync("run_command", Rotate);
+		await TestPolling.UntilAsync(() => probe.Asks.Count == 1, s_timeout);
+
+		Task<CallToolResult> second = client.CallAsync("run_command", Rotate);
+		await Task.Delay(300);
+
+		probe.Answer(false);
+
+		Assert.StartsWith("Refused: ", (await first.WaitAsync(s_timeout)).Text());
+		Assert.StartsWith("Refused: ", (await second.WaitAsync(s_timeout)).Text());
+		Assert.HasCount(1, probe.Asks);
+		Assert.AreEqual(0, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_TheOnlyCallThatWaitsIsCanceled_CancelsTheQuestionAndAsksAgainNextTime()
+	{
+		var probe = new ApprovalProbe { Hold = true };
+
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options());
+		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
+
+		await session.SendAsync(
+			"""{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"run_command","arguments":{"id":"rooms.rotate","arguments":{"quarterTurns":1}}}}"""
+		);
+
+		await TestPolling.UntilAsync(() => probe.Asks.Count == 1, s_timeout);
+
+		await session.SendAsync(
+			$$$"""{"jsonrpc":"2.0","method":"{{{FakeRawMcpClient.CancelMethod}}}","params":{"requestId":2,"reason":"The person interrupted the call."}}"""
+		);
+
+		await TestPolling.UntilAsync(() => probe.Single().Token.IsCancellationRequested, s_timeout);
+
+		probe.Hold = false;
+
+		McpClient client = await host.ConnectAsync();
+		CallToolResult retry = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreNotEqual(true, retry.IsError);
+		Assert.HasCount(2, probe.Asks);
+	}
+
+	[TestMethod]
+	public async Task ListAndDescribe_NeverAskTheCallback()
+	{
+		var probe = new ApprovalProbe { Decide = _ => false };
+
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult listing = await client.CallAsync("list_commands");
+		CallToolResult description = await client.CallAsync("describe_command", """{"id":"rooms.rotate"}""");
+
+		Assert.AreNotEqual(true, listing.IsError);
+		Assert.AreNotEqual(true, description.IsError);
+		Assert.IsEmpty(probe.Asks);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_ACommandTheRuleRejectsAndAnInteractiveOne_AreNeverAsked()
+	{
+		var probe = new ApprovalProbe();
+
+		await using var host = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			isExposed: descriptor => descriptor.Id != "rooms.rotate",
+			serverOptions: probe.Options()
+		);
+
+		McpClient client = await host.ConnectAsync();
+
+		await client.CallAsync("run_command", Rotate);
+		await client.CallAsync("run_command", """{"id":"window.settings"}""");
+		await client.CallAsync("run_command", """{"id":"rooms.spin"}""");
+
+		Assert.IsEmpty(probe.Asks);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_NoCallback_RunsWithoutAQuestion()
+	{
+		var commands = new RecordingMcpCommands();
+
+		await using var host = McpTestHost.Start(commands.All());
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreNotEqual(true, result.IsError);
+		Assert.AreEqual(1, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task ServerInstructions_WithACallback_NameThePolicy()
+	{
+		var probe = new ApprovalProbe();
+
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options(timeout: TimeSpan.FromSeconds(90)));
+		McpClient client = await host.ConnectAsync();
+
+		Assert.IsNotNull(client.ServerInstructions);
+		Assert.Contains("approves", client.ServerInstructions);
+		Assert.Contains("90 seconds", client.ServerInstructions);
+		Assert.Contains("Refused", client.ServerInstructions);
+		Assert.Contains("call it again to ask again", client.ServerInstructions);
+		Assert.Contains("never ask", client.ServerInstructions);
+	}
+
+	[TestMethod]
+	public async Task ServerInstructions_WithoutACallback_SayNothingOfApproval()
+	{
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), instructions: "Room ids start at 1.");
+		McpClient client = await host.ConnectAsync();
+
+		Assert.IsNotNull(client.ServerInstructions);
+		Assert.DoesNotContain("approves", client.ServerInstructions);
+		Assert.Contains("Room ids start at 1.", client.ServerInstructions);
+	}
+
+	[TestMethod]
+	public async Task ServerInstructions_WithACallbackAndTheTextOfTheHost_KeepBoth()
+	{
+		var probe = new ApprovalProbe();
+
+		await using var host = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			serverOptions: probe.Options() with { Instructions = "Room ids start at 1." }
+		);
+
+		McpClient client = await host.ConnectAsync();
+
+		Assert.Contains("approves", client.ServerInstructions!);
+		Assert.Contains("Room ids start at 1.", client.ServerInstructions!);
+	}
+
+	[TestMethod]
+	public void Options_TheDefaultAsksNoOneAndWaitsTwoMinutes()
+	{
+		Assert.IsNull(CommandMcpServerOptions.Default.ApproveAsync);
+		Assert.AreEqual(TimeSpan.FromMinutes(2), CommandMcpServerOptions.Default.ApprovalTimeout);
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(-1)]
+	[DataRow(100_000)]
+	public void Options_ApprovalTimeoutOutsideItsRange_Throws(int seconds) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommandMcpServerOptions { ApprovalTimeout = TimeSpan.FromSeconds(seconds) });
+
+	[TestMethod]
+	public void Options_ApprovalTimeoutOfOneDay_IsAccepted() =>
+		Assert.AreEqual(TimeSpan.FromDays(1), new CommandMcpServerOptions { ApprovalTimeout = TimeSpan.FromDays(1) }.ApprovalTimeout);
+
+	/// <summary>The approval callback of a test: it records each question and answers as the test says.</summary>
+	private sealed class ApprovalProbe
+	{
+		private readonly List<Ask> _asks = [];
+		private TaskCompletionSource<bool> _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		public Func<Ask, bool> Decide { get; set; } = _ => true;
+
+		/// <summary>Holds each question until <see cref="Answer"/>.</summary>
+		public bool Hold { get; set; }
+
+		/// <summary>Never answers and ignores the token, as a callback that lost its dialog does.</summary>
+		public bool NeverAnswers { get; set; }
+
+		public IReadOnlyList<Ask> Asks
+		{
+			get
+			{
+				lock (_asks)
+					return [.. _asks];
+			}
+		}
+
+		public CommandMcpServerOptions Options(TimeSpan? timeout = null)
+		{
+			return new CommandMcpServerOptions
+			{
+				ApproveAsync = AskAsync,
+				ApprovalTimeout = timeout ?? TimeSpan.FromSeconds(30),
+			};
+		}
+
+		public Ask Single()
+		{
+			Assert.HasCount(1, Asks);
+			return Asks[0];
+		}
+
+		public void Answer(bool allow) => _held.SetResult(allow);
+
+		private async Task<bool> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
+		{
+			var ask = new Ask(CommandId: request.Command.Id, Arguments: request.Arguments, ClientName: request.ClientName, Token: cancellationToken);
+
+			lock (_asks)
+				_asks.Add(ask);
+
+			if (NeverAnswers)
+				await new TaskCompletionSource().Task;
+
+			if (Hold)
+				return await _held.Task.WaitAsync(cancellationToken);
+
+			return Decide(ask);
+		}
+
+		public sealed record Ask(string CommandId, System.Text.Json.JsonElement? Arguments, string ClientName, CancellationToken Token);
+	}
+}

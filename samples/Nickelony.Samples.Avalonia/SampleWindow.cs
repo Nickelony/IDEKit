@@ -103,6 +103,7 @@ internal sealed class SampleWindow : Window
 
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
+		Workbench.AgentBridge.ApproveAsync = ApproveAgentRunAsync;
 
 		Subscribe();
 
@@ -903,6 +904,24 @@ internal sealed class SampleWindow : Window
 			BorderThickness = new Thickness(left: 0, top: 1, right: 0, bottom: 0),
 			BorderBrush = Brushes.Gray,
 		};
+	}
+
+	private async Task<bool> ApproveAgentRunAsync(string command, string client, CancellationToken cancellationToken)
+	{
+		return await Dispatcher.UIThread.InvokeAsync(async () =>
+		{
+			var question = new SampleChoiceWindow(
+				"Agent bridge",
+				$"The agent client \"{client}\" (a name it chose) asks to run \"{command}\". Allow this command for the session?",
+				"_Allow",
+				"Refuse"
+			);
+
+			// The window closes itself when the bridge stops waiting, and a closed window answers null, which refuses.
+			using CancellationTokenRegistration registration = cancellationToken.Register(() => Dispatcher.UIThread.Post(question.Close));
+
+			return await question.ShowDialog<int?>(this) == 0;
+		});
 	}
 
 	private Task<SampleSaveDecision> DecideSaveAsync(SamplePane pane) => AskToSaveAsync($"Save the changes to {pane.Title}?", "_Save");

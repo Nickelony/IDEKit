@@ -64,6 +64,7 @@ public sealed class TypeNameGuardTests
 		("AutoClosingService", "Applies the auto-closing operation of the Editor package to an engine editor."),
 		("ClientLifetime", "Owns the cancellation token and the disposed state of one client."),
 		("ClientTeardown", "Runs the ordered shutdown of the collaborators of one client."),
+		("CommandMcpApprovalGate", "Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."),
 		("CompletionRequestGate", "Admits a completion decision only while its request generation is current."),
 
 		(

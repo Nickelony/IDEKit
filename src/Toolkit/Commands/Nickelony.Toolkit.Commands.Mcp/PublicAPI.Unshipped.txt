@@ -1,18 +1,38 @@
 #nullable enable
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Arguments.get -> System.Text.Json.JsonElement?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Arguments.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.ClientName.get -> string!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.ClientName.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Command.get -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Command.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.CommandMcpApprovalRequest(Nickelony.Toolkit.Commands.CommandDescriptor! Command, System.Text.Json.JsonElement? Arguments, string! ClientName) -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Deconstruct(out Nickelony.Toolkit.Commands.CommandDescriptor! Command, out System.Text.Json.JsonElement? Arguments, out string! ClientName) -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? other) -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpRelay
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServer
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApprovalTimeout.get -> System.TimeSpan
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApprovalTimeout.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveAsync.get -> System.Func<Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveAsync.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.CommandMcpServerOptions() -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? other) -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Instructions.get -> string?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Instructions.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.get -> int?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.init -> void
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.GetHashCode() -> int
+override Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.ToString() -> string!
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ToString() -> string!
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.operator !=(Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? right) -> bool
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.operator ==(Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest? right) -> bool
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpRelay.RunAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(string! name, Nickelony.Toolkit.Commands.CommandRunner! runner, System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, bool>! isExposed, Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServer!
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Default.get -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions!

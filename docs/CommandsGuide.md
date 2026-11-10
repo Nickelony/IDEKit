@@ -564,7 +564,8 @@ The text of an answer is written for an agent and may change in a minor release.
 stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed`, `Refused` or `TooLarge`.
 
 The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits them, and
-`describe_command` and `run_command` answer `Refused` with the reason, without starting the command. An interactive
+`describe_command` and `run_command` answer `Refused` with the reason, without starting the command, and so does a
+`run_command` that the host's approval refuses ([Ask the person first](#ask-the-person-first)). An interactive
 command needs a person who is not there, and a preset hides arguments that the agent can pass to the command itself, so
 the refusal of a preset names that command (`CommandDescriptor.PresetTargetId`) when the agent can run it. A
 `Query` stays available, because an agent reads one to see what it changed.
@@ -590,6 +591,45 @@ The bridge runs one command that changes state at a time across all sessions, so
 `Action` waits for the first, and a call canceled while it waits answers `Canceled`. A `Query` never waits, so an agent
 reads while an action works. The runner holds no queue, so a key press or a menu click during an agent's action still
 overlaps it.
+
+### Ask the person first
+
+Without an approval, any client that connects runs every command the rule exposes. A host that wants a person to decide
+sets `CommandMcpServerOptions.ApproveAsync`, a callback that receives a `CommandMcpApprovalRequest` (the command, the
+arguments of the call and the name the client gave itself) and returns `true` to allow the run or `false` to refuse it:
+
+```csharp
+var options = new CommandMcpServerOptions
+{
+    ApproveAsync = async (request, cancellationToken) =>
+    {
+        // The dialog is the host's own. It shows the title of the command and the client's claimed name, and the person decides.
+        return await ShowApprovalDialogAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken);
+    },
+    ApprovalTimeout = TimeSpan.FromMinutes(1),
+};
+```
+
+The policy is fixed, so an agent can expect it:
+
+- **Only `run_command` asks.** `list_commands` and `describe_command` change nothing and never ask. A command that the rule
+  rejects, an interactive command and a preset are refused before any question, so the person never sees them.
+- **A command is asked once for each session.** An allowance holds until the agent disconnects and covers every later
+  call for that command, with any arguments. Each session keeps its own allowances.
+- **Concurrent calls share a question.** A call for a command that is already being asked waits for that answer, and the
+  callback runs once. The arguments the callback sees are those of the call that raised the question.
+- **A refusal is never remembered.** A `false`, an answer that does not arrive within `ApprovalTimeout` (two minutes by
+  default) and a callback that throws all end the call as `Refused`, and the next call for the command asks again. The
+  text says so, and a thrown exception never reaches the agent.
+- **The wait is bounded even for a callback that ignores its token.** The token is canceled at the bound, when every call
+  that waits for the answer is canceled and when the session ends, so a dialog can close itself.
+- **The question comes before the turn of the actions.** A question nobody answers holds no other agent's action back.
+- **The server instructions name the policy** and the bound, so an agent waits for the person and does not retry
+  at once.
+
+The callback runs on a bridge thread, so a host that shows a dialog marshals to its UI thread. It shows
+`ClientName` as the claim of the client and never as proof of who asks: the client chooses it, and the bridge only cuts
+it to one short line.
 
 ### Connecting an agent
 
@@ -646,11 +686,16 @@ of the samples does, and take an optional version so an edit fails when the docu
   string and other private data out of the message of an exception it throws.
 - **What steers an agent.** An agent obeys what it reads, and a document, a command answer or a description can tell it
   to run something. A narrow reach is the defense, because a hostile text can ask only for what the rule exposes.
+- **What asks first.** With `ApproveAsync` set, a person answers for each command before the agent runs it for the first
+  time in a session, and the answer to a refusal or a missing answer is never remembered
+  ([Ask the person first](#ask-the-person-first)). The approval names a command and not a call, so it does not limit the
+  arguments, and a client name is a claim: an approval is as good as the dialog's text and the person reading it.
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
   machine cannot reach it. The pipe refuses other users (on Windows, apart from the Administrators group
   when the host is elevated), and the bridge refuses interactive commands and presets.
 - **What it does not stop.** A process of the same user, such as malware, can connect and run what an agent can, and
-  a token would not change that, because the same user can read the file that holds it.
+  a token would not change that, because the same user can read the file that holds it. An approval changes who decides
+  but not who can connect: a person who approves a command for a malicious client allows it.
 - **What to do about it.** Keep a command that must not run unattended out of the rule, or declare it `Interactive`.
 
 ## What stays out
