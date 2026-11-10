@@ -293,7 +293,11 @@ public sealed class ProjectReferenceGuardTests
 		List<string> violations =
 		[
 			.. changed
-				.Where(project => project.Name != bridgePackage && !ProjectGraph.ClosureOf(project.Name).Contains(bridgePackage))
+				.Where(project =>
+					project.Name != bridgePackage
+					&& !project.IsBenchmarkProject
+					&& !ProjectGraph.ClosureOf(project.Name).Contains(bridgePackage)
+				)
 				.Select(project => $"{project.RelativePath}: sets {pinning} and does not reference {bridgePackage}."),
 
 			.. changed
@@ -312,7 +316,7 @@ public sealed class ProjectReferenceGuardTests
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 				+ Environment.NewLine
-				+ "The MCP SDK needs a newer logging abstraction than the central pin holds. Only the bridge and its hosts turn pinning off, so the pins keep holding every other package."
+				+ "The MCP SDK needs a newer logging abstraction than the central pin holds. Only the bridge, its hosts and the benchmark project turn pinning off, so the pins keep holding every other package."
 		);
 	}
 

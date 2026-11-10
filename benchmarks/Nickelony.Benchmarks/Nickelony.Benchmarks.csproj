@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<OutputType>Exe</OutputType>		<IsPackable>false</IsPackable>
+		<OutputType>Exe</OutputType>
+		<IsPackable>false</IsPackable>
+		<!-- The project ships nothing, so an advisory in a BenchmarkDotNet dependency must not fail a build. -->
+		<NuGetAudit>false</NuGetAudit>
+		<!-- BenchmarkDotNet needs a newer Microsoft.CodeAnalysis.CSharp than the test-only version pinned centrally. -->
+		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
 		<!-- BenchmarkDotNet derives its runnable type from each benchmark class, so the classes are public (CA1515). -->
 		<NoWarn>$(NoWarn);CA1515</NoWarn>
 	</PropertyGroup>
