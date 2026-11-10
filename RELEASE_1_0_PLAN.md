@@ -52,6 +52,10 @@ and the executor writes the design into the guide that owns the topic.
 | D7 | INTEL-52 is split: document colors, linked editing and inline values come forward; monikers and notebook sync stay. | The first set changes what a person sees in the editor; the second has no host or server that asks. |
 | D8 | The diff and merge package (V2-6) comes forward into phase 5. | It is a new feature, not a split, and a diff view is an IDE staple; `LineDiffer` and a word diff are its base. |
 | D9 | REPO-10 (the 120-column documentation width) runs in phase 10 with the documentation pass. | The owner earmarked it for the cleanup pass. |
+| D10 | `DocumentUri` and `DocumentIdentityPolicy` live in `Nickelony.Toolkit.LocalPaths` (interim; owner may revisit). | The leaf owns `FileUriConversion` and every consumer references it; a leaf cannot reference another leaf. |
+| D11 | Virtual and remote document content is held by the host and synchronized straight to the provider; the store gets no per-scheme file system (interim). | Smaller, and a per-scheme file system stays additive. |
+| D12 | No case-sensitivity probe per volume; hosts declare volumes on `DocumentIdentityPolicy` (interim). | A probe is a file-system side effect that races. |
+| D13 | The Lua and Roslyn profiles keep `DocumentSchemes` at `file` until a real-server check passes (interim). | A server that mishandles `untitled:` stays safe until verified. |
 
 ## 4. Phases
 
@@ -96,7 +100,8 @@ and the executor writes the design into the guide that owns the topic.
 - [x] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
   phase 8 uses.
 - [x] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.
-- [ ] **0.9** Phase gate and Opus review.
+- [x] **0.9** Phase gate and Opus review.
+  Status: review fixes applied; gate at `7221f151`: 0 warnings, 15,436 passed, 0 failed, 57 skipped.
 
 ### Phase 1 - The 1.0 shape: every breaking change
 
