@@ -360,8 +360,9 @@ dotnet test  Nickelony.slnx
 ```
 
 The solution needs the .NET 10 SDK, because the WPF sample targets `net10.0-windows` and the `.slnx` format
-needs SDK 9.0.200 or later. The test projects of the `net8.0` packages also need the .NET 8 runtime. No
-`global.json` pins the SDK, so an SDK update never has to change a pin.
+needs SDK 9.0.200 or later. The test projects of the `net8.0` packages also need the .NET 8 runtime.
+`global.json` names the SDK and rolls forward within the feature bands of its major and minor version, so a
+newer installed band needs no change to it.
 
 The test suite covers all packages, plus opt-in integration tests that drive a real LuaLS or Roslyn language server
 process. Neither server is bundled, so those tests report inconclusive until `NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE`
