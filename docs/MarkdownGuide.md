@@ -190,7 +190,7 @@ A theme is a neutral value that can be constructed on any thread, and the engine
 it resolves to are created lazily on first use, so they are first materialized on the thread that renders
 with the theme.
 
-`MarkdownRenderOptions` controls scrolling, wheel chaining, content interaction (text selection and
+`MarkdownRenderOptions` controls scrolling, wide content, wheel chaining, content interaction (text selection and
 keyboard-reachable hyperlinks), code-block selection, hyperlink opening, highlighting aliases, and an
 optional logger. Assigned hyperlink scheme sets and alias maps are copied and frozen on assignment and
 always compared case-insensitively.
@@ -201,7 +201,8 @@ always compared case-insensitively.
   and a code block that exceeds `MaxVisibleCodeBlockLines` scrolls inside the block.
 - With it off, scroll bars and keyboard scrolling are unavailable, and vertical overflow is clipped at the theme
   limit.
-- Rendered content never scrolls horizontally: content wider than `MaxWidth` is clipped.
+- Rendered content scrolls horizontally only when `WideContent` asks for it, as [Wide content](#wide-content) says;
+  otherwise, content wider than `MaxWidth` is clipped.
 - A standalone editor from `CreateCodeBlockEditor` follows the same policy for its vertical scroll bar, so `false`
   leaves it unscrollable. The height clamp stays host-owned, because a standalone editor is not clamped.
 - Wheel chaining follows `AllowWheelChaining`, not this flag.
@@ -227,6 +228,32 @@ fixed and are not theme properties.
 
 Every table cell draws its border on all four sides, because a WPF `Table` cannot collapse borders and both
 bindings render one layout plan, so an interior grid line reads twice as thick as an outer edge.
+
+## Wide content
+
+Text wraps at the width it is given, and a table wraps the text of each cell inside its column, so most content
+fits `MaxWidth`. A table with many columns is the exception: its columns stop wrapping at a narrow width, and the
+rest is clipped. `MarkdownRenderOptions.WideContent` chooses what happens, and its `MarkdownWideContentMode` is an
+enum that can grow:
+
+| Strategy | What the host sees | Verdict |
+| --- | --- | --- |
+| Cap the columns | A cell shows part of its text | Rejected: it hides content |
+| Wrap inside the cell | Each cell wraps to its column | Always on; it cannot help a table with more columns than the width holds |
+| Scroll horizontally | Every column keeps a readable width and a scroll bar reaches the rest | Chosen as `ScrollHorizontally` |
+
+- **`Clip` is the default.** Content stays within `MaxWidth`, and what does not fit is clipped. A tooltip keeps
+  its size, and a document with a table that wraps no further still gets a viewer of the theme width.
+- **`ScrollHorizontally` widens the content.** It applies when the widest table needs more than a finite
+  `MaxWidth`, and a table needs a fixed width for each column. The content, prose included, takes that width, and
+  the viewer shows a horizontal scroll bar, so the host reads the rest by scrolling.
+- **`AllowScrolling = false` wins.** The viewer shows no scroll bar, and the wide content is clipped at `MaxWidth`.
+- **An unbounded `MaxWidth` has nothing to exceed**, so it never widens the content.
+- **The tree entry points carry the width.** `CreateContentTree` returns the document with `MinPageWidth` set in
+  WPF and the panel with a fixed `Width` in Avalonia, and the host's own container decides whether to scroll.
+
+`MarkdownRenderPlanner.GetRequiredWidth` computes the width from the render plan, so a host emitter reads the same
+number.
 
 ## Hyperlinks
 

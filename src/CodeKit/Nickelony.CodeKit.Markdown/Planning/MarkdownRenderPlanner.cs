@@ -50,6 +50,72 @@ public static class MarkdownRenderPlanner
 		return PlanBlocks(blocks: model.Blocks, theme, options, suppressVerticalSpacing: false);
 	}
 
+	/// <summary>Returns the width a document needs when its widest table does not fit the width limit of the theme.</summary>
+	/// <param name="plans">The plans of the top-level blocks, as <see cref="Plan"/> returned them.</param>
+	/// <param name="theme">The theme whose <see cref="MarkdownRenderTheme.MaxWidth"/> is the limit.</param>
+	/// <param name="options">The rendering options whose <see cref="MarkdownRenderOptions.WideContent"/> selects the strategy.</param>
+	/// <returns>
+	/// The width the widest table needs, including the margins of the quotes and lists around it, when that exceeds the limit
+	/// and <see cref="MarkdownRenderOptions.WideContent"/> is <see cref="MarkdownWideContentMode.ScrollHorizontally"/>; otherwise, <c>0</c>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="plans"/>, <paramref name="theme"/> or <paramref name="options"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// A table needs a fixed width for each column, so the width grows with its column count and the theme
+	/// limit never applies to it. An unbounded limit has nothing to exceed, so the result is then <c>0</c>. An emitter gives the content this width,
+	/// and the viewer scrolls to the part that the host leaves out.
+	/// </remarks>
+	public static double GetRequiredWidth(IReadOnlyList<MarkdownBlockPlan> plans, MarkdownRenderTheme theme, MarkdownRenderOptions options)
+	{
+		ArgumentNullException.ThrowIfNull(plans);
+		ArgumentNullException.ThrowIfNull(theme);
+		ArgumentNullException.ThrowIfNull(options);
+
+		if (options.WideContent != MarkdownWideContentMode.ScrollHorizontally || double.IsInfinity(theme.MaxWidth))
+			return 0.0;
+
+		double widest = GetWidestTable(plans, leadingWidth: 0.0);
+
+		return widest > theme.MaxWidth ? widest : 0.0;
+	}
+
+	// The width a table needs plus the horizontal room that the quotes and lists around it take.
+	private static double GetWidestTable(IReadOnlyList<MarkdownBlockPlan> plans, double leadingWidth)
+	{
+		double widest = 0.0;
+
+		foreach (MarkdownBlockPlan plan in plans)
+		{
+			double needed = plan switch
+			{
+				MarkdownTablePlan table => leadingWidth + table.Margin.Left + table.Margin.Right + (table.ColumnCount * MarkdownLayout.MinTableColumnWidth),
+
+				MarkdownQuotePlan quote => GetWidestTable(
+					quote.Blocks,
+
+					leadingWidth
+						+ quote.Margin.Left
+						+ quote.Margin.Right
+						+ quote.Padding.Left
+						+ quote.Padding.Right
+						+ quote.BorderThickness.Left
+						+ quote.BorderThickness.Right
+				),
+
+				MarkdownListPlan list => list.Items.Select(item => GetWidestTable(item.Blocks, leadingWidth + list.Margin.Left + list.Margin.Right + list.MarkerGap))
+					.DefaultIfEmpty(0.0)
+					.Max(),
+
+				_ => 0.0,
+			};
+
+			widest = Math.Max(widest, needed);
+		}
+
+		return widest;
+	}
+
 	private static List<MarkdownBlockPlan> PlanBlocks(
 		IReadOnlyList<MarkdownBlock> blocks,
 		MarkdownRenderTheme theme,

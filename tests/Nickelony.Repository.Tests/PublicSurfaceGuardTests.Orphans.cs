@@ -245,6 +245,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Markdown: MarkdownWideContentMode",
+			"scenario: A host that shows a document with wide tables in a viewer of finite width opts in to horizontal scrolling through MarkdownRenderOptions.WideContent (MarkdownGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
 			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsGuide)."
 		),

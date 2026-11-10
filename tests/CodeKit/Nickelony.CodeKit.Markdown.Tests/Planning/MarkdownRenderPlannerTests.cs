@@ -505,6 +505,83 @@ public sealed class MarkdownRenderPlannerTests
 		return new MarkdownList(isOrdered, StartIndex: 1, IsLoose: false, items);
 	}
 
+	[TestMethod]
+	public void GetRequiredWidth_ByDefault_IsZeroForATableWiderThanTheLimit()
+	{
+		MarkdownRenderTheme theme = s_theme with { MaxWidth = 300.0 };
+		Assert.AreEqual(0.0, GetRequiredWidth(theme, MarkdownRenderOptions.Default, WideTable(columnCount: 20)));
+	}
+
+	[TestMethod]
+	public void GetRequiredWidth_WhenScrolling_IsTheWidthOfTheColumnsOfATableWiderThanTheLimit()
+	{
+		MarkdownRenderTheme theme = s_theme with { MaxWidth = 300.0 };
+
+		double width = GetRequiredWidth(theme, ScrollingOptions, WideTable(columnCount: 20));
+
+		Assert.AreEqual(800.0, width, "Twenty columns of the minimum width.");
+	}
+
+	[TestMethod]
+	public void GetRequiredWidth_WhenScrolling_IsZeroForATableThatFitsTheLimit()
+	{
+		MarkdownRenderTheme theme = s_theme with { MaxWidth = 300.0 };
+		Assert.AreEqual(0.0, GetRequiredWidth(theme, ScrollingOptions, WideTable(columnCount: 7)));
+	}
+
+	[TestMethod]
+	public void GetRequiredWidth_WhenScrolling_IsZeroForAnUnboundedLimit()
+	{
+		MarkdownRenderTheme theme = s_theme with { MaxWidth = double.PositiveInfinity };
+		Assert.AreEqual(0.0, GetRequiredWidth(theme, ScrollingOptions, WideTable(columnCount: 200)));
+	}
+
+	[TestMethod]
+	public void GetRequiredWidth_WhenScrolling_AddsTheRoomOfTheQuotesAndListsAroundTheTable()
+	{
+		MarkdownRenderTheme theme = s_theme with { MaxWidth = 300.0 };
+		MarkdownTable table = WideTable(columnCount: 8);
+
+		double bare = GetRequiredWidth(theme, ScrollingOptions, table);
+		double inQuote = GetRequiredWidth(theme, ScrollingOptions, new MarkdownQuote([table]));
+		double inList = GetRequiredWidth(theme, ScrollingOptions, new MarkdownList(IsOrdered: false, StartIndex: 1, IsLoose: false, Items: [new MarkdownListItem([table])]));
+
+		Assert.AreEqual(320.0, bare);
+		Assert.IsGreaterThan(bare, inQuote);
+		Assert.IsGreaterThan(bare, inList);
+	}
+
+	[TestMethod]
+	public void GetRequiredWidth_WhenScrolling_TakesTheWidestTable()
+	{
+		MarkdownRenderTheme theme = s_theme with { MaxWidth = 300.0 };
+		Assert.AreEqual(1200.0, GetRequiredWidth(theme, ScrollingOptions, WideTable(columnCount: 9), WideTable(columnCount: 30), WideTable(columnCount: 12)));
+	}
+
+	[TestMethod]
+	public void GetRequiredWidth_NullArguments_Throw()
+	{
+		IReadOnlyList<MarkdownBlockPlan> plans = Plan();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => MarkdownRenderPlanner.GetRequiredWidth(null!, s_theme, MarkdownRenderOptions.Default));
+		Assert.ThrowsExactly<ArgumentNullException>(() => MarkdownRenderPlanner.GetRequiredWidth(plans, null!, MarkdownRenderOptions.Default));
+		Assert.ThrowsExactly<ArgumentNullException>(() => MarkdownRenderPlanner.GetRequiredWidth(plans, s_theme, null!));
+	}
+
+	private static readonly MarkdownRenderOptions ScrollingOptions = new() { WideContent = MarkdownWideContentMode.ScrollHorizontally };
+
+	private static double GetRequiredWidth(MarkdownRenderTheme theme, MarkdownRenderOptions options, params MarkdownBlock[] blocks)
+	{
+		return MarkdownRenderPlanner.GetRequiredWidth(
+			MarkdownRenderPlanner.Plan(new MarkdownDocumentModel(blocks), theme, options),
+			theme,
+			options
+		);
+	}
+
+	private static MarkdownTable WideTable(int columnCount) =>
+		Table(alignments: new MarkdownColumnAlignment?[columnCount], rows: [Row(isHeader: true, cellCount: columnCount)]);
+
 	private static IReadOnlyList<MarkdownBlockPlan> Plan(params MarkdownBlock[] blocks) => Plan(s_theme, blocks);
 
 	private static IReadOnlyList<MarkdownBlockPlan> Plan(MarkdownRenderTheme theme, params MarkdownBlock[] blocks) =>

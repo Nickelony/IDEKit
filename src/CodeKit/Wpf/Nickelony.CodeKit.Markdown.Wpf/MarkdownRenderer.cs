@@ -171,7 +171,8 @@ public static class MarkdownRenderer
 			FlowDirection = MarkdownFlowDirectionConversion.ToEngine(theme.FlowDirection),
 			IsToolBarVisible = false,
 			VerticalScrollBarVisibility = options.AllowScrolling ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled,
-			HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+			// A document that the emitter widened for a table scrolls to its right edge, while any other document wraps at the viewer width.
+			HorizontalScrollBarVisibility = options.AllowScrolling && document.MinPageWidth > 0.0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled,
 			HorizontalAlignment = HorizontalAlignment.Left,
 			IsSelectionEnabled = options.AllowContentInteraction,
 			Focusable = options.AllowContentInteraction,

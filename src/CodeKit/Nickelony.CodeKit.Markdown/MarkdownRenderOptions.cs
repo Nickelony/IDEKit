@@ -38,6 +38,23 @@ public sealed record MarkdownRenderOptions
 	/// </remarks>
 	public bool AllowScrolling { get; init; } = true;
 
+	/// <summary>
+	/// What rendered content does when a table needs more width than <see cref="MarkdownRenderTheme.MaxWidth"/>;
+	/// defaults to <see cref="MarkdownWideContentMode.Clip"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A table wraps its cells down to a narrow column before it needs more room, so only a table with many columns reaches the limit.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#wide-content">Markdown guide</see> owns the strategies
+	/// and the width a table needs.
+	/// </para>
+	/// <para>
+	/// <see cref="MarkdownWideContentMode.ScrollHorizontally"/> has an effect only while <see cref="AllowScrolling"/> is <see langword="true"/>
+	/// and the theme has a finite maximum width. The enum can grow, so a consumer that switches over it keeps a default branch.
+	/// </para>
+	/// </remarks>
+	public MarkdownWideContentMode WideContent { get; init; }
+
 	/// <summary>Indicates whether the created elements route mouse-wheel input; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
 	/// When <see langword="true"/>, a wheel over a scrollable code block moves the block before the viewer, and a wheel the viewer

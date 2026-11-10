@@ -1192,18 +1192,6 @@ reports no click, so the host hit-tests the margin to learn which line was press
 popup, add a menu interface that the presenter takes through a new option, with today's `ContextMenu` as the
 default, and a new margin event that reports the pressed indicator line.
 
-### EDITOR-28 - Wide rendered content is clipped
-**P3 · design**
-
-The viewer disables horizontal scrolling by design (the plain-text fallback relies on it to honor the theme
-width), so a table wider than the theme limit - or an unbreakable run WPF cannot wrap - is clipped with no way
-to scroll to it. Evaluate a strategy (table column caps, cell-level wrapping, or a horizontal scrollbar)
-before hosts render arbitrary wide content.
-
-Each changes what a host sees, so the choice is an enum-typed init-only
-member of `MarkdownRenderOptions` whose default keeps today's clipping. Its remarks say that the enum can grow, so a
-later strategy is a new member and not a second option.
-
 ### EDITOR-29 - Optional document cache
 **P4 · perf · measurement-gated**
 

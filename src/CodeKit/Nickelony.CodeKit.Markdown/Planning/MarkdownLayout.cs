@@ -19,6 +19,9 @@ internal static class MarkdownLayout
 	internal const double TableCellBorderThickness = 0.5;
 	internal const double TableCellHorizontalPadding = 6.0;
 	internal const double TableCellVerticalPadding = 2.0;
+
+	// The narrowest a table column is laid out when the table scrolls horizontally: wide enough for a short word beside the cell padding.
+	internal const double MinTableColumnWidth = 40.0;
 	internal const double ThematicBreakThickness = 1.0;
 	internal const double CodeBlockHorizontalPadding = 8.0;
 	internal const double CodeBlockVerticalPadding = 6.0;

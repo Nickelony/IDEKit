@@ -31,6 +31,8 @@ Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenHyperlink.get -> System.Fun
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenHyperlink.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedHyperlinkSchemes.get -> System.Collections.Generic.IReadOnlySet<string!>!
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedHyperlinkSchemes.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.WideContent.get -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.WideContent.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderPipeline
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.<Clone>$() -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
@@ -81,6 +83,9 @@ Nickelony.CodeKit.Markdown.MarkdownThickness.Right.get -> double
 Nickelony.CodeKit.Markdown.MarkdownThickness.Right.init -> void
 Nickelony.CodeKit.Markdown.MarkdownThickness.Top.get -> double
 Nickelony.CodeKit.Markdown.MarkdownThickness.Top.init -> void
+Nickelony.CodeKit.Markdown.MarkdownWideContentMode
+Nickelony.CodeKit.Markdown.MarkdownWideContentMode.Clip = 0 -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
+Nickelony.CodeKit.Markdown.MarkdownWideContentMode.ScrollHorizontally = 1 -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.MarkdownBlock() -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.MarkdownBlock(Nickelony.CodeKit.Markdown.Model.MarkdownBlock! original) -> void
@@ -740,6 +745,7 @@ static Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.operator !=(Nic
 static Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.operator !=(Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan? right) -> bool
+static Nickelony.CodeKit.Markdown.Planning.MarkdownRenderPlanner.GetRequiredWidth(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! plans, Nickelony.CodeKit.Markdown.MarkdownRenderTheme! theme, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options) -> double
 static Nickelony.CodeKit.Markdown.Planning.MarkdownRenderPlanner.Plan(Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel! model, Nickelony.CodeKit.Markdown.MarkdownRenderTheme! theme, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>!
 static Nickelony.CodeKit.Markdown.Planning.MarkdownSpanPlan.operator !=(Nickelony.CodeKit.Markdown.Planning.MarkdownSpanPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownSpanPlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownSpanPlan.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownSpanPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownSpanPlan? right) -> bool

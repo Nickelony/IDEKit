@@ -36,9 +36,17 @@ internal static class MarkdownPanelEmitter
 	)
 	{
 		StackPanel panel = CreateBasePanel(resources);
+		IReadOnlyList<MarkdownBlockPlan> plans = MarkdownRenderPlanner.Plan(model, resources.Theme, options);
 
-		foreach (MarkdownBlockPlan plan in MarkdownRenderPlanner.Plan(model, resources.Theme, options))
+		foreach (MarkdownBlockPlan plan in plans)
 			panel.Children.Add(EmitBlock(plan, resources, options, customHighlightingInstaller));
+
+		// A fixed width gives the blocks the room that a table needs when the theme limit leaves none, and the text wraps at it, because a
+		// scrolling viewer measures its content without a width limit.
+		double requiredWidth = MarkdownRenderPlanner.GetRequiredWidth(plans, resources.Theme, options);
+
+		if (requiredWidth > 0.0)
+			panel.Width = requiredWidth;
 
 		return panel;
 	}

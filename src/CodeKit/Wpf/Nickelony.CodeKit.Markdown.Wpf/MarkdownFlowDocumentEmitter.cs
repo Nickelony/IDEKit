@@ -76,9 +76,14 @@ internal static class MarkdownFlowDocumentEmitter
 	)
 	{
 		FlowDocument flowDocument = CreateBaseDocument(resources);
+		IReadOnlyList<MarkdownBlockPlan> plans = MarkdownRenderPlanner.Plan(model, resources.Theme, options);
 
-		foreach (MarkdownBlockPlan plan in MarkdownRenderPlanner.Plan(model, resources.Theme, options))
+		foreach (MarkdownBlockPlan plan in plans)
 			flowDocument.Blocks.Add(EmitBlock(plan, resources, options, customHighlightingInstaller));
+
+		// The document lays out at this width or wider, so a viewer that allows horizontal scrolling reaches the columns of a table that the
+		// theme limit leaves no room for.
+		flowDocument.MinPageWidth = MarkdownRenderPlanner.GetRequiredWidth(plans, resources.Theme, options);
 
 		return flowDocument;
 	}

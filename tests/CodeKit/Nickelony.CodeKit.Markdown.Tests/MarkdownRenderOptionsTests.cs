@@ -56,6 +56,10 @@ public sealed class MarkdownRenderOptionsTests
 	}
 
 	[TestMethod]
+	public void DefaultOptions_WideContent_ClipsAsBefore() =>
+		Assert.AreEqual(MarkdownWideContentMode.Clip, MarkdownRenderOptions.Default.WideContent);
+
+	[TestMethod]
 	public void DefaultOptions_AllowWheelChaining_DefaultsToTrue() => Assert.IsTrue(MarkdownRenderOptions.Default.AllowWheelChaining);
 
 	[TestMethod]
