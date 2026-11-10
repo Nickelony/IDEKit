@@ -136,10 +136,12 @@ internal sealed class SampleKeyBindings
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	/// <param name="shortcutText">The shortcut as typed, for example <c>Control+Shift+C</c>.</param>
 	/// <param name="takeOver">Whether the shortcut may take a chord over from another command, which the user confirmed.</param>
-	internal Task<string> RebindAsync(string commandId, string shortcutText, bool takeOver = false) =>
-		KeyChord.TryParse(shortcutText, out KeyChord chord)
+	internal Task<string> RebindAsync(string commandId, string shortcutText, bool takeOver = false)
+	{
+		return KeyChord.TryParse(shortcutText, out KeyChord chord)
 			? RebindAsync(commandId, chord, takeOver)
 			: Task.FromResult($"'{shortcutText}' is not a valid shortcut");
+	}
 
 	/// <summary>Binds a command to a chord, such as one recorded from a key press, and describes what happened.</summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
@@ -163,9 +165,11 @@ internal sealed class SampleKeyBindings
 	}
 
 	/// <summary>Gives a command its default bindings again, and describes what happened.</summary>
-	internal async Task<string> ResetAsync(string commandId) =>
-		DeclineRejected("The shortcuts were not reset.")
+	internal async Task<string> ResetAsync(string commandId)
+	{
+		return DeclineRejected("The shortcuts were not reset.")
 		?? Describe(await _service.ResetAsync(commandId), $"{commandId} has its default shortcut again");
+	}
 
 	/// <summary>Gives every command its default bindings again, and describes what happened.</summary>
 	internal async Task<string> ResetAllAsync() =>
