@@ -2,20 +2,25 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace Nickelony.Toolkit.Subprocess;
+namespace Nickelony.Toolkit.Subprocess.Windows;
 
 /// <summary>
-/// Wraps a Windows job object configured with <c>JobObjectLimitKillOnJobClose</c> so that any child processes assigned to it are forcibly terminated
-/// when the host application crashes or the last handle to the job is released.
+/// Wraps a Windows job object configured with <c>JobObjectLimitKillOnJobClose</c>, so that the processes assigned to it are forcibly terminated
+/// when the last handle to the job is released, including when the host application crashes.
 /// </summary>
 /// <remarks>
-/// The job is a best-effort lifetime guard for stranded child processes, so the children are terminated even when the host never runs
-/// its disposal path. The job handle is process-wide state shared by every caller: all child processes of one process are assigned to the same job
-/// object and the handle intentionally lives until the process ends. The failures are not shared state, because <see cref="Bind"/> reports
-/// each in the result of the call that met it, so one caller never silences another's failure.
+/// <para>
+/// A process that joins the job takes its later descendants into the job, so releasing the handle ends the whole tree that started
+/// after the assignment. A descendant that the process started before the assignment is not in the job.
+/// </para>
+/// <para>
+/// The job is created on the first assignment, and its handle is also released when the process ends. A failure is in the result of the call
+/// that met it: <see cref="TryAssign"/> reports a failure to create the job once and declines later calls without repeating it, so one caller
+/// never silences another's failure.
+/// </para>
 /// </remarks>
 [SupportedOSPlatform("windows")]
-internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
+public sealed class KillOnCloseJobObject : IDisposable
 {
 	private const uint JobObjectLimitKillOnJobClose = 0x2000;
 
@@ -27,13 +32,8 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 
 	private EventHandler? _processExitHandler;
 
-	internal WindowsJobObject() { }
-
-	/// <summary>The job object that every caller of the process shares.</summary>
-	/// <remarks>
-	/// Nothing disposes it, so its handle lives until the process ends. A test that needs a job of its own creates an instance.
-	/// </remarks>
-	internal static WindowsJobObject Instance { get; } = new();
+	/// <summary>Initializes a job object that creates its native job on the first assignment.</summary>
+	public KillOnCloseJobObject() { }
 
 	/// <summary>Releases the job handle, which terminates every process still assigned to the job (kill-on-close).</summary>
 	/// <remarks>
@@ -55,42 +55,56 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 		}
 	}
 
-	/// <summary>Tries to assign the supplied process to the shared kill-on-close Windows job object.</summary>
-	/// <param name="process">The process to attach.</param>
+	/// <summary>Assigns <paramref name="process"/> to the job, so the job ends it when the last handle to the job is released.</summary>
+	/// <param name="process">The process to assign.</param>
+	/// <param name="failure">
+	/// The failure of this call, or <see langword="null"/> when the call assigned nothing and met no failure of its own.
+	/// </param>
 	/// <returns>
-	/// <see cref="ChildProcessBindResult.Bound"/> after the assignment. A failure is in the result of the call
-	/// that met it: the call that could not create the job reports that, and every later call reports <see cref="ChildProcessBindResult.NotGuarded"/>
-	/// without repeating it, as it does after the job was disposed.
+	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>. A call after the job was disposed, or after an earlier call
+	/// could not create the job, returns <see langword="false"/> with no failure, because that earlier call reported it.
 	/// </returns>
-	public ChildProcessBindResult Bind(Process process)
+	/// <exception cref="ArgumentNullException"><paramref name="process"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The method never throws for a failed assignment. The operating system refuses, for example, a process that has already exited and a process
+	/// that already sits in a job that forbids nesting.
+	/// </remarks>
+	public bool TryAssign(Process process, out JobObjectFailure? failure)
 	{
+		ArgumentNullException.ThrowIfNull(process);
+
+		failure = null;
+
 		try
 		{
-			IntPtr jobHandle = EnsureJobHandle(out ChildProcessBindResult? initializationFailure);
+			IntPtr jobHandle = EnsureJobHandle(out failure);
 
 			if (jobHandle == IntPtr.Zero)
-				return initializationFailure ?? ChildProcessBindResult.NotGuarded;
+				return false;
 
 			if (!AssignProcessToJobObject(jobHandle, process.Handle))
 			{
 				int errorCode = Marshal.GetLastWin32Error();
 
 				// ERROR_ACCESS_DENIED is expected when the process is already inside an unbreakable job.
-				return Failed($"AssignProcessToJobObject failed with Win32 error {errorCode}.");
+				failure = Failed($"AssignProcessToJobObject failed with Win32 error {errorCode}.");
+
+				return false;
 			}
 
-			return ChildProcessBindResult.Bound;
+			return true;
 		}
 		catch (Exception exception)
 		{
-			return Failed("The process could not be bound to the kill-on-close job object.", exception);
+			failure = Failed("The process could not be bound to the kill-on-close job object.", exception);
+			return false;
 		}
 	}
 
-	/// <summary>Creates or returns the shared kill-on-close job-object handle.</summary>
+	/// <summary>Creates or returns the kill-on-close job-object handle.</summary>
 	/// <param name="failure">The failure of this call to create the job, or <see langword="null"/> when this call met none.</param>
-	/// <returns>The shared job handle, or <see cref="IntPtr.Zero"/> when initialization failed or the job was disposed.</returns>
-	private IntPtr EnsureJobHandle(out ChildProcessBindResult? failure)
+	/// <returns>The job handle, or <see cref="IntPtr.Zero"/> when initialization failed or the job was disposed.</returns>
+	private IntPtr EnsureJobHandle(out JobObjectFailure? failure)
 	{
 		failure = null;
 
@@ -164,17 +178,9 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 		}
 	}
 
-	private static ChildProcessBindResult Failed(string reason, Exception? exception = null)
-	{
-		return new()
-		{
-			Outcome = ChildProcessBindOutcome.Failed,
-			FailureReason = reason,
-			Exception = exception,
-		};
-	}
+	private static JobObjectFailure Failed(string reason, Exception? exception = null) => new() { Reason = reason, Exception = exception };
 
-	/// <summary>Closes the shared job handle, if one exists, and terminates every process still assigned to it.</summary>
+	/// <summary>Closes the job handle, if one exists, and terminates every process still assigned to it.</summary>
 	private void ReleaseJobHandle()
 	{
 		// Exchanging the field first makes the release idempotent: a repeated release (the process-exit handler and

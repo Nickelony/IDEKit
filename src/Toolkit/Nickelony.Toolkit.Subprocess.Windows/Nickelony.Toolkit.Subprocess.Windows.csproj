@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>A Windows job object that ends the processes assigned to it when its last handle is released, for a host that must not strand a child process; the Nickelony.Toolkit.Subprocess guard builds on it.</Description>
+		<PackageTags>job-object;windows;process;child-process;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+</Project>

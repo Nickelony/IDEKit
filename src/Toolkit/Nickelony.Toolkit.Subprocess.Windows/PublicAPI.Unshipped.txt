@@ -1,0 +1,18 @@
+#nullable enable
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.<Clone>$() -> Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure!
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Equals(Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure? other) -> bool
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Exception.get -> System.Exception?
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Exception.init -> void
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.JobObjectFailure() -> void
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Reason.get -> string!
+Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Reason.init -> void
+Nickelony.Toolkit.Subprocess.Windows.KillOnCloseJobObject
+Nickelony.Toolkit.Subprocess.Windows.KillOnCloseJobObject.Dispose() -> void
+Nickelony.Toolkit.Subprocess.Windows.KillOnCloseJobObject.KillOnCloseJobObject() -> void
+Nickelony.Toolkit.Subprocess.Windows.KillOnCloseJobObject.TryAssign(System.Diagnostics.Process! process, out Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure? failure) -> bool
+override Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.GetHashCode() -> int
+override Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.ToString() -> string!
+static Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.operator !=(Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure? left, Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure? right) -> bool
+static Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure.operator ==(Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure? left, Nickelony.Toolkit.Subprocess.Windows.JobObjectFailure? right) -> bool

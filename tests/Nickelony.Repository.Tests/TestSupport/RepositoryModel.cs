@@ -31,6 +31,7 @@ internal static class RepositoryModel
 		"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/",
 		"src/Toolkit/Nickelony.Toolkit.LocalPaths/",
 		"src/Toolkit/Nickelony.Toolkit.Subprocess/",
+		"src/Toolkit/Nickelony.Toolkit.Subprocess.Windows/",
 	];
 
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_projects = new(LoadProjects);

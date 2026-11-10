@@ -120,6 +120,7 @@ public sealed class TypeNameGuardTests
 		("RedrawGate", "Coalesces queued redraws with an interlocked flag."),
 		("RequestLifetime", "Owns the cancellation token and the disposed state of a feature's requests."),
 		("SessionTeardown", "Runs the ordered shutdown stages of a connection session."),
+		("WindowsChildProcessGuard", "Binds a child process to a kill-on-close job object, as the guard contract of the package does."),
 
 		(
 			"StartupCoordinator",

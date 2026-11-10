@@ -1949,20 +1949,6 @@ is a binary break of `IProcessRunner`, so the override goes on the request.
 
 Done when a per-call grace-period override exists as request members and a test covers it.
 
-### PROC-6 - Split `WindowsJobObject`
-**P3 · platform**
-
-Move the Windows job-object wrapper that the internal `WindowsJobObject` holds out of the neutral
-`Nickelony.Toolkit.Subprocess` package into a `Nickelony.Toolkit.Subprocess.Windows` (or shared platform) package.
-The new package cannot reference Subprocess, so it holds the wrapper without `IChildProcessLifetimeGuard` and
-`ChildProcessBindResult`, and Subprocess keeps that public interface and its Windows guard as a thin adapter over the
-wrapper. Subprocess keeps its default kill-on-close guard on Windows, so the new package is an implementation detail
-that Subprocess depends on, and a host sees the same guard and the same public surface without referencing it.
-
-Done when the Subprocess package compiles without the job-object wrapper, the Windows-only wrapper ships in a
-separate package that Subprocess references, and the Windows default guard is unchanged, covered by the Subprocess
-suite.
-
 ### PROC-7 - Non-Windows child-process lifetime guard
 **P3 · platform**
 

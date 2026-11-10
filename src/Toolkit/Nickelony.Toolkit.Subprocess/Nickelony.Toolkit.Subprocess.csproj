@@ -8,4 +8,8 @@
 	<ItemGroup>
 		<InternalsVisibleTo Include="Nickelony.Toolkit.Subprocess.Tests" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Subprocess.Windows\Nickelony.Toolkit.Subprocess.Windows.csproj" />
+	</ItemGroup>
 </Project>

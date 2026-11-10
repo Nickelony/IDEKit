@@ -110,7 +110,7 @@ a higher one does:
 - The quick-pick packages reference `Toolkit` packages only, and `Nickelony.Toolkit.QuickPick` takes
   `Nickelony.Toolkit.FuzzyMatching`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths` alone, so a
   command palette works in any application with no editor and no `CodeKit` package.
-- A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination, the
+- A package that serves one narrow job, such as the fuzzy matcher, the Windows job object, the async coordination, the
   local-path rules or the LSP message types, references nothing.
 - The language-server client takes the protocol package, the async coordination, the local-path rules and the
   process package, whose child-process lifetime guard binds the server process, and no other package.
@@ -336,7 +336,8 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   and `Nickelony.Toolkit.AsyncCoordination.Avalonia`. The editor bindings that need a dispatcher reference them, and a
   host with no code editor takes them alone, so the adapter exists once.
 - The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process, is in
-  `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`). The language-server
+  `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`), over the Windows job
+  object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract. The language-server
   client binds its server process through it, and any host that starts a helper process takes the package alone.
 
 A leaf holds one job, so a host takes it without the packages around it, and a package that needs the rule takes

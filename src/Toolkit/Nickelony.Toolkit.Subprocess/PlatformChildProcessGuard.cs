@@ -18,7 +18,7 @@ public static class PlatformChildProcessGuard
 {
 	/// <summary>The guard of the current platform.</summary>
 	public static IChildProcessLifetimeGuard Instance { get; } =
-		OperatingSystem.IsWindows() ? WindowsJobObject.Instance : NoOpChildProcessLifetimeGuard.Instance;
+		OperatingSystem.IsWindows() ? WindowsChildProcessGuard.Instance : NoOpChildProcessLifetimeGuard.Instance;
 
 	private sealed class NoOpChildProcessLifetimeGuard : IChildProcessLifetimeGuard
 	{

@@ -20,7 +20,7 @@ public sealed class PlatformChildProcessGuardTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void Instance_OnWindows_IsTheSharedJobObject() => Assert.AreSame(WindowsJobObject.Instance, PlatformChildProcessGuard.Instance);
+	public void Instance_OnWindows_IsTheSharedJobObject() => Assert.AreSame(WindowsChildProcessGuard.Instance, PlatformChildProcessGuard.Instance);
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
@@ -42,9 +42,9 @@ public sealed class PlatformChildProcessGuardTests
 	[Timeout(30_000, CooperativeCancellation = true)]
 	public void Bind_ReportsEachCallsFailureInItsOwnResult()
 	{
-		using var jobObject = new WindowsJobObject();
+		using var guard = new WindowsChildProcessGuard();
 
-		ChildProcessBindResult first = BindUnassociatedProcessHandle(jobObject);
+		ChildProcessBindResult first = BindUnassociatedProcessHandle(guard);
 
 		if (ReportsJobObjectInitializationFailure(first))
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the per-call reporting cannot be observed here.");
@@ -52,7 +52,7 @@ public sealed class PlatformChildProcessGuardTests
 		Assert.AreEqual(ChildProcessBindOutcome.Failed, first.Outcome, "The first caller's result must carry the failure.");
 		Assert.IsNotNull(first.FailureReason);
 
-		ChildProcessBindResult second = BindUnassociatedProcessHandle(jobObject);
+		ChildProcessBindResult second = BindUnassociatedProcessHandle(guard);
 
 		Assert.AreEqual(ChildProcessBindOutcome.Failed, second.Outcome, "A later caller's result must carry its own failure.");
 		Assert.IsNotNull(second.FailureReason);
@@ -64,9 +64,9 @@ public sealed class PlatformChildProcessGuardTests
 	[Timeout(30_000, CooperativeCancellation = true)]
 	public void Bind_ForAProcessWithNoHandle_ReportsTheException()
 	{
-		using var jobObject = new WindowsJobObject();
+		using var guard = new WindowsChildProcessGuard();
 
-		ChildProcessBindResult result = BindUnassociatedProcessHandle(jobObject);
+		ChildProcessBindResult result = BindUnassociatedProcessHandle(guard);
 
 		if (ReportsJobObjectInitializationFailure(result))
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the process handle is never read.");
@@ -83,12 +83,12 @@ public sealed class PlatformChildProcessGuardTests
 	[Timeout(60_000, CooperativeCancellation = true)]
 	public void Bind_ForAnExitedProcess_ReportsTheAssignmentFailureWithItsErrorCode()
 	{
-		using var jobObject = new WindowsJobObject();
+		using var guard = new WindowsChildProcessGuard();
 		using Process exited = StartShortChild();
 
 		Assert.IsTrue(exited.WaitForExit(30_000), "The short child must exit.");
 
-		ChildProcessBindResult result = jobObject.Bind(exited);
+		ChildProcessBindResult result = guard.Bind(exited);
 
 		if (ReportsJobObjectInitializationFailure(result))
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the assignment is never attempted.");
@@ -105,12 +105,12 @@ public sealed class PlatformChildProcessGuardTests
 	[Timeout(30_000, CooperativeCancellation = true)]
 	public void Bind_AfterDispose_AssignsNothing()
 	{
-		var jobObject = new WindowsJobObject();
+		var guard = new WindowsChildProcessGuard();
 
-		jobObject.Dispose();
+		guard.Dispose();
 
 		// An assignment would have failed for the unassociated handle and reported it; the disposed job never tried.
-		Assert.AreSame(ChildProcessBindResult.NotGuarded, BindUnassociatedProcessHandle(jobObject));
+		Assert.AreSame(ChildProcessBindResult.NotGuarded, BindUnassociatedProcessHandle(guard));
 	}
 
 	/// <summary>
@@ -122,13 +122,13 @@ public sealed class PlatformChildProcessGuardTests
 	[Timeout(60_000, CooperativeCancellation = true)]
 	public void Bind_AssignedProcess_IsTerminatedWhenTheJobHandleIsReleased()
 	{
-		using var jobObject = new WindowsJobObject();
+		using var guard = new WindowsChildProcessGuard();
 
 		using Process child = StartLongRunningChild();
 
 		try
 		{
-			ChildProcessBindResult result = jobObject.Bind(child);
+			ChildProcessBindResult result = guard.Bind(child);
 
 			if (result.Outcome == ChildProcessBindOutcome.Failed)
 			{
@@ -141,7 +141,7 @@ public sealed class PlatformChildProcessGuardTests
 			Assert.AreSame(ChildProcessBindResult.Bound, result);
 
 			// Releasing the job handle closes it; a process assigned to a kill-on-close job is terminated.
-			jobObject.Dispose();
+			guard.Dispose();
 
 			Assert.IsTrue(child.WaitForExit(10_000), "Closing the job handle must terminate the assigned process.");
 		}
@@ -155,10 +155,10 @@ public sealed class PlatformChildProcessGuardTests
 	/// <summary>
 	/// Passes the job object a handle that cannot be associated with a process, so the assignment fails without touching a real child.
 	/// </summary>
-	private static ChildProcessBindResult BindUnassociatedProcessHandle(WindowsJobObject jobObject)
+	private static ChildProcessBindResult BindUnassociatedProcessHandle(WindowsChildProcessGuard guard)
 	{
 		using var unassociated = new Process();
-		return jobObject.Bind(unassociated);
+		return guard.Bind(unassociated);
 	}
 
 	private static bool ReportsJobObjectInitializationFailure(ChildProcessBindResult result)

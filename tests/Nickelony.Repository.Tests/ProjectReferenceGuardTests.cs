@@ -53,7 +53,8 @@ public sealed class ProjectReferenceGuardTests
 			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
 		),
 
-		("Toolkit.Subprocess", []),
+		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
+		("Toolkit.Subprocess.Windows", []),
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
