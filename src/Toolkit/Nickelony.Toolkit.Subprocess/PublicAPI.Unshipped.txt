@@ -100,6 +100,8 @@ Nickelony.Toolkit.Subprocess.ProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess
 Nickelony.Toolkit.Subprocess.ProcessRunner.Start(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request) -> Nickelony.Toolkit.Subprocess.IProcessHandle!
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunnerOptions!
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.EndDescendantsWithRun.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.EndDescendantsWithRun.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.Equals(Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? other) -> bool
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.MaxCapturedCharactersPerStream.get -> int?
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.MaxCapturedCharactersPerStream.init -> void

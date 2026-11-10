@@ -16,6 +16,9 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	private readonly IProcessHandleFactory _handleFactory;
 	private readonly ProcessRunnerOptions _options;
 
+	// The options of a handle that the caller drives: a descendant scope would end the process when the caller disposes the handle.
+	private readonly ProcessRunnerOptions _startOptions;
+
 	/// <param name="options">The run options; <see langword="null"/> takes <see cref="ProcessRunnerOptions.Default"/>.</param>
 	public ProcessRunner(ProcessRunnerOptions? options = null)
 		: this(new ProcessHandleFactory(), options) { }
@@ -24,6 +27,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	{
 		_handleFactory = handleFactory;
 		_options = options ?? ProcessRunnerOptions.Default;
+		_startOptions = _options.EndDescendantsWithRun ? _options with { EndDescendantsWithRun = false } : _options;
 	}
 
 	/// <inheritdoc/>
@@ -38,7 +42,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		if (request.UseShellExecute)
 			throw new ArgumentException("Shell execution does not produce a process handle; use Run or RunAsync.", nameof(request));
 
-		return _handleFactory.Create(request, _options) ?? throw new InvalidOperationException("The process could not be started.");
+		return _handleFactory.Create(request, _startOptions, out _) ?? throw new InvalidOperationException("The process could not be started.");
 	}
 
 	/// <inheritdoc/>
@@ -57,10 +61,11 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 			return new ProcessRunResult { Outcome = ProcessRunOutcome.CanceledBeforeStart };
 
 		IProcessHandle? created;
+		IDisposable? descendantScope;
 
 		try
 		{
-			created = _handleFactory.Create(request, _options);
+			created = _handleFactory.Create(request, _options, out descendantScope);
 		}
 		catch (Win32Exception exception)
 		{
@@ -71,6 +76,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		}
 
 		using IProcessHandle? process = created;
+		using IDisposable? descendants = descendantScope;
 
 		if (process is null)
 		{
@@ -104,6 +110,9 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 
 			throw;
 		}
+
+		// Descendants end before the capture, so a detached one that holds a redirected pipe cannot make the output unavailable.
+		descendants?.Dispose();
 
 		string? standardOutput = null;
 		string? standardError = null;

@@ -1,12 +1,16 @@
 using System.Diagnostics;
+using System.Runtime.Versioning;
+using Nickelony.Toolkit.Subprocess.Windows;
 
 namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>Builds a <see cref="ProcessStartInfo"/> from a <see cref="ProcessRunRequest"/> and starts the process.</summary>
 internal sealed class ProcessHandleFactory : IProcessHandleFactory
 {
-	public IProcessHandle? Create(ProcessRunRequest request, ProcessRunnerOptions options)
+	public IProcessHandle? Create(ProcessRunRequest request, ProcessRunnerOptions options, out IDisposable? descendantScope)
 	{
+		descendantScope = null;
+
 		var startInfo = new ProcessStartInfo
 		{
 			FileName = request.FileName,
@@ -31,10 +35,12 @@ internal sealed class ProcessHandleFactory : IProcessHandleFactory
 		if (process is null)
 			return null;
 
-		// A handle that cannot be constructed must not leak the Process object: it is disposed before the
+		// A handle that cannot be constructed must not leak the Process object or the scope: both are disposed before the
 		// construction failure reaches the caller.
 		try
 		{
+			descendantScope = options.EndDescendantsWithRun && OperatingSystem.IsWindows() ? BindDescendantScope(process) : null;
+
 			return new ProcessHandle(
 				process,
 				redirectStandardOutput: request.RedirectStandardOutput,
@@ -44,8 +50,26 @@ internal sealed class ProcessHandleFactory : IProcessHandleFactory
 		}
 		catch
 		{
+			descendantScope?.Dispose();
+			descendantScope = null;
 			process.Dispose();
+
 			throw;
 		}
+	}
+
+	// The process joins a job that nothing else shares, so the job ends it and every descendant that it starts after the
+	// assignment when the scope is disposed. The assignment is best effort: a refusal leaves the run unbound.
+	[SupportedOSPlatform("windows")]
+	private static KillOnCloseJobObject? BindDescendantScope(Process process)
+	{
+		var job = new KillOnCloseJobObject();
+
+		if (job.TryAssign(process, out _))
+			return job;
+
+		job.Dispose();
+
+		return null;
 	}
 }

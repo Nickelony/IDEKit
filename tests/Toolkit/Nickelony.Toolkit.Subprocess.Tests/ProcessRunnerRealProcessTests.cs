@@ -516,6 +516,120 @@ public sealed class ProcessRunnerRealProcessTests
 		}
 	}
 
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(60_000, CooperativeCancellation = true)]
+	public async Task RunAsync_WithEndDescendantsWithRun_EndsADescendantThatOutlivesItsParent()
+	{
+		string startedMarkerPath = CreateMarkerPath("detached_started");
+		string finishedMarkerPath = CreateMarkerPath("detached_finished");
+
+		try
+		{
+			var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+
+			ProcessRunResult result = await runner.RunAsync(
+				TestRequests.Default with
+				{
+					FileName = TestCommands.ShellFileName,
+					RawArguments = TestCommands.StartDetachedGrandchildAndExit(s_descendantWorkDelay, startedMarkerPath, finishedMarkerPath),
+				},
+
+				TestContext.CancellationToken
+			);
+
+			Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+
+			bool survived = await TestPolling.ForConditionAsync(() => File.Exists(finishedMarkerPath), s_descendantWorkDelay + s_descendantStartDeadline);
+
+			Assert.IsFalse(survived, "The descendant outlived the run.");
+		}
+		finally
+		{
+			DeleteMarkerQuietly(startedMarkerPath);
+			DeleteMarkerQuietly(finishedMarkerPath);
+		}
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(60_000, CooperativeCancellation = true)]
+	public async Task RunAsync_WithoutEndDescendantsWithRun_LeavesADescendantThatOutlivesItsParentRunning()
+	{
+		string startedMarkerPath = CreateMarkerPath("kept_started");
+		string finishedMarkerPath = CreateMarkerPath("kept_finished");
+
+		try
+		{
+			ProcessRunResult result = await new ProcessRunner().RunAsync(
+				TestRequests.Default with
+				{
+					FileName = TestCommands.ShellFileName,
+					RawArguments = TestCommands.StartDetachedGrandchildAndExit(s_descendantWorkDelay, startedMarkerPath, finishedMarkerPath),
+				},
+
+				TestContext.CancellationToken
+			);
+
+			Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+
+			await TestPolling.UntilAsync(
+				() => File.Exists(finishedMarkerPath),
+				s_descendantWorkDelay + s_descendantStartDeadline,
+				"The unbound descendant did not complete, so the test cannot tell it from a reaped one."
+			);
+		}
+		finally
+		{
+			DeleteMarkerQuietly(startedMarkerPath);
+			DeleteMarkerQuietly(finishedMarkerPath);
+		}
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(60_000, CooperativeCancellation = true)]
+	public async Task RunAsync_WithEndDescendantsWithRun_CapturesOutputThatADetachedDescendantHeldOpen()
+	{
+		var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+
+		ProcessRunResult result = await runner.RunAsync(
+			TestRequests.Default with
+			{
+				FileName = TestCommands.ShellFileName,
+				RawArguments = TestCommands.StartAndDetachBackgroundChildAfterBinding(TimeSpan.FromSeconds(30)),
+				RedirectStandardOutput = true,
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.IsNotNull(result.StandardOutput, "Ending the descendant must close the pipe it held, so the capture completes.");
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public async Task RunAsync_WithEndDescendantsWithRun_OnOtherPlatforms_RunsAsWithoutIt()
+	{
+		var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+
+		ProcessRunResult result = await runner.RunAsync(
+			TestRequests.Default with
+			{
+				FileName = TestCommands.ShellFileName,
+				RawArguments = TestCommands.Echo("no job object"),
+				RedirectStandardOutput = true,
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.AreEqual("no job object", result.StandardOutput?.Trim());
+	}
+
 	/// <summary>Creates an absolute path that names nothing.</summary>
 	/// <returns>A path under the temporary folder that does not exist.</returns>
 	private static string MissingPath() => Path.Combine(Path.GetTempPath(), "NickelonyProcessesMissing_" + Guid.NewGuid().ToString("N"));

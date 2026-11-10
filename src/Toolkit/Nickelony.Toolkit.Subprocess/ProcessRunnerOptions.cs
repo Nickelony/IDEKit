@@ -76,6 +76,26 @@ public sealed record ProcessRunnerOptions
 					: value;
 	}
 
+	/// <summary>
+	/// Whether a run ends the descendants of its process when the run ends; defaults to <see langword="false"/>, which leaves a descendant
+	/// that outlives its parent running.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A detached descendant can outlive the run and keep the redirected pipes open, so the output reports as unavailable
+	/// after the output-drain grace period. With this option the runner ends the descendants as soon as the process has exited or been terminated,
+	/// before it reads the output, so the pipes close and the capture completes. A descendant therefore loses any output it would still have written.
+	/// </para>
+	/// <para>
+	/// The option applies to <see cref="ProcessRunner.Run"/> and <see cref="ProcessRunner.RunAsync"/>, and not to <see cref="ProcessRunner.Start"/>,
+	/// whose caller drives the lifetime. It takes effect on Windows, where the runner puts the process in a job
+	/// object of its own; a descendant that the process started before the assignment is not in the job, and the run proceeds without the job
+	/// when the operating system refuses the assignment. On other platforms the option has no effect. The job also ends a process whose termination
+	/// the run could not confirm.
+	/// </para>
+	/// </remarks>
+	public bool EndDescendantsWithRun { get; init; }
+
 	/// <summary>The options with every member at its default; a host overrides only the members it needs with a <c>with</c> expression.</summary>
 	public static ProcessRunnerOptions Default { get; } = new();
 

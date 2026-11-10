@@ -1903,20 +1903,17 @@ the control, and a repeat that follows a press in the same window is still consu
 
 ## Nickelony.Toolkit.Subprocess
 
-### PROC-1 - Descendant lifetime binding
-**P3 · feature**
+### PROC-1 - Descendant lifetime binding on POSIX
+**P4 · platform · trigger-gated**
 
-A detached descendant can outlive a run and hold the redirected pipes (the capture is bounded; the descendant
-remains). `PlatformChildProcessGuard` of this package binds a child to the host's lifetime with one shared job
-object, which ends a descendant only when the host exits. Ending the tree with the run takes a guard whose job
-the run owns and closes, plus a POSIX process-group story if a host needs a guaranteed reap.
+`ProcessRunnerOptions.EndDescendantsWithRun` ends the descendants of a run on Windows through a job object of the
+run's own and has no effect on Linux and macOS, where a detached descendant outlives the run and holds the redirected
+pipes. A guaranteed reap there takes a process group of the run's own, which `Process.Start` cannot set, so the runner
+would launch through a helper that calls `setsid`. Trigger: a host that runs a tool with detached descendants on
+Linux or macOS and needs the output of the run at once.
 
-The runner binds the
-child tree of a run through an `IChildProcessLifetimeGuard` of that kind. A reaped child tree changes what a run
-does, so the binding is an opt-in init-only option of `ProcessRunnerOptions` whose default keeps today's behavior.
-
-Done when a grandchild process started by a run with the option set ends with that run, and a run without it
-is unchanged, covered by a test on Windows.
+Done when a grandchild started by a run with the option set ends with that run on Linux and macOS, covered by a test
+on each.
 
 ### PROC-2 - Streaming seam for captured output
 **P3 · feature**

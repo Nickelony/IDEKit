@@ -45,7 +45,9 @@ piping or streaming; an interactive or streaming process is out of scope.
 
 Capture is bounded and can fail. After the exit is observed, the capture waits a bounded grace period for the
 pipes to close. It reports the text as unavailable when a descendant keeps them open or the capture fails,
-including a configured encoding that rejects a captured byte sequence.
+including a configured encoding that rejects a captured byte sequence. A host that runs a tool which starts
+detached descendants sets `EndDescendantsWithRun` so the descendants end first, as
+[Ending descendants with a run](#ending-descendants-with-a-run) describes.
 
 A byte-order mark at the start of a redirected stream is not part of the captured text. The reader that the
 runtime attaches to the pipe consumes the mark and decodes with the encoding the mark names, so a UTF-8 or
@@ -61,6 +63,26 @@ whose output can pass the default and needs all of it removes the bound.
 Each redirected stream is drained until the child closes it, so a quiet child keeps its drain pending while the process runs.
 The runtime's redirected pipes are synchronous, so each pending drain parks one thread-pool thread for as long
 as the child is quiet. A host that runs many quiet children at once pays for those threads.
+
+## Ending descendants with a run
+
+A tool can start a descendant that outlives it and keeps the redirected pipes open, so the run reports its output as
+unavailable and the descendant runs on. `ProcessRunnerOptions.EndDescendantsWithRun` ends it:
+
+```csharp
+var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+```
+
+On Windows the runner puts each process of `Run` and `RunAsync` in a job object of its own and releases the job once the
+process has exited or been terminated, before it reads the output. The operating system then ends every descendant that
+the process started after the assignment, so the pipes close and the capture completes. A descendant therefore loses
+output it would still have written.
+
+- The option does not apply to `Start`, whose caller drives the lifetime.
+- A descendant that the process started before the runner assigned it to the job is not in the job.
+- The run proceeds without the job when the operating system refuses the assignment.
+- The job also ends a process whose termination the run could not confirm.
+- On other platforms the option has no effect.
 
 ## Request validation
 
@@ -146,8 +168,8 @@ already exited, and the process runs unguarded. A host that owns a container or 
 
 ## Options
 
-`ProcessRunnerOptions` holds the termination-confirmation and output-drain grace periods and the per-stream
-capture bound, and the type documents their defaults and the cost of a shorter period.
+`ProcessRunnerOptions` holds the termination-confirmation and output-drain grace periods, the per-stream
+capture bound and `EndDescendantsWithRun`, and the type documents their defaults and the cost of a shorter period.
 
 ## Cancellation
 

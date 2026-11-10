@@ -55,6 +55,28 @@ internal static class TestCommands
 		IsWindows ? $"/c start /b ping -n {PingCount(duration)} 127.0.0.1" : $"-c \"sleep {Seconds(duration)} &\"";
 
 	/// <summary>
+	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, and then starts a background child that
+	/// inherits the redirected pipes and exits immediately itself.
+	/// </summary>
+	public static string StartAndDetachBackgroundChildAfterBinding(TimeSpan duration) =>
+		IsWindows ? $"/c ping -n 2 127.0.0.1 > NUL & start /b ping -n {PingCount(duration)} 127.0.0.1" : $"-c \"sleep 1; sleep {Seconds(duration)} &\"";
+
+	/// <summary>
+	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, then starts a background descendant and
+	/// exits at once. The descendant records its start, waits for the given work duration, and then records its completion, so a caller can prove
+	/// that the descendant never completed.
+	/// </summary>
+	/// <param name="workDuration">The descendant's work delay before it records its completion.</param>
+	/// <param name="startedMarkerPath">The file the descendant creates when it starts.</param>
+	/// <param name="finishedMarkerPath">The file the descendant creates when its work completes.</param>
+	public static string StartDetachedGrandchildAndExit(TimeSpan workDuration, string startedMarkerPath, string finishedMarkerPath)
+	{
+		return IsWindows
+			? $"/c ping -n 2 127.0.0.1 > NUL & start /b powershell -NoProfile -Command \"Set-Content -LiteralPath '{startedMarkerPath}' -Value 1; Start-Sleep -Seconds {Seconds(workDuration)}; Set-Content -LiteralPath '{finishedMarkerPath}' -Value 1\""
+			: $"-c \"sleep 1; (echo 1 > '{startedMarkerPath}'; sleep {Seconds(workDuration)}; echo 1 > '{finishedMarkerPath}') &\"";
+	}
+
+	/// <summary>
 	/// Builds a command that starts a background descendant process and then keeps the launched shell alive. The descendant records
 	/// its start at once, waits for the given work duration, and then records its completion, so a caller that terminates the whole process tree
 	/// can prove the descendant never completed.

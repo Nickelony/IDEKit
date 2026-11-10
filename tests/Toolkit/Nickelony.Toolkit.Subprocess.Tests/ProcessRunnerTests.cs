@@ -774,6 +774,84 @@ public sealed class ProcessRunnerTests
 		Assert.AreSame(ProcessRunnerOptions.Default, handleFactory.LastOptions);
 	}
 
+	[TestMethod]
+	public void Run_WithEndDescendantsWithRun_PassesTheOptionToTheHandleFactory()
+	{
+		var handleFactory = new FakeProcessHandleFactory(_ => new FakeProcessHandle());
+		var options = new ProcessRunnerOptions { EndDescendantsWithRun = true };
+
+		new ProcessRunner(handleFactory, options).Run(TestRequests.Default, TestContext.CancellationToken);
+
+		Assert.AreSame(options, handleFactory.LastOptions);
+	}
+
+	[TestMethod]
+	public void Start_WithEndDescendantsWithRun_AsksTheHandleFactoryForNoScope()
+	{
+		var handleFactory = new FakeProcessHandleFactory(_ => new FakeProcessHandle());
+		var options = new ProcessRunnerOptions { EndDescendantsWithRun = true, MaxCapturedCharactersPerStream = 7 };
+
+		new ProcessRunner(handleFactory, options).Start(TestRequests.Default);
+
+		Assert.IsNotNull(handleFactory.LastOptions);
+		Assert.IsFalse(handleFactory.LastOptions.EndDescendantsWithRun);
+		Assert.AreEqual(7, handleFactory.LastOptions.MaxCapturedCharactersPerStream);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_DescendantScope_EndsBeforeTheOutputIsRead()
+	{
+		var handle = new FakeProcessHandle { StandardOutputText = "output" };
+		var scope = new RecordingScope(() => handle.StandardOutputReadCalls);
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle) { DescendantScope = scope });
+
+		ProcessRunResult result = await runner.RunAsync(
+			TestRequests.Default with
+			{
+				RedirectStandardOutput = true,
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual("output", result.StandardOutput);
+		Assert.IsTrue(scope.Disposed);
+		Assert.AreEqual(0, scope.OutputReadsAtDispose, "The scope must end before the runner reads the captured output.");
+	}
+
+	[TestMethod]
+	public async Task RunAsync_DescendantScope_EndsAfterATimeoutTerminatedTheProcess()
+	{
+		var handle = new FakeProcessHandle { ExitsImmediately = false };
+		var scope = new RecordingScope(() => handle.StandardOutputReadCalls);
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle) { DescendantScope = scope });
+
+		ProcessRunResult result = await runner.RunAsync(
+			TestRequests.Default with
+			{
+				Timeout = TimeSpan.FromMilliseconds(50),
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(ProcessRunOutcome.TimedOut, result.Outcome);
+		Assert.AreEqual(1, handle.KillEntireProcessTreeCalls);
+		Assert.IsTrue(scope.Disposed);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_DescendantScope_EndsWhenTheWaitFails()
+	{
+		var handle = new FakeProcessHandle { ExitsImmediately = false, OnWaitForExitAsync = () => throw new InvalidOperationException("The wait failed.") };
+		var scope = new RecordingScope(() => handle.StandardOutputReadCalls);
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle) { DescendantScope = scope });
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => runner.RunAsync(TestRequests.Default, TestContext.CancellationToken));
+
+		Assert.IsTrue(scope.Disposed);
+	}
+
 	private static IEnumerable<object[]> CaptureFaults()
 	{
 		yield return [new IOException("The pipe has been ended.")];
@@ -791,4 +869,25 @@ public sealed class ProcessRunnerTests
 	public static string FaultDisplayName(MethodInfo methodInfo, object[] values) => $"{methodInfo.Name} ({values[0].GetType().Name})";
 
 	public required TestContext TestContext { get; set; }
+
+	private sealed class RecordingScope : IDisposable
+	{
+		private readonly Func<int> _outputReads;
+
+		public RecordingScope(Func<int> outputReads) => _outputReads = outputReads;
+
+		public bool Disposed { get; private set; }
+
+		/// <summary>The output reads that had started when the scope was first disposed.</summary>
+		public int OutputReadsAtDispose { get; private set; }
+
+		public void Dispose()
+		{
+			if (Disposed)
+				return;
+
+			Disposed = true;
+			OutputReadsAtDispose = _outputReads();
+		}
+	}
 }

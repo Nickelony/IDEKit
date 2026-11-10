@@ -13,11 +13,16 @@ internal sealed class FakeProcessHandleFactory : IProcessHandleFactory
 
 	public int CreateCalls { get; private set; }
 
-	public IProcessHandle? Create(ProcessRunRequest request, ProcessRunnerOptions options)
+	/// <summary>The scope that every created handle hands out, or <see langword="null"/> for a factory that binds no descendants.</summary>
+	public IDisposable? DescendantScope { get; init; }
+
+	public IProcessHandle? Create(ProcessRunRequest request, ProcessRunnerOptions options, out IDisposable? descendantScope)
 	{
 		CreateCalls++;
 		LastRequest = request;
 		LastOptions = options;
+
+		descendantScope = DescendantScope;
 
 		return _start(request);
 	}
