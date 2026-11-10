@@ -27,10 +27,17 @@ public class KeyBindingDispatchBenchmarks
 		_boundStroke = KeyBindingWorkloads.DefaultChord(0).Strokes[0];
 		_unboundStroke = KeyBindingWorkloads.UnboundChord(0).Strokes[0];
 
-		KeyChord chord = KeyBindingWorkloads.DefaultChord(CommandCount - 1);
+		KeyChord chord = KeyBindingWorkloads.DefaultChord(KeyBindingWorkloads.TwoStrokeCommandIndex);
+
+		KeyBindingWorkloads.Require(chord.Strokes.Length == 2, "the chord of the two-stroke benchmark has two strokes");
 
 		_chordFirstStroke = chord.Strokes[0];
-		_chordSecondStroke = chord.Strokes.Length > 1 ? chord.Strokes[1] : chord.Strokes[0];
+		_chordSecondStroke = chord.Strokes[1];
+
+		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_boundStroke, context: null) == KeyStrokeDispatchOutcome.Dispatched, "a bound stroke dispatches");
+		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_unboundStroke, context: null) == KeyStrokeDispatchOutcome.NotHandled, "an unbound stroke is not handled");
+		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_chordFirstStroke, context: null) == KeyStrokeDispatchOutcome.Pending, "the first stroke of a chord is pending");
+		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_chordSecondStroke, context: null) == KeyStrokeDispatchOutcome.Dispatched, "the second stroke dispatches the chord");
 	}
 
 	[Benchmark]

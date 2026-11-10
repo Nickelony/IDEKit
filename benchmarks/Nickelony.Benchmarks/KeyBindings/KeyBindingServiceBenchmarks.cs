@@ -34,7 +34,13 @@ public class KeyBindingServiceBenchmarks
 		_alternatingBindings = [[KeyBindingWorkloads.UnboundChord(0)], [KeyBindingWorkloads.UnboundChord(1)]];
 
 		// The first stroke of a two-stroke chord, which is a prefix of every chord that starts with it.
-		_prefixOfOtherChords = [new KeyChord(KeyBindingWorkloads.DefaultChord(CommandCount - 1).Strokes[0])];
+		_prefixOfOtherChords = [new KeyChord(KeyBindingWorkloads.DefaultChord(KeyBindingWorkloads.TwoStrokeCommandIndex).Strokes[0])];
+
+		string command = KeyBindingWorkloads.CommandId(0);
+
+		KeyBindingWorkloads.Require(_service.Validate(command, _freeChord) == KeyBindingOutcome.Succeeded, "a free chord validates");
+		KeyBindingWorkloads.Require(_service.Validate(command, _ownedChord) == KeyBindingOutcome.Conflict, "an owned chord conflicts");
+		KeyBindingWorkloads.Require(_service.Validate(command, _prefixOfOtherChords) == KeyBindingOutcome.PrefixConflict, "a prefix chord conflicts as a prefix");
 	}
 
 	[Benchmark]
