@@ -59,7 +59,7 @@ internal static class TestWindowActivation
 	private static bool s_isSending;
 
 	// The procedure that each held window had before the helper installed its own, by window handle. A handle is in the table from before the
-	// helper's procedure is installed until that procedure is taken off the window, so every message the procedure receives finds its entry.
+	// helper's procedure is installed until that procedure is taken off the window or the window is destroyed, so every message the procedure receives finds its entry.
 	private static readonly ConcurrentDictionary<IntPtr, IntPtr> s_procedures = new();
 
 	private delegate IntPtr WindowProcedure(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
@@ -139,13 +139,15 @@ internal static class TestWindowActivation
 			source.Disposed += (_, _) => ReleaseProcedure(handle, installed);
 	}
 
+	// The entry goes only once the previous procedure is back on the window. While another procedure sits on top, or the restore fails, the
+	// helper's procedure stays in the chain and keeps its entry, which DropForeignDismissal removes when the window is destroyed.
 	private static void ReleaseProcedure(IntPtr handle, IntPtr installed)
 	{
-		if (!s_procedures.TryRemove(handle, out IntPtr previous))
+		if (!s_procedures.TryGetValue(handle, out IntPtr previous) || GetWindowLongPtr(handle, WindowProcedureIndex) != installed)
 			return;
 
-		if (GetWindowLongPtr(handle, WindowProcedureIndex) == installed)
-			SetWindowLongPtr(handle, WindowProcedureIndex, previous);
+		if (SetWindowLongPtr(handle, WindowProcedureIndex, previous) != IntPtr.Zero)
+			s_procedures.TryRemove(handle, out _);
 	}
 
 	// The deactivation can arrive while WPF still creates the popup window, before the helper's procedure is on it, so the helper drops the close
