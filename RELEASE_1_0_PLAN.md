@@ -110,8 +110,10 @@ Lsp:
 - [ ] **1.1 (PROVIDER-18)** Document identity beyond the local path: untitled, virtual and remote documents,
   and a case policy per volume. The largest item of the plan; design it in `docs/ProviderInternals.md` first.
   Status: C0 (`f76f3b61`, the design in `docs/ProviderInternals.md`) and C1 (`feee7a6c`, `DocumentUri`,
-  `DocumentIdentityPolicy` and `DocumentUriComparer` in `Nickelony.Toolkit.LocalPaths`, additive, with rows in
-  `PublicSurfaceGuardTests.Orphans.cs` that C2a removes once a consumer names the types) landed; C2a to C8 are open.
+  `DocumentIdentityPolicy` and `DocumentUriComparer` in `Nickelony.Toolkit.LocalPaths`, additive) and C2a (`6b36a60d`,
+  the snapshot loses its identifier; `b08d7f0d`, the contracts of `CodeKit.LanguageFeatures`, the controllers, the
+  bindings and the provider boundary take a `DocumentUri`, and the provider ignores a document that is no file; the
+  document views convert at `StoreDocumentUri` until C2b) landed; C2b to C8 are open.
 - [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
 - [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
   seam.
