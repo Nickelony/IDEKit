@@ -168,9 +168,9 @@ kinds of file, so a new file type is in scope without an edit here. The guard li
 kind needs an edit to the guard.
 
 Not a doc: generated output (`bin/`, `obj/`, `artifacts/`, `.vs/`, `.codebase-memory/`, and the DocFX output
-under `docs/api/` and `docs/_site/`), gitignored scratch (`temp/`), a machine-owned manifest such as
-`PublicAPI.*.txt`, anything vendored such as the GitHub `.gitignore` template, and a JSON value, since strict
-JSON has no comments.
+under `docs/api/` and `docs/_site/`), gitignored scratch (`temp/`), tool state (`.claude/`, which holds the
+agent worktrees), a machine-owned manifest such as `PublicAPI.*.txt`, anything vendored such as the GitHub
+`.gitignore` template, and a JSON value, since strict JSON has no comments.
 
 ### Rules
 
