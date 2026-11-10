@@ -487,10 +487,11 @@ last open lease while a request lease remains. `DocumentCloser` then records the
 sends nothing. The close completes at the first request release that leaves the record idle, and
 `textDocument/didClose` is sent only while the client is ready.
 
-A request's open of a document no host holds refreshes nothing. The host's first open lease on that record,
-while the server still holds the same text, sends no notification and starts the refresh, because the host
-shows the document for the first time. A second open lease on a record the host already holds signals nothing
-while the text stays the same.
+A request's open of a document no host holds refreshes nothing. The host's first open lease on a record whose
+server copy is open and holds the same text sends no notification and starts the refresh, because the host
+shows the document for the first time. That record is one that only a request holds, an idle one, or one whose
+close is deferred. A second open lease on a record the host already holds signals nothing while the text stays
+the same.
 
 An open of the document cancels the pending close. A rename carries it to the new path, and the release
 follows the record through every rename that lands while it runs, so the close completes through the path

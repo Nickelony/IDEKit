@@ -4,8 +4,9 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="Synchronized">
 /// Reacts to a document the server now holds in its current state, so a feature starts its refresh for it. The kind says what the server received:
 /// <see cref="DocumentSynchronizationKind.Open"/> for a document it did not hold before, such as an open, a restart replay or a rename,
-/// and <see cref="DocumentSynchronizationKind.Change"/> for new content of a document it held. The host's first open of a document that a request
-/// mirrored carries <see cref="DocumentSynchronizationKind.Open"/> too, although the server needed nothing.
+/// and <see cref="DocumentSynchronizationKind.Change"/> for new content of a document it held. The host's first open lease on a document the server
+/// already holds with the same text, such as one a request mirrored, carries <see cref="DocumentSynchronizationKind.Open"/> too, although the server
+/// needed nothing.
 /// </param>
 /// <param name="Invalidated">
 /// Reacts to a document whose provider-side state moved on from what the work in flight was issued for, so a feature cancels that work.

@@ -282,10 +282,10 @@ A profile supplies these values for it:
 After an open or change synchronization, the provider refreshes the semantic tokens and, for a pull-capable
 server, pulls diagnostics. A request that carries newer text refreshes after the change it sends, because the
 host's update with the same text then has nothing to send, and the request's temporary open of a document the
-host did not open refreshes nothing. The host's own first open of a document that a request mirrored sends
-nothing and still refreshes, because the host shows the document for the first time. A change that the
-negotiated synchronization mode cannot express skips the send and the refresh, because the server's copy
-still describes the previous content.
+host did not open refreshes nothing. The host's open that takes the first open lease of a document the server
+already holds with the same text, such as one a request mirrored, sends nothing and still refreshes, because the
+host shows the document for the first time. A change that the negotiated synchronization mode cannot express
+skips the send and the refresh, because the server's copy still describes the previous content.
 
 The open and the close follow the `openClose` option of `textDocumentSync` alone. A server that asked for neither
 gets neither, and its requests still carry the document's URI; an open that is not sent still starts the refresh.
