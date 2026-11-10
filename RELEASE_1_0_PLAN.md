@@ -100,8 +100,8 @@ and the executor writes the design into the guide that owns the topic.
 - [x] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
   phase 8 uses.
 - [x] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.
-- [x] **0.9** Phase gate and Opus review.
-  Status: review fixes applied; gate at `7221f151`: 0 warnings, 15,436 passed, 0 failed, 57 skipped.
+- [x] **0.9** Phase gate and Opus review. Status: review fixes applied; gate at `7221f151`: 0 warnings, 15,436
+  passed, 0 failed, 57 skipped.
 
 ### Phase 1 - The 1.0 shape: every breaking change
 
@@ -110,10 +110,11 @@ Lsp:
 - [ ] **1.1 (PROVIDER-18)** Document identity beyond the local path: untitled, virtual and remote documents,
   and a case policy per volume. The largest item of the plan; design it in `docs/ProviderInternals.md` first.
   Status: C0 (`f76f3b61`, the design in `docs/ProviderInternals.md`) and C1 (`feee7a6c`, `DocumentUri`,
-  `DocumentIdentityPolicy` and `DocumentUriComparer` in `Nickelony.Toolkit.LocalPaths`, additive) and C2a (`6b36a60d`,
-  the snapshot loses its identifier; `b08d7f0d`, the contracts of `CodeKit.LanguageFeatures`, the controllers, the
-  bindings and the provider boundary take a `DocumentUri`, and the provider ignores a document that is no file; the
-  document views convert at `StoreDocumentUri` until C2b) landed; C2b to C8 are open.
+  `DocumentIdentityPolicy` and `DocumentUriComparer` in `Nickelony.Toolkit.LocalPaths`, additive) and C2a
+  (`6b36a60d`, the snapshot loses its identifier; `b08d7f0d`, the contracts of `CodeKit.LanguageFeatures`, the
+  controllers, the bindings and the provider boundary take a `DocumentUri`, and the provider ignores a
+  document that is no file; the document views convert at `StoreDocumentUri` until C2b) landed; C2b to C8 are
+  open.
 - [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
 - [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
   seam.
@@ -135,10 +136,12 @@ CodeKit:
 
 Toolkit:
 
-- [ ] **1.12 (V2-5)** Asynchronous stores for key bindings and recent items.
+- [x] **1.12 (V2-5)** Asynchronous stores for key bindings and recent items.
 - [ ] **1.13 (V2-9)** Rename the public roles the vocabulary stretches.
-- [ ] **1.14 (KEYS-29)** A `when`-expression subset for bindings.
-- [ ] **1.15 (AGENT-16)** The approval callback of the MCP bridge, with its refusal wording.
+- [ ] **1.14 (KEYS-29)** A `when`-expression subset for bindings. Status: decided, not built: the existing
+  answer (chain tiers gated by `CanRunCommand`) is documented and both rejected options are recorded in
+  `docs/KeyBindingContextDesign.md`; awaiting the owner's review.
+- [x] **1.15 (AGENT-16)** The approval callback of the MCP bridge, with its refusal wording.
 - [ ] **1.16** Phase gate, Opus review, and the tomb-gate4 break list updated.
 
 ### Phase 2 - Robustness and defects
