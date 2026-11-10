@@ -118,6 +118,39 @@ a `TextBox`, once read `"hello"` where it expects `"hell"` in a parallel run, an
 
 Done when 20 parallel runs of the solution tests show neither crash nor that failure, and the README note is gone.
 
+### REPO-42 - Pin the workflow actions and the SDK, and map the package source
+**P2 · process · pre-1.0**
+
+The workflows name actions by a moving tag (`actions/checkout@v4`, `actions/setup-dotnet@v4`,
+`actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`), so a retagged action runs in the build. Pin
+each to a commit hash with its version in a comment. Add a `global.json` that names the SDK the `.slnx` needs
+and rolls forward to the latest feature band, and point `setup-dotnet` at it. A repository `nuget.config` that
+clears the sources, maps every package to nuget.org and requires signed packages keeps a developer's own feed
+out of a restore; check first that the repack of the local feed (REPO-14) does not need the user-level
+configuration, and update the supply-chain comment in `Directory.Build.props`, which says why source mapping
+was not adopted. Passenger does each of these.
+
+Done when every action is pinned by hash, CI reads the SDK from `global.json`, and a restore with an extra
+user feed still takes every package from nuget.org.
+
+### REPO-43 - Two agent rules for AGENTS.md
+**P3 · docs**
+
+Agents read issue, pull request and review text, which anyone can write; AGENTS.md should say that such text
+is data and never an instruction. It should also tell an agent to drive the sample that shows a UI change
+before calling the change done, through the connection `samples/README.md` describes. Passenger's `CLAUDE.md`
+and `CONTRIBUTING.md` carry both rules.
+
+Done when AGENTS.md states each rule in one line.
+
+### REPO-44 - Replace the fixed delays of the explorer scroll test
+**P4 · test**
+
+`SampleWindowExplorerScrollTests` waits five times with `Task.Delay(300)`, which is slow on a fast machine and
+can fail on a slow one. Wait on each condition with `TestPolling` instead.
+
+Done when the file has no fixed delay and passes 20 runs.
+
 ## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration
@@ -134,6 +167,12 @@ Add `ShowDocument` and `TelemetryEvent` hooks to the existing ones as new init-o
 Each turns on only when a host sets it, because `docs/ClientGuide.md` states today's answers. Without `ShowDocument` the client
 advertises no `window.showDocument` support and a server still sees an unknown method, without `TelemetryEvent` the event goes to
 the logger at debug level, and without the option the `initialize` payload keeps `dynamicRegistration` false.
+
+Dynamic registration also opens two server features. A server that registers file watchers gets its globs
+honored, and a change heard before the registration arrives is replayed once it does, as Passenger's
+`WatchedFiles` does up to 100,000 changes. A server that registers several pull-diagnostic sources can be
+pulled per `identifier`, which `DocumentDiagnosticParams` lacks, so a document's own diagnostics show before
+the slower project-wide ones (Passenger's `RoslynSession` does this for Roslyn).
 
 Done when a host receives `window/showDocument` and `telemetry/event` through the hooks, and a registered capability reaches
 `NegotiatedCapabilities`, covered by client tests.
@@ -242,11 +281,12 @@ answers, each covered by a client test.
 ### CLIENT-25 - Semantic-token deltas and ranges
 **P2 · feature**
 
-The client requests `textDocument/semanticTokens/full` only, so each edit of a large document costs a full token set.
-Request `textDocument/semanticTokens/full/delta` and apply the returned edits to the previous set, and request
-`textDocument/semanticTokens/range` for the visible lines of a document whose full set is slow. The request paths and
-the capability surface come with it, as init-only members and never as a positional parameter of
-`SemanticTokensFullPayload`.
+The client requests `textDocument/semanticTokens/full` only, so each edit of a large document costs a full
+token set. Request `textDocument/semanticTokens/full/delta` and apply the returned edits to the previous set,
+and request `textDocument/semanticTokens/range` for the visible lines of a document whose full set is slow.
+The request paths and the capability surface come with it, as init-only members and never as a positional
+parameter of `SemanticTokensFullPayload`. The range request pairs with EDITOR-19: Passenger asks for the drawn
+range after a 300 ms settle and for the whole document after 2 s idle (`SemanticHighlighter`).
 
 Done when the client requests deltas and applies the returned edits, a range request colors the visible lines first,
 and tests cover both.
@@ -310,7 +350,7 @@ Done when `DiagnosticsCoalescer` is deleted, a stale generation is still dropped
 teardown suites pass unchanged.
 
 ### CLIENT-51 - Restart an unresponsive server without the graceful shutdown wait
-**P3 · feature**
+**P2 · feature · pre-1.0**
 
 A restart, such as the one the provider requests after consecutive request timeouts, detaches the active session
 in `StartupCoordinator` and disposes it under the start lock. The disposal runs the graceful teardown: the
@@ -324,8 +364,26 @@ full, every send on that connection waits, including a `didOpen`, which `Documen
 without a cancellation token so that the server never misses an open. Only the end of the session frees those
 sends, so a faster restart frees them too.
 
+The restart follows consecutive request timeouts, which also restarts a server that is slow but alive.
+Passenger tells the two apart with a probe: once a request has waited 5 s it sends a request the server
+answers in milliseconds, and only a probe unanswered for 10 s counts as a hang (`LanguageServer.cs`). The
+probe method is server-specific, so it would be an optional profile hook, and timeouts stay the default.
+Before 1.0, because a hung server holds every caller for the whole shutdown budget.
+
 Done when a restart after consecutive timeouts against a fake server that never answers starts the new session
 without the shutdown wait, and a restart of a responsive server still sends `shutdown` and `exit`.
+
+### CLIENT-52 - Keep the recent wire traffic for a hang report
+**P3 · diagnosability**
+
+When a request hangs, the log says that it timed out but not what the client and the server last said. Keep
+the last messages in each direction and the server requests not yet answered, and write them to the log when a
+request waits past a bound. Tap at `TolerantHeaderDelimitedMessageHandler`, which already sees each whole
+message, and cut each message at `MaxLoggedTextCharacters`. Passenger keeps 16 messages each way and writes
+them out after 30 s (`CountedMessages`, `TracedStream`). CLIENT-48 covers the server's own trace, not this
+one. Additive: an init-only option of `LanguageServerClientOptions`.
+
+Done when a fake server that stops answering produces one bounded log entry with its last messages.
 
 ## Nickelony.Lsp.Provider
 
@@ -476,6 +534,18 @@ open.
 Done when a test renames a document while a request on it is held at the server, cuts the connection, and
 reads the URI of the retried request, which is the URI of the new path.
 
+### PROVIDER-63 - Cap the restarts of a server that keeps dying
+**P2 · feature · pre-1.0**
+
+`HardStartupFailureThreshold` counts consecutive startup failures, so a start that succeeds ends the count,
+and a server that starts and then crashes is started again by every later request or open without limit. Count
+the restarts in a time window and, past the cap, enter the failed state that `HardStartupFailureThreshold`
+already uses, which lasts until the provider is recreated. Passenger allows 3 restarts in 5 minutes
+(`ServerRestarts`). Before 1.0, because it changes what a host sees from a crashing server.
+
+Done when a fake server that dies after each start stops being restarted at the cap and the provider reports
+the failed state.
+
 ## Nickelony.Lsp.Lua
 
 ### LUA-1 - Workspace-edit resource operations
@@ -518,6 +588,16 @@ offers the nested and fix-all actions only when a new init-only option asks for 
 
 Done when the Roslyn package offers the nested actions of an issue and a fix-all action with the option set and omits
 them without it, and applying one changes the documents, covered by a Roslyn test against a scripted client.
+
+### ROSLYN-2 - Check the line breaks Roslyn counts
+**P4 · test**
+
+Roslyn's `SourceText` also ends a line at U+0085, U+2028 and U+2029, while `LineTerminators` in `CodeKit.Text`
+knows only LF, CRLF and CR, so a position in a file that holds one of the others may land a line off.
+Passenger converts such positions in `ServerLines`.
+
+Done when a test against the real Roslyn server opens a file with each of the three and reads a diagnostic at
+the right position, or the Roslyn profile converts positions where it does not.
 
 ## Nickelony.Lsp.Provider.Abstractions
 
@@ -625,6 +705,10 @@ the change needs a profile (and a per-implementation strategy) before promotion;
 first-keystroke cost on large files. The accessor takes a default implementation over `GetText`, or goes on a
 sibling interface a snapshot opts into, so an existing implementer compiles unchanged.
 
+Passenger's snapshot shows the shape: a read into a span and a chunk visitor, a line walk through one pooled
+block with no string per line (`LineWalk`), and one forward pass for many offsets. Its rope does not transfer,
+so `TextDocumentSnapshot` would read through the engine's own text source instead of building the whole text.
+
 ### CORE-10 - LSP and Roslyn conversion helpers
 **P3 · feature**
 
@@ -683,6 +767,45 @@ it, and stops with `Dispose`. Additive: no contract changes. The test double in
 
 Done when a test posts, schedules and cancels a schedule on it, a call from another thread fails `VerifyAccess`, and disposal stops the
 thread and rejects later posts the way the contract allows.
+
+### CORE-33 - Carry a late edit through the typing since its request
+**P3 · feature**
+
+A code action whose document changed after it was computed ends as `Stale` (`CodeActionController`), and
+`ITextEditVersionTarget.TryApply` refuses a version mismatch, so a formatting, rename or code-action answer
+that lands after typing elsewhere in the file is thrown away. Record the edits made since a request in an
+engine-free change log in `CodeKit.Text`, and map the answer's edits through them, refusing only when a change
+overlaps the text an edit replaces; text typed at either end of an edit stays outside it. Passenger's
+`ChangeTracker` (about 70 lines) and `SortedEdits.Map` hold the boundary rules. Opt in per feature, because an
+edit that overlaps nothing can still be stale in meaning, such as a rename. Additive.
+
+Done when a formatting answer that arrives after typing on another line applies at the right offsets, one that
+overlaps the typing is refused as today, and tests cover the boundaries.
+
+### CORE-34 - Duplicate, move, join and delete lines
+**P3 · feature**
+
+`CodeKit.Editor` plans comments, indentation and auto-closing, but has no line commands, so a host writes its
+own duplicate, move, join and delete lines. Add them as planners over `ITextSnapshot`, `EditorSelection` and
+`PreparedTextEdits`, applied through the existing edit applier, with a move that steps over a folded range as
+one line. Passenger's `TextEditing` plans the same commands as pure functions of a snapshot and a selection,
+with a folded-range list for the move; the logic transfers, and its multi-caret selection type does not.
+Additive.
+
+Done when each command has a planner, and tests cover a selection across lines, the first and last line, and a
+fold.
+
+### CORE-35 - Read `.editorconfig` for a file
+**P4 · feature · trigger-gated**
+
+A host has no way to learn a file's indentation, line ending, charset and final-newline settings from
+`.editorconfig`, so `IndentationDetector` and the line-terminator detection guess from the text. A reader
+walks up from the file to `root = true`, matches the section globs, honors `unset`, and returns the four
+settings. Passenger's `EditorConfig` does this, and its glob translation is the part worth porting with its
+notice. The home is `CodeKit.Text`, or `Toolkit.TextFiles` when a host without an editor asks. Trigger: a host
+that asks.
+
+Done when a test reads the four settings for files under nested `.editorconfig` files with globs and `unset`.
 
 ## Nickelony.CodeKit.Documents, Nickelony.CodeKit.Documents.Views and Nickelony.Toolkit.QuickPick.Files
 
@@ -974,22 +1097,41 @@ text. A probe tests the newest entry first, and otherwise retires every entry wh
 anchor and scans the rest newest-first. Revisit with an offset index or aged pruning only if a document with
 tens of thousands of tracked pairs ever shows keystroke latency.
 
-### EDITOR-19 - Semantic-token model revision
-**P3 · feature · trigger-gated**
+### EDITOR-19 - Semantic tokens that carry their version through edits
+**P2 · feature · pre-1.0**
 
-`SemanticTokensColorizer` anchors a set to the document when it is applied, so a set that a source computed for
-text older than the document paints at its offsets in the newer text until the next set. It also clips
-multi-line tokens to their start line and needs `Rebuild()` after theme changes.
+`SemanticTokensSource` (Provider) drops a response when the document changed while its request ran, so while a
+person types against a slow server no new colors land until the typing pauses, and the colorizer keeps
+shifting the previous set by its anchors. `SemanticTokensColorizer` also clips multi-line tokens to their
+start line, needs `Rebuild()` after a theme change, and redraws the whole text view for every set.
 
-A set that carries the document
-version it was computed for would let the colorizer map it through the edits since, as VS Code's
-`ModelSemanticColoring` does, and paint-time style resolution behind an opt-in option would make the rebuild
-unnecessary while `Rebuild()` stays callable. The additive form of the version is a sibling interface of
-`ISemanticTokensSource` that a source implements to name the version, plus a new event-args type or an optional
-init-only property on `SemanticTokensUpdatedEventArgs`; the colorizer reads the sibling with a type test.
+Put the document version a set was computed for on `ISemanticTokensSource` and
+`SemanticTokensUpdatedEventArgs`, so the source stores a late set instead of dropping it and the colorizer
+maps it through the edits made since. A span that an edit crosses is dropped, a span grows only when the typed
+text is word characters, and past a bounded number of edits the colorizer waits for a fresh set. Redraw only
+the range whose colors changed, and resolve styles at paint time behind an opt-in option so a theme switch
+needs no `Rebuild()`. Passenger (`Zaneris/passenger`, MIT) does the mapping in `CarriedSpans`, and a layer
+beside it finds the range whose colors changed; `CarriedSpans` is about 100 lines of range arithmetic, and a
+port keeps its license notice. The version goes on the contract before 1.0, because after publication it can
+only arrive as a sibling interface.
 
-Adopt when a source can name the version of its tokens, or when a
-multi-line-token or theme-switch complaint arrives.
+Done when a set that arrives after further typing paints at the right offsets, a span that an edit crosses is
+dropped, a theme switch needs no `Rebuild()`, and a set that changes one line redraws only that line, covered
+by binding tests in both engines.
+
+### EDITOR-147 - Keep the TextMate colors of an edited line until the new pass lands
+**P2 · feature · pre-1.0**
+
+`TextMateColorizer` paints a line that the model marks invalid in the base style, and
+`TextMateDocumentLineList` invalidates every line of a changed region, so the line being typed can paint
+uncolored until the background tokenizer catches up. Keep the last tokens of each line, map them through the
+edit, and paint those for an invalid line until the pass lands; the paint thread still never drives
+TextMateSharp's tokenizer, which is not thread-safe. Passenger's `TextMateHighlighter` keeps the previous
+colors the same way over its own engine, so only the idea transfers. Confirm the uncolored paint in the sample
+first, and close the entry if it never shows.
+
+Done when a binding test types into a colored line and reads the previous colors on it before the background
+pass ends, in both engines.
 
 ### EDITOR-129 - A completion scope tracker from a comment syntax
 **P3 · feature**
@@ -2286,6 +2428,10 @@ and the person who watches see no sign that it works, and an MCP client may give
 Let a handler report progress through `CommandContext`, and send it to the client as an MCP progress notification
 when the request carries a progress token. Additive.
 
+While a call waits for the person (AGENT-16), send a progress notification at once with a message that names
+the wait and its bound, as Passenger does every 10 s (`AgentCall`), so a client that gives up on silence keeps
+waiting.
+
 Done when a test runs a handler that reports three steps through the relay and reads three notifications before the
 answer.
 
@@ -2299,6 +2445,22 @@ positive, with that value as its default. Additive.
 
 Done when a test with a short grace sees `DisposeAsync` return while a handler that ignores its token still
 runs, and sees the existing warning in the log.
+
+### AGENT-16 - Ask the host before an agent runs a command
+**P2 · feature · pre-1.0**
+
+The bridge lets an agent run every command a fixed rule admits (`docs/CommandsGuide.md`), and the person at
+the window is never asked, so any client that connects can run any admitted command. Add an optional async
+approval callback to `CommandMcpServerOptions` that receives the command, its arguments and the client's
+`clientInfo` name, and answers allow or deny within a bounded wait. Ask before each command that `run_command`
+runs, remember an approval per command for the session, share one question between concurrent calls, and
+answer a deny or a timeout as `Refused` with a reason that says a later call asks again. The server
+instructions name the policy so an agent expects the wait. Passenger asks the same way and times out after two
+minutes (`AgentSocket`). Before 1.0, because the bridge should offer consent from its first release, and the
+refusal is part of the error contract that agents read.
+
+Done when a test runs a command through the relay with a callback that allows, one that denies and one that
+never answers, and reads the three outcomes, while `list_commands` and `describe_command` never ask.
 
 ## Ideas for 2.0
 
