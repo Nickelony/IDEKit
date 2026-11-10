@@ -8,7 +8,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// <c>Directory.Build.targets</c> fails the build of a package that takes a dependency it must not, pins the version of each project reference,
-/// and lists every library on the package list of its engine, so the build enforces the rules that the project files cannot show.
+/// and tells a library's engine from its name, so the build enforces the rules that the project files cannot show.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -23,14 +23,6 @@ public sealed class BuildTargetsGuardTests
 		Wpf,
 		Avalonia,
 	}
-
-	// The property of Directory.Build.targets that lists the libraries of each engine.
-	private static readonly (string Property, Engine Engine)[] s_packageLists =
-	[
-		("UiFrameworkNeutralPackageNames", Engine.None),
-		("WpfTypedPackageNames", Engine.Wpf),
-		("AvaloniaTypedPackageNames", Engine.Avalonia),
-	];
 
 	[TestMethod]
 	public void TheBuildHoldsATargetThatFailsADocumentsReference()
@@ -67,9 +59,16 @@ public sealed class BuildTargetsGuardTests
 	{
 		XElement target = BuildTargets.Target("GuardUiFrameworkNeutralPackages", "BeforeTargets", "CoreCompile");
 
+		string[] scope =
+		[
+			"'$(IsSourceLibrary)' == 'true'",
+			"!$(MSBuildProjectName.EndsWith('.Wpf'))",
+			"!$(MSBuildProjectName.EndsWith('.Avalonia'))",
+		];
+
 		Assert.IsTrue(
-			BuildTargets.ConditionHolds(target, "$(UiFrameworkNeutralPackageNames.Contains(';$(MSBuildProjectName);'))"),
-			"The condition of the GuardUiFrameworkNeutralPackages target does not test the project name against the UiFrameworkNeutralPackageNames list, so the target guards no package."
+			BuildTargets.ConditionHolds(target, scope),
+			$"The condition of the GuardUiFrameworkNeutralPackages target lacks one of {string.Join(", ", scope)}, so the target guards the wrong libraries."
 		);
 
 		string[] checks =
@@ -77,8 +76,8 @@ public sealed class BuildTargetsGuardTests
 			"'$(UseWPF)' == 'true'",
 			"'$(UseWindowsForms)' == 'true'",
 			"$(TargetFramework.Contains('-windows'))",
-			"$(WpfTypedPackageNames.Contains(';%(ProjectReference.Filename);'))",
-			"$(AvaloniaTypedPackageNames.Contains(';%(ProjectReference.Filename);'))",
+			"$([System.String]::new('%(ProjectReference.Filename)').EndsWith('.Wpf'))",
+			"$([System.String]::new('%(ProjectReference.Filename)').EndsWith('.Avalonia'))",
 			"$(UiFrameworkPackageNames.Contains(';%(PackageReference.Identity);'))",
 		];
 
@@ -96,13 +95,14 @@ public sealed class BuildTargetsGuardTests
 	{
 		XDocument targets = BuildTargets.Load();
 
-		string[] agnostic = [.. ReadList(targets, "UiFrameworkNeutralPackageNames")];
+		IReadOnlyList<ProjectFile> libraries = [.. RepositoryModel.SourceProjects];
+		string[] agnostic = [.. libraries.Where(library => EngineOf(library) == Engine.None).Select(library => library.Name)];
+		HashSet<string> enginePackages = [.. libraries.Where(library => EngineOf(library) != Engine.None).Select(library => library.Name)];
 
-		HashSet<string> enginePackages = [.. ReadList(targets, "WpfTypedPackageNames"), .. ReadList(targets, "AvaloniaTypedPackageNames")];
 		HashSet<string> uiFrameworks = [.. ReadList(targets, "UiFrameworkPackageNames")];
 
-		Assert.IsNotEmpty(agnostic, "Directory.Build.targets lists no UI-framework-neutral package, so the guard checks nothing.");
-		Assert.IsNotEmpty(enginePackages, "Directory.Build.targets lists no engine-typed package, so the guard checks nothing.");
+		Assert.IsNotEmpty(agnostic, "No library under src is UI-framework-neutral, so the guard checks nothing.");
+		Assert.IsNotEmpty(enginePackages, "No library under src is typed to an engine, so the guard checks nothing.");
 		Assert.IsNotEmpty(uiFrameworks, "Directory.Build.targets lists no UI-framework package, so the guard checks nothing.");
 
 		List<string> violations = [];
@@ -146,7 +146,7 @@ public sealed class BuildTargetsGuardTests
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 				+ Environment.NewLine
-				+ "A package on the UI-framework-neutral list of Directory.Build.targets runs on any host and operating system, so a UI framework belongs in an engine package."
+				+ "A library whose name ends in neither .Wpf nor .Avalonia runs on any host and operating system, so a UI framework belongs in an engine package."
 		);
 	}
 
@@ -170,44 +170,13 @@ public sealed class BuildTargetsGuardTests
 	}
 
 	[TestMethod]
-	public void TheBuildPackageListsNameEveryLibraryOnTheListOfItsEngine()
+	public void TheSourceBuildPropsMarkEveryLibraryUnderSrc()
 	{
-		var targets = XDocument.Load(RepositoryPaths.Below("Directory.Build.targets"));
-		IReadOnlyList<ProjectFile> libraries = [.. RepositoryModel.SourceProjects];
+		var props = XDocument.Load(RepositoryPaths.Below("src", "Directory.Build.props"));
 
-		List<string> violations = [];
-
-		foreach ((string property, Engine engine) in s_packageLists)
-		{
-			string[] listed = [.. ReadList(targets, property)];
-			string[] expected = [.. libraries.Where(library => EngineOf(library) == engine).Select(library => library.Name)];
-
-			foreach (string name in expected.Except(listed, StringComparer.Ordinal).Order(StringComparer.Ordinal))
-			{
-				violations.Add(
-					$"Directory.Build.targets: {property} does not list the library '{name}'. Add it, because its engine puts it on this list."
-				);
-			}
-
-			foreach (string name in listed.Except(expected, StringComparer.Ordinal).Order(StringComparer.Ordinal))
-			{
-				violations.Add(
-					$"Directory.Build.targets: {property} lists '{name}', which is not a library of this engine under src. Remove the entry, or move it to the list of its engine."
-				);
-			}
-
-			foreach (string name in listed.GroupBy(name => name, StringComparer.Ordinal).Where(group => group.Count() > 1).Select(group => group.Key))
-				violations.Add($"Directory.Build.targets: {property} lists '{name}' more than once.");
-		}
-
-		Assert.IsEmpty(
-			violations,
-
-			"The package lists of Directory.Build.targets differ from the libraries:"
-				+ Environment.NewLine
-				+ string.Join(Environment.NewLine, violations)
-				+ Environment.NewLine
-				+ "The UI-framework-neutral guard of the build reads these lists, so a library that is on none of them is not guarded."
+		Assert.IsTrue(
+			props.Descendants("IsSourceLibrary").Any(element => element.Value.Trim() == "true" && element.Attribute("Condition") is null),
+			"src/Directory.Build.props does not set IsSourceLibrary to true without a condition, so the UI-framework-neutral guard of Directory.Build.targets skips every library."
 		);
 	}
 
@@ -273,21 +242,9 @@ public sealed class BuildTargetsGuardTests
 		);
 	}
 
-	/// <summary>
-	/// The engine of a library: an editor binding states it with <c>EditorEngine</c>, the toolkit adapters spell it in their names,
-	/// and every other library is UI-framework-neutral.
-	/// </summary>
+	/// <summary>The engine of a library, which its name states: a name that ends in <c>.Wpf</c> or <c>.Avalonia</c> is typed to that engine.</summary>
 	private static Engine EngineOf(ProjectFile project)
 	{
-		switch (project.EditorEngine)
-		{
-			case "Avalonia":
-				return Engine.Avalonia;
-
-			case "Wpf":
-				return Engine.Wpf;
-		}
-
 		if (project.Name.EndsWith(".Avalonia", StringComparison.Ordinal))
 			return Engine.Avalonia;
 

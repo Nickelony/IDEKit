@@ -76,10 +76,10 @@ framework and owns these parts:
 ### What a new package touches
 
 A new language package is a project below `src/Lsp/` with a test project, a readme, both `PublicAPI` baselines and an
-entry in `Nickelony.slnx`. The guards of `tests/Nickelony.Repository.Tests` keep these lists in step with it:
+entry in `Nickelony.slnx`. The build and the guards of `tests/Nickelony.Repository.Tests` keep these in step with it:
 
-- `UiFrameworkNeutralPackageNames` in `Directory.Build.targets` names the package, so the build refuses a
-  UI-framework reference in it.
+- `Directory.Build.targets` guards the package by its name, which ends in neither `.Wpf` nor `.Avalonia`, so the
+  build refuses a UI-framework reference in it with no list to edit.
 - The dependency diagram of the root `README.md` gets a line for the package, and the import map of the
   [consumer integration guide](ConsumerIntegration.md#packages-and-imports-by-feature) gets a row.
 - `ProjectReferenceGuardTests` lists what a language package may reference, so a reference outside that list is a

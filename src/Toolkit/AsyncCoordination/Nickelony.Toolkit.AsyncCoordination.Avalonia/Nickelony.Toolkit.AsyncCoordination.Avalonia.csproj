@@ -2,20 +2,11 @@
 	<PropertyGroup>
 		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
 		<TargetFramework>net8.0</TargetFramework>
-		<RootNamespace>Nickelony.Toolkit.AsyncCoordination.Avalonia</RootNamespace>
-		<AssemblyName>Nickelony.Toolkit.AsyncCoordination.Avalonia</AssemblyName>
-		<PackageId>Nickelony.Toolkit.AsyncCoordination.Avalonia</PackageId>
 		<Description>Avalonia adapter for the UI-dispatcher contract of Nickelony.Toolkit.AsyncCoordination: it wraps an Avalonia Dispatcher as an IUiDispatcher, so the command runner and any other component that takes one marshal to the UI thread of an Avalonia application with no code editor.</Description>
 		<PackageTags>avalonia;dispatcher;ui-thread;nickelony</PackageTags>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Avalonia" />
@@ -28,10 +19,5 @@
 	<ItemGroup>
 		<!-- Shared with the WPF package; the AVALONIAASYNCCOORDINATION define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\AsyncCoordination\**\*.cs" LinkBase="." />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-		<None Include="..\..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>
 </Project>

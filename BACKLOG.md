@@ -72,35 +72,6 @@ package can publish stale content. The spot-check comes after the repack.
 
 Done when the feed holds one fresh package set built from the settled tree, and the owner has checked it.
 
-### REPO-38 - Derive the engine package lists of `Directory.Build.targets` from the project names
-**P4 · refactor**
-
-`GuardUiFrameworkNeutralPackages` reads the lists of UI-framework-neutral, WPF-typed and Avalonia-typed
-libraries that `Directory.Build.targets` keeps by hand. `BuildTargetsGuardTests` keeps each list complete, but
-every new library still edits a long property, and the lists repeat what the project name says: a library
-whose name ends in `.Wpf` or `.Avalonia` is typed to that engine, and every other library under `src` is
-UI-framework-neutral. Replace the lists with conditions on `$(MSBuildProjectName)` and on the file name of
-each project reference, and let the guard test derive the same sets from the project names. The list of
-third-party UI-framework packages stays.
-
-Done when a library added without an engine suffix is guarded with no edit to `Directory.Build.targets`, the
-build still refuses a UI-framework reference in it, and `BuildTargetsGuardTests` keeps no list.
-
-### REPO-39 - Hoist the repeated library properties into `src/Directory.Build.props`
-**P4 · refactor**
-
-Every library project under `src` repeats `RootNamespace`, `AssemblyName` and `PackageId` (each equal to the
-SDK default), `GenerateDocumentationFile`, `WarningsAsErrors` for RS0016 and RS0017, the
-`Microsoft.CodeAnalysis.PublicApiAnalyzers` reference, and the two `Pack` items for the README and the icon.
-Add a `src/Directory.Build.props` that imports the repository file first, as `tests/Directory.Build.props`
-does, state these once, and delete the lines from the projects. A project keeps its `Description`, its
-`PackageTags`, its target framework and the settings only some projects share, such as
-`RequireConfigureAwait`.
-
-Done when no library project states those lines, a pack of one package of each family still holds the README,
-the icon and the same dependency ranges, an unlisted public member still fails the build with RS0016, and
-`ProjectNamingGuardTests` asserts that no project states `RootNamespace`, `AssemblyName` or `PackageId`.
-
 ### REPO-41 - Confirm that the WPF test-host races are gone
 **P3 · test**
 

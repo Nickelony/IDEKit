@@ -1,18 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<RootNamespace>Nickelony.CodeKit.Documents.Views</RootNamespace>
-		<AssemblyName>Nickelony.CodeKit.Documents.Views</AssemblyName>
-		<PackageId>Nickelony.CodeKit.Documents.Views</PackageId>
 		<Description>UI-framework-neutral document-view coordination for the Nickelony.CodeKit.Documents document store: the document-view contract and the coordinator that synchronizes attached views with tracked documents. It has no UI-framework dependency and takes an injectable dispatcher, so any UI-toolkit binding can host it.</Description>
 		<PackageTags>documents;views;text-editor;ui-framework-neutral;nickelony</PackageTags>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="Nickelony.CodeKit.Documents.Views.Tests" />
@@ -24,10 +15,5 @@
 		<ProjectReference Include="..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-		<None Include="..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>
 </Project>

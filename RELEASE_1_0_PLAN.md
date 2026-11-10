@@ -85,8 +85,12 @@ and the executor writes the design into the guide that owns the topic.
   Status: the test waits with `SampleTestHost.WaitUntilAsync`, which resumes on the UI thread, and a dispatcher barrier
   where it asserts that nothing moved; `TestPolling` resumes off the UI thread and is not linked into that project.
   The file passed 20 runs in a row.
-- [ ] **0.6 (REPO-38, REPO-39)** Derive the engine package lists from the project names; hoist the repeated
+- [x] **0.6 (REPO-38, REPO-39)** Derive the engine package lists from the project names; hoist the repeated
   library properties.
+  Status: `dotnet pack` of the solution before and after gave the same 84 files, and each nuspec and each package's
+  file list matched exactly (the repository commit in the nuspec masked). A temporary public type still failed with
+  RS0016, and a temporary `-windows` target and a temporary Avalonia package or project reference in a neutral
+  library each failed the build.
 - [ ] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
   phase 8 uses.
 - [ ] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.

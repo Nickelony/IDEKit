@@ -2,19 +2,10 @@
 	<PropertyGroup>
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
-		<RootNamespace>Nickelony.Toolkit.KeyBindings.Wpf</RootNamespace>
-		<AssemblyName>Nickelony.Toolkit.KeyBindings.Wpf</AssemblyName>
-		<PackageId>Nickelony.Toolkit.KeyBindings.Wpf</PackageId>
 		<Description>WPF adapter for the UI-framework-neutral Nickelony.Toolkit.KeyBindings shortcut system: WPF key and modifier mapping, KeyEventArgs conversion, key-down dispatch, and the WPF gesture display formatter for desktop WPF hosts.</Description>
 		<PackageTags>wpf;shortcuts;key-bindings;nickelony</PackageTags>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<AdapterEngine>Wpf</AdapterEngine>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
@@ -23,10 +14,5 @@
 	<ItemGroup>
 		<!-- The WPF and Avalonia adapters share the key table and the modifier conversion; the AVALONIAKEYBINDINGS define of the Avalonia project picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\KeyBindings\**\*.cs" LinkBase="." />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-		<None Include="..\..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>
 </Project>

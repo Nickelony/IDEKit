@@ -1,0 +1,24 @@
+<Project>
+	<!-- MSBuild reads only the nearest Directory.Build.props, so this file imports the repository one first. -->
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+	<!--
+		Every project below src is a library that ships as a package. The namespace, the assembly and the package take the project
+		file name, which is the SDK default, so a project states none of them. Directory.Build.targets guards a library by
+		IsSourceLibrary and by the engine suffix of its name.
+	-->
+	<PropertyGroup>
+		<IsSourceLibrary>true</IsSourceLibrary>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="\" />
+		<None Include="$(MSBuildThisFileDirectory)..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
+	</ItemGroup>
+</Project>

@@ -1,25 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<RootNamespace>Nickelony.Toolkit.LocalPaths</RootNamespace>
-		<AssemblyName>Nickelony.Toolkit.LocalPaths</AssemblyName>
-		<PackageId>Nickelony.Toolkit.LocalPaths</PackageId>
 		<Description>Dependency-free normalization, comparison, on-disk casing and file-URI conversion of local file-system paths, so one file has one spelling and one identity in any application.</Description>
 		<PackageTags>path;file-system;normalization;case-sensitivity;file-uri;nickelony</PackageTags>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<InternalsVisibleTo Include="Nickelony.Toolkit.LocalPaths.Tests" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-		<None Include="..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>
 </Project>

@@ -1,19 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>net8.0</TargetFramework>
-		<RootNamespace>Nickelony.Toolkit.KeyBindings</RootNamespace>
-		<AssemblyName>Nickelony.Toolkit.KeyBindings</AssemblyName>
-		<PackageId>Nickelony.Toolkit.KeyBindings</PackageId>
 		<Description>UI-framework-neutral (WPF/Avalonia-independent) keyboard shortcut system that binds keys to command ids: key binding catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch.</Description>
 		<PackageTags>shortcuts;key-bindings;nickelony</PackageTags>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
@@ -23,10 +14,5 @@
 		<!-- The test suite reaches internal types directly: the persisted-override codec and its validation, the map builder
 			with its claim table, the claim rules, the conflict detector and the published snapshot. -->
 		<InternalsVisibleTo Include="Nickelony.Toolkit.KeyBindings.Tests" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-		<None Include="..\..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>
 </Project>

@@ -1,25 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<RootNamespace>Nickelony.Toolkit.AsyncCoordination</RootNamespace>
-		<AssemblyName>Nickelony.Toolkit.AsyncCoordination</AssemblyName>
-		<PackageId>Nickelony.Toolkit.AsyncCoordination</PackageId>
 		<Description>Dependency-free coordination of asynchronous work for any application: latest-wins request gates, a debouncer, a stop gate, callback containment and a UI-dispatcher contract.</Description>
 		<PackageTags>async;cancellation;debounce;latest-request;dispatcher;synchronization-context;nickelony</PackageTags>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<InternalsVisibleTo Include="Nickelony.Toolkit.AsyncCoordination.Tests" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-		<None Include="..\..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>
 </Project>

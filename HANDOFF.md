@@ -47,5 +47,4 @@ These findings are not filed, for the reason each bullet gives:
 
 The rest already have a `BACKLOG.md` entry: PROVIDER-13 (the rescan delta and the supervisor split), PROVIDER-36 (the
 first capture), PROVIDER-59 (a deleted root), WS-67 (the shared walker policy), KEYS-25 (the pending-chord interface),
-CORE-31 (marshaling `FilesChanged`), AGENT-10 and AGENT-15 (draining command runs), and REPO-39 (repeated csproj
-properties).
+CORE-31 (marshaling `FilesChanged`), and AGENT-10 and AGENT-15 (draining command runs).

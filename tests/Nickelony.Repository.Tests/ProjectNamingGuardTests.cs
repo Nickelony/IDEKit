@@ -15,7 +15,7 @@ namespace Nickelony.Repository.Tests;
 public sealed class ProjectNamingGuardTests
 {
 	[TestMethod]
-	public void ALibraryNamesItsNamespaceAssemblyAndPackageAfterItsProjectFile()
+	public void ALibraryStatesNoNamespaceAssemblyOrPackageNameSoTheyTakeItsProjectFileName()
 	{
 		List<string> violations = [];
 
@@ -25,16 +25,11 @@ public sealed class ProjectNamingGuardTests
 
 			foreach (string property in new[] { "RootNamespace", "AssemblyName", "PackageId" })
 			{
-				foreach (XElement element in document.Descendants(property))
+				if (document.Descendants(property).Any())
 				{
-					string value = element.Value.Trim();
-
-					if (value.Replace("$(MSBuildProjectName)", project.Name, StringComparison.Ordinal) != project.Name)
-					{
-						violations.Add(
-							$"{project.RelativePath}: sets {property} to '{value}'. The namespace, internals and package-list guards read the project file name '{project.Name}', so the two must agree."
-						);
-					}
+					violations.Add(
+						$"{project.RelativePath}: sets {property}. The namespace, internals and package-list guards read the project file name '{project.Name}', which the SDK uses for the namespace, the assembly and the package, so the project states none of them."
+					);
 				}
 			}
 		}
