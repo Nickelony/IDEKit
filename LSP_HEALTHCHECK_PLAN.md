@@ -144,15 +144,18 @@ Everything else is in [Rejected](#rejected), with the reason.
   46 assemblies. The two commits after it touch comments and Markdown only; Provider build and guards green.
 - [x] **4.2 (PC2)** The restart replay also reopens a record that only a request lease holds, so a request that retries
   after a connection boundary finds its document open on the new connection.
-  Status: `TrackedDocumentSet.MarkAllClosedForRestart` returns every leased record and `ReopenAfterRestart` reopens it
-  while any lease remains; the replay refreshes only a record an open lease holds. Deferred closes, concurrent request
-  leases and disposal during the retry are pinned by `LanguageServerFeatureProviderRequestLeaseRestartTests`. Its
-  rename test pins only the open and close bookkeeping under the new path, because the retry still sends the old
-  URI, which `PROVIDER-62` files. `PROVIDER-61` is deleted from `BACKLOG.md`.
-  Status: the host's first open of a document that a request mirrored sends nothing, and the commit names the
-  document so that the synchronizer announces it as an open and the features refresh. A second open lease and a
-  request-only open signal nothing. `docs/ProviderInternals.md` gives the reason for the request-only replay once,
-  and the repository guards skip `TestResults`.
+  Status: `TrackedDocumentSet.MarkAllClosedForRestart` returns every leased record and `ReopenAfterRestart`
+  reopens it while any lease remains; the replay refreshes only a record an open lease holds. Deferred
+  closes, concurrent request leases and disposal during the retry are pinned by
+  `LanguageServerFeatureProviderRequestLeaseRestartTests`. Its rename test pins only the open and close
+  bookkeeping under the new path, because the retry still sends the old URI, which `PROVIDER-62` files.
+  `PROVIDER-61` is deleted from `BACKLOG.md`. The host's first open lease on a record whose server copy is
+  open and holds the same text, such as a record a request mirrored, sends nothing, and the commit names the
+  document so that the synchronizer announces it as an open and the features refresh. A second open lease
+  and a request-only open signal nothing. `docs/ProviderInternals.md` gives the reason for the request-only
+  replay once, and the repository guards skip `TestResults`. The review of these fixes is applied: the
+  refresh condition reads the same in every doc, the synchronizer outcome is named for what it announces,
+  and a provider test pins a host open that lands while the replay is pending.
 
 ## Rejected
 
