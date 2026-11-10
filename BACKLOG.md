@@ -1854,12 +1854,6 @@ A host that wants a routing policy other than `KeyBindingDispatcherChain` cannot
 `KeyBindingDispatcher.PendingContext` (it is `internal`); expose it, or a chain-friendly accessor, on the sealed class
 when a host needs a different policy. `IKeyBindingDispatcher` already carries `CancelPendingChord`.
 
-### KEYS-29 - A `when`-expression subset (or several bindings per `(context, chord)`)
-**P3 · feature**
-
-The single active context token cannot express two commands on one chord under different independent
-conditions; `docs/KeyBindingContextDesign.md` records the rejected alternatives. Additive design work.
-
 ### KEYS-30 - Opt-in no-op suppression for `Apply`
 **P3 · feature**
 

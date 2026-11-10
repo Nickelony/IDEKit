@@ -118,7 +118,8 @@ that chord resolves to the command of the context.
 
 ## 4. Non-goals
 
-- **No expression language.** No `editorTextFocus && !inSnippetMode`. A condition is one token.
+- **No expression language.** No `editorTextFocus && !inSnippetMode`. A mode is one token, and a condition that varies
+  independently of a mode is the `CanRunCommand` predicate of a dispatcher.
 - **No multiple tokens per command** and **no token hierarchy**. "Applies in several modes" is expressed by
   declaring the command's chord in the always-active context, which is the same thing for a mutually exclusive
   dimension.
@@ -139,10 +140,18 @@ that owns it.
 
 ## 6. Rejected alternatives
 
-- **A generic `when` expression engine** (parser, evaluator, error surface, precedence). Rejected: no
-  host needs arbitrary conditions - a mode is a single-valued host state - and it would widen the public
-  surface, add a second source of truth for host state, and make "are these two bindings co-active?"
-  undecidable.
+- **A `when` expression over host keys**, as the `when` clause of VS Code. Rejected: VS Code keeps several
+  bindings per key and lets the last matching one win, so a catalog is never conflict-free and a clash shows only as
+  advice. Here `Validate` and `Apply` refuse a clash up front, which needs "can these two bindings hold together?"
+  decided before the keys have values. That question has an answer only for keys the host declares independent or
+  exclusive, so the package would need a registry of host keys and a parser, an evaluator and an error surface on
+  top, and would hold a second copy of host state. The condition a host needs is availability, which it already
+  answers per command in `CanRunCommand` at dispatch.
+- **Several commands on one chord in one context, with the first that can run winning.** Rejected: "one chord resolves
+  to at most one command per active context" is the invariant behind the lookup, the bindings of a command, the display
+  text and every conflict outcome. Relaxing it makes dispatch order-sensitive and turns `Conflict` into advice. A tier
+  of a `KeyBindingDispatcherChain` gives the same behavior with a catalog per condition, and the
+  [guide](KeyBindingsGuide.md#two-commands-on-one-chord) shows it.
 - **An ordered rule list in which the last matching rule wins**, as VS Code answers that question. Rejected: it makes
   dispatch order-sensitive.
 - **Per-binding conditions stored in the user override file.** Rejected: predicates are application

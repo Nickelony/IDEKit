@@ -677,7 +677,8 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   strokes differs, because the dispatcher then drops the buffer and dispatches the stroke as a fresh one.
 - A condition that can vary independently of a mode - a popup being open, a read-only document - belongs in
   the `CanRunCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
-  because the token is a single value.
+  because the token is a single value. [Two commands on one chord](#two-commands-on-one-chord) shows how that
+  puts two commands on one chord.
 - A command whose predicate returns `false` does not consume the stroke, so the next dispatcher in a chain
   still gets its turn.
 - The first stroke of a chord follows the same rule. The dispatcher buffers it only when at least one command
@@ -689,6 +690,34 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   order they arrive. The remarks of [`IKeyBindingService`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
   state what a mutation publishes, when it raises `BindingsChanged`, and which malformed calls throw instead
   of returning a `KeyBindingOutcome`.
+
+### Two commands on one chord
+
+A catalog binds a chord to at most one command per active context, so it cannot say that `Escape` closes a popup while one
+is open and clears the selection otherwise. The package has no `when` expression for this, and no rule that lets the
+first command that can run win: the condition is the host's own state, and the dispatcher already asks the host about it.
+Give each condition a tier of a `KeyBindingDispatcherChain`, the higher-priority condition first, and gate that tier with
+its `CanRunCommand` predicate:
+
+```csharp
+// Each tier is a catalog of its own, so binding the same chord in both is no conflict.
+var popupTier = new KeyBindingDispatcher(
+    popupService,
+    new KeyBindingDispatcherHooks(commandId => isPopupOpen, Run));
+
+var editorTier = new KeyBindingDispatcher(
+    editorService,
+    new KeyBindingDispatcherHooks(commandId => true, Run));
+
+var chain = new KeyBindingDispatcherChain([popupTier, editorTier]);
+```
+
+While `isPopupOpen` is `false`, the popup tier does not consume `Escape`, and the editor tier runs its command; while it is
+`true`, the popup tier runs first. Each tier keeps its own overrides and conflict analysis, and a shortcut editor shows
+the bindings of each tier under the condition that gates it. A host that owns both behaviors can instead bind the chord to
+one command whose handler branches on the condition. The
+[design note](KeyBindingContextDesign.md#6-rejected-alternatives) says why the package keeps one command per chord and
+context.
 
 ## Logging
 

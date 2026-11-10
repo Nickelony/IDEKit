@@ -315,4 +315,34 @@ public sealed class KeyBindingDispatcherChainTests
 
 		Assert.HasCount(2, ran);
 	}
+
+	[TestMethod]
+	public void Chain_TwoCommandsOnOneChordUnderAnIndependentCondition_TheConditionPicksTheTierThatRuns()
+	{
+		// Each tier is a catalog of its own, so the same chord is no conflict, and the condition lives in the predicate of the higher tier.
+		var popupTier = new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R)),
+		]);
+
+		var editorTier = new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R)),
+		]);
+
+		bool isPopupOpen = false;
+
+		(KeyBindingDispatcher popup, List<string> popupRan, _) = CreateDispatcher(CreateService(catalog: popupTier), canRun: _ => isPopupOpen);
+		(KeyBindingDispatcher editor, List<string> editorRan, _) = CreateDispatcher(CreateService(catalog: editorTier));
+
+		var chain = new KeyBindingDispatcherChain([popup, editor]);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, chain.Dispatch(Ctrl(KeyCode.R), context: null));
+		Assert.AreSequenceEqual([TestCommand.Find], [.. editorRan]);
+		Assert.IsEmpty(popupRan);
+
+		isPopupOpen = true;
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, chain.Dispatch(Ctrl(KeyCode.R), context: null));
+		Assert.AreSequenceEqual([TestCommand.Build], [.. popupRan]);
+		Assert.AreSequenceEqual([TestCommand.Find], [.. editorRan]);
+	}
 }
