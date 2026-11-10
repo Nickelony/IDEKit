@@ -31,7 +31,9 @@ and the executor writes the design into the guide that owns the topic.
   agent fixes them, and an Opus follow-up reads the fix diffs.
 - One agent builds a tree at a time. To run two lanes at once, give each lane its own git worktree and merge
   at the phase gate; the Lsp lane and the CodeKit and Toolkit lane rarely touch the same files, but both touch
-  `BACKLOG.md`, so a lane edits only its own sections.
+  `BACKLOG.md`, so a lane edits only its own sections. A worktree below the repository does not find the
+  Stanza checkout by its relative path, so its builds skip the ZA rules; set `StanzaRepoRoot` to the
+  checkout's absolute path in that lane, or build the merged result in the main tree before the gate.
 - A phase gate is a full `dotnet build .\Nickelony.slnx --no-incremental` with 0 warnings and a full
   `dotnet test .\Nickelony.slnx` with 0 failures, run with absolute paths.
 - A feature lands in both editor bindings through the shared source the editor sharing guide describes, with a
@@ -55,42 +57,42 @@ and the executor writes the design into the guide that owns the topic.
 
 ### Phase 0 - Ground and tooling
 
-- [x] **0.1** Delete `FOLLOWUP_PLAN_4.md` (owner's file; ask before deleting).
-  Status: deleted; git history keeps it, so no question was needed.
+- [x] **0.1** Delete `FOLLOWUP_PLAN_4.md` (owner's file; ask before deleting). Status: deleted; git history
+  keeps it, so no question was needed.
 - [x] **0.2 (REPO-42)** Pin the workflow actions by hash, add `global.json`, add a repository `nuget.config`.
-  Status: the actions are pinned, `global.json` names SDK 10.0.100 with `rollForward: latestFeature`, and a full
-  restore into an empty package folder works with `nuget.config` (`<clear/>`, nuget.org, `*` mapped to it). The
-  validation mode is `accept`, not `require`: `require` rejects the author-signed Microsoft and SkiaSharp packages
-  with NU3034 unless every author is trusted, and any `trustedSigners` entry switches `accept` to the same check.
-  The pins and the `global-json-file` setup take effect on the owner's next push, and the first run must show
-  `setup-dotnet` installing from `global.json`, the 8.x runtime beside it, and a Linux restore without NU3034.
-- [ ] **0.3 (REPO-1)** Confirm the Linux leg and widen it.
-  Status: the `linux` job now also builds and runs the suites of Text, Editor, LanguageFeatures,
-  LanguageFeatures.Controllers, Markdown, TextMate, Documents.Views, AsyncCoordination, FuzzyMatching, KeyBindings,
-  QuickPick, QuickPick.Files and QuickPick.Commands; their tests were read for Windows assumptions and the
-  drive-letter ones already carry `OSCondition` or take the path policy as a parameter. Unticked until a push shows
-  the first run: every Linux step green or a failure that names a Windows assumption (suspects are the
-  drive-letter string cases of `FileQuickPickProviderTests`, the file-system tests of `SidecarLineFileTests` and
-  `BookmarkWorkspaceStoreTests`, and the pipe tests of Commands), plus what a ninth relay does on a Unix socket for
-  `docs/CommandsGuide.md`. The Avalonia suites (headless Skia), `Nickelony.Repository.Tests` and a macOS leg were
-  left out and stay in the entry.
-- [x] **0.4 (REPO-41)** Remove the two races from the WPF test host.
-  Status: neither crash reproduced in 200 stress runs of the WPF and Avalonia suites before the change, so the fixes
-  rest on reading the code: the helper's window procedure now comes off when WPF disposes the window's source,
-  keeps its table entry until the window is destroyed, and falls back to the default procedure for a message it has
-  no entry for. The backspace test does not read the ambient keyboard modifiers, and the thousand-rows test waits
-  for the rows and the first layout pass. 204 stress runs after the change were green. The 20 parallel solution runs
-  stay with the owner; `BACKLOG.md` REPO-41 keeps that check.
-- [x] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.
-  Status: the test waits with `SampleTestHost.WaitUntilAsync`, which resumes on the UI thread, and a dispatcher barrier
-  where it asserts that nothing moved; `TestPolling` resumes off the UI thread and is not linked into that project.
-  The file passed 20 runs in a row.
+  Status: the actions are pinned, `global.json` names SDK 10.0.100 with `rollForward: latestFeature`, and a
+  full restore into an empty package folder works with `nuget.config` (`<clear/>`, nuget.org, `*` mapped to
+  it). The validation mode is `accept`, not `require`: `require` rejects the author-signed Microsoft and
+  SkiaSharp packages with NU3034 unless every author is trusted, and any `trustedSigners` entry switches
+  `accept` to the same check. The pins and the `global-json-file` setup take effect on the owner's next push,
+  and the first run must show `setup-dotnet` installing from `global.json`, the 8.x runtime beside it, and a
+  Linux restore without NU3034.
+- [ ] **0.3 (REPO-1)** Confirm the Linux leg and widen it. Status: the `linux` job now also builds and runs
+  the suites of Text, Editor, LanguageFeatures, LanguageFeatures.Controllers, Markdown, TextMate,
+  Documents.Views, AsyncCoordination, FuzzyMatching, KeyBindings, QuickPick, QuickPick.Files and
+  QuickPick.Commands; their tests were read for Windows assumptions and the drive-letter ones already carry
+  `OSCondition` or take the path policy as a parameter. Unticked until a push shows the first run: every Linux
+  step green or a failure that names a Windows assumption (suspects are the drive-letter string cases of
+  `FileQuickPickProviderTests`, the file-system tests of `SidecarLineFileTests` and
+  `BookmarkWorkspaceStoreTests`, and the pipe tests of Commands), plus what a ninth relay does on a Unix
+  socket for `docs/CommandsGuide.md`. The Avalonia suites (headless Skia), `Nickelony.Repository.Tests` and a
+  macOS leg were left out and stay in the entry.
+- [x] **0.4 (REPO-41)** Remove the two races from the WPF test host. Status: neither crash reproduced in 200
+  stress runs of the WPF and Avalonia suites before the change, so the fixes rest on reading the code: the
+  helper's window procedure now comes off when WPF disposes the window's source, keeps its table entry until
+  the window is destroyed, and falls back to the default procedure for a message it has no entry for. The
+  backspace test does not read the ambient keyboard modifiers, and the thousand-rows test waits for the rows
+  and the first layout pass. 204 stress runs after the change were green. The 20 parallel solution runs stay
+  with the owner; `BACKLOG.md` REPO-41 keeps that check.
+- [x] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test. Status: the test waits with
+  `SampleTestHost.WaitUntilAsync`, which resumes on the UI thread, and a dispatcher barrier where it asserts
+  that nothing moved; `TestPolling` resumes off the UI thread and is not linked into that project. The file
+  passed 20 runs in a row.
 - [x] **0.6 (REPO-38, REPO-39)** Derive the engine package lists from the project names; hoist the repeated
-  library properties.
-  Status: `dotnet pack` of the solution before and after gave the same 84 files, and each nuspec and each package's
-  file list matched exactly (the repository commit in the nuspec masked). A temporary public type still failed with
-  RS0016, and a temporary `-windows` target and a temporary Avalonia package or project reference in a neutral
-  library each failed the build.
+  library properties. Status: `dotnet pack` of the solution before and after gave the same 84 files, and each
+  nuspec and each package's file list matched exactly (the repository commit in the nuspec masked). A
+  temporary public type still failed with RS0016, and a temporary `-windows` target and a temporary Avalonia
+  package or project reference in a neutral library each failed the build.
 - [x] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
   phase 8 uses.
 - [x] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.
