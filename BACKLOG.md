@@ -111,7 +111,7 @@ test of `KeyBindingDispatcherExtensionsRepeatTests`, which read `"hello"` where 
 `QuickPickPresenterTests.Open_WithAThousandRows_RealizesFarFewerContainersThanRows` of the Avalonia suite. None of them
 reproduced in a stress run of the WPF and Avalonia suites, before or after the fixes, so the fixes rest on reading the
 code: the window procedure that `TestWindowActivation` puts ahead of WPF's now comes off when WPF disposes the window's
-source, the backspace test no longer reads the ambient keyboard modifiers, and the thousand-rows test waits for the rows
+source, the backspace test does not read the ambient keyboard modifiers, and the thousand-rows test waits for the rows
 and the first layout pass.
 
 Done when 20 parallel runs of the solution tests show none of the four, and then this entry is deleted.

@@ -119,7 +119,7 @@ internal static class TestWindowActivation
 
 	// WPF reads the input messages of a window before any hook, so the window gets a procedure of its own that runs ahead of WPF's. WPF can take
 	// its own procedure off a window only while it is the top one, and a window source that WPF disposed while the helper's procedure still ran
-	// ahead of it would keep receiving messages in a state WPF no longer handles, so the helper's procedure comes off when the source is disposed.
+	// ahead of it would keep receiving messages in a state WPF does not handle, so the helper's procedure comes off when the source is disposed.
 	private static void InstallProcedure(IntPtr handle)
 	{
 		IntPtr previous = GetWindowLongPtr(handle, WindowProcedureIndex);

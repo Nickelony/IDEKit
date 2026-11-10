@@ -78,7 +78,7 @@ and the executor writes the design into the guide that owns the topic.
   Status: neither crash reproduced in 200 stress runs of the WPF and Avalonia suites before the change, so the fixes
   rest on reading the code: the helper's window procedure now comes off when WPF disposes the window's source,
   keeps its table entry until the window is destroyed, and falls back to the default procedure for a message it has
-  no entry for. The backspace test no longer reads the ambient keyboard modifiers, and the thousand-rows test waits
+  no entry for. The backspace test does not read the ambient keyboard modifiers, and the thousand-rows test waits
   for the rows and the first layout pass. 204 stress runs after the change were green. The 20 parallel solution runs
   stay with the owner; `BACKLOG.md` REPO-41 keeps that check.
 - [x] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.
