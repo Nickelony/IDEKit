@@ -104,6 +104,7 @@ public sealed class TypeNameGuardTests
 
 		("KeyedLatestRequestGate", "Supersedes the earlier request for a key and rejects every request once it is closed."),
 		("PlatformChildProcessGuard", "Selects the operating-system guard for child processes."),
+		("PosixChildProcessGuard", "Binds a child process to a watchdog that ends it when the host is gone, as the guard contract of the package does."),
 		("PublicationGate", "Holds a text view's publication back while an earlier one awaits its acknowledgment."),
 		("QuickPickAcceptGate", "Holds the accept of a provider back until the earlier accept has ended."),
 

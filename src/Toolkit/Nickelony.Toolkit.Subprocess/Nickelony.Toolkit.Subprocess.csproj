@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Run-to-completion external-process execution for compiler, formatter, linter, and generator integration, and a guard that ends a child process with its parent on Windows only.</Description>
+		<Description>Run-to-completion external-process execution for compiler, formatter, linter, and generator integration, and guards that end a child process with its parent on Windows, Linux and macOS.</Description>
 		<PackageTags>process;process-runner;batch;compiler;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

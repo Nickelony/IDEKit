@@ -1946,21 +1946,6 @@ is a binary break of `IProcessRunner`, so the override goes on the request.
 
 Done when a per-call grace-period override exists as request members and a test covers it.
 
-### PROC-7 - Non-Windows child-process lifetime guard
-**P3 · platform**
-
-`PlatformChildProcessGuard.Instance` is a kill-on-close job object on Windows and a documented no-op on every other
-platform, where it reports `NotGuarded`, so on Linux and macOS only a graceful shutdown and a forced kill end a child,
-and a host crash can strand it. Add an opt-in POSIX `IChildProcessLifetimeGuard` (a `prctl(PR_SET_PDEATHSIG)` launcher
-on Linux, a process-group equivalent on macOS), or a member that exposes which guarantee a guard gives so a host knows
-when to supply its own: a default member of `IChildProcessLifetimeGuard` or a property of `PlatformChildProcessGuard`.
-
-A host passes the POSIX guard wherever a guard is taken, such as the `ChildProcessLifetimeGuardFactory` of
-`StdioLanguageServerTransportOptions`, and the default guard of each platform stays as it is.
-
-Done when the opt-in POSIX guard ships with a test on each platform it covers, or the guarantee each platform gives is
-exposed on the guard, and the default guard is unchanged.
-
 ### PROC-8 - Redirect or close the standard input of a run
 **P3 · feature**
 

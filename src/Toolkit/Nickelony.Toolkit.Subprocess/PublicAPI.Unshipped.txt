@@ -36,6 +36,9 @@ Nickelony.Toolkit.Subprocess.IProcessRunner
 Nickelony.Toolkit.Subprocess.IProcessRunner.Run(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
 Nickelony.Toolkit.Subprocess.IProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.ProcessRunResult!>!
 Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard
+Nickelony.Toolkit.Subprocess.PosixChildProcessGuard
+Nickelony.Toolkit.Subprocess.PosixChildProcessGuard.Bind(System.Diagnostics.Process! process) -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
+Nickelony.Toolkit.Subprocess.PosixChildProcessGuard.PosixChildProcessGuard() -> void
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 5 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.CanceledBeforeStart = 2 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome

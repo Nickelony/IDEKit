@@ -147,8 +147,24 @@ nothing disposes, so the operating system ends every bound child when the host e
 `KillOnCloseJobObject` of `Nickelony.Toolkit.Subprocess.Windows`, which `Nickelony.Toolkit.Subprocess` brings; a
 host that manages a job of its own takes that package alone. A descendant that the child
 started before `Bind` ran is not in the job and outlives the host, which a launcher child such as `cmd.exe` can cause.
-Every other platform has no comparable guard in this package, so there the guard is
-a no-op, and only a graceful shutdown and `Process.Kill` end a child.
+Every other platform has no kernel-level guard in this package, so there
+`PlatformChildProcessGuard.Instance` is a no-op, and only a graceful shutdown and `Process.Kill` end a child.
+
+`PosixChildProcessGuard` is the opt-in guard of Linux and macOS. It starts a watchdog shell beside each bound child, and
+the watchdog polls once a second for the host process. When the host is gone, whether it crashed, was killed or exited,
+the watchdog ends the child and the descendants of the child that `pgrep -P` reports. The guarantee is weaker than the
+job object:
+
+- A bind costs one process start.
+- The watchdog identifies the host by process ID, so an ID that the operating system reuses within the poll interval
+  defeats it.
+- A descendant that left the tree of the child before the host was gone is not ended.
+- On a system with no `pgrep -P`, only the child ends.
+- On Windows the guard reports `NotGuarded` and starts nothing.
+
+```csharp
+IChildProcessLifetimeGuard guard = OperatingSystem.IsWindows() ? PlatformChildProcessGuard.Instance : new PosixChildProcessGuard();
+```
 
 A guard never throws and takes no logger, so the package needs no logging dependency. Its `ChildProcessBindResult`
 carries the outcome and leaves the logging to the caller:
