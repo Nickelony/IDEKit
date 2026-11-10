@@ -115,12 +115,10 @@ public sealed class FrameBoundedReadStreamTests
 
 	private async Task<ServerOutputLimitException> ReadUntilItThrowsAsync(byte[] input, int maximum, int chunkLength = 16)
 	{
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum);
+
 		return await Assert
-			.ThrowsExactlyAsync<ServerOutputLimitException>(async () =>
-			{
-				using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum);
-				await ReadAllAsync(bounded, chunkLength, TestContext.CancellationToken).ConfigureAwait(false);
-			})
+			.ThrowsExactlyAsync<ServerOutputLimitException>(() => ReadAllAsync(bounded, chunkLength, TestContext.CancellationToken))
 			.ConfigureAwait(false);
 	}
 
@@ -344,10 +342,8 @@ public sealed class FrameBoundedReadStreamTests
 		Assert.AreEqual(input.Length, read);
 		Assert.AreSequenceEqual(input, output);
 
-		Assert.ThrowsExactly<ServerOutputLimitException>(() =>
-		{
-			using var tooSmall = new FrameBoundedReadStream(new MemoryStream(input), maximum: input.Length - 1);
-			_ = tooSmall.Read(new byte[input.Length], 0, input.Length);
-		});
+		using var tooSmall = new FrameBoundedReadStream(new MemoryStream(input), maximum: input.Length - 1);
+
+		Assert.ThrowsExactly<ServerOutputLimitException>(() => _ = tooSmall.Read(new byte[input.Length], 0, input.Length));
 	}
 }

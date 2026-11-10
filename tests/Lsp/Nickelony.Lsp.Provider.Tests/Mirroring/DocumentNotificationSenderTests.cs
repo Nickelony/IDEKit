@@ -207,10 +207,9 @@ public sealed class DocumentNotificationSenderTests
 
 		await cancellation.CancelAsync();
 
-		await Assert
-			.ThrowsAsync<OperationCanceledException>(() =>
-				sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, CreateDocument()), cancellation.Token)
-			);
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, CreateDocument()), cancellation.Token)
+		);
 
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}

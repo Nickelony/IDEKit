@@ -332,7 +332,9 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		fixture.Time.Advance(TimeSpan.FromMilliseconds(1));
 
-		await TestPolling.UntilAsync(() => Volatile.Read(ref attempts) == 2, TestPolling.DefaultTimeout, "The retry must run after the delay.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(() => Volatile.Read(ref attempts) == 2, TestPolling.DefaultTimeout, "The retry must run after the delay.")
+			.ConfigureAwait(false);
 
 		fixture.Runner.Cancel(document.FilePath);
 		await run.ConfigureAwait(false);

@@ -10,8 +10,8 @@ internal static class RepositoryPaths
 	private const string SolutionFile = "Nickelony.slnx";
 
 	/// <summary>
-	/// The folder names that hold version control, tool state, build output and test output, which no guard reads. Parallel test hosts create and
-	/// delete folders below <c>TestResults</c> while a guard walks, so a walk that descended into one could fail on a folder that vanished.
+	/// The folder names that hold version control, tool state, build output and test output, which no guard reads. Parallel test hosts create
+	/// and delete folders below <c>TestResults</c> while a guard walks, so a walk that descended into one could fail on a folder that vanished.
 	/// </summary>
 	internal static IReadOnlyList<string> SkippedFolders { get; } = [".git", ".vs", "bin", "obj", "artifacts", "node_modules", "TestResults"];
 

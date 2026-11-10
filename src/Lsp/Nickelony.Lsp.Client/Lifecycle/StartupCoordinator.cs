@@ -264,9 +264,10 @@ internal sealed class StartupCoordinator
 		ServerOutputLimitException? serverOutputFailure = session.ServerOutputFailure;
 		bool disposalEnded = _lifetime.IsDisposed;
 
-		int? exitCode = serverOutputFailure is null && !disposalEnded
-			? await session.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false)
-			: null;
+		int? exitCode =
+			serverOutputFailure is null && !disposalEnded
+				? await session.WaitForProcessExitCodeAsync(s_exitCodeGracePeriod).ConfigureAwait(false)
+				: null;
 
 		await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
 

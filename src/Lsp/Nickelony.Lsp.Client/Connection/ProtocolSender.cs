@@ -38,11 +38,7 @@ internal sealed class ProtocolSender
 	/// Normalizes the outgoing <c>workspace/didChangeConfiguration</c> payload and learns the settings it carries.
 	/// </param>
 	/// <param name="backgroundTaskObserver">Observes the sends whose caller stopped waiting.</param>
-	internal ProtocolSender(
-		ConnectionCollaboratorContext context,
-		SettingsSnapshotCache settingsCache,
-		BackgroundTaskObserver backgroundTaskObserver
-	)
+	internal ProtocolSender(ConnectionCollaboratorContext context, SettingsSnapshotCache settingsCache, BackgroundTaskObserver backgroundTaskObserver)
 	{
 		_connectionState = context.State;
 		_settingsCache = settingsCache;

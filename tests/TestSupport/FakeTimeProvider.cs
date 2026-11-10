@@ -2,8 +2,8 @@ namespace Nickelony.Testing;
 
 /// <summary>Provides a manually advanced clock and timers so scheduling tests can run without wall-clock waits.</summary>
 /// <remarks>
-/// Timers fire on the thread that calls <see cref="Advance"/>; do not advance from multiple threads. A component may create timers on any
-/// thread while a test reads <see cref="ArmedTimerCount"/>.
+/// Timers fire on the thread that calls <see cref="Advance"/>; do not advance from multiple threads. A component may create timers on any thread
+/// while a test reads <see cref="ArmedTimerCount"/>.
 /// </remarks>
 internal sealed class FakeTimeProvider : TimeProvider
 {

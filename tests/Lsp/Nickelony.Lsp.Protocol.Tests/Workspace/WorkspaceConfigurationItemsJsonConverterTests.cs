@@ -9,15 +9,14 @@ namespace Nickelony.Lsp.Protocol.Tests;
 [TestClass]
 public sealed class WorkspaceConfigurationItemsJsonConverterTests
 {
+	private static readonly JsonSerializerOptions s_options = new() { Converters = { new WorkspaceConfigurationItemsJsonConverter(null) } };
+
 	[TestMethod]
 	public void Deserialize_NullAndMalformedEntries_KeepTheirPositions()
 	{
-		var options = new JsonSerializerOptions();
-		options.Converters.Add(new WorkspaceConfigurationItemsJsonConverter(null));
-
 		WorkspaceConfigurationItemPayload[]? items = JsonSerializer.Deserialize<WorkspaceConfigurationItemPayload[]>(
 			""" [{"section":"Editor"}, null, {"section":123}, {"section":"Editor.fonts"}] """,
-			options
+			s_options
 		);
 
 		Assert.IsNotNull(items);
@@ -37,10 +36,7 @@ public sealed class WorkspaceConfigurationItemsJsonConverterTests
 	[TestMethod]
 	public void Deserialize_ObjectWithoutSection_RequestsTheRootAsNotMalformed()
 	{
-		var options = new JsonSerializerOptions();
-		options.Converters.Add(new WorkspaceConfigurationItemsJsonConverter(null));
-
-		WorkspaceConfigurationItemPayload[]? items = JsonSerializer.Deserialize<WorkspaceConfigurationItemPayload[]>("[{}]", options);
+		WorkspaceConfigurationItemPayload[]? items = JsonSerializer.Deserialize<WorkspaceConfigurationItemPayload[]>("[{}]", s_options);
 
 		Assert.IsNotNull(items);
 		Assert.HasCount(1, items);
@@ -51,12 +47,9 @@ public sealed class WorkspaceConfigurationItemsJsonConverterTests
 	[TestMethod]
 	public void Deserialize_SectionNameWithDifferentCasing_IsMatchedCaseInsensitively()
 	{
-		var options = new JsonSerializerOptions();
-		options.Converters.Add(new WorkspaceConfigurationItemsJsonConverter(null));
-
 		WorkspaceConfigurationItemPayload[]? items = JsonSerializer.Deserialize<WorkspaceConfigurationItemPayload[]>(
 			""" [{"SECTION":"Editor.fonts"}] """,
-			options
+			s_options
 		);
 
 		Assert.IsNotNull(items);
@@ -68,10 +61,7 @@ public sealed class WorkspaceConfigurationItemsJsonConverterTests
 	[TestMethod]
 	public void Deserialize_NonArrayRoot_DegradesToAnEmptyCollection()
 	{
-		var options = new JsonSerializerOptions();
-		options.Converters.Add(new WorkspaceConfigurationItemsJsonConverter(null));
-
-		WorkspaceConfigurationItemPayload[]? items = JsonSerializer.Deserialize<WorkspaceConfigurationItemPayload[]>("{\"items\":[]}", options);
+		WorkspaceConfigurationItemPayload[]? items = JsonSerializer.Deserialize<WorkspaceConfigurationItemPayload[]>("{\"items\":[]}", s_options);
 
 		Assert.IsNotNull(items);
 		Assert.IsEmpty(items);

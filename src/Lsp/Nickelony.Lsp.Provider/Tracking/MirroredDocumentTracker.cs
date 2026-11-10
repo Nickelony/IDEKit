@@ -389,8 +389,7 @@ internal sealed class MirroredDocumentTracker
 	/// <remarks>
 	/// The record stays open, so closing the document still reports the server copy to close. A record the server does not hold open stays closed.
 	/// </remarks>
-	internal bool MarkServerContentUnknown(string filePath) =>
-		ResetServerSynchronization(filePath, static state => state.MarkServerContentUnknown());
+	internal bool MarkServerContentUnknown(string filePath) => ResetServerSynchronization(filePath, static state => state.MarkServerContentUnknown());
 
 	private bool ResetServerSynchronization(string filePath, Action<TrackedDocumentState> markState)
 	{

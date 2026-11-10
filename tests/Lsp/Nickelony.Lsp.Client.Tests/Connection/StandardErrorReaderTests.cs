@@ -43,7 +43,10 @@ public sealed class StandardErrorReaderTests
 		await fixture.StandardErrorReader.Start(session).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
 		Assert.Contains(
-			log => log.StartsWith("Debug|[LS stderr] 0123456789 [cut: ", StringComparison.Ordinal) && log.EndsWith(" characters]|", StringComparison.Ordinal),
+			log =>
+				log.StartsWith("Debug|[LS stderr] 0123456789 [cut: ", StringComparison.Ordinal)
+				&& log.EndsWith(" characters]|", StringComparison.Ordinal),
+
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
@@ -61,7 +64,15 @@ public sealed class StandardErrorReaderTests
 
 		await process.WaitForExitAsync().ConfigureAwait(false);
 
-		var fixture = new SessionTeardownTestHost(logger, serverOutput: LanguageServerOutputOptions.Default with { MaxStandardErrorLineCharacters = 20 });
+		var fixture = new SessionTeardownTestHost(
+			logger,
+
+			serverOutput: LanguageServerOutputOptions.Default with
+			{
+				MaxStandardErrorLineCharacters = 20,
+			}
+		);
+
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
 
 		ServerOutputLimitException? failure = null;

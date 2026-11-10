@@ -39,8 +39,7 @@ public sealed class ProgressParamsJsonConverterTests
 	[DataRow("""{ "token": "t", "value": { "title": "x" } }""", DisplayName = "No kind")]
 	[DataRow("[]", DisplayName = "Parameters that are not an object")]
 	[DataRow("null", DisplayName = "A JSON null")]
-	public void Deserialize_ForWhatIsNoWorkDoneReport_YieldsNull(string json) =>
-		Assert.IsNull(Read(json));
+	public void Deserialize_ForWhatIsNoWorkDoneReport_YieldsNull(string json) => Assert.IsNull(Read(json));
 
 	[TestMethod]
 	public void Serialize_WritesTheTokenAsAStringAndOmitsTheAbsentFields()

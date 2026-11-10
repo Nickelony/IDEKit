@@ -56,7 +56,8 @@ public sealed class CompletionItemResolverTests
 	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(SynchronizerTestHost host)
 	{
 		CompletionResolveFactory factory =
-			CreateResolver(host).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText)) ?? throw new InvalidOperationException("No factory.");
+			CreateResolver(host).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText))
+			?? throw new InvalidOperationException("No factory.");
 
 		CompletionItem item =
 			CompletionParserTestHelpers.ParseItem(s_listed, priorityRank: 0, RequestedText) ?? throw new InvalidOperationException("No item.");

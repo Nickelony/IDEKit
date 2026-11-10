@@ -9,4 +9,7 @@ namespace Nickelony.Lsp.Provider;
 /// so nothing is sent for it; otherwise, <see langword="null"/>. The host has not seen such a document refreshed, whether only a request
 /// holds the record, nothing holds it, or a deferred close had released its last open lease.
 /// </param>
-internal readonly record struct DocumentSynchronizationCommitResult(DocumentSynchronizationDirective? Directive, MirroredDocumentSnapshot? OpenedHeldDocument = null);
+internal readonly record struct DocumentSynchronizationCommitResult(
+	DocumentSynchronizationDirective? Directive,
+	MirroredDocumentSnapshot? OpenedHeldDocument = null
+);

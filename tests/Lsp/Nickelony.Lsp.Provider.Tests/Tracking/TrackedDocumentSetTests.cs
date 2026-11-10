@@ -468,7 +468,12 @@ public sealed class TrackedDocumentSetTests
 
 		IReadOnlyList<MirroredDocumentSnapshot> toReopen = fixture.Locked(set.MarkAllClosedForRestart);
 
-		Assert.AreSequenceEqual([hostOpen.FilePath, requestOnly.FilePath], toReopen.Select(static snapshot => snapshot.FilePath), SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual(
+			[hostOpen.FilePath, requestOnly.FilePath],
+			toReopen.Select(static snapshot => snapshot.FilePath),
+			SequenceOrder.InAnyOrder
+		);
+
 		Assert.IsFalse(hostOpen.IsOpen);
 		Assert.IsFalse(requestOnly.IsOpen);
 		Assert.IsFalse(idle.IsOpen);

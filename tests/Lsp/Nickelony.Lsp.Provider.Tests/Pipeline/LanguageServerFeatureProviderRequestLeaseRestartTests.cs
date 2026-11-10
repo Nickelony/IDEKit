@@ -6,9 +6,9 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers a request whose document only the request's temporary lease holds when the connection changes under it: the restart reopens the
-/// document on the new connection before the request retries, and the lease release still closes it exactly once. A host open that lands while
-/// the replay is pending is retried through the lifecycle and refreshes the replayed document without a second open.
+/// Covers a request whose document only the request's temporary lease holds when the connection changes under it: the restart reopens the document
+/// on the new connection before the request retries, and the lease release still closes it exactly once. A host open that lands while the replay
+/// is pending is retried through the lifecycle and refreshes the replayed document without a second open.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
@@ -29,8 +29,16 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		};
 	}
 
-	private static string UriOfEvery(FakeStatefulLanguageServerClient client, string method) =>
-		string.Join(',', client.GetNotificationParameters(method).Select(static parameters => parameters.GetProperty("textDocument").GetProperty("uri").GetString()));
+	private static string UriOfEvery(FakeStatefulLanguageServerClient client, string method)
+	{
+		return string.Join(
+			',',
+
+			client
+				.GetNotificationParameters(method)
+				.Select(static parameters => parameters.GetProperty("textDocument").GetProperty("uri").GetString())
+		);
+	}
 
 	[TestMethod]
 	public async Task GetHoverAsync_ForADocumentOnlyTheRequestHolds_OpensItOnTheNewConnectionBeforeTheRetryAndClosesItAfterwards()
@@ -76,7 +84,10 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(new FoldingRangeRequest(filePath, Content), TestContext.CancellationToken);
+		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(
+			new FoldingRangeRequest(filePath, Content),
+			TestContext.CancellationToken
+		);
 
 		await loss.WaitUntilHeldAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -105,8 +116,15 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_noIdleRetention);
 
-		Task<IReadOnlyList<FoldingRange>?> first = provider.GetFoldingRangesAsync(new FoldingRangeRequest(filePath, Content), TestContext.CancellationToken);
-		Task<IReadOnlyList<FoldingRange>?> second = provider.GetFoldingRangesAsync(new FoldingRangeRequest(filePath, Content), TestContext.CancellationToken);
+		Task<IReadOnlyList<FoldingRange>?> first = provider.GetFoldingRangesAsync(
+			new FoldingRangeRequest(filePath, Content),
+			TestContext.CancellationToken
+		);
+
+		Task<IReadOnlyList<FoldingRange>?> second = provider.GetFoldingRangesAsync(
+			new FoldingRangeRequest(filePath, Content),
+			TestContext.CancellationToken
+		);
 
 		await loss.WaitUntilHeldAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -170,7 +188,10 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_noIdleRetention);
 
-		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(new FoldingRangeRequest(filePath, Content), TestContext.CancellationToken);
+		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(
+			new FoldingRangeRequest(filePath, Content),
+			TestContext.CancellationToken
+		);
 
 		await loss.WaitUntilHeldAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -234,7 +255,10 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 			testHooks: testHooks
 		);
 
-		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(new FoldingRangeRequest(filePath, Content), TestContext.CancellationToken);
+		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(
+			new FoldingRangeRequest(filePath, Content),
+			TestContext.CancellationToken
+		);
 
 		await loss.WaitUntilHeldAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -275,8 +299,8 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 	public required TestContext TestContext { get; set; }
 
 	/// <summary>
-	/// Holds the first folding requests at the server, cuts the connection when the test says so, and fails the held requests with the loss, so each one
-	/// takes its single retry on the next connection, where the server answers.
+	/// Holds the first folding requests at the server, cuts the connection when the test says so, and fails the held requests with the loss,
+	/// so each one takes its single retry on the next connection, where the server answers.
 	/// </summary>
 	private sealed class ScriptedConnectionLoss
 	{

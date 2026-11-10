@@ -401,7 +401,11 @@ public sealed partial class CompletionResponseParserTests
 			"text"
 		)!;
 
-		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", detail = "d" }), 0, "text")!;
+		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(
+			DeserializeCompletionItemPayload(new { label = "a", detail = "d" }),
+			0,
+			"text"
+		)!;
 
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, listed.WithResolvedContent(resolved).InsertTextMode);
 	}

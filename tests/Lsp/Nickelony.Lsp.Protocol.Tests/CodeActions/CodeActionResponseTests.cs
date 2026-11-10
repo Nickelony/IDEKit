@@ -7,6 +7,8 @@ namespace Nickelony.Lsp.Protocol.Tests;
 [TestClass]
 public sealed class CodeActionResponseTests
 {
+	private static readonly JsonSerializerOptions s_caseInsensitiveOptions = new() { PropertyNameCaseInsensitive = true };
+
 	[TestMethod]
 	public void Deserialize_EditActions_MapTitleKindPreferredAndChangeMap()
 	{
@@ -363,10 +365,8 @@ public sealed class CodeActionResponseTests
 	{
 		// The protocol serializer uses no naming policy (only case-insensitive reads), so every member must carry
 		// an explicit protocol name or a host-sent codeAction/resolve request would emit PascalCase member names.
-		var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-
 		var command = new CommandPayload("Fix", "lua.fix", [JsonSerializer.SerializeToElement(1)]);
-		string serializedCommand = JsonSerializer.Serialize(command, options);
+		string serializedCommand = JsonSerializer.Serialize(command, s_caseInsensitiveOptions);
 
 		Assert.AreEqual("""{"title":"Fix","command":"lua.fix","arguments":[1]}""", serializedCommand);
 
@@ -392,7 +392,7 @@ public sealed class CodeActionResponseTests
 			Disabled = new CodeActionDisabledPayload("temporarily unavailable"),
 		};
 
-		string actionJson = JsonSerializer.Serialize(action, options);
+		string actionJson = JsonSerializer.Serialize(action, s_caseInsensitiveOptions);
 
 		Assert.Contains("\"title\":\"Fix all\"", actionJson);
 		Assert.Contains("\"kind\":\"quickfix\"", actionJson);
@@ -409,10 +409,9 @@ public sealed class CodeActionResponseTests
 	public void Serialize_UndefinedData_WritesNullWithoutThrowing()
 	{
 		// A default(JsonElement) has ValueKind Undefined, which the writer rejects, so the payload writes a JSON null for it.
-		var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 		var response = new CodeActionResponse([new CodeActionPayload { Title = "Resolve", Data = default(JsonElement) }]);
 
-		string responseJson = JsonSerializer.Serialize(response, options);
+		string responseJson = JsonSerializer.Serialize(response, s_caseInsensitiveOptions);
 
 		Assert.AreEqual("""[{"title":"Resolve","data":null}]""", responseJson);
 	}

@@ -53,7 +53,11 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 
 				SerializeParameters: () =>
 					JsonSerializer.SerializeToElement(
-						request.BuildParameters(new TextDocumentIdentifier(DocumentUri), ProtocolPositionConversion.ToProtocolPosition(position), document)
+						request.BuildParameters(
+							new TextDocumentIdentifier(DocumentUri),
+							ProtocolPositionConversion.ToProtocolPosition(position),
+							document
+						)
 					),
 
 				FallbackValue: request.FallbackValue

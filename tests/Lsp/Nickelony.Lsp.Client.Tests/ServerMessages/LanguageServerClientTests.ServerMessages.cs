@@ -196,7 +196,9 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
-		rpcTarget.Progress(new ProgressParams("task-1", new WorkDoneProgressPayload(Kind: "report", Title: null, Message: "working", Percentage: null)));
+		rpcTarget.Progress(
+			new ProgressParams("task-1", new WorkDoneProgressPayload(Kind: "report", Title: null, Message: "working", Percentage: null))
+		);
 
 		Assert.Contains(
 			log => log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("$/progress", StringComparison.Ordinal),

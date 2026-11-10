@@ -24,7 +24,10 @@ public sealed class DocumentRequestDescriptorTests
 	[TestMethod]
 	public void Constructor_KeepsTheDelegatesAndTheCaretOffsetItWasGiven()
 	{
-		var buildParameters = new Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object>(static (document, position, _) => (document, position));
+		var buildParameters = new Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object>(
+			static (document, position, _) => (document, position)
+		);
+
 		var parseResponse = new Func<string, RequestedDocument, int>(static (response, _) => response.Length);
 		var supportsRequest = new Func<ILanguageServerClient, bool>(static client => client.NegotiatedCapabilities.SupportsHover);
 

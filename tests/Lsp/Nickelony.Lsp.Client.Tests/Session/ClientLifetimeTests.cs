@@ -35,7 +35,9 @@ public sealed class ClientLifetimeTests
 
 		await lifetime.BeginDisposeAsync(static () => Task.CompletedTask).ConfigureAwait(false);
 
-		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() => lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce));
+		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() =>
+			lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce)
+		);
 
 		Assert.EndsWith(nameof(LanguageServerClient), disposed.ObjectName);
 

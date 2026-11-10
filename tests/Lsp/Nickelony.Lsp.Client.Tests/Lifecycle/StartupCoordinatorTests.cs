@@ -333,7 +333,9 @@ public sealed class StartupCoordinatorTests
 		Assert.IsFalse(result.Succeeded);
 
 		// Only a call that disposal ended reports no failure, so an exited server is a failure that names its exit code.
-		LanguageServerConnectionUnavailableException failure = Assert.IsExactInstanceOfType<LanguageServerConnectionUnavailableException>(result.Exception);
+		LanguageServerConnectionUnavailableException failure = Assert.IsExactInstanceOfType<LanguageServerConnectionUnavailableException>(
+			result.Exception
+		);
 
 		Assert.Contains("exited with code 7", failure.Message);
 
@@ -373,7 +375,9 @@ public sealed class StartupCoordinatorTests
 
 		Assert.IsFalse(result.Succeeded);
 
-		LanguageServerConnectionUnavailableException failure = Assert.IsExactInstanceOfType<LanguageServerConnectionUnavailableException>(result.Exception);
+		LanguageServerConnectionUnavailableException failure = Assert.IsExactInstanceOfType<LanguageServerConnectionUnavailableException>(
+			result.Exception
+		);
 
 		Assert.Contains("exited with code", failure.Message);
 		Assert.IsNull(host.State.ActiveSession);

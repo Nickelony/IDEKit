@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
@@ -259,6 +260,11 @@ public sealed class DefinitionResponseTests
 	private static RangePayload Range(int startLine, int startCharacter, int endLine, int endCharacter) =>
 		new(new PositionPayload(startLine, startCharacter), new PositionPayload(endLine, endCharacter));
 
+	[SuppressMessage(
+		"Performance",
+		"CA1869:Cache and reuse 'JsonSerializerOptions' instances",
+		Justification = "Each call adds a converter that logs to its own test's logger, so no two calls can share the options."
+	)]
 	private static DefinitionResponse DeserializeDefinitionResponseWithLogger(string json, RecordingLogger logger)
 	{
 		var options = new JsonSerializerOptions();

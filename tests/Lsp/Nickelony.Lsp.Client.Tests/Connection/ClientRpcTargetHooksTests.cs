@@ -507,25 +507,11 @@ public sealed class ClientRpcTargetHooksTests
 			}
 		);
 
-		Task<ApplyWorkspaceEditResponse> first = fixture.Target.ApplyWorkspaceEditAsync(
-			s_edit with
-			{
-				Label = "first",
-			},
-
-			CancellationToken.None
-		);
+		Task<ApplyWorkspaceEditResponse> first = fixture.Target.ApplyWorkspaceEditAsync(s_edit with { Label = "first" }, CancellationToken.None);
 
 		await firstEntered.Task.WaitAsync(TestPolling.DefaultTimeout);
 
-		Task<ApplyWorkspaceEditResponse> second = fixture.Target.ApplyWorkspaceEditAsync(
-			s_edit with
-			{
-				Label = "second",
-			},
-
-			CancellationToken.None
-		);
+		Task<ApplyWorkspaceEditResponse> second = fixture.Target.ApplyWorkspaceEditAsync(s_edit with { Label = "second" }, CancellationToken.None);
 
 		// The second request waits at the gate while the first is still applying.
 		await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.CancellationToken);
