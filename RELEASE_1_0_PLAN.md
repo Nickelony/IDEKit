@@ -91,7 +91,7 @@ and the executor writes the design into the guide that owns the topic.
   file list matched exactly (the repository commit in the nuspec masked). A temporary public type still failed with
   RS0016, and a temporary `-windows` target and a temporary Avalonia package or project reference in a neutral
   library each failed the build.
-- [ ] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
+- [x] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
   phase 8 uses.
 - [x] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.
 - [ ] **0.9** Phase gate and Opus review.

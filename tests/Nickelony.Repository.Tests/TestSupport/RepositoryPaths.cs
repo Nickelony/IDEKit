@@ -12,8 +12,9 @@ internal static class RepositoryPaths
 	/// <summary>
 	/// The folder names that hold version control, tool state, build output and test output, which no guard reads. Parallel test hosts create
 	/// and delete folders below <c>TestResults</c> while a guard walks, so a walk that descended into one could fail on a folder that vanished.
+	/// An agent worktree below <c>.claude</c> holds a whole copy of the repository, which each guard would otherwise read twice.
 	/// </summary>
-	internal static IReadOnlyList<string> SkippedFolders { get; } = [".git", ".vs", "bin", "obj", "artifacts", "node_modules", "TestResults"];
+	internal static IReadOnlyList<string> SkippedFolders { get; } = [".git", ".vs", ".claude", "bin", "obj", "artifacts", "node_modules", "TestResults"];
 
 	/// <summary>Finds the root by walking up for the solution file, and fails when it is absent.</summary>
 	internal static string Root()
