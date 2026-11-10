@@ -16,15 +16,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      # The WPF projects target net8.0-windows, so the job runs on Windows. The 10.x SDK builds the solution, because the
-      # .slnx format needs SDK 9.0.200 or later, and the 8.x install provides the runtime the test projects run on.
-      - uses: actions/setup-dotnet@v4
+      # The WPF projects target net8.0-windows, so the job runs on Windows. global.json names the SDK that builds the solution,
+      # because the .slnx format needs SDK 9.0.200 or later, and the 8.x install provides the runtime the test projects run on.
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          global-json-file: global.json
+          dotnet-version: 8.0.x
 
       # The runner has no sibling Stanza checkout, so Directory.Build.props drops the analyzer reference and the ZA rules do not run. The build
       # still runs the compiler, the .NET analyzers and the PublicAPI baselines.
@@ -47,14 +46,13 @@ jobs:
       # (tests/TestSupport/README.md).
       TEST_FILTER: TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=Performance
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      # The Windows job's SDK pair: the 10.x SDK builds, and the 8.x install provides the runtime the test projects run on.
-      - uses: actions/setup-dotnet@v4
+      # The Windows job's SDK pair: global.json names the SDK that builds, and the 8.x install provides the runtime the test projects run on.
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          global-json-file: global.json
+          dotnet-version: 8.0.x
 
       # A test project builds the product projects it references, so these lines cover the Protocol, Client, Lua, Roslyn, Provider,
       # Provider.Abstractions, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, Subprocess, FileWatching, Commands, Commands.Mcp and Documents packages. The Roslyn test project compiles here

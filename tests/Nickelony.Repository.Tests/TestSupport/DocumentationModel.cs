@@ -315,7 +315,7 @@ internal static partial class DocumentationModel
 			.. Walk(RepositoryPaths.Root(), "*.targets", SearchOption.AllDirectories),
 			.. Walk(RepositoryPaths.Root(), "*.slnx", SearchOption.AllDirectories),
 			.. Walk(RepositoryPaths.Root(), "*.runsettings", SearchOption.AllDirectories),
-			.. Walk(RepositoryPaths.Root(), "NuGet.Config", SearchOption.AllDirectories),
+			.. Walk(RepositoryPaths.Root(), "nuget.config", SearchOption.AllDirectories),
 		];
 	}
 

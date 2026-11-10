@@ -21,7 +21,8 @@ result of the step before it.
 3. **Build and test.** Run `dotnet build .\Nickelony.slnx` and `dotnet test .\Nickelony.slnx`. The restore must
    report no NU1901 to NU1904 finding, because `Directory.Build.props` audits the transitive graph at every level.
 4. **Repack the feed.** Delete the `.nupkg` and `.snupkg` files of `artifacts\packages`, then pack the solution into
-   it. A file of an older version left in the folder stays a candidate for a host that restores from the feed.
+   it. A file of an older version left in the folder stays a candidate for a host that restores from the feed. The pack
+   restores from nuget.org alone, because the repository's `nuget.config` clears every user-level source.
 
    ```powershell
    dotnet pack .\Nickelony.slnx -c Release -o artifacts\packages

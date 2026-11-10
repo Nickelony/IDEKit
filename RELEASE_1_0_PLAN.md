@@ -57,7 +57,13 @@ and the executor writes the design into the guide that owns the topic.
 
 - [x] **0.1** Delete `FOLLOWUP_PLAN_4.md` (owner's file; ask before deleting).
   Status: deleted; git history keeps it, so no question was needed.
-- [ ] **0.2 (REPO-42)** Pin the workflow actions by hash, add `global.json`, add a repository `nuget.config`.
+- [x] **0.2 (REPO-42)** Pin the workflow actions by hash, add `global.json`, add a repository `nuget.config`.
+  Status: the actions are pinned, `global.json` names SDK 10.0.100 with `rollForward: latestFeature`, and a full
+  restore into an empty package folder works with `nuget.config` (`<clear/>`, nuget.org, `*` mapped to it). The
+  validation mode is `accept`, not `require`: `require` rejects the author-signed Microsoft and SkiaSharp packages
+  with NU3034 unless every author is trusted, and any `trustedSigners` entry switches `accept` to the same check.
+  The pins and the `global-json-file` setup take effect on the owner's next push, and the first run must show
+  `setup-dotnet` installing from `global.json`, the 8.x runtime beside it, and a Linux restore without NU3034.
 - [ ] **0.3 (REPO-1)** Confirm the Linux leg and widen it.
 - [ ] **0.4 (REPO-41)** Remove the two races from the WPF test host.
 - [ ] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.

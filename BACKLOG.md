@@ -118,21 +118,6 @@ a `TextBox`, once read `"hello"` where it expects `"hell"` in a parallel run, an
 
 Done when 20 parallel runs of the solution tests show neither crash nor that failure, and the README note is gone.
 
-### REPO-42 - Pin the workflow actions and the SDK, and map the package source
-**P2 · process · pre-1.0**
-
-The workflows name actions by a moving tag (`actions/checkout@v4`, `actions/setup-dotnet@v4`,
-`actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`), so a retagged action runs in the build. Pin
-each to a commit hash with its version in a comment. Add a `global.json` that names the SDK the `.slnx` needs
-and rolls forward to the latest feature band, and point `setup-dotnet` at it. A repository `nuget.config` that
-clears the sources, maps every package to nuget.org and requires signed packages keeps a developer's own feed
-out of a restore; check first that the repack of the local feed (REPO-14) does not need the user-level
-configuration, and update the supply-chain comment in `Directory.Build.props`, which says why source mapping
-was not adopted. Passenger does each of these.
-
-Done when every action is pinned by hash, CI reads the SDK from `global.json`, and a restore with an extra
-user feed still takes every package from nuget.org.
-
 ### REPO-43 - Two agent rules for AGENTS.md
 **P3 · docs**
 

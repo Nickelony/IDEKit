@@ -44,9 +44,9 @@
 	<!--
 		NuGet supply-chain hygiene: the audit knobs are pinned instead of inherited so the policy cannot
 		drift with the SDK (`all` audits the transitive graph, where advisories usually land), and a release
-		must show a restore with no NU1901-NU1904 finding. Package source mapping and packages.lock.json are
-		not adopted: every version is exact, and the repository adds no package feed. Revisit the mapping and the
-		lock file when a feed or a floating version is added.
+		must show a restore with no NU1901-NU1904 finding. nuget.config clears the sources and maps every package to
+		nuget.org, so a user-level feed never supplies a package. packages.lock.json is not adopted, because every
+		version is exact; revisit it when a floating version is added.
 	-->
 	<PropertyGroup>
 		<NuGetAudit>true</NuGetAudit>
