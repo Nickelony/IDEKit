@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.FileWatching.Tests;
 
 /// <summary>Covers the watcher lifecycle of one root folder: start, failure recovery, reconciliation and disposal.</summary>
 [TestClass]
-public sealed class FileWatchSupervisorTests
+public sealed partial class FileWatchSupervisorTests
 {
 	private static readonly FileSnapshotEntry s_entry = new(IsDirectory: false, LastWriteUtcTicks: 1, Length: 10, ContentFingerprint: 100);
 
@@ -13,6 +13,7 @@ public sealed class FileWatchSupervisorTests
 		private readonly object _syncRoot = new();
 		private readonly List<FileWatchFailure> _failures = [];
 		private readonly List<DispatchCall> _dispatches = [];
+		private readonly List<Task> _backgroundTasks = [];
 		private readonly List<(string Root, IReadOnlyList<FileWatchSpecification> Specifications)> _trackerCreations = [];
 
 		internal TestHost(string? root = null, bool isEnabled = true)
@@ -33,17 +34,28 @@ public sealed class FileWatchSupervisorTests
 
 				DispatchAsync = (supervisor, batch, cancellationToken) =>
 				{
-					lock (_syncRoot)
-						_dispatches.Add(new DispatchCall(supervisor, batch, cancellationToken));
+					int callIndex;
 
-					return Task.CompletedTask;
+					lock (_syncRoot)
+					{
+						callIndex = _dispatches.Count;
+						_dispatches.Add(new DispatchCall(supervisor, batch, cancellationToken));
+					}
+
+					return OnDispatch?.Invoke(callIndex) ?? Task.CompletedTask;
 				},
 
-				ObserveBackgroundTask = static (task, _) => ObserveFault(task),
+				ObserveBackgroundTask = (task, _) =>
+				{
+					ObserveFault(task);
+
+					lock (_syncRoot)
+						_backgroundTasks.Add(task);
+				},
 			};
 
 			Supervisor = new FileWatchSupervisor(
-				new FileWatchSupervisorSpecification(
+				specification: new FileWatchSupervisorSpecification(
 					RootFolderPath: Root,
 					DisplayName: "Test",
 					WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
@@ -60,7 +72,10 @@ public sealed class FileWatchSupervisorTests
 
 				hooks,
 				Logger
-			);
+			)
+			{
+				Clock = Time,
+			};
 		}
 
 		internal string Root { get; }
@@ -69,9 +84,27 @@ public sealed class FileWatchSupervisorTests
 
 		internal bool IsEnabled { get; set; }
 
+		/// <summary>
+		/// Answers the dispatch with the given call index (from zero), or <see langword="null"/> to complete every dispatch at once.
+		/// </summary>
+		internal Func<int, Task>? OnDispatch { get; set; }
+
+		/// <summary>The background tasks the supervisor handed to its observer, in call order.</summary>
+		internal IReadOnlyList<Task> BackgroundTasks
+		{
+			get
+			{
+				lock (_syncRoot)
+					return [.. _backgroundTasks];
+			}
+		}
+
 		internal bool IsDisposed { get; set; }
 
 		internal RecordingLogger Logger { get; } = new();
+
+		/// <summary>The clock of the supervisor, which a test advances to release a retry delay.</summary>
+		internal FakeTimeProvider Time { get; } = new();
 
 		internal RecordingFileWatcherFactory Watchers { get; } = new();
 
@@ -895,8 +928,10 @@ public sealed class FileWatchSupervisorTests
 			DispatchAsync = static (_, _, _) => Task.FromException(new InvalidOperationException("The dispatch failed.")),
 		};
 
+		var time = new FakeTimeProvider();
+
 		using var supervisor = new FileWatchSupervisor(
-			new FileWatchSupervisorSpecification(
+			specification: new FileWatchSupervisorSpecification(
 				RootFolderPath: TestPaths.Root,
 				DisplayName: "Test",
 				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
@@ -906,7 +941,10 @@ public sealed class FileWatchSupervisorTests
 
 			hooks,
 			logger
-		);
+		)
+		{
+			Clock = time,
+		};
 
 		StubFileWatcher failed = watchers.Enqueue(TestPaths.Root, new StubFileWatcher());
 
@@ -914,9 +952,15 @@ public sealed class FileWatchSupervisorTests
 
 		supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
+		// Each pass releases the retry delay the previous failed attempt armed, until the attempts are used up and the fault is observed.
 		await TestPolling
 			.UntilAsync(
-				() => logger.Entries.Any(entry => entry.Message.Contains("reconciliation failed", StringComparison.Ordinal)),
+				() =>
+				{
+					time.Advance(TimeSpan.FromSeconds(5));
+					return logger.Entries.Any(entry => entry.Message.Contains("reconciliation failed", StringComparison.Ordinal));
+				},
+
 				TestPolling.DefaultTimeout
 			)
 			.ConfigureAwait(false);

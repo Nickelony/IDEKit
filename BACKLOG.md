@@ -320,20 +320,6 @@ Done when a fake server that stops answering produces one bounded log entry with
 
 ## Nickelony.Lsp.Provider
 
-### PROVIDER-13 - Generation fence for watch-supervisor snapshot captures
-**P3 · perf · trigger-gated**
-
-The initial and recovery captures run on the thread pool, outside the watch-supervisor lock, but no generation
-check gates their results. Two further defects follow. A watcher failure that arrives after the watcher
-started and while the initial baseline capture still runs recovers against an empty tracked snapshot, so the
-reconciliation dispatches a `Created` change for every file of the root. A recovery whose dispatch faults
-loses its delta, because the tracker already holds the fresh snapshot and the supervisor only logs the fault.
-The fence makes a recovery wait for the baseline capture and clone the tracked snapshot after it, and a
-faulted dispatch restores the previous snapshot or schedules the reconciliation again. When the fence lands,
-split the start protocol of `FileWatchSupervisor` from its recovery protocol and add a state diagram of both
-to `docs/FileWatchingGuide.md`. Trigger: a stale-capture report, a bulk `Created` dispatch after a watcher
-error at startup, a lost delta, or a measured recovery latency.
-
 ### PROVIDER-14 - Nested-root ownership index
 **P3 · perf · trigger-gated**
 

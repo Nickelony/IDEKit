@@ -239,7 +239,7 @@ watch supervisor. The QuickPick.Files suite has no snapshot tracker to record, a
   framework, and hands out queued watchers, or a passive stub when none is queued. A root can switch to a real
   `FileWatcher` or throw on creation. It is the one capture of file watchers.
 - `RecordingFileSnapshotTracker` counts the calls a supervisor makes to its snapshot tracker and answers scripted
-  snapshots.
+  snapshots. With `PublishesCaptures` a finished capture replaces the tracked snapshot, as the real tracker does.
 
 ## Choosing a wait
 

@@ -65,6 +65,7 @@ public sealed class TypeNameGuardTests
 		("ClientLifetime", "Owns the cancellation token and the disposed state of one client."),
 		("ClientTeardown", "Runs the ordered shutdown of the collaborators of one client."),
 		("CommandMcpApprovalGate", "Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."),
+		("BaselineGate", "Holds a reconciliation back until the baseline capture of a watcher start ended."),
 		("CompletionRequestGate", "Admits a completion decision only while its request generation is current."),
 
 		(
@@ -144,6 +145,17 @@ public sealed class TypeNameGuardTests
 		),
 
 		("StoreLifetime", "Owns the cancellation that every operation of a store observes until the store is disposed."),
+
+		(
+			"WatcherRecoveryCoordinator",
+			"Sequences the replacement start and the reconciliation of one root and decides whether the recovery ended, was abandoned or has to be reported."
+		),
+
+		(
+			"WatcherStartCoordinator",
+			"Sequences the claim, the watcher start, the settling and the baseline capture of one root and decides which start installs the watcher."
+		),
+
 		("DocumentViewCoordinator", "Keeps the views attached to one document consistent and decides which view applies an edit.")
 	);
 

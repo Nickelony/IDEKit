@@ -82,14 +82,15 @@ watcher stays inside the root.
    responsive.
    - A call that arrives during a start waits for it to settle and then decides again.
    - A failure that the watcher reports before its start settles is recovered after the capture, and disposal during
-     a start disposes the watcher without a failure report.
+     a start disposes the watcher without a failure report. A failure that it reports while the capture runs
+     replaces the watcher at once, and the reconciliation waits for the baseline.
    - A canceled token stops the capture and disposes the watcher it started, so the next call starts over and
      captures the baseline.
    - Disposal stops a capture that is walking the root, whether it is the baseline, a recovery or a rescan, and a
      stopped recovery or rescan dispatches nothing.
-2. A failure that a watcher reports replaces that watcher: the supervisor clones the tracked snapshot, starts a
-   replacement, and then captures a fresh snapshot on a background thread and dispatches the delta between the two.
-   A failure callback for a watcher that was already replaced is stale and ignored.
+2. A failure that a watcher reports replaces that watcher: the supervisor starts a replacement at once, and a
+   background reconciliation then clones the tracked snapshot, captures a fresh snapshot and dispatches the delta
+   between the two. A failure callback for a watcher that was already replaced is stale and ignored.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
    `FileWatchFailure` with the code `StartFailed` or `RecoveryFailed`, until a watcher starts again. A root that
    does not exist reports nothing, because nothing can be watched there.
@@ -117,11 +118,51 @@ The owner also keeps the recovery baseline current:
   recovery replays every change since the start, because the tracked snapshot never moves.
 - **`RescanAsync`.** The owner calls it after it dropped buffered changes of the root, and the supervisor dispatches
   what the tracked snapshot lacks. Its token stops the capture before the capture replaces the tracked snapshot,
-  and a cancellation after that point still reaches the dispatch.
+  and a cancellation after that point still reaches the dispatch. A rescan that follows a faulted dispatch also
+  delivers the difference that dispatch lost.
 - **`IsWatcherActive`.** An owner with nested roots reads it to forward a subtree through the outer watcher while the
   root's own watcher is inactive.
 
 [Reloading changed files](#reloading-changed-files) wires a supervisor in one example.
+
+### Start and recovery
+
+The supervisor runs two protocols over one shared state. The start protocol claims the start, runs the watcher
+factory and `Start` outside the lock, installs the watcher, and captures the baseline snapshot. The recovery
+protocol replaces a failed watcher and schedules a reconciliation. A rescan runs the same reconciliation without
+replacing a watcher.
+
+```text
+   Idle --- EnsureWatcherStartedAsync ---> Starting --- start failed ---> Idle   (StartFailed, reported once)
+                                              |
+                                           installed
+                                              v
+                              Watching, capturing the baseline --- capture canceled ---> Idle   (watcher disposed)
+                               |                      |
+                    capture published         watcher failure
+                               |                      v
+                               v           Recovering: the replacement is installed at once,
+                           Watching        and its reconciliation waits for the baseline
+                               |                      |
+                    watcher failure          baseline published
+                               v                      v
+                          Recovering ------> Reconciling: capture the root, build the delta,
+                                             dispatch it, then clear the owner's view
+```
+
+- **One fence.** The step that installs the first watcher opens the baseline capture under the same lock, so no
+  failure can reach a recovery between the install and the fence. A reconciliation, whether it follows a recovery or
+  a rescan, waits for the baseline before it reads the tracked snapshot. A failure at startup therefore compares
+  against the baseline and does not report every file as created.
+- **A baseline that never published.** A capture the token canceled leaves nothing to compare with, so the waiting
+  reconciliation captures the root and dispatches nothing.
+- **The latest reconciliation owns the delta.** An earlier reconciliation that finishes its capture after a later
+  one began dispatches nothing, because the later one compares against the same view and reports a superset.
+- **A faulted dispatch keeps the delta.** The capture has replaced the tracked snapshot by then, so the supervisor
+  keeps the snapshot the owner last saw until a dispatch of the delta succeeds. A recovery retries the dispatch with
+  bounded exponential backoff, because no caller awaits it. When the attempts run out, the fault reaches
+  `ObserveBackgroundTask`, and the next recovery or `RescanAsync` dispatches the delta again. A rescan does not
+  retry: its returned task faults, and the caller decides.
 
 ## How a change travels
 

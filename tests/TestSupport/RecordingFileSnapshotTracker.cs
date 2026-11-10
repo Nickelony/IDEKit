@@ -31,6 +31,13 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	/// </summary>
 	public HashSet<string> ExistingPaths { get; } = new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
+	/// <summary>
+	/// Whether a capture that finishes publishes <see cref="CurrentSnapshot"/> as <see cref="TrackedSnapshot"/>, as the real tracker replaces its
+	/// tracked snapshot, so a test shows what a reader of the tracked snapshot sees before and after a capture. A tracker that does not publish
+	/// keeps <see cref="TrackedSnapshot"/> as scripted.
+	/// </summary>
+	public bool PublishesCaptures { get; set; }
+
 	/// <summary>An action that runs inside <see cref="CaptureTrackedSnapshot"/>, so a test can hold the baseline capture open.</summary>
 	public Action? OnCapture { get; set; }
 
@@ -59,6 +66,9 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 		Interlocked.Increment(ref CaptureCount);
 		CaptureToken = cancellationToken;
 		OnCapture?.Invoke();
+
+		if (PublishesCaptures)
+			TrackedSnapshot = CopyOf(CurrentSnapshot);
 	}
 
 	/// <inheritdoc/>
@@ -76,6 +86,9 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 		OnReplace?.Invoke();
 
 		cancellationToken.ThrowIfCancellationRequested();
+
+		if (PublishesCaptures)
+			TrackedSnapshot = CopyOf(CurrentSnapshot);
 
 		return CopyOf(CurrentSnapshot);
 	}

@@ -1,0 +1,212 @@
+namespace Nickelony.Toolkit.FileWatching;
+
+/// <summary>
+/// Captures the root again and dispatches the delta between the tracked snapshot the owner saw and the files on disk, for a recovery or a rescan.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A run first waits for the baseline capture of the latest start, because the tracked snapshot holds nothing before it publishes and a delta
+/// against nothing reports every file as created. A baseline that ended without publishing leaves nothing to compare with, so the run captures
+/// the root and dispatches nothing.
+/// </para>
+/// <para>
+/// The latest run owns the delta: an earlier run that finishes its capture later dispatches nothing. The snapshot the owner
+/// saw stays in <see cref="WatcherState.UnreconciledSnapshot"/> until a dispatch of the delta succeeds, because the capture already replaced
+/// the tracked snapshot, so the next run compares against the owner's view and not against the capture whose dispatch faulted.
+/// </para>
+/// </remarks>
+internal sealed class ReconciliationRunner
+{
+	// A recovery has no caller to hand a fault to, so its dispatch retries with bounded exponential backoff before the delta waits for the next run.
+	private const int MaxDispatchAttempts = 3;
+
+	private static readonly TimeSpan s_dispatchRetryBaseDelay = TimeSpan.FromSeconds(1);
+
+	private readonly SupervisorContext _context;
+	private readonly WatcherState _state;
+
+	internal ReconciliationRunner(SupervisorContext context, WatcherState state)
+	{
+		_context = context;
+		_state = state;
+	}
+
+	/// <summary>Runs one reconciliation.</summary>
+	/// <param name="retriesDispatch">
+	/// Whether a faulted dispatch is retried, as a recovery does because nobody awaits it, instead of thrown to the caller.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch.</param>
+	/// <returns>A task that completes when the delta was dispatched, or when the run found nothing to dispatch.</returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
+	internal async Task RunAsync(bool retriesDispatch, CancellationToken cancellationToken)
+	{
+		if (IsOver())
+			return;
+
+		using var reconciliation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _context.LifetimeToken);
+
+		bool baselinePublished = true;
+
+		try
+		{
+			BaselineGate? baseline;
+
+			lock (_state.SyncRoot)
+				baseline = _state.Baseline;
+
+			if (baseline is not null)
+				baselinePublished = await baseline.Published.WaitAsync(reconciliation.Token).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (IsCanceledByDisposalOnly(cancellationToken))
+		{
+			return;
+		}
+
+		if (IsOver())
+			return;
+
+		(long generation, IReadOnlyDictionary<string, FileSnapshotEntry>? previousSnapshot, bool introduced) = BeginRun(baselinePublished);
+
+		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot;
+
+		try
+		{
+			currentSnapshot = await Task.Run(
+					() => _context.SnapshotTracker.ReplaceTrackedSnapshotWithCurrent(reconciliation.Token),
+					reconciliation.Token
+				)
+				.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (IsCanceledByDisposalOnly(cancellationToken))
+		{
+			// Only disposal canceled the capture, and nobody reads the tracked snapshot of a disposed supervisor.
+			return;
+		}
+		catch
+		{
+			// A capture that did not publish left the tracked snapshot as the owner saw it.
+			AbandonRun(generation, introduced);
+			throw;
+		}
+
+		if (previousSnapshot is null || IsOver() || !OwnsDelta(generation))
+			return;
+
+		FileChangeBatch batch = _context.SnapshotTracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+
+		if (batch.Count == 0)
+		{
+			MarkReconciled(generation);
+			return;
+		}
+
+		_context.Logger.LogInformation(
+			"Replaying {Count} reconciled {DisplayName} file change(s) for '{RootFolder}'.",
+			batch.Count,
+			_context.DisplayName,
+			_context.RootFolderPath
+		);
+
+		await DispatchAsync(batch, generation, retriesDispatch, reconciliation, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task DispatchAsync(
+		FileChangeBatch batch,
+		long generation,
+		bool retriesDispatch,
+		CancellationTokenSource reconciliation,
+		CancellationToken cancellationToken
+	)
+	{
+		for (int attempt = 1; ; attempt++)
+		{
+			try
+			{
+				await _context.DispatchAsync(batch, cancellationToken).ConfigureAwait(false);
+
+				MarkReconciled(generation);
+
+				return;
+			}
+			catch (Exception exception) when (retriesDispatch && attempt < MaxDispatchAttempts && !IsOver() && !cancellationToken.IsCancellationRequested && OwnsDelta(generation))
+			{
+				TimeSpan delay = s_dispatchRetryBaseDelay * Math.Pow(2, attempt - 1);
+
+				_context.Logger.LogWarning(
+					exception,
+					"Replaying the reconciled {DisplayName} file changes for '{RootFolder}' did not complete (attempt {Attempt} of {MaxAttempts}). Trying again in {Delay}.",
+					_context.DisplayName,
+					_context.RootFolderPath,
+					attempt,
+					MaxDispatchAttempts,
+					delay
+				);
+
+				try
+				{
+					await Task.Delay(delay, _context.Clock, reconciliation.Token).ConfigureAwait(false);
+				}
+				catch (OperationCanceledException)
+				{
+					// Disposal ended the wait, or the caller canceled the token that the dispatch also observes.
+					return;
+				}
+			}
+		}
+	}
+
+	/// <summary>Claims a generation and picks the snapshot to compare against, under the supervisor lock.</summary>
+	/// <param name="baselinePublished">Whether the baseline capture of the latest start published.</param>
+	/// <returns>
+	/// The generation of this run, the snapshot the owner saw (or <see langword="null"/> when there is none), and whether this run
+	/// is the one that took that snapshot from the tracker.
+	/// </returns>
+	private (long Generation, IReadOnlyDictionary<string, FileSnapshotEntry>? PreviousSnapshot, bool Introduced) BeginRun(bool baselinePublished)
+	{
+		lock (_state.SyncRoot)
+		{
+			long generation = ++_state.ReconciliationGeneration;
+			IReadOnlyDictionary<string, FileSnapshotEntry>? previousSnapshot = _state.UnreconciledSnapshot;
+
+			if (previousSnapshot is not null || !baselinePublished)
+				return (generation, previousSnapshot, Introduced: false);
+
+			// The capture replaces the tracked snapshot, so from here on the owner's view lives only in this reference.
+			previousSnapshot = _state.UnreconciledSnapshot = _context.SnapshotTracker.CloneTrackedSnapshot();
+
+			return (generation, previousSnapshot, Introduced: true);
+		}
+	}
+
+	private void AbandonRun(long generation, bool introduced)
+	{
+		if (!introduced)
+			return;
+
+		lock (_state.SyncRoot)
+		{
+			if (_state.ReconciliationGeneration == generation)
+				_state.UnreconciledSnapshot = null;
+		}
+	}
+
+	private bool OwnsDelta(long generation)
+	{
+		lock (_state.SyncRoot)
+			return _state.ReconciliationGeneration == generation;
+	}
+
+	private void MarkReconciled(long generation)
+	{
+		lock (_state.SyncRoot)
+		{
+			if (_state.ReconciliationGeneration == generation)
+				_state.UnreconciledSnapshot = null;
+		}
+	}
+
+	private bool IsOver() => _context.IsOwnerDisposed() || _context.LifetimeToken.IsCancellationRequested;
+
+	private bool IsCanceledByDisposalOnly(CancellationToken cancellationToken) =>
+		_context.LifetimeToken.IsCancellationRequested && !cancellationToken.IsCancellationRequested;
+}
