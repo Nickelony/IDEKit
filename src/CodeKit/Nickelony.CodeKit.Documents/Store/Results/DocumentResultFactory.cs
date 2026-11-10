@@ -16,7 +16,7 @@ internal static class DocumentResultFactory
 			Version: document.Version,
 			PersistedVersion: document.PersistedVersion,
 			IsDirty: document.IsDirty,
-			Text: new StringTextSnapshot(document.Content, document.DocumentId),
+			Text: new StringTextSnapshot(document.Content),
 			FileFormat: document.FileFormat,
 			OnDiskStamp: document.OnDiskStamp
 		);

@@ -129,7 +129,6 @@ Nickelony.CodeKit.Text.ITextLine.Length.get -> int
 Nickelony.CodeKit.Text.ITextLine.LineNumber.get -> int
 Nickelony.CodeKit.Text.ITextLine.Offset.get -> int
 Nickelony.CodeKit.Text.ITextSnapshot
-Nickelony.CodeKit.Text.ITextSnapshot.DocumentId.get -> string?
 Nickelony.CodeKit.Text.ITextSnapshot.GetLineByNumber(int lineNumber) -> Nickelony.CodeKit.Text.ITextLine!
 Nickelony.CodeKit.Text.ITextSnapshot.GetLineByOffset(int offset) -> Nickelony.CodeKit.Text.ITextLine!
 Nickelony.CodeKit.Text.ITextSnapshot.GetText(int offset, int length) -> string!
@@ -154,14 +153,13 @@ Nickelony.CodeKit.Text.LineTerminatorStyle.None = 4 -> Nickelony.CodeKit.Text.Li
 Nickelony.CodeKit.Text.LineTerminatorStyleExtensions
 Nickelony.CodeKit.Text.LineTerminators
 Nickelony.CodeKit.Text.StringTextSnapshot
-Nickelony.CodeKit.Text.StringTextSnapshot.DocumentId.get -> string?
 Nickelony.CodeKit.Text.StringTextSnapshot.GetCharAt(int offset) -> char
 Nickelony.CodeKit.Text.StringTextSnapshot.GetLineByNumber(int lineNumber) -> Nickelony.CodeKit.Text.ITextLine!
 Nickelony.CodeKit.Text.StringTextSnapshot.GetLineByOffset(int offset) -> Nickelony.CodeKit.Text.ITextLine!
 Nickelony.CodeKit.Text.StringTextSnapshot.GetText(int offset, int length) -> string!
 Nickelony.CodeKit.Text.StringTextSnapshot.LineCount.get -> int
 Nickelony.CodeKit.Text.StringTextSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
-Nickelony.CodeKit.Text.StringTextSnapshot.StringTextSnapshot(string? text, string? documentId = null) -> void
+Nickelony.CodeKit.Text.StringTextSnapshot.StringTextSnapshot(string? text) -> void
 Nickelony.CodeKit.Text.StringTextSnapshot.TextLength.get -> int
 Nickelony.CodeKit.Text.TextLineEnumerator
 Nickelony.CodeKit.Text.TextLineEnumerator.Content.get -> System.ReadOnlySpan<char>

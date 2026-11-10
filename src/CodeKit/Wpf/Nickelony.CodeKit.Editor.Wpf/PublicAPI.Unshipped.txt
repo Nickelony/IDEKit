@@ -157,7 +157,6 @@ Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>.DocumentLineSta
 Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot
-Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.DocumentId.get -> string?
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.GetCharAt(int offset) -> char
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.GetLineByNumber(int lineNumber) -> Nickelony.CodeKit.Text.ITextLine!
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.GetLineByOffset(int offset) -> Nickelony.CodeKit.Text.ITextLine!

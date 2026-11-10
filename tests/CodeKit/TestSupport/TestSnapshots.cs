@@ -11,7 +11,7 @@ internal static class TestSnapshots
 	/// <summary>The file format shared by the test snapshots (UTF-8 without a byte-order mark, LF line terminators).</summary>
 	public static TextFileFormat FileFormat { get; } = new(TextEncoding.Utf8, false, LineTerminatorStyle.Lf);
 
-	/// <summary>Creates a clean snapshot whose id doubles as its display path and text-snapshot identifier.</summary>
+	/// <summary>Creates a clean snapshot whose id doubles as its display path.</summary>
 	/// <param name="documentId">The normalized document id, also used as the display path.</param>
 	/// <param name="content">The snapshot content.</param>
 	/// <param name="version">The logical and persisted version; the default is zero.</param>
@@ -25,7 +25,7 @@ internal static class TestSnapshots
 			version,
 			PersistedVersion: version,
 			IsDirty: false,
-			Text: new StringTextSnapshot(content, documentId),
+			Text: new StringTextSnapshot(content),
 			FileFormat,
 			OnDiskStamp: FileStamp.Missing
 		);

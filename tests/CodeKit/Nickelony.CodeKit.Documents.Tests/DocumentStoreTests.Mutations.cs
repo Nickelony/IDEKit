@@ -231,23 +231,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(1, snapshot.Text.GetLineByNumber(1).LineNumber);
 		Assert.AreEqual('t', snapshot.Text.GetCharAt(snapshot.Text.GetLineByNumber(2).Offset));
 		Assert.AreEqual(3, snapshot.Text.GetLineByOffset(snapshot.Text.TextLength).LineNumber);
-		Assert.AreEqual(snapshot.DocumentId, snapshot.Text.DocumentId);
 		Assert.AreEqual("one\r\ntwo\nthree", snapshot.Content);
-	}
-
-	[TestMethod]
-	public async Task SnapshotText_CarriesTheNormalizedDocumentIdInsteadOfTheDisplayPath()
-	{
-		var fileSystem = new FakeFileSystem("text", s_defaultFormat);
-		await using var store = new DocumentStore(fileSystem);
-
-		string spelled = TestPath("sub") + Path.DirectorySeparatorChar + ".." + Path.DirectorySeparatorChar + "script.lua";
-
-		DocumentSnapshot snapshot = (await store.OpenAsync(spelled, s_openOptions, TestContext.CancellationToken)).Snapshot!;
-
-		Assert.AreEqual(spelled, snapshot.DisplayPath);
-		Assert.AreNotEqual(snapshot.DisplayPath, snapshot.DocumentId);
-		Assert.AreEqual(snapshot.DocumentId, snapshot.Text.DocumentId);
 	}
 
 	[TestMethod]

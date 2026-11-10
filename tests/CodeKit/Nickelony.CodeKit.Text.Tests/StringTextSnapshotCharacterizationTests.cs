@@ -8,9 +8,8 @@ public sealed class StringTextSnapshotCharacterizationTests
 	[TestMethod]
 	public void TextLength_CharactersAndRanges_UseUtf16Offsets()
 	{
-		var snapshot = new StringTextSnapshot("A\U0001F600B", "script.lua");
+		var snapshot = new StringTextSnapshot("A\U0001F600B");
 
-		Assert.AreEqual("script.lua", snapshot.DocumentId);
 		Assert.AreEqual(4, snapshot.TextLength);
 		Assert.AreEqual('A', snapshot.GetCharAt(0));
 		Assert.AreEqual('\uD83D', snapshot.GetCharAt(1));
@@ -20,13 +19,12 @@ public sealed class StringTextSnapshotCharacterizationTests
 	}
 
 	[TestMethod]
-	public void Constructor_NullTextWithFileName_TreatsContentAsEmptyAndKeepsTheFileName()
+	public void Constructor_NullText_TreatsContentAsEmpty()
 	{
-		var snapshot = new StringTextSnapshot(null, "script.lua");
+		var snapshot = new StringTextSnapshot(null);
 
 		Assert.AreEqual(0, snapshot.TextLength);
 		Assert.AreEqual(1, snapshot.LineCount);
-		Assert.AreEqual("script.lua", snapshot.DocumentId);
 		Assert.AreEqual(string.Empty, snapshot.GetText(0, 0));
 	}
 

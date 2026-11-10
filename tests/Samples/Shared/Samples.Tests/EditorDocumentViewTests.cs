@@ -29,7 +29,7 @@ public sealed class EditorDocumentViewTests
 			version,
 			PersistedVersion: version,
 			IsDirty: false,
-			Text: new StringTextSnapshot(text, "view-test.lua"),
+			Text: new StringTextSnapshot(text),
 			FileFormat: s_format,
 			OnDiskStamp: FileStamp.Missing
 		);

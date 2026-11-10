@@ -18,15 +18,7 @@ public sealed class StringTextSnapshot : ITextSnapshot
 	private IReadOnlyList<ITextLine>? _linesView;
 
 	/// <param name="text">The source text. A <see langword="null"/> value is treated as an empty string.</param>
-	/// <param name="documentId">An optional identifier of the document this text belongs to.</param>
-	public StringTextSnapshot(string? text, string? documentId = null)
-	{
-		_text = text ?? string.Empty;
-		DocumentId = documentId;
-	}
-
-	/// <inheritdoc/>
-	public string? DocumentId { get; }
+	public StringTextSnapshot(string? text) => _text = text ?? string.Empty;
 
 	/// <inheritdoc/>
 	public int TextLength => _text.Length;

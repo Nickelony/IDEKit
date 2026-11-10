@@ -157,7 +157,6 @@ Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>.DocumentLi
 Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot
-Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.DocumentId.get -> string?
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.GetCharAt(int offset) -> char
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.GetLineByNumber(int lineNumber) -> Nickelony.CodeKit.Text.ITextLine!
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.GetLineByOffset(int offset) -> Nickelony.CodeKit.Text.ITextLine!

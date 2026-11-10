@@ -59,28 +59,6 @@ public sealed class TextDocumentSnapshotTests
 	}
 
 	[TestMethod]
-	public void Snapshot_CapturesDocumentIdAtConstruction()
-	{
-		var document = new TextDocument("text") { FileName = @"C:\path\original.txt" };
-
-		var snapshot = new TextDocumentSnapshot(document);
-
-		document.FileName = @"C:\path\changed.txt";
-
-		Assert.AreEqual(@"C:\path\original.txt", snapshot.DocumentId);
-	}
-
-	[TestMethod]
-	public void Snapshot_DocumentWithoutFileName_ReturnsNullDocumentId()
-	{
-		var document = new TextDocument("text");
-
-		var snapshot = new TextDocumentSnapshot(document);
-
-		Assert.IsNull(snapshot.DocumentId);
-	}
-
-	[TestMethod]
 	public void Snapshot_UsesUtf16CodeUnitOffsets()
 	{
 		// The emoji is a surrogate pair, so the text is "a" + two UTF-16 code units + "b".

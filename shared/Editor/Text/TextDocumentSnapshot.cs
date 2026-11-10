@@ -15,11 +15,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Text;
 
 #endif
 
-/// <summary>An immutable <see cref="ITextSnapshot"/> of the editor's <see cref="TextDocument"/>, including its text and optional file name.</summary>
+/// <summary>An immutable <see cref="ITextSnapshot"/> of the editor's <see cref="TextDocument"/>.</summary>
 /// <remarks>
-/// The capture wraps <see cref="TextDocument.CreateSnapshot()"/> in amortized constant time and also reads the file name,
-/// so call it on the document's owner thread; the result itself is safe to read from a background thread and does not observe later document changes.
-/// Line metadata is materialized from the captured text on first access, so a caller that reads only text never pays for the scan.
+/// The capture wraps <see cref="TextDocument.CreateSnapshot()"/> in amortized constant time, so call it on the document's owner thread;
+/// the result itself is safe to read from a background thread and does not observe later document changes. Line metadata is materialized
+/// from the captured text on first access, so a caller that reads only text never pays for the scan.
 /// </remarks>
 public sealed class TextDocumentSnapshot : ITextSnapshot
 {
@@ -30,16 +30,9 @@ public sealed class TextDocumentSnapshot : ITextSnapshot
 
 	/// <param name="document">The editor's <see cref="TextDocument"/> to capture.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// The captured document identifier is the value of <see cref="TextDocument.FileName"/> as the host set it on the document;
-	/// this package never writes that property, so a host that tracks document identity elsewhere must keep the document's file name in sync
-	/// for snapshots to report it.
-	/// </remarks>
 	public TextDocumentSnapshot(TextDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-
-		DocumentId = document.FileName;
 
 		_sourceDocument = new WeakReference<TextDocument>(document);
 		_snapshot = document.CreateSnapshot();
@@ -54,9 +47,6 @@ public sealed class TextDocumentSnapshot : ITextSnapshot
 	/// from a snapshot it hands to an editor-neutral resolver.
 	/// </remarks>
 	internal TextDocument? SourceDocument => _sourceDocument.TryGetTarget(out TextDocument? document) ? document : null;
-
-	/// <inheritdoc/>
-	public string? DocumentId { get; }
 
 	/// <inheritdoc/>
 	public int TextLength => _snapshot.TextLength;
@@ -122,7 +112,7 @@ public sealed class TextDocumentSnapshot : ITextSnapshot
 		if (lineSnapshot is not null)
 			return lineSnapshot;
 
-		lineSnapshot = new StringTextSnapshot(_snapshot.Text, DocumentId);
+		lineSnapshot = new StringTextSnapshot(_snapshot.Text);
 		Volatile.Write(ref _lineSnapshot, lineSnapshot);
 
 		return lineSnapshot;

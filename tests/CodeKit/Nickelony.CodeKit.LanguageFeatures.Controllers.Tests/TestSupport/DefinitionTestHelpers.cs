@@ -10,7 +10,7 @@ internal static class DefinitionTestHelpers
 
 	internal const string DocumentText = "sample alpha = 1\nsample bravo = 2\nsample charlie = 3";
 
-	internal static ITextSnapshot CreateSnapshot() => new StringTextSnapshot(DocumentText, DocumentId);
+	internal static ITextSnapshot CreateSnapshot() => new StringTextSnapshot(DocumentText);
 
 	internal static DefinitionLocation LocationAt(int oneBasedLine, int oneBasedColumn = 1, string? documentId = null)
 	{

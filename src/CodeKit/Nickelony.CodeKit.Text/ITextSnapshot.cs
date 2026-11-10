@@ -6,13 +6,6 @@ namespace Nickelony.CodeKit.Text;
 /// </remarks>
 public interface ITextSnapshot : ITextCharSource
 {
-	/// <summary>The identifier of the document the text belongs to, or <see langword="null"/> when none was given.</summary>
-	/// <remarks>
-	/// The snapshot stores the value as given and does not validate it. The host defines what an identifier means, for example a normalized
-	/// file path.
-	/// </remarks>
-	string? DocumentId { get; }
-
 	/// <summary>The number of lines in the text.</summary>
 	/// <remarks>
 	/// Empty text has one line, and a trailing line terminator starts a final empty line.
