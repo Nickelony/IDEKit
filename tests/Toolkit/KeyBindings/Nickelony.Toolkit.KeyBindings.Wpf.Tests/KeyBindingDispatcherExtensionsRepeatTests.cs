@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using Nickelony.Toolkit.KeyBindings.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
@@ -213,6 +214,7 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 
 		textBox.ApplyTemplate();
 		textBox.CaretIndex = HeldText.Length;
+		textBox.InputBindings.Add(new InputBinding(EditingCommands.Backspace, new UnmodifiedKeyGesture(Key.Back)));
 
 		if (dispatcher is not null)
 		{
@@ -255,6 +257,16 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 			WpfInternalsTestHelpers.MarkRepeat(args);
 
 		return args;
+	}
+
+	/// <summary>
+	/// Matches a key by the keyboard device of the event, which the tests fake, where the gesture of a text box reads the modifiers of the
+	/// real keyboard and so would not match while a person at the desktop holds a modifier key.
+	/// </summary>
+	private sealed class UnmodifiedKeyGesture(Key key) : InputGesture
+	{
+		public override bool Matches(object targetElement, InputEventArgs inputEventArgs) =>
+			inputEventArgs is KeyEventArgs keyEvent && keyEvent.Key == key && keyEvent.KeyboardDevice.Modifiers == ModifierKeys.None;
 	}
 
 	private static KeyEventArgs Press(Key key, params Key[] downModifierKeys) => TestKeyEvents.CreateKeyDown(key, downModifierKeys);

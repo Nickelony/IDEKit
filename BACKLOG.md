@@ -26,7 +26,7 @@ Done when every block the report lists has been read, and each one left past the
 and its guide do not carry.
 
 ### REPO-1 - Confirm the Linux leg
-**P2 � platform**
+**P2 · platform**
 
 The `linux` job of `.github/workflows/build.yml` builds and runs the test projects of every package that has no
 editor-engine or Windows dependency on `ubuntu-latest`, except Roslyn, whose suites run on the Windows job. The suites
@@ -101,21 +101,20 @@ Done when no library project states those lines, a pack of one package of each f
 the icon and the same dependency ranges, an unlisted public member still fails the build with RS0016, and
 `ProjectNamingGuardTests` asserts that no project states `RootNamespace`, `AssemblyName` or `PackageId`.
 
-### REPO-41 - Remove two races from the WPF test host
+### REPO-41 - Confirm that the WPF test-host races are gone
 **P3 · test**
 
-Two crashes of the WPF test host appear now and then in a parallel run and pass when the assembly runs alone:
-`Nickelony.Toolkit.QuickPick.Wpf.Tests` loses its host to a `KeyNotFoundException` in
-`TestWindowActivation.DropForeignDismissal`, and to a `NullReferenceException` in
-`HwndSubclass.SubclassWndProc`. `tests/TestSupport/README.md` says that a test that passes alone and fails
-under load holds a race, so the race is in the test support or in the window code it drives. Find which, fix
-it, and delete the note from that README. `KeyBindingDispatcherExtensionsRepeatTests` of
-`Nickelony.Toolkit.KeyBindings.Wpf.Tests` shows the same pattern without a crash: its backspace test sends real keys to
-a `TextBox`, once read `"hello"` where it expects `"hell"` in a parallel run, and passes alone, and
-`QuickPickPresenterTests.Open_WithAThousandRows_RealizesFarFewerContainersThanRows` of
-`Nickelony.Toolkit.QuickPick.Avalonia.Tests` failed twice in a parallel run and passes alone.
+Four failures appeared now and then in a parallel run of the solution tests and passed when the assembly ran alone: a
+`KeyNotFoundException` in `TestWindowActivation.DropForeignDismissal` and a `NullReferenceException` in
+`HwndSubclass.SubclassWndProc`, both of which crash the host of `Nickelony.Toolkit.QuickPick.Wpf.Tests`; the backspace
+test of `KeyBindingDispatcherExtensionsRepeatTests`, which read `"hello"` where it expects `"hell"`; and
+`QuickPickPresenterTests.Open_WithAThousandRows_RealizesFarFewerContainersThanRows` of the Avalonia suite. None of them
+reproduced in a stress run of the WPF and Avalonia suites, before or after the fixes, so the fixes rest on reading the
+code: the window procedure that `TestWindowActivation` puts ahead of WPF's now comes off when WPF disposes the window's
+source, the backspace test no longer reads the ambient keyboard modifiers, and the thousand-rows test waits for the rows
+and the first layout pass.
 
-Done when 20 parallel runs of the solution tests show neither crash nor that failure, and the README note is gone.
+Done when 20 parallel runs of the solution tests show none of the four, and then this entry is deleted.
 
 ### REPO-43 - Two agent rules for AGENTS.md
 **P3 · docs**

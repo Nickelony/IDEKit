@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -57,9 +58,9 @@ internal static class TestWindowActivation
 	[ThreadStatic]
 	private static bool s_isSending;
 
-	// The procedure that each held window had before the helper installed its own, by window handle.
-	[ThreadStatic]
-	private static Dictionary<IntPtr, IntPtr>? s_procedures;
+	// The procedure that each held window had before the helper installed its own, by window handle. A handle is in the table from before the
+	// helper's procedure is installed until that procedure is taken off the window, so every message the procedure receives finds its entry.
+	private static readonly ConcurrentDictionary<IntPtr, IntPtr> s_procedures = new();
 
 	private delegate IntPtr WindowProcedure(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
@@ -116,13 +117,35 @@ internal static class TestWindowActivation
 		s_heldDispatchers.Add(window.Dispatcher, s_held);
 	}
 
-	// WPF reads the input messages of a window before any hook, so the window gets a procedure of its own that runs ahead of WPF's.
+	// WPF reads the input messages of a window before any hook, so the window gets a procedure of its own that runs ahead of WPF's. WPF can take
+	// its own procedure off a window only while it is the top one, and a window source that WPF disposed while the helper's procedure still ran
+	// ahead of it would keep receiving messages in a state WPF no longer handles, so the helper's procedure comes off when the source is disposed.
 	private static void InstallProcedure(IntPtr handle)
 	{
-		s_procedures ??= [];
+		IntPtr previous = GetWindowLongPtr(handle, WindowProcedureIndex);
 
-		if (!s_procedures.ContainsKey(handle))
-			s_procedures[handle] = SetWindowLongPtr(handle, WindowProcedureIndex, Marshal.GetFunctionPointerForDelegate(s_dropForeignDismissal));
+		if (previous == IntPtr.Zero || !s_procedures.TryAdd(handle, previous))
+			return;
+
+		IntPtr installed = Marshal.GetFunctionPointerForDelegate(s_dropForeignDismissal);
+
+		if (SetWindowLongPtr(handle, WindowProcedureIndex, installed) == IntPtr.Zero)
+		{
+			s_procedures.TryRemove(handle, out _);
+			return;
+		}
+
+		if (HwndSource.FromHwnd(handle) is { } source)
+			source.Disposed += (_, _) => ReleaseProcedure(handle, installed);
+	}
+
+	private static void ReleaseProcedure(IntPtr handle, IntPtr installed)
+	{
+		if (!s_procedures.TryRemove(handle, out IntPtr previous))
+			return;
+
+		if (GetWindowLongPtr(handle, WindowProcedureIndex) == installed)
+			SetWindowLongPtr(handle, WindowProcedureIndex, previous);
 	}
 
 	// The deactivation can arrive while WPF still creates the popup window, before the helper's procedure is on it, so the helper drops the close
@@ -170,7 +193,9 @@ internal static class TestWindowActivation
 	// so a button of the real mouse is a user at the desktop, whose click on a topmost popup would close it.
 	private static IntPtr DropForeignDismissal(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam)
 	{
-		IntPtr previous = s_procedures![hWnd];
+		// A message that reaches the procedure after the window source released it has no entry, and the default procedure answers it.
+		if (!s_procedures.TryGetValue(hWnd, out IntPtr previous))
+			return DefWindowProc(hWnd, msg, wParam, lParam);
 
 		bool isForeign = msg switch
 		{
@@ -186,10 +211,16 @@ internal static class TestWindowActivation
 		if (isForeign)
 			return IntPtr.Zero;
 
-		if (msg == WindowMessageNonClientDestroy)
-			s_procedures.Remove(hWnd);
-
-		return CallWindowProc(previous, hWnd, msg, wParam, lParam);
+		// The entry stays until the call returns, because WPF can still send the window messages while it handles its destruction.
+		try
+		{
+			return CallWindowProc(previous, hWnd, msg, wParam, lParam);
+		}
+		finally
+		{
+			if (msg == WindowMessageNonClientDestroy)
+				s_procedures.TryRemove(hWnd, out _);
+		}
 	}
 
 	private static bool IsOnThisThread(IntPtr window) => GetWindowThreadProcessId(window, IntPtr.Zero) == GetCurrentThreadId();
@@ -199,6 +230,12 @@ internal static class TestWindowActivation
 
 	[DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
 	private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr newLong);
+
+	[DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+	private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);
+
+	[DllImport("user32.dll", EntryPoint = "DefWindowProcW")]
+	private static extern IntPtr DefWindowProc(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
 	[DllImport("user32.dll", EntryPoint = "CallWindowProcW")]
 	private static extern IntPtr CallWindowProc(IntPtr previous, IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);

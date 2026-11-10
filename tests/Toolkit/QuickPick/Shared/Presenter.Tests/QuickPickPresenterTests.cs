@@ -112,6 +112,10 @@ public sealed class QuickPickPresenterTests
 
 		host.Open();
 
+		// The provider answers on a background thread and the list realizes its containers in a layout pass, so the test waits for both.
+		DispatcherTestHelpers.PumpUntil(() => host.Presenter.List.Items.Count == rowCount && TestQuickPickInput.RealizedRowCount(host.Presenter.List) > 0);
+		DispatcherTestHelpers.PumpUntilIdle();
+
 		Assert.HasCount(rowCount, host.Presenter.List.Items);
 
 		int realized = TestQuickPickInput.RealizedRowCount(host.Presenter.List);

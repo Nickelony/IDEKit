@@ -74,7 +74,13 @@ and the executor writes the design into the guide that owns the topic.
   `BookmarkWorkspaceStoreTests`, and the pipe tests of Commands), plus what a ninth relay does on a Unix socket for
   `docs/CommandsGuide.md`. The Avalonia suites (headless Skia), `Nickelony.Repository.Tests` and a macOS leg were
   left out and stay in the entry.
-- [ ] **0.4 (REPO-41)** Remove the two races from the WPF test host.
+- [x] **0.4 (REPO-41)** Remove the two races from the WPF test host.
+  Status: neither crash reproduced in 200 stress runs of the WPF and Avalonia suites before the change, so the fixes
+  rest on reading the code: the helper's window procedure now comes off when WPF disposes the window's source,
+  keeps its table entry until the window is destroyed, and falls back to the default procedure for a message it has
+  no entry for. The backspace test no longer reads the ambient keyboard modifiers, and the thousand-rows test waits
+  for the rows and the first layout pass. 204 stress runs after the change were green. The 20 parallel solution runs
+  stay with the owner; `BACKLOG.md` REPO-41 keeps that check.
 - [ ] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.
 - [ ] **0.6 (REPO-38, REPO-39)** Derive the engine package lists from the project names; hoist the repeated
   library properties.
