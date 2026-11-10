@@ -54,14 +54,14 @@ public sealed class SampleLuaSnippetIntegrationTests
 			using var server = new LanguageServerFeatureProvider(LuaLanguageServerProfileFactory.Create(), [directory.Path], executable);
 			var editor = new TextEditor { Text = Script };
 
-			server.OpenDocument(filePath, Script);
+			server.OpenDocument(TestDocumentUris.Of(filePath), Script);
 
 			CompletionItem? snippet = null;
 			DateTime deadline = DateTime.UtcNow.AddSeconds(60);
 
 			while (snippet is null)
 			{
-				IReadOnlyList<CompletionItem> items = await server.GetCompletionItemsAsync(new CompletionRequest(filePath, Script, Script.Length));
+				IReadOnlyList<CompletionItem> items = await server.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), Script, Script.Length));
 
 				snippet = items.FirstOrDefault(static item =>
 					item.InsertTextFormat == CompletionInsertTextFormat.Snippet

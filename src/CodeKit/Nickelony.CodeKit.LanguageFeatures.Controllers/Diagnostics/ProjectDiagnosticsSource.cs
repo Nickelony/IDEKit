@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
@@ -44,15 +45,15 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	)]
 	private static partial void LogSubscriberFailed(ILogger logger, Exception? exception);
 
-	private readonly Func<CancellationToken, Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>>> _analyzeAsync;
+	private readonly Func<CancellationToken, Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>> _analyzeAsync;
 	private readonly IUiDispatcher _dispatcher;
-	private readonly IEqualityComparer<string> _documentIdComparer;
+	private readonly IEqualityComparer<DocumentUri> _documentUriComparer;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
 
 	// The dictionary is replaced as a whole on the dispatcher thread and never changed afterwards, so a reader on any thread sees one analysis.
-	private volatile Dictionary<string, DiagnosticsUpdatedEventArgs> _current;
+	private volatile Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> _current;
 
 	// The run whose analysis has not returned yet, and whether a start waits for it; both belong to the dispatcher thread.
 	private Task? _running;
@@ -83,20 +84,20 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 
 		_analyzeAsync = hooks.AnalyzeAsync;
 		_dispatcher = dispatcher;
-		_documentIdComparer = resolvedOptions.DocumentIdComparer ?? StringComparer.Ordinal;
+		_documentUriComparer = resolvedOptions.DocumentUriComparer ?? new DocumentIdentityPolicy().Comparer;
 		_logger = logger ?? NullLogger.Instance;
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
-		_current = new Dictionary<string, DiagnosticsUpdatedEventArgs>(_documentIdComparer);
+		_current = new Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>(_documentUriComparer);
 	}
 
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
 	/// <inheritdoc/>
-	public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId)
+	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
-		return _current.TryGetValue(documentId, out DiagnosticsUpdatedEventArgs? update) ? update.Diagnostics : [];
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return _current.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? update) ? update.Diagnostics : [];
 	}
 
 	/// <summary>Reports a change of any document of the project, which supersedes the analysis in flight and restarts the settle delay.</summary>
@@ -137,7 +138,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 		_debouncer.Dispose();
 
 		_isStartPending = false;
-		_current = new Dictionary<string, DiagnosticsUpdatedEventArgs>(_documentIdComparer);
+		_current = new Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>(_documentUriComparer);
 	}
 
 	private void StartAnalysis()
@@ -206,16 +207,16 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 
 	// The hook runs on the caller's thread, which is the dispatcher thread, so the host captures the text it needs before it moves work off the
 	// thread. The validation of the result runs wherever the hook's task completes.
-	private async Task<Dictionary<string, DiagnosticsUpdatedEventArgs>> ComputeSnapshotAsync(
-		Func<CancellationToken, Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>>> analyzeAsync,
+	private async Task<Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs>> ComputeSnapshotAsync(
+		Func<CancellationToken, Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>> analyzeAsync,
 		CancellationToken cancellationToken
 	)
 	{
-		IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>> result;
+		IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> result;
 
 		try
 		{
-			Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> analysis =
+			Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>> analysis =
 				analyzeAsync(cancellationToken) ?? throw new InvalidOperationException("The project analysis returned no task.");
 
 			result = await analysis.ConfigureAwait(false) ?? throw new InvalidOperationException("The project analysis returned no result.");
@@ -226,45 +227,45 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 			throw new InvalidOperationException("The project analysis was canceled without a request.", exception);
 		}
 
-		Dictionary<string, DiagnosticsUpdatedEventArgs> snapshot = new(_documentIdComparer);
+		Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> snapshot = new(_documentUriComparer);
 
-		foreach ((string documentId, IReadOnlyList<Diagnostic> diagnostics) in result)
+		foreach ((DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) in result)
 		{
 			// The event arguments validate the list and own a copy of it, and a document with no diagnostics is absent from the snapshot.
-			var update = new DiagnosticsUpdatedEventArgs(documentId, diagnostics);
+			var update = new DiagnosticsUpdatedEventArgs(documentUri, diagnostics);
 
 			if (update.Diagnostics.Count == 0)
 				continue;
 
-			// Ids that the comparer treats as equal name one document, so their diagnostics add up under the first spelling.
-			if (snapshot.TryGetValue(documentId, out DiagnosticsUpdatedEventArgs? earlier))
-				update = new DiagnosticsUpdatedEventArgs(earlier.DocumentId, [.. earlier.Diagnostics, .. update.Diagnostics]);
+			// URIs that the comparer treats as equal name one document, so their diagnostics add up under the first spelling.
+			if (snapshot.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? earlier))
+				update = new DiagnosticsUpdatedEventArgs(earlier.DocumentUri, [.. earlier.Diagnostics, .. update.Diagnostics]);
 
-			snapshot[documentId] = update;
+			snapshot[documentUri] = update;
 		}
 
 		return snapshot;
 	}
 
-	private void PublishIfCurrent(int generation, Dictionary<string, DiagnosticsUpdatedEventArgs> next)
+	private void PublishIfCurrent(int generation, Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> next)
 	{
 		if (!_lifetime.IsCurrent(generation))
 			return;
 
-		Dictionary<string, DiagnosticsUpdatedEventArgs> previous = _current;
+		Dictionary<DocumentUri, DiagnosticsUpdatedEventArgs> previous = _current;
 		List<DiagnosticsUpdatedEventArgs> changes = [];
 
-		foreach ((string documentId, DiagnosticsUpdatedEventArgs update) in next)
+		foreach ((DocumentUri documentUri, DiagnosticsUpdatedEventArgs update) in next)
 		{
-			if (!previous.TryGetValue(documentId, out DiagnosticsUpdatedEventArgs? held) || !held.Diagnostics.SequenceEqual(update.Diagnostics))
+			if (!previous.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? held) || !held.Diagnostics.SequenceEqual(update.Diagnostics))
 				changes.Add(update);
 		}
 
 		// A document that had diagnostics and has none now is announced with an empty set, so an editor clears its underlines.
-		foreach (string documentId in previous.Keys)
+		foreach (DocumentUri documentUri in previous.Keys)
 		{
-			if (!next.ContainsKey(documentId))
-				changes.Add(new DiagnosticsUpdatedEventArgs(documentId, []));
+			if (!next.ContainsKey(documentUri))
+				changes.Add(new DiagnosticsUpdatedEventArgs(documentUri, []));
 		}
 
 		_current = next;

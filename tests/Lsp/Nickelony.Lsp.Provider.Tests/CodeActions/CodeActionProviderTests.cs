@@ -20,7 +20,7 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestPaths.Script("a.lua"), Document, new TextRange(12, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(12, 5)), CancellationToken.None);
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 		JsonElement range = request.Parameters.GetProperty("range");
@@ -38,7 +38,7 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestPaths.Script("a.lua"), Document, new TextRange(0, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)), CancellationToken.None);
 
 		Assert.AreEqual(0, pipeline.SingleRequest.Parameters.GetProperty("context").GetProperty("diagnostics").GetArrayLength());
 	}
@@ -49,7 +49,7 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestPaths.Script("a.lua"), Document, new TextRange(0, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)), CancellationToken.None);
 
 		Func<ILanguageServerClient, bool>? gate = pipeline.SingleRequest.SupportsRequest;
 
@@ -97,13 +97,13 @@ public sealed class CodeActionProviderTests
 		};
 
 		IReadOnlyList<CodeAction> actions = await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(unnormalizedPath, Document, new TextRange(0, 1)), CancellationToken.None);
+			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(unnormalizedPath), Document, new TextRange(0, 1)), CancellationToken.None);
 
 		// The pipeline hands the normalized path of the request, so the edit of the requested document carries the identifier the host used.
 		CodeAction action = Assert.ContainsSingle(actions);
 
 		Assert.IsNotNull(action.Edit);
-		Assert.AreEqual(unnormalizedPath, Assert.ContainsSingle(action.Edit.DocumentEdits).DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(unnormalizedPath).ToString(), Assert.ContainsSingle(action.Edit.DocumentEdits).DocumentUri.ToString());
 	}
 
 	[TestMethod]
@@ -112,7 +112,7 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		IReadOnlyList<CodeAction> actions = await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestPaths.Script("a.lua"), Document, new TextRange(0, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)), CancellationToken.None);
 
 		Assert.IsEmpty(actions);
 	}

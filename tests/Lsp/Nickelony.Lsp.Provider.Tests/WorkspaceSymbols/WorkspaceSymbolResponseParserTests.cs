@@ -65,7 +65,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 		Assert.AreEqual("spawn", symbol.Name);
 		Assert.AreEqual(DocumentSymbolKind.Function, symbol.Kind);
 		Assert.AreEqual("world", symbol.ContainerName);
-		Assert.AreEqual(TestPaths.Script("world.test"), symbol.Location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(TestPaths.Script("world.test")).ToString(), symbol.Location.DocumentUri.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(4, 9), new TextPosition(4, 14)), symbol.Location.Range);
 	}
 
@@ -223,7 +223,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 			authority: FileUriAuthorityPolicy.AllowRemote
 		);
 
-		Assert.AreEqual(@"\\server\share\remote.test", symbols.Single().Location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(@"\\server\share\remote.test").ToString(), symbols.Single().Location.DocumentUri.ToString());
 	}
 
 	[TestMethod]

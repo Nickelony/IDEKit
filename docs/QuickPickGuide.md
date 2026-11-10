@@ -477,7 +477,7 @@ var controller = new QuickPickController(
         new QuickPickMode(
             new WorkspaceSymbolQuickPickProvider(
                 () => runningServers,
-                (symbol, cancellationToken) => OpenAtAsync(symbol.Location.DocumentId, symbol.Location.Range?.Start),
+                (symbol, cancellationToken) => OpenAtAsync(symbol.Location.DocumentUri.LocalPath!, symbol.Location.Range?.Start),
                 new WorkspaceSymbolQuickPickOptions { RootPaths = [rootFolder] },
                 LogFailure)),
     ],
@@ -512,7 +512,7 @@ callback of the files mode, whose doc names the threads it runs on.
   scroll its start out of view.
 - **Esc, and a change of mode,** put the caret, the selection and the scroll position back, and Enter keeps the
   selection.
-- **The outline.** The outline is requested once for the same provider, document identifier and text, and every query of
+- **The outline.** The outline is requested once for the same provider, document URI and text, and every query of
   a stay in the mode waits for that one request, so typing sends no further one. A query that a newer one supersedes
   stops waiting and leaves the request running.
 - **The request ends with the stay**: the mode cancels and releases it when the session ends or the typed text

@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.Toolkit.LocalPaths;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -13,8 +14,8 @@ internal sealed class FakeDiagnosticsSource : IDiagnosticsSource
 {
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
-	public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId) => [];
+	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => [];
 
-	internal void Raise(string documentId, IReadOnlyList<Diagnostic> diagnostics) =>
-		DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentId, diagnostics));
+	internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) =>
+		DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics));
 }

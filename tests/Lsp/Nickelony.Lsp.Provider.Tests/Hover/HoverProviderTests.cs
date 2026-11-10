@@ -16,7 +16,7 @@ public sealed class HoverProviderTests
 
 		string filePath = TestPaths.Script("hover.lua");
 
-		await provider.GetHoverAsync(new HoverRequest(filePath, Document, hoveredOffset: 18), CancellationToken.None);
+		await provider.GetHoverAsync(new HoverRequest(TestDocumentUris.Of(filePath), Document, hoveredOffset: 18), CancellationToken.None);
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
@@ -40,7 +40,7 @@ public sealed class HoverProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new HoverProvider(pipeline).GetHoverAsync(
-			new HoverRequest(TestPaths.Script("hover.lua"), Document, hoveredOffset: 0),
+			new HoverRequest(TestDocumentUris.Of(TestPaths.Script("hover.lua")), Document, hoveredOffset: 0),
 			CancellationToken.None
 		);
 
@@ -53,7 +53,7 @@ public sealed class HoverProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		HoverInformation? hover = await new HoverProvider(pipeline).GetHoverAsync(
-			new HoverRequest(TestPaths.Script("hover.lua"), Document, hoveredOffset: 0),
+			new HoverRequest(TestDocumentUris.Of(TestPaths.Script("hover.lua")), Document, hoveredOffset: 0),
 			CancellationToken.None
 		);
 
@@ -75,7 +75,7 @@ public sealed class HoverProviderTests
 		};
 
 		HoverInformation? hover = await new HoverProvider(pipeline).GetHoverAsync(
-			new HoverRequest(TestPaths.Script("hover.lua"), Document, hoveredOffset: 18),
+			new HoverRequest(TestDocumentUris.Of(TestPaths.Script("hover.lua")), Document, hoveredOffset: 18),
 			CancellationToken.None
 		);
 

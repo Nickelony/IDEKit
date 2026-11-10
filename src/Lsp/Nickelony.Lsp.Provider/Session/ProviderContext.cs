@@ -59,21 +59,29 @@ internal sealed class ProviderContext(
 	/// </returns>
 	internal string? CutServerText(string? text) => TextTruncator.Truncate(text, Options.ServerOutput.MaxLoggedTextCharacters);
 
-	/// <summary>Tries to normalize a caller-supplied document path for one entry point, logging the rejection when the path cannot be used.</summary>
-	/// <param name="filePath">The caller-supplied path.</param>
+	/// <summary>
+	/// Reads the local file path of a caller-supplied document URI for one entry point, logging the rejection when it names no file.
+	/// </summary>
+	/// <param name="documentUri">The caller-supplied document URI.</param>
 	/// <param name="operation">The operation description used in log text.</param>
-	/// <param name="normalizedFilePath">Receives the normalized path when the path is usable.</param>
-	/// <returns><see langword="true"/> when the path was normalized; otherwise, <see langword="false"/>.</returns>
-	internal bool TryNormalizeDocumentEntryPath(string filePath, string operation, [NotNullWhen(true)] out string? normalizedFilePath)
+	/// <param name="normalizedFilePath">Receives the normalized path when the URI is a <c>file</c> URI.</param>
+	/// <returns><see langword="true"/> when the URI names a file; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// Every public entry point converts its document here, so the provider past this boundary works on a normalized path and ignores a document
+	/// that is no file.
+	/// </remarks>
+	internal bool TryGetDocumentEntryPath(DocumentUri documentUri, string operation, [NotNullWhen(true)] out string? normalizedFilePath)
 	{
-		if (LocalPath.TryNormalize(filePath, out normalizedFilePath))
+		normalizedFilePath = documentUri.LocalPath;
+
+		if (normalizedFilePath is not null)
 			return true;
 
 		Logger.LogDebug(
-			"{DisplayName} {Operation} ignored the path '{FilePath}' because it cannot be normalized to an absolute local file path.",
+			"{DisplayName} {Operation} ignored the document '{DocumentUri}' because it is not a file.",
 			ProviderDisplayName,
 			operation,
-			filePath
+			documentUri
 		);
 
 		return false;

@@ -83,20 +83,20 @@ internal sealed class ProviderEvents
 		}
 	}
 
-	internal void RaiseDiagnosticsUpdated(string documentId, IReadOnlyList<Diagnostic> diagnostics)
+	internal void RaiseDiagnosticsUpdated(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics)
 	{
 		Raise<EventHandler<DiagnosticsUpdatedEventArgs>>(
 			() => _diagnosticsUpdated,
-			handler => handler(_sender, new DiagnosticsUpdatedEventArgs(documentId, diagnostics)),
+			handler => handler(_sender, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics)),
 			"Diagnostics subscriber"
 		);
 	}
 
-	internal void RaiseSemanticTokensUpdated(string documentId, IReadOnlyList<SemanticToken> semanticTokens)
+	internal void RaiseSemanticTokensUpdated(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens)
 	{
 		Raise<EventHandler<SemanticTokensUpdatedEventArgs>>(
 			() => _semanticTokensUpdated,
-			handler => handler(_sender, new SemanticTokensUpdatedEventArgs(documentId, semanticTokens)),
+			handler => handler(_sender, new SemanticTokensUpdatedEventArgs(documentUri, semanticTokens)),
 			"Semantic-token subscriber"
 		);
 	}

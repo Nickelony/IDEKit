@@ -5,6 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -306,7 +307,7 @@ public sealed class CodeActionControllerFactoryTests
 			BuildRequest: context =>
 			{
 				contexts?.Add(context);
-				return new CodeActionRequest("factory-test.lua", context.GetText(), context.Range);
+				return new CodeActionRequest(TestDocumentUris.Of("factory-test.lua"), context.GetText(), context.Range);
 			},
 
 			ExecuteActionAsync: static (_, _) => Task.CompletedTask

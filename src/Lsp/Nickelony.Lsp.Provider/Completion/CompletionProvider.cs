@@ -16,7 +16,7 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Comp
 	{
 		return await pipeline
 			.SendAsync(
-				filePath: request.DocumentId,
+				documentUri: request.DocumentUri,
 				documentText: request.DocumentText,
 
 				request: new DocumentRequestDescriptor<CompletionResponse?, IReadOnlyList<CompletionItem>>(
@@ -35,7 +35,7 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Comp
 						return CompletionResponseParser.Parse(
 							itemPayloads,
 							document.LineMap,
-							resolver.CreateFactory(filePath: request.DocumentId, content: request.DocumentText, lineMap: document.LineMap)
+							resolver.CreateFactory(filePath: document.NormalizedFilePath, content: request.DocumentText, lineMap: document.LineMap)
 						);
 					},
 

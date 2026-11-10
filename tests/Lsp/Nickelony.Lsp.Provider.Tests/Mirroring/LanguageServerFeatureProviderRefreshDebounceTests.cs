@@ -25,7 +25,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
 		const int edits = 5;
@@ -33,7 +33,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 
 		for (int edit = 1; edit <= edits; edit++)
 		{
-			rig.Provider.UpdateDocument(s_filePath, $"local a = {edit}");
+			rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), $"local a = {edit}");
 			Assert.IsTrue(await rig.WaitForSynchronizedAsync(1 + edit));
 
 			// Each gap is shorter than the delay, so the timer fires inside the burst more than once and must wait out the rest of the delay.
@@ -60,17 +60,17 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 2");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 2");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(3));
 
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(s_filePath).Count == 1, s_waitTimeout));
-		Assert.AreEqual(0, rig.Provider.GetSemanticTokens(s_filePath).Single().Range.Offset);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Count == 1, s_waitTimeout));
+		Assert.AreEqual(0, rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Single().Range.Offset);
 
 		rig.Time.Advance(s_delay);
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 2, diagnostics: 2));
@@ -78,7 +78,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		// The second answer places its token at the offset of the last text. The version fence stores it only when the request carried the
 		// snapshot of the last change, so the held refresh did not keep the snapshot of an earlier change of the burst.
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(s_filePath).Single().Range.Offset == 6, s_waitTimeout)
+			await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Single().Range.Offset == 6, s_waitTimeout)
 		);
 	}
 
@@ -87,7 +87,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 
 		// The clock never advances, so only a refresh that does not wait for the delay can send these requests.
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
@@ -100,7 +100,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 0");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 
 		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidOpenMethod, 1, s_waitTimeout));
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
@@ -112,7 +112,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
 		Assert.IsNull(
@@ -137,10 +137,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
@@ -181,15 +181,15 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
 
-		rig.Provider.CloseDocument(s_filePath);
+		rig.Provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout));
 
 		Assert.AreEqual(0, rig.Provider.Composition.Refreshes.HeldCount);
@@ -206,15 +206,15 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		using var rig = new Rig();
 		string renamedPath = TestPaths.Script("renamed.test");
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
 
-		rig.Provider.RenameDocument(s_filePath, renamedPath, "local b = 2");
+		rig.Provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedPath), "local b = 2");
 
 		// The renamed document reaches the server as an open, so its refresh does not wait for the delay.
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(3));
@@ -232,10 +232,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 
 		// The server asked for the refresh, so neither request waits for the delay.
@@ -258,14 +258,14 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 
 		// The server already holds this text, as after a save of the text that the host already synchronized: nothing is sent and nothing is signaled.
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 
 		await rig.Provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
@@ -285,13 +285,13 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		using var rig = new Rig();
 		rig.Client.SupportsDidSave = true;
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 
-		rig.Provider.SaveDocument(s_filePath);
+		rig.Provider.SaveDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidSaveMethod, 1, s_waitTimeout));
 
 		// The save changes no text, so it neither starts the refresh the change owes nor moves its deadline.
@@ -312,10 +312,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		using var rig = new Rig();
 		rig.Client.SupportsDidSave = true;
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.SaveDocument(s_filePath);
+		rig.Provider.SaveDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidSaveMethod, 1, s_waitTimeout));
 
 		rig.Time.Advance(s_delay * 4);
@@ -329,10 +329,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig();
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Time.ArmedTimerCount);
@@ -352,10 +352,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	{
 		using var rig = new Rig(LanguageServerFeatureProviderOptions.Default with { RefreshDebounceDelay = TimeSpan.Zero });
 
-		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 2, diagnostics: 2));
 		Assert.AreEqual(0, rig.Provider.Composition.Refreshes.HeldCount);

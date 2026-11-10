@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 /// <summary>Provides the data for the <see cref="ISemanticTokensSource.SemanticTokensUpdated"/> event.</summary>
@@ -7,23 +9,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 /// </remarks>
 public sealed class SemanticTokensUpdatedEventArgs : EventArgs
 {
-	/// <param name="documentId">The identifier of the document the tokens belong to.</param>
+	/// <param name="documentUri">The URI of the document the tokens belong to.</param>
 	/// <param name="semanticTokens">The document's current semantic tokens.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/> or <paramref name="semanticTokens"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="semanticTokens"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="semanticTokens"/> contains a <see langword="null"/> element.</exception>
-	public SemanticTokensUpdatedEventArgs(string documentId, IReadOnlyList<SemanticToken> semanticTokens)
+	public SemanticTokensUpdatedEventArgs(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(semanticTokens);
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		SemanticTokens = CollectionSnapshots.Capture(semanticTokens, "semantic tokens", nameof(semanticTokens));
 	}
 
-	/// <summary>The identifier of the document the tokens belong to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the tokens belong to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The document's current semantic tokens, an owned immutable snapshot.</summary>
 	public IReadOnlyList<SemanticToken> SemanticTokens { get; }

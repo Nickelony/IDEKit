@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -412,7 +413,7 @@ public sealed partial class CodeActionControllerTests
 				host.Source.MoveCaret(2);
 			}
 
-			return new CodeActionRequest(CodeActionTestHost.DocumentId, context.GetText(), context.Range);
+			return new CodeActionRequest(CodeActionTestHost.DocumentUri, context.GetText(), context.Range);
 		};
 
 		host.RunToCompletion(controller.RequestAsync());

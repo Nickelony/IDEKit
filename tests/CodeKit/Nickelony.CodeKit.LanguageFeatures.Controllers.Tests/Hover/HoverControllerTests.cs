@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -210,7 +211,7 @@ public sealed partial class HoverControllerTests
 			BuildRequest = offset =>
 			{
 				builtOffsets.Add(offset);
-				return new HoverRequest(HoverTestHost.DocumentId, HoverTestHost.DocumentText, offset);
+				return new HoverRequest(HoverTestHost.DocumentUri, HoverTestHost.DocumentText, offset);
 			},
 
 			ResolveRequestOffset = static _ => 7,

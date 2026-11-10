@@ -1,3 +1,4 @@
+using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
@@ -9,6 +10,7 @@ using Nickelony.Lsp.Provider;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
+using Nickelony.Testing;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -36,7 +38,7 @@ public sealed class SampleLanguageSessionTests
 			using var session = new SampleLanguageSession(
 				editor,
 				features: SampleLanguageFeatures.CreateLua(openDocuments: () => []),
-				documentId: "pull-test.lua",
+				documentId: TempFile("pull-test.lua"),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -80,7 +82,7 @@ public sealed class SampleLanguageSessionTests
 					DiagnosticsSource = source,
 				},
 
-				documentId: "push-test.lua",
+				documentId: TempFile("push-test.lua"),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -89,7 +91,7 @@ public sealed class SampleLanguageSessionTests
 			DiagnosticsController? diagnostics = session.Diagnostics;
 			Assert.IsNotNull(diagnostics);
 
-			source.Raise("push-test.lua", [new Diagnostic(DiagnosticSeverity.Warning, "Undefined global 'prnt'.", new TextRange(0, 4))]);
+			source.Raise(TestDocumentUris.Of(TempFile("push-test.lua")), [new Diagnostic(DiagnosticSeverity.Warning, "Undefined global 'prnt'.", new TextRange(0, 4))]);
 
 			await SampleTestHost.WaitUntilAsync(() => diagnostics.Current.Count == 1, "The pushed diagnostic did not arrive.");
 
@@ -110,7 +112,7 @@ public sealed class SampleLanguageSessionTests
 			using var session = new SampleLanguageSession(
 				editor,
 				features: SampleLanguageFeatures.None,
-				documentId: "notes.txt",
+				documentId: TempFile("notes.txt"),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -131,7 +133,7 @@ public sealed class SampleLanguageSessionTests
 			var session = new SampleLanguageSession(
 				editor,
 				features: SampleLanguageFeatures.CreateMarkdown(),
-				documentId: "folding-test.md",
+				documentId: TempFile("folding-test.md"),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -165,7 +167,7 @@ public sealed class SampleLanguageSessionTests
 					Folding = new FakeFoldingRangeProvider(new FoldingRange(0, 2)),
 				},
 
-				documentId: "folding-server.lua",
+				documentId: TempFile("folding-server.lua"),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -201,7 +203,7 @@ public sealed class SampleLanguageSessionTests
 			using var session = new SampleLanguageSession(
 				editor,
 				features: SampleLanguageFeatures.None,
-				documentId: "notes.txt",
+				documentId: TempFile("notes.txt"),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -229,7 +231,7 @@ public sealed class SampleLanguageSessionTests
 			using var session = new SampleLanguageSession(
 				editor,
 				features,
-				documentId: "format-test.lua",
+				documentId: TempFile("format-test.lua"),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
@@ -240,4 +242,6 @@ public sealed class SampleLanguageSessionTests
 			Assert.AreEqual("print(1)", editor.Text);
 		});
 	}
+
+	private static string TempFile(string name) => Path.Combine(Path.GetTempPath(), name);
 }

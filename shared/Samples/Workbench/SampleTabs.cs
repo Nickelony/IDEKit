@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using AvaloniaEdit;
@@ -205,7 +206,7 @@ internal sealed class SampleTabs
 		var selection = new TextRange(start, Math.Clamp(location.Range.Length, 0, length - start));
 
 		pane.Editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: pane.FilePath, CaretOffset: start, selection, PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: DocumentUri.FromLocalPath(pane.FilePath), CaretOffset: start, selection, PreferredDocumentLine: null)
 		);
 
 		NavigatedPane = pane;
@@ -450,7 +451,7 @@ internal sealed class SampleTabs
 	private async Task<bool> NavigateToDefinitionAsync(DefinitionLocation location, CancellationToken cancellationToken)
 	{
 		// A location in the requesting document moves its caret in the binding, so this callback serves the other documents only.
-		if (location.DocumentId is not { } documentId)
+		if (location.DocumentUri?.LocalPath is not { } documentId)
 			return false;
 
 		SamplePane pane = await OpenAsync(documentId);
@@ -474,7 +475,7 @@ internal sealed class SampleTabs
 	}
 
 	// The coordinator moved the view with the document, so the pane keeps its editor and view and rebuilds only the language session, whose
-	// controllers serve one document id.
+	// controllers serve one document URI.
 	private void FollowRename(SamplePane pane)
 	{
 		if (

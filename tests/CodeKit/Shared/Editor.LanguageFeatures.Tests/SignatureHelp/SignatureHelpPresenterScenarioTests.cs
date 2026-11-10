@@ -8,6 +8,7 @@ using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.Testing;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionInputTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -494,7 +495,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 			presenter,
 
 			buildRequest: (offset, context) =>
-				new SignatureHelpRequest(documentId: "scenario.lua", documentText: textArea.Document.Text, caretOffset: offset, context),
+				new SignatureHelpRequest(documentUri: TestDocumentUris.Of("scenario.lua"), documentText: textArea.Document.Text, caretOffset: offset, context),
 
 			options: SignatureHelpControllerOptions.Default with
 			{

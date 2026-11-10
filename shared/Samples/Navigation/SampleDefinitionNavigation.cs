@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
@@ -19,13 +20,13 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 {
 	private readonly TextEditor _editor;
 	private readonly IDefinitionProvider? _provider;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
 	private readonly IDisposable? _pointerNavigation;
 
 	/// <param name="editor">The editor whose caret moves.</param>
 	/// <param name="provider">Answers the definition requests, or <see langword="null"/> when the document has none.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="navigateToDocumentAsync">
 	/// Shows a location in another document and reports whether it did, or <see langword="null"/> to report such a location as not navigated.
 	/// </param>
@@ -33,20 +34,20 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	internal SampleDefinitionNavigation(
 		TextEditor editor,
 		IDefinitionProvider? provider,
-		string documentId,
+		DocumentUri documentUri,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync,
 		ILogger? logger
 	)
 	{
 		_editor = editor;
 		_provider = provider;
-		_documentId = documentId;
+		_documentUri = documentUri;
 		_navigateToDocumentAsync = navigateToDocumentAsync;
 
 		_pointerNavigation = provider is null
 			? null
 			: editor.TextArea.AttachPointerNavigation(
-				documentId,
+				documentUri,
 				provider,
 				tryNavigateCrossFileDefinitionAsync: navigateToDocumentAsync,
 				logger: logger
@@ -59,7 +60,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	{
 		return _provider is { } provider
 			? _editor.TextArea.GoToDefinitionAsync(
-				documentId: _documentId,
+				documentUri: _documentUri,
 				provider,
 				offset: _editor.CaretOffset,
 				tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync

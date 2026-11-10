@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 
@@ -10,10 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// </remarks>
 public sealed record CompletionRequest
 {
-	/// <param name="documentId">
-	/// The identifier of the document the text belongs to. A language-server provider maps it to the document's file URI, and a local provider
-	/// may ignore it.
-	/// </param>
+	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <param name="caretOffset">The zero-based UTF-16 caret offset within <paramref name="documentText"/>.</param>
 	/// <param name="context">
@@ -21,27 +19,26 @@ public sealed record CompletionRequest
 	/// does not specify one; <see cref="CompletionContext.Invoked"/> is used in that case.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="caretOffset"/> is negative or greater than the length of <paramref name="documentText"/>.
 	/// </exception>
-	public CompletionRequest(string documentId, string documentText, int caretOffset, CompletionContext? context = null)
+	public CompletionRequest(DocumentUri documentUri, string documentText, int caretOffset, CompletionContext? context = null)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		TextOffsetValidation.ValidateOffset(documentText, offset: caretOffset, parameterName: nameof(caretOffset), offsetDescription: "caret");
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		DocumentText = documentText;
 		CaretOffset = caretOffset;
 		Context = context ?? CompletionContext.Invoked;
 	}
 
-	/// <summary>The identifier of the document the text belongs to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the text belongs to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The current document snapshot text.</summary>
 	public string DocumentText { get; }

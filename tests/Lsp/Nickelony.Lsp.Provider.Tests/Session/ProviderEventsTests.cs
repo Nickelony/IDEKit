@@ -28,10 +28,10 @@ public sealed class ProviderEventsTests
 			observedArguments = eventArguments;
 		};
 
-		gate.RaiseDiagnosticsUpdated("file.lua", s_diagnostics);
+		gate.RaiseDiagnosticsUpdated(TestDocumentUris.Of("file.lua"), s_diagnostics);
 
 		Assert.AreSame(sender, observedSender);
-		Assert.AreEqual("file.lua", observedArguments?.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of("file.lua").ToString(), observedArguments?.DocumentUri.ToString());
 		Assert.AreSequenceEqual(s_diagnostics, observedArguments?.Diagnostics);
 	}
 
@@ -47,11 +47,11 @@ public sealed class ProviderEventsTests
 		gate.StartupFailed += (_, _) => raised.Add("startup failure");
 		gate.WorkspaceFileWatchFailed += (_, _) => raised.Add("watcher failure");
 
-		gate.RaiseSemanticTokensUpdated("file.lua", []);
+		gate.RaiseSemanticTokensUpdated(TestDocumentUris.Of("file.lua"), []);
 		gate.RaiseWorkspaceFileWatchFailed(new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "failed"));
 		gate.RaiseCapabilitiesChanged();
 		gate.RaiseStartupFailed(new StartupFailure(ProviderFailureCodes.StartFailed, "failed", isPersistent: false));
-		gate.RaiseDiagnosticsUpdated("file.lua", s_diagnostics);
+		gate.RaiseDiagnosticsUpdated(TestDocumentUris.Of("file.lua"), s_diagnostics);
 
 		Assert.AreSequenceEqual(["semantic tokens", "watcher failure", "capabilities", "startup failure", "diagnostics"], raised);
 	}

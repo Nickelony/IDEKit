@@ -106,7 +106,7 @@ public sealed class LanguageServerFeatureProviderConstructionTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didOpen");

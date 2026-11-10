@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
@@ -9,19 +10,19 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 /// </remarks>
 public sealed record WorkspaceSymbolLocation
 {
-	/// <param name="documentId">The identifier of the document that declares the symbol.</param>
+	/// <param name="documentUri">The URI of the document that declares the symbol.</param>
 	/// <param name="range">The zero-based range of the symbol, or <see langword="null"/> while the provider has not computed it.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentId"/> is <see langword="null"/>.</exception>
-	public WorkspaceSymbolLocation(string documentId, TextPositionRange? range = null)
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	public WorkspaceSymbolLocation(DocumentUri documentUri, TextPositionRange? range = null)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		Range = range;
 	}
 
-	/// <summary>The identifier of the document that declares the symbol.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document that declares the symbol.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The zero-based range of the symbol, or <see langword="null"/> while the provider has not computed it.</summary>
 	/// <remarks>

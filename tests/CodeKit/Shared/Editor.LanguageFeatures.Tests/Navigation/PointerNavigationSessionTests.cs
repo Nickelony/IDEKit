@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -29,7 +31,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class PointerNavigationSessionTests
 {
 	private const string DocumentText = "sample alpha = 1\nsample bravo = 2\nsample charlie = 3";
-	private const string DocumentId = "pointer-test.txt";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("pointer-test.txt");
 
 	private static readonly int s_alphaOffset = DocumentText.IndexOf("alpha", StringComparison.Ordinal);
 	private static readonly int s_bravoOffset = DocumentText.IndexOf("bravo", StringComparison.Ordinal) + 1;
@@ -195,10 +197,10 @@ public sealed class PointerNavigationSessionTests
 			);
 
 			Press(editor.TextArea, PointerModifiers.Control);
-			provider.Answer(0, LocationAt(2, documentId: "other.lua"));
+			provider.Answer(0, LocationAt(2, documentUri: TestDocumentUris.Of("other.lua")));
 			DispatcherTestHelpers.PumpUntil(() => session.CurrentNavigation.IsCompleted);
 
-			Assert.AreEqual("other.lua", reported?.DocumentId);
+			Assert.AreEqual(TestDocumentUris.Of("other.lua").ToString(), reported?.DocumentUri!.ToString());
 			Assert.AreEqual(0, editor.CaretOffset);
 		}
 	}
@@ -327,10 +329,10 @@ public sealed class PointerNavigationSessionTests
 		var textArea = new TextArea();
 		var provider = new GatedDefinitionProvider();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextAreaNavigationExtensions.AttachPointerNavigation(null!, DocumentId, provider));
-		Assert.ThrowsExactly<ArgumentNullException>(() => textArea.AttachPointerNavigation(DocumentId, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => TextAreaNavigationExtensions.AttachPointerNavigation(null!, DocumentUri, provider));
+		Assert.ThrowsExactly<ArgumentNullException>(() => textArea.AttachPointerNavigation(DocumentUri, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => textArea.AttachPointerNavigation(null!, provider));
-		Assert.ThrowsExactly<ArgumentException>(() => textArea.AttachPointerNavigation(" ", provider));
+		Assert.ThrowsExactly<ArgumentException>(() => textArea.AttachPointerNavigation(TestDocumentUris.Of(" "), provider));
 	}
 
 #if AVALONIAEDIT
@@ -366,10 +368,10 @@ public sealed class PointerNavigationSessionTests
 	}
 #endif // AVALONIAEDIT
 
-	private static DefinitionLocation LocationAt(int oneBasedLine, int oneBasedColumn = 1, string? documentId = null)
+	private static DefinitionLocation LocationAt(int oneBasedLine, int oneBasedColumn = 1, DocumentUri? documentUri = null)
 	{
 		var position = new TextPosition(oneBasedLine - 1, oneBasedColumn - 1);
-		return new DefinitionLocation(new TextPositionRange(position, position), documentId);
+		return new DefinitionLocation(new TextPositionRange(position, position), documentUri);
 	}
 
 	private PointerNavigationSession Attach(
@@ -383,7 +385,7 @@ public sealed class PointerNavigationSessionTests
 		// Avalonia reads the modifiers from the press, and WPF from the keyboard, which a test replaces.
 		return new PointerNavigationSession(
 			textArea,
-			DocumentId,
+			DocumentUri,
 			provider,
 			tryNavigateCrossFileDefinitionAsync: navigateToDocumentAsync,
 			modifiers,

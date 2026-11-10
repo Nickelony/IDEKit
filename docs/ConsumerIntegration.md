@@ -31,7 +31,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
 
-// The host supplies workspaceRoot, luaLanguageServerPath, logger, filePath, the document texts, caretOffset and
+// The host supplies workspaceRoot, luaLanguageServerPath, logger, documentUri, the document texts, caretOffset and
 // token, and the handlers OnDiagnosticsUpdated and OnSemanticTokensUpdated.
 var provider = new LanguageServerFeatureProvider(
     LuaLanguageServerProfileFactory.Create(),
@@ -44,15 +44,15 @@ try
     provider.DiagnosticsUpdated += OnDiagnosticsUpdated;
     provider.SemanticTokensUpdated += OnSemanticTokensUpdated;
 
-    provider.OpenDocument(filePath, initialText);
+    provider.OpenDocument(documentUri, initialText);
 
     IReadOnlyList<CompletionItem> items =
         await provider.GetCompletionItemsAsync(
-            new CompletionRequest(filePath, initialText, caretOffset),
+            new CompletionRequest(documentUri, initialText, caretOffset),
             cancellationToken: token);
 
-    provider.UpdateDocument(filePath, currentText);
-    provider.CloseDocument(filePath);
+    provider.UpdateDocument(documentUri, currentText);
+    provider.CloseDocument(documentUri);
 }
 finally
 {
@@ -82,12 +82,12 @@ guards it. Marshal to the editor UI dispatcher before touching controls, and tre
 an owned immutable snapshot.
 
 Each payload event follows the .NET event pattern (the provider is the sender) and carries one `EventArgs`
-(for example `eventArgs.DocumentId`, `eventArgs.Diagnostics`, or `eventArgs.Failure`).
+(for example `eventArgs.DocumentUri`, `eventArgs.Diagnostics`, or `eventArgs.Failure`).
 
 ```csharp
 provider.DiagnosticsUpdated += (_, eventArgs) =>
 {
-    editorDispatcher.Post(() => errorList.Replace(eventArgs.DocumentId, eventArgs.Diagnostics));
+    editorDispatcher.Post(() => errorList.Replace(eventArgs.DocumentUri, eventArgs.Diagnostics));
 };
 ```
 
@@ -135,7 +135,7 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   to the host's own requests do not.
 - `ShowMessageRequest` and `ApplyWorkspaceEdit` return a task, so no server message waits for them, and they may
   take as long as the answer needs.
-- `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by local file path, and a host that
+- `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by `DocumentUri`, and a host that
   tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
   plans it against the text its documents hold.
 - An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEdit` hook.
@@ -188,19 +188,19 @@ A host that keeps its documents in a document store with attached views makes no
 `IDocumentSynchronizationTarget`. The [document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server)
 shows the wiring.
 
-Each request record carries the document identifier (a local file path for the providers of `Nickelony.Lsp`) and the
-current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked
+Each request record carries the `DocumentUri` of the document (the providers of `Nickelony.Lsp` serve `file` URIs and
+answer the fallback for any other) and the current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked
 document to that content before issuing the request, so a request works even when no editor has the
 document open.
 
 A server names the document of every location and edit by its URI, and the path read back from the URI can
 spell the requested document differently, for example with a lowercase drive letter. The provider therefore
-names the requested document the way the request did: a definition there carries no document identifier, and a
-reference or an edit there carries the request's identifier, so a host that compares identifiers ordinally finds
-its own document. Other documents carry the normalized local path.
+names the requested document the way the request did: a definition there carries no document URI, and a
+reference or an edit there carries the request's URI, so a host that compares URIs finds its own document.
+Other documents carry the `file` URI of the normalized local path.
 
-A `DiagnosticsUpdated` or `SemanticTokensUpdated` event names its document by the identifier the host last opened
-or renamed it with, so a diagnostics controller with an ordinal comparer sees the server's pushes too.
+A `DiagnosticsUpdated` or `SemanticTokensUpdated` event names its document by the URI the host last opened
+or renamed it with, so a diagnostics controller sees the server's pushes too.
 
 ```csharp
 using var requestCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(2));
@@ -208,7 +208,7 @@ using var requestCancellation = new CancellationTokenSource(TimeSpan.FromSeconds
 try
 {
     var items = await provider.GetCompletionItemsAsync(
-        new CompletionRequest(filePath, editorText, caretOffset),
+        new CompletionRequest(documentUri, editorText, caretOffset),
         cancellationToken: requestCancellation.Token);
 }
 catch (OperationCanceledException) when (requestCancellation.IsCancellationRequested)

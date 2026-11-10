@@ -47,7 +47,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CodeAction> actions = await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
 			TestContext.CancellationToken
 		);
 
@@ -82,7 +82,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		using var client = new FakeStatefulLanguageServerClient { CodeActionResponse = JsonSerializer.SerializeToElement(Array.Empty<object>()) };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		await provider.GetCodeActionsAsync(new CodeActionRequest(filePath, content, new TextRange(11, 10)), TestContext.CancellationToken);
+		await provider.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(filePath), content, new TextRange(11, 10)), TestContext.CancellationToken);
 
 		JsonElement range = client.GetLastRequestParameters("textDocument/codeAction").GetProperty("range");
 
@@ -104,7 +104,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.PublishDiagnostics(
@@ -132,10 +132,10 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(2, provider.GetDiagnostics(filePath));
+		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
 			TestContext.CancellationToken
 		);
 
@@ -164,7 +164,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.PublishDiagnostics(
@@ -192,10 +192,10 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(2, provider.GetDiagnostics(filePath));
+		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(1, 2)))),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(1, 2)))),
 			TestContext.CancellationToken
 		);
 
@@ -250,7 +250,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		var lineMap = TextLineMap.Build(content);
@@ -275,11 +275,11 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnostics(filePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		// The rule is closed: ranges that touch intersect, so a caret at either end of a diagnostic reaches it.
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, content, TextRange.FromBounds(rangeStart, rangeEnd)),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), content, TextRange.FromBounds(rangeStart, rangeEnd)),
 			TestContext.CancellationToken
 		);
 
@@ -301,7 +301,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.PublishDiagnostics(
@@ -333,10 +333,10 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnostics(filePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
 			TestContext.CancellationToken
 		);
 
@@ -368,7 +368,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, trackedContent);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), trackedContent);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.PublishDiagnostics(
@@ -388,7 +388,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnostics(filePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		// The caller supplies newer text than the snapshot the diagnostics were parsed against. The
 		// request pipeline synchronizes the server to that newer text, so the cached positions would
@@ -396,7 +396,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		// of sending the server coordinates for different text.
 		await provider.GetCodeActionsAsync(
 			new CodeActionRequest(
-				filePath,
+				TestDocumentUris.Of(filePath),
 				editedContent,
 				editedContent.RangeAt(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 5)))
 			),
@@ -419,7 +419,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CodeAction> actions = await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, "local value = 1", TextRange.FromBounds(0, 5)),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), "local value = 1", TextRange.FromBounds(0, 5)),
 			TestContext.CancellationToken
 		);
 
@@ -430,7 +430,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 	}
 
 	[TestMethod]
-	public async Task GetCodeActionsAsync_InvalidFilePath_ReturnsEmptyWithoutSending()
+	public async Task GetCodeActionsAsync_ADocumentThatIsNoFile_ReturnsEmptyWithoutSending()
 	{
 		string workspaceRoot = TestPaths.Root;
 
@@ -438,7 +438,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CodeAction> actions = await provider.GetCodeActionsAsync(
-			new CodeActionRequest(TestPaths.InvalidFile, "local value = 1", default),
+			new CodeActionRequest(TestDocumentUris.NonFile, "local value = 1", default),
 			TestContext.CancellationToken
 		);
 
@@ -502,7 +502,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CodeAction> actions = await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, "local value = 1", TextRange.FromBounds(0, 5)),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), "local value = 1", TextRange.FromBounds(0, 5)),
 			TestContext.CancellationToken
 		);
 
@@ -522,7 +522,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.PublishDiagnostics(
@@ -542,10 +542,10 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnostics(filePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(filePath, content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
 			TestContext.CancellationToken
 		);
 

@@ -341,9 +341,9 @@ public sealed class WorkspaceSymbolProviderTests
 
 		using (host)
 		{
-			var bare = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test")));
+			var bare = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestDocumentUris.Of(TestPaths.Script("util.test"))));
 
-			var foreignData = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test")))
+			var foreignData = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestDocumentUris.Of(TestPaths.Script("util.test"))))
 			{
 				Data = "not an offer",
 			};
@@ -363,7 +363,7 @@ public sealed class WorkspaceSymbolProviderTests
 		{
 			var offer = new WorkspaceSymbolOffer(new WorkspaceSymbolPayload { Name = "Util" }, Owner: new object(), ConnectionGeneration: Generation);
 
-			var foreign = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test")))
+			var foreign = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestDocumentUris.Of(TestPaths.Script("util.test"))))
 			{
 				Data = offer,
 			};

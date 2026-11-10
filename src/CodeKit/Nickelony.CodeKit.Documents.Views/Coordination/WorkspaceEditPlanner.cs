@@ -113,12 +113,14 @@ internal static class WorkspaceEditPlanner
 
 		foreach (TextDocumentEdit documentEdit in edit.DocumentEdits)
 		{
-			if (!indexByDocument.TryGetValue(documentEdit.DocumentId, out int index))
+			string documentId = StoreDocumentUri.ToDocumentId(documentEdit.DocumentUri);
+
+			if (!indexByDocument.TryGetValue(documentId, out int index))
 			{
 				index = groups.Count;
 
-				indexByDocument.Add(documentEdit.DocumentId, index);
-				groups.Add((documentEdit.DocumentId, [], []));
+				indexByDocument.Add(documentId, index);
+				groups.Add((documentId, [], []));
 			}
 
 			groups[index].TextEdits.AddRange(documentEdit.TextEdits);

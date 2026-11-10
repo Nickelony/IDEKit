@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 /// <summary>Produces the semantic tokens of documents without a request, so an editor can render semantic highlighting.</summary>
@@ -11,11 +13,11 @@ public interface ISemanticTokensSource
 	event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
 
 	/// <summary>Returns the most recently produced semantic tokens for a document.</summary>
-	/// <param name="documentId">The identifier of the document.</param>
+	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>A read-only snapshot of the current semantic tokens, or an empty list when the source holds none for the document.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="documentId"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The tokens reflect the document version they were produced for, so they may be stale relative to the content the consumer is editing.
 	/// </remarks>
-	IReadOnlyList<SemanticToken> GetSemanticTokens(string documentId);
+	IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri);
 }

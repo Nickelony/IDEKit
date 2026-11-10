@@ -128,8 +128,8 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.Dispose();
-		provider.UpdateDocument(s_filePath, Content);
-		provider.RenameDocument(s_filePath, Path.Combine(s_workspaceRoot, "renamed.test"), Content);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(Path.Combine(s_workspaceRoot, "renamed.test")), Content);
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
@@ -188,10 +188,10 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.RenameDocument(s_filePath, caseVariantFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(caseVariantFilePath), Content);
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
@@ -210,10 +210,10 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.RenameDocument(s_filePath, caseVariantFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(caseVariantFilePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout).ConfigureAwait(false));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
@@ -305,7 +305,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/hover", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 
 		// The close must wait for the temporary request lease; nothing is closed while the request is in flight. The close call defers
 		// to the lease and finishes, so the settled background tasks mark the point from which a close would have been sent.
@@ -353,14 +353,14 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/hover", 1, s_waitTimeout).ConfigureAwait(false));
 
 		// The close is deferred because the temporary request lease still keeps the document tracked.
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
 
 		// Reopening the document before the request drains cancels the deferred close: the host holds the document
 		// open again, so the release must not close the server copy. The server copy never closed, so the reopen
 		// itself requires no second didOpen.
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		requestGate.TrySetResult(true);
 		Assert.IsNull(await hoverTask.ConfigureAwait(false));
@@ -372,7 +372,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		Assert.IsNotNull(provider.GetTrackedSnapshot(s_filePath), "The reopened document must stay tracked.");
 
 		// The document is still open on the server, so an explicit close now closes it exactly once.
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout).ConfigureAwait(false));
 	}
 
@@ -403,13 +403,13 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/hover", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
 
 		// The rename renames the still-tracked record while the request lease is active, so the pending close has
 		// to follow the record to its new path.
-		provider.RenameDocument(s_filePath, renamedFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedFilePath), Content);
 
 		requestGate.TrySetResult(true);
 		Assert.IsNull(await hoverTask.ConfigureAwait(false));
@@ -436,7 +436,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		// The open cancels the running update after the tracker committed its content. The server holds the document
 		// and may hold the change, so the open sends the whole text as a change, even though it equals the
 		// committed text, and the document is never opened a second time.
-		provider.OpenDocument(s_filePath, UpdatedContent);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
 
@@ -462,7 +462,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		await OpenAndStartARunningUpdateAsync(provider, client).ConfigureAwait(false);
 
 		// The close cancels the running update. The canceled change leaves the server copy open, so the close reaches it.
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout).ConfigureAwait(false));
 
@@ -494,10 +494,10 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 			return Task.CompletedTask;
 		};
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		Assert.IsTrue(
 			await TestPolling.ForConditionAsync(() => host.InvalidatedPaths.Contains(s_filePath), s_waitTimeout).ConfigureAwait(false),
@@ -548,10 +548,10 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		using var client = new FakeLanguageServerClient { IsReady = false, TextDocumentSyncKind = TextDocumentSyncKind.Full };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
 
 		JsonElement change = client.GetLastNotificationParameters("textDocument/didChange").GetProperty("contentChanges")[0];
@@ -589,7 +589,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		// The document is renamed while the request holds its temporary lease; the rename carries the lease
 		// to the renamed record.
-		provider.RenameDocument(s_filePath, renamedFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedFilePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
 
@@ -598,7 +598,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		// The release must drain the lease on the renamed record: a close now closes the server copy instead of
 		// waiting forever behind a stranded lease.
-		provider.CloseDocument(renamedFilePath);
+		provider.CloseDocument(TestDocumentUris.Of(renamedFilePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 2, s_waitTimeout).ConfigureAwait(false));
 		Assert.IsNull(provider.GetTrackedSnapshot(renamedFilePath));
@@ -612,7 +612,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		MirroredDocumentSnapshot trimmedDocument =
@@ -626,7 +626,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		Assert.IsNotNull(provider.GetTrackedSnapshot(s_filePath));
 
 		// The recreated record still owns the server document: its own close closes it exactly once.
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout).ConfigureAwait(false));
 	}
@@ -708,7 +708,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 			new LanguageServerFeatureProviderOptions { MaxTrackedIdleDocuments = 0 }
 		);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		// The request's idle document is trimmed beyond the cap; the editor-open document is not.
@@ -743,16 +743,16 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
-		provider.OpenDocument(destinationFilePath, "line two");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.OpenDocument(TestDocumentUris.Of(destinationFilePath), "line two");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
 
-		provider.RenameDocument(s_filePath, destinationFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(destinationFilePath), Content);
 
 		// An update for the tracked destination queues behind the rename, so its delivery also proves the rename
 		// completed without a rename.
-		provider.UpdateDocument(destinationFilePath, "line three");
+		provider.UpdateDocument(TestDocumentUris.Of(destinationFilePath), "line three");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
 		Assert.AreEqual(2, client.GetSentMethodCount("textDocument/didOpen"));
@@ -782,7 +782,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		};
 
 		// Hold the destination's open so its update stays queued behind it.
-		provider.OpenDocument(destinationFilePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(destinationFilePath), Content);
 
 		Assert.IsTrue(
 			await TestPolling
@@ -793,10 +793,10 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 				.ConfigureAwait(false)
 		);
 
-		provider.UpdateDocument(destinationFilePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(destinationFilePath), UpdatedContent);
 
 		// The rename from an untracked source resolves to a no-op; it must not cancel the latest update.
-		provider.RenameDocument(untrackedSourceFilePath, destinationFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(untrackedSourceFilePath), TestDocumentUris.Of(destinationFilePath), Content);
 
 		openGate.TrySetResult(true);
 
@@ -833,11 +833,11 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 			}
 		};
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		// Hold a source update in flight so the rename queues behind it; the updates below then queue behind the rename.
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		Assert.IsTrue(
 			await TestPolling
@@ -848,10 +848,10 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 				.ConfigureAwait(false)
 		);
 
-		provider.RenameDocument(s_filePath, destinationFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(destinationFilePath), Content);
 
-		provider.UpdateDocument(s_filePath, "line three");
-		provider.UpdateDocument(destinationFilePath, "line four");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "line three");
+		provider.UpdateDocument(TestDocumentUris.Of(destinationFilePath), "line four");
 
 		changeGate.TrySetResult(true);
 
@@ -955,7 +955,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		bool failReopenSend = true;
@@ -968,7 +968,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 			return Task.CompletedTask;
 		};
 
-		provider.RenameDocument(s_filePath, renamedFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedFilePath), Content);
 
 		// The rename renamed the record, but its reopen send failed: the connection is marked unhealthy and the
 		// renamed document stays tracked with an invalidated server synchronization.
@@ -1017,10 +1017,10 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 				await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);
 		};
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		Assert.IsTrue(
 			await TestPolling

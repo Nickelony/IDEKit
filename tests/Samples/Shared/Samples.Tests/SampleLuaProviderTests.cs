@@ -1,9 +1,12 @@
+using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -23,7 +26,7 @@ public sealed class SampleLuaProviderTests
 	public async Task Diagnostics_ReportACallOfAnUnknownFunctionAsAnError_ButNotACallInAComment()
 	{
 		IReadOnlyList<Diagnostic> diagnostics = await new LuaDiagnosticsProvider().GetDiagnosticsAsync(
-			new DiagnosticsRequest("test.lua", "local function greet(name) end\ngreet(1)\nprnt(2) -- not(3)\nprint(\"call(4)\")")
+			new DiagnosticsRequest(TestDocumentUris.Of("test.lua"), "local function greet(name) end\ngreet(1)\nprnt(2) -- not(3)\nprint(\"call(4)\")")
 		);
 
 		Diagnostic unknown = diagnostics.Single(diagnostic => diagnostic.Code == "unknown-function");
@@ -36,7 +39,7 @@ public sealed class SampleLuaProviderTests
 	public async Task Diagnostics_DoNotReportRequire_OrAFieldOfADeclaredTable()
 	{
 		IReadOnlyList<Diagnostic> diagnostics = await new LuaDiagnosticsProvider().GetDiagnosticsAsync(
-			new DiagnosticsRequest("test.lua", "local util = require(\"lib.util\")\nprint(util.shout(\"done\"))\nprint(other.shout(1))")
+			new DiagnosticsRequest(TestDocumentUris.Of("test.lua"), "local util = require(\"lib.util\")\nprint(util.shout(\"done\"))\nprint(other.shout(1))")
 		);
 
 		Assert.AreEqual("Unknown function 'other.shout'", diagnostics.Single(diagnostic => diagnostic.Code == "unknown-function").Message);
@@ -48,7 +51,7 @@ public sealed class SampleLuaProviderTests
 		const string script = "--- Greets a name.\n---@param name string The name.\nlocal function greet(name)\nend\ngreet(1)";
 
 		HoverInformation? hover = await new KeywordHoverProvider().GetHoverAsync(
-			new HoverRequest("test.lua", script, script.LastIndexOf("greet", StringComparison.Ordinal) + 1)
+			new HoverRequest(TestDocumentUris.Of("test.lua"), script, script.LastIndexOf("greet", StringComparison.Ordinal) + 1)
 		);
 
 		Assert.IsNotNull(hover);
@@ -61,7 +64,7 @@ public sealed class SampleLuaProviderTests
 		const string script = "local function greet(name)\n    return name\nend";
 
 		HoverInformation? hover = await new KeywordHoverProvider().GetHoverAsync(
-			new HoverRequest("test.lua", script, script.LastIndexOf("name", StringComparison.Ordinal) + 1)
+			new HoverRequest(TestDocumentUris.Of("test.lua"), script, script.LastIndexOf("name", StringComparison.Ordinal) + 1)
 		);
 
 		Assert.IsNotNull(hover);
@@ -74,11 +77,11 @@ public sealed class SampleLuaProviderTests
 		const string module = "local util = {}\nfunction util.shout(text)\nend";
 		const string caller = "local util = require(\"lib.util\")\nprint(util.shout(\"done\"), util.shouts, other.shout)";
 
-		var provider = new IdentifierRenameProvider(() => [("lib.lua", module), ("main.lua", caller)]);
+		var provider = new IdentifierRenameProvider(() => [(TempFile("lib.lua"), module), (TempFile("main.lua"), caller)]);
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
 			new RenameRequest(
-				documentId: "lib.lua",
+				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
 				documentText: module,
 				symbolOffset: module.IndexOf("shout", StringComparison.Ordinal) + 2,
 				newName: "yell"
@@ -86,7 +89,12 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.IsNotNull(edit);
-		Assert.AreSequenceEqual(["lib.lua", "main.lua"], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentId));
+
+		Assert.AreSequenceEqual(
+			[TestDocumentUris.Of(TempFile("lib.lua")).ToString(), TestDocumentUris.Of(TempFile("main.lua")).ToString()],
+			edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri.ToString())
+		);
+
 		Assert.AreEqual("local util = {}\nfunction util.yell(text)\nend", ApplyTo(module, edit.DocumentEdits[0]));
 
 		Assert.AreEqual(
@@ -103,7 +111,7 @@ public sealed class SampleLuaProviderTests
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
 			new RenameRequest(
-				documentId: "lib.lua",
+				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
 				documentText: module,
 				symbolOffset: module.IndexOf("util.shout", StringComparison.Ordinal) + 2,
 				newName: "helpers"
@@ -118,10 +126,10 @@ public sealed class SampleLuaProviderTests
 	public async Task Rename_WhereTheCaretIsOnNoName_AnswersNothing()
 	{
 		const string module = "function util.shout(text)\nend\n\n";
-		var provider = new IdentifierRenameProvider(() => [("main.lua", "print(util.shout(1))")]);
+		var provider = new IdentifierRenameProvider(() => [(TempFile("main.lua"), "print(util.shout(1))")]);
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
-			new RenameRequest(documentId: "lib.lua", documentText: module, symbolOffset: module.Length, newName: "yell")
+			new RenameRequest(documentUri: TestDocumentUris.Of(TempFile("lib.lua")), documentText: module, symbolOffset: module.Length, newName: "yell")
 		);
 
 		Assert.IsNull(edit);
@@ -131,11 +139,11 @@ public sealed class SampleLuaProviderTests
 	public async Task Rename_LeavesOutAnOpenDocumentThatDoesNotUseTheSymbol()
 	{
 		const string module = "function util.shout(text)\nend";
-		var provider = new IdentifierRenameProvider(() => [("main.lua", "print(other.shout(1))")]);
+		var provider = new IdentifierRenameProvider(() => [(TempFile("main.lua"), "print(other.shout(1))")]);
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
 			new RenameRequest(
-				documentId: "lib.lua",
+				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
 				documentText: module,
 				symbolOffset: module.IndexOf("shout", StringComparison.Ordinal),
 				newName: "yell"
@@ -143,8 +151,10 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.IsNotNull(edit);
-		Assert.AreSequenceEqual(["lib.lua"], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentId));
+		Assert.AreSequenceEqual([TestDocumentUris.Of(TempFile("lib.lua")).ToString()], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri.ToString()));
 	}
+
+	private static string TempFile(string name) => Path.Combine(Path.GetTempPath(), name);
 
 	private static string ApplyTo(string text, TextDocumentEdit documentEdit)
 	{

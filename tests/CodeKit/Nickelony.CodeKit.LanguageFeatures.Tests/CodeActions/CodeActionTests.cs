@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -11,7 +12,7 @@ public sealed class CodeActionTests
 	public void Constructor_StoresTitleKindPreferredAndEdit()
 	{
 		var edit = new WorkspaceEdit([
-			new TextDocumentEdit("a.lua", [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")]),
+			new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")]),
 		]);
 
 		var action = new CodeAction(title: "Fix it", edit, kind: "quickfix", isPreferred: true);
@@ -123,14 +124,14 @@ public sealed class CodeActionTests
 	{
 		var first = new CodeAction(
 			title: "Fix it",
-			edit: new WorkspaceEdit([new TextDocumentEdit("a.lua", [new TextEdit(default, "replacement")])]),
+			edit: new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")])]),
 			kind: "quickfix",
 			isPreferred: true
 		);
 
 		var second = new CodeAction(
 			title: "Fix it",
-			edit: new WorkspaceEdit([new TextDocumentEdit("a.lua", [new TextEdit(default, "replacement")])]),
+			edit: new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")])]),
 			kind: "quickfix",
 			isPreferred: true
 		);

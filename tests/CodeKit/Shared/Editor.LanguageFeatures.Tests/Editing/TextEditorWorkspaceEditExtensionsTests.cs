@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
@@ -22,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 [STATestClass]
 public sealed class TextEditorWorkspaceEditExtensionsTests
 {
-	private const string DocumentId = "edit-test.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("edit-test.lua");
 
 	[TestMethod]
 	public void ApplyDocumentEdits_AppliesTheEditsOfTheNamedDocument_AsOneUndoStep()
@@ -32,14 +34,14 @@ public sealed class TextEditorWorkspaceEditExtensionsTests
 
 		var edit = new WorkspaceEdit([
 			new TextDocumentEdit(
-				DocumentId,
+				DocumentUri,
 				[EditAt(line: 0, start: 6, end: 7, newText: "count"), EditAt(line: 1, start: 6, end: 7, newText: "count")]
 			),
 
-			new TextDocumentEdit("other.lua", [EditAt(line: 0, start: 0, end: 0, newText: "-- not this file\n")]),
+			new TextDocumentEdit(TestDocumentUris.Of("other.lua"), [EditAt(line: 0, start: 0, end: 0, newText: "-- not this file\n")]),
 		]);
 
-		Assert.AreEqual(TextEditConversionOutcome.Converted, editor.ApplyDocumentEdits(edit, DocumentId));
+		Assert.AreEqual(TextEditConversionOutcome.Converted, editor.ApplyDocumentEdits(edit, DocumentUri));
 		Assert.AreEqual("local count = 1\nprint(count)", editor.Text);
 
 		editor.Undo();
@@ -52,10 +54,10 @@ public sealed class TextEditorWorkspaceEditExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("local a = 1");
 
 		var edit = new WorkspaceEdit([
-			new TextDocumentEdit(DocumentId, [EditAt(line: 0, start: 0, end: 5, newText: "x"), EditAt(line: 0, start: 3, end: 8, newText: "y")]),
+			new TextDocumentEdit(DocumentUri, [EditAt(line: 0, start: 0, end: 5, newText: "x"), EditAt(line: 0, start: 3, end: 8, newText: "y")]),
 		]);
 
-		Assert.AreEqual(TextEditConversionOutcome.Conflict, editor.ApplyDocumentEdits(edit, DocumentId));
+		Assert.AreEqual(TextEditConversionOutcome.Conflict, editor.ApplyDocumentEdits(edit, DocumentUri));
 		Assert.AreEqual("local a = 1", editor.Text);
 	}
 
@@ -64,17 +66,17 @@ public sealed class TextEditorWorkspaceEditExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("local a = 1");
 
-		var edit = new WorkspaceEdit([new TextDocumentEdit("other.lua", [EditAt(line: 0, start: 0, end: 0, newText: "x")])]);
+		var edit = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("other.lua"), [EditAt(line: 0, start: 0, end: 0, newText: "x")])]);
 
-		Assert.AreEqual(TextEditConversionOutcome.Converted, editor.ApplyDocumentEdits(edit, DocumentId));
+		Assert.AreEqual(TextEditConversionOutcome.Converted, editor.ApplyDocumentEdits(edit, DocumentUri));
 		Assert.AreEqual("local a = 1", editor.Text);
 	}
 
 	[TestMethod]
-	public void ApplyDocumentEdits_BlankDocumentId_ThrowsArgumentException()
+	public void ApplyDocumentEdits_BlankDocumentUri_ThrowsArgumentException()
 	{
 		TextEditor editor = TestHost.CreateEditor("local a = 1");
-		Assert.ThrowsExactly<ArgumentException>(() => editor.ApplyDocumentEdits(new WorkspaceEdit([]), " "));
+		Assert.ThrowsExactly<ArgumentException>(() => editor.ApplyDocumentEdits(new WorkspaceEdit([]), TestDocumentUris.Of(" ")));
 	}
 
 	private static TextEdit EditAt(int line, int start, int end, string newText) =>

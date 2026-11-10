@@ -28,7 +28,8 @@ internal sealed class TrackedDocumentState
 
 	private string _filePath;
 	private string _uri;
-	private string _documentId;
+
+	private DocumentUri _documentUri;
 	private string _content;
 
 	private int _version;
@@ -59,7 +60,7 @@ internal sealed class TrackedDocumentState
 	{
 		_filePath = initialState.FilePath;
 		_uri = initialState.Uri;
-		_documentId = initialState.DocumentId ?? initialState.FilePath;
+		_documentUri = initialState.DocumentUri ?? DocumentUri.FromLocalPath(initialState.FilePath);
 		_content = initialState.Content;
 		_version = initialState.Version;
 		_isOpen = initialState.IsOpen;
@@ -90,13 +91,13 @@ internal sealed class TrackedDocumentState
 		}
 	}
 
-	/// <summary>The id the host supplied when it created, last opened or renamed the record.</summary>
-	internal string DocumentId
+	/// <summary>The URI the host supplied when it created, last opened or renamed the record.</summary>
+	internal DocumentUri DocumentUri
 	{
 		get
 		{
 			lock (_stateSyncRoot)
-				return _documentId;
+				return _documentUri;
 		}
 	}
 
@@ -161,15 +162,15 @@ internal sealed class TrackedDocumentState
 	internal MirroredDocumentSnapshot CreateSnapshot()
 	{
 		lock (_stateSyncRoot)
-			return new(filePath: _filePath, uri: _uri, content: _content, version: _version, documentId: _documentId);
+			return new(filePath: _filePath, uri: _uri, content: _content, version: _version, documentUri: _documentUri);
 	}
 
-	/// <summary>Takes the id a host opened the document with, so the events raised for it from now on carry that id.</summary>
-	/// <param name="documentId">The id the host supplied to the open.</param>
-	internal void AdoptDocumentId(string documentId)
+	/// <summary>Takes the URI a host opened the document with, so the events raised for it from now on carry that URI.</summary>
+	/// <param name="documentUri">The URI the host supplied to the open.</param>
+	internal void AdoptDocumentUri(DocumentUri documentUri)
 	{
 		lock (_stateSyncRoot)
-			_documentId = documentId;
+			_documentUri = documentUri;
 	}
 
 	/// <summary>Returns the payload cache a feature keeps in this document, creating it on first use.</summary>
@@ -328,22 +329,22 @@ internal sealed class TrackedDocumentState
 			_hostVersions.Remove(_hostVersionOrder.Dequeue());
 	}
 
-	/// <summary>Replaces the tracked path, URI and host id after a rename.</summary>
+	/// <summary>Replaces the tracked path, URI and host URI after a rename.</summary>
 	/// <param name="filePath">The normalized replacement file path.</param>
 	/// <param name="uri">The replacement file URI.</param>
-	/// <param name="documentId">
-	/// The id the host renamed the document to, or <see langword="null"/> when it equals <paramref name="filePath"/>.
+	/// <param name="documentUri">
+	/// The URI the host renamed the document to, or <see langword="null"/> when the document is named by <paramref name="filePath"/>.
 	/// </param>
 	/// <remarks>
 	/// The server copy under the new identity is opened with the tracked text, so the rename ends an unknown server content.
 	/// </remarks>
-	internal void RenameDocument(string filePath, string uri, string? documentId = null)
+	internal void RenameDocument(string filePath, string uri, DocumentUri? documentUri = null)
 	{
 		lock (_stateSyncRoot)
 		{
 			_filePath = filePath;
 			_uri = uri;
-			_documentId = documentId ?? filePath;
+			_documentUri = documentUri ?? DocumentUri.FromLocalPath(filePath);
 			_isServerContentUnknown = false;
 		}
 	}

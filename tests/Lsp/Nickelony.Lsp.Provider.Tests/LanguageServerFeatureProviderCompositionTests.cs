@@ -25,20 +25,20 @@ public sealed class LanguageServerFeatureProviderCompositionTests
 		provider.DiagnosticsUpdated += (_, eventArgs) =>
 		{
 			lock (order)
-				order.Add($"diagnostics:{Path.GetFileName(eventArgs.DocumentId)}");
+				order.Add($"diagnostics:{Path.GetFileName(eventArgs.DocumentUri.LocalPath)}");
 		};
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
 			lock (order)
-				order.Add($"tokens:{Path.GetFileName(eventArgs.DocumentId)}");
+				order.Add($"tokens:{Path.GetFileName(eventArgs.DocumentUri.LocalPath)}");
 		};
 
-		provider.OpenDocument(oldPath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(oldPath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
-		provider.RenameDocument(oldPath, newPath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(oldPath), TestDocumentUris.Of(newPath), Content);
 
 		Assert.IsTrue(
 			await TestPolling.ForConditionAsync(
@@ -69,7 +69,7 @@ public sealed class LanguageServerFeatureProviderCompositionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(Path.Combine(s_workspaceRoot, "Scripts", "a.test"), Content);
+		provider.OpenDocument(TestDocumentUris.Of(Path.Combine(s_workspaceRoot, "Scripts", "a.test")), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(LspMethodNames.SemanticTokensFull, 1, s_waitTimeout));
 		Assert.IsTrue(await client.WaitForMethodCountAsync(LspMethodNames.DocumentDiagnostic, 1, s_waitTimeout));

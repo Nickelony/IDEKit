@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 
@@ -31,7 +32,7 @@ public sealed partial class FoldingController : IDisposable
 	[LoggerMessage(EventId = 1061, EventName = "FoldingHostCallbackFailed", Level = LogLevel.Warning, Message = "A folding host callback failed.")]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly IFoldingRangeProvider _provider;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Func<string> _getText;
@@ -44,8 +45,8 @@ public sealed partial class FoldingController : IDisposable
 	// Set once the editor replaced its document: a request must never carry another document's text under the fixed id.
 	private bool _isDocumentReplaced;
 
-	/// <param name="documentId">
-	/// The document whose folds the controller shows: the id that each request carries. The controller serves that one document, as
+	/// <param name="documentUri">
+	/// The document whose folds the controller shows: the URI that each request carries. The controller serves that one document, as
 	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
@@ -55,13 +56,12 @@ public sealed partial class FoldingController : IDisposable
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/>, <paramref name="provider"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
 	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
 	public FoldingController(
-		string documentId,
+		DocumentUri documentUri,
 		IFoldingRangeProvider provider,
 		FoldingControllerHooks hooks,
 		IUiDispatcher dispatcher,
@@ -69,7 +69,7 @@ public sealed partial class FoldingController : IDisposable
 		ILogger? logger = null
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(dispatcher);
@@ -81,7 +81,7 @@ public sealed partial class FoldingController : IDisposable
 
 		FoldingControllerOptions resolvedOptions = options ?? FoldingControllerOptions.Default;
 
-		_documentId = documentId;
+		_documentUri = documentUri;
 		_provider = provider;
 		_dispatcher = dispatcher;
 		_getText = hooks.GetText;
@@ -169,7 +169,7 @@ public sealed partial class FoldingController : IDisposable
 			// The provider's continuation can resume on any thread, so the currency check and the show are one step on the dispatcher.
 			await _lifetime
 				.RunAsync(
-					state: new FoldingRangeRequest(_documentId, text),
+					state: new FoldingRangeRequest(_documentUri, text),
 					computeAsync: _provider.GetFoldingRangesAsync,
 
 					apply: ranges =>

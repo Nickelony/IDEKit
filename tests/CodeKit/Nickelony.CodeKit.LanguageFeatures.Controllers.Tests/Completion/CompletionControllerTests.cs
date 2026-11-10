@@ -1,5 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -43,7 +45,7 @@ public sealed partial class CompletionControllerTests
 		Assert.IsFalse(host.RunToCompletion(controller.RequestAsync(CompletionContext.ForCharacter('.'))));
 
 		Assert.HasCount(2, host.Provider.Requests);
-		Assert.AreEqual(CompletionControllerTestHost.DocumentId, host.Provider.Requests[0].DocumentId);
+		Assert.AreEqual(CompletionControllerTestHost.DocumentUri, host.Provider.Requests[0].DocumentUri);
 		Assert.AreEqual("pri", host.Provider.Requests[0].DocumentText);
 		Assert.AreEqual(2, host.Provider.Requests[0].CaretOffset);
 		Assert.AreEqual(CompletionContext.Invoked, host.Provider.Requests[0].Context);
@@ -307,7 +309,7 @@ public sealed partial class CompletionControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
 				captureContext: null!,
-				documentId: "id",
+				documentUri: TestDocumentUris.Of("id"),
 				provider: host.Provider,
 				presenter: host.Presenter,
 				dispatcher: host.Dispatcher
@@ -317,7 +319,7 @@ public sealed partial class CompletionControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
 				captureContext: Capture,
-				documentId: null!,
+				documentUri: null!,
 				provider: host.Provider,
 				presenter: host.Presenter,
 				dispatcher: host.Dispatcher
@@ -327,7 +329,7 @@ public sealed partial class CompletionControllerTests
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new CompletionController(
 				captureContext: Capture,
-				documentId: " ",
+				documentUri: TestDocumentUris.Of(" "),
 				provider: host.Provider,
 				presenter: host.Presenter,
 				dispatcher: host.Dispatcher
@@ -337,7 +339,7 @@ public sealed partial class CompletionControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
 				captureContext: Capture,
-				documentId: "id",
+				documentUri: TestDocumentUris.Of("id"),
 				provider: null!,
 				presenter: host.Presenter,
 				dispatcher: host.Dispatcher
@@ -347,7 +349,7 @@ public sealed partial class CompletionControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new CompletionController(
 				captureContext: Capture,
-				documentId: "id",
+				documentUri: TestDocumentUris.Of("id"),
 				provider: host.Provider,
 				presenter: null!,
 				dispatcher: host.Dispatcher
@@ -355,7 +357,7 @@ public sealed partial class CompletionControllerTests
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CompletionController(captureContext: Capture, documentId: "id", provider: host.Provider, presenter: host.Presenter, dispatcher: null!)
+			new CompletionController(captureContext: Capture, documentUri: TestDocumentUris.Of("id"), provider: host.Provider, presenter: host.Presenter, dispatcher: null!)
 		);
 	}
 

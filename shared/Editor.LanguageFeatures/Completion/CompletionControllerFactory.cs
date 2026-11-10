@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -40,7 +41,7 @@ public static class CompletionControllerFactory
 	/// and runs on the dispatcher of the text area.
 	/// </summary>
 	/// <param name="textArea">The text area the controller serves, which <paramref name="presenter"/> was created for.</param>
-	/// <param name="documentId">
+	/// <param name="documentUri">
 	/// The identifier of the edited document, which every request carries. One controller serves one document: when the text
 	/// area replaces its document, the controller stops requesting, so a host creates a new one for a document replacement or a move, as
 	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
@@ -62,10 +63,9 @@ public static class CompletionControllerFactory
 	/// <param name="logger">An optional logger for request and trigger failures.</param>
 	/// <returns>The controller, which the caller disposes before the presenter.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentId"/>, <paramref name="provider"/> or <paramref name="presenter"/>
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="presenter"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
 	/// <remarks>
 	/// <para>
@@ -82,7 +82,7 @@ public static class CompletionControllerFactory
 	/// </remarks>
 	public static CompletionController Create(
 		TextArea textArea,
-		string documentId,
+		DocumentUri documentUri,
 		ICompletionProvider provider,
 		CompletionPresenter presenter,
 		CompletionControllerHooks? hooks = null,
@@ -92,7 +92,7 @@ public static class CompletionControllerFactory
 	)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(presenter);
@@ -104,7 +104,7 @@ public static class CompletionControllerFactory
 
 		var controller = new CompletionController(
 			captureContext: () => Capture(textArea),
-			documentId,
+			documentUri,
 			provider,
 			presenter,
 			dispatcher,

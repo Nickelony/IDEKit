@@ -59,7 +59,7 @@ public sealed class SemanticTokensSourceTests
 
 		SemanticToken token = Assert.ContainsSingle(raised[0].SemanticTokens);
 
-		Assert.AreEqual(filePath, raised[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), raised[0].DocumentUri.ToString());
 		Assert.AreEqual(new TextRange(0, 5), token.Range);
 		Assert.AreEqual("keyword", token.Type);
 		Assert.AreEqual(token, Assert.ContainsSingle(fixture.Documents.GetSemanticTokens(filePath)));
@@ -95,16 +95,16 @@ public sealed class SemanticTokensSourceTests
 	}
 
 	[TestMethod]
-	public void GetSemanticTokens_ForAnUnusablePathOrAClosedProvider_ReturnsAnEmptyList()
+	public void GetSemanticTokens_ForADocumentThatIsNoFileOrAClosedProvider_ReturnsAnEmptyList()
 	{
 		using var fixture = new SynchronizerTestHost();
 		SemanticTokensSource source = CreateSource(fixture);
 
-		Assert.IsEmpty(source.GetSemanticTokens("relative.lua"));
+		Assert.IsEmpty(source.GetSemanticTokens(TestDocumentUris.NonFile));
 
 		fixture.Disposal.Signal();
 
-		Assert.IsEmpty(source.GetSemanticTokens(TestPaths.Script("a.lua")));
+		Assert.IsEmpty(source.GetSemanticTokens(TestDocumentUris.Of(TestPaths.Script("a.lua"))));
 	}
 
 	[TestMethod]
@@ -122,7 +122,7 @@ public sealed class SemanticTokensSourceTests
 
 		SemanticTokensUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
 
-		Assert.AreEqual(newPath, eventArguments.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(newPath).ToString(), eventArguments.DocumentUri.ToString());
 		Assert.IsEmpty(eventArguments.SemanticTokens);
 	}
 }

@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 
@@ -15,10 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 /// </remarks>
 public sealed record DefinitionRequest
 {
-	/// <param name="documentId">
-	/// The identifier of the document the text belongs to. A language-server provider maps it to the document's file URI, and a local provider
-	/// may ignore it.
-	/// </param>
+	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <param name="symbolName">
 	/// The target symbol or object name; the value is trimmed, so a blank value becomes an empty string, which names no symbol and resolves
@@ -31,21 +29,20 @@ public sealed record DefinitionRequest
 	/// The zero-based UTF-16 offset of the symbol within <paramref name="documentText"/>, or <see langword="null"/> when the caller has none.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/>, <paramref name="documentText"/> or <paramref name="symbolName"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="symbolName"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="symbolOffset"/> is negative or greater than the length of <paramref name="documentText"/>.
 	/// </exception>
 	public DefinitionRequest(
-		string documentId,
+		DocumentUri documentUri,
 		string documentText,
 		string symbolName,
 		DefinitionDiscriminator? discriminator = null,
 		int? symbolOffset = null
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(documentText);
 		ArgumentNullException.ThrowIfNull(symbolName);
@@ -53,15 +50,15 @@ public sealed record DefinitionRequest
 		if (symbolOffset is { } offset)
 			TextOffsetValidation.ValidateOffset(documentText, offset, parameterName: nameof(symbolOffset), offsetDescription: "symbol");
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		DocumentText = documentText;
 		SymbolName = symbolName.Trim();
 		Discriminator = discriminator;
 		SymbolOffset = symbolOffset;
 	}
 
-	/// <summary>The identifier of the document the text belongs to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the text belongs to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The current document snapshot text.</summary>
 	public string DocumentText { get; }

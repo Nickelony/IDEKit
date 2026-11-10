@@ -14,7 +14,7 @@ public sealed class FoldingRangeProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
-			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
+			new FoldingRangeRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
@@ -36,7 +36,7 @@ public sealed class FoldingRangeProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
-			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
+			new FoldingRangeRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
@@ -57,7 +57,7 @@ public sealed class FoldingRangeProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		IReadOnlyList<FoldingRange>? ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
-			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
+			new FoldingRangeRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
@@ -71,7 +71,7 @@ public sealed class FoldingRangeProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline { Response = TestPayloads.Deserialize<FoldingRangePayload[]>(Array.Empty<object>()) };
 
 		IReadOnlyList<FoldingRange>? ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
-			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
+			new FoldingRangeRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
@@ -101,7 +101,7 @@ public sealed class FoldingRangeProviderTests
 		};
 
 		IReadOnlyList<FoldingRange>? ranges = await new FoldingRangeProvider(pipeline).GetFoldingRangesAsync(
-			new FoldingRangeRequest(TestPaths.Script("a.lua"), Document),
+			new FoldingRangeRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 

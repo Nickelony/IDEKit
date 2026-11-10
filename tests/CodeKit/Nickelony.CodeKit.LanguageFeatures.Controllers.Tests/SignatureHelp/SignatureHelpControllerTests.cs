@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -179,7 +180,7 @@ public sealed partial class SignatureHelpControllerTests
 				contexts.Add(context);
 
 				return new SignatureHelpRequest(
-					documentId: SignatureHelpTestHost.DocumentId,
+					documentUri: SignatureHelpTestHost.DocumentUri,
 					documentText: SignatureHelpTestHost.DocumentText,
 					caretOffset: offset,
 					context

@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Formatting;
@@ -38,7 +39,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// <summary>Asks the provider to format the editor's document and applies the answer.</summary>
 	/// <param name="editor">The editor to update.</param>
 	/// <param name="provider">The provider that answers the formatting request.</param>
-	/// <param name="documentId">The identity of the document that the provider's edits address.</param>
+	/// <param name="documentUri">The URI of the document that the provider's edits address.</param>
 	/// <param name="options">The tab size and indentation choice of the request.</param>
 	/// <param name="editTarget">
 	/// The host-owned target to which the edits are applied, or <see langword="null"/> to edit the editor's document directly. A supplied target
@@ -49,19 +50,18 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="provider"/>, or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
-	/// The provider's edits for <paramref name="documentId"/> are the only ones applied, and the document text is compared with the text
+	/// The provider's edits for <paramref name="documentUri"/> are the only ones applied, and the document text is compared with the text
 	/// of the request after the provider answers, so an edit the user made in the meantime reports <see cref="FormattingOutcome.Stale"/>
 	/// instead of being overwritten. A token canceled before the edits are applied reports <see cref="FormattingOutcome.Canceled"/>.
 	/// </remarks>
 	public async Task<FormattingOutcome> FormatDocumentAsync(
 		TextEditor editor,
 		IFormattingProvider provider,
-		string documentId,
+		DocumentUri documentUri,
 		FormattingOptions options,
 		ITextEditTarget? editTarget = null,
 		CancellationToken cancellationToken = default
@@ -70,7 +70,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(provider);
 
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(options);
 
 		if (editor.Document is null)
@@ -85,7 +85,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		try
 		{
 			response = await provider
-				.GetFormattingEditsAsync(new FormattingRequest(documentId, requestedText, options), cancellationToken)
+				.GetFormattingEditsAsync(new FormattingRequest(documentUri, requestedText, options), cancellationToken)
 				.ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -99,7 +99,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		if (editor.Document is null || !string.Equals(editor.Text, requestedText, StringComparison.Ordinal))
 			return FormattingOutcome.Stale;
 
-		if (!FormattingPlanner.TryPlan(documentText: requestedText, documentId, response, out PreparedTextEdits edits, out FormattingOutcome failure))
+		if (!FormattingPlanner.TryPlan(documentText: requestedText, documentUri, response, out PreparedTextEdits edits, out FormattingOutcome failure))
 			return failure;
 
 		_documentFormatterService.ApplyEdits(editor, edits, editTarget);

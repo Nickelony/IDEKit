@@ -1,3 +1,6 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.Editor.Tests;
 
 [TestClass]
@@ -10,7 +13,7 @@ public sealed class NavigationLocationPlannerTests
 		return NavigationLocationPlanner.Plan(
 			snapshot,
 			snapshot.LineCount,
-			new NavigationLocation(DocumentId: "doc", caretOffset, selection, preferredDocumentLine)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("doc"), caretOffset, selection, preferredDocumentLine)
 		);
 	}
 
@@ -21,7 +24,7 @@ public sealed class NavigationLocationPlannerTests
 			NavigationLocationPlanner.Plan<StringTextSnapshot>(
 				text: null!,
 				lineCount: 1,
-				new NavigationLocation(DocumentId: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
+				new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
 			)
 		);
 	}
@@ -33,7 +36,7 @@ public sealed class NavigationLocationPlannerTests
 			NavigationLocationPlanner.Plan(
 				new StringTextSnapshot("a"),
 				lineCount: 0,
-				new NavigationLocation(DocumentId: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
+				new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
 			)
 		);
 	}

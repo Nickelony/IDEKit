@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -49,7 +50,7 @@ public sealed partial class CompletionControllerFactoryTests
 					Assert.IsTrue(request.GetAwaiter().GetResult());
 					Assert.IsTrue(hosted.Controller.CurrentPresentation.IsListVisible);
 					Assert.HasCount(1, provider.Requests);
-					Assert.AreEqual(TestDocumentId, provider.Requests[0].DocumentId);
+					Assert.AreEqual(TestDocumentUri, provider.Requests[0].DocumentUri);
 					Assert.AreEqual("sample", provider.Requests[0].DocumentText);
 					Assert.AreEqual(CompletionContext.Invoked, provider.Requests[0].Context);
 				}

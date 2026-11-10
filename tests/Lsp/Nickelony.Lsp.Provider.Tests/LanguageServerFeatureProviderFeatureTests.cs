@@ -46,63 +46,63 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	[TestMethod]
 	public async Task GetCompletionItemsAsync_SendsACompletionRequest()
 	{
-		var request = new CompletionRequest(s_filePath, Content, caretOffset: 0);
+		var request = new CompletionRequest(TestDocumentUris.Of(s_filePath), Content, caretOffset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetCompletionItemsAsync(request), LspMethodNames.Completion);
 	}
 
 	[TestMethod]
 	public async Task GetHoverAsync_SendsAHoverRequest()
 	{
-		var request = new HoverRequest(s_filePath, Content, hoveredOffset: 0);
+		var request = new HoverRequest(TestDocumentUris.Of(s_filePath), Content, hoveredOffset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetHoverAsync(request), LspMethodNames.Hover);
 	}
 
 	[TestMethod]
 	public async Task GetDefinitionAsync_SendsADefinitionRequest()
 	{
-		var request = new DefinitionRequest(documentId: s_filePath, documentText: Content, symbolName: "a", symbolOffset: 0);
+		var request = new DefinitionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, symbolName: "a", symbolOffset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetDefinitionAsync(request), LspMethodNames.Definition);
 	}
 
 	[TestMethod]
 	public async Task GetReferencesAsync_SendsAReferencesRequest()
 	{
-		var request = new ReferenceRequest(s_filePath, Content, symbolOffset: 0);
+		var request = new ReferenceRequest(TestDocumentUris.Of(s_filePath), Content, symbolOffset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetReferencesAsync(request), LspMethodNames.References);
 	}
 
 	[TestMethod]
 	public async Task GetRenameEditsAsync_SendsARenameRequest()
 	{
-		var request = new RenameRequest(documentId: s_filePath, documentText: Content, symbolOffset: 0, newName: "b");
+		var request = new RenameRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, symbolOffset: 0, newName: "b");
 		await AssertReachesTheServerAsync(provider => provider.GetRenameEditsAsync(request), LspMethodNames.Rename);
 	}
 
 	[TestMethod]
 	public async Task GetFormattingEditsAsync_SendsAFormattingRequest()
 	{
-		var request = new FormattingRequest(s_filePath, Content, new FormattingOptions { TabSize = 4, InsertSpaces = true });
+		var request = new FormattingRequest(TestDocumentUris.Of(s_filePath), Content, new FormattingOptions { TabSize = 4, InsertSpaces = true });
 		await AssertReachesTheServerAsync(provider => provider.GetFormattingEditsAsync(request), LspMethodNames.Formatting);
 	}
 
 	[TestMethod]
 	public async Task GetSignatureHelpAsync_SendsASignatureHelpRequest()
 	{
-		var request = new SignatureHelpRequest(s_filePath, Content, caretOffset: 0);
+		var request = new SignatureHelpRequest(TestDocumentUris.Of(s_filePath), Content, caretOffset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetSignatureHelpAsync(request), LspMethodNames.SignatureHelp);
 	}
 
 	[TestMethod]
 	public async Task GetDocumentSymbolsAsync_SendsADocumentSymbolRequest()
 	{
-		var request = new DocumentSymbolRequest(s_filePath, Content, filterText: string.Empty);
+		var request = new DocumentSymbolRequest(TestDocumentUris.Of(s_filePath), Content, filterText: string.Empty);
 		await AssertReachesTheServerAsync(provider => provider.GetDocumentSymbolsAsync(request), LspMethodNames.DocumentSymbol);
 	}
 
 	[TestMethod]
 	public async Task GetCodeActionsAsync_SendsACodeActionRequest()
 	{
-		var request = new CodeActionRequest(s_filePath, Content, new TextRange(0, 1));
+		var request = new CodeActionRequest(TestDocumentUris.Of(s_filePath), Content, new TextRange(0, 1));
 		await AssertReachesTheServerAsync(provider => provider.GetCodeActionsAsync(request), LspMethodNames.CodeAction);
 	}
 
@@ -126,7 +126,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	}
 
 	[TestMethod]
-	public void TheSourceMembers_WithANullDocumentId_ThrowArgumentNullException()
+	public void TheSourceMembers_WithANullDocumentUri_ThrowArgumentNullException()
 	{
 		using FakeLanguageServerClient client = CreateClient();
 

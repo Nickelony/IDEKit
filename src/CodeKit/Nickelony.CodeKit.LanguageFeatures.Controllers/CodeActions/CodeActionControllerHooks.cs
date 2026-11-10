@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// a failure inside <see cref="ExecuteActionAsync"/> is contained and logged, and so is a failure of the provider call; a failure that escapes
 /// <see cref="BuildRequest"/> is contained, logged, and clears the published actions for the current context. The controller rejects
 /// a hook that is <see langword="null"/> with an <see cref="ArgumentNullException"/>; <see langword="default"/>, an explicit <see langword="null"/>,
-/// and an object initializer that omits a hook all produce one. A <c>BuildRequest</c> that captures a document identifier serves that one document,
+/// and an object initializer that omits a hook all produce one. A <c>BuildRequest</c> that captures a document URI serves that one document,
 /// as the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see> says.
 /// </remarks>

@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -92,7 +94,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	public async Task GoToDefinitionBySymbolAsync_CrossFileLocationWithoutCallback_ReturnsFalseWithoutNavigating()
 	{
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
-		var provider = new StubDefinitionProvider(LocationAt(1, 1, @"C:\Sources\source.txt"));
+		var provider = new StubDefinitionProvider(LocationAt(1, 1, TestDocumentUris.Of(@"C:\Sources\source.txt")));
 
 		using (hostWindow)
 		{
@@ -191,7 +193,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 			Assert.IsTrue(
 				await editor.TextArea.GoToDefinitionBySymbolAsync(
-					DocumentId,
+					DocumentUri,
 					(request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 					"bravo"
 				)
@@ -208,7 +210,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	{
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
 
-		DefinitionLocation location = LocationAt(4, 9, @"C:\Sources\source.txt");
+		DefinitionLocation location = LocationAt(4, 9, TestDocumentUris.Of(@"C:\Sources\source.txt"));
 		DefinitionLocation? delegatedLocation = null;
 		bool callbackResult = false;
 
@@ -216,7 +218,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			Assert.IsFalse(
 				await editor.TextArea.GoToDefinitionBySymbolAsync(
-					DocumentId,
+					DocumentUri,
 					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 					symbolName: "source",
 
@@ -238,7 +240,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 			Assert.IsTrue(
 				await editor.TextArea.GoToDefinitionBySymbolAsync(
-					DocumentId,
+					DocumentUri,
 					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 					symbolName: "source",
 					tryNavigateCrossFileDefinitionAsync: (target, cancellationToken) => Task.FromResult(callbackResult)
@@ -259,7 +261,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Task<bool> navigation = editor.TextArea.GoToDefinitionBySymbolAsync(
-				DocumentId,
+				DocumentUri,
 
 				async (_, _) =>
 				{
@@ -292,7 +294,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			Assert.IsFalse(
 				await editor.TextArea.GoToDefinitionBySymbolAsync(
-					DocumentId,
+					DocumentUri,
 
 					(request, cancellationToken) =>
 					{
@@ -320,7 +322,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 			await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
 				editor.TextArea.GoToDefinitionBySymbolAsync(
-					DocumentId,
+					DocumentUri,
 					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 					symbolName: "alpha",
 					cancellationToken: cancellationTokenSource.Token
@@ -335,7 +337,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
 
 		using (hostWindow)
-			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.TextArea.GoToDefinitionBySymbolAsync(DocumentId, null!, "alpha"));
+			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.TextArea.GoToDefinitionBySymbolAsync(DocumentUri, null!, "alpha"));
 	}
 
 	[TestMethod]
@@ -350,7 +352,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			// affinity check runs.
 			Exception? captured = TestThreads.CaptureFailure(() =>
 				editor
-					.TextArea.GoToDefinitionBySymbolAsync(DocumentId, (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)), "bravo")
+					.TextArea.GoToDefinitionBySymbolAsync(DocumentUri, (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)), "bravo")
 					.GetAwaiter()
 					.GetResult()
 			);

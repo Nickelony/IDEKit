@@ -79,11 +79,11 @@ public sealed class LanguageServerFeatureProviderCapturedWorkspaceSymbolTests
 		);
 
 		Assert.IsTrue(symbols.All(symbol => symbol.ContainerName is null && symbol.Location.Range is not null));
-		Assert.AreEqual(PathOf("luaws", "main.lua"), symbols[0].Location.DocumentId, ignoreCase: true);
+		Assert.AreEqual(PathOf("luaws", "main.lua"), symbols[0].Location.DocumentUri.LocalPath, ignoreCase: true);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(8, 9), new TextPosition(8, 30)), symbols[0].Location.Range);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(5, 9), new TextPosition(5, 20)), symbols[1].Location.Range);
 		Assert.AreEqual(symbols[1].Location.Range, symbols[5].Location.Range);
-		Assert.AreEqual(symbols[1].Location.DocumentId, symbols[5].Location.DocumentId);
+		Assert.AreEqual(symbols[1].Location.DocumentUri.ToString(), symbols[5].Location.DocumentUri.ToString());
 	}
 
 	[TestMethod]
@@ -103,7 +103,7 @@ public sealed class LanguageServerFeatureProviderCapturedWorkspaceSymbolTests
 		Assert.IsTrue(symbols.All(symbol => symbol.Kind == DocumentSymbolKind.Method));
 		Assert.AreEqual("in Widget (project Probe (net8.0))", symbols[0].ContainerName);
 		Assert.AreEqual("in Program (project Probe (net8.0))", symbols[1].ContainerName);
-		Assert.AreEqual(PathOf("csws", "Widget.cs"), symbols[0].Location.DocumentId, ignoreCase: true);
+		Assert.AreEqual(PathOf("csws", "Widget.cs"), symbols[0].Location.DocumentUri.LocalPath, ignoreCase: true);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(6, 16), new TextPosition(6, 27)), symbols[0].Location.Range);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(8, 34), new TextPosition(8, 42)), symbols[2].Location.Range);
 	}

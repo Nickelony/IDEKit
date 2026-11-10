@@ -110,7 +110,7 @@ var provider = new LanguageServerFeatureProvider(
 
 provider.DiagnosticsUpdated += (_, eventArgs) =>
 {
-    // Diagnostics for eventArgs.DocumentId may arrive on a background thread - marshal to the
+    // Diagnostics for eventArgs.DocumentUri may arrive on a background thread - marshal to the
     // owning thread and show them in the editor's error list / squiggles.
 };
 
@@ -301,7 +301,7 @@ prefix; any other name is a NuGet package, and `Logging` stands for
 CodeKit packages:
   CodeKit.Text                          no references
   CodeKit.Editor                        -> CodeKit.Text, Toolkit.AtomicFiles, Toolkit.LocalPaths, Toolkit.WorkspaceState (UI-framework-neutral)
-  CodeKit.LanguageFeatures              -> CodeKit.Text
+  CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.LocalPaths
   CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   CodeKit.Markdown                      -> CodeKit.Text, CodeKit.Editor, Markdig, Logging
   CodeKit.TextMate                      -> CodeKit.Editor, Logging
@@ -309,8 +309,8 @@ CodeKit packages:
   CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
-  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, engine (no Documents)
-  CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, engine, Logging
+  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.LocalPaths, engine (no Documents)
+  CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.LocalPaths, engine, Logging
   CodeKit.Markdown.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.Markdown, engine, Logging
   CodeKit.TextMate.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, TextMateSharp, engine, Logging
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia

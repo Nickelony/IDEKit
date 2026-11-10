@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.QuickPick;
@@ -765,7 +766,7 @@ public sealed class SampleQuickPickTests
 				await SampleQuickPick.OpenSymbolAsync(
 					workbench.Commands.OpenFromExplorerAsync,
 					workbench.Tabs,
-					new WorkspaceSymbol("count_words", DocumentSymbolKind.Function, new WorkspaceSymbolLocation(workbench.Files.LuaPath, range))
+					new WorkspaceSymbol("count_words", DocumentSymbolKind.Function, new WorkspaceSymbolLocation(TestDocumentUris.Of(workbench.Files.LuaPath), range))
 				);
 
 				Assert.AreSame(workbench.LuaPane(), workbench.Tabs.ActivePane);

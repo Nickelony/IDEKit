@@ -22,7 +22,7 @@ internal static class MirroredDocumentTrackerTestExtensions
 				leases,
 				includeChangeRange,
 				requestLease,
-				documentId: null,
+				documentUri: null,
 				hostVersion
 			)
 			.Directive;

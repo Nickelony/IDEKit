@@ -193,23 +193,23 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		Assert.IsFalse(provider.IsAvailable);
 		Assert.AreEqual(LanguageServerFeatureProviderCapabilities.None, provider.Capabilities);
 
-		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 		Assert.AreEqual(0, client.StartCallCount, "Reading cached diagnostics must not start the language server.");
 	}
 
 	[TestMethod]
-	public async Task DocumentMembers_WithUnusablePath_AreNoOps()
+	public async Task DocumentMembers_WithADocumentThatIsNoFile_AreNoOps()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		Assert.IsEmpty(provider.GetDiagnostics("   "));
-		provider.OpenDocument("   ", Content);
-		provider.UpdateDocument("   ", Content);
-		provider.CloseDocument("   ");
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.NonFile));
+		provider.OpenDocument(TestDocumentUris.NonFile, Content);
+		provider.UpdateDocument(TestDocumentUris.NonFile, Content);
+		provider.CloseDocument(TestDocumentUris.NonFile);
 
-		provider.RenameDocument("   ", s_filePath, Content);
-		provider.RenameDocument(s_filePath, "   ", Content);
+		provider.RenameDocument(TestDocumentUris.NonFile, TestDocumentUris.Of(s_filePath), Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.NonFile, Content);
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 

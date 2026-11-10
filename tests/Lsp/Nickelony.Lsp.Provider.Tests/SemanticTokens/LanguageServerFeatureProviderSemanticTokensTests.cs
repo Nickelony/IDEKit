@@ -24,7 +24,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
 		};
 
@@ -63,7 +63,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (semanticTokenUpdates)
@@ -75,12 +75,12 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 				freshUpdate.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		Task initialCompletedTask = await Task.WhenAny(initialUpdate.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 
 		Assert.AreSame(initialUpdate.Task, initialCompletedTask);
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
 
 		// Two refreshes are in flight while both full-token requests are parked on their response
 		// gates: the second refresh supersedes (cancels) the first before either response arrives.
@@ -109,8 +109,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		Assert.AreEqual(9, freshTokens[0].Range.Offset);
 		Assert.AreEqual(3, freshTokens[0].Range.Length);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
-		Assert.AreEqual(9, provider.GetSemanticTokens(filePath)[0].Range.Offset);
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.AreEqual(9, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
 
 		// The superseded refresh has finished once the provider holds no pending background task, and it raised nothing.
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
@@ -136,7 +136,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) => semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		provider.Dispose();
@@ -167,7 +167,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (semanticTokenUpdates)
@@ -176,7 +176,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			initialUpdate.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		Task completedTask = await Task.WhenAny(initialUpdate.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 		Assert.AreSame(initialUpdate.Task, completedTask);
@@ -194,13 +194,13 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		lock (semanticTokenUpdates)
 			Assert.HasCount(1, semanticTokenUpdates);
 
-		Assert.AreEqual(6, provider.GetSemanticTokens(filePath)[0].Range.Offset);
+		Assert.AreEqual(6, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
 
 		// The document kept its version, so the refresh asks again and adopts the answer that arrives.
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 3, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => provider.GetSemanticTokens(filePath)[0].Range.Offset == 9, TestPolling.DefaultTimeout)
+			await TestPolling.ForConditionAsync(() => provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset == 9, TestPolling.DefaultTimeout)
 		);
 
 		lock (semanticTokenUpdates)
@@ -217,13 +217,13 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		// The hover carries newer text, so it synchronizes the document before it asks; the host's update with the same text then sends
 		// nothing, so the refresh must come from the request's synchronization.
 		await provider.GetHoverAsync(filePath, "local other = 1", new TextPosition(0, 6)).ConfigureAwait(false);
-		provider.UpdateDocument(filePath, "local other = 1");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local other = 1");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
@@ -252,7 +252,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (semanticTokenUpdates)
@@ -261,7 +261,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			initialUpdate.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		Task completedTask = await Task.WhenAny(initialUpdate.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 		Assert.AreSame(initialUpdate.Task, completedTask);
@@ -282,8 +282,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		lock (semanticTokenUpdates)
 			Assert.HasCount(1, semanticTokenUpdates);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
-		Assert.AreEqual(6, provider.GetSemanticTokens(filePath)[0].Range.Offset);
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.AreEqual(6, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
 	}
 
 	[TestMethod]
@@ -304,11 +304,11 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				initialUpdate.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		Task completedTask = await Task.WhenAny(initialUpdate.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 		Assert.AreSame(initialUpdate.Task, completedTask);
@@ -325,8 +325,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
-		Assert.AreEqual(9, provider.GetSemanticTokens(filePath)[0].Range.Offset);
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
+		Assert.AreEqual(9, provider.GetSemanticTokens(TestDocumentUris.Of(filePath))[0].Range.Offset);
 	}
 
 	[TestMethod]
@@ -346,16 +346,16 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				Interlocked.Increment(ref semanticTokenUpdates);
 		};
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		// Close cancels the in-flight refresh, so the released response is discarded; wait for didClose, which
 		// runs after the cancellation hook.
-		provider.CloseDocument(filePath);
+		provider.CloseDocument(TestDocumentUris.Of(filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
 
 		client.ReleaseSemanticTokensFullRequest();
@@ -364,7 +364,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, semanticTokenUpdates);
-		Assert.IsEmpty(provider.GetSemanticTokens(filePath));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
 	}
 
 	[TestMethod]
@@ -384,7 +384,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (tokenUpdates)
@@ -393,12 +393,12 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			initialTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		Task initialCompletedTask = await Task.WhenAny(initialTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 
 		Assert.AreSame(initialTokensUpdated.Task, initialCompletedTask);
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
 
 		client.ThrowInvalidOperationOnNextRequestMethod = "textDocument/semanticTokens/full";
 		client.RaiseSemanticTokensRefreshRequested();
@@ -413,7 +413,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		lock (tokenUpdates)
 			Assert.HasCount(1, tokenUpdates);
 
-		IReadOnlyList<SemanticToken> cachedTokens = provider.GetSemanticTokens(filePath);
+		IReadOnlyList<SemanticToken> cachedTokens = provider.GetSemanticTokens(TestDocumentUris.Of(filePath));
 
 		Assert.HasCount(1, cachedTokens);
 		Assert.AreEqual("variable", cachedTokens[0].Type);
@@ -436,7 +436,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		MirroredDocumentSnapshot document =
@@ -485,11 +485,11 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 
 		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 		Assert.AreSame(semanticTokensUpdated.Task, completedTask);
@@ -513,13 +513,13 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		foreach (string filePath in filePaths)
-			provider.OpenDocument(filePath, "local value = 1");
+			provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 
 		// Wait until every open-triggered refresh completed and cached its token set, so no in-flight
 		// request can consume a fan-out gate queued below.
 		await TestPolling
 			.WaitForAsync(
-				action: () => Task.FromResult(filePaths.All(filePath => provider.GetSemanticTokens(filePath).Count > 0)),
+				action: () => Task.FromResult(filePaths.All(filePath => provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Count > 0)),
 				isSatisfied: static allCached => allCached,
 				timeout: TestPolling.DefaultTimeout,
 				failureMessage: "Expected every opened document to cache its semantic tokens.",
@@ -558,15 +558,15 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
 
 		// The first edit's token refresh is parked on its response gate; the next edit must still reach
 		// the server instead of queuing behind the stalled semantic-token round trip.
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
-		provider.UpdateDocument(filePath, "local value = 3");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 3");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 2, TestPolling.DefaultTimeout));
 
 		client.ReleaseSemanticTokensFullRequest();
@@ -587,11 +587,11 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				observedTokens.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 
 		// A throwing subscriber is isolated: later subscribers still receive the token set.
 		Task completedTask = await Task.WhenAny(observedTokens.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
@@ -615,7 +615,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/semanticTokens/full");
@@ -636,7 +636,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		Assert.DoesNotContain("textDocument/semanticTokens/full", client.GetSentMethodNames());
@@ -666,23 +666,23 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				firstTokens.TrySetResult(eventArgs.SemanticTokens);
 		};
 
 		// An open lease keeps the document reachable for the refresh path after the reopen, and the
 		// open also fetches the full token set.
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 
 		Task firstCompletedTask = await Task.WhenAny(firstTokens.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);
 
 		Assert.AreSame(firstTokens.Task, firstCompletedTask);
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
 
 		// The failed incremental update invalidates the tracked server synchronization: the reopened
 		// document keeps its last decoded tokens, and the next refresh requests a full payload again.
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 		Assert.IsTrue(await client.WaitForNotificationAsync("textDocument/didChange", TestPolling.DefaultTimeout));
 
 		// The failed send's recovery bookkeeping completes asynchronously relative to the recorded
@@ -709,7 +709,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			describeLastResult: static didOpenCount => $"didOpenCount={didOpenCount}"
 		);
 
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
 
 		// The reopen fetches the tokens of the document with a full request of its own, so only a request after it can come from the refresh.
 		Assert.IsTrue(
@@ -735,7 +735,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
 
 		provider.Dispose();

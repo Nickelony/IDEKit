@@ -365,18 +365,18 @@ public sealed class DocumentSynchronizerTests
 
 	private sealed class ThrowingSynchronizationTarget : IDocumentSynchronizationTarget
 	{
-		public void OpenDocument(string documentId, string documentText, long? documentVersion = null) =>
+		public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null) =>
 			throw new InvalidOperationException("The target is down.");
 
-		public void UpdateDocument(string documentId, string documentText, long? documentVersion = null) =>
+		public void UpdateDocument(DocumentUri documentUri, string documentText, long? documentVersion = null) =>
 			throw new InvalidOperationException("The target is down.");
 
-		public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null) =>
+		public void RenameDocument(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, string documentText, long? documentVersion = null) =>
 			throw new InvalidOperationException("The target is down.");
 
-		public void CloseDocument(string documentId) => throw new InvalidOperationException("The target is down.");
+		public void CloseDocument(DocumentUri documentUri) => throw new InvalidOperationException("The target is down.");
 
-		public void SaveDocument(string documentId) => throw new InvalidOperationException("The target is down.");
+		public void SaveDocument(DocumentUri documentUri) => throw new InvalidOperationException("The target is down.");
 	}
 
 	private sealed class TestHost : IAsyncDisposable

@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 #else
@@ -17,16 +18,16 @@ internal sealed class SampleRename
 {
 	private readonly TextEditor _editor;
 	private readonly IRenameProvider? _provider;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 
 	/// <param name="editor">The editor whose caret names the symbol.</param>
 	/// <param name="provider">Answers the rename requests, or <see langword="null"/> when the document cannot rename.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
-	internal SampleRename(TextEditor editor, IRenameProvider? provider, string documentId)
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
+	internal SampleRename(TextEditor editor, IRenameProvider? provider, DocumentUri documentUri)
 	{
 		_editor = editor;
 		_provider = provider;
-		_documentId = documentId;
+		_documentUri = documentUri;
 	}
 
 	/// <summary>Asks for the edits that rename the symbol at the caret.</summary>
@@ -38,7 +39,7 @@ internal sealed class SampleRename
 			return Task.FromResult<WorkspaceEdit?>(null);
 
 		return provider.GetRenameEditsAsync(
-			new RenameRequest(documentId: _documentId, documentText: _editor.Text, symbolOffset: _editor.CaretOffset, newName)
+			new RenameRequest(documentUri: _documentUri, documentText: _editor.Text, symbolOffset: _editor.CaretOffset, newName)
 		);
 	}
 }

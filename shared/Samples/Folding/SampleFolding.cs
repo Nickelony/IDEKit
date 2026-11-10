@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
@@ -22,14 +23,14 @@ internal sealed class SampleFolding : IDisposable
 
 	/// <param name="editor">The editor whose document the folds hide lines of.</param>
 	/// <param name="provider">Answers the folding-range requests.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="theme">The colors of the folding margin.</param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
-	internal SampleFolding(TextEditor editor, IFoldingRangeProvider provider, string documentId, SampleTheme theme, ILogger? logger = null)
+	internal SampleFolding(TextEditor editor, IFoldingRangeProvider provider, DocumentUri documentUri, SampleTheme theme, ILogger? logger = null)
 	{
 		_controller = FoldingControllerFactory.Create(
 			textArea: editor.TextArea,
-			documentId,
+			documentUri,
 			provider,
 
 			configureMargin: margin =>

@@ -1,6 +1,8 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -8,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed class WorkspaceSymbolTests
 {
 	private static readonly WorkspaceSymbolLocation s_location = new(
-		"C:\\ws\\util.lua",
+		TestDocumentUris.Of("C:\\ws\\util.lua"),
 		new TextPositionRange(new TextPosition(3, 2), new TextPosition(3, 6))
 	);
 
@@ -56,10 +58,10 @@ public sealed class WorkspaceSymbolTests
 	[TestMethod]
 	public void Location_KeepsTheRangeOptionalUntilItIsResolved()
 	{
-		var unresolved = new WorkspaceSymbolLocation("C:\\ws\\util.lua");
+		var unresolved = new WorkspaceSymbolLocation(TestDocumentUris.Of("C:\\ws\\util.lua"));
 
 		Assert.IsNull(unresolved.Range);
-		Assert.AreEqual("C:\\ws\\util.lua", unresolved.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of("C:\\ws\\util.lua").ToString(), unresolved.DocumentUri.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(3, 2), new TextPosition(3, 6)), s_location.Range);
 		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolLocation(null!));
 	}

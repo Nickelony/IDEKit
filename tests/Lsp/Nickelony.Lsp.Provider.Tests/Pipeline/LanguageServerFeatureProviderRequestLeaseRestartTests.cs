@@ -80,19 +80,19 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_noIdleRetention);
 
-		provider.OpenDocument(filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(filePath, Content),
+			new FoldingRangeRequest(TestDocumentUris.Of(filePath), Content),
 			TestContext.CancellationToken
 		);
 
 		await loss.WaitUntilHeldAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		// The close drops the host's lease while the request still holds its own, so the close waits for the request's release.
-		provider.CloseDocument(filePath);
+		provider.CloseDocument(TestDocumentUris.Of(filePath));
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsNotNull(provider.GetTrackedSnapshot(filePath));
@@ -117,12 +117,12 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_noIdleRetention);
 
 		Task<IReadOnlyList<FoldingRange>?> first = provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(filePath, Content),
+			new FoldingRangeRequest(TestDocumentUris.Of(filePath), Content),
 			TestContext.CancellationToken
 		);
 
 		Task<IReadOnlyList<FoldingRange>?> second = provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(filePath, Content),
+			new FoldingRangeRequest(TestDocumentUris.Of(filePath), Content),
 			TestContext.CancellationToken
 		);
 
@@ -156,13 +156,13 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_noIdleRetention);
 
 		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(oldFilePath, Content),
+			new FoldingRangeRequest(TestDocumentUris.Of(oldFilePath), Content),
 			TestContext.CancellationToken
 		);
 
 		await loss.WaitUntilHeldAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
-		provider.RenameDocument(oldFilePath, newFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), Content);
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		loss.CutTheConnection();
@@ -189,7 +189,7 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_noIdleRetention);
 
 		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(filePath, Content),
+			new FoldingRangeRequest(TestDocumentUris.Of(filePath), Content),
 			TestContext.CancellationToken
 		);
 
@@ -256,7 +256,7 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		);
 
 		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(filePath, Content),
+			new FoldingRangeRequest(TestDocumentUris.Of(filePath), Content),
 			TestContext.CancellationToken
 		);
 
@@ -266,7 +266,7 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		loss.DropTheConnection();
 		client.StartResult = false;
 
-		provider.OpenDocument(filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), Content);
 
 		await TestPolling
 			.UntilAsync(() => client.StartCallCount == 3, TestPolling.DefaultTimeout, "The open must retry through a third start.")

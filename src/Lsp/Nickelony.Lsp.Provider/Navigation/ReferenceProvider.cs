@@ -12,7 +12,7 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 	{
 		return await pipeline
 			.SendAsync(
-				filePath: request.DocumentId,
+				documentUri: request.DocumentUri,
 				documentText: request.DocumentText,
 
 				request: new DocumentRequestDescriptor<LocationPayload[]?, IReadOnlyList<ReferenceLocation>>(
@@ -22,9 +22,9 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 						new ReferenceParams(textDocument, position, new ReferenceContextPayload(IncludeDeclaration: request.IncludeDeclaration)),
 
 					parseResponse: (response, document) =>
-						RequestedDocumentIdReplacer.Replace(
+						RequestedDocumentUriReplacer.Replace(
 							locations: ReferenceResponseParser.Parse(response, context.Options.FileUriAuthority),
-							requestDocumentId: request.DocumentId,
+							requestDocumentUri: request.DocumentUri,
 							requestFilePath: document.NormalizedFilePath,
 							pathComparison: context.Options.PathComparison
 						),

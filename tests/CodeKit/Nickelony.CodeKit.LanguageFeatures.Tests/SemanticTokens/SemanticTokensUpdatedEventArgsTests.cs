@@ -1,5 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -8,9 +10,9 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 {
 	[TestMethod]
 	public void Constructor_NullElement_ThrowsArgumentException() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new SemanticTokensUpdatedEventArgs("a.lua", [null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => new SemanticTokensUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!]));
 
-	private static readonly string s_documentId = Path.Combine(Path.GetTempPath(), "ls-language-features-semantic-tokens", "test.test");
+	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "ls-language-features-semantic-tokens", "test.test"));
 
 	[TestMethod]
 	public void Constructor_CopiesTheSuppliedTokenList()
@@ -20,7 +22,7 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 
 		List<SemanticToken> sourceTokens = [originalToken];
 
-		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentId, sourceTokens);
+		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, sourceTokens);
 
 		sourceTokens[0] = replacementToken;
 		sourceTokens.Add(replacementToken);
@@ -35,7 +37,7 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 	public void Constructor_EmptySourceList_StaysEmpty()
 	{
 		var sourceTokens = new List<SemanticToken>();
-		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentId, sourceTokens);
+		var eventArgs = new SemanticTokensUpdatedEventArgs(s_documentUri, sourceTokens);
 
 		sourceTokens.Add(new SemanticToken(new TextRange(0, 6), "variable"));
 

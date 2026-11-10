@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -34,7 +36,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProvider
 {
 	/// <summary>The document identifier the requests the host builds carry.</summary>
-	internal const string DocumentId = "code-action-test.lua";
+	internal static readonly DocumentUri DocumentUri = TestDocumentUris.Of("code-action-test.lua");
 
 	/// <summary>
 	/// The options used by most tests: the defaults with a one-millisecond debounce delay so the debounced request path runs promptly.
@@ -139,7 +141,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 			provider: this,
 
 			hooks: new CodeActionControllerHooks(
-				BuildRequest: static context => new CodeActionRequest(DocumentId, context.GetText(), context.Range),
+				BuildRequest: static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range),
 
 				ExecuteActionAsync: (item, _) =>
 				{
@@ -197,7 +199,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 			options: s_fastOptions,
 
 			hooks: new CodeActionControllerHooks(
-				BuildRequest: static context => new CodeActionRequest(DocumentId, context.GetText(), context.Range),
+				BuildRequest: static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range),
 				ExecuteActionAsync: static (_, _) => Task.CompletedTask
 			)
 		);

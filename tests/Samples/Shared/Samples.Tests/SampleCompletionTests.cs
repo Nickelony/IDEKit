@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.Testing;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -28,7 +29,7 @@ public sealed class SampleCompletionTests
 			var editor = new TextEditor { Text = "x\nfun" };
 
 			IReadOnlyList<CompletionItem> items = await new KeywordCompletionProvider().GetCompletionItemsAsync(
-				new CompletionRequest("snippet-test.lua", editor.Text, caretOffset: 5)
+				new CompletionRequest(TestDocumentUris.Of("snippet-test.lua"), editor.Text, caretOffset: 5)
 			);
 
 			CompletionItem snippet = items.Single(item => item.Label == "function" && item.Kind == CompletionItemKind.Snippet);

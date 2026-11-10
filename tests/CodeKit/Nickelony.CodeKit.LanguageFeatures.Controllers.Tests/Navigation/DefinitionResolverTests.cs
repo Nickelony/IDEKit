@@ -2,6 +2,8 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Testing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.CodeKit.LanguageFeatures.Controllers.Tests.DefinitionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -77,7 +79,7 @@ public sealed class DefinitionResolverTests
 	[TestMethod]
 	public void ResolveFromSymbol_CrossDocumentLocation_ReturnsATargetWithoutAnInDocumentStart()
 	{
-		DefinitionLocation location = LocationAt(99, documentId: "other.txt");
+		DefinitionLocation location = LocationAt(99, documentUri: TestDocumentUris.Of("other.txt"));
 
 		DefinitionNavigationTarget? target = ResolveFromSymbol(new RecordingDefinitionProvider(location), CreateSnapshot(), "source");
 
@@ -89,12 +91,53 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
-	public void ResolveFromSymbol_BlankDocumentId_NormalizesToAnInDocumentTarget()
+	public void ResolveFromSymbol_ALocationWithoutADocumentUri_IsInTheRequestedDocument()
 	{
-		DefinitionNavigationTarget? target = ResolveFromSymbol(new RecordingDefinitionProvider(LocationAt(2, 8, "   ")), CreateSnapshot(), "bravo");
+		DefinitionNavigationTarget? target = ResolveFromSymbol(new RecordingDefinitionProvider(LocationAt(2, 8)), CreateSnapshot(), "bravo");
 
 		Assert.IsNotNull(target);
-		Assert.IsNull(target.Location.DocumentId);
+		Assert.IsNull(target.Location.DocumentUri);
+		Assert.AreEqual(new TextPosition(1, 7), target.DocumentStart);
+	}
+
+	[TestMethod]
+	public async Task ResolveFromSymbolAsync_ALocationSpelledInAnotherCase_IsTheRequestedDocumentOnlyUnderAComparerThatIgnoresCase()
+	{
+		DocumentUri requested = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "Script.txt"));
+		DocumentUri respelled = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "script.txt"));
+
+		DefinitionLocation location = LocationAt(2, 8, respelled);
+
+		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+
+		DefinitionNavigationTarget? same = await ResolveAsync(requested, location, caseInsensitive.Comparer);
+		DefinitionNavigationTarget? other = await ResolveAsync(requested, location, caseSensitive.Comparer);
+
+		Assert.IsNotNull(same);
+		Assert.AreEqual(new TextPosition(1, 7), same.DocumentStart);
+		Assert.IsNotNull(other);
+		Assert.IsNull(other.DocumentStart);
+		Assert.AreSame(location, other.Location);
+	}
+
+	[TestMethod]
+	public async Task ResolveAtOffsetAsync_ALocationSpelledInAnotherCase_FollowsTheComparerToo()
+	{
+		DocumentUri requested = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "Script.txt"));
+		DefinitionLocation location = LocationAt(2, 8, TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "script.txt")));
+		DocumentUriComparer caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer;
+
+		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
+			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
+			documentUri: requested,
+			snapshot: CreateSnapshot(),
+			offset: 0,
+			documentUriComparer: caseInsensitive,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(target);
 		Assert.AreEqual(new TextPosition(1, 7), target.DocumentStart);
 	}
 
@@ -110,14 +153,14 @@ public sealed class DefinitionResolverTests
 				return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 			},
 
-			DocumentId,
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			symbolName: "bravo",
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		Assert.IsNotNull(definitionRequest);
-		Assert.AreEqual(DocumentId, definitionRequest.DocumentId);
+		Assert.AreEqual(ScriptUri, definitionRequest.DocumentUri);
 		Assert.IsNull(definitionRequest.SymbolOffset);
 	}
 
@@ -135,7 +178,7 @@ public sealed class DefinitionResolverTests
 		Assert.IsNull(
 			await DefinitionResolver.ResolveFromSymbolAsync(
 				definitionResolverAsync: Resolver,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				symbolName: null,
 				cancellationToken: TestContext.CancellationToken
@@ -145,7 +188,7 @@ public sealed class DefinitionResolverTests
 		Assert.IsNull(
 			await DefinitionResolver.ResolveFromSymbolAsync(
 				definitionResolverAsync: Resolver,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				symbolName: "   ",
 				cancellationToken: TestContext.CancellationToken
@@ -158,11 +201,11 @@ public sealed class DefinitionResolverTests
 	[TestMethod]
 	public async Task ResolveFromSymbolAsync_CrossDocumentLocation_ReturnsATargetWithoutAnInDocumentStart()
 	{
-		DefinitionLocation location = LocationAt(1, documentId: "other.txt");
+		DefinitionLocation location = LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"));
 
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveFromSymbolAsync(
 			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
-			DocumentId,
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			symbolName: "source",
 			cancellationToken: TestContext.CancellationToken
@@ -184,7 +227,7 @@ public sealed class DefinitionResolverTests
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			DefinitionResolver.ResolveFromSymbolAsync(
 				definitionResolverAsync: null!,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot,
 				symbolName: "alpha",
 				cancellationToken: TestContext.CancellationToken
@@ -194,7 +237,7 @@ public sealed class DefinitionResolverTests
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			DefinitionResolver.ResolveFromSymbolAsync(
 				definitionResolverAsync: ResolveDefinition,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: null!,
 				symbolName: "alpha",
 				cancellationToken: TestContext.CancellationToken
@@ -204,7 +247,7 @@ public sealed class DefinitionResolverTests
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			DefinitionResolver.ResolveAtOffsetAsync(
 				definitionResolverAsync: null!,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot,
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -214,7 +257,7 @@ public sealed class DefinitionResolverTests
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			DefinitionResolver.ResolveAtOffsetAsync(
 				definitionResolverAsync: ResolveDefinition,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: null!,
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -237,14 +280,14 @@ public sealed class DefinitionResolverTests
 				return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 			},
 
-			DocumentId,
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		Assert.IsNotNull(definitionRequest);
-		Assert.AreEqual(DocumentId, definitionRequest.DocumentId);
+		Assert.AreEqual(ScriptUri, definitionRequest.DocumentUri);
 		Assert.AreEqual("bravo", definitionRequest.SymbolName);
 		Assert.AreEqual(offset, definitionRequest.SymbolOffset);
 	}
@@ -254,8 +297,8 @@ public sealed class DefinitionResolverTests
 	{
 		// A language server names the document of every location, the requesting one included.
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
-			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(3, 8, DocumentId)),
-			DocumentId,
+			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(3, 8, ScriptUri)),
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: 0,
 			cancellationToken: TestContext.CancellationToken
@@ -269,8 +312,8 @@ public sealed class DefinitionResolverTests
 	public async Task ResolveAtOffsetAsync_ALocationInAnotherDocument_ReturnsATargetWithoutAnInDocumentStart()
 	{
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
-			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1, documentId: "other.txt")),
-			DocumentId,
+			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"))),
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: 0,
 			cancellationToken: TestContext.CancellationToken
@@ -292,7 +335,7 @@ public sealed class DefinitionResolverTests
 				return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 			},
 
-			DocumentId,
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: DocumentText.Length + 1,
 			cancellationToken: TestContext.CancellationToken
@@ -309,8 +352,20 @@ public sealed class DefinitionResolverTests
 	[TestMethod]
 	public void Target_WithoutAnInDocumentStart_LeavesItNull()
 	{
-		var target = new DefinitionNavigationTarget(LocationAt(1, documentId: "other.txt"));
+		var target = new DefinitionNavigationTarget(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt")));
 		Assert.IsNull(target.DocumentStart);
+	}
+
+	private Task<DefinitionNavigationTarget?> ResolveAsync(DocumentUri requested, DefinitionLocation location, DocumentUriComparer comparer)
+	{
+		return DefinitionResolver.ResolveFromSymbolAsync(
+			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
+			documentUri: requested,
+			snapshot: CreateSnapshot(),
+			symbolName: "bravo",
+			documentUriComparer: comparer,
+			cancellationToken: TestContext.CancellationToken
+		);
 	}
 
 	private static DefinitionNavigationTarget? ResolveFromSymbol(
@@ -321,7 +376,7 @@ public sealed class DefinitionResolverTests
 	)
 	{
 		return DefinitionResolver
-			.ResolveFromSymbolAsync(definitionResolverAsync: definitionProvider.GetDefinitionAsync, DocumentId, snapshot, symbolName, discriminator)
+			.ResolveFromSymbolAsync(definitionResolverAsync: definitionProvider.GetDefinitionAsync, documentUri: ScriptUri, snapshot, symbolName, discriminator)
 			.GetAwaiter()
 			.GetResult();
 	}

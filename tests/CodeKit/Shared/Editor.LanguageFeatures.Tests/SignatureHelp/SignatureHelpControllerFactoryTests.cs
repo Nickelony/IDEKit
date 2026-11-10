@@ -3,6 +3,7 @@ using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -187,7 +188,7 @@ public sealed class SignatureHelpControllerFactoryTests
 	{
 		return new SignatureHelpControllerHooks(
 			BuildRequest: (offset, context) =>
-				new SignatureHelpRequest(documentId: "factory-test.lua", documentText: editor.Text, caretOffset: offset, context),
+				new SignatureHelpRequest(documentUri: TestDocumentUris.Of("factory-test.lua"), documentText: editor.Text, caretOffset: offset, context),
 
 			ShowSignatureHelp: (information, _) => show?.Invoke(information),
 			DismissSignatureHelp: static () => { }

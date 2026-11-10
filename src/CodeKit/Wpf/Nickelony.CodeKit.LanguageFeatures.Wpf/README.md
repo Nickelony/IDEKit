@@ -45,7 +45,7 @@ using var presenter = new CompletionPresenter(
 
 using CompletionController completion = CompletionControllerFactory.Create(
     editor.TextArea,
-    documentId: "C:/scripts/main.lua",
+    documentUri: DocumentUri.FromLocalPath("C:/scripts/main.lua"),
     provider,
     presenter);
 

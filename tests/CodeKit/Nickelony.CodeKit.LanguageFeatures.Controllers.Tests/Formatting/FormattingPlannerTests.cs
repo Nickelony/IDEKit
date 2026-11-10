@@ -3,15 +3,17 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 [TestClass]
 public sealed class FormattingPlannerTests
 {
-	private const string DocumentId = "formatting-test.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("formatting-test.lua");
 
-	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentId, edits)]);
+	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentUri, edits)]);
 
 	private static TextEdit Edit(int startLine, int startCharacter, int endLine, int endCharacter, string newText) =>
 		new(new TextPositionRange(new TextPosition(startLine, startCharacter), new TextPosition(endLine, endCharacter)), newText);
@@ -26,7 +28,7 @@ public sealed class FormattingPlannerTests
 
 		bool planned = FormattingPlanner.TryPlan(
 			documentText: "local a = 1   \nlocal b = 2  \nlocal c = 3",
-			DocumentId,
+			DocumentUri,
 			response,
 			out PreparedTextEdits edits,
 			failure: out _
@@ -40,27 +42,27 @@ public sealed class FormattingPlannerTests
 	[TestMethod]
 	public void TryPlan_DeclinedAnswer_HasNothingToApply()
 	{
-		Assert.IsFalse(FormattingPlanner.TryPlan(documentText: "print(1)", DocumentId, response: null, edits: out _, out FormattingOutcome failure));
+		Assert.IsFalse(FormattingPlanner.TryPlan(documentText: "print(1)", DocumentUri, response: null, edits: out _, out FormattingOutcome failure));
 		Assert.AreEqual(FormattingOutcome.NothingToApply, failure);
 	}
 
 	[TestMethod]
 	public void TryPlan_AnswerWithoutEditsOfTheDocument_HasNothingToApply()
 	{
-		WorkspaceEdit noEdits = new([new TextDocumentEdit(DocumentId, [])]);
+		WorkspaceEdit noEdits = new([new TextDocumentEdit(DocumentUri, [])]);
 
 		WorkspaceEdit otherDocument = new([
-			new TextDocumentEdit("other.lua", [Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "x")]),
+			new TextDocumentEdit(TestDocumentUris.Of("other.lua"), [Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "x")]),
 		]);
 
 		Assert.IsFalse(
-			FormattingPlanner.TryPlan(documentText: "print(1)", DocumentId, response: noEdits, edits: out _, failure: out FormattingOutcome first)
+			FormattingPlanner.TryPlan(documentText: "print(1)", DocumentUri, response: noEdits, edits: out _, failure: out FormattingOutcome first)
 		);
 
 		Assert.IsFalse(
 			FormattingPlanner.TryPlan(
 				documentText: "print(1)",
-				DocumentId,
+				DocumentUri,
 				response: otherDocument,
 				edits: out _,
 				failure: out FormattingOutcome second
@@ -77,7 +79,7 @@ public sealed class FormattingPlannerTests
 		Assert.IsFalse(
 			FormattingPlanner.TryPlan(
 				documentText: "print(1)",
-				DocumentId,
+				DocumentUri,
 				response: CreateEdit(Edit(startLine: 0, startCharacter: 2, endLine: 0, endCharacter: 2, newText: string.Empty)),
 				edits: out _,
 				out FormattingOutcome failure
@@ -95,7 +97,7 @@ public sealed class FormattingPlannerTests
 			Edit(startLine: 0, startCharacter: 3, endLine: 0, endCharacter: 7, newText: "x")
 		);
 
-		Assert.IsFalse(FormattingPlanner.TryPlan(documentText: "print(1)", DocumentId, response, edits: out _, out FormattingOutcome failure));
+		Assert.IsFalse(FormattingPlanner.TryPlan(documentText: "print(1)", DocumentUri, response, edits: out _, out FormattingOutcome failure));
 		Assert.AreEqual(FormattingOutcome.Rejected, failure);
 	}
 
@@ -105,7 +107,7 @@ public sealed class FormattingPlannerTests
 		Assert.IsFalse(
 			FormattingPlanner.TryPlan(
 				documentText: "print(1)",
-				DocumentId,
+				DocumentUri,
 				response: CreateEdit(Edit(startLine: 0, startCharacter: 5, endLine: 0, endCharacter: 1, newText: "x")),
 				edits: out _,
 				out FormattingOutcome failure
@@ -119,11 +121,11 @@ public sealed class FormattingPlannerTests
 	public void TryPlan_NullArguments_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FormattingPlanner.TryPlan(documentText: null!, DocumentId, response: null, edits: out _, failure: out _)
+			FormattingPlanner.TryPlan(documentText: null!, DocumentUri, response: null, edits: out _, failure: out _)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FormattingPlanner.TryPlan(documentText: "text", documentId: null!, response: null, edits: out _, failure: out _)
+			FormattingPlanner.TryPlan(documentText: "text", documentUri: null!, response: null, edits: out _, failure: out _)
 		);
 	}
 }

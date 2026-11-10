@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
@@ -36,7 +37,7 @@ internal sealed class SampleHover : IDisposable
 	/// <param name="provider">
 	/// Answers the hover requests, or <see langword="null"/> to show the diagnostic under the pointer and nothing else.
 	/// </param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="findDiagnostic">Returns the diagnostic at an offset, which the popup shows where the provider answers nothing.</param>
 	/// <param name="theme">The look of the popup and of the Markdown it renders.</param>
 	/// <param name="restDelay">How long the pointer rests over a name before the hover shows.</param>
@@ -44,7 +45,7 @@ internal sealed class SampleHover : IDisposable
 	internal SampleHover(
 		TextEditor editor,
 		IHoverProvider? provider,
-		string documentId,
+		DocumentUri documentUri,
 		Func<int, Diagnostic?> findDiagnostic,
 		SampleTheme theme,
 		TimeSpan restDelay,
@@ -63,7 +64,7 @@ internal sealed class SampleHover : IDisposable
 			{
 				// The diagnostic travels with the decision, so the controller can show it when the provider has no hover for the offset.
 				BuildDecision = offset => HoverDecision.ForOffset(offset, _findDiagnostic(offset)),
-				BuildRequest = provider is null ? null : offset => new HoverRequest(documentId, editor.Text, offset),
+				BuildRequest = provider is null ? null : offset => new HoverRequest(documentUri, editor.Text, offset),
 				ShowHover = _presenter.Show,
 			},
 

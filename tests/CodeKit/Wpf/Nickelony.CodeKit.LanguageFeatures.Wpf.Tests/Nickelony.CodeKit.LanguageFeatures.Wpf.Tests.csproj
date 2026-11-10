@@ -22,6 +22,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+		<Compile Include="..\..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\FakeKeyboardDevice.cs" Link="TestSupport\FakeKeyboardDevice.cs" />
 		<Compile Include="..\..\TestSupport\TestBitmapRendering.Wpf.cs" Link="TestSupport\TestBitmapRendering.Wpf.cs" />
 		<Compile Include="..\..\TestSupport\WpfTestHost.cs" Link="TestSupport\WpfTestHost.cs" />

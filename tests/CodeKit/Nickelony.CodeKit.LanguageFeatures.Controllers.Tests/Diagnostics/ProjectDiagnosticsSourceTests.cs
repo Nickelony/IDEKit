@@ -4,14 +4,15 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 [TestClass]
 public sealed class ProjectDiagnosticsSourceTests
 {
-	private const string FirstId = "first.script";
-	private const string SecondId = "second.script";
+	private static readonly DocumentUri s_firstId = TestDocumentUris.Of("first.script");
+	private static readonly DocumentUri s_secondId = TestDocumentUris.Of("second.script");
 
 	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(200.0);
 
@@ -30,7 +31,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		host.Dispatcher.Advance(TimeSpan.FromSeconds(5.0));
 		Assert.IsEmpty(host.Analyzer.Runs);
 
-		host.Analyzer.SetAnswer(Result((FirstId, [s_firstError]), (SecondId, [s_secondError])));
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
 		source.HandleProjectChanged();
 		host.Dispatcher.Advance(s_settleDelay - TimeSpan.FromMilliseconds(1.0));
 
@@ -41,11 +42,11 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.HasCount(1, host.Analyzer.Runs);
 
-		Assert.AreSequenceEqual([FirstId, SecondId], [.. host.Updates.Select(update => update.DocumentId)], SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual([s_firstId, s_secondId], [.. host.Updates.Select(update => update.DocumentUri)], SequenceOrder.InAnyOrder);
 
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(FirstId)]);
-		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(SecondId)]);
-		Assert.IsEmpty(source.GetDiagnostics("unknown.script"));
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
+		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(s_secondId)]);
+		Assert.IsEmpty(source.GetDiagnostics(TestDocumentUris.Of("unknown.script")));
 	}
 
 	[TestMethod]
@@ -54,7 +55,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.Analyzer.SetAnswer(Result((FirstId, [s_firstError])));
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError])));
 
 		// Each change restarts the delay, so five changes 100 milliseconds apart start nothing until the last one settles.
 		for (int change = 0; change < 5; change++)
@@ -77,22 +78,22 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError]), (SecondId, [s_secondError])), expectedUpdates: 2);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])), expectedUpdates: 2);
 
 		// One analysis covers the whole project, so a change reported for the first document also moves the second document's set.
-		host.RunAnalysis(source, Result((FirstId, [s_firstChanged]), (SecondId, [s_secondChanged])), expectedUpdates: 4);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstChanged]), (s_secondId, [s_secondChanged])), expectedUpdates: 4);
 
 		Assert.HasCount(2, host.Analyzer.Runs);
 
-		Assert.AreSequenceEqual([FirstId, SecondId], [.. host.Updates.Skip(2).Select(update => update.DocumentId)], SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual([s_firstId, s_secondId], [.. host.Updates.Skip(2).Select(update => update.DocumentUri)], SequenceOrder.InAnyOrder);
 
-		Assert.AreSequenceEqual([s_firstChanged], [.. source.GetDiagnostics(FirstId)]);
-		Assert.AreSequenceEqual([s_secondChanged], [.. source.GetDiagnostics(SecondId)]);
+		Assert.AreSequenceEqual([s_firstChanged], [.. source.GetDiagnostics(s_firstId)]);
+		Assert.AreSequenceEqual([s_secondChanged], [.. source.GetDiagnostics(s_secondId)]);
 
 		// A document whose set is the same as before raises nothing.
-		host.RunAnalysis(source, Result((FirstId, [s_firstChanged]), (SecondId, [s_secondError])), expectedUpdates: 5);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstChanged]), (s_secondId, [s_secondError])), expectedUpdates: 5);
 
-		Assert.AreEqual(SecondId, host.Updates[4].DocumentId);
+		Assert.AreEqual(s_secondId.ToString(), host.Updates[4].DocumentUri.ToString());
 
 		host.Settle();
 
@@ -105,18 +106,18 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError]), (SecondId, [s_secondError])), expectedUpdates: 2);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])), expectedUpdates: 2);
 
 		// The first document is absent from the result, so its underlines must clear.
-		host.RunAnalysis(source, Result((SecondId, [s_secondError])), expectedUpdates: 3);
+		host.RunAnalysis(source, Result((s_secondId, [s_secondError])), expectedUpdates: 3);
 
-		Assert.AreEqual(FirstId, host.Updates[2].DocumentId);
+		Assert.AreEqual(s_firstId.ToString(), host.Updates[2].DocumentUri.ToString());
 		Assert.IsEmpty(host.Updates[2].Diagnostics);
-		Assert.IsEmpty(source.GetDiagnostics(FirstId));
-		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(SecondId)]);
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(s_secondId)]);
 
 		// Listing the first document with no diagnostics, or listing a document that never had any, changes nothing.
-		host.RunAnalysis(source, Result((FirstId, []), (SecondId, [s_secondError]), ("third.script", [])), expectedUpdates: 3);
+		host.RunAnalysis(source, Result((s_firstId, []), (s_secondId, [s_secondError]), (TestDocumentUris.Of("third.script"), [])), expectedUpdates: 3);
 		host.Settle();
 
 		Assert.HasCount(3, host.Updates);
@@ -137,16 +138,16 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		// The analysis ignores the token and completes anyway, and the next run starts only after that.
 		host.Dispatcher.Advance(s_settleDelay);
-		superseded.Complete(Result((FirstId, [s_firstError])));
+		superseded.Complete(Result((s_firstId, [s_firstError])));
 		host.Dispatcher.PumpUntil(() => host.Analyzer.Runs.Count == 2);
 		host.Settle();
 
 		PendingAnalysis newest = host.Analyzer.Runs[1];
 
 		Assert.IsEmpty(host.Updates);
-		Assert.IsEmpty(source.GetDiagnostics(FirstId));
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
 
-		newest.Complete(Result((FirstId, [s_firstChanged])));
+		newest.Complete(Result((s_firstId, [s_firstChanged])));
 		host.Dispatcher.PumpUntil(() => host.Updates.Count == 1);
 
 		Assert.AreSequenceEqual([s_firstChanged], [.. host.Updates[0].Diagnostics]);
@@ -162,7 +163,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		// The change restarts the delay, and the analysis completes inside it, so no newer run exists yet to supersede the old one.
 		source.HandleProjectChanged();
-		analysis.Complete(Result((FirstId, [s_firstError])));
+		analysis.Complete(Result((s_firstId, [s_firstError])));
 		host.Settle();
 
 		Assert.IsEmpty(host.Updates);
@@ -177,7 +178,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 1);
 
-		analysis.Complete(Result((FirstId, [s_firstError])));
+		analysis.Complete(Result((s_firstId, [s_firstError])));
 		host.WaitForQueuedWork(2);
 
 		// The result waits on the dispatcher queue, and the host reports its change before the queue runs it.
@@ -185,7 +186,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.IsEmpty(host.Updates);
-		Assert.IsEmpty(source.GetDiagnostics(FirstId));
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
 	}
 
 	[TestMethod]
@@ -196,7 +197,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 1);
 
-		analysis.Complete(Result((FirstId, [s_firstError])));
+		analysis.Complete(Result((s_firstId, [s_firstError])));
 		host.WaitForQueuedWork(2);
 
 		source.Dispose();
@@ -211,7 +212,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.Analyzer.SetAnswer(Result((FirstId, [s_firstError])));
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError])));
 		source.HandleProjectChanged();
 
 		Assert.AreEqual(1, host.Dispatcher.PendingTimerCount);
@@ -234,7 +235,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError])), expectedUpdates: 1);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
 
 		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
 
@@ -242,11 +243,11 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.IsTrue(analysis.Token.IsCancellationRequested);
 
-		analysis.Complete(Result((FirstId, [s_firstChanged]), (SecondId, [s_secondError])));
+		analysis.Complete(Result((s_firstId, [s_firstChanged]), (s_secondId, [s_secondError])));
 		host.Settle();
 
 		Assert.HasCount(1, host.Updates);
-		Assert.IsEmpty(source.GetDiagnostics(FirstId));
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
 		Assert.IsEmpty(host.Logger.Entries);
 
 		// Disposing again is harmless.
@@ -270,7 +271,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		source.DiagnosticsUpdated += (_, _) => laterSubscriberCalls++;
 
-		host.Analyzer.SetAnswer(Result((FirstId, [s_firstError]), (SecondId, [s_secondError])));
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
 		source.HandleProjectChanged();
 		host.Dispatcher.Advance(s_settleDelay);
 		host.Dispatcher.PumpUntil(() => disposingSubscriberCalls > 0);
@@ -288,7 +289,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError]), (SecondId, [s_secondError])), expectedUpdates: 2);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])), expectedUpdates: 2);
 
 		host.Analyzer.SetFailure(new InvalidOperationException("the compiler crashed"));
 		source.HandleProjectChanged();
@@ -303,14 +304,14 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.AreEqual("ProjectDiagnosticsAnalysisFailed", entry.EventId.Name);
 		Assert.AreEqual("the compiler crashed", entry.ExceptionMessage);
 		Assert.HasCount(2, host.Updates);
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(FirstId)]);
-		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(SecondId)]);
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
+		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(s_secondId)]);
 
 		// The next analysis that succeeds replaces the kept sets.
 		host.Analyzer.SetFailure(null);
-		host.RunAnalysis(source, Result((FirstId, [s_firstChanged]), (SecondId, [s_secondError])), expectedUpdates: 3);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstChanged]), (s_secondId, [s_secondError])), expectedUpdates: 3);
 
-		Assert.AreEqual(FirstId, host.Updates[2].DocumentId);
+		Assert.AreEqual(s_firstId.ToString(), host.Updates[2].DocumentUri.ToString());
 	}
 
 	[TestMethod]
@@ -319,18 +320,18 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError])), expectedUpdates: 1);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
 
-		IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>?[] invalidResults =
+		IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>?[] invalidResults =
 		[
 			null,
-			new Dictionary<string, IReadOnlyList<Diagnostic>> { [FirstId] = null! },
-			new Dictionary<string, IReadOnlyList<Diagnostic>> { [FirstId] = [s_firstChanged, null!] },
+			new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> { [s_firstId] = null! },
+			new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> { [s_firstId] = [s_firstChanged, null!] },
 		];
 
 		int expectedLogs = 0;
 
-		foreach (IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>? invalid in invalidResults)
+		foreach (IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>? invalid in invalidResults)
 		{
 			host.Analyzer.SetAnswer(invalid);
 			source.HandleProjectChanged();
@@ -344,7 +345,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.HasCount(1, host.Updates);
 		Assert.IsTrue(host.Logger.Entries.All(entry => entry.EventId.Id == 1052));
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(FirstId)]);
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
 	}
 
 	[TestMethod]
@@ -358,7 +359,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		source.DiagnosticsUpdated += (_, _) => throw new InvalidOperationException("the subscriber failed");
 		source.DiagnosticsUpdated += (_, _) => laterSubscriberCalls++;
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError])), expectedUpdates: 1);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
 
 		Assert.AreEqual(1, laterSubscriberCalls);
 
@@ -375,7 +376,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host(installSynchronizationContext: false);
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.Analyzer.SetAnswer(Result((FirstId, [s_firstError])));
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError])));
 		source.HandleProjectChanged();
 		host.Dispatcher.Advance(s_settleDelay);
 
@@ -407,7 +408,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.HasCount(1, host.Analyzer.Runs);
 
 		// The first call returns, and exactly one waiting start begins, on a fresh turn.
-		first.Complete(Result((FirstId, [s_firstError])));
+		first.Complete(Result((s_firstId, [s_firstError])));
 		host.Dispatcher.PumpUntil(() => host.Analyzer.Runs.Count == 2);
 		host.Settle();
 
@@ -415,7 +416,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.IsFalse(host.Analyzer.Runs[1].Token.IsCancellationRequested);
 		Assert.IsEmpty(host.Updates);
 
-		host.Analyzer.Runs[1].Complete(Result((FirstId, [s_firstChanged])));
+		host.Analyzer.Runs[1].Complete(Result((s_firstId, [s_firstChanged])));
 		host.Dispatcher.PumpUntil(() => host.Updates.Count == 1);
 
 		Assert.AreEqual(1, host.Analyzer.MaxConcurrent);
@@ -423,31 +424,26 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void ResultIdsEqualUnderTheComparer_AddUpUnderTheFirstSpelling()
+	public void ResultUrisEqualUnderTheComparer_AddUpUnderTheFirstSpelling()
 	{
 		using var host = new Host();
 
-		using ProjectDiagnosticsSource source = host.Create(
-			ProjectDiagnosticsSourceOptions.Default with
-			{
-				DocumentIdComparer = StringComparer.OrdinalIgnoreCase,
-			}
-		);
+		using ProjectDiagnosticsSource source = host.Create(ProjectDiagnosticsSourceOptions.Default with { DocumentUriComparer = CaseInsensitive });
 
-		// The result keys are ordinal, so the two spellings are two entries of the dictionary that name one document.
-		var answer = new Dictionary<string, IReadOnlyList<Diagnostic>>(StringComparer.Ordinal)
+		// The result keys compare by reference, so the two spellings are two entries of the dictionary that name one document.
+		var answer = new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>
 		{
-			["C:\\p\\Script.txt"] = [s_firstError],
-			["C:\\p\\SCRIPT.TXT"] = [s_secondError],
-			["c:\\p\\other.txt"] = [s_firstChanged],
+			[PathUri("Script.txt")] = [s_firstError],
+			[PathUri("SCRIPT.TXT")] = [s_secondError],
+			[PathUri("other.txt")] = [s_firstChanged],
 		};
 
 		host.RunAnalysis(source, answer, expectedUpdates: 2);
 
 		Assert.HasCount(2, host.Updates);
-		Assert.AreEqual("C:\\p\\Script.txt", host.Updates[0].DocumentId);
+		Assert.AreEqual(PathUri("Script.txt").ToString(), host.Updates[0].DocumentUri.ToString());
 		Assert.AreSequenceEqual([s_firstError, s_secondError], [.. host.Updates[0].Diagnostics]);
-		Assert.AreSequenceEqual([s_firstError, s_secondError], [.. source.GetDiagnostics("c:\\p\\script.txt")]);
+		Assert.AreSequenceEqual([s_firstError, s_secondError], [.. source.GetDiagnostics(PathUri("script.txt"))]);
 	}
 
 	[TestMethod]
@@ -456,7 +452,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError])), expectedUpdates: 1);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
 
 		// A timeout inside the host cancels its own work while the source's token is not canceled.
 		host.Analyzer.SetFailure(new TaskCanceledException("a timeout inside the host"));
@@ -473,7 +469,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.IsTrue(host.Logger.Entries.All(entry => entry.EventId.Id == 1052 && entry.Level == LogLevel.Warning));
 		Assert.HasCount(1, host.Updates);
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(FirstId)]);
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
 	}
 
 	[TestMethod]
@@ -508,7 +504,7 @@ public sealed class ProjectDiagnosticsSourceTests
 				source.HandleProjectChanged();
 		};
 
-		host.Analyzer.SetAnswer(Result((FirstId, [s_firstError]), (SecondId, [s_secondError])));
+		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
 		source.HandleProjectChanged();
 		host.Dispatcher.Advance(s_settleDelay);
 		host.Dispatcher.PumpUntil(() => host.Updates.Count == 2);
@@ -547,7 +543,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.IsInstanceOfType<InvalidOperationException>(failure);
 
 		// The failed call disposed nothing, so the source still analyzes.
-		host.RunAnalysis(source, Result((FirstId, [s_firstError])), expectedUpdates: 1);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
 	}
 
 	[TestMethod]
@@ -559,7 +555,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		List<IReadOnlyList<Diagnostic>> shown = [];
 
 		using var controller = new DiagnosticsController(
-			documentId: FirstId,
+			documentUri: s_firstId,
 			provider: null,
 			source,
 			hooks: new DiagnosticsControllerHooks { GetText = static () => "text", ShowDiagnostics = shown.Add },
@@ -568,39 +564,38 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		host.Dispatcher.PumpUntilIdle();
 
-		host.RunAnalysis(source, Result((FirstId, [s_firstError]), (SecondId, [s_secondError])), expectedUpdates: 2);
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])), expectedUpdates: 2);
 		host.Dispatcher.PumpUntil(() => controller.Current.Count == 1);
 
 		Assert.AreSequenceEqual([s_firstError], [.. controller.Current]);
 
-		host.RunAnalysis(source, Result((SecondId, [s_secondError])), expectedUpdates: 3);
+		host.RunAnalysis(source, Result((s_secondId, [s_secondError])), expectedUpdates: 3);
 		host.Dispatcher.PumpUntil(() => controller.Current.Count == 0);
 	}
 
 	[TestMethod]
-	public void GetDiagnostics_MatchesTheDocumentIdThroughTheComparer()
+	public void GetDiagnostics_MatchesTheDocumentUriThroughTheComparer()
 	{
 		using var host = new Host();
-		using ProjectDiagnosticsSource ordinal = host.Create();
 
-		using ProjectDiagnosticsSource ignoringCase = host.Create(
-			ProjectDiagnosticsSourceOptions.Default with
-			{
-				DocumentIdComparer = StringComparer.OrdinalIgnoreCase,
-			}
-		);
+		using ProjectDiagnosticsSource caseSensitive = host.Create(ProjectDiagnosticsSourceOptions.Default with { DocumentUriComparer = CaseSensitive });
+		using ProjectDiagnosticsSource ignoringCase = host.Create(ProjectDiagnosticsSourceOptions.Default with { DocumentUriComparer = CaseInsensitive });
 
-		host.Analyzer.SetAnswer(Result((FirstId, [s_firstError])));
+		DocumentUri first = PathUri("first.script");
 
-		ordinal.HandleProjectChanged();
+		host.Analyzer.SetAnswer(Result((first, [s_firstError])));
+
+		caseSensitive.HandleProjectChanged();
 		ignoringCase.HandleProjectChanged();
 
 		host.Dispatcher.Advance(s_settleDelay);
-		host.Dispatcher.PumpUntil(() => ordinal.GetDiagnostics(FirstId).Count == 1 && ignoringCase.GetDiagnostics(FirstId).Count == 1);
+		host.Dispatcher.PumpUntil(() => caseSensitive.GetDiagnostics(first).Count == 1 && ignoringCase.GetDiagnostics(first).Count == 1);
 
-		Assert.IsEmpty(ordinal.GetDiagnostics(FirstId.ToUpperInvariant()));
-		Assert.HasCount(1, ignoringCase.GetDiagnostics(FirstId.ToUpperInvariant()));
-		Assert.ThrowsExactly<ArgumentNullException>(() => ordinal.GetDiagnostics(null!));
+		DocumentUri upper = PathUri("FIRST.SCRIPT");
+
+		Assert.IsEmpty(caseSensitive.GetDiagnostics(upper));
+		Assert.HasCount(1, ignoringCase.GetDiagnostics(upper));
+		Assert.ThrowsExactly<ArgumentNullException>(() => caseSensitive.GetDiagnostics(null!));
 	}
 
 	[TestMethod]
@@ -651,7 +646,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), ProjectDiagnosticsSourceOptions.Default.SettleDelay);
-		Assert.IsNull(ProjectDiagnosticsSourceOptions.Default.DocumentIdComparer);
+		Assert.IsNull(ProjectDiagnosticsSourceOptions.Default.DocumentUriComparer);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			ProjectDiagnosticsSourceOptions.Default with
@@ -661,15 +656,20 @@ public sealed class ProjectDiagnosticsSourceTests
 		);
 	}
 
+	private static readonly DocumentUriComparer CaseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer;
+	private static readonly DocumentUriComparer CaseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer;
+
+	private static DocumentUri PathUri(string fileName) => DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "p", fileName));
+
 	private static Diagnostic Error(string message, int offset) => new(DiagnosticSeverity.Error, message, new TextRange(offset, 2));
 
-	private static IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>> Result(params (string DocumentId, Diagnostic[] Diagnostics)[] documents) =>
-		documents.ToDictionary(document => document.DocumentId, document => (IReadOnlyList<Diagnostic>)document.Diagnostics);
+	private static IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> Result(params (DocumentUri DocumentUri, Diagnostic[] Diagnostics)[] documents) =>
+		documents.ToDictionary(document => document.DocumentUri, document => (IReadOnlyList<Diagnostic>)document.Diagnostics);
 
 	/// <summary>An analysis the source started, which a test completes when the analyzer holds its answers.</summary>
 	private sealed class PendingAnalysis(int threadId, Action onFinished, CancellationToken token)
 	{
-		private readonly TaskCompletionSource<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> _answer = new(
+		private readonly TaskCompletionSource<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>> _answer = new(
 			TaskCreationOptions.RunContinuationsAsynchronously
 		);
 
@@ -679,10 +679,10 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		internal int ThreadId { get; } = threadId;
 
-		internal Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> Answer => _answer.Task;
+		internal Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>> Answer => _answer.Task;
 
 		// The analysis ignores the token on purpose, so the source's own checks decide whether a late answer is raised.
-		internal void Complete(IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>> result)
+		internal void Complete(IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> result)
 		{
 			Finish();
 			_answer.TrySetResult(result);
@@ -707,7 +707,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		private readonly object _sync = new();
 		private readonly List<PendingAnalysis> _runs = [];
 
-		private IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>? _answer = new Dictionary<string, IReadOnlyList<Diagnostic>>();
+		private IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>? _answer = new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>();
 		private Exception? _failure;
 
 		private bool _hold;
@@ -736,7 +736,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		}
 
 		// The answer is null for a test of an analysis that breaks its contract.
-		internal void SetAnswer(IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>? answer)
+		internal void SetAnswer(IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>? answer)
 		{
 			lock (_sync)
 				_answer = answer;
@@ -762,7 +762,7 @@ public sealed class ProjectDiagnosticsSourceTests
 				_hold = true;
 		}
 
-		internal Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> AnalyzeAsync(CancellationToken cancellationToken)
+		internal Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>> AnalyzeAsync(CancellationToken cancellationToken)
 		{
 			var run = new PendingAnalysis(
 				Environment.CurrentManagedThreadId,
@@ -855,7 +855,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		}
 
 		// Reports a change, lets the settle delay pass, and waits until the answer of the analysis has been raised.
-		internal void RunAnalysis(ProjectDiagnosticsSource source, IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>> answer, int expectedUpdates)
+		internal void RunAnalysis(ProjectDiagnosticsSource source, IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> answer, int expectedUpdates)
 		{
 			int runs = Analyzer.Runs.Count;
 

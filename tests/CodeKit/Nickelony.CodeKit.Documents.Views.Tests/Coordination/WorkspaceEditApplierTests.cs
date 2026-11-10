@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -31,7 +32,7 @@ public sealed class WorkspaceEditApplierTests
 	{
 		return new([
 			new TextDocumentEdit(
-				host.First,
+				TestDocumentUris.Of(host.First),
 
 				[
 					Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed"),
@@ -39,7 +40,7 @@ public sealed class WorkspaceEditApplierTests
 				]
 			),
 
-			new TextDocumentEdit(host.Second, [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
+			new TextDocumentEdit(TestDocumentUris.Of(host.Second), [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
 		]);
 	}
 
@@ -73,7 +74,7 @@ public sealed class WorkspaceEditApplierTests
 		view.Type("local value = 2\nprint(value)");
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
-			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
 			TestContext.CancellationToken
 		);
 
@@ -91,8 +92,8 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
 			new WorkspaceEdit([
-				new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
-				new TextDocumentEdit(host.Second, [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
+				new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(host.Second), [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
 			]),
 
 			TestContext.CancellationToken
@@ -239,7 +240,7 @@ public sealed class WorkspaceEditApplierTests
 		peer.OnReplaced = cancellation.Cancel;
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
-			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
 			cancellation.Token
 		);
 
@@ -265,7 +266,7 @@ public sealed class WorkspaceEditApplierTests
 		};
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
-			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
 			cancellation.Token
 		);
 
@@ -295,7 +296,7 @@ public sealed class WorkspaceEditApplierTests
 		};
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
-			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
 			cancellation.Token
 		);
 
@@ -379,7 +380,7 @@ public sealed class WorkspaceEditApplierTests
 	{
 		return new([
 			new TextDocumentEdit(
-				host.First,
+				TestDocumentUris.Of(host.First),
 
 				[
 					Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed"),
@@ -408,7 +409,7 @@ public sealed class WorkspaceEditApplierTests
 		var edit = new WorkspaceEdit([
 			.. RenameFirst(host, statedVersion).DocumentEdits,
 
-			new TextDocumentEdit(host.Second, [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")])
+			new TextDocumentEdit(TestDocumentUris.Of(host.Second), [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")])
 			{
 				Version = host.VersionOf(host.Second),
 			},
@@ -506,8 +507,8 @@ public sealed class WorkspaceEditApplierTests
 		long current = host.VersionOf(host.First);
 
 		var edit = new WorkspaceEdit([
-			new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]) { Version = current },
-			new TextDocumentEdit(host.First, [Edit(line: 1, startCharacter: 6, endCharacter: 11, newText: "renamed")]) { Version = current - 1 },
+			new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]) { Version = current },
+			new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 1, startCharacter: 6, endCharacter: 11, newText: "renamed")]) { Version = current - 1 },
 		]);
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(edit, TestContext.CancellationToken);
@@ -622,8 +623,8 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(
 			new WorkspaceEdit([
-				new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
-				new TextDocumentEdit(missing, [Edit(line: 0, startCharacter: 0, endCharacter: 0, newText: "x")]),
+				new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(missing), [Edit(line: 0, startCharacter: 0, endCharacter: 0, newText: "x")]),
 			]),
 
 			TestContext.CancellationToken
@@ -703,8 +704,8 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(
 			new WorkspaceEdit([
-				new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
-				new TextDocumentEdit(host.Second, [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
+				new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(host.Second), [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
 			]),
 
 			TestContext.CancellationToken
@@ -732,7 +733,7 @@ public sealed class WorkspaceEditApplierTests
 		TextView view = await host.AttachAsync(host.First, "shown");
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
-			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
 			TestContext.CancellationToken
 		);
 
@@ -800,7 +801,7 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(
 			new WorkspaceEdit([
 				.. Rename(host).DocumentEdits,
-				new TextDocumentEdit(third, [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(third), [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
 			]),
 
 			TestContext.CancellationToken

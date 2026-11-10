@@ -409,8 +409,8 @@ the margin brushes, geometry, and metrics, the diagnostic pens, and the default 
 
 - `BookmarkSidecarStore` requires the sidecar extension to be supplied by the host (for example
   `.bookmarks`) and uses it for every sidecar it reads or writes.
-- `NavigationLocation.IsEquivalentTo` compares document identifiers ordinally by default; a host whose document
-  identities are case-insensitive passes `StringComparison.OrdinalIgnoreCase`.
+- `NavigationLocation.IsEquivalentTo` compares documents with the comparer of a default `DocumentIdentityPolicy`; a
+  host with its own policy passes the `Comparer` of that policy.
 - The `AutoClosingOptions` of `Editor` default to the language-neutral pairs (parentheses, braces,
   brackets, double quotes, and single quotes); language-specific tokens such as angle brackets and
   backticks are opt-in through `AutoClosingPair` presets, and quote-like pairs are configured

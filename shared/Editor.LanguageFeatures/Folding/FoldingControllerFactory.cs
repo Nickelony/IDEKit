@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -35,7 +36,7 @@ public static class FoldingControllerFactory
 	/// Creates a controller that asks <paramref name="provider"/> after the edits of <paramref name="textArea"/> settle and folds there.
 	/// </summary>
 	/// <param name="textArea">The text area whose text the controller asks about and whose margin shows the folds.</param>
-	/// <param name="documentId">The document whose folds the controller shows: the id that each request carries.</param>
+	/// <param name="documentUri">The document whose folds the controller shows: the URI that each request carries.</param>
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="configureMargin">
 	/// Configures the folding margin, for example its pen, before the controller asks for the first folds, or <see langword="null"/> to keep
@@ -45,9 +46,8 @@ public static class FoldingControllerFactory
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal uninstalls the folding manager and removes the margin.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentId"/> or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread that owns <paramref name="textArea"/>, or the text area has no document or already has a folding manager.
 	/// </exception>
@@ -63,7 +63,7 @@ public static class FoldingControllerFactory
 	/// </remarks>
 	public static FoldingController Create(
 		TextArea textArea,
-		string documentId,
+		DocumentUri documentUri,
 		IFoldingRangeProvider provider,
 		Action<FoldingChevronMargin>? configureMargin = null,
 		FoldingControllerOptions? options = null,
@@ -71,7 +71,7 @@ public static class FoldingControllerFactory
 	)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(provider);
 
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
@@ -119,7 +119,7 @@ public static class FoldingControllerFactory
 
 		try
 		{
-			controller = new FoldingController(documentId, provider, hooks, dispatcher, options, logger);
+			controller = new FoldingController(documentUri, provider, hooks, dispatcher, options, logger);
 		}
 		catch
 		{

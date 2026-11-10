@@ -11,7 +11,7 @@ internal sealed class HoverProvider(IDocumentRequestPipeline pipeline) : IHoverP
 	public Task<HoverInformation?> GetHoverAsync(HoverRequest request, CancellationToken cancellationToken = default)
 	{
 		return pipeline.SendAsync(
-			filePath: request.DocumentId,
+			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<HoverResponse?, HoverInformation?>(

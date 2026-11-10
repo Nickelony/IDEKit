@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -24,7 +25,7 @@ internal sealed class IdentifierReferenceProvider : IReferenceProvider
 				.FindOccurrences(text, name)
 				.Where(occurrence => occurrence != declaration)
 				.Select(occurrence => new ReferenceLocation(
-					request.DocumentId,
+					request.DocumentUri,
 					new TextPositionRange(lineMap.GetPosition(occurrence.Offset), lineMap.GetPosition(occurrence.EndOffset))
 				)),
 		];

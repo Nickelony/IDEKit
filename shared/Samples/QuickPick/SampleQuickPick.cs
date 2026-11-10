@@ -236,7 +236,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		return tabs.ActivePane is { Session.Features.DocumentSymbols: { } provider } pane
 			? new SymbolDocumentDescriptor(
 				provider,
-				documentId: pane.FilePath,
+				documentUri: DocumentUri.FromLocalPath(pane.FilePath),
 				documentText: pane.Editor.Text,
 				target: new TextEditorNavigationTarget(pane.Editor)
 			)
@@ -246,7 +246,8 @@ internal sealed partial class SampleQuickPick : IDisposable
 	// The symbol opens in a tab like a file chosen in the explorer, with the caret at the start of its name as VS Code places it.
 	internal static async Task OpenSymbolAsync(Func<string, Task> openFileAsync, SampleTabs tabs, WorkspaceSymbol symbol)
 	{
-		string path = symbol.Location.DocumentId;
+		if (symbol.Location.DocumentUri.LocalPath is not { } path)
+			return;
 
 		await openFileAsync(path);
 

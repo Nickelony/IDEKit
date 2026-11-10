@@ -10,6 +10,6 @@ internal readonly record struct TrackedDocumentDescriptor(
 	int OpenLeaseCount,
 	int RequestLeaseCount,
 	long LastAccessStamp,
-	string? DocumentId = null,
+	DocumentUri? DocumentUri = null,
 	long? HostVersion = null
 );

@@ -2,13 +2,14 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 [TestClass]
 public sealed class FoldingControllerTests
 {
-	private const string DocumentId = "folding-test.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("folding-test.lua");
 	private const string Function = "function f()\n  body\nend";
 
 	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
@@ -25,7 +26,7 @@ public sealed class FoldingControllerTests
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
 
 		Assert.HasCount(1, host.Provider.Requests);
-		Assert.AreEqual(new FoldingRangeRequest(DocumentId, Function), host.Provider.Requests[0].Request);
+		Assert.AreEqual(new FoldingRangeRequest(DocumentUri, Function), host.Provider.Requests[0].Request);
 		Assert.AreEqual(TextRange.FromBounds(12, 23), Assert.ContainsSingle(host.Shown[0]).Range);
 	}
 
@@ -277,17 +278,17 @@ public sealed class FoldingControllerTests
 		var hooks = new FoldingControllerHooks(static () => string.Empty, static _ => { });
 		var provider = new ScriptedFoldingRangeProvider();
 
-		Assert.ThrowsExactly<ArgumentException>(() => new FoldingController(documentId: " ", provider, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider: null!, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentId, provider, hooks: default, dispatcher));
+		Assert.ThrowsExactly<ArgumentException>(() => new FoldingController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentUri, provider: null!, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentUri, provider, hooks, dispatcher: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingController(DocumentUri, provider, hooks: default, dispatcher));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new FoldingController(DocumentId, provider, hooks: hooks with { GetText = null! }, dispatcher)
+			new FoldingController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new FoldingController(DocumentId, provider, hooks: hooks with { ShowFolds = null! }, dispatcher)
+			new FoldingController(DocumentUri, provider, hooks: hooks with { ShowFolds = null! }, dispatcher)
 		);
 
 		Exception? offThreadFailure = null;
@@ -296,7 +297,7 @@ public sealed class FoldingControllerTests
 		{
 			try
 			{
-				new FoldingController(DocumentId, provider, hooks, dispatcher).Dispose();
+				new FoldingController(DocumentUri, provider, hooks, dispatcher).Dispose();
 			}
 			catch (Exception exception)
 			{
@@ -401,7 +402,7 @@ public sealed class FoldingControllerTests
 			);
 
 			return new FoldingController(
-				DocumentId,
+				DocumentUri,
 				Provider,
 				hooks,
 				Dispatcher,

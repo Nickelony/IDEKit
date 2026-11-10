@@ -19,7 +19,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 
 		return await pipeline
 			.SendAsync(
-				filePath: request.DocumentId,
+				documentUri: request.DocumentUri,
 				documentText: request.DocumentText,
 
 				request: new DocumentRequestDescriptor<WorkspaceEditPayload?, WorkspaceEdit?>(
@@ -27,7 +27,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 					buildParameters: (textDocument, position, _) => new RenameParams(textDocument, position, request.NewName),
 
 					parseResponse: (response, document) =>
-						RequestedDocumentIdReplacer.Replace(
+						RequestedDocumentUriReplacer.Replace(
 							edit: WorkspaceEditParser.Parse(
 								response,
 								pathComparison: context.Options.PathComparison,
@@ -37,7 +37,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 								maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 							),
 
-							requestDocumentId: request.DocumentId,
+							requestDocumentUri: request.DocumentUri,
 							requestFilePath: document.NormalizedFilePath,
 							pathComparison: context.Options.PathComparison
 						),

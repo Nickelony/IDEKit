@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 
@@ -21,31 +22,27 @@ public sealed record CodeActionRequest
 	private readonly IReadOnlyList<Diagnostic>? _diagnostics;
 	private readonly IReadOnlyList<string>? _only;
 
-	/// <param name="documentId">
-	/// The identifier of the document the text belongs to. A language-server provider maps it to the document's file URI, and a local provider
-	/// may ignore it.
-	/// </param>
+	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The document text snapshot the range refers to.</param>
 	/// <param name="range">The requested range.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="range"/> extends beyond the end of the document text.</exception>
-	public CodeActionRequest(string documentId, string documentText, TextRange range)
+	public CodeActionRequest(DocumentUri documentUri, string documentText, TextRange range)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		TextOffsetValidation.ValidateRange(textLength: documentText.Length, range, parameterName: nameof(range), rangeDescription: "request");
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		DocumentText = documentText;
 		Range = range;
 	}
 
-	/// <summary>The identifier of the document the text belongs to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the text belongs to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The document text snapshot the range refers to.</summary>
 	public string DocumentText { get; }

@@ -40,7 +40,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		using var script = new LiveScript("syntax.lua", InitialContent);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(script.Provider.GetDiagnostics(script.FilePath)),
+			action: () => Task.FromResult(script.Provider.GetDiagnostics(TestDocumentUris.Of(script.FilePath))),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to publish an error for the syntax error in the opened document.",
@@ -57,12 +57,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		await script.WaitUntilAvailableAsync();
 
-		script.Provider.UpdateDocument(script.FilePath, UpdatedContent);
+		script.Provider.UpdateDocument(TestDocumentUris.Of(script.FilePath), UpdatedContent);
 
 		var updatedLineMap = TextLineMap.Build(UpdatedContent);
 
 		await WaitForConditionAsync(
-			() => script.Provider.GetSemanticTokens(script.FilePath).Any(token => token.Range.Offset >= updatedLineMap.GetLineStartOffset(2)),
+			() => script.Provider.GetSemanticTokens(TestDocumentUris.Of(script.FilePath)).Any(token => token.Range.Offset >= updatedLineMap.GetLineStartOffset(2)),
 			s_integrationTimeout,
 			"Expected semantic tokens to reflect the updated live document content."
 		);
@@ -76,7 +76,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		IReadOnlyList<CompletionItem> completionItems = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetCompletionItemsAsync(
-					new CompletionRequest(script.FilePath, UpdatedContent, UpdatedContent.OffsetAt(new TextPosition(3, 3))),
+					new CompletionRequest(TestDocumentUris.Of(script.FilePath), UpdatedContent, UpdatedContent.OffsetAt(new TextPosition(3, 3))),
 					TestContext.CancellationToken
 				),
 
@@ -99,7 +99,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		IReadOnlyList<CompletionItem> items = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetCompletionItemsAsync(
-					new CompletionRequest(script.FilePath, content, content.Length),
+					new CompletionRequest(TestDocumentUris.Of(script.FilePath), content, content.Length),
 					TestContext.CancellationToken
 				),
 
@@ -175,7 +175,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		using var script = new LiveScript("folding.lua", content);
 
 		IReadOnlyList<FoldingRange>? ranges = await TestPolling.WaitForAsync(
-			action: () => script.Provider.GetFoldingRangesAsync(new FoldingRangeRequest(script.FilePath, content), TestContext.CancellationToken),
+			action: () => script.Provider.GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.Of(script.FilePath), content), TestContext.CancellationToken),
 			isSatisfied: folds => folds is not null && folds.Any(fold => fold.StartLine == 0),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to return a folding range for the function of the opened document.",
@@ -211,12 +211,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			JsonSerializer.Serialize(new Dictionary<string, string[]> { ["workspace.library"] = [library.Path] })
 		);
 
-		script.Provider.UpdateDocument(script.FilePath, libraryAwareContent);
+		script.Provider.UpdateDocument(TestDocumentUris.Of(script.FilePath), libraryAwareContent);
 
 		IReadOnlyList<CompletionItem> libraryItems = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetCompletionItemsAsync(
-					new CompletionRequest(script.FilePath, libraryAwareContent, libraryAwareContent.OffsetAt(new TextPosition(1, 3))),
+					new CompletionRequest(TestDocumentUris.Of(script.FilePath), libraryAwareContent, libraryAwareContent.OffsetAt(new TextPosition(1, 3))),
 					TestContext.CancellationToken
 				),
 
@@ -270,13 +270,13 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			session.ExecutablePath
 		);
 
-		provider.OpenDocument(definingPath, definingContent);
-		provider.OpenDocument(usingPath, usingContent);
+		provider.OpenDocument(TestDocumentUris.Of(definingPath), definingContent);
+		provider.OpenDocument(TestDocumentUris.Of(usingPath), usingContent);
 
 		await WaitForConditionAsync(() => provider.IsAvailable, s_integrationTimeout, "Expected the live Lua language server to start.");
 
 		await WaitForConditionAsync(
-			() => provider.GetSemanticTokens(usingPath).Count > 0,
+			() => provider.GetSemanticTokens(TestDocumentUris.Of(usingPath)).Count > 0,
 			s_integrationTimeout,
 			"Expected LuaLS to analyze the document that uses the global."
 		);
@@ -284,14 +284,14 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		Assert.IsFalse(HasUndefinedGlobal(provider, usingPath), "The global is defined while the defining document is unchanged.");
 
 		// LuaLS diagnoses the other documents of the workspace on a save, after its workspace delay, and not on a change.
-		provider.UpdateDocument(definingPath, redefiningContent);
+		provider.UpdateDocument(TestDocumentUris.Of(definingPath), redefiningContent);
 
 		await Task.Delay(s_workspaceDiagnosticsWindow, TestContext.CancellationToken);
 
 		Assert.IsFalse(HasUndefinedGlobal(provider, usingPath), "A change alone must not make LuaLS diagnose the other documents.");
 
 		File.WriteAllText(definingPath, redefiningContent);
-		provider.SaveDocument(definingPath);
+		provider.SaveDocument(TestDocumentUris.Of(definingPath));
 
 		await TestPolling.WaitForAsync(
 			action: () => Task.FromResult(HasUndefinedGlobal(provider, usingPath)),
@@ -300,7 +300,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			failureMessage: "Expected the save to make LuaLS diagnose the document that uses the global the saved document no longer defines.",
 
 			describeLastResult: _ =>
-				"Last diagnostic codes: " + string.Join(", ", provider.GetDiagnostics(usingPath).Select(diagnostic => diagnostic.Code))
+				"Last diagnostic codes: " + string.Join(", ", provider.GetDiagnostics(TestDocumentUris.Of(usingPath)).Select(diagnostic => diagnostic.Code))
 		);
 	}
 
@@ -316,7 +316,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		WorkspaceEdit? formatting = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetFormattingEditsAsync(
-					new FormattingRequest(script.FilePath, content, new FormattingOptions { TabSize = tabSize, InsertSpaces = insertSpaces }),
+					new FormattingRequest(TestDocumentUris.Of(script.FilePath), content, new FormattingOptions { TabSize = tabSize, InsertSpaces = insertSpaces }),
 					TestContext.CancellationToken
 				),
 
@@ -332,7 +332,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		// and normalizes the spacing of the seeded statements.
 		TextDocumentEdit documentEdit = Assert.ContainsSingle(formatting.DocumentEdits);
 
-		Assert.AreEqual(script.FilePath, documentEdit.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(script.FilePath).ToString(), documentEdit.DocumentUri.ToString());
 
 		string[] expectedLines =
 		[
@@ -357,7 +357,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		using var script = new LiveScript("actions.lua", content);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(script.Provider.GetDiagnostics(script.FilePath)),
+			action: () => Task.FromResult(script.Provider.GetDiagnostics(TestDocumentUris.Of(script.FilePath))),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == "unused-local"),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to report the unused local variable.",
@@ -370,7 +370,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		IReadOnlyList<CodeAction> actions = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetCodeActionsAsync(
-					new CodeActionRequest(script.FilePath, content, unusedLocal.Range),
+					new CodeActionRequest(TestDocumentUris.Of(script.FilePath), content, unusedLocal.Range),
 					TestContext.CancellationToken
 				),
 
@@ -391,7 +391,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		{
 			TextDocumentEdit documentEdit = Assert.ContainsSingle(action.Edit!.DocumentEdits);
 
-			Assert.AreEqual(script.FilePath, documentEdit.DocumentId);
+			Assert.AreEqual(TestDocumentUris.Of(script.FilePath).ToString(), documentEdit.DocumentUri.ToString());
 
 			string fixedContent = ApplyEdits(content, documentEdit.TextEdits);
 
@@ -420,7 +420,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		SignatureHelpInformation? help = await TestPolling.WaitForAsync(
 			action: () =>
-				script.Provider.GetSignatureHelpAsync(new SignatureHelpRequest(script.FilePath, content, caretOffset), TestContext.CancellationToken),
+				script.Provider.GetSignatureHelpAsync(new SignatureHelpRequest(TestDocumentUris.Of(script.FilePath), content, caretOffset), TestContext.CancellationToken),
 
 			isSatisfied: signatureHelp => signatureHelp is not null,
 			timeout: s_integrationTimeout,
@@ -468,12 +468,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			session.ExecutablePath
 		);
 
-		provider.OpenDocument(filePath, initialContent);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), initialContent);
 
 		IReadOnlyList<CompletionItem> initialItems = await TestPolling.WaitForAsync(
 			action: () =>
 				provider.GetCompletionItemsAsync(
-					new CompletionRequest(filePath, initialContent, initialContent.OffsetAt(new TextPosition(1, 3))),
+					new CompletionRequest(TestDocumentUris.Of(filePath), initialContent, initialContent.OffsetAt(new TextPosition(1, 3))),
 					TestContext.CancellationToken
 				),
 
@@ -502,12 +502,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			"Expected the provider to observe the live LuaLS connection disconnect."
 		);
 
-		provider.UpdateDocument(filePath, restartedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), restartedContent);
 
 		IReadOnlyList<CompletionItem> restartedItems = await TestPolling.WaitForAsync(
 			action: () =>
 				provider.GetCompletionItemsAsync(
-					new CompletionRequest(filePath, restartedContent, restartedContent.OffsetAt(new TextPosition(2, 3))),
+					new CompletionRequest(TestDocumentUris.Of(filePath), restartedContent, restartedContent.OffsetAt(new TextPosition(2, 3))),
 					TestContext.CancellationToken
 				),
 
@@ -549,7 +549,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			session.ExecutablePath
 		);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		await WaitForConditionAsync(
 			() => provider.Capabilities.SupportsReferences,
@@ -575,13 +575,13 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		Assert.IsNotNull(definition);
 
 		// A definition in the requested document names no document, so the host navigates within the one it asked about.
-		Assert.IsNull(definition.DocumentId);
+		Assert.IsNull(definition.DocumentUri);
 		Assert.AreEqual(new TextPosition(0, 6), definition.TargetRange.Start);
 
 		IReadOnlyList<ReferenceLocation> references = await TestPolling.WaitForAsync(
 			action: () =>
 				provider.GetReferencesAsync(
-					new ReferenceRequest(filePath, content, content.OffsetAt(new TextPosition(1, 19))),
+					new ReferenceRequest(TestDocumentUris.Of(filePath), content, content.OffsetAt(new TextPosition(1, 19))),
 					TestContext.CancellationToken
 				),
 
@@ -591,7 +591,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			describeLastResult: locations => "Last reference count: " + locations.Count
 		);
 
-		Assert.AreEqual(3, references.Count(location => LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(location.DocumentId, filePath)));
+		Assert.AreEqual(3, references.Count(location => LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(location.DocumentUri, filePath)));
 		Assert.Contains(location => location.Range.Start.Line == 0 && location.Range.Start.Character == 6, references);
 		Assert.AreEqual(2, references.Count(location => location.Range.Start.Line == 1));
 	}
@@ -613,7 +613,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			session.ExecutablePath
 		);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		await WaitForConditionAsync(
 			() => provider.Capabilities.SupportsRename,
@@ -625,7 +625,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			action: () =>
 				provider.GetRenameEditsAsync(
 					new RenameRequest(
-						documentId: filePath,
+						documentUri: TestDocumentUris.Of(filePath),
 						documentText: content,
 						symbolOffset: content.OffsetAt(new TextPosition(0, 8)),
 						newName: "renamed_value"
@@ -646,7 +646,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		TextDocumentEdit documentEdit = workspaceEdit.DocumentEdits[0];
 
-		Assert.IsTrue(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(filePath, documentEdit.DocumentId));
+		Assert.IsTrue(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(filePath, documentEdit.DocumentUri));
 		Assert.IsGreaterThanOrEqualTo(3, documentEdit.TextEdits.Count);
 		Assert.IsTrue(documentEdit.TextEdits.All(edit => edit.NewText == "renamed_value"));
 	}
@@ -690,7 +690,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 	}
 
 	private static bool HasUndefinedGlobal(LanguageServerFeatureProvider provider, string filePath) =>
-		provider.GetDiagnostics(filePath).Any(diagnostic => string.Equals(diagnostic.Code, "undefined-global", StringComparison.Ordinal));
+		provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Any(diagnostic => string.Equals(diagnostic.Code, "undefined-global", StringComparison.Ordinal));
 
 	private static async Task WaitForConditionAsync(Func<bool> predicate, TimeSpan timeout, string failureMessage)
 	{
@@ -782,7 +782,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 					_session.ExecutablePath
 				);
 
-				Provider.OpenDocument(FilePath, content);
+				Provider.OpenDocument(TestDocumentUris.Of(FilePath), content);
 			}
 			catch
 			{

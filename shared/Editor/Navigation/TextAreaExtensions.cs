@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit;
@@ -174,9 +175,7 @@ public static class TextAreaExtensions
 
 	/// <summary>Creates a zero-length location at a one-based editor position in the text area's document.</summary>
 	/// <param name="textArea">The text area whose document provides the offset mapping.</param>
-	/// <param name="documentId">
-	/// The identifier of the target document, or <see langword="null"/> for a document that has none, such as an unsaved one.
-	/// </param>
+	/// <param name="documentUri">The URI of the target document, or <see langword="null"/> for a document that has none.</param>
 	/// <param name="position">The one-based editor position to navigate to.</param>
 	/// <returns>The created location.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
@@ -186,20 +185,18 @@ public static class TextAreaExtensions
 	/// The original line number is stored as the preferred scroll line and clamped to the document's line range (at least 1) when the location
 	/// is applied.
 	/// </remarks>
-	public static NavigationLocation CreateCaretLocation(this TextArea textArea, string? documentId, TextLocation position)
+	public static NavigationLocation CreateCaretLocation(this TextArea textArea, DocumentUri? documentUri, TextLocation position)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 
 		int offset = GetOffset(textArea, position);
 
-		return new NavigationLocation(documentId, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: position.Line);
+		return new NavigationLocation(documentUri, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: position.Line);
 	}
 
 	/// <summary>Creates a location that selects a one-based editor position range.</summary>
 	/// <param name="textArea">The text area whose document provides the offset mapping.</param>
-	/// <param name="documentId">
-	/// The identifier of the target document, or <see langword="null"/> for a document that has none, such as an unsaved one.
-	/// </param>
+	/// <param name="documentUri">The URI of the target document, or <see langword="null"/> for a document that has none.</param>
 	/// <param name="start">The one-based start position.</param>
 	/// <param name="end">The one-based end position.</param>
 	/// <returns>The created location.</returns>
@@ -211,7 +208,7 @@ public static class TextAreaExtensions
 	/// the start position. The original start line number is stored as the preferred scroll line and clamped to the document's line range
 	/// (at least 1) when the location is applied.
 	/// </remarks>
-	public static NavigationLocation CreateRangeLocation(this TextArea textArea, string? documentId, TextLocation start, TextLocation end)
+	public static NavigationLocation CreateRangeLocation(this TextArea textArea, DocumentUri? documentUri, TextLocation start, TextLocation end)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 
@@ -220,7 +217,7 @@ public static class TextAreaExtensions
 		int selectionLength = Math.Max(0, endOffset - startOffset);
 
 		return new NavigationLocation(
-			documentId,
+			documentUri,
 			CaretOffset: startOffset,
 			Selection: new TextRange(startOffset, selectionLength),
 			PreferredDocumentLine: start.Line
@@ -253,7 +250,7 @@ public static class TextAreaExtensions
 	/// so revealing a line before the editor's template has been applied scrolls nothing.
 	/// </para>
 	/// <para>
-	/// <see cref="NavigationLocation.DocumentId"/> is not inspected, so a location that belongs to another document is applied
+	/// <see cref="NavigationLocation.DocumentUri"/> is not inspected, so a location that belongs to another document is applied
 	/// to <paramref name="textArea"/> nonetheless. Callers that navigate across documents must activate the target document first.
 	/// </para>
 	/// </remarks>

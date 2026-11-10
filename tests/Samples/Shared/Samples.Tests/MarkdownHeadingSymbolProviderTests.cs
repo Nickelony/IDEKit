@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.Testing;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -12,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class MarkdownHeadingSymbolProviderTests
 {
 	private static async Task<IReadOnlyList<DocumentSymbol>> OutlineOfAsync(string text, string filter = "") =>
-		await new MarkdownHeadingSymbolProvider().GetDocumentSymbolsAsync(new DocumentSymbolRequest("notes.md", text, filter));
+		await new MarkdownHeadingSymbolProvider().GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of("notes.md"), text, filter));
 
 	private static string Describe(IReadOnlyList<DocumentSymbol> symbols, int depth = 0) =>
 		string.Concat(symbols.Select(symbol => $"{new string(' ', depth)}{symbol.Name}\n{Describe(symbol.Children, depth + 1)}"));

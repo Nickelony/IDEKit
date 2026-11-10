@@ -1,6 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -433,7 +434,7 @@ public sealed class SampleDocumentCommandTests
 				SamplePane pane = workbench.LuaPane();
 
 				var overlapping = new WorkspaceEdit([
-					new TextDocumentEdit(pane.FilePath, [new TextEdit(new(new(0, 0), new(0, 5)), "a"), new TextEdit(new(new(0, 3), new(0, 8)), "b")]),
+					new TextDocumentEdit(TestDocumentUris.Of(pane.FilePath), [new TextEdit(new(new(0, 0), new(0, 5)), "a"), new TextEdit(new(new(0, 3), new(0, 8)), "b")]),
 				]);
 
 				pane.Session.ReplaceLanguage(
@@ -649,7 +650,7 @@ public sealed class SampleDocumentCommandTests
 				SamplePane pane = workbench.LuaPane();
 				string utilPath = Path.Combine(directory.Path, "lib", "util.lua");
 
-				var location = new DefinitionLocation(new(new(1, 6), new(1, 10)), documentId: utilPath);
+				var location = new DefinitionLocation(new(new(1, 6), new(1, 10)), documentUri: TestDocumentUris.Of(utilPath));
 
 				await workbench.Tabs.OpenAsync(utilPath, activate: false);
 

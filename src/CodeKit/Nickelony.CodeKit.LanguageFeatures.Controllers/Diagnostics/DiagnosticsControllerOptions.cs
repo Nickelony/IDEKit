@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Text.Validation;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
@@ -23,13 +24,14 @@ public sealed record DiagnosticsControllerOptions
 	}
 
 	/// <summary>
-	/// Compares the document ids of a source's updates with the controller's document id, or <see langword="null"/> for an ordinal comparison.
+	/// Compares the document URIs of a source's updates with the controller's document URI, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>.
 	/// </summary>
 	/// <remarks>
-	/// The language-server provider names each document by the id the host opened it with, so the ordinal default matches its updates;
-	/// a source that spells the ids another way needs a comparer that matches its spelling.
+	/// A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy, so the controller matches an update that spells
+	/// the document in another case on a case-insensitive volume.
 	/// </remarks>
-	public IEqualityComparer<string>? DocumentIdComparer { get; init; }
+	public IEqualityComparer<DocumentUri>? DocumentUriComparer { get; init; }
 
 	public static DiagnosticsControllerOptions Default { get; } = new();
 }

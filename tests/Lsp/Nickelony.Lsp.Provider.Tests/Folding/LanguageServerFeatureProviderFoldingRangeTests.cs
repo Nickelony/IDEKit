@@ -35,7 +35,7 @@ public sealed class LanguageServerFeatureProviderFoldingRangeTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<FoldingRange>? ranges = await provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(filePath, content),
+			new FoldingRangeRequest(TestDocumentUris.Of(filePath), content),
 			TestContext.CancellationToken
 		);
 
@@ -56,7 +56,7 @@ public sealed class LanguageServerFeatureProviderFoldingRangeTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<FoldingRange>? ranges = await provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(filePath, "local value = 1"),
+			new FoldingRangeRequest(TestDocumentUris.Of(filePath), "local value = 1"),
 			TestContext.CancellationToken
 		);
 
@@ -67,13 +67,13 @@ public sealed class LanguageServerFeatureProviderFoldingRangeTests
 	}
 
 	[TestMethod]
-	public async Task GetFoldingRangesAsync_InvalidFilePath_ReturnsNullWithoutSending()
+	public async Task GetFoldingRangesAsync_ADocumentThatIsNoFile_ReturnsNullWithoutSending()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		IReadOnlyList<FoldingRange>? ranges = await provider.GetFoldingRangesAsync(
-			new FoldingRangeRequest(TestPaths.InvalidFile, "local value = 1"),
+			new FoldingRangeRequest(TestDocumentUris.NonFile, "local value = 1"),
 			TestContext.CancellationToken
 		);
 

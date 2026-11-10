@@ -191,7 +191,7 @@ drops every diagnostics payload. Semantic tokens need nothing from the language;
 them.
 
 Each request method accepts a language-feature request record and a `CancellationToken`. The record carries
-the document identifier (for this provider, a local file path), the current document text, and, for a
+the document URI (this provider serves `file` URIs), the current document text, and, for a
 position-scoped feature, a document offset, plus any feature-specific state. The synchronous reads return
 owned snapshots.
 
@@ -441,7 +441,7 @@ disposed after the provider stopped listening to it.
   to `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive). A language package
   compares the file-name parts it matches itself, such as extensions, with the platform policy (`Comparer` for
   dictionary keys, `Comparison` for string operations).
-- Document identity is the normalized path end to end. There is no document-to-root routing
+- A `file` document is identified by its normalized path end to end. There is no document-to-root routing
   layer; roots only shape the initialize payload and the watch supervisors.
 - A case-only rename refers to the same document under a case-insensitive path comparison; the provider
   must treat it as a no-op instead of closing and reopening.

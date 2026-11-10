@@ -52,20 +52,20 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Opens a document: cancels its pending update, then ensures the connection and synchronizes the open in the background.</summary>
-	internal void Open(string filePath, string content, string? documentId = null, long? hostVersion = null)
+	internal void Open(string filePath, string content, DocumentUri? documentUri = null, long? hostVersion = null)
 	{
 		_scheduler.CancelLatestUpdate(filePath);
 
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
 
-		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentId, hostVersion, filePath, content), $"Document open '{filePath}'");
+		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentUri, hostVersion, filePath, content), $"Document open '{filePath}'");
 	}
 
 	/// <summary>Synchronizes the latest content of a document in the background, coalescing it with the updates still pending for the path.</summary>
-	internal void Update(string filePath, string content, string? documentId = null, long? hostVersion = null)
+	internal void Update(string filePath, string content, DocumentUri? documentUri = null, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
-		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentId, hostVersion, filePath, content), $"Document change '{filePath}'");
+		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentUri, hostVersion, filePath, content), $"Document change '{filePath}'");
 	}
 
 	/// <summary>Closes a document: cancels its pending update, then releases one open lease in the background.</summary>
@@ -89,12 +89,12 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Renames a tracked document to a new path in the background.</summary>
-	internal void Rename(string oldFilePath, string newFilePath, string content, string? newDocumentId = null, long? hostVersion = null)
+	internal void Rename(string oldFilePath, string newFilePath, string content, DocumentUri? newDocumentUri = null, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(oldFilePath, newFilePath);
 
 		_context.ObserveBackgroundTask(
-			RenameDocumentAsync(reservation, oldFilePath, newFilePath, content, newDocumentId, hostVersion),
+			RenameDocumentAsync(reservation, oldFilePath, newFilePath, content, newDocumentUri, hostVersion),
 			$"Document rename '{oldFilePath}' to '{newFilePath}'"
 		);
 	}
@@ -106,11 +106,11 @@ internal sealed class MirroredDocumentSynchronizer
 		string content,
 		DocumentRequestLease requestLease,
 		CancellationToken cancellationToken,
-		string? documentId = null
+		DocumentUri? documentUri = null
 	)
 	{
 		DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
-				documentId,
+				documentUri,
 				hostVersion: null,
 				filePath,
 				content,
@@ -142,7 +142,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </remarks>
 	private async Task OpenDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
-		string? documentId,
+		DocumentUri? documentUri,
 		long? hostVersion,
 		string filePath,
 		string content
@@ -156,7 +156,7 @@ internal sealed class MirroredDocumentSynchronizer
 				return;
 
 			DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
-					documentId,
+					documentUri,
 					hostVersion,
 					filePath,
 					content,
@@ -175,7 +175,7 @@ internal sealed class MirroredDocumentSynchronizer
 				// A failed start still lets the open record itself locally unless the client is ready or a replay is pending: the
 				// start that made the previous attempt skip has settled, and the next replay carries the record.
 				result = await SynchronizeDocumentAsync(
-						documentId,
+						documentUri,
 						hostVersion,
 						filePath,
 						content,
@@ -197,12 +197,12 @@ internal sealed class MirroredDocumentSynchronizer
 
 	/// <summary>Ensures the connection outside the document's lane and then synchronizes the latest update.</summary>
 	/// <remarks>
-	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/> for why the connection is ensured
+	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri?, long?, string, string)"/> for why the connection is ensured
 	/// outside the lane.
 	/// </remarks>
 	private async Task UpdateDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
-		string? documentId,
+		DocumentUri? documentUri,
 		long? hostVersion,
 		string filePath,
 		string content
@@ -215,7 +215,7 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			await SynchronizeLatestDocumentAsync(reservation, documentId, hostVersion, filePath, content).ConfigureAwait(false);
+			await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, filePath, content).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -291,7 +291,7 @@ internal sealed class MirroredDocumentSynchronizer
 		string oldFilePath,
 		string newFilePath,
 		string content,
-		string? newDocumentId,
+		DocumentUri? newDocumentUri,
 		long? hostVersion
 	)
 	{
@@ -301,7 +301,7 @@ internal sealed class MirroredDocumentSynchronizer
 				return;
 
 			await _renamer
-				.RenameAsync(oldFilePath, newFilePath, content, cancellationToken: CancellationToken.None, newDocumentId, hostVersion)
+				.RenameAsync(oldFilePath, newFilePath, content, cancellationToken: CancellationToken.None, newDocumentUri, hostVersion)
 				.ConfigureAwait(false);
 		}
 		finally
@@ -342,7 +342,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </remarks>
 	private async Task<bool> SynchronizeLatestDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
-		string? documentId,
+		DocumentUri? documentUri,
 		long? hostVersion,
 		string filePath,
 		string content
@@ -367,7 +367,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 				token =>
 					SynchronizeDocumentInSlotAsync(
-						documentId,
+						documentUri,
 						hostVersion,
 						filePath,
 						content,
@@ -406,7 +406,7 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentAsync(
-		string? documentId,
+		DocumentUri? documentUri,
 		long? hostVersion,
 		string filePath,
 		string content,
@@ -431,7 +431,7 @@ internal sealed class MirroredDocumentSynchronizer
 			return await _scheduler
 				.EnqueuePerDocumentAsync(
 					filePath,
-					token => SynchronizeDocumentInSlotAsync(documentId, hostVersion, filePath, content, mode, requestLease, cancellationToken: token),
+					token => SynchronizeDocumentInSlotAsync(documentUri, hostVersion, filePath, content, mode, requestLease, cancellationToken: token),
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -468,10 +468,10 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </summary>
 	/// <remarks>
 	/// The operation must not start or restart the connection; the entry points ensure it before the operation runs
-	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/>).
+	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri?, long?, string, string)"/>).
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentInSlotAsync(
-		string? documentId,
+		DocumentUri? documentUri,
 		long? hostVersion,
 		string filePath,
 		string content,
@@ -484,7 +484,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		try
 		{
-			result = await SynchronizeDocumentCoreAsync(documentId, hostVersion, filePath, content, mode, requestLease, cancellationToken)
+			result = await SynchronizeDocumentCoreAsync(documentUri, hostVersion, filePath, content, mode, requestLease, cancellationToken)
 				.ConfigureAwait(false);
 		}
 		finally
@@ -532,7 +532,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </para>
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentCoreAsync(
-		string? documentId,
+		DocumentUri? documentUri,
 		long? hostVersion,
 		string filePath,
 		string content,
@@ -564,7 +564,7 @@ internal sealed class MirroredDocumentSynchronizer
 						leases: mode.Leases & DocumentLeaseKinds.Open,
 						includeChangeRange,
 						requestLease: null,
-						documentId,
+						documentUri,
 						hostVersion
 					)
 				);
@@ -585,7 +585,7 @@ internal sealed class MirroredDocumentSynchronizer
 			leases: mode.Leases,
 			includeChangeRange,
 			requestLease,
-			documentId,
+			documentUri,
 			hostVersion
 		);
 

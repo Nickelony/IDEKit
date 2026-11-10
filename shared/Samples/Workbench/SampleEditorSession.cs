@@ -100,7 +100,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 	/// <summary>Follows the document to the path a rename gave it, and the editor keeps its text, undo, scroll and folds.</summary>
 	/// <remarks>
-	/// The controllers of a language session serve one document id, so the session is rebuilt for the new path; a new extension also takes
+	/// The controllers of a language session serve one document URI, so the session is rebuilt for the new path; a new extension also takes
 	/// its own highlighting and editing rules.
 	/// </remarks>
 	internal void FollowRename(string documentId, SampleLanguageFeatures features)

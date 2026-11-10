@@ -35,8 +35,8 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// The lease object that receives the acquired request lease;
 	/// pass a fresh instance when, and only when, <see cref="DocumentLeaseKinds.Request"/> is set in <paramref name="leases"/>.
 	/// </param>
-	/// <param name="documentId">
-	/// The id the host supplied, or <see langword="null"/> when it equals <paramref name="normalizedFilePath"/>.
+	/// <param name="documentUri">
+	/// The URI the host supplied, or <see langword="null"/> when the document is named by <paramref name="normalizedFilePath"/>.
 	/// A new record takes it, and an existing record takes it when the synchronization acquires an open lease.
 	/// </param>
 	/// <param name="hostVersion">
@@ -62,7 +62,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 		DocumentLeaseKinds leases,
 		bool includeChangeRange,
 		DocumentRequestLease? requestLease,
-		string? documentId = null,
+		DocumentUri? documentUri = null,
 		long? hostVersion = null
 	)
 	{
@@ -113,7 +113,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 						OpenLeaseCount: acquireOpenLease ? 1 : 0,
 						RequestLeaseCount: acquireRequestLease ? 1 : 0,
 						LastAccessStamp: documents.NextAccessStamp(),
-						documentId,
+						documentUri,
 						hostVersion
 					)
 				);
@@ -129,8 +129,8 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 			{
 				documents.AcquireOpenLease(state);
 
-				if (documentId is not null)
-					state.AdoptDocumentId(documentId);
+				if (documentUri is not null)
+					state.AdoptDocumentUri(documentUri);
 			}
 
 			if (acquireRequestLease)

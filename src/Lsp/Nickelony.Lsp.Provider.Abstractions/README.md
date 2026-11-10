@@ -50,12 +50,11 @@ A language provider implements the same contract; see the
 
 ## Remarks
 
-- **Document identifiers are local file paths.** Pass fully qualified paths. Paths are compared with the
+- **Documents are named by `DocumentUri`.** The provider serves `file` URIs. It compares their paths with the
   provider's path comparison, which defaults to the platform's identity rules (case-insensitive on Windows and
   macOS, ordinal elsewhere).
-- **An identifier that cannot be normalized to a local file is ignored.** A relative path is such an identifier, because it
-  would resolve against the process working directory. The member becomes a no-op or returns its documented fallback,
-  and diagnostics published for non-file URIs are dropped.
+- **A URI that is no file is ignored.** The member becomes a no-op or returns its documented fallback, and
+  diagnostics published for non-file URIs are dropped.
 - **The supplied text is authoritative.** A request synchronizes the tracked document to the text on the
   request, so it works without a prior `OpenDocument`.
 - **The document members belong to `IDocumentSynchronizationTarget`.** The provider inherits `OpenDocument`,
@@ -71,8 +70,8 @@ A language provider implements the same contract; see the
   the protocol-free editor model owned by the `CodeKit` packages, and `LanguageServer*` names the lifecycle and
   capability types (`ILanguageServerFeatureProvider`, `LanguageServerFeatureProviderCapabilities`). A failure
   payload is named for what failed (`StartupFailure`, `WorkspaceFileWatchFailure`).
-- **Every document is named by a `DocumentId`.** Requests, location results and events use the same word. Each
-  language package fills it with the local file path.
+- **Every document is named by a `DocumentUri`.** Requests, location results and events use the same word. Each
+  language package serves `file` URIs.
 - **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
   `false` before the first successful start.
 - **Read the snapshot again after `CapabilitiesChanged`**, compare it with the last one read (snapshots with the same

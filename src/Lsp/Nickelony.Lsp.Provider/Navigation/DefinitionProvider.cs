@@ -14,7 +14,7 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Prov
 			return Task.FromResult<DefinitionLocation?>(null);
 
 		return pipeline.SendAsync(
-			filePath: request.DocumentId,
+			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<DefinitionResponse?, DefinitionLocation?>(
@@ -22,7 +22,7 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Prov
 				buildParameters: static (textDocument, position, _) => new TextDocumentPositionParams(textDocument, position),
 
 				parseResponse: (response, document) =>
-					RequestedDocumentIdReplacer.Replace(
+					RequestedDocumentUriReplacer.Replace(
 						DefinitionResponseParser.Parse(response, context.Options.FileUriAuthority),
 						document.NormalizedFilePath,
 						context.Options.PathComparison

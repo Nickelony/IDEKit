@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Folding;
+using Nickelony.Testing;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -14,7 +15,7 @@ public sealed class MarkdownHeadingFoldingProviderTests
 	private static async Task<IReadOnlyList<FoldingRange>> FoldsOfAsync(string text)
 	{
 		var provider = new MarkdownHeadingFoldingProvider();
-		IReadOnlyList<FoldingRange>? folds = await provider.GetFoldingRangesAsync(new FoldingRangeRequest("notes.md", text));
+		IReadOnlyList<FoldingRange>? folds = await provider.GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.Of("notes.md"), text));
 
 		Assert.IsNotNull(folds);
 		return folds;

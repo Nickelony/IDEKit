@@ -64,7 +64,7 @@ public sealed class WorkspaceEditApplier
 	{
 		IDocumentReader documents = _coordinator.Documents;
 		StringComparer comparer = documents.Options.PathComparison.Comparer;
-		List<string> documentIds = [.. edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentId).Distinct(comparer)];
+		List<string> documentIds = [.. edit.DocumentEdits.Select(documentEdit => StoreDocumentUri.ToDocumentId(documentEdit.DocumentUri)).Distinct(comparer)];
 		Dictionary<string, WorkspaceEditPlanIssue> issues = new(comparer);
 		Dictionary<string, long> publishedVersions = new(comparer);
 

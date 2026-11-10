@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
@@ -10,35 +11,31 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 /// </remarks>
 public sealed record SignatureHelpRequest
 {
-	/// <param name="documentId">
-	/// The identifier of the document the text belongs to. A language-server provider maps it to the document's file URI, and a local provider
-	/// may ignore it.
-	/// </param>
+	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <param name="caretOffset">The zero-based UTF-16 caret offset within that snapshot.</param>
 	/// <param name="context">The trigger context, or <see langword="null"/> when unavailable.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="caretOffset"/> is negative or greater than the length of <paramref name="documentText"/>.
 	/// </exception>
-	public SignatureHelpRequest(string documentId, string documentText, int caretOffset, SignatureHelpContext? context = null)
+	public SignatureHelpRequest(DocumentUri documentUri, string documentText, int caretOffset, SignatureHelpContext? context = null)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		TextOffsetValidation.ValidateOffset(documentText, offset: caretOffset, parameterName: nameof(caretOffset), offsetDescription: "caret");
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		DocumentText = documentText;
 		CaretOffset = caretOffset;
 		Context = context;
 	}
 
-	/// <summary>The identifier of the document the text belongs to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the text belongs to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The current document snapshot text.</summary>
 	public string DocumentText { get; }

@@ -17,7 +17,7 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<ReferenceLocation> references = await provider.GetReferencesAsync(
-			new ReferenceRequest(filePath, "local value = 1", 6),
+			new ReferenceRequest(TestDocumentUris.Of(filePath), "local value = 1", 6),
 			TestContext.CancellationToken
 		);
 
@@ -50,7 +50,7 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 		DefinitionLocation? definition = await provider.GetDefinitionAsync(filePath, "value", new TextPosition(0, 0));
 
 		Assert.IsNotNull(definition);
-		Assert.AreEqual(targetPath, definition.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), definition.DocumentUri!.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(4, 2), new TextPosition(4, 7)), definition.TargetRange);
 		Assert.IsNull(definition.SelectionRange);
 
@@ -76,14 +76,14 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 	}
 
 	[TestMethod]
-	public async Task GetDefinitionAsync_InvalidFilePath_ReturnsNullWithoutSending()
+	public async Task GetDefinitionAsync_ADocumentThatIsNoFile_ReturnsNullWithoutSending()
 	{
 		string workspaceRoot = TestPaths.Root;
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		DefinitionLocation? definition = await provider.GetDefinitionAsync(TestPaths.InvalidFile, "local value = 1", new TextPosition(0, 0));
+		DefinitionLocation? definition = await provider.GetDefinitionAsync(TestDocumentUris.NonFile.ToString(), "local value = 1", new TextPosition(0, 0));
 
 		Assert.IsNull(definition);
 		Assert.IsEmpty(client.GetSentMethodNames());
@@ -119,10 +119,10 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		IReadOnlyList<ReferenceLocation> references = await provider.GetReferencesAsync(new ReferenceRequest(filePath, "value", 0));
+		IReadOnlyList<ReferenceLocation> references = await provider.GetReferencesAsync(new ReferenceRequest(TestDocumentUris.Of(filePath), "value", 0));
 
 		Assert.HasCount(1, references);
-		Assert.AreEqual(targetPath, references[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), references[0].DocumentUri.ToString());
 		Assert.AreEqual(new TextPosition(2, 4), references[0].Range.Start);
 
 		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/references"], client.GetSentMethodNames());
@@ -138,7 +138,7 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		await provider.GetReferencesAsync(new ReferenceRequest(filePath, "value", 0));
+		await provider.GetReferencesAsync(new ReferenceRequest(TestDocumentUris.Of(filePath), "value", 0));
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/references");
 
@@ -156,7 +156,7 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		await provider.GetReferencesAsync(
-			new ReferenceRequest(documentId: filePath, documentText: "value", symbolOffset: 0, includeDeclaration: false)
+			new ReferenceRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "value", symbolOffset: 0, includeDeclaration: false)
 		);
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/references");

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -39,7 +40,7 @@ public sealed class HoverPresenterScenarioTests
 
 			hooks: new HoverControllerHooks
 			{
-				BuildRequest = static offset => new HoverRequest("scenario.lua", Text, offset),
+				BuildRequest = static offset => new HoverRequest(TestDocumentUris.Of("scenario.lua"), Text, offset),
 				ShowHover = presenter.Show,
 			},
 

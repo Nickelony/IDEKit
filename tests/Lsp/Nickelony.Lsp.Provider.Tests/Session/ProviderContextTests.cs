@@ -34,36 +34,35 @@ public sealed partial class ProviderContextTests
 	}
 
 	[TestMethod]
-	public void TryNormalizeDocumentEntryPath_WithAUsablePath_ReturnsTheNormalizedPathWithoutLogging()
+	public void TryGetDocumentEntryPath_WithAFileUri_ReturnsTheNormalizedPathWithoutLogging()
 	{
 		using var logger = new RecordingLogger();
 		ProviderContext context = TestProviderContext.Create(client: null, logger);
 
-		bool normalized = context.TryNormalizeDocumentEntryPath(UnnormalizedScriptPath, "open", out string? normalizedFilePath);
+		bool usable = context.TryGetDocumentEntryPath(DocumentUri.FromLocalPath(UnnormalizedScriptPath), "open", out string? normalizedFilePath);
 
-		Assert.IsTrue(normalized);
+		Assert.IsTrue(usable);
 		Assert.AreEqual(TestPaths.Script("a.test"), normalizedFilePath);
 		Assert.IsEmpty(logger.Entries);
 	}
 
 	[TestMethod]
-	[DataRow("relative.test")]
-	[DataRow("")]
-	[DataRow("   ")]
-	public void TryNormalizeDocumentEntryPath_WithAnUnusablePath_ReturnsFalseAndLogsItWithTheOperationAtDebugLevel(string path)
+	[DataRow("untitled:Untitled-1")]
+	[DataRow("git:/repo/a.test?ref=main")]
+	public void TryGetDocumentEntryPath_WithAUriThatIsNoFile_ReturnsFalseAndLogsItWithTheOperationAtDebugLevel(string uri)
 	{
 		using var logger = new RecordingLogger();
 		ProviderContext context = TestProviderContext.Create(client: null, logger);
 
-		bool normalized = context.TryNormalizeDocumentEntryPath(path, "open", out _);
+		bool usable = context.TryGetDocumentEntryPath(TestDocumentUris.Of(uri), "open", out _);
 
-		Assert.IsFalse(normalized);
+		Assert.IsFalse(usable);
 
 		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries);
 
 		Assert.AreEqual(LogLevel.Debug, entry.Level);
-		Assert.Contains("Test open ignored the path", entry.Message);
-		Assert.Contains($"'{path}'", entry.Message);
+		Assert.Contains("Test open ignored the document", entry.Message);
+		Assert.Contains($"'{uri}'", entry.Message);
 	}
 
 	[TestMethod]

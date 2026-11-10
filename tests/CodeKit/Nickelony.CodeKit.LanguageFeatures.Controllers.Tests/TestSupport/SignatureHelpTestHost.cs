@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -15,7 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 internal sealed class SignatureHelpTestHost : ISignatureHelpProvider, IDisposable
 {
 	/// <summary>The document identifier the requests the host builds carry.</summary>
-	public const string DocumentId = "signature-test.lua";
+	public static readonly DocumentUri DocumentUri = TestDocumentUris.Of("signature-test.lua");
 
 	/// <summary>The document text of the request; its length bounds the offsets a request can address.</summary>
 	public static readonly string DocumentText = new('x', 100);
@@ -55,7 +57,7 @@ internal sealed class SignatureHelpTestHost : ISignatureHelpProvider, IDisposabl
 
 	/// <summary>Holds the request builder, which defaults to a request for the host document that carries the context.</summary>
 	public Func<int, SignatureHelpContext, SignatureHelpRequest?> BuildRequest { get; set; } =
-		static (offset, context) => new SignatureHelpRequest(DocumentId, DocumentText, caretOffset: offset, context);
+		static (offset, context) => new SignatureHelpRequest(DocumentUri, DocumentText, caretOffset: offset, context);
 
 	/// <summary>Holds the provider behavior, which defaults to a <see langword="null"/> result.</summary>
 	public Func<int, SignatureHelpContext, CancellationToken, Task<SignatureHelpInformation?>> RequestSignatureHelpAsync { get; set; } =

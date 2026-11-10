@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -19,7 +20,7 @@ internal sealed class TrailingWhitespaceCodeActionProvider : ICodeActionProvider
 			return Task.FromResult<IReadOnlyList<CodeAction>>([]);
 
 		var range = new TextPositionRange(new TextPosition(start.Line, trimmed.Length), new TextPosition(start.Line, line.Length));
-		var edit = new WorkspaceEdit([new TextDocumentEdit(request.DocumentId, [new TextEdit(range, string.Empty)])]);
+		var edit = new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, [new TextEdit(range, string.Empty)])]);
 
 		return Task.FromResult<IReadOnlyList<CodeAction>>([
 			new CodeAction(title: "Trim trailing whitespace", edit, kind: "quickfix", isPreferred: true),

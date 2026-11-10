@@ -59,7 +59,7 @@ public sealed class LuaLanguageServerProfileFactoryDiagnosticMappingTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using var provider = LanguageServerFeatureProvider.Create(LuaLanguageServerProfileFactory.Create(), [TestPaths.Root], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		// The provider tracks the document at version 1, so the published diagnostics map against its content.
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
@@ -72,6 +72,6 @@ public sealed class LuaLanguageServerProfileFactoryDiagnosticMappingTests
 			)
 		);
 
-		return provider.GetDiagnostics(filePath);
+		return provider.GetDiagnostics(TestDocumentUris.Of(filePath));
 	}
 }

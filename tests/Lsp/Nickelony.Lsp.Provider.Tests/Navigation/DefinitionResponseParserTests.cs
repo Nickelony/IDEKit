@@ -32,7 +32,7 @@ public sealed class DefinitionResponseParserTests
 		);
 
 		Assert.IsNotNull(location);
-		Assert.AreEqual(firstPath, location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(firstPath).ToString(), location.DocumentUri!.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 4), new TextPosition(2, 10)), location.TargetRange);
 		Assert.IsNull(location.SelectionRange);
 	}
@@ -53,7 +53,7 @@ public sealed class DefinitionResponseParserTests
 		);
 
 		Assert.IsNotNull(location);
-		Assert.AreEqual(targetPath, location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), location.DocumentUri!.ToString());
 
 		// A location link without a distinct target range uses the selection range as the target.
 		var expectedRange = new TextPositionRange(new TextPosition(4, 2), new TextPosition(4, 9));
@@ -79,7 +79,7 @@ public sealed class DefinitionResponseParserTests
 		);
 
 		Assert.IsNotNull(location);
-		Assert.AreEqual(targetPath, location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), location.DocumentUri!.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(4, 0), new TextPosition(8, 3)), location.TargetRange);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(4, 2), new TextPosition(4, 9)), location.SelectionRange);
 	}
@@ -111,7 +111,7 @@ public sealed class DefinitionResponseParserTests
 		);
 
 		Assert.IsNotNull(location);
-		Assert.AreEqual(localPath, location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(localPath).ToString(), location.DocumentUri!.ToString());
 	}
 
 	[TestMethod]
@@ -138,7 +138,7 @@ public sealed class DefinitionResponseParserTests
 		);
 
 		Assert.IsNotNull(location);
-		Assert.AreEqual(localPath, location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(localPath).ToString(), location.DocumentUri!.ToString());
 	}
 
 	[TestMethod]

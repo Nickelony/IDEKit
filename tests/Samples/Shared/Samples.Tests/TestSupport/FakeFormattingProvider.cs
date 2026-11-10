@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.Toolkit.LocalPaths;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -25,6 +26,6 @@ internal sealed class FakeFormattingProvider : IFormattingProvider
 				edits.Add(new TextEdit(new(new(line, trimmed), new(line, lines[line].Length)), string.Empty));
 		}
 
-		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit([new TextDocumentEdit(request.DocumentId, edits)]));
+		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, edits)]));
 	}
 }

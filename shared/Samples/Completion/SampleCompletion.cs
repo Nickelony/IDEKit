@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -28,7 +29,7 @@ internal sealed class SampleCompletion : IDisposable
 
 	/// <param name="editor">The editor whose completion window the presenter shows.</param>
 	/// <param name="provider">Answers the completion requests, and names its trigger characters.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="codeSyntax">
 	/// Tells code from comments and strings, where a typed letter opens no window, or <see langword="null"/> to open it after any letter.
 	/// </param>
@@ -37,7 +38,7 @@ internal sealed class SampleCompletion : IDisposable
 	internal SampleCompletion(
 		TextEditor editor,
 		ICompletionProvider provider,
-		string documentId,
+		DocumentUri documentUri,
 		CommentSyntax? codeSyntax,
 		SampleTheme theme,
 		ILogger? logger = null
@@ -72,7 +73,7 @@ internal sealed class SampleCompletion : IDisposable
 
 		Controller = CompletionControllerFactory.Create(
 			textArea: editor.TextArea,
-			documentId,
+			documentUri,
 			provider,
 			Presenter,
 			hooks: new CompletionControllerHooks { ScopeAt = _scopes is null ? null : _scopes.ScopeAt },

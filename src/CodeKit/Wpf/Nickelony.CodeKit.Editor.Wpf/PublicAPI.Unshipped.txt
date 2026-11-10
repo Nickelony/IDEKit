@@ -57,6 +57,12 @@ Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.TryApply(Nickelony.Cod
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.Version.get -> long
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorLineTerminatorExtensions
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ChevronPen.get -> System.Windows.Media.Pen!
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ChevronPen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingChevronMargin() -> void
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingManager.get -> ICSharpCode.AvalonEdit.Folding.FoldingManager?
+Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingManager.set -> void
 Nickelony.CodeKit.Editor.Wpf.Formatting.DocumentFormatterService
 Nickelony.CodeKit.Editor.Wpf.Formatting.DocumentFormatterService.ApplyEdits(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 Nickelony.CodeKit.Editor.Wpf.Formatting.DocumentFormatterService.DocumentFormatterService() -> void
@@ -73,12 +79,6 @@ Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.NamedHighl
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Properties.get -> System.Collections.Generic.IDictionary<string!, string!>!
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> void
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RuleSetChanged -> System.EventHandler?
-Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin
-Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ChevronPen.get -> System.Windows.Media.Pen!
-Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ChevronPen.set -> void
-Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingChevronMargin() -> void
-Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingManager.get -> ICSharpCode.AvalonEdit.Folding.FoldingManager?
-Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingManager.set -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Draw(ICSharpCode.AvalonEdit.Rendering.TextView! textView, System.Windows.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.IndentationGuideRenderer() -> void
@@ -222,8 +222,8 @@ static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ReplaceL
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.SelectLine(this ICSharpCode.AvalonEdit.TextEditor! textEditor, ICSharpCode.AvalonEdit.Document.DocumentLine! line) -> void
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.TryReplaceFirstMatchingLine(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Func<string!, string?>! replacementSelector, Nickelony.CodeKit.Text.Editing.LineScrollingMode scrollToLine = Nickelony.CodeKit.Text.Editing.LineScrollingMode.ScrollToLine, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorLineTerminatorExtensions.ConvertLineTerminators(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.LineTerminatorStyle style, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
-static Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition!
 static Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.SampleChevronPen.get -> System.Windows.Media.Pen!
+static Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition!
 static Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.SamplePen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ConvertIndentationToSpaces(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ConvertIndentationToTabs(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
@@ -235,8 +235,8 @@ static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.RejectNullVa
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToBrush(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> System.Windows.Media.SolidColorBrush!
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToColor(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> System.Windows.Media.Color
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.ApplyLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.Editor.Navigation.NavigationLocation location, Nickelony.CodeKit.Editor.Navigation.EditorFocusMode focus = Nickelony.CodeKit.Editor.Navigation.EditorFocusMode.Focus) -> void
-static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.CreateCaretLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, string? documentId, ICSharpCode.AvalonEdit.Document.TextLocation position) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
-static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.CreateRangeLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, string? documentId, ICSharpCode.AvalonEdit.Document.TextLocation start, ICSharpCode.AvalonEdit.Document.TextLocation end) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.CreateCaretLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, ICSharpCode.AvalonEdit.Document.TextLocation position) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.CreateRangeLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, ICSharpCode.AvalonEdit.Document.TextLocation start, ICSharpCode.AvalonEdit.Document.TextLocation end) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.GetWordFromOffset(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy? policy = null) -> string?
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.TryGetOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.TryGetTextOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool

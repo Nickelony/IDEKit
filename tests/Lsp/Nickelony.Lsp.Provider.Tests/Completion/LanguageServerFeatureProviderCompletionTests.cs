@@ -52,7 +52,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -108,7 +108,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -171,7 +171,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -210,7 +210,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -259,7 +259,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "loc", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "loc", 3),
 			TestContext.CancellationToken
 		);
 
@@ -287,7 +287,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(documentId: filePath, documentText: "spawn.", caretOffset: 6, context: CompletionContext.ForCharacter('.')),
+			new CompletionRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "spawn.", caretOffset: 6, context: CompletionContext.ForCharacter('.')),
 			TestContext.CancellationToken
 		);
 
@@ -315,7 +315,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		// Offset 21 is the fourth character of the third line: two seven-character lines and their CRLF terminators come first.
-		await provider.GetCompletionItemsAsync(new CompletionRequest(filePath, "local a\r\nlocal b\r\nspawn", 21), TestContext.CancellationToken);
+		await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), "local a\r\nlocal b\r\nspawn", 21), TestContext.CancellationToken);
 
 		JsonElement position = client.GetLastRequestParameters("textDocument/completion").GetProperty("position");
 
@@ -336,7 +336,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		await provider.GetCompletionItemsAsync(new CompletionRequest(filePath, "loc", 3), TestContext.CancellationToken);
+		await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), "loc", 3), TestContext.CancellationToken);
 
 		JsonElement context = client.GetLastRequestParameters("textDocument/completion").GetProperty("context");
 
@@ -359,7 +359,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		await provider.GetCompletionItemsAsync(
-			new CompletionRequest(documentId: filePath, documentText: "loc ", caretOffset: 4, context: CompletionContext.ForCharacter(' ')),
+			new CompletionRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "loc ", caretOffset: 4, context: CompletionContext.ForCharacter(' ')),
 			TestContext.CancellationToken
 		);
 
@@ -371,7 +371,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 	}
 
 	[TestMethod]
-	public async Task GetCompletionItemsAsync_InvalidFilePath_ReturnsEmptyWithoutSending()
+	public async Task GetCompletionItemsAsync_ADocumentThatIsNoFile_ReturnsEmptyWithoutSending()
 	{
 		string workspaceRoot = TestPaths.Root;
 
@@ -379,7 +379,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(TestPaths.InvalidFile, "local value = 1", 0),
+			new CompletionRequest(TestDocumentUris.NonFile, "local value = 1", 0),
 			TestContext.CancellationToken
 		);
 
@@ -402,7 +402,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -441,7 +441,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -477,7 +477,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -511,7 +511,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -578,7 +578,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -626,7 +626,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -634,7 +634,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 
 		// The document moves on before the resolve completes: the resolved payload's offsets do not describe
 		// the current text, so the edit fields are dropped while the content fields are still adopted.
-		provider.UpdateDocument(filePath, "spa.");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "spa.");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
 		CompletionItem resolvedItem = await items[0].ResolveAsync(TestContext.CancellationToken);
@@ -680,7 +680,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(TestPaths.Script("test.test"), "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "spa", 3),
 			TestContext.CancellationToken
 		);
 
@@ -727,7 +727,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(TestPaths.Script("test.test"), "spa", 3),
+			new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "spa", 3),
 			TestContext.CancellationToken
 		);
 

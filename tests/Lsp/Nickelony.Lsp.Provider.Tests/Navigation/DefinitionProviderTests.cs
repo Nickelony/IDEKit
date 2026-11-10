@@ -14,7 +14,7 @@ public sealed class DefinitionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(TestPaths.Script("a.lua"), Document, symbolName: "a"),
+			new DefinitionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, symbolName: "a"),
 			CancellationToken.None
 		);
 
@@ -28,7 +28,7 @@ public sealed class DefinitionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
 
@@ -45,7 +45,7 @@ public sealed class DefinitionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
 
@@ -78,12 +78,12 @@ public sealed class DefinitionProviderTests
 			pipeline,
 			TestProviderContext.Create(client: null, options: options)
 		).GetDefinitionAsync(
-			new DefinitionRequest(documentId: path, documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(documentUri: TestDocumentUris.Of(path), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
 
 		Assert.IsNotNull(location);
-		Assert.IsNull(location.DocumentId);
+		Assert.IsNull(location.DocumentUri);
 		Assert.AreEqual(new TextPosition(0, 6), location.NavigationStart);
 	}
 
@@ -105,13 +105,13 @@ public sealed class DefinitionProviderTests
 		};
 
 		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(documentId: unnormalizedPath, documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(documentUri: TestDocumentUris.Of(unnormalizedPath), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
 
 		// The pipeline hands the normalized path of the request, so the definition in the requested document names no document.
 		Assert.IsNotNull(location);
-		Assert.IsNull(location.DocumentId);
+		Assert.IsNull(location.DocumentUri);
 	}
 
 	[TestMethod]
@@ -131,10 +131,10 @@ public sealed class DefinitionProviderTests
 		};
 
 		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
 
-		Assert.AreEqual(otherPath, location?.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(otherPath).ToString(), location?.DocumentUri!.ToString());
 	}
 }

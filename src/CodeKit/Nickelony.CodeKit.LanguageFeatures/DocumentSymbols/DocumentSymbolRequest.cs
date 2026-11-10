@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
 /// <summary>Describes a document-symbol request against an immutable document snapshot.</summary>
@@ -8,30 +10,26 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 /// </remarks>
 public sealed record DocumentSymbolRequest
 {
-	/// <param name="documentId">
-	/// The identifier of the document the text belongs to. A language-server provider maps it to the document's file URI, and a local provider
-	/// may ignore it.
-	/// </param>
+	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <param name="filterText">The filter text that narrows symbols; a blank value keeps every symbol.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/>, <paramref name="documentText"/> or <paramref name="filterText"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="filterText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
-	public DocumentSymbolRequest(string documentId, string documentText, string filterText)
+	public DocumentSymbolRequest(DocumentUri documentUri, string documentText, string filterText)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(documentText);
 		ArgumentNullException.ThrowIfNull(filterText);
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		DocumentText = documentText;
 		FilterText = filterText;
 	}
 
-	/// <summary>The identifier of the document the text belongs to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the text belongs to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The current document snapshot text.</summary>
 	public string DocumentText { get; }

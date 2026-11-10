@@ -13,4 +13,4 @@ namespace Nickelony.Lsp.Provider;
 /// and not against the text the host showed the user. It compares <paramref name="ConnectionGeneration"/> with the active one, because a restarted
 /// server never minted the <c>data</c>.
 /// </remarks>
-internal sealed record CodeActionOffer(CodeActionPayload Payload, string DocumentId, string DocumentText, long ConnectionGeneration);
+internal sealed record CodeActionOffer(CodeActionPayload Payload, DocumentUri DocumentUri, string DocumentText, long ConnectionGeneration);

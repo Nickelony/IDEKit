@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
@@ -26,28 +27,28 @@ namespace Nickelony.Samples;
 internal sealed class SampleCodeActions : IDisposable
 {
 	private readonly TextEditor _editor;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly Func<WorkspaceEdit, Task> _applyEditAsync;
 	private readonly CodeActionController _controller;
 	private readonly CodeActionPresenter _presenter;
 
 	/// <param name="editor">The editor whose selection the actions apply to.</param>
 	/// <param name="provider">Answers the code-action requests.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="applyEditAsync">Applies an action's edit to every document it names.</param>
 	/// <param name="theme">The look of the menu.</param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
 	internal SampleCodeActions(
 		TextEditor editor,
 		ICodeActionProvider provider,
-		string documentId,
+		DocumentUri documentUri,
 		Func<WorkspaceEdit, Task> applyEditAsync,
 		SampleTheme theme,
 		ILogger? logger = null
 	)
 	{
 		_editor = editor;
-		_documentId = documentId;
+		_documentUri = documentUri;
 		_applyEditAsync = applyEditAsync;
 
 		_controller = CodeActionControllerFactory.Create(
@@ -89,7 +90,7 @@ internal sealed class SampleCodeActions : IDisposable
 		};
 	}
 
-	private CodeActionRequest BuildRequest(CodeActionSelection selection) => new(_documentId, selection.GetText(), selection.Range);
+	private CodeActionRequest BuildRequest(CodeActionSelection selection) => new(_documentUri, selection.GetText(), selection.Range);
 
 	private Task ApplyAsync(CodeAction action, CancellationToken cancellationToken) =>
 		action.Edit is { } edit ? _applyEditAsync(edit) : Task.CompletedTask;

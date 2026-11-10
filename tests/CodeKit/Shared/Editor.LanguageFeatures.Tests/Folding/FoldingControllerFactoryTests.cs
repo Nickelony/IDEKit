@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -32,7 +34,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 [STATestClass]
 public sealed class FoldingControllerFactoryTests
 {
-	private const string DocumentId = "folding-factory.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("folding-factory.lua");
 
 	// Lines 0 to 2 and 4 to 6 hold a function each; the folds start at offsets 12 and 48 and end at offsets 23 and 59.
 	private const string Text = "function f()\n  body\nend\nlocal x = 1\nfunction g()\n  body\nend\n";
@@ -48,7 +50,7 @@ public sealed class FoldingControllerFactoryTests
 
 	private static FoldingController Create(TextEditor editor, FunctionBlockProvider provider, Action<FoldingChevronMargin>? configureMargin = null)
 	{
-		return FoldingControllerFactory.Create(textArea: editor.TextArea, DocumentId, provider, configureMargin, options: s_fastOptions);
+		return FoldingControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, configureMargin, options: s_fastOptions);
 	}
 
 	[TestMethod]
@@ -289,9 +291,9 @@ public sealed class FoldingControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor(Text);
 		var provider = new FunctionBlockProvider();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => FoldingControllerFactory.Create(textArea: null!, DocumentId, provider));
-		Assert.ThrowsExactly<ArgumentNullException>(() => FoldingControllerFactory.Create(editor.TextArea, DocumentId, provider: null!));
-		Assert.ThrowsExactly<ArgumentException>(() => FoldingControllerFactory.Create(editor.TextArea, documentId: " ", provider));
+		Assert.ThrowsExactly<ArgumentNullException>(() => FoldingControllerFactory.Create(textArea: null!, DocumentUri, provider));
+		Assert.ThrowsExactly<ArgumentNullException>(() => FoldingControllerFactory.Create(editor.TextArea, DocumentUri, provider: null!));
+		Assert.ThrowsExactly<ArgumentException>(() => FoldingControllerFactory.Create(editor.TextArea, documentUri: TestDocumentUris.Of(" "), provider));
 
 		Assert.IsNull(ManagerOf(editor));
 	}

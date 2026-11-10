@@ -22,6 +22,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
+		<Compile Include="..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<!-- The shared sample tests: one body compiled into the WPF and the Avalonia suites, with the namespace and the engine usings selected by the AVALONIAEDIT define. -->
 		<Compile Include="..\Shared\Samples.Tests\**\*.cs" LinkBase="." />

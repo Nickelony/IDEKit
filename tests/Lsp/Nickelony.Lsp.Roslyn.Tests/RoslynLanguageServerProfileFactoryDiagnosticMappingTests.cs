@@ -72,13 +72,13 @@ public sealed class RoslynLanguageServerProfileFactoryDiagnosticMappingTests
 					: null
 			);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
 		// The pulled report flows through the same mapping as a pushed one.
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(filePath).Count == 1, TestPolling.DefaultTimeout).ConfigureAwait(false)
+			await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Count == 1, TestPolling.DefaultTimeout).ConfigureAwait(false)
 		);
 
-		return provider.GetDiagnostics(filePath);
+		return provider.GetDiagnostics(TestDocumentUris.Of(filePath));
 	}
 }

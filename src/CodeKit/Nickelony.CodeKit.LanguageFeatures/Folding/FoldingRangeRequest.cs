@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 
 /// <summary>Describes a folding-range request against an immutable document snapshot.</summary>
@@ -7,26 +9,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 /// </remarks>
 public sealed record FoldingRangeRequest
 {
-	/// <param name="documentId">
-	/// The identifier of the document the text belongs to. A language-server provider maps it to the document's file URI, and a local provider
-	/// may ignore it.
-	/// </param>
+	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
-	public FoldingRangeRequest(string documentId, string documentText)
+	public FoldingRangeRequest(DocumentUri documentUri, string documentText)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		DocumentText = documentText;
 	}
 
-	/// <summary>The identifier of the document the text belongs to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the text belongs to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The current document snapshot text.</summary>
 	public string DocumentText { get; }

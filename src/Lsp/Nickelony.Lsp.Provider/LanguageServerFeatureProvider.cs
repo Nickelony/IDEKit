@@ -10,10 +10,9 @@ namespace Nickelony.Lsp.Provider;
 /// the client to push the settings. A profile that supplies a diagnostic-mapping policy exposes diagnostics, and a profile without one exposes none.
 /// </para>
 /// <para>
-/// A <see cref="DiagnosticsUpdated"/> or <see cref="SemanticTokensUpdated"/> event names its document by the id the host last
+/// A <see cref="DiagnosticsUpdated"/> or <see cref="SemanticTokensUpdated"/> event names its document by the URI the host last
 /// opened or renamed it with, matched under <see cref="LanguageServerFeatureProviderOptions.PathComparison"/>; a document tracked only for a request
-/// or an update keeps the id that call carried. A host that compares ids ordinally therefore finds its own document however the server spells
-/// the URI.
+/// or an update keeps the URI that call carried. A host that compares URIs therefore finds its own document however the server spells the URI.
 /// </para>
 /// <para>
 /// No profile delegate runs during construction; each runs lazily on the thread that triggers it, including connection,
@@ -301,9 +300,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// a version that no document text holds and an applier that checks versions refuses it.
 	/// </para>
 	/// </remarks>
-	public void OpenDocument(string documentId, string documentText, long? documentVersion = null)
+	public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		ThrowIfReservedDocumentVersion(documentVersion);
@@ -311,10 +310,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed)
 			return;
 
-		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document open", out string? normalizedFilePath))
+		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document open", out string? normalizedFilePath))
 			return;
 
-		Composition.Synchronizer.Open(filePath: normalizedFilePath, content: documentText, documentId, hostVersion: documentVersion);
+		Composition.Synchronizer.Open(filePath: normalizedFilePath, content: documentText, documentUri, hostVersion: documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -335,9 +334,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// and nothing is sent, so the next operation that supplies document content (every request does) re-establishes the change.
 	/// </para>
 	/// </remarks>
-	public void UpdateDocument(string documentId, string documentText, long? documentVersion = null)
+	public void UpdateDocument(DocumentUri documentUri, string documentText, long? documentVersion = null)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		ThrowIfReservedDocumentVersion(documentVersion);
@@ -345,10 +344,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed)
 			return;
 
-		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document update", out string? normalizedFilePath))
+		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document update", out string? normalizedFilePath))
 			return;
 
-		Composition.Synchronizer.Update(filePath: normalizedFilePath, content: documentText, documentId, hostVersion: documentVersion);
+		Composition.Synchronizer.Update(filePath: normalizedFilePath, content: documentText, documentUri, hostVersion: documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -365,14 +364,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// own the ordering rules.
 	/// </para>
 	/// </remarks>
-	public void CloseDocument(string documentId)
+	public void CloseDocument(DocumentUri documentUri)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		if (IsDisposed || _client is null)
 			return;
 
-		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document close", out string? normalizedFilePath))
+		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document close", out string? normalizedFilePath))
 			return;
 
 		Composition.Synchronizer.Close(normalizedFilePath);
@@ -387,14 +386,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// is ready sends nothing. A save never starts the connection and does not refresh semantic tokens or diagnostics, because it changes no text.
 	/// </para>
 	/// </remarks>
-	public void SaveDocument(string documentId)
+	public void SaveDocument(DocumentUri documentUri)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		if (IsDisposed || _client is null)
 			return;
 
-		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document save", out string? normalizedFilePath))
+		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document save", out string? normalizedFilePath))
 			return;
 
 		Composition.Synchronizer.Save(normalizedFilePath);
@@ -419,10 +418,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// own these ordering rules.
 	/// </para>
 	/// </remarks>
-	public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null)
+	public void RenameDocument(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, string documentText, long? documentVersion = null)
 	{
-		ArgumentNullException.ThrowIfNull(oldDocumentId);
-		ArgumentNullException.ThrowIfNull(newDocumentId);
+		ArgumentNullException.ThrowIfNull(oldDocumentUri);
+		ArgumentNullException.ThrowIfNull(newDocumentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		ThrowIfReservedDocumentVersion(documentVersion);
@@ -430,10 +429,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed)
 			return;
 
-		if (!Composition.Context.TryNormalizeDocumentEntryPath(oldDocumentId, "Document rename", out string? normalizedOldFilePath))
+		if (!Composition.Context.TryGetDocumentEntryPath(oldDocumentUri, "Document rename", out string? normalizedOldFilePath))
 			return;
 
-		if (!Composition.Context.TryNormalizeDocumentEntryPath(newDocumentId, "Document rename", out string? normalizedNewFilePath))
+		if (!Composition.Context.TryGetDocumentEntryPath(newDocumentUri, "Document rename", out string? normalizedNewFilePath))
 			return;
 
 		// A case-only rename refers to the same document on case-insensitive file systems, so it stays a no-op
@@ -445,7 +444,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			oldFilePath: normalizedOldFilePath,
 			newFilePath: normalizedNewFilePath,
 			content: documentText,
-			newDocumentId,
+			newDocumentUri,
 			hostVersion: documentVersion
 		);
 	}

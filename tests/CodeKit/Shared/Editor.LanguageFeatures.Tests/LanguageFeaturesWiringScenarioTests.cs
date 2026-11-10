@@ -19,6 +19,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -76,7 +77,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 
 		using CompletionController completionController = CompletionControllerFactory.Create(
 			textArea: editor.TextArea,
-			documentId: "sample.txt",
+			documentUri: TestDocumentUris.Of("sample.txt"),
 			provider,
 			presenter: completion
 		);
@@ -96,7 +97,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 					Diagnostic = null,
 				},
 
-				BuildRequest = offset => new HoverRequest("sample.txt", editor.Text, offset),
+				BuildRequest = offset => new HoverRequest(TestDocumentUris.Of("sample.txt"), editor.Text, offset),
 				ShowHover = (hoverInfo, diagnosticInfo, _) => { },
 			}
 		);
@@ -107,7 +108,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 
 			new SignatureHelpControllerHooks(
 				BuildRequest: (offset, context) =>
-					new SignatureHelpRequest(documentId: "sample.txt", documentText: editor.Text, caretOffset: offset, context),
+					new SignatureHelpRequest(documentUri: TestDocumentUris.Of("sample.txt"), documentText: editor.Text, caretOffset: offset, context),
 
 				ShowSignatureHelp: static (_, _) => { },
 				DismissSignatureHelp: static () => { }
@@ -135,7 +136,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		using (
 			DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
 				textArea: editor.TextArea,
-				documentId: "sample.txt",
+				documentUri: TestDocumentUris.Of("sample.txt"),
 				provider,
 				source: null
 			)
@@ -199,7 +200,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 
 		CompletionController controller = CompletionControllerFactory.Create(
 			textArea: editor.TextArea,
-			documentId: "sample.txt",
+			documentUri: TestDocumentUris.Of("sample.txt"),
 			provider,
 			presenter: completion,
 			options: options

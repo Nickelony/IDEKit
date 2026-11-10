@@ -7,6 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -356,7 +357,7 @@ public sealed class HoverControllerFactoryTests
 			hooks: new HoverControllerHooks
 			{
 				BuildDecision = static _ => CreateState() with { RequestOffset = 3 },
-				BuildRequest = static offset => new HoverRequest("factory-test.lua", "sample", offset),
+				BuildRequest = static offset => new HoverRequest(TestDocumentUris.Of("factory-test.lua"), "sample", offset),
 				ResolveRequestOffset = static _ => 3,
 				ShowHover = (hoverInfo, diagnosticInfo, _) => displays.Add((hoverInfo, diagnosticInfo)),
 			},
@@ -407,7 +408,7 @@ public sealed class HoverControllerFactoryTests
 		return new HoverControllerHooks
 		{
 			BuildDecision = static _ => CreateState(),
-			BuildRequest = static offset => new HoverRequest("factory-test.lua", "sample", offset),
+			BuildRequest = static offset => new HoverRequest(TestDocumentUris.Of("factory-test.lua"), "sample", offset),
 			ShowHover = (hoverInfo, diagnosticInfo, _) => displays.Add((hoverInfo, diagnosticInfo)),
 		};
 	}

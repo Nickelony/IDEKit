@@ -59,12 +59,12 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	}
 
 	/// <inheritdoc/>
-	public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId)
+	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)
 			return [];
 
-		if (!_context.TryNormalizeDocumentEntryPath(documentId, "Diagnostics read", out string? normalizedFilePath))
+		if (!_context.TryGetDocumentEntryPath(documentUri, "Diagnostics read", out string? normalizedFilePath))
 			return [];
 
 		return _context.Documents.GetDiagnostics(normalizedFilePath);
@@ -82,7 +82,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new path.</summary>
 	/// <param name="filePath">The normalized path the document is renamed to.</param>
 	public void RaiseUpdatedForRename(string filePath) =>
-		_events.RaiseDiagnosticsUpdated(_context.Documents.GetDocumentId(filePath), _context.Documents.GetDiagnostics(filePath));
+		_events.RaiseDiagnosticsUpdated(_context.Documents.GetDocumentUri(filePath), _context.Documents.GetDiagnostics(filePath));
 
 	/// <summary>Cancels the in-flight pull for one document path and drops the result id threaded for it.</summary>
 	/// <param name="filePath">The normalized document path.</param>
@@ -126,7 +126,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		if (_context.Disposal.IsDisposed || diagnostics is null)
 			return;
 
-		_events.RaiseDiagnosticsUpdated(document.DocumentId, diagnostics);
+		_events.RaiseDiagnosticsUpdated(document.DocumentUri, diagnostics);
 	}
 
 	/// <summary>Maps a payload for a tracked document with the provider's policy and stores it, containing a fault of that policy.</summary>

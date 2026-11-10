@@ -1,5 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -8,18 +10,18 @@ public sealed class TextDocumentEditTests
 {
 	[TestMethod]
 	public void Constructor_NullElement_ThrowsArgumentException() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new TextDocumentEdit("a.lua", [null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [null!]));
 
 	[TestMethod]
 	public void Constructor_StoresOwnedEditSnapshot()
 	{
 		var textEdits = new List<TextEdit> { new(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "replacement") };
 
-		var documentEdit = new TextDocumentEdit("doc.lua", textEdits);
+		var documentEdit = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), textEdits);
 
 		textEdits.Clear();
 
-		Assert.AreEqual("doc.lua", documentEdit.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of("doc.lua").ToString(), documentEdit.DocumentUri.ToString());
 		Assert.HasCount(1, documentEdit.TextEdits);
 		Assert.AreEqual("replacement", documentEdit.TextEdits[0].NewText);
 	}
@@ -27,8 +29,8 @@ public sealed class TextDocumentEditTests
 	[TestMethod]
 	public void Equals_ValueEqualDistinctSnapshots_AreEqual()
 	{
-		var first = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]);
-		var second = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]);
+		var first = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]);
+		var second = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]);
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
@@ -37,20 +39,20 @@ public sealed class TextDocumentEditTests
 	[TestMethod]
 	public void Equals_DifferentEdits_AreNotEqual()
 	{
-		var first = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]);
-		var second = new TextDocumentEdit("doc.lua", [new TextEdit(default, "other")]);
+		var first = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]);
+		var second = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "other")]);
 
 		Assert.AreNotEqual(first, second);
 	}
 
 	[TestMethod]
-	public void Version_StatesNoneByDefault() => Assert.IsNull(new TextDocumentEdit("doc.lua", []).Version);
+	public void Version_StatesNoneByDefault() => Assert.IsNull(new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), []).Version);
 
 	[TestMethod]
 	public void Equals_SameEditsAndVersion_AreEqual()
 	{
-		var first = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 3 };
-		var second = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 3 };
+		var first = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]) { Version = 3 };
+		var second = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]) { Version = 3 };
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
@@ -59,9 +61,9 @@ public sealed class TextDocumentEditTests
 	[TestMethod]
 	public void Equals_SameEditsOtherVersion_AreNotEqual()
 	{
-		var versioned = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 3 };
-		var other = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 4 };
-		var unversioned = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]);
+		var versioned = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]) { Version = 3 };
+		var other = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]) { Version = 4 };
+		var unversioned = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]);
 
 		Assert.AreNotEqual(versioned, other);
 		Assert.AreNotEqual(versioned, unversioned);

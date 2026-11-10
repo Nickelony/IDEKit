@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
@@ -27,7 +29,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class TextAreaNavigationExtensionsTests
 {
 	private const string DocumentText = "sample alpha = 1\nsample bravo = 2\nsample charlie = 3";
-	private const string DocumentId = "navigation-test.txt";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("navigation-test.txt");
 
 	[TestMethod]
 	public async Task DocumentlessTextArea_AllAsyncEntryPoints_ReturnFalseWithoutFailing()
@@ -36,7 +38,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		Assert.IsFalse(
 			await textArea.GoToDefinitionByHoverAsync(
-				DocumentId,
+				DocumentUri,
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 				hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 				offset: 0,
@@ -46,7 +48,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		Assert.IsFalse(
 			await textArea.GoToDefinitionAsync(
-				DocumentId,
+				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(1)),
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -55,7 +57,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		Assert.IsFalse(
 			await textArea.GoToDefinitionBySymbolAsync(
-				DocumentId,
+				DocumentUri,
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 				symbolName: "alpha",
 				cancellationToken: TestContext.CancellationToken
@@ -89,11 +91,11 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 	private sealed record TestDiscriminator(string Value) : DefinitionDiscriminator;
 
-	private static DefinitionLocation LocationAt(int oneBasedLine, int oneBasedColumn = 1, string? documentId = null)
+	private static DefinitionLocation LocationAt(int oneBasedLine, int oneBasedColumn = 1, DocumentUri? documentUri = null)
 	{
 		return new(
 			new TextPositionRange(new TextPosition(oneBasedLine - 1, oneBasedColumn - 1), new TextPosition(oneBasedLine - 1, oneBasedColumn - 1)),
-			documentId
+			documentUri
 		);
 	}
 
@@ -109,7 +111,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	)
 	{
 		return textArea.GoToDefinitionByHoverAsync(
-			DocumentId,
+			DocumentUri,
 			definitionResolverAsync: definitionProvider.GetDefinitionAsync,
 			hoverResolverAsync: hoverProvider.GetHoverAsync,
 			offset,
@@ -125,7 +127,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 	)
 	{
 		return textArea.GoToDefinitionBySymbolAsync(
-			DocumentId,
+			DocumentUri,
 			definitionResolverAsync: definitionProvider.GetDefinitionAsync,
 			symbolName,
 			discriminator,

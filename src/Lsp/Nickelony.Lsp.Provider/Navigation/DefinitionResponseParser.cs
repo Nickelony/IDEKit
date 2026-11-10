@@ -27,7 +27,7 @@ internal static class DefinitionResponseParser
 			DefinitionTargetPayload target = targets[i];
 
 			if (
-				!FileUriConversion.TryGetPath(target.Uri, authority, out string filePath)
+				!ServerDocumentUri.TryGetFile(target.Uri, authority, out DocumentUri? documentUri)
 				|| !ProtocolRangeConversion.TryGetTextPositionRange(target.TargetRange, out TextPositionRange targetRange)
 			)
 			{
@@ -41,7 +41,7 @@ internal static class DefinitionResponseParser
 				? selection
 				: null;
 
-			return new(targetRange, filePath, selectionRange);
+			return new(targetRange, documentUri, selectionRange);
 		}
 
 		return null;

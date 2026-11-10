@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 
@@ -14,7 +15,7 @@ public static class FormattingPlanner
 {
 	/// <summary>Plans the edits that the answer prescribes for one document.</summary>
 	/// <param name="documentText">The document text that the request carried.</param>
-	/// <param name="documentId">The identity of the document; only the edits of this document are planned.</param>
+	/// <param name="documentUri">The URI of the document; only the edits of this document are planned.</param>
 	/// <param name="response">The provider's answer, or <see langword="null"/> when it declined.</param>
 	/// <param name="edits">Receives the validated batch, or an empty batch when the method returns <see langword="false"/>.</param>
 	/// <param name="failure">
@@ -24,24 +25,24 @@ public static class FormattingPlanner
 	/// </param>
 	/// <returns><see langword="true"/> when the batch holds at least one effective edit.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentText"/> or <paramref name="documentId"/> is <see langword="null"/>.
+	/// <paramref name="documentText"/> or <paramref name="documentUri"/> is <see langword="null"/>.
 	/// </exception>
 	public static bool TryPlan(
 		string documentText,
-		string documentId,
+		DocumentUri documentUri,
 		WorkspaceEdit? response,
 		out PreparedTextEdits edits,
 		out FormattingOutcome failure
 	)
 	{
 		ArgumentNullException.ThrowIfNull(documentText);
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		edits = TextEditKernel.Prepare([]).Edits;
 		failure = FormattingOutcome.NothingToApply;
 
 		TextDocumentEdit? documentEdit = response?.DocumentEdits.FirstOrDefault(edit =>
-			string.Equals(edit.DocumentId, documentId, StringComparison.Ordinal)
+			string.Equals(edit.DocumentUri.ToString(), documentUri.ToString(), StringComparison.Ordinal)
 		);
 
 		if (documentEdit is not { TextEdits.Count: > 0 })

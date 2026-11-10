@@ -1,13 +1,14 @@
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
 /// <summary>Resolves a definition navigation target from the shared provider contracts.</summary>
 /// <remarks>
 /// The resolver owns the host-independent policy: when a lookup resolves to no navigation,
-/// and whether the location applies to the document the request was resolved from, which a location names by no id or by the request's own id.
+/// and whether the location applies to the document the request was resolved from, which a location names by no URI or by the request's own URI.
 /// A callback is the host's call into its provider, typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>. No method touches host state,
 /// so all may be called from any thread. The host applies <see cref="DefinitionNavigationTarget.DocumentStart"/> and owns opening another document
 /// for a cross-document target.
@@ -16,35 +17,39 @@ public static class DefinitionResolver
 {
 	/// <summary>Resolves the definition of the supplied symbol name through an asynchronous definition resolver.</summary>
 	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
-	/// <param name="documentId">The identifier of the document the snapshot belongs to.</param>
+	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot that provides the provider's document context.</param>
 	/// <param name="symbolName">
 	/// The symbol name to resolve; a <see langword="null"/>, empty, or whitespace-only name reports no navigation before the resolver is called.
 	/// </param>
 	/// <param name="discriminator">The optional language-specific discriminator that disambiguates the symbol's definition.</param>
+	/// <param name="documentUriComparer">
+	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
 	/// The resolved navigation target, or <see langword="null"/> when the name is blank or the resolver resolves no applicable location.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="definitionResolverAsync"/>, <paramref name="documentId"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// <paramref name="definitionResolverAsync"/>, <paramref name="documentUri"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
 	/// The request carries no symbol offset, because the caller names the symbol without a position in the document.
 	/// </remarks>
 	public static async Task<DefinitionNavigationTarget?> ResolveFromSymbolAsync(
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
-		string documentId,
+		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		string? symbolName,
 		DefinitionDiscriminator? discriminator = null,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(definitionResolverAsync);
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(snapshot);
 
 		cancellationToken.ThrowIfCancellationRequested();
@@ -53,22 +58,26 @@ public static class DefinitionResolver
 			return null;
 
 		DefinitionLocation? location = await definitionResolverAsync(
-				new DefinitionRequest(documentId, documentText: GetSnapshotText(snapshot), symbolName, discriminator),
+				new DefinitionRequest(documentUri, documentText: GetSnapshotText(snapshot), symbolName, discriminator),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return CreateTarget(snapshot, location, documentId);
+		return CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer);
 	}
 
 	/// <summary>Resolves the definition of the symbol at an offset through an asynchronous definition resolver.</summary>
 	/// <param name="definitionResolverAsync">
 	/// The callback that resolves definition locations asynchronously, typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>.
 	/// </param>
-	/// <param name="documentId">The identifier of the document the snapshot belongs to.</param>
+	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot the offset addresses.</param>
 	/// <param name="offset">
 	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
+	/// </param>
+	/// <param name="documentUriComparer">
+	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
@@ -76,9 +85,8 @@ public static class DefinitionResolver
 	/// no applicable location.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="definitionResolverAsync"/>, <paramref name="documentId"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// <paramref name="definitionResolverAsync"/>, <paramref name="documentUri"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
 	/// The request carries the identifier that contains the offset, or the one that ends at it, and the offset itself, so a provider that resolves
@@ -86,14 +94,15 @@ public static class DefinitionResolver
 	/// </remarks>
 	public static async Task<DefinitionNavigationTarget?> ResolveAtOffsetAsync(
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
-		string documentId,
+		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int offset,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(definitionResolverAsync);
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(snapshot);
 
 		cancellationToken.ThrowIfCancellationRequested();
@@ -112,7 +121,7 @@ public static class DefinitionResolver
 
 		DefinitionLocation? location = await definitionResolverAsync(
 				new DefinitionRequest(
-					documentId,
+					documentUri,
 					documentText,
 					symbolName: name is { } span ? documentText.Substring(span.Offset, span.Length) : string.Empty,
 					symbolOffset: offset
@@ -122,19 +131,26 @@ public static class DefinitionResolver
 			)
 			.ConfigureAwait(false);
 
-		return CreateTarget(snapshot, location, documentId);
+		return CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer);
 	}
 
-	// A location names the requesting document either by no id or by the request's own id, which a language server returns for a
-	// definition in the same file; the comparison is ordinal because the provider names the document as the request did.
-	internal static DefinitionNavigationTarget? CreateTarget(ITextSnapshot snapshot, DefinitionLocation? location, string? requestDocumentId)
+	// A location names the requesting document either by no URI or by the request's own URI, which a language server returns for a
+	// definition in the same file; the comparer of the host's identity policy decides whether two spellings are that document.
+	internal static DefinitionNavigationTarget? CreateTarget(
+		ITextSnapshot snapshot,
+		DefinitionLocation? location,
+		DocumentUri requestDocumentUri,
+		IEqualityComparer<DocumentUri>? documentUriComparer
+	)
 	{
 		if (location is null)
 			return null;
 
 		// A location in another document is the host's to open, so its coordinates are not validated
 		// against a document they do not address.
-		if (location.DocumentId is not null && !string.Equals(location.DocumentId, requestDocumentId, StringComparison.Ordinal))
+		IEqualityComparer<DocumentUri> comparer = documentUriComparer ?? new DocumentIdentityPolicy().Comparer;
+
+		if (location.DocumentUri is not null && !comparer.Equals(location.DocumentUri, requestDocumentUri))
 			return new DefinitionNavigationTarget(location);
 
 		TextPosition start = location.NavigationStart;

@@ -29,7 +29,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
-			new RenameRequest(documentId: filePath, documentText: "local value = 1", symbolOffset: 6, newName: "renamed"),
+			new RenameRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "local value = 1", symbolOffset: 6, newName: "renamed"),
 			TestContext.CancellationToken
 		);
 
@@ -49,7 +49,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
-			new RenameRequest(documentId: filePath, documentText: "local value = 1", symbolOffset: 6, newName: "   "),
+			new RenameRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "local value = 1", symbolOffset: 6, newName: "   "),
 			TestContext.CancellationToken
 		);
 
@@ -58,18 +58,17 @@ public sealed class LanguageServerFeatureProviderRenameTests
 	}
 
 	[TestMethod]
-	public async Task RenameSymbolAsync_UnnormalizablePath_ReturnsNullWithoutSendingAnything()
+	public async Task RenameSymbolAsync_ADocumentThatIsNoFile_ReturnsNullWithoutSendingAnything()
 	{
 		string workspaceRoot = TestPaths.Root;
 
-		// An embedded NUL is not a valid path character on any platform.
-		string filePath = TestPaths.InvalidFile;
+		string filePath = TestDocumentUris.NonFile.ToString();
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
-			new RenameRequest(documentId: filePath, documentText: "local value = 1", symbolOffset: 6, newName: "renamed"),
+			new RenameRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "local value = 1", symbolOffset: 6, newName: "renamed"),
 			TestContext.CancellationToken
 		);
 
@@ -129,7 +128,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 
 		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
 			new RenameRequest(
-				documentId: filePath,
+				documentUri: TestDocumentUris.Of(filePath),
 				documentText: content,
 				symbolOffset: content.OffsetAt(new TextPosition(0, 14)),
 				newName: "renamed"
@@ -142,7 +141,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		// documentChanges list wins so a real server's response cannot be applied twice.
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-		Assert.AreEqual(secondPath, workspaceEdit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(secondPath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.AreEqual("renamed", workspaceEdit.DocumentEdits[0].TextEdits[0].NewText);
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/rename");
@@ -176,7 +175,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		client.SendRequestHandler = async (_, _, _) =>
 		{
 			// The user's typing reaches the host's store, and the host mirrors it to the provider, while the server computes the rename.
-			provider.UpdateDocument(s_versionedFilePath, TypedContent, documentVersion: 8);
+			provider.UpdateDocument(TestDocumentUris.Of(s_versionedFilePath), TypedContent, documentVersion: 8);
 
 			Assert.IsTrue(await client.WaitForMethodCountAsync(LspMethodNames.DidChange, expectedCount: 1, s_waitTimeout));
 
@@ -246,7 +245,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_versionedWorkspaceRoot], client);
 
 		await OpenAsync(provider, client, documentVersion: 7);
-		provider.RenameDocument(oldDocumentId: s_versionedFilePath, newDocumentId: newPath, documentText: VersionedContent, documentVersion: 9);
+		provider.RenameDocument(oldDocumentUri: TestDocumentUris.Of(s_versionedFilePath), newDocumentUri: TestDocumentUris.Of(newPath), documentText: VersionedContent, documentVersion: 9);
 
 		await TestPolling.UntilAsync(() => provider.Composition.Context.Documents.GetHostVersion(newPath, version: 1) == 9L, s_waitTimeout);
 	}
@@ -276,12 +275,12 @@ public sealed class LanguageServerFeatureProviderRenameTests
 	}
 
 	private static RenameRequest VersionedRequest(string documentText) =>
-		new(documentId: s_versionedFilePath, documentText, symbolOffset: 6, newName: "b");
+		new(documentUri: TestDocumentUris.Of(s_versionedFilePath), documentText, symbolOffset: 6, newName: "b");
 
 	// The host opens the document before the user asks for the rename, so the request finds the text the host numbered.
 	private static async Task OpenAsync(LanguageServerFeatureProvider provider, FakeLanguageServerClient client, long? documentVersion)
 	{
-		provider.OpenDocument(s_versionedFilePath, VersionedContent, documentVersion);
+		provider.OpenDocument(TestDocumentUris.Of(s_versionedFilePath), VersionedContent, documentVersion);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(LspMethodNames.DidOpen, expectedCount: 1, s_waitTimeout));
 	}
 

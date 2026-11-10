@@ -23,13 +23,13 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		Action[] calls =
 		[
-			() => provider.OpenDocument(filePath, "local value = 1", long.MinValue),
-			() => provider.UpdateDocument(filePath, "local value = 1", long.MinValue),
+			() => provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1", long.MinValue),
+			() => provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 1", long.MinValue),
 
 			() =>
 				provider.RenameDocument(
-					oldDocumentId: filePath,
-					newDocumentId: renamedFilePath,
+					oldDocumentUri: TestDocumentUris.Of(filePath),
+					newDocumentUri: TestDocumentUris.Of(renamedFilePath),
 					documentText: "local value = 1",
 					documentVersion: long.MinValue
 				),
@@ -41,7 +41,7 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 			Assert.AreEqual("documentVersion", exception.ParamName);
 		}
 
-		provider.OpenDocument(filePath, "local value = 1", long.MinValue + 1);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1", long.MinValue + 1);
 	}
 
 	[TestMethod]
@@ -54,8 +54,8 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 		Assert.IsTrue(await client.WaitForNotificationAsync("textDocument/didChange", TestPolling.DefaultTimeout));
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didChange");
@@ -75,8 +75,8 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 		Assert.IsTrue(await client.WaitForNotificationAsync("textDocument/didChange", TestPolling.DefaultTimeout));
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didChange");
@@ -105,10 +105,10 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
-		provider.UpdateDocument(filePath, content);
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsFalse(await client.WaitForNotificationAsync("textDocument/didChange", TimeSpan.FromMilliseconds(250)));
 
 		Assert.AreSequenceEqual(["textDocument/didOpen"], client.GetSentMethodNames());
@@ -124,16 +124,16 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.BlockNextChangeNotification();
 
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
-		provider.UpdateDocument(filePath, "local value = 3");
-		provider.UpdateDocument(filePath, "local value = 4");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 3");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 4");
 
 		client.ReleaseChangeNotification();
 
@@ -162,12 +162,12 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(firstFilePath, "local first = 1");
+		provider.OpenDocument(TestDocumentUris.Of(firstFilePath), "local first = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.BlockNextChangeNotification();
 
-		provider.UpdateDocument(firstFilePath, "local first = 2");
+		provider.UpdateDocument(TestDocumentUris.Of(firstFilePath), "local first = 2");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
 		Task<HoverInformation?> hoverTask = provider.GetHoverAsync(
@@ -201,8 +201,8 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		client.BlockNextOpenNotification();
 
-		provider.OpenDocument(filePath, "local value = 1");
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 
 		Assert.IsFalse(await client.WaitForNotificationAsync("textDocument/didChange", TimeSpan.FromMilliseconds(250)));
 
@@ -224,8 +224,8 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		client.BlockNextOpenNotification();
 
-		provider.OpenDocument(filePath, "local value = 1");
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 
 		Assert.IsFalse(await client.WaitForNotificationAsync("textDocument/didChange", TimeSpan.FromMilliseconds(250)).ConfigureAwait(false));
 
@@ -246,8 +246,8 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 
 		client.BlockNextOpenNotification();
 
-		provider.OpenDocument(filePath, "local value = 1");
-		provider.CloseDocument(filePath);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+		provider.CloseDocument(TestDocumentUris.Of(filePath));
 
 		Assert.IsFalse(await client.WaitForNotificationAsync("textDocument/didClose", TimeSpan.FromMilliseconds(250)));
 
@@ -267,10 +267,10 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
-		provider.CloseDocument(filePath);
+		provider.CloseDocument(TestDocumentUris.Of(filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didClose");
@@ -300,10 +300,10 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 			logger: logger.CreateLogger<LanguageServerFeatureProvider>()
 		);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
-		provider.UpdateDocument(filePath, content + "\nprint(value)");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), content + "\nprint(value)");
 
 		// The contained background fault is observable as a recorded warning. The poll runs against the
 		// shared timeout budget instead of a fixed 1-second loop, so a loaded machine cannot turn the

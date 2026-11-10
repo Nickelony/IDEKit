@@ -75,11 +75,11 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 
 		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, options);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		IReadOnlyList<CodeAction> actions = await provider.GetCodeActionsAsync(
-			new CodeActionRequest(s_filePath, Content, new TextRange(14, 0)),
+			new CodeActionRequest(TestDocumentUris.Of(s_filePath), Content, new TextRange(14, 0)),
 			TestContext.CancellationToken
 		);
 
@@ -237,7 +237,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				Assert.IsTrue(resolved.IsPreferred);
 				Assert.AreEqual("quickfix", resolved.Kind);
 				Assert.AreEqual("using System.Collections.Generic;\n", resolved.Edit!.DocumentEdits[0].TextEdits[0].NewText);
-				Assert.AreEqual(s_filePath, resolved.Edit.DocumentEdits[0].DocumentId);
+				Assert.AreEqual(TestDocumentUris.Of(s_filePath).ToString(), resolved.Edit.DocumentEdits[0].DocumentUri.ToString());
 			}
 		}
 	}
@@ -255,7 +255,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 			{
 				client.CodeActionResolveResponse = ResolvedUsingAction();
 
-				provider.UpdateDocument(s_filePath, Content + "-- typed after the offer\n");
+				provider.UpdateDocument(TestDocumentUris.Of(s_filePath), Content + "-- typed after the offer\n");
 				Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
 				CodeAction resolved = await ((ICodeActionResolver)provider).ResolveAsync(actions[0], TestContext.CancellationToken);
@@ -286,7 +286,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				Assert.IsTrue(await client.WaitForMethodCountAsync("codeAction/resolve", 1, TestPolling.DefaultTimeout));
 
 				// The user types while the server computes the edit, and the edit addresses the text the action was offered for.
-				provider.UpdateDocument(s_filePath, Content + "-- typed while the server resolved\n");
+				provider.UpdateDocument(TestDocumentUris.Of(s_filePath), Content + "-- typed while the server resolved\n");
 				Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
 				gate.SetResult(ResolvedUsingAction());
@@ -655,7 +655,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				Assert.IsTrue(applied);
 
 				Assert.HasCount(1, edits);
-				Assert.AreEqual(s_filePath, edits[0].DocumentEdits[0].DocumentId);
+				Assert.AreEqual(TestDocumentUris.Of(s_filePath).ToString(), edits[0].DocumentEdits[0].DocumentUri.ToString());
 				Assert.AreEqual(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 6)), edits[0].DocumentEdits[0].TextEdits[0].Range);
 			}
 		}

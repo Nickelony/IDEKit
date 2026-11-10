@@ -3,6 +3,7 @@ using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Testing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -68,7 +69,7 @@ public sealed class HoverControllerDispatcherTests
 					Diagnostic = null,
 				},
 
-				BuildRequest = static offset => new HoverRequest("hover-dispatcher-test.lua", "sample", offset),
+				BuildRequest = static offset => new HoverRequest(TestDocumentUris.Of("hover-dispatcher-test.lua"), "sample", offset),
 
 				ShowHover = (hoverInfo, _, _) =>
 				{

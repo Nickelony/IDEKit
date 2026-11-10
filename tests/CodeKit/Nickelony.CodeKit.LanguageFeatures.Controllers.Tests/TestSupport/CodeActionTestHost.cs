@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -15,7 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 {
 	/// <summary>The document identifier the requests the host builds carry.</summary>
-	internal const string DocumentId = "code-action-test.lua";
+	internal static readonly DocumentUri DocumentUri = TestDocumentUris.Of("code-action-test.lua");
 
 	/// <summary>
 	/// The options used by most tests: the defaults with a one-millisecond debounce delay, which a test advances past with the virtual clock.
@@ -58,7 +60,7 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 
 	/// <summary>Holds the request builder hook, which defaults to the selection range, or the caret offset when the selection is empty.</summary>
 	internal Func<CodeActionSelection, CodeActionRequest?> BuildRequest { get; set; } =
-		static context => new CodeActionRequest(DocumentId, context.GetText(), context.Range);
+		static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range);
 
 	/// <summary>Holds the provider behavior, which defaults to an immediately completing empty result.</summary>
 	internal Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>> RequestCodeActionsAsync { get; set; } =

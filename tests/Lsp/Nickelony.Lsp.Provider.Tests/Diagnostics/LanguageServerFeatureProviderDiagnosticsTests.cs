@@ -40,7 +40,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 				string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1", diagnosticCount: 3) : null
 			);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 
@@ -51,7 +51,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		Assert.IsFalse(parameters.TryGetProperty("previousResultId", out _));
 
 		// The report flows through the same mapping and cache the push path uses.
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(s_filePath).Count == 3, s_waitTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Count == 3, s_waitTimeout));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updates.Count == 1, s_waitTimeout));
 		Assert.AreEqual(3, updates[0]);
 	}
@@ -83,14 +83,14 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 			);
 		};
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updateCount == 1, s_waitTimeout));
 
 		// A change re-triggers the pull; the fake answers with an unchanged report because the request carries the
 		// first report's resultId.
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
 
@@ -108,7 +108,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, updateCount);
-		Assert.HasCount(2, provider.GetDiagnostics(s_filePath));
+		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 	}
 
 	[TestMethod]
@@ -132,7 +132,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 			return Task.FromResult<object?>(CreateFullReport($"r{index}"));
 		};
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updateCount == 1, s_waitTimeout));
@@ -142,7 +142,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		MirroredDocumentSnapshot staleSnapshot =
 			provider.GetTrackedSnapshot(s_filePath) ?? throw new InvalidOperationException("The document should be tracked after opening it.");
 
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updateCount == 2, s_waitTimeout));
@@ -151,7 +151,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		// reject it, so the next pull keeps advertising the current report's id.
 		provider.Composition.DiagnosticsSource.Pulls.ApplyReportCore(staleSnapshot, CreateUnchangedReport("r-stale"));
 
-		provider.UpdateDocument(s_filePath, "line three");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "line three");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 3, s_waitTimeout));
 
@@ -179,15 +179,15 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1") : null);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		// The update is raised after the report threads its result id.
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref updateCount) == 1, s_waitTimeout));
 
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout));
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
 
 		// A closed document has no server copy, so the id the server issued for it must not be advertised again.
@@ -200,14 +200,14 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		// The push-only default: the capability is not negotiated, so no pull is ever issued.
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, client.GetSentMethodCount(DocumentDiagnosticMethod));
-		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 	}
 
 	[TestMethod]
@@ -227,13 +227,13 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 					: null
 			);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, updateCount);
-		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 	}
 
 	[TestMethod]
@@ -269,16 +269,16 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 			);
 		};
 
-		provider.OpenDocument(s_relatedFilePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_relatedFilePath), Content);
 
 		// The related document's own pull proves it is tracked before the primary request can report for it.
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(s_relatedFilePath).Count == 4, s_waitTimeout));
-		Assert.HasCount(1, provider.GetDiagnostics(s_filePath));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_relatedFilePath)).Count == 4, s_waitTimeout));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 	}
 
 	[TestMethod]
@@ -290,7 +290,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1") : null);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 
 		// The server asks the client to re-pull; the fan-out issues a second request that threads the first resultId.
@@ -318,7 +318,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1") : null);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 
 		// A connection loss invalidates the session; the next request restarts and replays the tracked document.
@@ -370,7 +370,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		};
 
 		foreach (string sourcePath in sourcePaths)
-			provider.OpenDocument(sourcePath, Content);
+			provider.OpenDocument(TestDocumentUris.Of(sourcePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", sourcePaths.Length, s_waitTimeout));
 
@@ -400,7 +400,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref reopenAttempts) == 1, s_waitTimeout));
 
 		for (int i = 0; i < sourcePaths.Length; i++)
-			provider.RenameDocument(sourcePaths[i], renamedPaths[i], Content);
+			provider.RenameDocument(TestDocumentUris.Of(sourcePaths[i]), TestDocumentUris.Of(renamedPaths[i]), Content);
 
 		replayGate.TrySetResult(true);
 		Assert.IsNull(await hoverTask.ConfigureAwait(false));

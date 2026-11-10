@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
@@ -40,7 +41,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	)]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly IDiagnosticsProvider? _provider;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Func<string> _getText;
@@ -56,9 +57,9 @@ public sealed partial class DiagnosticsController : IDisposable
 	// Set once the editor replaced its document: a pull must never carry another document's text under the fixed id.
 	private bool _isDocumentReplaced;
 
-	/// <param name="documentId">
+	/// <param name="documentUri">
 	/// The document
-	/// whose diagnostics the controller shows: the id that each pull carries and each push must name. The controller serves that one document, as
+	/// whose diagnostics the controller shows: the URI that each pull carries and each push must name. The controller serves that one document, as
 	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
@@ -69,15 +70,15 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/>, <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// <paramref name="documentUri"/>, <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="documentId"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
+	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
 	public DiagnosticsController(
-		string documentId,
+		DocumentUri documentUri,
 		IDiagnosticsProvider? provider,
 		IDiagnosticsSource? source,
 		DiagnosticsControllerHooks hooks,
@@ -86,7 +87,7 @@ public sealed partial class DiagnosticsController : IDisposable
 		ILogger? logger = null
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(hooks);
 		ArgumentNullException.ThrowIfNull(dispatcher);
@@ -101,7 +102,7 @@ public sealed partial class DiagnosticsController : IDisposable
 
 		DiagnosticsControllerOptions resolvedOptions = options ?? DiagnosticsControllerOptions.Default;
 
-		_documentId = documentId;
+		_documentUri = documentUri;
 		_provider = provider;
 		_dispatcher = dispatcher;
 		_getText = hooks.GetText;
@@ -112,7 +113,7 @@ public sealed partial class DiagnosticsController : IDisposable
 		_logger = logger ?? NullLogger.Instance;
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
 
-		_subscription = source?.Subscribe(documentId, dispatcher, onChanged: HandlePushed, documentIdComparer: resolvedOptions.DocumentIdComparer);
+		_subscription = source?.Subscribe(documentUri, dispatcher, onChanged: HandlePushed, documentUriComparer: resolvedOptions.DocumentUriComparer);
 
 		if (provider is not null)
 			dispatcher.Post(() => _ = PullAsync());
@@ -301,7 +302,7 @@ public sealed partial class DiagnosticsController : IDisposable
 			// The provider's continuation can resume on any thread, so the currency check and the show are one step on the dispatcher.
 			await _lifetime
 				.RunAsync(
-					state: new DiagnosticsRequest(_documentId, text),
+					state: new DiagnosticsRequest(_documentUri, text),
 					computeAsync: provider.GetDiagnosticsAsync,
 
 					apply: diagnostics =>

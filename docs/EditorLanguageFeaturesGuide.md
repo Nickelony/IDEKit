@@ -51,7 +51,7 @@ using var provider = new LanguageServerFeatureProvider(
     workspaceRootDirectoryPaths: [workspaceRoot],
     serverExecutablePath: luaLanguageServerPath);
 
-provider.OpenDocument(documentId, editor.Text);
+provider.OpenDocument(documentUri, editor.Text);
 
 // The provider is an ICompletionProvider, so it is the provider argument of CompletionControllerFactory.Create.
 ```
@@ -88,7 +88,7 @@ signature-help controller when its own popup takes over.
 
 ### Completion
 
-Completion takes its provider and the document identifier the same way, and its `CompletionSessionKernel` turns the
+Completion takes its provider and the document URI the same way, and its `CompletionSessionKernel` turns the
 provider's items into a decision.
 
 Completion is neutral the same way, with the window half in a presenter. `CompletionPresenter` takes the text area, a
@@ -100,7 +100,7 @@ its sizing, its tooltip and the commit-character policy. A host observes window 
 and window styling (an `ICompletionData` implementation and a `CompletionWindowTheme`) and can supply item factories
 and display-text selectors.
 
-`CompletionControllerFactory.Create` takes the text area, the document identifier, the provider, that presenter, a
+`CompletionControllerFactory.Create` takes the text area, the document URI, the provider, that presenter, a
 `CompletionControllerHooks` bag (the scope at the caret and the host context version), a
 `CompletionControllerOptions` record (the request delay, the trigger rule and whether an empty answer closes the window) and an optional kernel. It supplies the
 engine facts (the caret and the typed characters) and the dispatcher.
@@ -205,7 +205,7 @@ using HoverController hover = HoverControllerFactory.Create(
     hoverProvider,
     new HoverControllerHooks
     {
-        BuildRequest = offset => new HoverRequest(documentId, editor.Text, offset),
+        BuildRequest = offset => new HoverRequest(documentUri, editor.Text, offset),
         ShowHover = hoverPopup.Show
     });
 
@@ -215,7 +215,7 @@ using var signatures = SignatureHelpControllerFactory.Create(
     editor.TextArea,
     signatureHelpProvider,
     signaturePopup,
-    buildRequest: (offset, context) => new SignatureHelpRequest(documentId, editor.Text, offset, context));
+    buildRequest: (offset, context) => new SignatureHelpRequest(documentUri, editor.Text, offset, context));
 ```
 
 The popups take their look as the `presentation` argument, a `HoverPresentationOptions` or a
@@ -381,14 +381,14 @@ one itself. A `RequestLifetime` of `Nickelony.Toolkit.AsyncCoordination.Requests
 computation as the newest one, and the host applies its directive only while `IsCurrent` accepts the generation
 `AdvanceGeneration` returned.
 
-The controller's document identifier is fixed, so a document replacement retires it, as
+The controller's document URI is fixed, so a document replacement retires it, as
 [one controller per document](#one-controller-per-document) says.
 
 ## One controller per document
 
-A controller serves the one document whose identifier it carries, so a host recreates it on a document replacement or a
-move. Each request carries the editor's current text under that identifier, so a controller that kept working
-after a replacement would hand the provider one document's text under another document's identifier.
+A controller serves the one document whose URI it carries, so a host recreates it on a document replacement or a
+move. Each request carries the editor's current text under that URI, so a controller that kept working
+after a replacement would hand the provider one document's text under another document's URI.
 
 - `CompletionController` closes its window, cancels its scheduled and in-flight requests, and requests nothing
   more once the text area replaces its document.
@@ -398,7 +398,7 @@ after a replacement would hand the provider one document's text under another do
   more. A host with its own editor calls `FoldingController.HandleDocumentReplaced`.
 - The click navigation that `AttachPointerNavigation` attaches claims no click after a replacement, so a click there is
   a plain click.
-- The hover, signature-help and code-action controllers take the identifier from the host's `BuildRequest`
+- The hover, signature-help and code-action controllers take the URI from the host's `BuildRequest`
   hook, so a host whose hook captures one recreates them with the others.
 
 ## Request coordination semantics
@@ -589,7 +589,7 @@ using var completion = new CompletionPresenter(editor.TextArea, CompletionPresen
 
 using CompletionController controller = CompletionControllerFactory.Create(
     editor.TextArea,
-    documentId: "C:/scripts/main.lua",
+    documentUri: DocumentUri.FromLocalPath("C:/scripts/main.lua"),
     provider,
     completion);
 
@@ -739,7 +739,7 @@ theme (see the [editor usage guide](EditorUsageGuide.md#theming-the-visuals)).
 ```csharp
 using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
     editor.TextArea,
-    documentId,
+    documentUri,
     provider: null,
     source: languageServerProvider,
     configureRenderer: palette.Apply);
@@ -780,7 +780,7 @@ of a Markdown file.
 ```csharp
 using FoldingController folding = FoldingControllerFactory.Create(
     editor.TextArea,
-    documentId,
+    documentUri,
     provider: languageServerProvider,
     configureMargin: margin => margin.ChevronPen = themeChevronPen);
 ```
@@ -895,10 +895,10 @@ gesture once:
 
 ```csharp
 // F12: the definition of the symbol at the caret.
-await editor.TextArea.GoToDefinitionAsync(documentId, provider, editor.CaretOffset, OpenOtherDocumentAsync);
+await editor.TextArea.GoToDefinitionAsync(documentUri, provider, editor.CaretOffset, OpenOtherDocumentAsync);
 
 // Ctrl+click, or Command+click on macOS in the Avalonia binding, until the subscription is disposed.
-using IDisposable pointerNavigation = editor.TextArea.AttachPointerNavigation(documentId, provider, OpenOtherDocumentAsync);
+using IDisposable pointerNavigation = editor.TextArea.AttachPointerNavigation(documentUri, provider, OpenOtherDocumentAsync);
 ```
 
 - The gesture claims a single left press that holds exactly its modifiers over the text of a line, so the press

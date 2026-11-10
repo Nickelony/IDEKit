@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -64,7 +65,7 @@ public sealed class WorkspaceEditPlannerTests
 
 		var edit = new WorkspaceEdit([
 			new TextDocumentEdit(
-				first,
+				TestDocumentUris.Of(first),
 
 				[
 					Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed"),
@@ -72,7 +73,7 @@ public sealed class WorkspaceEditPlannerTests
 				]
 			),
 
-			new TextDocumentEdit(second, [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
+			new TextDocumentEdit(TestDocumentUris.Of(second), [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
 		]);
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(edit, store);
@@ -104,7 +105,7 @@ public sealed class WorkspaceEditPlannerTests
 		string first = documents.First;
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
-			new WorkspaceEdit([new TextDocumentEdit(first, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
 			store
 		);
 
@@ -140,8 +141,8 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
 			new WorkspaceEdit([
-				new TextDocumentEdit(untracked, [Edit(line: 0, startCharacter: 0, endCharacter: 0, newText: "x")]),
-				new TextDocumentEdit(first, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(untracked), [Edit(line: 0, startCharacter: 0, endCharacter: 0, newText: "x")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
 			]),
 
 			store
@@ -169,10 +170,10 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
 			new WorkspaceEdit([
-				new TextDocumentEdit(first, [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
 
 				new TextDocumentEdit(
-					second,
+					TestDocumentUris.Of(second),
 					[Edit(line: 0, startCharacter: 0, endCharacter: 6, newText: "a"), Edit(line: 0, startCharacter: 3, endCharacter: 8, newText: "b")]
 				),
 			]),
@@ -199,8 +200,8 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlan merged = WorkspaceEditPlanner.Plan(
 			new WorkspaceEdit([
-				new TextDocumentEdit(first, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
-				new TextDocumentEdit(first, [Edit(line: 1, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 1, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
 			]),
 
 			store
@@ -210,8 +211,8 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlan overlapping = WorkspaceEditPlanner.Plan(
 			new WorkspaceEdit([
-				new TextDocumentEdit(first, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "a")]),
-				new TextDocumentEdit(first, [Edit(line: 0, startCharacter: 8, endCharacter: 13, newText: "b")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "a")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 8, endCharacter: 13, newText: "b")]),
 			]),
 
 			store
@@ -231,8 +232,8 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
 			new WorkspaceEdit([
-				new TextDocumentEdit(first, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "value")]),
-				new TextDocumentEdit(first, []),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "value")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), []),
 			]),
 
 			store
@@ -258,8 +259,8 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
 			edit: new WorkspaceEdit([
-				new TextDocumentEdit(first, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
-				new TextDocumentEdit(second, [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(TestDocumentUris.Of(second), [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")]),
 			]),
 
 			documents: store,

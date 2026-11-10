@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -29,14 +30,16 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 		List<TextDocumentEdit> documents = [];
 
 		// The request carries the text of its own document, so the list of open documents is read for the others.
-		if (CreateEdit(documentId: request.DocumentId, text: request.DocumentText, path, newName: request.NewName) is { } own)
+		if (CreateEdit(documentUri: request.DocumentUri, text: request.DocumentText, path, newName: request.NewName) is { } own)
 			documents.Add(own);
 
 		foreach ((string documentId, string text) in _openDocuments())
 		{
+			DocumentUri documentUri = DocumentUri.FromLocalPath(documentId);
+
 			if (
-				!SampleDocuments.PathComparer.Equals(documentId, request.DocumentId)
-				&& CreateEdit(documentId, text, path, newName: request.NewName) is { } edit
+				!SampleDocuments.UriComparer.Equals(documentUri, request.DocumentUri)
+				&& CreateEdit(documentUri, text, path, newName: request.NewName) is { } edit
 			)
 			{
 				documents.Add(edit);
@@ -46,7 +49,7 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit(documents));
 	}
 
-	private static TextDocumentEdit? CreateEdit(string documentId, string text, string path, string newName)
+	private static TextDocumentEdit? CreateEdit(DocumentUri documentUri, string text, string path, string newName)
 	{
 		var lineMap = TextLineMap.Build(text);
 
@@ -60,6 +63,6 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 				)),
 		];
 
-		return edits.Count == 0 ? null : new TextDocumentEdit(documentId, edits);
+		return edits.Count == 0 ? null : new TextDocumentEdit(documentUri, edits);
 	}
 }

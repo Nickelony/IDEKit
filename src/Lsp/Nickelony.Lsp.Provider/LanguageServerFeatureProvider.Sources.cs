@@ -35,10 +35,10 @@ public sealed partial class LanguageServerFeatureProvider
 	/// The read never starts the server, and it returns an empty list before the first diagnostics arrive and after disposal. On a document
 	/// identifier that cannot be resolved to a local file path the read degrades to an empty list, and the provider logs the identifier.
 	/// </remarks>
-	public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId)
+	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
-		return Composition.DiagnosticsSource.GetDiagnostics(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return Composition.DiagnosticsSource.GetDiagnostics(documentUri);
 	}
 
 	/// <inheritdoc/>
@@ -46,9 +46,9 @@ public sealed partial class LanguageServerFeatureProvider
 	/// A session without full semantic-token support never raises <see cref="SemanticTokensUpdated"/> and reads an empty list. On a document
 	/// identifier that cannot be resolved to a local file path the read degrades to an empty list, and the provider logs the identifier.
 	/// </remarks>
-	public IReadOnlyList<SemanticToken> GetSemanticTokens(string documentId)
+	public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
-		return Composition.SemanticTokensSource.GetSemanticTokens(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return Composition.SemanticTokensSource.GetSemanticTokens(documentUri);
 	}
 }

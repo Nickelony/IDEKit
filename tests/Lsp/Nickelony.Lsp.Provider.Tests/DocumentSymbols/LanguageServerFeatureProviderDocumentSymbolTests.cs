@@ -79,7 +79,7 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 	}
 
 	[TestMethod]
-	public async Task GetDocumentSymbolsAsync_InvalidFilePath_ReturnsEmptyWithoutSending()
+	public async Task GetDocumentSymbolsAsync_ADocumentThatIsNoFile_ReturnsEmptyWithoutSending()
 	{
 		string workspaceRoot = TestPaths.Root;
 
@@ -87,7 +87,7 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<DocumentSymbol> symbols = await provider.GetDocumentSymbolsAsync(
-			TestPaths.InvalidFile,
+			TestDocumentUris.NonFile.ToString(),
 			"local value = 1",
 			TestContext.CancellationToken
 		);

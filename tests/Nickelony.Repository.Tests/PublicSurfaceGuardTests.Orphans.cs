@@ -33,21 +33,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.LocalPaths: DocumentIdentityPolicy",
-			"scenario: A host declares the case rule of its volumes in one policy and gives it to every component that compares documents (LocalPathsGuide)."
-		),
-
-		(
-			"Toolkit.LocalPaths: DocumentUri",
-			"scenario: A host names a document by the URI of its file or of an unsaved document, and reads the URI a server names a document with (LocalPathsGuide)."
-		),
-
-		(
-			"Toolkit.LocalPaths: DocumentUriComparer",
-			"scenario: A host keys its own dictionary or set of documents with the comparer of the policy (LocalPathsGuide)."
-		),
-
-		(
 			"CodeKit.Editor: BookmarkSidecarStore",
 			"adopter: tomb-gate4 TextEditorServiceComposition builds one with the extension of its bookmark sidecars."
 		),

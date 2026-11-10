@@ -20,6 +20,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\FakeEditTarget.cs" Link="TestSupport\FakeEditTarget.cs" />
+		<Compile Include="..\..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\..\TestSupport\RecordingEditTarget.cs" Link="TestSupport\RecordingEditTarget.cs" />
 		<Compile Include="..\..\TestSupport\PreparedBatchFactory.cs" Link="TestSupport\PreparedBatchFactory.cs" />
 		<Compile Include="..\..\TestSupport\RecordingBookmarkStore.cs" Link="TestSupport\RecordingBookmarkStore.cs" />

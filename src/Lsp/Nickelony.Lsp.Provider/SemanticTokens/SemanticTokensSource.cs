@@ -51,12 +51,12 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	internal PerDocumentRequestCoordinator Requests { get; }
 
 	/// <inheritdoc/>
-	public IReadOnlyList<SemanticToken> GetSemanticTokens(string documentId)
+	public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)
 			return [];
 
-		if (!_context.TryNormalizeDocumentEntryPath(documentId, "Semantic-token read", out string? normalizedFilePath))
+		if (!_context.TryGetDocumentEntryPath(documentUri, "Semantic-token read", out string? normalizedFilePath))
 			return [];
 
 		return _context.Documents.GetSemanticTokens(normalizedFilePath);
@@ -83,7 +83,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// <summary>Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new path.</summary>
 	/// <param name="filePath">The normalized path the document is renamed to.</param>
 	public void RaiseUpdatedForRename(string filePath) =>
-		_events.RaiseSemanticTokensUpdated(_context.Documents.GetDocumentId(filePath), _context.Documents.GetSemanticTokens(filePath));
+		_events.RaiseSemanticTokensUpdated(_context.Documents.GetDocumentUri(filePath), _context.Documents.GetSemanticTokens(filePath));
 
 	/// <summary>Cancels the in-flight refresh for one document path.</summary>
 	/// <param name="filePath">The normalized document path.</param>
@@ -176,7 +176,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		// the list raised here is the freshly decoded one rather than the stored instance, whereas the
 		// diagnostics source raises the very snapshot the tracker adopts. Each is a stable read-only view
 		// for a subscriber, and neither lets a later store mutate what was already raised.
-		_events.RaiseSemanticTokensUpdated(document.DocumentId, semanticTokens);
+		_events.RaiseSemanticTokensUpdated(document.DocumentUri, semanticTokens);
 		return true;
 	}
 

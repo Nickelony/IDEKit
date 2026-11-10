@@ -11,7 +11,7 @@ internal sealed class FoldingRangeProvider(IDocumentRequestPipeline pipeline) : 
 	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default)
 	{
 		return pipeline.SendAsync(
-			filePath: request.DocumentId,
+			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
 			// The fallback is null, which a controller reads as no answer, so a timeout or an error response never removes the folds on show.

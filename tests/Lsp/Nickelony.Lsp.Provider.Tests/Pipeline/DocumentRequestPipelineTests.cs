@@ -31,7 +31,7 @@ public sealed class DocumentRequestPipelineTests
 		CancellationToken cancellationToken = default
 	)
 	{
-		return provider.Composition.RequestPipeline.SendAsync(filePath, documentText: Content, request, cancellationToken);
+		return provider.Composition.RequestPipeline.SendAsync(documentUri: TestDocumentUris.Of(filePath), documentText: Content, request, cancellationToken);
 	}
 
 	[TestMethod]
@@ -80,7 +80,7 @@ public sealed class DocumentRequestPipelineTests
 		);
 
 		string result = await provider.Composition.RequestPipeline.SendAsync(
-			filePath: s_filePath,
+			documentUri: TestDocumentUris.Of(s_filePath),
 			documentText: text,
 			request,
 			cancellationToken: CancellationToken.None
@@ -114,7 +114,7 @@ public sealed class DocumentRequestPipelineTests
 		);
 
 		await provider.Composition.RequestPipeline.SendAsync(
-			filePath: s_filePath,
+			documentUri: TestDocumentUris.Of(s_filePath),
 			documentText: "local a = 1\nlocal b = 2",
 			request,
 			cancellationToken: CancellationToken.None
@@ -151,7 +151,7 @@ public sealed class DocumentRequestPipelineTests
 		string unnormalizedPath = Path.Combine(s_workspaceRoot, "Scripts", "..", "Scripts", "test.test");
 
 		await provider.Composition.RequestPipeline.SendAsync(
-			filePath: unnormalizedPath,
+			documentUri: TestDocumentUris.Of(unnormalizedPath),
 			documentText: text,
 			request,
 			cancellationToken: CancellationToken.None
@@ -179,12 +179,12 @@ public sealed class DocumentRequestPipelineTests
 	}
 
 	[TestMethod]
-	public async Task SendAsync_WithAnUnusablePath_ReturnsTheFallbackWithoutTraffic()
+	public async Task SendAsync_WithADocumentThatIsNoFile_ReturnsTheFallbackWithoutTraffic()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		string result = await SendAsync(provider, "relative.lua", CreateDescriptor());
+		string result = await SendAsync(provider, "untitled:Untitled-1", CreateDescriptor());
 
 		Assert.AreEqual("fallback", result);
 		Assert.IsEmpty(client.GetSentMethodNames());

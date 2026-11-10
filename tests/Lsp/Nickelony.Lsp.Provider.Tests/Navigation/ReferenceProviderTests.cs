@@ -16,7 +16,7 @@ public sealed class ReferenceProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new ReferenceProvider(pipeline, TestProviderContext.Create(client: null)).GetReferencesAsync(
-			new ReferenceRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolOffset: 18, includeDeclaration),
+			new ReferenceRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset: 18, includeDeclaration),
 			CancellationToken.None
 		);
 
@@ -33,7 +33,7 @@ public sealed class ReferenceProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new ReferenceProvider(pipeline, TestProviderContext.Create(client: null)).GetReferencesAsync(
-			new ReferenceRequest(TestPaths.Script("a.lua"), Document, symbolOffset: 0),
+			new ReferenceRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, symbolOffset: 0),
 			CancellationToken.None
 		);
 
@@ -56,7 +56,7 @@ public sealed class ReferenceProviderTests
 		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
-		).GetReferencesAsync(new ReferenceRequest(TestPaths.Script("a.lua"), Document, symbolOffset: 0), CancellationToken.None);
+		).GetReferencesAsync(new ReferenceRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, symbolOffset: 0), CancellationToken.None);
 
 		Assert.IsEmpty(references);
 	}
@@ -84,10 +84,10 @@ public sealed class ReferenceProviderTests
 		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
-		).GetReferencesAsync(new ReferenceRequest(unnormalizedPath, Document, symbolOffset: 18), CancellationToken.None);
+		).GetReferencesAsync(new ReferenceRequest(TestDocumentUris.Of(unnormalizedPath), Document, symbolOffset: 18), CancellationToken.None);
 
 		// The pipeline hands the normalized path of the request, so the reference in the requested document carries the identifier the host used.
-		Assert.AreEqual(unnormalizedPath, Assert.ContainsSingle(references).DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(unnormalizedPath).ToString(), Assert.ContainsSingle(references).DocumentUri.ToString());
 	}
 
 	[TestMethod]
@@ -124,8 +124,8 @@ public sealed class ReferenceProviderTests
 		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(
 			pipeline,
 			TestProviderContext.Create(client: null, options: options)
-		).GetReferencesAsync(new ReferenceRequest(path, Document, symbolOffset: 18), CancellationToken.None);
+		).GetReferencesAsync(new ReferenceRequest(TestDocumentUris.Of(path), Document, symbolOffset: 18), CancellationToken.None);
 
-		Assert.AreSequenceEqual([path, otherPath], [.. references.Select(reference => reference.DocumentId)]);
+		Assert.AreSequenceEqual([path, otherPath], [.. references.Select(reference => reference.DocumentUri.LocalPath)]);
 	}
 }

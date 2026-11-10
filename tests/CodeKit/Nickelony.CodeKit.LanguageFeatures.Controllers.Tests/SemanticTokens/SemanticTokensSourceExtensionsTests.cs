@@ -1,6 +1,8 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -18,10 +20,10 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		List<IReadOnlyList<SemanticToken>> delivered = [];
 
-		using IDisposable subscription = source.Subscribe("a.lua", dispatcher, delivered.Add);
+		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, delivered.Add);
 
-		source.Raise("b.lua", [current]);
-		source.Raise("a.lua", [updated]);
+		source.Raise(TestDocumentUris.Of("b.lua"), [current]);
+		source.Raise(TestDocumentUris.Of("a.lua"), [updated]);
 
 		dispatcher.PumpUntilIdle();
 
@@ -40,7 +42,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 			ReadFailure = new InvalidOperationException("The source failed."),
 		};
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe("a.lua", dispatcher, static _ => { }));
+		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, static _ => { }));
 		Assert.AreEqual(0, source.HandlerCount);
 	}
 
@@ -52,15 +54,15 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		internal int HandlerCount => SemanticTokensUpdated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<SemanticToken> GetSemanticTokens(string documentId)
+		public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
 		{
 			if (ReadFailure is { } failure)
 				throw failure;
 
-			return documentId == "a.lua" ? [current] : [];
+			return documentUri == TestDocumentUris.Of("a.lua") ? [current] : [];
 		}
 
-		internal void Raise(string documentId, IReadOnlyList<SemanticToken> tokens) =>
-			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentId, tokens));
+		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens) =>
+			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens));
 	}
 }

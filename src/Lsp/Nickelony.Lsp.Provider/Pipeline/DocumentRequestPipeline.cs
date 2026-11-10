@@ -19,7 +19,7 @@ internal sealed class DocumentRequestPipeline(
 {
 	/// <inheritdoc/>
 	public async Task<TResult> SendAsync<TResponse, TResult>(
-		string filePath,
+		DocumentUri documentUri,
 		string documentText,
 		DocumentRequestDescriptor<TResponse, TResult> request,
 		CancellationToken cancellationToken
@@ -35,7 +35,7 @@ internal sealed class DocumentRequestPipeline(
 			return request.FallbackValue;
 		}
 
-		if (!context.TryNormalizeDocumentEntryPath(filePath, "Request", out string? normalizedFilePath))
+		if (!context.TryGetDocumentEntryPath(documentUri, "Request", out string? normalizedFilePath))
 			return request.FallbackValue;
 
 		// Tracks the temporary request lease this request acquired, so the release below never consumes a
@@ -62,7 +62,7 @@ internal sealed class DocumentRequestPipeline(
 						content: documentText,
 						requestLease,
 						cancellationToken,
-						documentId: filePath
+						documentUri
 					)
 					.ConfigureAwait(false)
 			)

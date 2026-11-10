@@ -63,7 +63,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 				Assert.AreEqual("spawn", symbols[0].Name);
 				Assert.AreEqual(DocumentSymbolKind.Function, symbols[0].Kind);
 				Assert.AreEqual("world", symbols[0].ContainerName);
-				Assert.AreEqual(TestPaths.Script("world.test"), symbols[0].Location.DocumentId);
+				Assert.AreEqual(TestDocumentUris.Of(TestPaths.Script("world.test")).ToString(), symbols[0].Location.DocumentUri.ToString());
 				Assert.AreEqual(new TextPositionRange(new TextPosition(4, 9), new TextPosition(4, 14)), symbols[0].Location.Range);
 			}
 		}
@@ -137,7 +137,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 
 				Assert.HasCount(2, symbols);
 				Assert.AreEqual("remote", symbols[0].Name);
-				Assert.AreEqual(@"\\server\share\remote.test", symbols[0].Location.DocumentId);
+				Assert.AreEqual(TestDocumentUris.Of(@"\\server\share\remote.test").ToString(), symbols[0].Location.DocumentUri.ToString());
 				Assert.AreEqual("local", symbols[1].Name);
 			}
 		}
@@ -221,7 +221,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 
 				Assert.HasCount(1, symbols);
 				Assert.AreEqual(DocumentSymbolKind.Class, symbols[0].Kind);
-				Assert.AreEqual(TestPaths.Script("util.test"), symbols[0].Location.DocumentId);
+				Assert.AreEqual(TestDocumentUris.Of(TestPaths.Script("util.test")).ToString(), symbols[0].Location.DocumentUri.ToString());
 				Assert.IsNull(symbols[0].Location.Range);
 				Assert.IsNull(symbols[0].ContainerName);
 				Assert.IsNotNull(symbols[0].Data);
@@ -638,7 +638,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 
 				Assert.AreNotSame(listed, resolved);
 				Assert.AreEqual(new TextPositionRange(new TextPosition(7, 6), new TextPosition(7, 10)), resolved.Location.Range);
-				Assert.AreEqual(TestPaths.Script("util.test"), resolved.Location.DocumentId);
+				Assert.AreEqual(TestDocumentUris.Of(TestPaths.Script("util.test")).ToString(), resolved.Location.DocumentUri.ToString());
 			}
 		}
 	}
@@ -723,7 +723,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 		{
 			using (provider)
 			{
-				var foreign = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test")));
+				var foreign = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestDocumentUris.Of(TestPaths.Script("util.test"))));
 
 				WorkspaceSymbol resolved = await ((IWorkspaceSymbolResolver)provider).ResolveAsync(foreign, TestContext.CancellationToken);
 

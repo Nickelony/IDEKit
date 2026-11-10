@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -28,12 +30,12 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		int offset = DocumentText.IndexOf("bravo", StringComparison.Ordinal) + 2;
 
 		using (hostWindow)
-			await editor.TextArea.GoToDefinitionAsync(DocumentId, provider, offset, cancellationToken: TestContext.CancellationToken);
+			await editor.TextArea.GoToDefinitionAsync(DocumentUri, provider, offset, cancellationToken: TestContext.CancellationToken);
 
 		Assert.IsNotNull(provider.LastRequest);
 		Assert.AreEqual("bravo", provider.LastRequest.SymbolName);
 		Assert.AreEqual(offset, provider.LastRequest.SymbolOffset);
-		Assert.AreEqual(DocumentId, provider.LastRequest.DocumentId);
+		Assert.AreEqual(DocumentUri, provider.LastRequest.DocumentUri);
 	}
 
 	[TestMethod]
@@ -46,8 +48,8 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			// A language server names the requesting document too, so the location carries this document's identifier.
 			bool navigated = await editor.TextArea.GoToDefinitionAsync(
-				DocumentId,
-				provider: new StubDefinitionProvider(LocationAt(3, 8, DocumentId)),
+				DocumentUri,
+				provider: new StubDefinitionProvider(LocationAt(3, 8, DocumentUri)),
 				offset: 0,
 
 				tryNavigateCrossFileDefinitionAsync: (_, _) =>
@@ -74,8 +76,8 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			bool navigated = await editor.TextArea.GoToDefinitionAsync(
-				DocumentId,
-				provider: new StubDefinitionProvider(LocationAt(2, documentId: "other.txt")),
+				DocumentUri,
+				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
 
 				tryNavigateCrossFileDefinitionAsync: (location, _) =>
@@ -88,7 +90,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			);
 
 			Assert.IsTrue(navigated);
-			Assert.AreEqual("other.txt", reported?.DocumentId);
+			Assert.AreEqual(TestDocumentUris.Of("other.txt").ToString(), reported?.DocumentUri!.ToString());
 			Assert.AreEqual(0, editor.CaretOffset);
 		}
 	}
@@ -102,7 +104,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Task<bool> navigation = editor.TextArea.GoToDefinitionAsync(
-				DocumentId,
+				DocumentUri,
 				provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -127,7 +129,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(textArea);
 
 		bool navigated = await textArea.GoToDefinitionAsync(
-			DocumentId,
+			DocumentUri,
 			provider: new StubDefinitionProvider(LocationAt(3, 5)),
 			offset: 0,
 			cancellationToken: TestContext.CancellationToken
@@ -152,7 +154,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 			// The provider answers a location after the cancellation, the way one that cannot cancel its work does.
 			Task<bool> navigation = editor.TextArea.GoToDefinitionAsync(
-				DocumentId,
+				DocumentUri,
 				provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
 				offset: 0,
 				cancellationToken: cancellation.Token
@@ -180,7 +182,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			using var cancellation = new CancellationTokenSource();
 
 			Task<bool> navigation = editor.TextArea.GoToDefinitionAsync(
-				DocumentId,
+				DocumentUri,
 				provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
 				offset: 0,
 
@@ -194,7 +196,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			);
 
 			cancellation.Cancel();
-			answer.SetResult(LocationAt(1, documentId: "other.txt"));
+			answer.SetResult(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt")));
 
 			DispatcherTestHelpers.PumpUntil(() => navigation.IsCompleted);
 

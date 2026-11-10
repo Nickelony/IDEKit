@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -13,7 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 public sealed partial class CodeActionControllerTests
 {
 	private static readonly WorkspaceEdit s_edit = new([
-		new TextDocumentEdit("a.lua", [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")]),
+		new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")]),
 	]);
 
 	private static readonly CodeActionCommand s_command = new("Remove spaces", "lua.removeSpace", ["file:///a.lua"]);
@@ -325,7 +326,7 @@ public sealed partial class CodeActionControllerTests
 			using (controller)
 			{
 				// A request builder that reports other text than the editor holds cannot make a stale action look current.
-				host.BuildRequest = static _ => new CodeActionRequest(CodeActionTestHost.DocumentId, "unrelated", new TextRange(0, 0));
+				host.BuildRequest = static _ => new CodeActionRequest(CodeActionTestHost.DocumentUri, "unrelated", new TextRange(0, 0));
 
 				Publish(host, controller, new CodeAction("Fix it", s_edit));
 

@@ -288,13 +288,13 @@ Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.SelectRange(Nickelon
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.CaretOffset.get -> int
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.CaretOffset.init -> void
-Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Deconstruct(out string? DocumentId, out int CaretOffset, out Nickelony.CodeKit.Text.TextRange Selection, out int? PreferredDocumentLine) -> void
-Nickelony.CodeKit.Editor.Navigation.NavigationLocation.DocumentId.get -> string?
-Nickelony.CodeKit.Editor.Navigation.NavigationLocation.DocumentId.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri? DocumentUri, out int CaretOffset, out Nickelony.CodeKit.Text.TextRange Selection, out int? PreferredDocumentLine) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri?
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.DocumentUri.init -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Equals(Nickelony.CodeKit.Editor.Navigation.NavigationLocation other) -> bool
-Nickelony.CodeKit.Editor.Navigation.NavigationLocation.IsEquivalentTo(Nickelony.CodeKit.Editor.Navigation.NavigationLocation other, System.StringComparison idComparison = System.StringComparison.Ordinal) -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.IsEquivalentTo(Nickelony.CodeKit.Editor.Navigation.NavigationLocation other, System.Collections.Generic.IEqualityComparer<Nickelony.Toolkit.LocalPaths.DocumentUri!>? documentUriComparer = null) -> bool
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation() -> void
-Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation(string? DocumentId, int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection, int? PreferredDocumentLine) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation(Nickelony.Toolkit.LocalPaths.DocumentUri? DocumentUri, int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection, int? PreferredDocumentLine) -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.PreferredDocumentLine.get -> int?
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.PreferredDocumentLine.init -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Selection.get -> Nickelony.CodeKit.Text.TextRange

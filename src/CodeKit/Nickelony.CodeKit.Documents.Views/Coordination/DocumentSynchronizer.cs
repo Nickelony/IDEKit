@@ -62,7 +62,7 @@ public sealed class DocumentSynchronizer : IDisposable
 		_coordinator.AttachedDocumentChanged -= HandleAttachedDocumentChanged;
 
 		foreach ((string documentId, _) in _opened.Values)
-			_target.CloseDocument(documentId);
+			_target.CloseDocument(StoreDocumentUri.FromDocumentId(documentId));
 
 		_opened.Clear();
 	}
@@ -103,7 +103,7 @@ public sealed class DocumentSynchronizer : IDisposable
 		if (_opened.ContainsKey(snapshot.DocumentKey) || !Includes(snapshot.DocumentId))
 			return;
 
-		_target.OpenDocument(snapshot.DocumentId, snapshot.Content, snapshot.Version);
+		_target.OpenDocument(StoreDocumentUri.FromDocumentId(snapshot.DocumentId), snapshot.Content, snapshot.Version);
 		_opened.Add(snapshot.DocumentKey, (snapshot.DocumentId, snapshot.Version));
 	}
 
@@ -113,7 +113,7 @@ public sealed class DocumentSynchronizer : IDisposable
 		if (!_opened.TryGetValue(snapshot.DocumentKey, out (string DocumentId, long Version) opened) || snapshot.Version <= opened.Version)
 			return;
 
-		_target.UpdateDocument(opened.DocumentId, snapshot.Content, snapshot.Version);
+		_target.UpdateDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId), snapshot.Content, snapshot.Version);
 		_opened[snapshot.DocumentKey] = (opened.DocumentId, snapshot.Version);
 	}
 
@@ -121,7 +121,7 @@ public sealed class DocumentSynchronizer : IDisposable
 	private void Save(DocumentSnapshot snapshot)
 	{
 		if (_opened.TryGetValue(snapshot.DocumentKey, out (string DocumentId, long Version) opened))
-			_target.SaveDocument(opened.DocumentId);
+			_target.SaveDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId));
 	}
 
 	private void Rename(DocumentSnapshot snapshot)
@@ -138,8 +138,8 @@ public sealed class DocumentSynchronizer : IDisposable
 		if (Includes(snapshot.DocumentId))
 		{
 			_target.RenameDocument(
-				oldDocumentId: opened.DocumentId,
-				newDocumentId: snapshot.DocumentId,
+				oldDocumentUri: StoreDocumentUri.FromDocumentId(opened.DocumentId),
+				newDocumentUri: StoreDocumentUri.FromDocumentId(snapshot.DocumentId),
 				documentText: snapshot.Content,
 				documentVersion: snapshot.Version
 			);
@@ -149,13 +149,13 @@ public sealed class DocumentSynchronizer : IDisposable
 		else
 		{
 			_opened.Remove(snapshot.DocumentKey);
-			_target.CloseDocument(opened.DocumentId);
+			_target.CloseDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId));
 		}
 	}
 
 	private void Close(DocumentKey documentKey)
 	{
 		if (_opened.Remove(documentKey, out (string DocumentId, long Version) opened))
-			_target.CloseDocument(opened.DocumentId);
+			_target.CloseDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId));
 	}
 }

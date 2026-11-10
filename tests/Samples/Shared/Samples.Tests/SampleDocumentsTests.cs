@@ -2,6 +2,8 @@ using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -33,7 +35,7 @@ public sealed class SampleDocumentsTests
 			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
 
 			var edit = new WorkspaceEdit([
-				new TextDocumentEdit(path, [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
+				new TextDocumentEdit(TestDocumentUris.Of(path), [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
 			]);
 
 			Assert.AreEqual(1, await documents.ApplyEditAsync(edit));
@@ -86,7 +88,7 @@ public sealed class SampleDocumentsTests
 			await documents.AttachAsync(path, new EditorDocumentView("view", new TextEditor()));
 
 			var edit = new WorkspaceEdit([
-				new TextDocumentEdit(path, [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
+				new TextDocumentEdit(TestDocumentUris.Of(path), [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
 			]);
 
 			Assert.AreEqual(1, await documents.ApplyEditAsync(edit));
@@ -100,15 +102,15 @@ public sealed class SampleDocumentsTests
 	{
 		public List<string> Calls { get; } = [];
 
-		public void OpenDocument(string documentId, string documentText, long? documentVersion = null) => Calls.Add("open");
+		public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null) => Calls.Add("open");
 
-		public void UpdateDocument(string documentId, string documentText, long? documentVersion = null) => Calls.Add("update");
+		public void UpdateDocument(DocumentUri documentUri, string documentText, long? documentVersion = null) => Calls.Add("update");
 
-		public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null) =>
+		public void RenameDocument(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, string documentText, long? documentVersion = null) =>
 			Calls.Add("rename");
 
-		public void CloseDocument(string documentId) => Calls.Add("close");
+		public void CloseDocument(DocumentUri documentUri) => Calls.Add("close");
 
-		public void SaveDocument(string documentId) => Calls.Add("save");
+		public void SaveDocument(DocumentUri documentUri) => Calls.Add("save");
 	}
 }

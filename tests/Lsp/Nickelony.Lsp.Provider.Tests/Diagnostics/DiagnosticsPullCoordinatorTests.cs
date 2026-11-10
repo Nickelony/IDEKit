@@ -46,7 +46,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		internal DiagnosticsPullCoordinator Coordinator { get; }
 
-		internal List<string> Raised { get; } = [];
+		internal List<DocumentUri> Raised { get; } = [];
 
 		internal async Task<JsonElement> PullAsync(int expectedRequestCount)
 		{
@@ -79,7 +79,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
 
-		Assert.AreSequenceEqual([fixture.Path], [.. fixture.Raised]);
+		Assert.AreSequenceEqual([DocumentUri.FromLocalPath(fixture.Path).ToString()], [.. fixture.Raised.Select(static uri => uri.ToString())]);
 
 		JsonElement parameters = await fixture.PullAsync(expectedRequestCount: 1);
 
@@ -96,12 +96,12 @@ public sealed class DiagnosticsPullCoordinatorTests
 			uri: fixture.Document.Uri,
 			content: fixture.Document.Content,
 			version: fixture.Document.Version,
-			documentId: "host-id"
+			documentUri: TestDocumentUris.Of("host-id")
 		);
 
 		fixture.Coordinator.ApplyReportCore(document, FullReport("r1"));
 
-		Assert.AreSequenceEqual(["host-id"], [.. fixture.Raised]);
+		Assert.AreSequenceEqual([TestDocumentUris.Of("host-id")], [.. fixture.Raised]);
 	}
 
 	[TestMethod]

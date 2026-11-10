@@ -14,7 +14,7 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 	{
 		return await pipeline
 			.SendAsync(
-				filePath: request.DocumentId,
+				documentUri: request.DocumentUri,
 				documentText: request.DocumentText,
 
 				request: new DocumentRequestDescriptor<TextEditPayload[]?, WorkspaceEdit?>(
@@ -29,7 +29,7 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 					parseResponse: (response, _) =>
 					{
 						IReadOnlyList<TextEdit> textEdits = WorkspaceEditParser.ParseTextEdits(response);
-						return textEdits.Count == 0 ? null : new WorkspaceEdit([new TextDocumentEdit(request.DocumentId, textEdits)]);
+						return textEdits.Count == 0 ? null : new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, textEdits)]);
 					},
 
 					fallbackValue: null,

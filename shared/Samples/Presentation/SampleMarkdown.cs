@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.CodeKit.Markdown;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Markdown.Avalonia;
@@ -48,10 +49,10 @@ internal static class SampleMarkdown
 		);
 	}
 
-	/// <summary>Returns the fence language of a document's code, such as <c>lua</c>, from the extension of its path.</summary>
-	internal static string FenceLanguageOf(string documentId)
+	/// <summary>Returns the fence language of a document's code, such as <c>lua</c>, from the extension of its path, or an empty string for a document that is no file.</summary>
+	internal static string FenceLanguageOf(DocumentUri documentUri)
 	{
-		return Path.GetExtension(documentId).ToLowerInvariant() switch
+		return Path.GetExtension(documentUri.LocalPath ?? string.Empty).ToLowerInvariant() switch
 		{
 			".lua" => "lua",
 			".cs" => "csharp",

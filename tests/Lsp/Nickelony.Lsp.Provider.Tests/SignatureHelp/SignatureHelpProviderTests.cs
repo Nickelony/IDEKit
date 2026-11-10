@@ -14,7 +14,7 @@ public sealed class SignatureHelpProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new SignatureHelpProvider(pipeline).GetSignatureHelpAsync(
-			new SignatureHelpRequest(TestPaths.Script("a.lua"), Document, caretOffset: 6),
+			new SignatureHelpRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 6),
 			CancellationToken.None
 		);
 
@@ -34,7 +34,7 @@ public sealed class SignatureHelpProviderTests
 		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: "(", isRetrigger: true);
 
 		await new SignatureHelpProvider(pipeline).GetSignatureHelpAsync(
-			new SignatureHelpRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, caretOffset: 6, context),
+			new SignatureHelpRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, caretOffset: 6, context),
 			CancellationToken.None
 		);
 
@@ -58,7 +58,7 @@ public sealed class SignatureHelpProviderTests
 
 		await new SignatureHelpProvider(pipeline).GetSignatureHelpAsync(
 			new SignatureHelpRequest(
-				documentId: TestPaths.Script("a.lua"),
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
 				documentText: Document,
 				caretOffset: 6,
 				context: new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, isRetrigger: true, activeSignatureHelp: active)
@@ -88,7 +88,7 @@ public sealed class SignatureHelpProviderTests
 
 		await new SignatureHelpProvider(pipeline).GetSignatureHelpAsync(
 			new SignatureHelpRequest(
-				documentId: TestPaths.Script("a.lua"),
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
 				documentText: Document,
 				caretOffset: 9,
 				context: new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, isRetrigger: true, activeSignatureHelp: active)
@@ -108,7 +108,7 @@ public sealed class SignatureHelpProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		SignatureHelpInformation? help = await new SignatureHelpProvider(pipeline).GetSignatureHelpAsync(
-			new SignatureHelpRequest(TestPaths.Script("a.lua"), Document, caretOffset: 6),
+			new SignatureHelpRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 6),
 			CancellationToken.None
 		);
 

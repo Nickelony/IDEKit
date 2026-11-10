@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 #else
@@ -134,7 +135,7 @@ internal sealed class SampleNavigation
 		TextRange target = problems[Math.Max(next, 0)];
 
 		pane.Editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: pane.FilePath, CaretOffset: target.Offset, Selection: target, PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: DocumentUri.FromLocalPath(pane.FilePath), CaretOffset: target.Offset, Selection: target, PreferredDocumentLine: null)
 		);
 
 		return true;

@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -31,7 +32,7 @@ public sealed partial class CodeActionControllerTests
 
 		Assert.AreEqual("one\ntwo\nthree", context.GetText());
 		Assert.AreEqual(new TextRange(2, 3), context.Range);
-		Assert.AreEqual(new CodeActionRequest(CodeActionTestHost.DocumentId, "one\ntwo\nthree", new TextRange(2, 3)), host.Requests[0]);
+		Assert.AreEqual(new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(2, 3)), host.Requests[0]);
 	}
 
 	[TestMethod]
@@ -139,7 +140,7 @@ public sealed partial class CodeActionControllerTests
 		using var host = new CodeActionTestHost
 		{
 			BuildRequest = static context => new CodeActionRequest(
-				CodeActionTestHost.DocumentId,
+				CodeActionTestHost.DocumentUri,
 				context.GetText(),
 				new TextRange(0, context.GetText().Length)
 			),
@@ -149,7 +150,7 @@ public sealed partial class CodeActionControllerTests
 
 		host.RunToCompletion(controller.RequestAsync());
 
-		Assert.AreEqual(new CodeActionRequest(CodeActionTestHost.DocumentId, "one\ntwo\nthree", new TextRange(0, 13)), host.Requests[0]);
+		Assert.AreEqual(new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(0, 13)), host.Requests[0]);
 	}
 
 	[TestMethod]

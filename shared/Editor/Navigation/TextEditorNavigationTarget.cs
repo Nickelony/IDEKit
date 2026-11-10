@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -64,7 +65,7 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 		int line = Math.Clamp(lineNumber, 1, document.LineCount);
 		int clampedColumn = Math.Clamp(column, 1, document.GetLineByNumber(line).Length + 1);
 
-		NavigationLocation location = _editor.TextArea.CreateCaretLocation(documentId: null, new TextLocation(line, clampedColumn));
+		NavigationLocation location = _editor.TextArea.CreateCaretLocation(documentUri: null, new TextLocation(line, clampedColumn));
 
 		_editor.TextArea.ApplyLocation(location, EditorFocusMode.LeaveUnchanged);
 
@@ -87,7 +88,7 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 		TextLocation startLocation = document.GetLocation(start);
 
 		var location = new NavigationLocation(
-			DocumentId: null,
+			DocumentUri: null,
 			CaretOffset: end,
 			Selection: new TextRange(start, end - start),
 			PreferredDocumentLine: startLocation.Line
@@ -104,7 +105,7 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 			? null
 			: new SavedViewport(
 				new NavigationLocation(
-					DocumentId: null,
+					DocumentUri: null,
 					CaretOffset: _editor.TextArea.Caret.Offset,
 					Selection: new TextRange(_editor.SelectionStart, _editor.SelectionLength),
 					PreferredDocumentLine: null

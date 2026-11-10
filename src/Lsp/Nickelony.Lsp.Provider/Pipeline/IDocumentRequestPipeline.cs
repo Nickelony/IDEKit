@@ -10,7 +10,7 @@ internal interface IDocumentRequestPipeline
 	/// <summary>Synchronizes the document, sends <paramref name="request"/>, and releases the temporary request lease.</summary>
 	/// <typeparam name="TResponse">The response payload type.</typeparam>
 	/// <typeparam name="TResult">The parsed result type.</typeparam>
-	/// <param name="filePath">The absolute local file path of the document.</param>
+	/// <param name="documentUri">The URI of the document, which the pipeline ignores unless it is a <c>file</c> URI.</param>
 	/// <param name="documentText">The current document content.</param>
 	/// <param name="request">The description of the request to issue.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
@@ -24,7 +24,7 @@ internal interface IDocumentRequestPipeline
 	/// section of the internals guide describes the gate, the outcome classification and the caller-supplied delegates.
 	/// </remarks>
 	Task<TResult> SendAsync<TResponse, TResult>(
-		string filePath,
+		DocumentUri documentUri,
 		string documentText,
 		DocumentRequestDescriptor<TResponse, TResult> request,
 		CancellationToken cancellationToken

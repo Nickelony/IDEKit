@@ -154,7 +154,7 @@ public sealed class LanguageServerFeatureProviderStateTransitionTests
 		// A capability the snapshot withholds is never exercised.
 		WorkspaceEdit? rename = await provider.GetRenameEditsAsync(
 			new RenameRequest(
-				documentId: filePath,
+				documentUri: TestDocumentUris.Of(filePath),
 				documentText: content,
 				symbolOffset: content.OffsetAt(new TextPosition(0, 7)),
 				newName: "renamed"

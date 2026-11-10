@@ -178,10 +178,10 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 				.ConfigureAwait(false)
 		);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
-		provider.UpdateDocument(s_filePath, "line two");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "line two");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);

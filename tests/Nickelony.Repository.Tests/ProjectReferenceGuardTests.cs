@@ -26,7 +26,7 @@ public sealed class ProjectReferenceGuardTests
 	[
 		("CodeKit.Text", []),
 		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.WorkspaceState"]),
-		("CodeKit.LanguageFeatures", ["CodeKit.Text"]),
+		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.LocalPaths"]),
 
 		(
 			"CodeKit.LanguageFeatures.Controllers",
@@ -57,7 +57,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor"]),
+		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths"]),
 
 		(
 			"CodeKit.LanguageFeatures.{Engine}",
@@ -70,6 +70,7 @@ public sealed class ProjectReferenceGuardTests
 				"CodeKit.LanguageFeatures.Controllers",
 				"Toolkit.AsyncCoordination",
 				"Toolkit.AsyncCoordination.{Engine}",
+				"Toolkit.LocalPaths",
 			]
 		),
 

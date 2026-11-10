@@ -50,7 +50,7 @@ public sealed class SampleLuaFoldingIntegrationTests
 			using var server = new LanguageServerFeatureProvider(LuaLanguageServerProfileFactory.Create(), [directory.Path], executable);
 			var editor = new TextEditor { Text = Script };
 
-			server.OpenDocument(filePath, Script);
+			server.OpenDocument(TestDocumentUris.Of(filePath), Script);
 
 			using var session = new SampleLanguageSession(
 				editor,

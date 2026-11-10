@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Formatting;
@@ -25,10 +26,12 @@ public static class TextEditorWorkspaceEditExtensions
 {
 	private static readonly DocumentFormatterService s_applier = new();
 
-	/// <summary>Applies the edits that <paramref name="edit"/> makes to the document <paramref name="documentId"/> names, as one undo step.</summary>
+	/// <summary>
+	/// Applies the edits that <paramref name="edit"/> makes to the document <paramref name="documentUri"/> names, as one undo step.
+	/// </summary>
 	/// <param name="textEditor">The editor that shows the document.</param>
 	/// <param name="edit">The edit whose document edits are applied.</param>
-	/// <param name="documentId">The identifier of the editor's document; the document edits that name it ordinally are applied.</param>
+	/// <param name="documentUri">The URI of the editor's document; the document edits that name it with the same spelling are applied.</param>
 	/// <param name="editTarget">
 	/// The host-owned target to which the edits are applied, or <see langword="null"/> to edit the editor's document directly. A supplied target
 	/// must hold the same content as the editor's document.
@@ -38,9 +41,8 @@ public static class TextEditorWorkspaceEditExtensions
 	/// with none for the document; otherwise, why nothing changed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textEditor"/>, <paramref name="edit"/>, or <paramref name="documentId"/> is <see langword="null"/>.
+	/// <paramref name="textEditor"/>, <paramref name="edit"/>, or <paramref name="documentUri"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
@@ -52,14 +54,14 @@ public static class TextEditorWorkspaceEditExtensions
 	public static TextEditConversionOutcome ApplyDocumentEdits(
 		this TextEditor textEditor,
 		WorkspaceEdit edit,
-		string documentId,
+		DocumentUri documentUri,
 		ITextEditTarget? editTarget = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(textEditor);
 		ArgumentNullException.ThrowIfNull(edit);
 
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		if (textEditor.Document is null)
 			throw new InvalidOperationException("The editor has no document assigned.");
@@ -67,7 +69,7 @@ public static class TextEditorWorkspaceEditExtensions
 		List<TextEdit> edits =
 		[
 			.. edit
-				.DocumentEdits.Where(documentEdit => string.Equals(documentEdit.DocumentId, documentId, StringComparison.Ordinal))
+				.DocumentEdits.Where(documentEdit => string.Equals(documentEdit.DocumentUri.ToString(), documentUri.ToString(), StringComparison.Ordinal))
 				.SelectMany(documentEdit => documentEdit.TextEdits),
 		];
 

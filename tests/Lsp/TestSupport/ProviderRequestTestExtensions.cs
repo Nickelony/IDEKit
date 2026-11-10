@@ -25,7 +25,7 @@ internal static class ProviderRequestTestExtensions
 	)
 	{
 		ArgumentNullException.ThrowIfNull(provider);
-		return provider.GetHoverAsync(new HoverRequest(filePath, documentText, documentText.OffsetAt(position)), cancellationToken);
+		return provider.GetHoverAsync(new HoverRequest(TestDocumentUris.Of(filePath), documentText, documentText.OffsetAt(position)), cancellationToken);
 	}
 
 	/// <summary>Forwards to <see cref="IDefinitionProvider.GetDefinitionAsync(DefinitionRequest, CancellationToken)"/>.</summary>
@@ -41,7 +41,7 @@ internal static class ProviderRequestTestExtensions
 		ArgumentNullException.ThrowIfNull(provider);
 
 		return provider.GetDefinitionAsync(
-			new DefinitionRequest(documentId: filePath, documentText, symbolName: string.Empty, symbolOffset: documentText.OffsetAt(position)),
+			new DefinitionRequest(documentUri: TestDocumentUris.Of(filePath), documentText, symbolName: string.Empty, symbolOffset: documentText.OffsetAt(position)),
 			cancellationToken
 		);
 	}
@@ -58,7 +58,7 @@ internal static class ProviderRequestTestExtensions
 	)
 	{
 		ArgumentNullException.ThrowIfNull(provider);
-		return provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(filePath, documentText, filterText: string.Empty), cancellationToken);
+		return provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of(filePath), documentText, filterText: string.Empty), cancellationToken);
 	}
 
 	/// <summary>Maps a line and character position to the offset of the document text, clamping it to the document like the wire does.</summary>

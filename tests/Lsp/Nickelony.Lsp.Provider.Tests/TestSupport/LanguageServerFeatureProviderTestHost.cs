@@ -70,7 +70,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	public Task<HoverInformation?> GetHoverAtOffsetAsync(string filePath, string content, int offset, CancellationToken cancellationToken = default)
 	{
 		return Provider.Composition.RequestPipeline.SendAsync(
-			filePath,
+			documentUri: TestDocumentUris.Of(filePath),
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, HoverInformation?>(
@@ -105,7 +105,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	)
 	{
 		return Provider.Composition.RequestPipeline.SendAsync(
-			filePath,
+			documentUri: TestDocumentUris.Of(filePath),
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, HoverInformation?>(
@@ -131,7 +131,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	public Task<string?> SendParsedRequestAsync(string filePath, string content, CancellationToken cancellationToken = default)
 	{
 		return Provider.Composition.RequestPipeline.SendAsync(
-			filePath,
+			documentUri: TestDocumentUris.Of(filePath),
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, string?>(
@@ -157,7 +157,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	public Task<string?> SendStructResponseRequestAsync(string filePath, string content, CancellationToken cancellationToken = default)
 	{
 		return Provider.Composition.RequestPipeline.SendAsync(
-			filePath,
+			documentUri: TestDocumentUris.Of(filePath),
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<StubStructResponse, string?>(
@@ -183,7 +183,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	public Task<string> SendNullSensitiveRequestAsync(string filePath, string content, CancellationToken cancellationToken = default)
 	{
 		return Provider.Composition.RequestPipeline.SendAsync(
-			filePath,
+			documentUri: TestDocumentUris.Of(filePath),
 			documentText: content,
 
 			request: new DocumentRequestDescriptor<object?, string>(

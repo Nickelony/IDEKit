@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -69,7 +71,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 			Assert.IsTrue(
 				await editor.TextArea.GoToDefinitionByHoverAsync(
-					DocumentId,
+					DocumentUri,
 
 					definitionResolverAsync: (request, cancellationToken) =>
 					{
@@ -101,7 +103,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			bool navigated = await editor.TextArea.GoToDefinitionByHoverAsync(
-				DocumentId,
+				DocumentUri,
 
 				definitionResolverAsync: (_, _) =>
 				{
@@ -136,7 +138,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			bool navigated = await editor.TextArea.GoToDefinitionByHoverAsync(
-				DocumentId,
+				DocumentUri,
 
 				definitionResolverAsync: (_, _) =>
 				{
@@ -163,7 +165,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			bool navigated = await editor.TextArea.GoToDefinitionByHoverAsync(
-				DocumentId,
+				DocumentUri,
 
 				definitionResolverAsync: (_, _) =>
 				{
@@ -193,7 +195,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 			await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
 				editor.TextArea.GoToDefinitionByHoverAsync(
-					DocumentId,
+					DocumentUri,
 					definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 					hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 					offset: 0,
@@ -212,7 +214,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		{
 			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 				editor.TextArea.GoToDefinitionByHoverAsync(
-					DocumentId,
+					DocumentUri,
 					definitionResolverAsync: null!,
 					hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 					offset: 0,
@@ -222,7 +224,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 				editor.TextArea.GoToDefinitionByHoverAsync(
-					DocumentId,
+					DocumentUri,
 					definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 					hoverResolverAsync: null!,
 					offset: 0,
@@ -251,7 +253,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			// resumes on a thread-pool thread; the definition request and the applied navigation must still
 			// run on the editor thread, which the caret event records.
 			Task<bool> navigation = editor.TextArea.GoToDefinitionByHoverAsync(
-				DocumentId,
+				DocumentUri,
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(3, 8)),
 
 				hoverResolverAsync: async (_, _) =>
@@ -287,7 +289,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 			Assert.IsFalse(
 				await GoToDefinitionByHoverAsync(
 					textArea: editor.TextArea,
-					definitionProvider: new StubDefinitionProvider(LocationAt(1, documentId: "other.txt")),
+					definitionProvider: new StubDefinitionProvider(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"))),
 					hoverProvider: new StubHoverProvider(CreateHoverInfo()),
 					offset: 0
 				)
@@ -303,14 +305,14 @@ public sealed partial class TextAreaNavigationExtensionsTests
 
 		using (hostWindow)
 		{
-			DefinitionLocation location = LocationAt(1, documentId: "other.txt");
+			DefinitionLocation location = LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"));
 
 			// Placing the caret away from the document start makes the "navigation was not applied to this
 			// editor" assertion meaningful.
 			editor.CaretOffset = 3;
 
 			bool navigated = await editor.TextArea.GoToDefinitionByHoverAsync(
-				DocumentId,
+				DocumentUri,
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
 				hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 				offset: 0,
@@ -339,7 +341,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 		using (hostWindow)
 		{
 			Task<bool> navigation = editor.TextArea.GoToDefinitionByHoverAsync(
-				DocumentId,
+				DocumentUri,
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)),
 
 				hoverResolverAsync: async (_, _) =>

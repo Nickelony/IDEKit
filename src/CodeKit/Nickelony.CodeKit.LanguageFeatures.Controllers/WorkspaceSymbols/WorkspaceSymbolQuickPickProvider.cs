@@ -82,7 +82,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		if (name.Length == 0)
 			return [];
 
-		var merger = new WorkspaceSymbolMerger(_getProviders(), _options.PathComparison.Comparer);
+		var merger = new WorkspaceSymbolMerger(_getProviders(), new DocumentIdentityPolicy { FileDefault = _options.PathComparison }.Comparer);
 
 		// The wait resumes on the dispatcher thread, so the failures below reach the host there, one after another and in the order of the providers.
 		WorkspaceSymbolMergeResult merged = await merger.MergeAsync(new WorkspaceSymbolRequest(name), cancellationToken).ConfigureAwait(true);
@@ -136,7 +136,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 				continue;
 
 			items.Add(
-				new QuickPickItem($"{symbol.Location.DocumentId}|{entry.Identity}", symbol.Name)
+				new QuickPickItem($"{symbol.Location.DocumentUri}|{entry.Identity}", symbol.Name)
 				{
 					Description = description,
 					IconKey = symbol.Kind.ToIconKey(),
@@ -150,15 +150,15 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 
 	private string Describe(WorkspaceSymbol symbol)
 	{
-		string path = DescribePath(symbol.Location.DocumentId);
+		string path = DescribePath(symbol.Location.DocumentUri);
 		return symbol.ContainerName is { } container ? $"{container}{_options.ContainerSeparator}{path}" : path;
 	}
 
-	// The path of the document below its root, written with slashes, or the path as the provider spelled it when it is no local path.
-	private string DescribePath(string documentId)
+	// The path of the document below its root, written with slashes, or the URI as the provider spelled it when the document is no file.
+	private string DescribePath(DocumentUri documentUri)
 	{
-		if (!LocalPath.TryNormalize(documentId, out string normalized))
-			return documentId;
+		if (documentUri.LocalPath is not { } normalized)
+			return documentUri.ToString();
 
 		string fileName = Path.GetFileName(normalized);
 		string? folder = Path.GetDirectoryName(normalized);

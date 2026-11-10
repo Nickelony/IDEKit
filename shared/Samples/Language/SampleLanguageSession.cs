@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
@@ -17,7 +18,7 @@ internal sealed class SampleLanguageSession : IDisposable
 {
 	private readonly TextEditor _editor;
 	private readonly SampleLanguageFeatures _features;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly ILogger? _logger;
 
 	private DiagnosticsRenderer? _diagnosticsRenderer;
@@ -46,14 +47,14 @@ internal sealed class SampleLanguageSession : IDisposable
 	{
 		_editor = editor;
 		_features = features;
-		_documentId = documentId;
+		_documentUri = DocumentUri.FromLocalPath(documentId);
 		_theme = theme;
 		_logger = logger;
 
 		Diagnostics = SampleDiagnostics.Create(
 			editor,
 			features,
-			documentId,
+			documentUri: _documentUri,
 
 			configureRenderer: renderer =>
 			{
@@ -67,7 +68,7 @@ internal sealed class SampleLanguageSession : IDisposable
 			Completion = new SampleCompletion(
 				editor,
 				provider: completion,
-				documentId,
+				documentUri: _documentUri,
 				codeSyntax: SampleEditingFeatures.CodeSyntaxOf(SampleFiles.KindOf(documentId)),
 				theme,
 				logger
@@ -80,7 +81,7 @@ internal sealed class SampleLanguageSession : IDisposable
 			Hover = new SampleHover(
 				editor,
 				provider: features.Hover,
-				documentId,
+				documentUri: _documentUri,
 				findDiagnostic: offset => Diagnostics?.FindAt(offset),
 				theme,
 				restDelay: hoverDelay,
@@ -89,22 +90,22 @@ internal sealed class SampleLanguageSession : IDisposable
 		}
 
 		if (features.CodeActions is { } codeActions)
-			CodeActions = new SampleCodeActions(editor, provider: codeActions, documentId, applyEditAsync, theme, logger);
+			CodeActions = new SampleCodeActions(editor, provider: codeActions, documentUri: _documentUri, applyEditAsync, theme, logger);
 
-		SignatureHelp = new SampleSignatureHelp(editor, provider: features.SignatureHelp, documentId, theme, logger);
+		SignatureHelp = new SampleSignatureHelp(editor, provider: features.SignatureHelp, documentUri: _documentUri, theme, logger);
 
 		SemanticTokens = features.SemanticTokens is null
 			? null
-			: new SampleSemanticTokens(editor, source: features.SemanticTokens, documentId, theme);
+			: new SampleSemanticTokens(editor, source: features.SemanticTokens, documentUri: _documentUri, theme);
 
-		Definitions = new SampleDefinitionNavigation(editor, provider: features.Definitions, documentId, navigateToDocumentAsync, logger);
-		References = new SampleReferenceSearch(editor, features.References, documentId);
-		Outline = new SampleOutline(editor, features.DocumentSymbols, documentId);
+		Definitions = new SampleDefinitionNavigation(editor, provider: features.Definitions, documentUri: _documentUri, navigateToDocumentAsync, logger);
+		References = new SampleReferenceSearch(editor, features.References, _documentUri);
+		Outline = new SampleOutline(editor, features.DocumentSymbols, _documentUri);
 
-		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentId, theme, logger);
+		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, theme, logger);
 
-		Formatting = new SampleFormatting(editor, features.Formatting, documentId);
-		Rename = new SampleRename(editor, features.Rename, documentId);
+		Formatting = new SampleFormatting(editor, features.Formatting, _documentUri);
+		Rename = new SampleRename(editor, features.Rename, _documentUri);
 	}
 
 	/// <summary>The completion window, or <see langword="null"/> when the features complete nothing.</summary>
@@ -150,7 +151,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Hover = new SampleHover(
 			editor: _editor,
 			provider: _features.Hover,
-			documentId: _documentId,
+			documentUri: _documentUri,
 			findDiagnostic: offset => Diagnostics?.FindAt(offset),
 			theme: _theme,
 			restDelay: hoverDelay,

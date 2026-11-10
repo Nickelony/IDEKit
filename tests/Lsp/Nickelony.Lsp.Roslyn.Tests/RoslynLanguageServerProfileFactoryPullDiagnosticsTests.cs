@@ -30,7 +30,7 @@ public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1") : null);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 
@@ -41,7 +41,7 @@ public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
 		Assert.IsFalse(parameters.TryGetProperty("previousResultId", out _));
 
 		// The report flows through the same tracker and event the push path uses.
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(s_filePath).Count == 1, s_waitTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Count == 1, s_waitTimeout));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updates.Count == 1, s_waitTimeout));
 		Assert.AreEqual(1, updates[0]);
 	}

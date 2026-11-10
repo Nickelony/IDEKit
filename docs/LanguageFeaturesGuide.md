@@ -9,12 +9,12 @@ per-feature notes that do not belong on a signature.
 ## Text and position conventions
 
 - All request contracts are asynchronous and take immutable snapshots: a provider method takes a request record and a
-  cancellation token. The record carries the document identifier and snapshot text of a document request, and the
+  cancellation token. The record carries the document URI and snapshot text of a document request, and the
   feature-specific context (an offset, a symbol name, a symbol filter, or a workspace query).
 - Providers must be safe to call from any thread and hold no document state.
 - Every request record except `WorkspaceSymbolRequest`, which names no document, carries a required
-  `DocumentId`, and a blank identifier throws `ArgumentException`. A language-server provider maps it to the
-  document, and a local provider may ignore it.
+  `DocumentUri`, and a `null` one throws `ArgumentNullException`. A language-server provider answers for `file`
+  URIs only, and a local provider may ignore it.
 - Position-addressed request records carry zero-based UTF-16 offsets (`CompletionRequest`,
   `HoverRequest`, `SignatureHelpRequest`, `ReferenceRequest`, `RenameRequest`), as does the
   code-action request (`CodeActionRequest`) for the requested range.
@@ -345,7 +345,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The resolver returns a symbol unchanged when it already has a range, when another provider listed it, and when an
   earlier connection of the server listed it, because the opaque data of a symbol means something to one server on
   one connection.
-- A language server lists the symbols of every file of its workspace, so `WorkspaceSymbolLocation.DocumentId` names
+- A language server lists the symbols of every file of its workspace, so `WorkspaceSymbolLocation.DocumentUri` names
   documents that no editor has open.
 - The language-server provider starts its stopped server for a search and answers once the server has initialized,
   bounded by the request timeout, and an empty list ends the wait while the start goes on.
@@ -363,9 +363,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 
 ### Navigation
 
-- `DefinitionLocation.DocumentId` is an opaque provider-defined identifier (a path, a URI, or a logical
-  key); `null` or blank means the requested document, and a non-empty value names another document whose
-  opening is the host's.
+- `DefinitionLocation.DocumentUri` names the document of the definition; `null` means the requested document,
+  and a value names another document whose opening is the host's.
 - `SelectionRange` identifies the definition's name, is expected to be contained in `TargetRange`, and the
   host navigates to its start, or to `TargetRange.Start` when it is `null`.
 - `DefinitionResolver` resolves through asynchronous callbacks and resolves an offset outside the snapshot to
@@ -399,7 +398,7 @@ values on demand. A producer that answers a diagnostics request for one snapshot
 that document on the UI thread:
 
 ```csharp
-IDisposable subscription = source.Subscribe(documentId, dispatcher, diagnostics => Underline(diagnostics), pathComparer);
+IDisposable subscription = source.Subscribe(documentUri, dispatcher, diagnostics => Underline(diagnostics), identity.Comparer);
 ```
 
 The first delivery matters for a second editor of an open document, which would otherwise show nothing until the
@@ -417,7 +416,7 @@ each change, and the source calls the analysis once the project has been quiet f
 `ProjectDiagnosticsSourceOptions.SettleDelay`.
 
 - **The analysis is a host hook.** `ProjectDiagnosticsSourceHooks.AnalyzeAsync` takes a cancellation token and
-  returns the diagnostics of each document that has any, keyed by document id.
+  returns the diagnostics of each document that has any, keyed by `DocumentUri`.
 - **The call stays on the dispatcher thread.** The source calls the hook there and does not move the call off it,
   so the hook captures the text it needs synchronously, such as the text of the open editors, and then offloads the
   compile itself.
@@ -497,9 +496,10 @@ the two reads shows at worst until the next analysis, which the host's file watc
 
 An editor of one document takes the sets of the source through the `Subscribe` extension, or through a
 [diagnostics controller](EditorLanguageFeaturesGuide.md#diagnostics), which also says how the controller shows a
-set. The keys of the result are the ids that the editors subscribe with. A host whose ids differ only in case sets
-`DocumentIdComparer` on `ProjectDiagnosticsSourceOptions` and on `DiagnosticsControllerOptions`, and passes the
-comparer to the `documentIdComparer` parameter of `Subscribe` for an editor it subscribes itself.
+set. The keys of the result are the URIs that the editors subscribe with. A host sets
+`DocumentUriComparer` to the `Comparer` of its `DocumentIdentityPolicy` on `ProjectDiagnosticsSourceOptions` and on
+`DiagnosticsControllerOptions`, and passes the comparer to the `documentUriComparer` parameter of `Subscribe` for an
+editor it subscribes itself.
 
 A set reaches a `Subscribe` callback one dispatcher turn after the source raised it, so a keystroke handled in
 between shows the set shifted by that edit until the next analysis replaces it.

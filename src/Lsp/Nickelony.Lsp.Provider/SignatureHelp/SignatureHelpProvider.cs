@@ -11,7 +11,7 @@ internal sealed class SignatureHelpProvider(IDocumentRequestPipeline pipeline) :
 	public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default)
 	{
 		return pipeline.SendAsync(
-			filePath: request.DocumentId,
+			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<SignatureHelpPayload?, SignatureHelpInformation?>(

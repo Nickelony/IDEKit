@@ -40,7 +40,7 @@ public sealed class LanguageServerFeatureProviderRequestRecoveryTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider
-			.GetCompletionItemsAsync(new CompletionRequest(filePath, "spa", 3), TestContext.CancellationToken)
+			.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.HasCount(1, items);
@@ -79,7 +79,7 @@ public sealed class LanguageServerFeatureProviderRequestRecoveryTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider
-			.GetCompletionItemsAsync(new CompletionRequest(filePath, "spa", 3), TestContext.CancellationToken)
+			.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), "spa", 3), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.HasCount(1, items);
@@ -152,7 +152,7 @@ public sealed class LanguageServerFeatureProviderRequestRecoveryTests
 		WorkspaceEdit? recoveredRename = await provider
 			.GetRenameEditsAsync(
 				new RenameRequest(
-					documentId: filePath,
+					documentUri: TestDocumentUris.Of(filePath),
 					documentText: content,
 					symbolOffset: content.OffsetAt(new TextPosition(0, 8)),
 					newName: "renamed_value"

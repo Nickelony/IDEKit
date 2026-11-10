@@ -9,6 +9,7 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;
@@ -78,6 +79,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 	/// <summary>The options that the store, the file system and the file list of the quick pick share.</summary>
 	internal static DocumentStoreOptions Options { get; } = DocumentStoreOptions.Default;
+
+	/// <summary>The comparison that decides whether two document URIs name one document, under the case rule of the store.</summary>
+	internal static DocumentUriComparer UriComparer { get; } = new DocumentIdentityPolicy { FileDefault = Options.PathComparison }.Comparer;
 
 	/// <summary>
 	/// Raised on the UI thread after the text, the identity or the views of a document changed, for example when a view published its text.

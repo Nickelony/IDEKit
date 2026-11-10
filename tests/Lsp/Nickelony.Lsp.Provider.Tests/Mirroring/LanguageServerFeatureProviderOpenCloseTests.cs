@@ -31,7 +31,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 
 		// The refresh that an open starts is the barrier that proves the open ran, and it names the document by its URI.
 		Assert.IsTrue(await client.WaitForMethodCountAsync(SemanticTokensMethod, 1, TestPolling.DefaultTimeout));
@@ -50,10 +50,10 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = openClose };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidCloseMethod, 1, TestPolling.DefaultTimeout));
 	}
 
@@ -69,10 +69,10 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(SemanticTokensMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 
 		await provider.WaitForBackgroundTasksAsync();
 
@@ -88,8 +88,8 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = false, TextDocumentSyncKind = kind };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, "local value = 1");
-		provider.UpdateDocument(s_filePath, "local value = 2");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local value = 2");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidChangeMethod, 1, TestPolling.DefaultTimeout));
 		Assert.AreSequenceEqual([DidChangeMethod], client.GetSentMethodNames());
@@ -105,8 +105,8 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = false, TextDocumentSyncKind = TextDocumentSyncKind.None };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, "local value = 1");
-		provider.UpdateDocument(s_filePath, "local value = 2");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local value = 2");
 
 		await provider.GetHoverAsync(s_filePath, "local value = 2", new TextPosition(0, 0));
 
@@ -141,10 +141,10 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(SemanticTokensMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.SaveDocument(s_filePath);
+		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
 		Assert.IsFalse(client.GetSentMethodNames().Contains(DidOpenMethod));
@@ -156,7 +156,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
@@ -165,7 +165,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		);
 
 		client.ThrowIOExceptionOnNextDidSave = true;
-		provider.SaveDocument(s_filePath);
+		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(
 			await TestPolling.ForConditionAsync(() => provider.State == LanguageServerFeatureProviderState.Unavailable, TestPolling.DefaultTimeout)

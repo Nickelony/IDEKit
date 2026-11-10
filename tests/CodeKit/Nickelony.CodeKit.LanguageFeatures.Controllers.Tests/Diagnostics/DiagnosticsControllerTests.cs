@@ -3,13 +3,14 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 [TestClass]
 public sealed class DiagnosticsControllerTests
 {
-	private const string DocumentId = "diagnostics-test.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("diagnostics-test.lua");
 
 	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
 
@@ -28,7 +29,7 @@ public sealed class DiagnosticsControllerTests
 		host.Dispatcher.PumpUntil(() => controller.Current.Count == 1);
 
 		Assert.HasCount(1, host.Provider.Requests);
-		Assert.AreEqual(new DiagnosticsRequest(DocumentId, "one two"), host.Provider.Requests[0].Request);
+		Assert.AreEqual(new DiagnosticsRequest(DocumentUri, "one two"), host.Provider.Requests[0].Request);
 		Assert.AreSame(host.Shown[^1], controller.Current);
 	}
 
@@ -89,7 +90,7 @@ public sealed class DiagnosticsControllerTests
 
 		PendingPull pull = host.StartHeldPull(controller);
 
-		host.Source.Raise(DocumentId, [s_pushed]);
+		host.Source.Raise(DocumentUri, [s_pushed]);
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.AreSequenceEqual([s_pushed], [.. controller.Current]);
@@ -111,7 +112,7 @@ public sealed class DiagnosticsControllerTests
 
 		host.Dispatcher.PumpUntil(() => controller.Current.Count == 1 && controller.Current[0] == s_pulled);
 
-		host.Source.Raise(DocumentId, [s_pushed]);
+		host.Source.Raise(DocumentUri, [s_pushed]);
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.AreSequenceEqual([s_pushed], [.. controller.Current]);
@@ -132,7 +133,7 @@ public sealed class DiagnosticsControllerTests
 		// An edit lands before the push arrives, and the push still names the offsets of the text its producer read.
 		host.Text = "inserted one two";
 		controller.HandleTextChanged();
-		host.Source.Raise(DocumentId, [s_pushed]);
+		host.Source.Raise(DocumentUri, [s_pushed]);
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.AreSequenceEqual([s_pushed], [.. controller.Current]);
@@ -147,7 +148,7 @@ public sealed class DiagnosticsControllerTests
 		using var host = new Host();
 		using DiagnosticsController controller = host.Create(withProvider: false, withSource: true);
 
-		host.Source.Raise("other.lua", [s_pushed]);
+		host.Source.Raise(TestDocumentUris.Of("other.lua"), [s_pushed]);
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.IsEmpty(controller.Current);
@@ -157,7 +158,7 @@ public sealed class DiagnosticsControllerTests
 	public void Creation_WithASource_ShowsTheDiagnosticsItAlreadyHolds()
 	{
 		using var host = new Host();
-		host.Source.Current[DocumentId] = [s_pushed];
+		host.Source.Current[DocumentUri] = [s_pushed];
 
 		using DiagnosticsController controller = host.Create(withProvider: false, withSource: true);
 
@@ -247,7 +248,7 @@ public sealed class DiagnosticsControllerTests
 		Assert.AreEqual(0, host.Source.HandlerCount);
 		Assert.AreEqual(1, host.DetachCount);
 
-		host.Source.Raise(DocumentId, [s_pushed]);
+		host.Source.Raise(DocumentUri, [s_pushed]);
 		controller.HandleTextChanged();
 		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
 
@@ -274,7 +275,7 @@ public sealed class DiagnosticsControllerTests
 		Assert.IsEmpty(host.Shown[^1]);
 		Assert.AreEqual(0, host.Source.HandlerCount);
 
-		host.Source.Raise(DocumentId, [s_pushed]);
+		host.Source.Raise(DocumentUri, [s_pushed]);
 		controller.HandleTextChanged();
 		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
 
@@ -365,7 +366,7 @@ public sealed class DiagnosticsControllerTests
 		// The source's first delivery and the first pull each showed a set.
 		Assert.AreEqual(2, changedCount);
 
-		host.Source.Raise(DocumentId, [s_pushed]);
+		host.Source.Raise(DocumentUri, [s_pushed]);
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.AreEqual(3, changedCount);
@@ -439,14 +440,14 @@ public sealed class DiagnosticsControllerTests
 		var hooks = new DiagnosticsControllerHooks { GetText = static () => string.Empty, ShowDiagnostics = static _ => { } };
 		var source = new RecordingDiagnosticsSource();
 
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(documentId: " ", provider: null, source, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(DocumentId, provider: null, source: null, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentId, provider: null, source, hooks: null!, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentId, provider: null, source, hooks, dispatcher: null!));
+		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(documentUri: TestDocumentUris.Of(" "), provider: null, source, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(DocumentUri, provider: null, source: null, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, provider: null, source, hooks: null!, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, provider: null, source, hooks, dispatcher: null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DiagnosticsController(
-				DocumentId,
+				DocumentUri,
 				provider: null,
 				source,
 				hooks: new DiagnosticsControllerHooks { GetText = null!, ShowDiagnostics = static _ => { } },
@@ -456,7 +457,7 @@ public sealed class DiagnosticsControllerTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DiagnosticsController(
-				DocumentId,
+				DocumentUri,
 				provider: null,
 				source,
 				hooks: new DiagnosticsControllerHooks { GetText = static () => "", ShowDiagnostics = null! },
@@ -470,7 +471,7 @@ public sealed class DiagnosticsControllerTests
 		{
 			try
 			{
-				new DiagnosticsController(DocumentId, provider: null, source, hooks, dispatcher).Dispose();
+				new DiagnosticsController(DocumentUri, provider: null, source, hooks, dispatcher).Dispose();
 			}
 			catch (Exception exception)
 			{
@@ -488,7 +489,7 @@ public sealed class DiagnosticsControllerTests
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DiagnosticsControllerOptions.Default.SettleDelay);
-		Assert.IsNull(DiagnosticsControllerOptions.Default.DocumentIdComparer);
+		Assert.IsNull(DiagnosticsControllerOptions.Default.DocumentUriComparer);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			DiagnosticsControllerOptions.Default with
@@ -546,15 +547,15 @@ public sealed class DiagnosticsControllerTests
 	{
 		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
-		internal Dictionary<string, IReadOnlyList<Diagnostic>> Current { get; } = [];
+		internal Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Current { get; } = [];
 
 		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId) =>
-			Current.TryGetValue(documentId, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [];
+		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) =>
+			Current.TryGetValue(documentUri, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [];
 
-		internal void Raise(string documentId, IReadOnlyList<Diagnostic> diagnostics) =>
-			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentId, diagnostics));
+		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) =>
+			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics));
 	}
 
 	/// <summary>Owns the dispatcher, the provider, the source and the editor hooks one controller test drives.</summary>
@@ -600,7 +601,7 @@ public sealed class DiagnosticsControllerTests
 			};
 
 			return new DiagnosticsController(
-				DocumentId,
+				DocumentUri,
 				provider: withProvider ? Provider : null,
 				source: withSource ? Source : null,
 				hooks,

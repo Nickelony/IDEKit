@@ -22,12 +22,12 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		var publishedDiagnostics = new TaskCompletionSource<IReadOnlyList<Diagnostic>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		provider.DiagnosticsUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				publishedDiagnostics.TrySetResult(eventArgs.Diagnostics);
 		};
 
@@ -37,7 +37,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 			.ConfigureAwait(false);
 
 		Assert.AreSame(publishedDiagnostics.Task, firstCompletedTask);
-		Assert.HasCount(1, provider.GetDiagnostics(filePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		// A server that fixed the problem publishes an empty list; the cache clears and the empty update
 		// is announced so consumers can drop the squiggles.
@@ -51,7 +51,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		Assert.AreSame(clearedDiagnostics.Task, clearedCompletedTask);
 		Assert.IsEmpty(await clearedDiagnostics.Task.ConfigureAwait(false));
-		Assert.IsEmpty(provider.GetDiagnostics(filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 	}
 
 	[TestMethod]
@@ -86,16 +86,16 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 12, message: "Stale warning."));
 
 		Assert.AreEqual(0, diagnosticsUpdatedCount);
-		Assert.IsEmpty(provider.GetDiagnostics(filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 3, startCharacter: 6, endCharacter: 12, message: "Future warning."));
 
 		Assert.AreEqual(0, diagnosticsUpdatedCount);
-		Assert.IsEmpty(provider.GetDiagnostics(filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 2, startCharacter: 6, endCharacter: 12, message: "Current warning."));
 
-		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(filePath);
+		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath));
 
 		Assert.AreEqual(1, diagnosticsUpdatedCount);
 		Assert.HasCount(1, diagnostics);
@@ -127,7 +127,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: null, startCharacter: 6, endCharacter: 11, message: "Fallback warning."));
 
-		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(filePath);
+		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath));
 
 		Assert.AreEqual(1, diagnosticsUpdatedCount);
 		Assert.HasCount(1, diagnostics);
@@ -272,9 +272,9 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		provider.DiagnosticsUpdated += (_, eventArgs) =>
 		{
 			lock (updates)
-				updates.Add((eventArgs.DocumentId, eventArgs.Diagnostics.Count));
+				updates.Add((eventArgs.DocumentUri.LocalPath!, eventArgs.Diagnostics.Count));
 
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, trackedFilePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, trackedFilePath))
 				trackedUpdate.TrySetResult(true);
 		};
 

@@ -89,7 +89,7 @@ public sealed class DiagnosticsSourceTests
 		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
 		Diagnostic raisedDiagnostic = Assert.ContainsSingle(eventArguments.Diagnostics);
 
-		Assert.AreEqual(filePath, eventArguments.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), eventArguments.DocumentUri.ToString());
 		Assert.AreEqual("message", raisedDiagnostic.Message);
 		Assert.AreEqual(TextRange.FromBounds(0, 5), raisedDiagnostic.Range);
 		Assert.AreSame(raisedDiagnostic, Assert.ContainsSingle(fixture.Documents.GetDiagnostics(filePath)));
@@ -275,23 +275,23 @@ public sealed class DiagnosticsSourceTests
 		// A raw path that normalizes to the tracked one reads the same cache.
 		Assert.AreEqual(
 			"message",
-			Assert.ContainsSingle(source.GetDiagnostics(Path.Combine(Path.GetDirectoryName(filePath)!, ".", "a.lua"))).Message
+			Assert.ContainsSingle(source.GetDiagnostics(TestDocumentUris.Of(Path.Combine(Path.GetDirectoryName(filePath)!, ".", "a.lua")))).Message
 		);
 	}
 
 	[TestMethod]
-	public void GetDiagnostics_ForAnUnusablePathOrAClosedProvider_ReturnsAnEmptyList()
+	public void GetDiagnostics_ForADocumentThatIsNoFileOrAClosedProvider_ReturnsAnEmptyList()
 	{
 		using var fixture = new SynchronizerTestHost();
 		DiagnosticsSource source = CreateSource(fixture);
 
 		StoreDiagnostic(fixture, TestPaths.Script("a.lua"));
 
-		Assert.IsEmpty(source.GetDiagnostics("relative.lua"));
+		Assert.IsEmpty(source.GetDiagnostics(TestDocumentUris.NonFile));
 
 		fixture.Disposal.Signal();
 
-		Assert.IsEmpty(source.GetDiagnostics(TestPaths.Script("a.lua")));
+		Assert.IsEmpty(source.GetDiagnostics(TestDocumentUris.Of(TestPaths.Script("a.lua"))));
 	}
 
 	[TestMethod]
@@ -312,7 +312,7 @@ public sealed class DiagnosticsSourceTests
 
 		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
 
-		Assert.AreEqual(newPath, eventArguments.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(newPath).ToString(), eventArguments.DocumentUri.ToString());
 		Assert.AreEqual("message", Assert.ContainsSingle(eventArguments.Diagnostics).Message);
 	}
 

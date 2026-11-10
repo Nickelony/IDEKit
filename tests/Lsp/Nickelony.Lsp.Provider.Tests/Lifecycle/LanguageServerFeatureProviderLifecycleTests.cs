@@ -64,7 +64,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.Dispose();
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
@@ -82,7 +82,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
@@ -90,7 +90,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		// The connection is down, so the rename only renames the tracked record: no close or open traffic is sent, and
 		// the record is marked as not synchronized on the server.
-		provider.RenameDocument(s_filePath, renamedFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedFilePath), Content);
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => host.RenamedPaths.Contains(renamedFilePath), s_waitTimeout).ConfigureAwait(false));
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
@@ -125,7 +125,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		provider.CapabilitiesChanged += (_, _) => capabilitiesChangedCount++;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
@@ -164,9 +164,9 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 	{
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client: null);
 
-		provider.OpenDocument(s_filePath, Content);
-		provider.UpdateDocument(s_filePath, "line two");
-		provider.CloseDocument(s_filePath);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "line two");
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 
 		// The members are fire-and-forget: they must not throw, and the provider reports the persistent failure.
 		Assert.IsTrue(
@@ -182,7 +182,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
@@ -243,8 +243,8 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
-		provider.OpenDocument(secondFilePath, "line two");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.OpenDocument(TestDocumentUris.Of(secondFilePath), "line two");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
 
@@ -280,7 +280,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		string reopenedPath = string.Equals(reopenedUri, new Uri(s_filePath).AbsoluteUri, StringComparison.Ordinal) ? s_filePath : secondFilePath;
 
-		provider.CloseDocument(reopenedPath);
+		provider.CloseDocument(TestDocumentUris.Of(reopenedPath));
 
 		// The close must close the server copy the replay reopened, instead of being suppressed while the startup
 		// flow is still running.
@@ -298,7 +298,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
@@ -306,7 +306,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		// The update entry point ensures the connection outside the document lane, so the restart
 		// replay can reopen the tracked document without violating the scheduler's reentrancy contract.
-		provider.UpdateDocument(s_filePath, "line two");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "line two");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
@@ -326,7 +326,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
@@ -334,7 +334,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		// The open entry point restarts the connection outside the per-document lane, replays the first
 		// document, and then opens the second one on the restarted connection.
-		provider.OpenDocument(secondFilePath, "line two");
+		provider.OpenDocument(TestDocumentUris.Of(secondFilePath), "line two");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 3, s_waitTimeout).ConfigureAwait(false));
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
@@ -356,8 +356,8 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
-		provider.OpenDocument(secondFilePath, "line two");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.OpenDocument(TestDocumentUris.Of(secondFilePath), "line two");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
 
@@ -387,8 +387,8 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => Volatile.Read(ref reopenAttempts) == 1, s_waitTimeout).ConfigureAwait(false));
 
 		// Both updates must queue behind the startup flow instead of deadlocking their document lanes.
-		provider.UpdateDocument(s_filePath, "line three");
-		provider.UpdateDocument(secondFilePath, "line four");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "line three");
+		provider.UpdateDocument(TestDocumentUris.Of(secondFilePath), "line four");
 
 		replayGate.TrySetResult(true);
 
@@ -403,7 +403,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		client.RaiseConnectionUnavailable(client.ConnectionGeneration);
@@ -454,7 +454,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			return true;
 		};
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		// The lifecycle member triggers the lazy start; while the gated start is in flight, the provider must
 		// report Starting rather than the initial Unavailable state.
@@ -479,9 +479,9 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
-		provider.OpenDocument(secondFilePath, "line two");
-		provider.OpenDocument(thirdFilePath, "line three");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.OpenDocument(TestDocumentUris.Of(secondFilePath), "line two");
+		provider.OpenDocument(TestDocumentUris.Of(thirdFilePath), "line three");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 3, s_waitTimeout).ConfigureAwait(false));
 
@@ -536,8 +536,8 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.OpenDocument(s_filePath, Content);
-		provider.OpenDocument(secondFilePath, "line two");
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.OpenDocument(TestDocumentUris.Of(secondFilePath), "line two");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout).ConfigureAwait(false));
 

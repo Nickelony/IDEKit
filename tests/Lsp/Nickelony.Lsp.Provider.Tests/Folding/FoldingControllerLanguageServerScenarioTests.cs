@@ -169,7 +169,7 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 			string filePath = TestPaths.Script("folding.test");
 			var hooks = new FoldingControllerHooks(GetText: static () => Text, ShowFolds: _shown.Enqueue);
 
-			_controller = new FoldingController(documentId: filePath, Provider, hooks, dispatcher: _dispatcher, logger: Logger);
+			_controller = new FoldingController(documentUri: TestDocumentUris.Of(filePath), Provider, hooks, dispatcher: _dispatcher, logger: Logger);
 
 			await TestPolling.UntilAsync(() => _shown.Count == 1, TestPolling.DefaultTimeout, "The first answer was not shown.");
 		}

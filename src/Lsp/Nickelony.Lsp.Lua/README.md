@@ -40,18 +40,18 @@ var provider = new LanguageServerFeatureProvider(
     workspaceRootDirectoryPaths: [workspaceRoot],
     serverExecutablePath: serverExecutablePath);
 
-provider.DiagnosticsUpdated += (_, eventArgs) => { /* eventArgs.DocumentId, eventArgs.Diagnostics */ };
-provider.SemanticTokensUpdated += (_, eventArgs) => { /* eventArgs.DocumentId, eventArgs.SemanticTokens */ };
+provider.DiagnosticsUpdated += (_, eventArgs) => { /* eventArgs.DocumentUri, eventArgs.Diagnostics */ };
+provider.SemanticTokensUpdated += (_, eventArgs) => { /* eventArgs.DocumentUri, eventArgs.SemanticTokens */ };
 
-string filePath = Path.Combine(workspaceRoot, "main.lua");
+DocumentUri documentUri = DocumentUri.FromLocalPath(Path.Combine(workspaceRoot, "main.lua"));
 string sourceText = "local text = 'hi'\ntext:";
-provider.OpenDocument(filePath, sourceText);
+provider.OpenDocument(documentUri, sourceText);
 
 var completions = await provider.GetCompletionItemsAsync(
-    new CompletionRequest(filePath, sourceText, sourceText.Length, CompletionContext.ForCharacter(':')));
+    new CompletionRequest(documentUri, sourceText, sourceText.Length, CompletionContext.ForCharacter(':')));
 
-provider.UpdateDocument(filePath, sourceText + "upper()");
-provider.CloseDocument(filePath);
+provider.UpdateDocument(documentUri, sourceText + "upper()");
+provider.CloseDocument(documentUri);
 provider.Dispose();
 ```
 

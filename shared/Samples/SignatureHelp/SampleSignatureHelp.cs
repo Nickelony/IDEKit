@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
@@ -34,13 +35,13 @@ internal sealed class SampleSignatureHelp : IDisposable
 
 	/// <param name="editor">The editor whose caret the popup follows.</param>
 	/// <param name="provider">Answers the requests and names the characters that start them, or <see langword="null"/> to show no help.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="theme">The look of the popup.</param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
-	internal SampleSignatureHelp(TextEditor editor, ISignatureHelpProvider? provider, string documentId, SampleTheme theme, ILogger? logger = null)
+	internal SampleSignatureHelp(TextEditor editor, ISignatureHelpProvider? provider, DocumentUri documentUri, SampleTheme theme, ILogger? logger = null)
 	{
 		_editor = editor;
-		_fenceLanguage = SampleMarkdown.FenceLanguageOf(documentId);
+		_fenceLanguage = SampleMarkdown.FenceLanguageOf(documentUri);
 		_theme = theme;
 		_presenter = new SignatureHelpPresenter(editor.TextArea, BuildContent, new SignatureHelpPresentationOptions { Theme = PopupTheme(theme) });
 
@@ -51,7 +52,7 @@ internal sealed class SampleSignatureHelp : IDisposable
 			textArea: editor.TextArea,
 			provider,
 			presenter: _presenter,
-			buildRequest: (offset, context) => new SignatureHelpRequest(documentId, documentText: _editor.Text, caretOffset: offset, context),
+			buildRequest: (offset, context) => new SignatureHelpRequest(documentUri, documentText: _editor.Text, caretOffset: offset, context),
 			logger: logger
 		);
 	}

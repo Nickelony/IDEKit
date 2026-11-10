@@ -81,7 +81,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-		Assert.AreEqual(filePath, workspaceEdit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.AreEqual("from-document-changes", workspaceEdit.DocumentEdits[0].TextEdits[0].NewText);
 	}
 
@@ -103,7 +103,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-		Assert.AreEqual(filePath, workspaceEdit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.AreEqual("from-changes", workspaceEdit.DocumentEdits[0].TextEdits[0].NewText);
 	}
 
@@ -128,7 +128,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-		Assert.AreEqual(filePath, workspaceEdit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.AreEqual("from-changes", workspaceEdit.DocumentEdits[0].TextEdits[0].NewText);
 	}
 
@@ -161,7 +161,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-		Assert.AreEqual(changesPath, workspaceEdit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(changesPath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.AreEqual("renamed", workspaceEdit.DocumentEdits[0].TextEdits[0].NewText);
 	}
 
@@ -387,7 +387,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-		Assert.AreEqual(filePath, workspaceEdit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.HasCount(1, workspaceEdit.DocumentEdits[0].TextEdits);
 
 		TextEdit textEdit = workspaceEdit.DocumentEdits[0].TextEdits[0];
@@ -436,7 +436,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-		Assert.AreEqual(filePath, workspaceEdit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.HasCount(2, workspaceEdit.DocumentEdits[0].TextEdits);
 	}
 

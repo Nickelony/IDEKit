@@ -105,7 +105,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 			using CompletionController controller = CompletionControllerFactory.Create(
 				textArea,
-				documentId: TestDocumentId,
+				documentUri: TestDocumentUri,
 				provider: new ScriptedCompletionProvider(),
 				presenter: completion,
 				options: s_fastOptions
@@ -131,7 +131,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 			using CompletionController controller = CompletionControllerFactory.Create(
 				textArea,
-				documentId: TestDocumentId,
+				documentUri: TestDocumentUri,
 				provider: new ScriptedCompletionProvider(),
 				presenter: completion,
 				options: s_fastOptions

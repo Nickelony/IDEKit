@@ -231,12 +231,12 @@ public sealed class LanguageServerFeatureProviderRestartTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
 
 		client.ThrowIOExceptionOnNextDidChange = true;
 
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 		Assert.IsTrue(await client.WaitForNotificationAsync("textDocument/didChange", TestPolling.DefaultTimeout));
 
 		// Wait for the failed update's cleanup to mark the connection unavailable before re-issuing; an earlier
@@ -251,7 +251,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 			)
 			.ConfigureAwait(false);
 
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 
 		await TestPolling
 			.WaitForAsync(
@@ -339,7 +339,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		var startupFailed = new TaskCompletionSource<StartupFailure>(TaskCreationOptions.RunContinuationsAsynchronously);
 		provider.StartupFailed += (_, eventArgs) => startupFailed.TrySetResult(eventArgs.Failure);
 
-		provider.OpenDocument(openedFilePath, openedContent);
+		provider.OpenDocument(TestDocumentUris.Of(openedFilePath), openedContent);
 
 		Task failedCompletedTask = await Task.WhenAny(startupFailed.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);
@@ -401,13 +401,13 @@ public sealed class LanguageServerFeatureProviderRestartTests
 
 		// Tracks the document without an open lease and then parks its lane inside a blocked change
 		// notification, so the open below queues behind that operation and cannot run before the change is released.
-		provider.UpdateDocument(trackedFilePath, firstContent);
+		provider.UpdateDocument(TestDocumentUris.Of(trackedFilePath), firstContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 		Assert.AreEqual(1, client.StartCallCount);
 
 		client.BlockNextChangeNotification();
-		provider.UpdateDocument(trackedFilePath, secondContent);
+		provider.UpdateDocument(TestDocumentUris.Of(trackedFilePath), secondContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
@@ -419,7 +419,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		client.IsReady = false;
 		client.StartResult = false;
 
-		provider.OpenDocument(trackedFilePath, thirdContent);
+		provider.OpenDocument(TestDocumentUris.Of(trackedFilePath), thirdContent);
 
 		Task failedCompletedTask = await Task.WhenAny(startupFailed.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);
@@ -503,8 +503,8 @@ public sealed class LanguageServerFeatureProviderRestartTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(firstFilePath, firstContent);
-		provider.OpenDocument(secondFilePath, secondContent);
+		provider.OpenDocument(TestDocumentUris.Of(firstFilePath), firstContent);
+		provider.OpenDocument(TestDocumentUris.Of(secondFilePath), secondContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, TestPolling.DefaultTimeout));
 		Assert.AreEqual(1, client.StartCallCount);
@@ -558,7 +558,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		provider.UpdateDocument(filePath, "local value = 2");
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), "local value = 2");
 
 		Assert.IsTrue(await client.WaitForNotificationAsync("textDocument/didChange", TestPolling.DefaultTimeout));
 
@@ -599,8 +599,8 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([primaryRoot, secondaryRoot], client);
 
-		provider.OpenDocument(primaryFilePath, content);
-		provider.OpenDocument(secondaryFilePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(primaryFilePath), content);
+		provider.OpenDocument(TestDocumentUris.Of(secondaryFilePath), content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, TestPolling.DefaultTimeout));
 		Assert.AreEqual(1, client.StartCallCount);

@@ -2,6 +2,8 @@ using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -9,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 [TestClass]
 public sealed class DocumentSymbolQuickPickProviderTests
 {
-	private const string DocumentId = "doc.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("doc.lua");
 	private const string Text = "class Alpha\n  method One\n  method Two\nfunction Beta\nclass Gamma\n";
 
 	private static TextRange Of(string token) => new(Text.IndexOf(token, StringComparison.Ordinal), token.Length);
@@ -43,7 +45,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	)
 	{
 		return new(
-			() => new SymbolDocumentDescriptor(provider: outline, DocumentId, documentText: getText?.Invoke() ?? Text, target),
+			() => new SymbolDocumentDescriptor(provider: outline, DocumentUri, documentText: getText?.Invoke() ?? Text, target),
 			options,
 			reportFault
 		);
@@ -107,7 +109,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		await ListAsync(provider, "alp", TestContext.CancellationToken);
 
 		Assert.HasCount(1, outline.Requests);
-		Assert.AreEqual(DocumentId, outline.Requests[0].DocumentId);
+		Assert.AreEqual(DocumentUri, outline.Requests[0].DocumentUri);
 		Assert.AreEqual(Text, outline.Requests[0].DocumentText);
 		Assert.AreEqual(string.Empty, outline.Requests[0].FilterText);
 	}
@@ -139,7 +141,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		var outline = new RecordingDocumentSymbolProvider(Outline());
 
 		var provider = new DocumentSymbolQuickPickProvider(() =>
-			new SymbolDocumentDescriptor(provider: outline, DocumentId, documentText: Text, target: current)
+			new SymbolDocumentDescriptor(provider: outline, DocumentUri, documentText: Text, target: current)
 		);
 
 		await ListAsync(provider, cancellationToken: TestContext.CancellationToken);
@@ -159,22 +161,22 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		var second = new RecordingDocumentSymbolProvider(Outline());
 
 		IDocumentSymbolProvider current = first;
-		string documentId = DocumentId;
+		DocumentUri documentUri = DocumentUri;
 		FakeEditorNavigationTarget target = Target();
 
 		var provider = new DocumentSymbolQuickPickProvider(() =>
-			new SymbolDocumentDescriptor(provider: current, documentId, documentText: Text, target)
+			new SymbolDocumentDescriptor(provider: current, documentUri, documentText: Text, target)
 		);
 
 		await ListAsync(provider, cancellationToken: TestContext.CancellationToken);
 		current = second;
 		await ListAsync(provider, cancellationToken: TestContext.CancellationToken);
-		documentId = "other.lua";
+		documentUri = TestDocumentUris.Of("other.lua");
 		await ListAsync(provider, cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(1, first.CallCount);
 		Assert.AreEqual(2, second.CallCount);
-		Assert.AreEqual("other.lua", second.Requests[1].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of("other.lua").ToString(), second.Requests[1].DocumentUri.ToString());
 	}
 
 	[TestMethod]
@@ -757,7 +759,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		var outline = new RecordingDocumentSymbolProvider(Outline());
 
 		var provider = new DocumentSymbolQuickPickProvider(() =>
-			new SymbolDocumentDescriptor(provider: outline, DocumentId, documentText: Text, target: current)
+			new SymbolDocumentDescriptor(provider: outline, DocumentUri, documentText: Text, target: current)
 		);
 
 		IReadOnlyList<QuickPickItem> fromFirst = await ListAsync(provider, cancellationToken: TestContext.CancellationToken);

@@ -14,7 +14,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 {
 	/// <param name="method">The LSP method name.</param>
 	/// <param name="buildParameters">
-	/// Builds the request parameters from the normalized document identifier, the clamped protocol position and the requested document.
+	/// Builds the request parameters from the normalized document URI, the clamped protocol position and the requested document.
 	/// </param>
 	/// <param name="parseResponse">Parses the response payload against the requested document.</param>
 	/// <param name="fallbackValue">
@@ -47,7 +47,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 	internal string Method { get; }
 
 	/// <summary>
-	/// The builder that maps the normalized document identifier, the clamped position and the requested document to the request parameters.
+	/// The builder that maps the normalized document URI, the clamped position and the requested document to the request parameters.
 	/// </summary>
 	internal Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, object> BuildParameters { get; }
 

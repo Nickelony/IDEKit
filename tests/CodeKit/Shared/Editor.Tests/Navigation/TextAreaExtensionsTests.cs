@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -228,7 +230,7 @@ public sealed class TextAreaExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 
-		NavigationLocation location = TextAreaExtensions.CreateCaretLocation(editor.TextArea, "path.txt", new TextLocation(99, 99));
+		NavigationLocation location = TextAreaExtensions.CreateCaretLocation(editor.TextArea, TestDocumentUris.Of("path.txt"), new TextLocation(99, 99));
 
 		Assert.AreEqual(15, location.CaretOffset);
 		Assert.AreEqual(new TextRange(15, 0), location.Selection);
@@ -240,7 +242,7 @@ public sealed class TextAreaExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 
-		NavigationLocation location = TextAreaExtensions.CreateCaretLocation(editor.TextArea, "path.txt", new TextLocation(0, 0));
+		NavigationLocation location = TextAreaExtensions.CreateCaretLocation(editor.TextArea, TestDocumentUris.Of("path.txt"), new TextLocation(0, 0));
 
 		Assert.AreEqual(0, location.CaretOffset);
 		Assert.AreEqual(new TextRange(0, 0), location.Selection);
@@ -254,7 +256,7 @@ public sealed class TextAreaExtensionsTests
 
 		NavigationLocation location = TextAreaExtensions.CreateRangeLocation(
 			textArea: editor.TextArea,
-			documentId: "path.txt",
+			documentUri: TestDocumentUris.Of("path.txt"),
 			start: new TextLocation(2, 2),
 			end: new TextLocation(3, 3)
 		);
@@ -271,7 +273,7 @@ public sealed class TextAreaExtensionsTests
 
 		NavigationLocation location = TextAreaExtensions.CreateRangeLocation(
 			textArea: editor.TextArea,
-			documentId: "path.txt",
+			documentUri: TestDocumentUris.Of("path.txt"),
 			start: new TextLocation(3, 3),
 			end: new TextLocation(2, 2)
 		);
@@ -286,7 +288,7 @@ public sealed class TextAreaExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentId: "path.txt", CaretOffset: 99, Selection: new TextRange(90, 50), PreferredDocumentLine: 99);
+		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 99, Selection: new TextRange(90, 50), PreferredDocumentLine: 99);
 
 		editor.TextArea.ApplyLocation(location);
 
@@ -301,7 +303,7 @@ public sealed class TextAreaExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentId: "path.txt", CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
 
 		editor.TextArea.ApplyLocation(location);
 
@@ -321,7 +323,7 @@ public sealed class TextAreaExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentId: "path.txt", CaretOffset: 8, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 8, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
 
 		editor.TextArea.ApplyLocation(location);
 
@@ -339,7 +341,7 @@ public sealed class TextAreaExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentId: "path.txt", CaretOffset: 99, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 99, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
 
 		editor.TextArea.ApplyLocation(location);
 
@@ -356,7 +358,7 @@ public sealed class TextAreaExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentId: "path.txt", CaretOffset: 7, Selection: new TextRange(0, 0), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 7, Selection: new TextRange(0, 0), PreferredDocumentLine: 2);
 
 		editor.TextArea.ApplyLocation(location);
 
@@ -376,7 +378,7 @@ public sealed class TextAreaExtensionsTests
 		// Offsets 4 and 9 sit between the '\r' and the '\n' of the two terminators, where a later
 		// insertion would split the pair; each snaps to the end of its preceding line.
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 4, Selection: new TextRange(4, 0), PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 4, Selection: new TextRange(4, 0), PreferredDocumentLine: null)
 		);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -386,7 +388,7 @@ public sealed class TextAreaExtensionsTests
 		Assert.AreEqual(0, editor.SelectionLength);
 
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 9, Selection: new TextRange(9, 0), PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 9, Selection: new TextRange(9, 0), PreferredDocumentLine: null)
 		);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -404,7 +406,7 @@ public sealed class TextAreaExtensionsTests
 
 		// The location records a reversed selection (the caret sits at the selection start); disturb the
 		// editor and restore that location.
-		var captured = new NavigationLocation(DocumentId: "path.txt", CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var captured = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
 
 		editor.Select(0, 0);
 		editor.CaretOffset = 0;
@@ -425,7 +427,7 @@ public sealed class TextAreaExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentId: "path.txt", CaretOffset: 6, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 6, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
 
 		editor.TextArea.ApplyLocation(location);
 
@@ -527,7 +529,7 @@ public sealed class TextAreaExtensionsTests
 
 		// A preferred line beyond the document is clamped to the last line instead of throwing.
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 9999),
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 9999),
 			focus: EditorFocusMode.LeaveUnchanged
 		);
 
@@ -555,7 +557,7 @@ public sealed class TextAreaExtensionsTests
 
 		editor.TextArea.ApplyLocation(
 			new NavigationLocation(
-				DocumentId: "path.txt",
+				DocumentUri: TestDocumentUris.Of("path.txt"),
 				CaretOffset: selectionStart,
 				Selection: new TextRange(selectionStart, 0),
 				PreferredDocumentLine: null
@@ -584,7 +586,7 @@ public sealed class TextAreaExtensionsTests
 		Assert.IsFalse(IsLineVisible(editor, 200), "Expected line 200 to be outside the visible range.");
 
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 200),
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 200),
 			focus: EditorFocusMode.LeaveUnchanged
 		);
 
@@ -635,7 +637,7 @@ public sealed class TextAreaExtensionsTests
 		// supplies the scrolling - here a viewer; the location is applied and the preferred line is
 		// scrolled into view without panning horizontally.
 		textArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 400),
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 400),
 			focus: EditorFocusMode.LeaveUnchanged
 		);
 
@@ -655,7 +657,7 @@ public sealed class TextAreaExtensionsTests
 		// The selection start (offset 4) sits between the '\r' and the '\n'; it snaps back to the end
 		// of the preceding line, so the selection begins before the terminator instead of inside it.
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 3, Selection: new TextRange(4, 3), PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 3, Selection: new TextRange(4, 3), PreferredDocumentLine: null)
 		);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -675,7 +677,7 @@ public sealed class TextAreaExtensionsTests
 		// The selection ends between the '\r' and the '\n'; the snapped end shortens the selection
 		// to the preceding line's content.
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 0, Selection: new TextRange(0, 4), PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 4), PreferredDocumentLine: null)
 		);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -695,7 +697,7 @@ public sealed class TextAreaExtensionsTests
 		// The selection is the single '\r'; its end snaps out of the pair interior and lands on the
 		// snapped start, so the selection collapses at the recorded caret.
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: 3, Selection: new TextRange(3, 1), PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 3, Selection: new TextRange(3, 1), PreferredDocumentLine: null)
 		);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
@@ -717,7 +719,7 @@ public sealed class TextAreaExtensionsTests
 	public void CreateCaretLocation_TextAreaWithoutDocument_Throws()
 	{
 		var textArea = new TextArea();
-		Assert.ThrowsExactly<InvalidOperationException>(() => TextAreaExtensions.CreateCaretLocation(textArea, "path.txt", new TextLocation(1, 1)));
+		Assert.ThrowsExactly<InvalidOperationException>(() => TextAreaExtensions.CreateCaretLocation(textArea, TestDocumentUris.Of("path.txt"), new TextLocation(1, 1)));
 	}
 
 	[TestMethod]
@@ -726,7 +728,7 @@ public sealed class TextAreaExtensionsTests
 		var textArea = new TextArea();
 
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
-			TextAreaExtensions.CreateRangeLocation(textArea, documentId: "path.txt", start: new TextLocation(1, 1), end: new TextLocation(1, 2))
+			TextAreaExtensions.CreateRangeLocation(textArea, documentUri: TestDocumentUris.Of("path.txt"), start: new TextLocation(1, 1), end: new TextLocation(1, 2))
 		);
 	}
 
@@ -737,7 +739,7 @@ public sealed class TextAreaExtensionsTests
 
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
 			textArea.ApplyLocation(
-				new NavigationLocation(DocumentId: "path.txt", CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 1)
+				new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 1)
 			)
 		);
 	}
@@ -749,7 +751,7 @@ public sealed class TextAreaExtensionsTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		editor.TextArea.ApplyLocation(
-			new NavigationLocation(DocumentId: "path.txt", CaretOffset: -5, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: -5, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
 		);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);

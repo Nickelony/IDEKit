@@ -23,7 +23,7 @@ internal sealed class DiagnosticsPullCoordinator
 	private readonly RequestRunner _requestRunner;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly Func<string, PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> _mapAndStore;
-	private readonly Action<string, IReadOnlyList<Diagnostic>> _raiseUpdated;
+	private readonly Action<DocumentUri, IReadOnlyList<Diagnostic>> _raiseUpdated;
 
 	// Runs the superseding per-document pulls: a new pull for a path cancels the previous one, and disposal drains
 	// them all.
@@ -46,7 +46,7 @@ internal sealed class DiagnosticsPullCoordinator
 		RequestRunner requestRunner,
 		DocumentOperationScheduler scheduler,
 		Func<string, PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> mapAndStore,
-		Action<string, IReadOnlyList<Diagnostic>> raiseUpdated
+		Action<DocumentUri, IReadOnlyList<Diagnostic>> raiseUpdated
 	)
 	{
 		_context = context;
@@ -235,7 +235,7 @@ internal sealed class DiagnosticsPullCoordinator
 			return;
 
 		StoreResultId(filePath, report.ResultId);
-		_raiseUpdated(document.DocumentId, diagnostics);
+		_raiseUpdated(document.DocumentUri, diagnostics);
 	}
 
 	/// <summary>Determines whether a request-time document snapshot still matches the tracked document.</summary>

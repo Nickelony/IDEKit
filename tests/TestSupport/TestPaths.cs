@@ -15,9 +15,6 @@ internal static class TestPaths
 	/// <summary>A second workspace root that is not nested under <see cref="Root"/>, whose folder name is <c>Secondary</c>.</summary>
 	internal static string SecondaryRoot { get; } = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "TestFixture", "Secondary"));
 
-	/// <summary>A path that no file system can hold, because it contains a NUL character, so a component cannot map it to a file.</summary>
-	internal static string InvalidFile { get; } = Path.Combine(Root, "bad\0name.test");
-
 	/// <summary>The path comparison that the defaults of the components under test use, which the tests build their inputs under.</summary>
 	internal static LocalPathComparisonPolicy PathComparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 

@@ -1,6 +1,8 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -14,7 +16,7 @@ public sealed class WorkspaceSymbolMergerTests
 			kind,
 
 			new WorkspaceSymbolLocation(
-				path,
+				TestDocumentUris.Of(path),
 				line is { } at ? new TextPositionRange(new TextPosition(at, 2), new TextPosition(at, 2 + name.Length)) : null
 			)
 		)
@@ -107,7 +109,7 @@ public sealed class WorkspaceSymbolMergerTests
 		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server]));
 
 		Assert.HasCount(5, merged.Entries);
-		Assert.HasCount(4, merged.Entries.Where(entry => entry.Symbol.Location.DocumentId == "util.lua").Select(entry => entry.Identity).Distinct());
+		Assert.HasCount(4, merged.Entries.Where(entry => entry.Symbol.Location.DocumentUri.ToString() == TestDocumentUris.Of("util.lua").ToString()).Select(entry => entry.Identity).Distinct());
 	}
 
 	[TestMethod]
@@ -138,13 +140,18 @@ public sealed class WorkspaceSymbolMergerTests
 	}
 
 	[TestMethod]
-	public async Task MergeAsync_TheComparerOfTheConstructorDecidesWhichDocumentIdsAreTheSameDocument()
+	public async Task MergeAsync_TheComparerOfTheConstructorDecidesWhichDocumentUrisAreTheSameDocument()
 	{
-		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "C:\\WS\\Util.lua", line: 3));
-		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "c:\\ws\\util.lua", line: 3));
+		string folder = Path.Combine(Path.GetTempPath(), "WS");
 
-		WorkspaceSymbolMergeResult ordinal = await MergeAsync(new WorkspaceSymbolMerger([upper, lower]));
-		WorkspaceSymbolMergeResult ignoringCase = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], StringComparer.OrdinalIgnoreCase));
+		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: Path.Combine(folder, "Util.lua"), line: 3));
+		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: Path.Combine(folder, "util.lua"), line: 3));
+
+		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+
+		WorkspaceSymbolMergeResult ordinal = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseSensitive.Comparer));
+		WorkspaceSymbolMergeResult ignoringCase = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseInsensitive.Comparer));
 
 		Assert.HasCount(2, ordinal.Entries);
 		Assert.HasCount(1, ignoringCase.Entries);

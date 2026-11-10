@@ -278,7 +278,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		provider.DiagnosticsUpdated += (_, _) => diagnosticsUpdates++;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams(new Uri(s_filePath).AbsoluteUri, null, []));
@@ -317,7 +317,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			)
 			.ConfigureAwait(false);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
 		// The change notification is gated so the latest-only update stays running until the test disposes the
@@ -340,7 +340,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			}
 		};
 
-		provider.UpdateDocument(s_filePath, "line two");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "line two");
 
 		await updateEntered.Task.WaitAsync(s_waitTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 

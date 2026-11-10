@@ -1,4 +1,5 @@
 using System.Globalization;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
@@ -19,13 +20,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 {
 	private readonly IWorkspaceSymbolProvider[] _providers;
-	private readonly IEqualityComparer<string> _documentComparer;
+	private readonly IEqualityComparer<DocumentUri> _documentComparer;
 	private readonly Action<Exception>? _reportFault;
 
 	/// <param name="providers">The providers to ask, in the order their symbols list. The merger copies the list.</param>
 	/// <param name="documentComparer">
-	/// Compares the document ids of two symbols for the duplicate rule, or <see langword="null"/> to compare them ordinally. A host whose document
-	/// ids are paths passes the comparer of its path policy.
+	/// Compares the documents of two symbols for the duplicate rule, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the comparer of its own policy.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives each failure of a provider after <see cref="GetWorkspaceSymbolsAsync"/> has heard from all of them, in the order
@@ -35,7 +36,7 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	/// <exception cref="ArgumentNullException"><paramref name="providers"/> or one of its elements is <see langword="null"/>.</exception>
 	public WorkspaceSymbolMerger(
 		IReadOnlyList<IWorkspaceSymbolProvider> providers,
-		IEqualityComparer<string>? documentComparer = null,
+		IEqualityComparer<DocumentUri>? documentComparer = null,
 		Action<Exception>? reportFault = null
 	)
 	{
@@ -46,7 +47,7 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 		foreach (IWorkspaceSymbolProvider provider in _providers)
 			ArgumentNullException.ThrowIfNull(provider, nameof(providers));
 
-		_documentComparer = documentComparer ?? StringComparer.Ordinal;
+		_documentComparer = documentComparer ?? new DocumentIdentityPolicy().Comparer;
 		_reportFault = reportFault;
 	}
 
@@ -69,7 +70,7 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 
 		var entries = new List<WorkspaceSymbolEntry>();
 		var faults = new List<Exception>();
-		var seen = new Dictionary<string, HashSet<string>>(_documentComparer);
+		var seen = new Dictionary<DocumentUri, HashSet<string>>(_documentComparer);
 
 		for (int index = 0; index < answers.Length; index++)
 		{
@@ -80,8 +81,8 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 			{
 				string identity = IdentityOf(symbol);
 
-				if (!seen.TryGetValue(symbol.Location.DocumentId, out HashSet<string>? identities))
-					seen[symbol.Location.DocumentId] = identities = new HashSet<string>(StringComparer.Ordinal);
+				if (!seen.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? identities))
+					seen[symbol.Location.DocumentUri] = identities = new HashSet<string>(StringComparer.Ordinal);
 
 				if (identities.Add(identity))
 					entries.Add(new WorkspaceSymbolEntry(_providers[index], symbol, identity));

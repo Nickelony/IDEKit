@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -34,7 +36,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 [STATestClass]
 public sealed class DiagnosticsControllerFactoryTests
 {
-	private const string DocumentId = "diagnostics-factory.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("diagnostics-factory.lua");
 
 	private static readonly DiagnosticsControllerOptions s_fastOptions = DiagnosticsControllerOptions.Default with
 	{
@@ -49,7 +51,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider: new ErrorWordProvider(),
 			source: null,
 			configureRenderer: renderer => attachedWhenConfigured = editor.TextArea.TextView.BackgroundRenderers.Contains(renderer),
@@ -72,7 +74,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -112,7 +114,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -137,7 +139,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider: null,
 			source,
 			options: s_fastOptions
@@ -156,7 +158,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -181,7 +183,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -217,7 +219,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider: null,
 			source,
 			options: s_fastOptions
@@ -262,7 +264,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, DocumentId, provider: null, source: null)
+			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider: null, source: null)
 		);
 
 		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
@@ -276,7 +278,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
-			DocumentId,
+			DocumentUri,
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -296,11 +298,11 @@ public sealed class DiagnosticsControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: null!, DocumentId, provider: new ErrorWordProvider(), source: null)
+			DiagnosticsControllerFactory.Create(textArea: null!, DocumentUri, provider: new ErrorWordProvider(), source: null)
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, documentId: " ", provider: new ErrorWordProvider(), source: null)
+			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, documentUri: TestDocumentUris.Of(" "), provider: new ErrorWordProvider(), source: null)
 		);
 
 		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
@@ -343,9 +345,9 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		internal int SubscriberCount => _updated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId) => [];
+		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => [];
 
-		internal void Raise(params Diagnostic[] diagnostics) => _updated?.Invoke(this, new DiagnosticsUpdatedEventArgs(DocumentId, diagnostics));
+		internal void Raise(params Diagnostic[] diagnostics) => _updated?.Invoke(this, new DiagnosticsUpdatedEventArgs(DocumentUri, diagnostics));
 	}
 
 	private sealed class StaticDiagnosticsSource(params Diagnostic[] diagnostics) : IDiagnosticsSource
@@ -356,6 +358,6 @@ public sealed class DiagnosticsControllerFactoryTests
 			remove { }
 		}
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId) => documentId == DocumentId ? diagnostics : [];
+		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => documentUri == DocumentUri ? diagnostics : [];
 	}
 }

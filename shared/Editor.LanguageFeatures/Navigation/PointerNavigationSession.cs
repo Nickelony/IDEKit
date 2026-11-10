@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.Document;
@@ -35,7 +36,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 /// </para>
 /// <para>
 /// One navigation is in flight at a time. A later navigating click cancels the earlier one, and a document replacement
-/// or disposal cancels the one in flight; after a replacement the session claims no press, because its requests carry a fixed document identifier.
+/// or disposal cancels the one in flight; after a replacement the session claims no press, because its requests carry a fixed document URI.
 /// A canceled navigation applies nothing, because the navigation checks its token in the same dispatcher turn as it applies a target.
 /// Every member runs on the text area's thread, where the presses arrive.
 /// </para>
@@ -52,7 +53,8 @@ internal sealed partial class PointerNavigationSession : IDisposable
 
 	private readonly TextArea _textArea;
 	private readonly IDefinitionProvider _provider;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
+	private readonly IEqualityComparer<DocumentUri>? _documentUriComparer;
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateCrossFileDefinitionAsync;
 	private readonly PointerModifiers _modifiers;
 	private readonly Func<Point, int?> _textOffsetFromPoint;
@@ -66,7 +68,7 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	private bool _isDocumentReplaced;
 
 	/// <param name="textArea">The text area whose clicks navigate.</param>
-	/// <param name="documentId">The identifier of the document the text area shows.</param>
+	/// <param name="documentUri">The URI of the document the text area shows.</param>
 	/// <param name="provider">The provider that resolves the definitions.</param>
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
 	/// The host callback that shows a definition in another document, or <see langword="null"/>.
@@ -81,21 +83,27 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read them from the input.
 	/// A test replaces it, because it cannot hold a key of the real keyboard.
 	/// </param>
+	/// <param name="documentUriComparer">
+	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>.
+	/// </param>
 	/// <param name="logger">The logger that receives a failed navigation, or <see langword="null"/>.</param>
 	internal PointerNavigationSession(
 		TextArea textArea,
-		string documentId,
+		DocumentUri documentUri,
 		IDefinitionProvider provider,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
 		PointerModifiers modifiers,
 		Func<Point, int?>? textOffsetFromPoint = null,
 		Func<PointerModifiers>? heldModifiers = null,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
 		ILogger? logger = null
 	)
 	{
 		_textArea = textArea;
 		_provider = provider;
-		_documentId = documentId;
+		_documentUri = documentUri;
+		_documentUriComparer = documentUriComparer;
 		_tryNavigateCrossFileDefinitionAsync = tryNavigateCrossFileDefinitionAsync;
 		_modifiers = modifiers;
 		_textOffsetFromPoint = textOffsetFromPoint ?? (point => textArea.TryGetTextOffsetFromPoint(point, out int offset) ? offset : null);
@@ -130,7 +138,7 @@ internal sealed partial class PointerNavigationSession : IDisposable
 		return true;
 	}
 
-	// The requests carry the identifier of the document the session was attached for, so after a replacement it cancels the navigation that read the
+	// The requests carry the URI of the document the session was attached for, so after a replacement it cancels the navigation that read the
 	// earlier document and claims no press more.
 	private void HandleDocumentChanged(object? sender, EventArgs e)
 	{
@@ -149,10 +157,11 @@ internal sealed partial class PointerNavigationSession : IDisposable
 		{
 			navigated = await _textArea
 				.GoToDefinitionAsync(
-					documentId: _documentId,
+					documentUri: _documentUri,
 					provider: _provider,
 					offset,
 					tryNavigateCrossFileDefinitionAsync: _tryNavigateCrossFileDefinitionAsync,
+					documentUriComparer: _documentUriComparer,
 					cancellationToken: navigation.Token
 				)
 				.ConfigureAwait(true);

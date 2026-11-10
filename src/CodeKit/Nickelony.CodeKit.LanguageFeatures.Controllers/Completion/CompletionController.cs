@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
@@ -30,7 +31,7 @@ public sealed partial class CompletionController : IDisposable
 	private static partial void LogCompletionTriggerFailed(ILogger logger, Exception exception);
 
 	private readonly Func<CompletionEditorContext?> _captureContext;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly ICompletionProvider _provider;
 	private readonly ICompletionPresenter _presenter;
 	private readonly IUiDispatcher _dispatcher;
@@ -58,7 +59,7 @@ public sealed partial class CompletionController : IDisposable
 	/// has no document. The controller calls it when a request starts and again when the answer arrives, to move the answer onto the word
 	/// at the caret then.
 	/// </param>
-	/// <param name="documentId">
+	/// <param name="documentUri">
 	/// The identifier of the edited document, which every request carries. One controller serves one document: when the editor replaces its document,
 	/// the host forwards the replacement to <see cref="HandleDocumentReplaced"/> and the controller stops requesting, so the host creates a new
 	/// controller for the next document.
@@ -78,14 +79,13 @@ public sealed partial class CompletionController : IDisposable
 	/// </param>
 	/// <param name="logger">An optional logger for request and trigger failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="captureContext"/>, <paramref name="documentId"/>, <paramref name="provider"/>,
+	/// <paramref name="captureContext"/>, <paramref name="documentUri"/>, <paramref name="provider"/>,
 	/// <paramref name="presenter"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
 	public CompletionController(
 		Func<CompletionEditorContext?> captureContext,
-		string documentId,
+		DocumentUri documentUri,
 		ICompletionProvider provider,
 		ICompletionPresenter presenter,
 		IUiDispatcher dispatcher,
@@ -96,7 +96,7 @@ public sealed partial class CompletionController : IDisposable
 	)
 	{
 		ArgumentNullException.ThrowIfNull(captureContext);
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(presenter);
@@ -106,7 +106,7 @@ public sealed partial class CompletionController : IDisposable
 		dispatcher.VerifyAccess();
 
 		_captureContext = captureContext;
-		_documentId = documentId;
+		_documentUri = documentUri;
 		_provider = provider;
 		_presenter = presenter;
 		_dispatcher = dispatcher;
@@ -219,7 +219,7 @@ public sealed partial class CompletionController : IDisposable
 
 		return _gate.RequestAsync(cancellationToken =>
 			_kernel.GetDirectiveAsync(
-				documentId: _documentId,
+				documentUri: _documentUri,
 				provider: _provider,
 				snapshot: editor.Snapshot,
 				caretOffset: editor.CaretOffset,
@@ -269,7 +269,7 @@ public sealed partial class CompletionController : IDisposable
 	/// <summary>Ends the session because the editor started showing another document.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The requests carry the identifier of the document the controller was created for, so the controller cancels the scheduled request
+	/// The requests carry the URI of the document the controller was created for, so the controller cancels the scheduled request
 	/// and the one in flight, discards the work that read the earlier document, dismisses the presenter, and requests nothing more. A second call
 	/// and a call after disposal do nothing.
 	/// </remarks>

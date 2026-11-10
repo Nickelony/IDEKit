@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.Testing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -24,7 +25,7 @@ public sealed partial class CompletionControllerFactoryTests
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			CompletionControllerFactory.Create(
 				textArea: null!,
-				documentId: CompletionTestHelpers.TestDocumentId,
+				documentUri: CompletionTestHelpers.TestDocumentUri,
 				provider: new ScriptedCompletionProvider(),
 				presenter: completion
 			)
@@ -42,7 +43,7 @@ public sealed partial class CompletionControllerFactoryTests
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			CompletionControllerFactory.Create(
 				textArea: editor.TextArea,
-				documentId: CompletionTestHelpers.TestDocumentId,
+				documentUri: CompletionTestHelpers.TestDocumentUri,
 				provider: null!,
 				presenter: completion
 			)
@@ -59,31 +60,13 @@ public sealed partial class CompletionControllerFactoryTests
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			CompletionControllerFactory.Create(
 				textArea: editor.TextArea,
-				documentId: CompletionTestHelpers.TestDocumentId,
+				documentUri: CompletionTestHelpers.TestDocumentUri,
 				provider: new ScriptedCompletionProvider(),
 				presenter: null!
 			)
 		);
 
 		Assert.AreEqual("presenter", exception.ParamName);
-	}
-
-	[TestMethod]
-	public void Create_BlankDocumentId_ThrowsArgumentException()
-	{
-		TextEditor editor = CompletionTestHelpers.CreateEditor();
-		using var completion = new CompletionPresenter(editor.TextArea);
-
-		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			CompletionControllerFactory.Create(
-				textArea: editor.TextArea,
-				documentId: " ",
-				provider: new ScriptedCompletionProvider(),
-				presenter: completion
-			)
-		);
-
-		Assert.AreEqual("documentId", exception.ParamName);
 	}
 
 	[TestMethod]
@@ -96,7 +79,7 @@ public sealed partial class CompletionControllerFactoryTests
 		Exception? captured = TestThreads.CaptureFailure(() =>
 			_ = CompletionControllerFactory.Create(
 				textArea: editor.TextArea,
-				documentId: CompletionTestHelpers.TestDocumentId,
+				documentUri: CompletionTestHelpers.TestDocumentUri,
 				provider: new ScriptedCompletionProvider(),
 				presenter: completion
 			)

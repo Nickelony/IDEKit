@@ -3,13 +3,15 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 [TestClass]
 public sealed partial class CompletionSessionKernelTests
 {
-	private const string DocumentId = "doc.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("doc.lua");
 
 	private static readonly IReadOnlyList<CompletionItem> s_items = TestCompletionCatalog.Items;
 
@@ -33,7 +35,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Alpha");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 5,
 			provider: new StubProvider()
@@ -50,7 +52,7 @@ public sealed partial class CompletionSessionKernelTests
 		var wordSpan = new CompletionWordSpan(string.Empty, new TextRange(10, 0));
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveForWordSpanAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 10,
 			provider: new StubProvider(s_items),
@@ -76,7 +78,7 @@ public sealed partial class CompletionSessionKernelTests
 		// A span away from the caret, an unset default one among them, would replace text the user is not typing.
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			kernel.GetDirectiveForWordSpanAsync(
-				DocumentId,
+				DocumentUri,
 				snapshot: source,
 				caretOffset: 10,
 				provider: new StubProvider(s_items),
@@ -92,7 +94,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("alpha beta");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(DocumentId, snapshot: source, caretOffset: 10, provider: new StubProvider(s_items), wordSpan: default)
+			kernel.GetDirectiveForWordSpanAsync(DocumentUri, snapshot: source, caretOffset: 10, provider: new StubProvider(s_items), wordSpan: default)
 		);
 	}
 
@@ -106,7 +108,7 @@ public sealed partial class CompletionSessionKernelTests
 		// The replacement range is snapshot-relative, so an explicit range that exceeds the snapshot
 		// is rejected instead of reaching a decision with out-of-document offsets.
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(DocumentId, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items), wordSpan: wordSpan)
+			kernel.GetDirectiveForWordSpanAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items), wordSpan: wordSpan)
 		);
 	}
 
@@ -126,7 +128,7 @@ public sealed partial class CompletionSessionKernelTests
 		var wordSpan = new CompletionWordSpan("beta", new TextRange(6, 4));
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveForWordSpanAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 10,
 			provider: new StubProvider(s_items),
@@ -147,7 +149,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items))
 		);
 	}
 
@@ -165,7 +167,7 @@ public sealed partial class CompletionSessionKernelTests
 		var kernel = new CompletionSessionKernel(filter: Filter);
 		var source = new StringTextSnapshot("obj:Bet");
 
-		await kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 7, provider: new StubProvider(s_items));
+		await kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 7, provider: new StubProvider(s_items));
 
 		Assert.AreEqual("Bet", observedWord);
 	}
@@ -177,7 +179,7 @@ public sealed partial class CompletionSessionKernelTests
 		var provider = new StubProvider(s_items);
 		var source = new StringTextSnapshot("Bet");
 
-		await kernel.GetDirectiveAsync(DocumentId, provider, snapshot: source, caretOffset: 3);
+		await kernel.GetDirectiveAsync(DocumentUri, provider, snapshot: source, caretOffset: 3);
 
 		Assert.AreEqual(1, provider.InvocationCount);
 	}
@@ -191,7 +193,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 3,
 			provider: new StubProvider(s_items)
@@ -211,7 +213,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 3,
 			provider: new StubProvider(s_items)
@@ -233,7 +235,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 3,
 			provider: new StubProvider(s_items)
@@ -255,7 +257,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("key:Bet");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 7,
 			provider: new StubProvider(s_items)
@@ -275,7 +277,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items))
 		);
 	}
 
@@ -285,7 +287,7 @@ public sealed partial class CompletionSessionKernelTests
 		var kernel = new CompletionSessionKernel();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: null!, caretOffset: 0, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: null!, caretOffset: 0, provider: new StubProvider(s_items))
 		);
 	}
 
@@ -295,7 +297,7 @@ public sealed partial class CompletionSessionKernelTests
 		var kernel = new CompletionSessionKernel();
 		var source = new StringTextSnapshot("Bet");
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 3, provider: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: null!));
 	}
 
 	[TestMethod]
@@ -305,11 +307,11 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: -1, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: -1, provider: new StubProvider(s_items))
 		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 4, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 4, provider: new StubProvider(s_items))
 		);
 	}
 
@@ -328,11 +330,11 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: -1, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: -1, provider: new StubProvider(s_items))
 		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 4, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 4, provider: new StubProvider(s_items))
 		);
 
 		Assert.AreEqual(0, locatorCalls, "Caret validation must run before the configured locator.");
@@ -347,7 +349,7 @@ public sealed partial class CompletionSessionKernelTests
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			kernel.GetDirectiveForWordSpanAsync(
-				DocumentId,
+				DocumentUri,
 				snapshot: source,
 				caretOffset: -1,
 				provider: new StubProvider(s_items),
@@ -356,7 +358,7 @@ public sealed partial class CompletionSessionKernelTests
 		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(DocumentId, snapshot: source, caretOffset: 4, provider: new StubProvider(s_items), wordSpan: wordSpan)
+			kernel.GetDirectiveForWordSpanAsync(DocumentUri, snapshot: source, caretOffset: 4, provider: new StubProvider(s_items), wordSpan: wordSpan)
 		);
 	}
 
@@ -367,7 +369,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 3, provider: new NullItemsProvider())
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: new NullItemsProvider())
 		);
 	}
 
@@ -378,7 +380,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 3, provider: new StubProvider([null!]))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: new StubProvider([null!]))
 		);
 	}
 
@@ -391,7 +393,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			kernel.GetDirectiveAsync(DocumentId, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items))
+			kernel.GetDirectiveAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items))
 		);
 	}
 
@@ -433,7 +435,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot(text);
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: caretOffset,
 			provider: new StubProvider(s_probeItems)
@@ -456,7 +458,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Zzz");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 3,
 			provider: new StubProvider(s_probeItems)
@@ -482,7 +484,7 @@ public sealed partial class CompletionSessionKernelTests
 
 		foreach (CompletionContext trigger in triggers)
 		{
-			await kernel.GetDirectiveAsync(DocumentId, provider, snapshot: source, caretOffset: 5, context: trigger);
+			await kernel.GetDirectiveAsync(DocumentUri, provider, snapshot: source, caretOffset: 5, context: trigger);
 
 			Assert.IsNotNull(provider.LastRequest);
 			Assert.AreEqual("Gamma", provider.LastRequest.DocumentText);
@@ -497,7 +499,7 @@ public sealed partial class CompletionSessionKernelTests
 		var kernel = new CompletionSessionKernel();
 		var provider = new StubProvider(s_items);
 
-		await kernel.GetDirectiveAsync(DocumentId, provider, snapshot: new StringTextSnapshot("Gamma"), caretOffset: 5);
+		await kernel.GetDirectiveAsync(DocumentUri, provider, snapshot: new StringTextSnapshot("Gamma"), caretOffset: 5);
 
 		Assert.IsNotNull(provider.LastRequest);
 		Assert.AreSame(CompletionContext.Invoked, provider.LastRequest.Context);
@@ -510,7 +512,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Bet");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
-			DocumentId,
+			DocumentUri,
 			snapshot: source,
 			caretOffset: 3,
 			provider: new StubProvider(s_items)
@@ -532,7 +534,7 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("Gamma");
 
 		CompletionSessionDirective decision = await kernel.GetDirectiveForWordSpanAsync(
-			DocumentId,
+			DocumentUri,
 			provider,
 			snapshot: source,
 			caretOffset: 0,
@@ -554,7 +556,7 @@ public sealed partial class CompletionSessionKernelTests
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
 			kernel.GetDirectiveAsync(
-				DocumentId,
+				DocumentUri,
 				snapshot: new StringTextSnapshot("Bet"),
 				caretOffset: 3,
 				provider: provider,
@@ -575,7 +577,7 @@ public sealed partial class CompletionSessionKernelTests
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
 			kernel.GetDirectiveAsync(
-				DocumentId,
+				DocumentUri,
 				snapshot: new StringTextSnapshot("Bet"),
 				caretOffset: 3,
 				provider: provider,

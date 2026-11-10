@@ -2,6 +2,8 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -17,7 +19,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 internal sealed class HoverTestHost : IDisposable, IHoverProvider
 {
 	/// <summary>The document identifier the requests the host builds carry.</summary>
-	public const string DocumentId = "hover-test.lua";
+	public static readonly DocumentUri DocumentUri = TestDocumentUris.Of("hover-test.lua");
 
 	/// <summary>The document text of the request; its length bounds the offsets a request can address.</summary>
 	public const string DocumentText = "0123456789abcdefghij";
@@ -53,7 +55,7 @@ internal sealed class HoverTestHost : IDisposable, IHoverProvider
 		};
 
 	/// <summary>Holds the request builder, which defaults to a request for the host document at the offset.</summary>
-	public Func<int, HoverRequest?> BuildRequest { get; set; } = static offset => new HoverRequest(DocumentId, DocumentText, offset);
+	public Func<int, HoverRequest?> BuildRequest { get; set; } = static offset => new HoverRequest(DocumentUri, DocumentText, offset);
 
 	/// <summary>Holds the provider behavior, which defaults to an immediately completing hover result without a diagnostic.</summary>
 	public Func<int, CancellationToken, Task<HoverInformation?>> RequestHoverAsync { get; set; } =

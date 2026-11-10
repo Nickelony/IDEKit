@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Testing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.CodeKit.LanguageFeatures.Controllers.Tests.DefinitionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -105,7 +106,7 @@ public sealed class HoverDefinitionResolverTests
 			},
 
 			hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "charlie" }),
-			DocumentId,
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: 0,
 			cancellationToken: TestContext.CancellationToken
@@ -119,7 +120,7 @@ public sealed class HoverDefinitionResolverTests
 	}
 
 	[TestMethod]
-	public async Task ResolveAsync_DefinitionRequest_CarriesTheHoveredOffsetAndTheDocumentId()
+	public async Task ResolveAsync_DefinitionRequest_CarriesTheHoveredOffsetAndTheDocumentUri()
 	{
 		HoverRequest? hoverRequest = null;
 		DefinitionRequest? definitionRequest = null;
@@ -137,7 +138,7 @@ public sealed class HoverDefinitionResolverTests
 				return Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "bravo" });
 			},
 
-			DocumentId,
+			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: 24,
 			cancellationToken: TestContext.CancellationToken
@@ -145,9 +146,9 @@ public sealed class HoverDefinitionResolverTests
 
 		Assert.IsNotNull(hoverRequest);
 		Assert.IsNotNull(definitionRequest);
-		Assert.AreEqual(DocumentId, hoverRequest.DocumentId);
+		Assert.AreEqual(ScriptUri, hoverRequest.DocumentUri);
 		Assert.AreEqual(24, hoverRequest.HoveredOffset);
-		Assert.AreEqual(DocumentId, definitionRequest.DocumentId);
+		Assert.AreEqual(ScriptUri, definitionRequest.DocumentUri);
 		Assert.AreEqual(24, definitionRequest.SymbolOffset);
 	}
 
@@ -172,7 +173,7 @@ public sealed class HoverDefinitionResolverTests
 					return Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "alpha" });
 				},
 
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				offset: -1,
 				cancellationToken: TestContext.CancellationToken
@@ -199,7 +200,7 @@ public sealed class HoverDefinitionResolverTests
 					return Task.FromResult<HoverInformation?>(new HoverInformation("hover"));
 				},
 
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -220,7 +221,7 @@ public sealed class HoverDefinitionResolverTests
 			HoverDefinitionResolver.ResolveAsync(
 				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 				hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "alpha" }),
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				offset: 0,
 				cancellationToken: cancellationTokenSource.Token
@@ -243,7 +244,7 @@ public sealed class HoverDefinitionResolverTests
 			HoverDefinitionResolver.ResolveAsync(
 				definitionResolverAsync: null!,
 				hoverResolverAsync: ResolveHover,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot,
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -254,7 +255,7 @@ public sealed class HoverDefinitionResolverTests
 			HoverDefinitionResolver.ResolveAsync(
 				definitionResolverAsync: ResolveDefinition,
 				hoverResolverAsync: null!,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot,
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -265,7 +266,7 @@ public sealed class HoverDefinitionResolverTests
 			HoverDefinitionResolver.ResolveAsync(
 				definitionResolverAsync: ResolveDefinition,
 				hoverResolverAsync: ResolveHover,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot: null!,
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
@@ -284,7 +285,7 @@ public sealed class HoverDefinitionResolverTests
 			.ResolveAsync(
 				definitionResolverAsync: definitionProvider.GetDefinitionAsync,
 				hoverResolverAsync: hoverProvider.GetHoverAsync,
-				DocumentId,
+				documentUri: ScriptUri,
 				snapshot,
 				offset
 			)

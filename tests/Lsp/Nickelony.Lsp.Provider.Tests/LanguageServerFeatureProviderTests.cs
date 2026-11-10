@@ -34,7 +34,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.IsFalse(provider.IsAvailable);
 		Assert.IsFalse(provider.Capabilities.SupportsReferences);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
@@ -59,8 +59,8 @@ public sealed class LanguageServerFeatureProviderTests
 
 		string upperCaseFilePath = Path.Combine(s_workspaceRoot, "Scripts", "TEST.test");
 
-		provider.OpenDocument(s_filePath, Content);
-		provider.OpenDocument(upperCaseFilePath, UpdatedContent);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.OpenDocument(TestDocumentUris.Of(upperCaseFilePath), UpdatedContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout));
 		Assert.AreEqual(Content, provider.GetTrackedSnapshot(s_filePath)?.Content);
@@ -75,10 +75,10 @@ public sealed class LanguageServerFeatureProviderTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout));
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didChange");
@@ -119,7 +119,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
 		Assert.IsEmpty(host.SynchronizedDocumentVersions);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		// The server holds the text already, so the open sends nothing, yet the host gets the refresh for the document it now shows.
@@ -143,12 +143,12 @@ public sealed class LanguageServerFeatureProviderTests
 
 		// Opening is expressible without a negotiated synchronization mode: the server receives the document as it
 		// was opened, and requests are served against that state.
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		// A change is not expressible. The provider skips the send with a warning, keeps the tracked content
 		// committed, and does not run the post-synchronization refresh for a change the server never saw.
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		// A request for the same document queues behind the skipped change, so its completion proves the
 		// skipped change's operation finished.
@@ -190,12 +190,12 @@ public sealed class LanguageServerFeatureProviderTests
 			logger: logger.CreateLogger<LanguageServerFeatureProvider>()
 		);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		// Two skipped changes on the same connection generation. A request does not wait for the calls the host made before it, so the hover can
 		// return while the change before it still waits for its turn on the lane; the test waits for the log entry of the second skip instead.
-		provider.UpdateDocument(s_filePath, UpdatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent);
 
 		Assert.IsNull(
 			await provider
@@ -208,7 +208,7 @@ public sealed class LanguageServerFeatureProviderTests
 				.ConfigureAwait(false)
 		);
 
-		provider.UpdateDocument(s_filePath, UpdatedContent + "2");
+		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), UpdatedContent + "2");
 
 		Assert.IsNull(
 			await provider
@@ -256,10 +256,10 @@ public sealed class LanguageServerFeatureProviderTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
-		provider.CloseDocument(s_filePath);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout));
 
 		Assert.AreEqual(
@@ -334,10 +334,10 @@ public sealed class LanguageServerFeatureProviderTests
 							{
 								foreach (string filePath in workerPaths)
 								{
-									provider.OpenDocument(filePath, Content);
+									provider.OpenDocument(TestDocumentUris.Of(filePath), Content);
 									await WaitForSendAsync("textDocument/didOpen", filePath).ConfigureAwait(false);
 
-									provider.UpdateDocument(filePath, UpdatedContent);
+									provider.UpdateDocument(TestDocumentUris.Of(filePath), UpdatedContent);
 									await WaitForSendAsync("textDocument/didChange", filePath).ConfigureAwait(false);
 
 									await provider
@@ -349,7 +349,7 @@ public sealed class LanguageServerFeatureProviderTests
 										)
 										.ConfigureAwait(false);
 
-									provider.CloseDocument(filePath);
+									provider.CloseDocument(TestDocumentUris.Of(filePath));
 									await WaitForSendAsync("textDocument/didClose", filePath).ConfigureAwait(false);
 								}
 							}
@@ -466,7 +466,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		// A record committed locally could never be mirrored by the failed provider, so the open stays untracked
 		// and no didOpen is sent.
@@ -513,7 +513,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.AreEqual(TestProviders.MissingClientFailureMessage, failures[0].Message);
 
 		// A missing client never tracks a document, so no diagnostics are attributed to the requested path.
-		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 	}
 
 	[TestMethod]
@@ -524,9 +524,9 @@ public sealed class LanguageServerFeatureProviderTests
 
 		var updates = new List<(string FilePath, int DiagnosticCount)>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add((eventArgs.DocumentId, eventArgs.Diagnostics.Count));
+		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add((eventArgs.DocumentUri.LocalPath!, eventArgs.Diagnostics.Count));
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		string untrackedFilePath = Path.Combine(s_workspaceRoot, "Scripts", "other.test");
@@ -552,11 +552,11 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.AreEqual(LocalPath.Normalize(s_filePath), updates[0].FilePath);
 		Assert.AreEqual(3, updates[0].DiagnosticCount);
 
-		Assert.AreSequenceEqual(["two", "one", "three"], [.. provider.GetDiagnostics(s_filePath).Select(static diagnostic => diagnostic.Message)]);
+		Assert.AreSequenceEqual(["two", "one", "three"], [.. provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Select(static diagnostic => diagnostic.Message)]);
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams(new Uri(untrackedFilePath).AbsoluteUri, null, []));
 
-		Assert.IsEmpty(provider.GetDiagnostics(untrackedFilePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(untrackedFilePath)));
 	}
 
 	[TestMethod]
@@ -578,7 +578,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		provider.DiagnosticsUpdated += (_, _) => updateCount++;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		client.PublishDiagnostics(
@@ -587,7 +587,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		// The provider handles a published payload on the thread that raised the event, so the raise has returned with nothing delivered.
 		Assert.AreEqual(0, updateCount);
-		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 	}
 
 	[TestMethod]
@@ -600,7 +600,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		provider.DiagnosticsUpdated += (_, _) => updateCount++;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams("untitled:Untitled-1", null, []));
@@ -619,10 +619,10 @@ public sealed class LanguageServerFeatureProviderTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
-		provider.RenameDocument(s_filePath, renamedFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedFilePath), Content);
 
 		// The server-open document is closed under its old identity and reopened under the new one.
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout));
@@ -782,12 +782,12 @@ public sealed class LanguageServerFeatureProviderTests
 
 		provider.DiagnosticsUpdated += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		// The move announces the diagnostics cached for the new path, and the throwing subscriber is contained, so the
 		// record still moves and the move is still announced.
-		provider.RenameDocument(s_filePath, renamedFilePath, Content);
+		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedFilePath), Content);
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => host.RenamedPaths.Count == 1, s_waitTimeout).ConfigureAwait(false));
 		Assert.IsNotNull(provider.GetTrackedSnapshot(renamedFilePath));
@@ -805,7 +805,7 @@ public sealed class LanguageServerFeatureProviderTests
 		provider.DiagnosticsUpdated += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
 		provider.DiagnosticsUpdated += (_, _) => observedCount++;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams(new Uri(s_filePath).AbsoluteUri, null, []));
@@ -830,7 +830,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		provider.CapabilitiesChanged += (_, _) => published.Add(provider.Capabilities);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		// The earlier snapshot keeps its values, and the event publishes another instance that carries the whole new advertisement.
@@ -859,7 +859,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		Assert.AreEqual(LanguageServerFeatureProviderCapabilities.None, provider.Capabilities);
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		Assert.AreEqual(
@@ -891,7 +891,7 @@ public sealed class LanguageServerFeatureProviderTests
 		provider.CapabilitiesChanged += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
 		provider.CapabilitiesChanged += (_, _) => observedCount++;
 
-		provider.OpenDocument(s_filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => observedCount >= 1, s_waitTimeout));
@@ -938,13 +938,13 @@ public sealed class LanguageServerFeatureProviderTests
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.Dispose();
-		provider.OpenDocument(s_filePath, Content);
-		provider.CloseDocument(s_filePath);
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsEmpty(client.GetSentMethodNames());
-		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
 	}
 
 	private static DiagnosticPayload CreateDiagnosticPayload(Protocol.DiagnosticSeverity severity, string message) =>

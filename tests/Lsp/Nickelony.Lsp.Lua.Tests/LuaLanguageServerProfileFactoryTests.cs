@@ -121,7 +121,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 
 		Assert.IsFalse(provider.IsAvailable);
 
-		provider.OpenDocument(filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 		Assert.IsTrue(provider.IsAvailable);
@@ -133,7 +133,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 		Assert.AreEqual(Content, textDocument.GetProperty("text").GetString());
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(filePath, Content, Content.Length),
+			new CompletionRequest(TestDocumentUris.Of(filePath), Content, Content.Length),
 			TestContext.CancellationToken
 		);
 

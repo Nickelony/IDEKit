@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
@@ -33,7 +34,7 @@ public sealed class CompletionSessionKernel
 	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with the word and replacement range
 	/// that the configured <see cref="CompletionWordLocator"/> finds at the caret.
 	/// </summary>
-	/// <param name="documentId">The identifier of the document the snapshot belongs to.</param>
+	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="provider">The completion provider to invoke.</param>
 	/// <param name="snapshot">The document snapshot the caret refers to.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
@@ -55,9 +56,8 @@ public sealed class CompletionSessionKernel
 	/// </list>
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/>, <paramref name="provider"/> or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="snapshot"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the provider answers.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative or greater than the snapshot text length.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -67,7 +67,7 @@ public sealed class CompletionSessionKernel
 	/// and <see cref="CompletionWordLocator"/>.
 	/// </exception>
 	public Task<CompletionSessionDirective> GetDirectiveAsync(
-		string documentId,
+		DocumentUri documentUri,
 		ICompletionProvider provider,
 		ITextSnapshot snapshot,
 		int caretOffset,
@@ -75,12 +75,12 @@ public sealed class CompletionSessionKernel
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(snapshot);
 
-		(CompletionRequest request, CompletionWordSpan word) = ValidateAndBuildRequest(documentId, snapshot, caretOffset, context, wordSpan: null);
+		(CompletionRequest request, CompletionWordSpan word) = ValidateAndBuildRequest(documentUri, snapshot, caretOffset, context, wordSpan: null);
 
 		return GetDecisionCoreAsync(provider, request, word, cancellationToken);
 	}
@@ -89,7 +89,7 @@ public sealed class CompletionSessionKernel
 	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with a word and replacement range
 	/// the caller supplies in place of the configured <see cref="CompletionWordLocator"/>.
 	/// </summary>
-	/// <param name="documentId">The identifier of the document the snapshot belongs to.</param>
+	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="provider">The completion provider to invoke.</param>
 	/// <param name="snapshot">The document snapshot the caret refers to.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
@@ -104,10 +104,10 @@ public sealed class CompletionSessionKernel
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns>The decision, as <see cref="GetDirectiveAsync"/> returns it.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/>, <paramref name="provider"/> or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="snapshot"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="documentId"/> is blank, or the range of <paramref name="wordSpan"/> does not contain the caret.
+	/// <paramref name="documentUri"/> is blank, or the range of <paramref name="wordSpan"/> does not contain the caret.
 	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the provider answers.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
@@ -119,7 +119,7 @@ public sealed class CompletionSessionKernel
 	/// a <see langword="null"/> item; see <see cref="ICompletionProvider"/> and <see cref="CompletionItemFilter"/>.
 	/// </exception>
 	public Task<CompletionSessionDirective> GetDirectiveForWordSpanAsync(
-		string documentId,
+		DocumentUri documentUri,
 		ICompletionProvider provider,
 		ITextSnapshot snapshot,
 		int caretOffset,
@@ -128,12 +128,12 @@ public sealed class CompletionSessionKernel
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(snapshot);
 
-		(CompletionRequest request, CompletionWordSpan word) = ValidateAndBuildRequest(documentId, snapshot, caretOffset, context, wordSpan);
+		(CompletionRequest request, CompletionWordSpan word) = ValidateAndBuildRequest(documentUri, snapshot, caretOffset, context, wordSpan);
 
 		return GetDecisionCoreAsync(provider, request, word, cancellationToken);
 	}
@@ -258,7 +258,7 @@ public sealed class CompletionSessionKernel
 	}
 
 	private (CompletionRequest Request, CompletionWordSpan Word) ValidateAndBuildRequest(
-		string documentId,
+		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int caretOffset,
 		CompletionContext? context,
@@ -297,7 +297,7 @@ public sealed class CompletionSessionKernel
 			throw new InvalidOperationException("The completion word locator returned a range outside the snapshot.");
 		}
 
-		var request = new CompletionRequest(documentId, documentText: snapshot.GetText(0, snapshot.TextLength), caretOffset, context);
+		var request = new CompletionRequest(documentUri, documentText: snapshot.GetText(0, snapshot.TextLength), caretOffset, context);
 
 		return (request, word);
 	}

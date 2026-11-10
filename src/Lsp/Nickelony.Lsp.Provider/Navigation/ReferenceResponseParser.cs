@@ -28,14 +28,14 @@ internal static class ReferenceResponseParser
 			LocationPayload referenceLocation = response[i];
 
 			if (
-				!FileUriConversion.TryGetPath(referenceLocation.Uri, authority, out string filePath)
+				!ServerDocumentUri.TryGetFile(referenceLocation.Uri, authority, out DocumentUri? documentUri)
 				|| !ProtocolRangeConversion.TryGetTextPositionRange(referenceLocation.Range, out TextPositionRange range)
 			)
 			{
 				continue;
 			}
 
-			locations.Add(new ReferenceLocation(filePath, range));
+			locations.Add(new ReferenceLocation(documentUri, range));
 		}
 
 		return locations;

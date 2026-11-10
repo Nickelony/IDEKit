@@ -19,7 +19,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		await provider.GetSignatureHelpAsync(new SignatureHelpRequest(filePath, "spawn(", 6), TestContext.CancellationToken);
+		await provider.GetSignatureHelpAsync(new SignatureHelpRequest(TestDocumentUris.Of(filePath), "spawn(", 6), TestContext.CancellationToken);
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/signatureHelp");
 
@@ -42,7 +42,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, "(", isRetrigger: true);
 
 		await provider.GetSignatureHelpAsync(
-			new SignatureHelpRequest(documentId: filePath, documentText: "spawn(", caretOffset: 6, context),
+			new SignatureHelpRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "spawn(", caretOffset: 6, context),
 			TestContext.CancellationToken
 		);
 
@@ -68,7 +68,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 
 		await provider.GetSignatureHelpAsync(
 			new SignatureHelpRequest(
-				documentId: filePath,
+				documentUri: TestDocumentUris.Of(filePath),
 				documentText: "spawn(",
 				caretOffset: 6,
 				context: new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange)
@@ -112,7 +112,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 		var context = new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, isRetrigger: true, activeSignatureHelp: activeSignatureHelp);
 
 		await provider.GetSignatureHelpAsync(
-			new SignatureHelpRequest(documentId: filePath, documentText: "spawn(room, ", caretOffset: 12, context),
+			new SignatureHelpRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "spawn(room, ", caretOffset: 12, context),
 			TestContext.CancellationToken
 		);
 
@@ -170,7 +170,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 		var context = new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, activeSignatureHelp: activeSignatureHelp);
 
 		await provider.GetSignatureHelpAsync(
-			new SignatureHelpRequest(documentId: filePath, documentText: "fn(", caretOffset: 3, context),
+			new SignatureHelpRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "fn(", caretOffset: 3, context),
 			TestContext.CancellationToken
 		);
 
@@ -184,7 +184,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 	}
 
 	[TestMethod]
-	public async Task GetSignatureHelpAsync_InvalidFilePath_ReturnsNullWithoutSending()
+	public async Task GetSignatureHelpAsync_ADocumentThatIsNoFile_ReturnsNullWithoutSending()
 	{
 		string workspaceRoot = TestPaths.Root;
 
@@ -192,7 +192,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		SignatureHelpInformation? signature = await provider.GetSignatureHelpAsync(
-			new SignatureHelpRequest(TestPaths.InvalidFile, "spawn(", 6),
+			new SignatureHelpRequest(TestDocumentUris.NonFile, "spawn(", 6),
 			TestContext.CancellationToken
 		);
 
@@ -238,7 +238,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		SignatureHelpInformation? signature = await provider.GetSignatureHelpAsync(new SignatureHelpRequest(filePath, "spawn(", 6));
+		SignatureHelpInformation? signature = await provider.GetSignatureHelpAsync(new SignatureHelpRequest(TestDocumentUris.Of(filePath), "spawn(", 6));
 
 		Assert.IsNotNull(signature);
 		Assert.AreEqual("spawn(room, objectName)", signature.ActiveSignature.Label);

@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 /// <summary>Provides the data for the <see cref="IDiagnosticsSource.DiagnosticsUpdated"/> event.</summary>
@@ -7,21 +9,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// </remarks>
 public sealed class DiagnosticsUpdatedEventArgs : EventArgs
 {
-	/// <param name="documentId">The identifier of the document the diagnostics belong to.</param>
+	/// <param name="documentUri">The URI of the document the diagnostics belong to.</param>
 	/// <param name="diagnostics">The document's current diagnostics.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentId"/> or <paramref name="diagnostics"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="diagnostics"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="diagnostics"/> contains a <see langword="null"/> element.</exception>
-	public DiagnosticsUpdatedEventArgs(string documentId, IReadOnlyList<Diagnostic> diagnostics)
+	public DiagnosticsUpdatedEventArgs(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(diagnostics);
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		Diagnostics = CollectionSnapshots.Capture(diagnostics, "diagnostics", nameof(diagnostics));
 	}
 
-	/// <summary>The identifier of the document the diagnostics belong to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the diagnostics belong to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The document's current diagnostics, an owned immutable snapshot.</summary>
 	public IReadOnlyList<Diagnostic> Diagnostics { get; }

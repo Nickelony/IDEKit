@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -52,7 +53,7 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 			options: ProjectDiagnosticsSourceOptions.Default with
 			{
 				SettleDelay = s_settleDelay,
-				DocumentIdComparer = SampleDocuments.PathComparer,
+				DocumentUriComparer = SampleDocuments.UriComparer,
 			},
 
 			logger
@@ -75,15 +76,15 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 	public void Dispose() => _source.Dispose();
 
 	// The source calls the hook on the UI thread, so the text of the editors is captured here, and the scan of the folder moves off the thread.
-	private Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> AnalyzeAsync(CancellationToken cancellationToken)
+	private Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>> AnalyzeAsync(CancellationToken cancellationToken)
 	{
 		IReadOnlyDictionary<string, string> editorTexts = _captureEditorTexts();
-		return Task.Run<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>>(() => Scan(editorTexts, cancellationToken), cancellationToken);
+		return Task.Run<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>(() => Scan(editorTexts, cancellationToken), cancellationToken);
 	}
 
-	private Dictionary<string, IReadOnlyList<Diagnostic>> Scan(IReadOnlyDictionary<string, string> editorTexts, CancellationToken cancellationToken)
+	private Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Scan(IReadOnlyDictionary<string, string> editorTexts, CancellationToken cancellationToken)
 	{
-		var result = new Dictionary<string, IReadOnlyList<Diagnostic>>(SampleDocuments.PathComparer);
+		var result = new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>(SampleDocuments.UriComparer);
 
 		foreach (string path in Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories).Where(Covers))
 		{
@@ -95,7 +96,7 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 			List<Diagnostic> markers = FindMarkers(content);
 
 			if (markers.Count > 0)
-				result[path] = markers;
+				result[DocumentUri.FromLocalPath(path)] = markers;
 		}
 
 		return result;

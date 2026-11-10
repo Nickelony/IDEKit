@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 /// </remarks>
 internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipeline
 {
-	private const string DocumentUri = "file:///recorded/document.lua";
+	private const string RecordedUri = "file:///recorded/document.lua";
 
 	private readonly List<RecordedRequest> _requests = [];
 
@@ -29,12 +29,14 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 
 	/// <inheritdoc/>
 	public Task<TResult> SendAsync<TResponse, TResult>(
-		string filePath,
+		DocumentUri documentUri,
 		string documentText,
 		DocumentRequestDescriptor<TResponse, TResult> request,
 		CancellationToken cancellationToken
 	)
 	{
+		string filePath = documentUri.LocalPath ?? documentUri.ToString();
+
 		var document = new RequestedDocument(
 			LocalPath.TryNormalize(filePath, out string normalizedFilePath) ? normalizedFilePath : filePath,
 			documentText
@@ -54,7 +56,7 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 				SerializeParameters: () =>
 					JsonSerializer.SerializeToElement(
 						request.BuildParameters(
-							new TextDocumentIdentifier(DocumentUri),
+							new TextDocumentIdentifier(RecordedUri),
 							ProtocolPositionConversion.ToProtocolPosition(position),
 							document
 						)
@@ -83,6 +85,6 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 		internal JsonElement Parameters => SerializeParameters();
 
 		/// <summary>The document URI the recorded pipeline gave the parameter builder.</summary>
-		internal static string Uri => DocumentUri;
+		internal static string Uri => RecordedUri;
 	}
 }

@@ -30,7 +30,7 @@ public sealed class RoslynLanguageScenarioTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };
 		using var provider = LanguageServerFeatureProvider.Create(RoslynLanguageServerProfileFactory.Create(language), [s_workspaceRoot], client);
 
-		provider.OpenDocument(filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
@@ -62,7 +62,7 @@ public sealed class RoslynLanguageScenarioTests
 
 		Assert.IsNull(
 			await provider
-				.GetHoverAsync(new HoverRequest(GetFilePath(language), Content, hoveredOffset: 0), TestContext.CancellationToken)
+				.GetHoverAsync(new HoverRequest(TestDocumentUris.Of(GetFilePath(language)), Content, hoveredOffset: 0), TestContext.CancellationToken)
 				.ConfigureAwait(false)
 		);
 
@@ -92,7 +92,7 @@ public sealed class RoslynLanguageScenarioTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };
 		using var provider = LanguageServerFeatureProvider.Create(RoslynLanguageServerProfileFactory.Create(language), [s_workspaceRoot], client);
 
-		provider.OpenDocument(filePath, Content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 		Assert.IsTrue(provider.IsAvailable);
@@ -101,12 +101,12 @@ public sealed class RoslynLanguageScenarioTests
 		// request, so each feature returns its documented empty fallback; the smoke test proves the constructor
 		// wired the language, the watch specifications and the client ownership without a throw.
 		IReadOnlyList<CompletionItem> completions = await provider
-			.GetCompletionItemsAsync(new CompletionRequest(filePath, Content, caretOffset: 0), TestContext.CancellationToken)
+			.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), Content, caretOffset: 0), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(0, completions.Count);
 
-		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(filePath);
+		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath));
 
 		Assert.AreEqual(0, diagnostics.Count);
 	}

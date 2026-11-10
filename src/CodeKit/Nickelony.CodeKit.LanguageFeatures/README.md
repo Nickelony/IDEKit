@@ -7,7 +7,8 @@ tooling.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-It depends on `Nickelony.CodeKit.Text` for snapshots, ranges, and text primitives, and targets `net8.0` with nullable
+It depends on `Nickelony.CodeKit.Text` for snapshots, ranges, and text primitives and on `Nickelony.Toolkit.LocalPaths`
+for `DocumentUri`, and targets `net8.0` with nullable
 reference types. The behavior that drives these contracts in an editor lives in
 `Nickelony.CodeKit.LanguageFeatures.Controllers`, and the language-server provider lifecycle lives in
 `Nickelony.Lsp.Provider.Abstractions`.
@@ -45,7 +46,7 @@ public sealed class KeywordCompletionProvider : ICompletionProvider
   a cancellation token, is safe to call from any thread, and holds no document state. A feature whose results
   reach the host without a request is a source (`IDiagnosticsSource`, `ISemanticTokensSource`).
 - **Every document request names its document.** A request record other than `WorkspaceSymbolRequest` carries a
-  required `DocumentId` beside the document text.
+  required `DocumentUri` beside the document text.
 - **Requests and payloads address text by zero-based UTF-16 offsets.** `DefinitionLocation`,
   `ReferenceLocation`, `WorkspaceSymbolLocation`, and `TextEdit` are the exceptions, with zero-based line and
   character positions, and `FoldingRange` addresses whole lines; `TextLineMap` of `Nickelony.CodeKit.Text` converts

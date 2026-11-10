@@ -1,5 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -27,7 +29,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 internal static class CompletionTestHelpers
 {
 	/// <summary>The document identifier that the controllers of the tests send with each request.</summary>
-	internal const string TestDocumentId = "file:///test.lua";
+	internal static readonly DocumentUri TestDocumentUri = TestDocumentUris.Of("file:///test.lua");
 
 	/// <summary>
 	/// The controller options used by most tests: the defaults with a one-millisecond debounce delay so the timer path runs promptly.
@@ -98,7 +100,7 @@ internal static class CompletionTestHelpers
 		{
 			CompletionController controller = CompletionControllerFactory.Create(
 				textArea: editor.TextArea,
-				documentId: TestDocumentId,
+				documentUri: TestDocumentUri,
 				provider: provider ?? new ScriptedCompletionProvider(),
 				presenter: completion,
 				hooks: controllerHooks,

@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
@@ -24,7 +25,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			kind,
 
 			new WorkspaceSymbolLocation(
-				path,
+				TestDocumentUris.Of(path),
 				line is { } at ? new TextPositionRange(new TextPosition(at, 2), new TextPosition(at, 2 + name.Length)) : null
 			)
 		)

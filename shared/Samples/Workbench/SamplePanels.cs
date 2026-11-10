@@ -119,7 +119,7 @@ internal sealed class SamplePanels
 		List<SampleLocation> rows = [];
 		Dictionary<string, TextLineMap> lines = new(SampleDocuments.PathComparer);
 
-		foreach (IGrouping<string, ReferenceLocation> document in references.GroupBy(reference => reference.DocumentId, SampleDocuments.PathComparer))
+		foreach (IGrouping<string, ReferenceLocation> document in references.GroupBy(reference => reference.DocumentUri.LocalPath ?? reference.DocumentUri.ToString(), SampleDocuments.PathComparer))
 		{
 			if (readText(document.Key) is not { } text)
 				continue;

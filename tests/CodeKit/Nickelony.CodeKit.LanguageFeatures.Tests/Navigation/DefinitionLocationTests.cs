@@ -1,44 +1,44 @@
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
 [TestClass]
 public sealed class DefinitionLocationTests
 {
-	private const string DocumentId = "doc.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("doc.lua");
 
 	[TestMethod]
-	public void Location_DocumentId_IsTrimmedAndBlankBecomesNull()
+	public void Location_DocumentUri_IsStoredAsGiven()
 	{
 		var targetRange = new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1));
-
-		Assert.AreEqual("scripts/objects.lua", new DefinitionLocation(targetRange, "  scripts/objects.lua  ").DocumentId);
-		Assert.IsNull(new DefinitionLocation(targetRange, "   ").DocumentId);
+		Assert.AreSame(DocumentUri, new DefinitionLocation(targetRange, DocumentUri).DocumentUri);
 	}
 
 	[TestMethod]
-	public void Location_StoresTargetRangeDocumentIdAndSelectionRange()
+	public void Location_StoresTargetRangeDocumentUriAndSelectionRange()
 	{
 		var targetRange = new TextPositionRange(new TextPosition(3, 6), new TextPosition(3, 16));
 		var selectionRange = new TextPositionRange(new TextPosition(3, 6), new TextPosition(3, 10));
 
-		var location = new DefinitionLocation(targetRange, "scripts/objects.lua", selectionRange);
+		var location = new DefinitionLocation(targetRange, TestDocumentUris.Of("scripts/objects.lua"), selectionRange);
 
 		Assert.AreEqual(targetRange, location.TargetRange);
-		Assert.AreEqual("scripts/objects.lua", location.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of("scripts/objects.lua").ToString(), location.DocumentUri!.ToString());
 		Assert.AreEqual(selectionRange, location.SelectionRange);
 	}
 
 	[TestMethod]
-	public void Location_DefaultsDocumentIdAndSelectionRangeToNull()
+	public void Location_DefaultsDocumentUriAndSelectionRangeToNull()
 	{
 		var targetRange = new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1));
 
 		var location = new DefinitionLocation(targetRange);
 
 		Assert.AreEqual(targetRange, location.TargetRange);
-		Assert.IsNull(location.DocumentId);
+		Assert.IsNull(location.DocumentUri);
 		Assert.IsNull(location.SelectionRange);
 	}
 
@@ -48,32 +48,20 @@ public sealed class DefinitionLocationTests
 		var targetRange = new TextPositionRange(new TextPosition(1, 2), new TextPosition(1, 8));
 		var selectionRange = new TextPositionRange(new TextPosition(1, 2), new TextPosition(1, 5));
 
-		var baseline = new DefinitionLocation(targetRange, "scripts/objects.lua", selectionRange);
-		var equal = new DefinitionLocation(targetRange, "scripts/objects.lua", selectionRange);
+		var baseline = new DefinitionLocation(targetRange, TestDocumentUris.Of("scripts/objects.lua"), selectionRange);
+		var equal = new DefinitionLocation(targetRange, TestDocumentUris.Of("scripts/objects.lua"), selectionRange);
 
 		Assert.AreEqual(baseline, equal);
 		Assert.AreEqual(baseline.GetHashCode(), equal.GetHashCode());
 
 		Assert.AreNotEqual(
 			baseline,
-			new DefinitionLocation(new TextPositionRange(new TextPosition(2, 0), new TextPosition(2, 4)), "scripts/objects.lua", selectionRange)
+			new DefinitionLocation(new TextPositionRange(new TextPosition(2, 0), new TextPosition(2, 4)), TestDocumentUris.Of("scripts/objects.lua"), selectionRange)
 		);
 
-		Assert.AreNotEqual(baseline, new DefinitionLocation(targetRange, "scripts/other.lua", selectionRange));
+		Assert.AreNotEqual(baseline, new DefinitionLocation(targetRange, TestDocumentUris.Of("scripts/other.lua"), selectionRange));
 		Assert.AreNotEqual(baseline, new DefinitionLocation(targetRange, null, selectionRange));
-		Assert.AreNotEqual(baseline, new DefinitionLocation(targetRange, "scripts/objects.lua", null));
-	}
-
-	[TestMethod]
-	[DataRow("", DisplayName = "Empty")]
-	[DataRow("   ", DisplayName = "WhitespaceOnly")]
-	public void Location_BlankDocumentId_IsNormalizedToNull(string documentId)
-	{
-		var range = new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1));
-
-		var location = new DefinitionLocation(range, documentId);
-
-		Assert.IsNull(location.DocumentId);
+		Assert.AreNotEqual(baseline, new DefinitionLocation(targetRange, TestDocumentUris.Of("scripts/objects.lua"), null));
 	}
 
 	[TestMethod]

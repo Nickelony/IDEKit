@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -19,7 +20,7 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void HasChanges_DocumentsWithoutEdits_IsFalse()
 	{
-		var workspaceEdit = new WorkspaceEdit([new TextDocumentEdit("a.lua", []), new TextDocumentEdit("b.lua", [])]);
+		var workspaceEdit = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []), new TextDocumentEdit(TestDocumentUris.Of("b.lua"), [])]);
 		Assert.IsFalse(workspaceEdit.HasChanges);
 	}
 
@@ -27,8 +28,8 @@ public sealed class WorkspaceEditTests
 	public void HasChanges_AnyDocumentWithEdits_IsTrue()
 	{
 		var workspaceEdit = new WorkspaceEdit([
-			new TextDocumentEdit("a.lua", []),
-			new TextDocumentEdit("b.lua", [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "replacement")]),
+			new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []),
+			new TextDocumentEdit(TestDocumentUris.Of("b.lua"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "replacement")]),
 		]);
 
 		Assert.IsTrue(workspaceEdit.HasChanges);
@@ -39,7 +40,7 @@ public sealed class WorkspaceEditTests
 	{
 		var textEdits = new List<TextEdit> { new(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "replacement") };
 
-		var documentEdits = new List<TextDocumentEdit> { new("C:\\Workspace\\test.lua", textEdits) };
+		var documentEdits = new List<TextDocumentEdit> { new(TestDocumentUris.Of("C:\\Workspace\\test.lua"), textEdits) };
 
 		var workspaceEdit = new WorkspaceEdit(documentEdits);
 
@@ -54,7 +55,7 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void Equals_ValueEqualSnapshots_AreEqual()
 	{
-		var documentEdits = new List<TextDocumentEdit> { new("a.lua", [new TextEdit(default, "replacement")]) };
+		var documentEdits = new List<TextDocumentEdit> { new(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")]) };
 
 		var first = new WorkspaceEdit(documentEdits);
 		var second = new WorkspaceEdit(documentEdits);
@@ -66,8 +67,8 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void Equals_IndependentlyConstructedValueEqualEdits_AreEqual()
 	{
-		var first = new WorkspaceEdit([new TextDocumentEdit("a.lua", [new TextEdit(default, "replacement")])]);
-		var second = new WorkspaceEdit([new TextDocumentEdit("a.lua", [new TextEdit(default, "replacement")])]);
+		var first = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")])]);
+		var second = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")])]);
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
@@ -76,8 +77,8 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void Equals_DifferentEdits_AreNotEqual()
 	{
-		var first = new WorkspaceEdit([new TextDocumentEdit("a.lua", [new TextEdit(default, "replacement")])]);
-		var second = new WorkspaceEdit([new TextDocumentEdit("a.lua", [new TextEdit(default, "other")])]);
+		var first = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")])]);
+		var second = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "other")])]);
 
 		Assert.AreNotEqual(first, second);
 	}
@@ -85,7 +86,7 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void HasChanges_OnlyNoOpEdits_IsFalse()
 	{
-		var workspaceEdit = new WorkspaceEdit([new TextDocumentEdit("a.lua", [new TextEdit(default, string.Empty)])]);
+		var workspaceEdit = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, string.Empty)])]);
 		Assert.IsFalse(workspaceEdit.HasChanges);
 	}
 
@@ -93,7 +94,7 @@ public sealed class WorkspaceEditTests
 	public void HasChanges_DeletionEdit_IsTrue()
 	{
 		var workspaceEdit = new WorkspaceEdit([
-			new TextDocumentEdit("a.lua", [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 3)), string.Empty)]),
+			new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 3)), string.Empty)]),
 		]);
 
 		Assert.IsTrue(workspaceEdit.HasChanges);

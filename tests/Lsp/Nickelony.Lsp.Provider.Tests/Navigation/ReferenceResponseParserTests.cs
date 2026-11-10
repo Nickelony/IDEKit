@@ -31,7 +31,7 @@ public sealed class ReferenceResponseParserTests
 		);
 
 		Assert.HasCount(1, locations);
-		Assert.AreEqual(targetPath, locations[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), locations[0].DocumentUri.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 4), new TextPosition(2, 9)), locations[0].Range);
 	}
 
@@ -62,7 +62,7 @@ public sealed class ReferenceResponseParserTests
 		);
 
 		Assert.HasCount(1, locations);
-		Assert.AreEqual(localPath, locations[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(localPath).ToString(), locations[0].DocumentUri.ToString());
 	}
 
 	[TestMethod]
@@ -89,7 +89,7 @@ public sealed class ReferenceResponseParserTests
 		);
 
 		Assert.HasCount(1, locations);
-		Assert.AreEqual(localPath, locations[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(localPath).ToString(), locations[0].DocumentUri.ToString());
 	}
 
 	[TestMethod]

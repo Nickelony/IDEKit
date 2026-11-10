@@ -11,7 +11,7 @@ public sealed class CodeActionResponseParserTests
 	{
 		return CodeActionResponseParser.Parse(
 			response,
-			request: new CodeActionRequest(TestPaths.Script("test.lua"), "local a = 1", new TextRange(0, 0)),
+			request: new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("test.lua")), "local a = 1", new TextRange(0, 0)),
 			connectionGeneration: 1,
 			capabilities: capabilities ?? NegotiatedServerCapabilities.None,
 			pathComparison: TestPaths.PathComparison
@@ -57,7 +57,7 @@ public sealed class CodeActionResponseParserTests
 				}
 			),
 
-			request: new CodeActionRequest(targetPath, "local a = 1", new TextRange(0, 0)),
+			request: new CodeActionRequest(TestDocumentUris.Of(targetPath), "local a = 1", new TextRange(0, 0)),
 			connectionGeneration: 1,
 			capabilities: NegotiatedServerCapabilities.None,
 			pathComparison: TestPaths.PathComparison,
@@ -136,7 +136,7 @@ public sealed class CodeActionResponseParserTests
 		Assert.IsTrue(quickFix.IsPreferred);
 		Assert.IsNotNull(quickFix.Edit);
 		Assert.HasCount(1, quickFix.Edit.DocumentEdits);
-		Assert.AreEqual(targetPath, quickFix.Edit.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), quickFix.Edit.DocumentEdits[0].DocumentUri.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(4, 0), new TextPosition(4, 0)), quickFix.Edit.DocumentEdits[0].TextEdits[0].Range);
 		Assert.AreEqual(";", quickFix.Edit.DocumentEdits[0].TextEdits[0].NewText);
 
@@ -296,7 +296,7 @@ public sealed class CodeActionResponseParserTests
 
 		var offer = (CodeActionOffer)action.Data!;
 
-		Assert.AreEqual(TestPaths.Script("test.lua"), offer.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(TestPaths.Script("test.lua")).ToString(), offer.DocumentUri.ToString());
 		Assert.AreEqual("local a = 1", offer.DocumentText);
 		Assert.AreEqual("Add using", offer.Payload.Title);
 		Assert.AreEqual(1, offer.Payload.Data?.GetProperty("id").GetInt32());
@@ -402,7 +402,7 @@ public sealed class CodeActionResponseParserTests
 			Data = Element("""{ "id": 1 }"""),
 		};
 
-		var offer = new CodeActionOffer(Payload: offered, DocumentId: targetPath, DocumentText: "local a = 1", ConnectionGeneration: 1);
+		var offer = new CodeActionOffer(Payload: offered, DocumentUri: TestDocumentUris.Of(targetPath), DocumentText: "local a = 1", ConnectionGeneration: 1);
 
 		CodeActionPayload resolved = offered with
 		{
@@ -461,7 +461,7 @@ public sealed class CodeActionResponseParserTests
 
 		CodeAction? action = CodeActionResponseParser.ParseResolved(
 			resolved,
-			offer: new CodeActionOffer(Payload: offered, DocumentId: targetPath, DocumentText: "text", ConnectionGeneration: 1),
+			offer: new CodeActionOffer(Payload: offered, DocumentUri: TestDocumentUris.Of(targetPath), DocumentText: "text", ConnectionGeneration: 1),
 			capabilities: s_resolvingServer,
 			pathComparison: TestPaths.PathComparison
 		);
@@ -475,7 +475,7 @@ public sealed class CodeActionResponseParserTests
 	public void ParseResolved_AnswerWithoutAnEditOrACommandTheServerExecutes_ReturnsNull()
 	{
 		var offered = new CodeActionPayload { Title = "Add using", Data = Element("{}") };
-		var offer = new CodeActionOffer(Payload: offered, DocumentId: TestPaths.Script("test.lua"), DocumentText: "text", ConnectionGeneration: 1);
+		var offer = new CodeActionOffer(Payload: offered, DocumentUri: TestDocumentUris.Of(TestPaths.Script("test.lua")), DocumentText: "text", ConnectionGeneration: 1);
 
 		Assert.IsNull(
 			CodeActionResponseParser.ParseResolved(

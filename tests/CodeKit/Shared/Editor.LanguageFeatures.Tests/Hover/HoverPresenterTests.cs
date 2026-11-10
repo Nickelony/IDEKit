@@ -13,6 +13,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -90,7 +91,7 @@ public sealed class HoverPresenterTests
 
 		using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
 			textArea: host.Editor.TextArea,
-			documentId: "hover-anchor.txt",
+			documentUri: TestDocumentUris.Of("hover-anchor.txt"),
 			provider,
 			source: null
 		);

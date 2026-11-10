@@ -19,6 +19,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\AvaloniaTestApp.cs" Link="TestSupport\AvaloniaTestApp.cs" />
+		<Compile Include="..\..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestClassAttribute.cs" Link="TestSupport\AvaloniaTestClassAttribute.cs" />
 		<Compile Include="..\..\TestSupport\AvaloniaTestHost.cs" Link="TestSupport\AvaloniaTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaToolkitTestHost.cs" Link="TestSupport\AvaloniaToolkitTestHost.cs" />

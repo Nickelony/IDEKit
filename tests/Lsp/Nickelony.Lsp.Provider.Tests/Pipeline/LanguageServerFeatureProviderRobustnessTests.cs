@@ -29,7 +29,7 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 		Task[] canceledRequests =
 		[
 			provider.GetCompletionItemsAsync(
-				new CompletionRequest(filePath, content, content.OffsetAt(new TextPosition(0, 0))),
+				new CompletionRequest(TestDocumentUris.Of(filePath), content, content.OffsetAt(new TextPosition(0, 0))),
 				cancellationToken: cancellationTokenSource.Token
 			),
 
@@ -48,18 +48,18 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 			),
 
 			provider.GetSignatureHelpAsync(
-				new SignatureHelpRequest(filePath, content, content.OffsetAt(new TextPosition(0, 0))),
+				new SignatureHelpRequest(TestDocumentUris.Of(filePath), content, content.OffsetAt(new TextPosition(0, 0))),
 				cancellationToken: cancellationTokenSource.Token
 			),
 
 			provider.GetReferencesAsync(
-				new ReferenceRequest(filePath, content, content.OffsetAt(new TextPosition(0, 0))),
+				new ReferenceRequest(TestDocumentUris.Of(filePath), content, content.OffsetAt(new TextPosition(0, 0))),
 				cancellationTokenSource.Token
 			),
 
 			provider.GetRenameEditsAsync(
 				new RenameRequest(
-					documentId: filePath,
+					documentUri: TestDocumentUris.Of(filePath),
 					documentText: content,
 					symbolOffset: content.OffsetAt(new TextPosition(0, 0)),
 					newName: "renamed"
@@ -69,7 +69,7 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 			),
 
 			provider.GetFormattingEditsAsync(
-				new FormattingRequest(filePath, content, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
+				new FormattingRequest(TestDocumentUris.Of(filePath), content, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 				cancellationTokenSource.Token
 			),
 
@@ -166,14 +166,14 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		JsonElement textDocument = client.GetLastNotificationParameters("textDocument/didOpen").GetProperty("textDocument");
 
 		Assert.AreEqual(content, textDocument.GetProperty("text").GetString());
 
-		provider.UpdateDocument(filePath, updatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(filePath), updatedContent);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didChange");
@@ -266,7 +266,7 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		using var cancellationTokenSource = new CancellationTokenSource();
 
-		provider.OpenDocument(filePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		Task<HoverInformation?> hoverTask = provider.GetHoverAsync(
@@ -281,7 +281,7 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 		cancellationTokenSource.Cancel();
 		await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => hoverTask).ConfigureAwait(false);
 
-		provider.CloseDocument(filePath);
+		provider.CloseDocument(TestDocumentUris.Of(filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 	}
 

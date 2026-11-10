@@ -22,7 +22,7 @@ internal sealed class DeclarationDefinitionProvider : IDefinitionProvider
 		var lineMap = TextLineMap.Build(text);
 		var range = new TextPositionRange(lineMap.GetPosition(declaration.Offset), lineMap.GetPosition(declaration.EndOffset));
 
-		// A location without a document identifier lies in the document of the request.
+		// A location without a document URI lies in the document of the request.
 		return Task.FromResult<DefinitionLocation?>(new DefinitionLocation(range));
 	}
 }

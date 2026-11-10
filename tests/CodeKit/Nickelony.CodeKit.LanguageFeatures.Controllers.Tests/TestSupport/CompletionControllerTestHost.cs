@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -21,7 +22,7 @@ internal sealed class CompletionControllerTestHost : IDisposable
 	internal static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(10.0);
 
 	/// <summary>The document identifier that the controller of the tests sends with each request.</summary>
-	internal const string DocumentId = "file:///test.lua";
+	internal static readonly DocumentUri DocumentUri = TestDocumentUris.Of("file:///test.lua");
 
 	/// <param name="text">The text of the scripted editor.</param>
 	/// <param name="caretOffset">The caret of the scripted editor, or <see langword="null"/> for the end of the text.</param>
@@ -74,7 +75,7 @@ internal sealed class CompletionControllerTestHost : IDisposable
 	{
 		return new CompletionController(
 			CaptureContext,
-			DocumentId,
+			DocumentUri,
 			Provider,
 			Presenter,
 			Dispatcher,

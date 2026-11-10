@@ -15,7 +15,7 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
 		return pipeline.SendAsync(
-			filePath: request.DocumentId,
+			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<DocumentSymbolResponse?, IReadOnlyList<DocumentSymbol>>(

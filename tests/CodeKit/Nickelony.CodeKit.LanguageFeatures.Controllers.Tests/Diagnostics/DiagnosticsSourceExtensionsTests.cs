@@ -2,6 +2,8 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -17,18 +19,18 @@ public sealed class DiagnosticsSourceExtensionsTests
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 		var source = new RecordingDiagnosticsSource();
 
-		source.Current["a.lua"] = [s_error];
+		source.Current[TestDocumentUris.Of("a.lua")] = [s_error];
 		List<IReadOnlyList<Diagnostic>> delivered = [];
 
-		using IDisposable subscription = source.Subscribe("a.lua", dispatcher, delivered.Add);
+		using IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, delivered.Add);
 
 		// Nothing runs on the caller's turn: the deliveries wait for the dispatcher.
 		Assert.IsEmpty(delivered);
 		dispatcher.PumpUntilIdle();
 		Assert.AreSequenceEqual([s_error], [.. delivered.Single()]);
 
-		source.Raise("b.lua", [s_warning]);
-		source.Raise("a.lua", [s_warning]);
+		source.Raise(TestDocumentUris.Of("b.lua"), [s_warning]);
+		source.Raise(TestDocumentUris.Of("a.lua"), [s_warning]);
 
 		dispatcher.PumpUntilIdle();
 
@@ -45,13 +47,13 @@ public sealed class DiagnosticsSourceExtensionsTests
 		List<IReadOnlyList<Diagnostic>> delivered = [];
 
 		using IDisposable subscription = source.Subscribe(
-			documentId: "A.lua",
+			documentUri: TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "A.lua")),
 			dispatcher,
 			onChanged: delivered.Add,
-			documentIdComparer: StringComparer.OrdinalIgnoreCase
+			documentUriComparer: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer
 		);
 
-		source.Raise("a.lua", [s_error]);
+		source.Raise(TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "a.lua")), [s_error]);
 		dispatcher.PumpUntilIdle();
 
 		Assert.HasCount(2, delivered);
@@ -65,8 +67,8 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		List<IReadOnlyList<Diagnostic>> delivered = [];
 
-		IDisposable subscription = source.Subscribe("a.lua", dispatcher, delivered.Add);
-		source.Raise("a.lua", [s_error]);
+		IDisposable subscription = source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, delivered.Add);
+		source.Raise(TestDocumentUris.Of("a.lua"), [s_error]);
 		subscription.Dispose();
 		dispatcher.PumpUntilIdle();
 
@@ -80,7 +82,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 		var source = new RecordingDiagnosticsSource { ReadFailure = new InvalidOperationException("The source failed.") };
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe("a.lua", dispatcher, static _ => { }));
+		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(TestDocumentUris.Of("a.lua"), dispatcher, static _ => { }));
 		Assert.AreEqual(0, source.HandlerCount);
 	}
 
@@ -88,21 +90,21 @@ public sealed class DiagnosticsSourceExtensionsTests
 	{
 		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
-		internal Dictionary<string, IReadOnlyList<Diagnostic>> Current { get; } = [];
+		internal Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Current { get; } = [];
 
 		internal Exception? ReadFailure { get; init; }
 
 		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(string documentId)
+		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
 		{
 			if (ReadFailure is { } failure)
 				throw failure;
 
-			return Current.TryGetValue(documentId, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [];
+			return Current.TryGetValue(documentUri, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [];
 		}
 
-		internal void Raise(string documentId, IReadOnlyList<Diagnostic> diagnostics) =>
-			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentId, diagnostics));
+		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) =>
+			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics));
 	}
 }

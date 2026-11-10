@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 #else
@@ -12,16 +13,16 @@ internal sealed class SampleReferenceSearch
 {
 	private readonly TextEditor _editor;
 	private readonly IReferenceProvider? _provider;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 
 	/// <param name="editor">The editor whose caret names the symbol.</param>
 	/// <param name="provider">Answers the reference requests, or <see langword="null"/> when the document has none.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
-	internal SampleReferenceSearch(TextEditor editor, IReferenceProvider? provider, string documentId)
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
+	internal SampleReferenceSearch(TextEditor editor, IReferenceProvider? provider, DocumentUri documentUri)
 	{
 		_editor = editor;
 		_provider = provider;
-		_documentId = documentId;
+		_documentUri = documentUri;
 	}
 
 	/// <summary>Asks for the references of the symbol at the caret, its declaration included.</summary>
@@ -31,6 +32,6 @@ internal sealed class SampleReferenceSearch
 		if (_provider is not { } provider)
 			return Task.FromResult<IReadOnlyList<ReferenceLocation>>([]);
 
-		return provider.GetReferencesAsync(new ReferenceRequest(_documentId, _editor.Text, _editor.CaretOffset));
+		return provider.GetReferencesAsync(new ReferenceRequest(_documentUri, _editor.Text, _editor.CaretOffset));
 	}
 }

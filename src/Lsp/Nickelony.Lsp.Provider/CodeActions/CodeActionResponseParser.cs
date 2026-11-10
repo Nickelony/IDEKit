@@ -39,7 +39,7 @@ internal static class CodeActionResponseParser
 		for (int i = 0; i < response.CodeActions.Count; i++)
 		{
 			CodeActionPayload payload = response.CodeActions[i];
-			var offer = new CodeActionOffer(payload, DocumentId: request.DocumentId, DocumentText: request.DocumentText, connectionGeneration);
+			var offer = new CodeActionOffer(payload, DocumentUri: request.DocumentUri, DocumentText: request.DocumentText, connectionGeneration);
 
 			if (
 				ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority, maxLoggedTextCharacters) is not { } action

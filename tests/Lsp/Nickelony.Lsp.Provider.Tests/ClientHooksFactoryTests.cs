@@ -163,7 +163,7 @@ public sealed class ClientHooksFactoryTests
 		Assert.IsTrue(response.Applied);
 		Assert.IsNull(response.FailureReason);
 		Assert.IsNotNull(received);
-		Assert.AreEqual(path, received.DocumentEdits[0].DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of(path).ToString(), received.DocumentEdits[0].DocumentUri.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 1), new TextPosition(2, 4)), received.DocumentEdits[0].TextEdits[0].Range);
 	}
 

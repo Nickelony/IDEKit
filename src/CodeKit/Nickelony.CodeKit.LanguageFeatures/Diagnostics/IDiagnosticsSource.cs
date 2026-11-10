@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 /// <summary>Produces the diagnostics of documents without a request: a source pushes them, and a consumer pulls the current ones.</summary>
@@ -22,8 +24,8 @@ public interface IDiagnosticsSource
 	event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
 	/// <summary>Returns the current diagnostics for a document.</summary>
-	/// <param name="documentId">The identifier of the document.</param>
+	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>An owned immutable snapshot of the current diagnostics, or an empty list when the source holds none for the document.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="documentId"/> is <see langword="null"/>.</exception>
-	IReadOnlyList<Diagnostic> GetDiagnostics(string documentId);
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri);
 }

@@ -23,7 +23,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 	public Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default)
 	{
 		return pipeline.SendAsync(
-			filePath: request.DocumentId,
+			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<CodeActionResponse?, IReadOnlyList<CodeAction>>(
@@ -36,7 +36,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 					TextPositionRange range = lineMap.GetPositionRange(request.Range);
 
 					(IReadOnlyList<DiagnosticEntry> diagnostics, string? sourceContent) = context.Documents.GetDiagnosticsWithSourceContent(
-						request.DocumentId
+						document.NormalizedFilePath
 					);
 
 					return new CodeActionParams(
@@ -50,7 +50,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 				},
 
 				parseResponse: (response, document) =>
-					RequestedDocumentIdReplacer.Replace(
+					RequestedDocumentUriReplacer.Replace(
 						actions: CodeActionResponseParser.Parse(
 							response,
 							request,
@@ -64,7 +64,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 						),
 
-						requestDocumentId: request.DocumentId,
+						requestDocumentUri: request.DocumentUri,
 						requestFilePath: document.NormalizedFilePath,
 						pathComparison: context.Options.PathComparison
 					),
@@ -87,9 +87,9 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		if (!DocumentHolds(offer))
 		{
 			context.Logger.LogDebug(
-				"Not resolving code action '{Title}' because '{DocumentId}' changed since the action was offered.",
+				"Not resolving code action '{Title}' because '{DocumentUri}' changed since the action was offered.",
 				context.CutServerText(action.Title),
-				offer.DocumentId
+				offer.DocumentUri
 			);
 
 			return action;
@@ -140,9 +140,9 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		if (!DocumentHolds(offer))
 		{
 			context.Logger.LogDebug(
-				"Discarding the resolution of code action '{Title}' because '{DocumentId}' changed while the server computed it.",
+				"Discarding the resolution of code action '{Title}' because '{DocumentUri}' changed while the server computed it.",
 				context.CutServerText(action.Title),
-				offer.DocumentId
+				offer.DocumentUri
 			);
 
 			return null;
@@ -163,10 +163,10 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			return null;
 
 		// An offer whose document cannot be normalized names no requested document, so the resolved action stays as the server described it.
-		return LocalPath.TryNormalize(offer.DocumentId, out string offerFilePath)
-			? RequestedDocumentIdReplacer.Replace(
+		return offer.DocumentUri.LocalPath is { } offerFilePath
+			? RequestedDocumentUriReplacer.Replace(
 				actions: [resolvedAction],
-				requestDocumentId: offer.DocumentId,
+				requestDocumentUri: offer.DocumentUri,
 				requestFilePath: offerFilePath,
 				pathComparison: context.Options.PathComparison
 			)[0]
@@ -200,7 +200,8 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 	}
 
 	// The server resolves against the text it holds, and the action addresses the text it was offered for.
-	private bool DocumentHolds(CodeActionOffer offer) => context.Documents.HoldsContent(offer.DocumentId, offer.DocumentText);
+	private bool DocumentHolds(CodeActionOffer offer) =>
+		offer.DocumentUri.LocalPath is { } filePath && context.Documents.HoldsContent(filePath, offer.DocumentText);
 
 	// The arguments of an action this provider parsed are the server's own elements; an argument that a host built is serialized with the protocol options.
 	private static List<JsonElement>? ToElements(IReadOnlyList<object?> arguments)

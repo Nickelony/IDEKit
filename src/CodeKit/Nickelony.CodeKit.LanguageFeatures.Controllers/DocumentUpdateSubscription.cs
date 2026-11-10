@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers;
 
@@ -9,8 +10,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers;
 /// </remarks>
 internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
 {
-	private readonly string _documentId;
-	private readonly IEqualityComparer<string> _documentIdComparer;
+	private readonly DocumentUri _documentUri;
+	private readonly IEqualityComparer<DocumentUri> _documentUriComparer;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Action<IReadOnlyList<TItem>> _onChanged;
 
@@ -18,14 +19,14 @@ internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
 	private volatile bool _isDisposed;
 
 	internal DocumentUpdateSubscription(
-		string documentId,
-		IEqualityComparer<string> documentIdComparer,
+		DocumentUri documentUri,
+		IEqualityComparer<DocumentUri> documentUriComparer,
 		IUiDispatcher dispatcher,
 		Action<IReadOnlyList<TItem>> onChanged
 	)
 	{
-		_documentId = documentId;
-		_documentIdComparer = documentIdComparer;
+		_documentUri = documentUri;
+		_documentUriComparer = documentUriComparer;
 		_dispatcher = dispatcher;
 		_onChanged = onChanged;
 	}
@@ -37,9 +38,9 @@ internal sealed class DocumentUpdateSubscription<TItem> : IDisposable
 		Post(current);
 	}
 
-	internal void HandleUpdated(string documentId, IReadOnlyList<TItem> items)
+	internal void HandleUpdated(DocumentUri documentUri, IReadOnlyList<TItem> items)
 	{
-		if (_documentIdComparer.Equals(documentId, _documentId))
+		if (_documentUriComparer.Equals(documentUri, _documentUri))
 			Post(items);
 	}
 

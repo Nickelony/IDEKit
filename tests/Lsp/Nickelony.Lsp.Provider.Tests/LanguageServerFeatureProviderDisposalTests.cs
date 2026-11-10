@@ -165,7 +165,7 @@ public sealed class LanguageServerFeatureProviderDisposalTests
 	}
 
 	[TestMethod]
-	public async Task GetDiagnosticsAndSemanticTokens_AfterDisposeOrUnresolvablePath_ReturnEmpty()
+	public async Task GetDiagnosticsAndSemanticTokens_AfterDisposeOrForADocumentThatIsNoFile_ReturnEmpty()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -179,7 +179,7 @@ public sealed class LanguageServerFeatureProviderDisposalTests
 
 		// Populate both caches before disposing so the post-disposal reads prove the guards, not an
 		// empty tracker.
-		provider.OpenDocument(filePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
@@ -191,19 +191,19 @@ public sealed class LanguageServerFeatureProviderDisposalTests
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning."));
 
-		Assert.HasCount(1, provider.GetDiagnostics(filePath));
-		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
 
-		// A path that cannot be normalized to a local file is rejected before any lookup.
-		Assert.IsEmpty(provider.GetDiagnostics("  "));
-		Assert.IsEmpty(provider.GetSemanticTokens("  "));
+		// A document that is no file is rejected before any lookup.
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.NonFile));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.NonFile));
 
 		provider.Dispose();
 
-		Assert.IsEmpty(provider.GetDiagnostics(filePath));
-		Assert.IsEmpty(provider.GetSemanticTokens(filePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)));
 
-		// A null path argument is an error on both reads.
+		// A null document argument is an error on both reads.
 		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetDiagnostics(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetSemanticTokens(null!));
 	}

@@ -30,13 +30,13 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, oldFilePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, oldFilePath))
 				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
-			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, newFilePath))
+			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
 				semanticTokensUpdatedForNewPath.TrySetResult(eventArgs.SemanticTokens);
 		};
 
-		provider.OpenDocument(oldFilePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
 
 		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);
@@ -47,10 +47,10 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
 		);
 
-		Assert.HasCount(1, provider.GetDiagnostics(oldFilePath));
-		Assert.HasCount(1, provider.GetSemanticTokens(oldFilePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
 
-		provider.RenameDocument(oldFilePath, newFilePath, content);
+		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, TestPolling.DefaultTimeout));
@@ -71,10 +71,10 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		Assert.AreEqual(6, renamedTokens[0].Range.Offset);
 		Assert.AreEqual("variable", renamedTokens[0].Type);
 
-		Assert.IsEmpty(provider.GetDiagnostics(oldFilePath));
-		Assert.IsEmpty(provider.GetSemanticTokens(oldFilePath));
-		Assert.HasCount(1, provider.GetDiagnostics(newFilePath));
-		Assert.HasCount(1, provider.GetSemanticTokens(newFilePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(newFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)));
 
 		Assert.AreSequenceEqual(
 			["textDocument/didOpen", "textDocument/semanticTokens/full", "textDocument/didClose", "textDocument/didOpen"],
@@ -99,11 +99,11 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		provider.SemanticTokensUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, oldFilePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, oldFilePath))
 			{
 				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
 			}
-			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, newFilePath))
+			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
 			{
 				if (eventArgs.SemanticTokens.Count == 0)
 					clearedTokensUpdated.TrySetResult(true);
@@ -112,7 +112,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 			}
 		};
 
-		provider.OpenDocument(oldFilePath, "local value = 1");
+		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), "local value = 1");
 
 		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);
@@ -123,10 +123,10 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
 		);
 
-		Assert.HasCount(1, provider.GetDiagnostics(oldFilePath));
-		Assert.HasCount(1, provider.GetSemanticTokens(oldFilePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
 
-		provider.RenameDocument(oldFilePath, newFilePath, "local value = 2");
+		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), "local value = 2");
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, TestPolling.DefaultTimeout));
@@ -150,10 +150,10 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		Assert.AreSame(refreshedTokensUpdated.Task, refreshedCompletedTask);
 
-		Assert.IsEmpty(provider.GetDiagnostics(oldFilePath));
-		Assert.IsEmpty(provider.GetSemanticTokens(oldFilePath));
-		Assert.IsEmpty(provider.GetDiagnostics(newFilePath));
-		Assert.HasCount(1, provider.GetSemanticTokens(newFilePath));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)));
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(newFilePath)));
+		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)));
 	}
 
 	[TestMethod]
@@ -168,10 +168,10 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(oldFilePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
-		provider.RenameDocument(oldFilePath, newFilePath, content);
+		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), content);
 
 		if (!LocalPathComparisonPolicy.ForCurrentPlatform.IgnoreCase)
 		{
@@ -201,20 +201,20 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(oldFilePath, content);
-		provider.OpenDocument(oldFilePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
+		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
-		provider.RenameDocument(oldFilePath, newFilePath, content);
+		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, TestPolling.DefaultTimeout));
 
-		provider.CloseDocument(newFilePath);
+		provider.CloseDocument(TestDocumentUris.Of(newFilePath));
 		Assert.IsFalse(await client.WaitForMethodCountAsync("textDocument/didClose", 2, TimeSpan.FromMilliseconds(250)));
 
-		provider.CloseDocument(newFilePath);
+		provider.CloseDocument(TestDocumentUris.Of(newFilePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 2, TestPolling.DefaultTimeout));
 	}
 
@@ -232,17 +232,17 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		provider.OpenDocument(oldFilePath, originalContent);
+		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), originalContent);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
 		client.BlockNextOpenNotification();
 
-		provider.RenameDocument(oldFilePath, newFilePath, originalContent);
+		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), originalContent);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, TestPolling.DefaultTimeout));
 
-		provider.UpdateDocument(newFilePath, updatedContent);
+		provider.UpdateDocument(TestDocumentUris.Of(newFilePath), updatedContent);
 		Assert.IsFalse(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TimeSpan.FromMilliseconds(250)));
 
 		client.ReleaseOpenNotification();
@@ -270,22 +270,22 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		provider.DiagnosticsUpdated += (_, eventArgs) =>
 		{
-			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, newFilePath))
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
 				renamedDiagnosticsUpdatedCount++;
 		};
 
-		provider.OpenDocument(oldFilePath, content);
+		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		client.PublishDiagnostics(
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
 		);
 
-		Assert.HasCount(1, provider.GetDiagnostics(oldFilePath));
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)));
 
 		client.BlockNextOpenNotification();
 
-		provider.RenameDocument(oldFilePath, newFilePath, content);
+		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 2, TestPolling.DefaultTimeout).ConfigureAwait(false));

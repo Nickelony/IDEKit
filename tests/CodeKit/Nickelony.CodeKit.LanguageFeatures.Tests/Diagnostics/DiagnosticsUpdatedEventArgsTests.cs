@@ -1,6 +1,8 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -9,19 +11,19 @@ public sealed class DiagnosticsUpdatedEventArgsTests
 {
 	[TestMethod]
 	public void Constructor_NullElement_ThrowsArgumentException() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsUpdatedEventArgs("a.lua", [null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!]));
 
 	[TestMethod]
-	public void Constructor_StoresDocumentIdAndCopiesDiagnostics()
+	public void Constructor_StoresDocumentUriAndCopiesDiagnostics()
 	{
 		IReadOnlyList<Diagnostic> diagnostics =
 		[
 			new Diagnostic(severity: DiagnosticSeverity.Warning, message: "message", range: TextRange.FromBounds(0, 1)),
 		];
 
-		var eventArgs = new DiagnosticsUpdatedEventArgs("doc.lua", diagnostics);
+		var eventArgs = new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), diagnostics);
 
-		Assert.AreEqual("doc.lua", eventArgs.DocumentId);
+		Assert.AreEqual(TestDocumentUris.Of("doc.lua").ToString(), eventArgs.DocumentUri.ToString());
 
 		// The payload owns a defensive copy, so it is a distinct instance with the same contents and stays valid
 		// after the source collection is released.
@@ -32,7 +34,7 @@ public sealed class DiagnosticsUpdatedEventArgsTests
 	[TestMethod]
 	public void Constructor_EmptyDiagnostics_AreAccepted()
 	{
-		var eventArgs = new DiagnosticsUpdatedEventArgs("doc.lua", []);
+		var eventArgs = new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), []);
 		Assert.IsEmpty(eventArgs.Diagnostics);
 	}
 }

@@ -1,3 +1,5 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
@@ -25,7 +27,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 [STATestClass]
 public sealed class FormattingServiceTests
 {
-	private const string DocumentId = "formatting-test.lua";
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("formatting-test.lua");
 
 	private static readonly FormattingOptions s_options = new() { TabSize = 4, InsertSpaces = true };
 
@@ -42,7 +44,7 @@ public sealed class FormattingServiceTests
 			)
 		);
 
-		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor, provider, DocumentId, options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("local a = 1\nlocal b = 2\nlocal c = 3", editor.Text);
@@ -63,10 +65,10 @@ public sealed class FormattingServiceTests
 			return null;
 		});
 
-		await new FormattingService().FormatDocumentAsync(editor, provider, DocumentId, options: s_options);
+		await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
 
 		Assert.IsNotNull(seen);
-		Assert.AreEqual(DocumentId, seen.DocumentId);
+		Assert.AreEqual(DocumentUri, seen.DocumentUri);
 		Assert.AreEqual("print(1)", seen.DocumentText);
 		Assert.AreSame(s_options, seen.Options);
 	}
@@ -81,7 +83,7 @@ public sealed class FormattingServiceTests
 			CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 4)), string.Empty))
 		);
 
-		await new FormattingService().FormatDocumentAsync(editor, provider, DocumentId, options: s_options);
+		await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
 
 		Assert.AreEqual("a\nbcd", editor.Text);
 		Assert.AreEqual(editor.Document.GetOffset(2, 3), editor.CaretOffset);
@@ -98,7 +100,7 @@ public sealed class FormattingServiceTests
 			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 		});
 
-		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor, provider, DocumentId, options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options);
 
 		Assert.AreEqual(FormattingOutcome.Stale, outcome);
 		Assert.AreEqual("-- typed meanwhile\nprint(1)", editor.Text);
@@ -122,7 +124,7 @@ public sealed class FormattingServiceTests
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
 			editor,
 			provider,
-			DocumentId,
+			DocumentUri,
 			options: s_options,
 			cancellationToken: cancellation.Token
 		);
@@ -147,7 +149,7 @@ public sealed class FormattingServiceTests
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
 			editor,
 			provider,
-			DocumentId,
+			DocumentUri,
 			options: s_options,
 			cancellationToken: cancellation.Token
 		);
@@ -171,7 +173,7 @@ public sealed class FormattingServiceTests
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
 			editor,
 			provider,
-			DocumentId,
+			DocumentUri,
 			options: s_options,
 			cancellationToken: cancellation.Token
 		);
@@ -189,7 +191,7 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ => throw new OperationCanceledException(foreign.Token));
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-			new FormattingService().FormatDocumentAsync(editor, provider, DocumentId, options: s_options)
+			new FormattingService().FormatDocumentAsync(editor, provider, DocumentUri, options: s_options)
 		);
 	}
 
@@ -202,18 +204,18 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ => null);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			service.FormatDocumentAsync(editor: null!, provider, DocumentId, options: s_options)
+			service.FormatDocumentAsync(editor: null!, provider, DocumentUri, options: s_options)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			service.FormatDocumentAsync(editor, provider: null!, DocumentId, options: s_options)
+			service.FormatDocumentAsync(editor, provider: null!, DocumentUri, options: s_options)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.FormatDocumentAsync(editor, provider, DocumentId, options: null!));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => service.FormatDocumentAsync(editor, provider, documentId: " ", options: s_options));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.FormatDocumentAsync(editor, provider, DocumentUri, options: null!));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => service.FormatDocumentAsync(editor, provider, documentUri: TestDocumentUris.Of(" "), options: s_options));
 	}
 
-	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentId, edits)]);
+	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentUri, edits)]);
 
 	private sealed class ScriptedFormattingProvider(Func<FormattingRequest, WorkspaceEdit?> answer) : IFormattingProvider
 	{

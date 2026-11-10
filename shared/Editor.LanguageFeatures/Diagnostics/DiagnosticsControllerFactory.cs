@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -32,7 +33,7 @@ public static class DiagnosticsControllerFactory
 {
 	/// <summary>Creates a controller that pulls after the edits of <paramref name="textArea"/> settle and underlines its diagnostics there.</summary>
 	/// <param name="textArea">The text area whose text the controller pulls for and whose text view shows the underlines.</param>
-	/// <param name="documentId">The document whose diagnostics the controller shows: the id that each pull carries and each push must name.</param>
+	/// <param name="documentUri">The document whose diagnostics the controller shows: the URI that each pull carries and each push must name.</param>
 	/// <param name="provider">The provider the controller asks, or <see langword="null"/> to pull nothing.</param>
 	/// <param name="source">The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.</param>
 	/// <param name="configureRenderer">
@@ -42,9 +43,9 @@ public static class DiagnosticsControllerFactory
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the renderer from the text view.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="documentId"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="documentId"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
+	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
 	/// <remarks>
@@ -54,7 +55,7 @@ public static class DiagnosticsControllerFactory
 	/// </remarks>
 	public static DiagnosticsController Create(
 		TextArea textArea,
-		string documentId,
+		DocumentUri documentUri,
 		IDiagnosticsProvider? provider,
 		IDiagnosticsSource? source,
 		Action<DiagnosticsRenderer>? configureRenderer = null,
@@ -63,7 +64,7 @@ public static class DiagnosticsControllerFactory
 	)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 
@@ -119,7 +120,7 @@ public static class DiagnosticsControllerFactory
 
 		try
 		{
-			controller = new DiagnosticsController(documentId, provider, source, hooks, dispatcher, options, logger);
+			controller = new DiagnosticsController(documentUri, provider, source, hooks, dispatcher, options, logger);
 		}
 		catch
 		{

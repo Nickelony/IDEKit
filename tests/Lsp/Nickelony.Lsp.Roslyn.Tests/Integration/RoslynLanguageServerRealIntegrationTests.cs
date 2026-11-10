@@ -41,10 +41,10 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 			logger: logger
 		);
 
-		provider.OpenDocument(filePath, TypeErrorSource);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), TypeErrorSource);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnostics(filePath)),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath))),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == TypeErrorCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the project to load and the server to report the seeded type error through pull diagnostics.",
@@ -76,10 +76,10 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 			logger: logger
 		);
 
-		provider.OpenDocument(filePath, TypeAndSyntaxErrorSource);
+		provider.OpenDocument(TestDocumentUris.Of(filePath), TypeAndSyntaxErrorSource);
 
 		await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnostics(filePath)),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath))),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == SyntaxErrorCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the server to start and to report the seeded syntax error without a project.",
@@ -87,7 +87,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		);
 
 		bool typeErrorReported = await TestPolling.ForConditionAsync(
-			() => provider.GetDiagnostics(filePath).Any(diagnostic => diagnostic.Code == TypeErrorCode),
+			() => provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Any(diagnostic => diagnostic.Code == TypeErrorCode),
 			s_noProjectWindow
 		);
 

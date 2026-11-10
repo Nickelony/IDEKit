@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Hover;
 
@@ -9,33 +10,29 @@ namespace Nickelony.CodeKit.LanguageFeatures.Hover;
 /// </remarks>
 public sealed record HoverRequest
 {
-	/// <param name="documentId">
-	/// The identifier of the document the text belongs to. A language-server provider maps it to the document's file URI, and a local provider
-	/// may ignore it.
-	/// </param>
+	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <param name="hoveredOffset">The zero-based UTF-16 hovered offset within that snapshot.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="hoveredOffset"/> is negative or greater than the length of <paramref name="documentText"/>.
 	/// </exception>
-	public HoverRequest(string documentId, string documentText, int hoveredOffset)
+	public HoverRequest(DocumentUri documentUri, string documentText, int hoveredOffset)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		TextOffsetValidation.ValidateOffset(documentText, offset: hoveredOffset, parameterName: nameof(hoveredOffset), offsetDescription: "hovered");
 
-		DocumentId = documentId;
+		DocumentUri = documentUri;
 		DocumentText = documentText;
 		HoveredOffset = hoveredOffset;
 	}
 
-	/// <summary>The identifier of the document the text belongs to.</summary>
-	public string DocumentId { get; }
+	/// <summary>The URI of the document the text belongs to.</summary>
+	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The current document snapshot text.</summary>
 	public string DocumentText { get; }

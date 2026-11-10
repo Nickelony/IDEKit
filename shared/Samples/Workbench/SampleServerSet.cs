@@ -308,7 +308,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	{
 		try
 		{
-			if (edit.DocumentEdits.Any(documentEdit => !IsAtOrUnder(documentEdit.DocumentId, _files.Root)))
+			if (edit.DocumentEdits.Any(documentEdit => documentEdit.DocumentUri.LocalPath is not { } editPath || !IsAtOrUnder(editPath, _files.Root)))
 				throw new InvalidOperationException("it names a file outside the sample folder");
 
 			await _editApplier.ApplyAsync(edit);

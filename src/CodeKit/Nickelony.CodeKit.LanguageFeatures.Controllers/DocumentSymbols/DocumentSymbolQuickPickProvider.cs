@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.FuzzyMatching;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
@@ -183,7 +184,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 			IReadOnlyList<DocumentSymbol> symbols =
 				await document
 					.Provider.GetDocumentSymbolsAsync(
-						new DocumentSymbolRequest(document.DocumentId, document.DocumentText, string.Empty),
+						new DocumentSymbolRequest(document.DocumentUri, document.DocumentText, string.Empty),
 						cancellation.Token
 					)
 					.ConfigureAwait(false)
@@ -253,7 +254,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	private static bool IsSameOutline(SymbolDocumentDescriptor first, SymbolDocumentDescriptor second)
 	{
 		return ReferenceEquals(first.Provider, second.Provider)
-			&& string.Equals(first.DocumentId, second.DocumentId, StringComparison.Ordinal)
+			&& string.Equals(first.DocumentUri.ToString(), second.DocumentUri.ToString(), StringComparison.Ordinal)
 			&& string.Equals(first.DocumentText, second.DocumentText, StringComparison.Ordinal);
 	}
 

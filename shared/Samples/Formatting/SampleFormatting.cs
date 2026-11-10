@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
@@ -14,17 +15,17 @@ internal sealed class SampleFormatting
 {
 	private readonly TextEditor _editor;
 	private readonly IFormattingProvider? _provider;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly FormattingService _service = new();
 
 	/// <param name="editor">The editor whose document is formatted.</param>
 	/// <param name="provider">Answers the formatting requests, or <see langword="null"/> when no formatter is configured.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
-	internal SampleFormatting(TextEditor editor, IFormattingProvider? provider, string documentId)
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
+	internal SampleFormatting(TextEditor editor, IFormattingProvider? provider, DocumentUri documentUri)
 	{
 		_editor = editor;
 		_provider = provider;
-		_documentId = documentId;
+		_documentUri = documentUri;
 	}
 
 	/// <summary>Whether a formatting provider is configured, so <see cref="FormatAsync"/> can ask it.</summary>
@@ -39,6 +40,6 @@ internal sealed class SampleFormatting
 
 		var options = new FormattingOptions { TabSize = _editor.Options.IndentationSize, InsertSpaces = _editor.Options.ConvertTabsToSpaces };
 
-		return _service.FormatDocumentAsync(editor: _editor, provider, documentId: _documentId, options);
+		return _service.FormatDocumentAsync(editor: _editor, provider, documentUri: _documentUri, options);
 	}
 }

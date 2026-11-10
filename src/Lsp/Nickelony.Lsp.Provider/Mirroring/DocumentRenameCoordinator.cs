@@ -50,7 +50,7 @@ internal sealed class DocumentRenameCoordinator
 		string newFilePath,
 		string content,
 		CancellationToken cancellationToken,
-		string? newDocumentId = null,
+		DocumentUri? newDocumentUri = null,
 		long? hostVersion = null
 	)
 	{
@@ -63,7 +63,7 @@ internal sealed class DocumentRenameCoordinator
 				.EnqueueExclusivePerDocumentAsync(
 					firstFilePath: oldFilePath,
 					secondFilePath: newFilePath,
-					operation: token => RenameCoreAsync(oldFilePath, newFilePath, content, newDocumentId, hostVersion, cancellationToken: token),
+					operation: token => RenameCoreAsync(oldFilePath, newFilePath, content, newDocumentUri, hostVersion, cancellationToken: token),
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -108,7 +108,7 @@ internal sealed class DocumentRenameCoordinator
 		string oldFilePath,
 		string newFilePath,
 		string content,
-		string? newDocumentId,
+		DocumentUri? newDocumentUri,
 		long? hostVersion,
 		CancellationToken cancellationToken
 	)
@@ -116,7 +116,7 @@ internal sealed class DocumentRenameCoordinator
 		if (_client is null)
 			return null;
 
-		MirroredDocumentRenameResult result = _documents.Rename(oldFilePath, newFilePath, content, newDocumentId, hostVersion);
+		MirroredDocumentRenameResult result = _documents.Rename(oldFilePath, newFilePath, content, newDocumentUri, hostVersion);
 
 		if (result.Directive is not { } renameRequest)
 			return null;

@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -21,7 +22,7 @@ internal sealed class SampleOutline : IDisposable
 
 	private readonly TextEditor _editor;
 	private readonly IDocumentSymbolProvider? _provider;
-	private readonly string _documentId;
+	private readonly DocumentUri _documentUri;
 	private readonly UiDispatcher _dispatcher = UiDispatcher.FromCurrent();
 	private readonly LatestRequestGate _requests = new();
 
@@ -31,12 +32,12 @@ internal sealed class SampleOutline : IDisposable
 
 	/// <param name="editor">The editor whose document the outline describes.</param>
 	/// <param name="provider">Answers the document-symbol requests, or <see langword="null"/> when the document has no outline.</param>
-	/// <param name="documentId">The identity of the edited document, which every request carries.</param>
-	internal SampleOutline(TextEditor editor, IDocumentSymbolProvider? provider, string documentId)
+	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
+	internal SampleOutline(TextEditor editor, IDocumentSymbolProvider? provider, DocumentUri documentUri)
 	{
 		_editor = editor;
 		_provider = provider;
-		_documentId = documentId;
+		_documentUri = documentUri;
 
 		if (provider is null)
 			return;
@@ -72,7 +73,7 @@ internal sealed class SampleOutline : IDisposable
 			state: _editor.Text,
 
 			computeAsync: (text, token) =>
-				provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(_documentId, text, filterText: string.Empty), token),
+				provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(_documentUri, text, filterText: string.Empty), token),
 
 			// An answer for an older text would point at the wrong ranges.
 			canApply: (text, _) => string.Equals(text, _editor.Text, StringComparison.Ordinal),

@@ -4,6 +4,7 @@ using System.IO.Compression;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Provider;
+using Nickelony.Testing;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -18,7 +19,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class SampleLanguageServersTests
 {
 	private static readonly WorkspaceEdit s_edit = new([
-		new TextDocumentEdit("a.cs", [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), "using System;\n")]),
+		new TextDocumentEdit(TestDocumentUris.Of("a.cs"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), "using System;\n")]),
 	]);
 
 	[TestMethod]

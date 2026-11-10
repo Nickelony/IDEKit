@@ -49,14 +49,17 @@ internal sealed class MirroredDocumentTracker
 	internal MirroredDocumentSnapshot? GetDocumentSnapshot(string filePath) =>
 		WithTrackedDocument(filePath, static state => state.CreateSnapshot(), default);
 
-	/// <summary>Returns the id that the provider's events carry for a document.</summary>
+	/// <summary>Returns the URI that the provider's events carry for a document.</summary>
 	/// <param name="filePath">The local file path of the document.</param>
-	/// <returns>The id the host supplied for the tracked document, or <paramref name="filePath"/> when the document is not tracked.</returns>
+	/// <returns>
+	/// The URI the host supplied for the tracked document, or the file URI of <paramref name="filePath"/> when the document is not tracked.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
 	/// </exception>
-	internal string GetDocumentId(string filePath) => WithTrackedDocument(filePath, static state => state.DocumentId, filePath);
+	internal DocumentUri GetDocumentUri(string filePath) =>
+		WithTrackedDocument(filePath, static state => state.DocumentUri, DocumentUri.FromLocalPath(filePath));
 
 	/// <summary>Returns the tracked document's current content without building a snapshot.</summary>
 	/// <remarks>
@@ -124,11 +127,11 @@ internal sealed class MirroredDocumentTracker
 		DocumentLeaseKinds leases,
 		bool includeChangeRange,
 		DocumentRequestLease? requestLease,
-		string? documentId = null,
+		DocumentUri? documentUri = null,
 		long? hostVersion = null
 	)
 	{
-		return _committer.Synchronize(normalizedFilePath, content, leases, includeChangeRange, requestLease, documentId, hostVersion);
+		return _committer.Synchronize(normalizedFilePath, content, leases, includeChangeRange, requestLease, documentUri, hostVersion);
 	}
 
 	/// <summary>Returns the host's version of the text that a tracked version of a document held.</summary>
@@ -240,15 +243,15 @@ internal sealed class MirroredDocumentTracker
 	/// stays equal to what the server received and incremental change ranges remain valid.
 	/// </para>
 	/// <para>
-	/// The renamed record takes the latest host content, <paramref name="newDocumentId"/> as its id unless that equals the normalized new path,
-	/// and <paramref name="hostVersion"/> as the host's version of the content.
+	/// The renamed record takes the latest host content, <paramref name="newDocumentUri"/> as its URI unless the document is named
+	/// by the normalized new path, and <paramref name="hostVersion"/> as the host's version of the content.
 	/// </para>
 	/// </remarks>
 	internal MirroredDocumentRenameResult Rename(
 		string oldFilePath,
 		string newFilePath,
 		string? content = null,
-		string? newDocumentId = null,
+		DocumentUri? newDocumentUri = null,
 		long? hostVersion = null
 	)
 	{
@@ -279,7 +282,7 @@ internal sealed class MirroredDocumentTracker
 			string newUri = FileUriConversion.FromPath(normalizedNewFilePath);
 
 			_documents.Remove(normalizedOldFilePath);
-			state.RenameDocument(normalizedNewFilePath, newUri, newDocumentId);
+			state.RenameDocument(normalizedNewFilePath, newUri, newDocumentUri);
 
 			if (contentChanged)
 			{

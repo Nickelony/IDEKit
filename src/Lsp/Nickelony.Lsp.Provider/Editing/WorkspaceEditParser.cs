@@ -89,7 +89,7 @@ internal static class WorkspaceEditParser
 			if (textEdits.Count == 0)
 				continue;
 
-			documentEdits.Add(new TextDocumentEdit(filePath, textEdits) { Version = GetHostVersion(hostVersionOf, filePath, statedVersions) });
+			documentEdits.Add(new TextDocumentEdit(DocumentUri.FromLocalPath(filePath), textEdits) { Version = GetHostVersion(hostVersionOf, filePath, statedVersions) });
 		}
 
 		return documentEdits.Count == 0 ? null : new WorkspaceEdit(documentEdits);
