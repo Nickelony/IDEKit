@@ -251,6 +251,95 @@ write it. `ProviderLifecycleCoordinator` owns every listed method except
 | `Failed` | The consecutive start failures reach `HardStartupFailureThreshold`, or a call finds no configured client. The provider stops starting until it is recreated. | `RegisterFailedStartupAttempt`, `ReportMissingClientFailure`, `TryLatchHardFailure` |
 | `Disposed` | The first `Dispose` or `DisposeAsync` call begins teardown. Later transitions are ignored. | `DisposeCore` |
 
+## Document identity
+
+A tracked document is identified by a `DocumentUri` of `Nickelony.Toolkit.LocalPaths`, never by a path string.
+The protocol records keep the URI a `string`, as the specification types it, and the client and the provider
+convert at the wire, so every collaborator past that boundary reads a `DocumentUri`.
+
+### The identity type
+
+`DocumentUri` is an immutable URI with a scheme. A `file` URI also carries the normalized local path it names,
+and a URI of any other scheme, such as `untitled:Untitled-1`, `git:` or `inmemory:`, is opaque text with no
+path.
+
+- **A file URI is identified by its decoded path.** `file:///c:/x`, `file:///c%3A/x` and `file:///C:/x` are
+  one document, because the specification warns that clients spell the drive colon differently and Windows
+  ignores the case of the drive letter. The wire text is the form `FileUriConversion.FromPath` builds for that
+  path.
+- **Any other scheme is opaque.** The scheme is lowercased and the percent-escapes are uppercased, and the
+  rest of the text, its case included, is the identity.
+- **`LocalPath` is `null` for a non-file URI.** Code that opens, watches or reads a document as a file
+  branches on it and leaves a non-file document alone.
+- **The type has no equality of its own.** Whether two spellings are one document depends on the policy, so a
+  dictionary or a set keyed by `DocumentUri` takes the comparer of a policy.
+- **A workspace root and a configuration path stay local paths.** Both name something on disk, never a
+  document.
+
+### The policy
+
+A `DocumentIdentityPolicy` decides which spellings are one document. A host builds one and gives the same
+instance to the client, the provider, the document store and the controllers, because two components with two
+rules disagree about which documents are open.
+
+- **`FileDefault` is the case rule of a file path outside every volume.** It defaults to the platform's rule.
+- **`Volumes` maps the root folder of a volume to its case rule.** A host declares here, for example, a
+  case-sensitive Linux folder below a case-insensitive Windows drive. The package probes no volume, because a
+  probe is a file-system call that races with the files it asks about.
+- **Every other scheme compares ordinally.** The text of the URI is the whole identity.
+
+A path belongs to the innermost volume that contains it. The region that holds a root resolves the name of the
+root, and the rule of the volume resolves everything below it: with `C:\wsl` declared case-sensitive below a
+case-insensitive `C:`, the paths `C:\WSL\Foo` and `C:\wsl\Foo` are one document and `C:\wsl\foo` is another.
+Roots are fully qualified and differ by more than case. The policy covers case only, so the NFC and NFD
+spellings of a name are two documents.
+
+`Comparer` implements `IEqualityComparer<DocumentUri>` and `IComparer<DocumentUri>` over one comparison key
+per URI: the scheme, the canonical spelling of the volume root and the part below it, folded by the rule of
+the volume. Equality, hash and order read that key, so documents that compare equal hash alike and sort next
+to each other, and the scheduler, which takes the lanes of two documents in comparer order, never takes the
+same two in opposite orders. The tracker keeps the first spelling it saw of a document and reports that
+spelling in every event.
+
+### Schemes and the server selector
+
+`LanguageServerProfile.DocumentSchemes` lists the URI schemes the server serves, as the `scheme` of an LSP
+document selector does, and defaults to `file`. A language package widens it only for a scheme its server
+handles.
+
+- **A call about a document outside the list is ignored.** The provider logs it at debug level, tracks
+  nothing, sends nothing and answers a request with its fallback.
+- **A document that crosses the list is an open or a close.** A rename from a scheme outside the list into it
+  opens the new URI, and a rename out of it closes the old URI.
+
+### Untitled save as: a close followed by an open
+
+The specification has no rename of an open document, so a rename is a `textDocument/didClose` of the old URI
+followed by a `textDocument/didOpen` of the new one with the full text. Saving an untitled document under a
+file name is that rename:
+
+1. The document store changes the URI of the snapshot from the untitled URI to the file URI and keeps the
+   `DocumentKey`, so the editors, bookmarks and views that hold the document keep it.
+2. The synchronizer calls `RenameDocument` with the two URIs, the text and the version.
+3. `DocumentRenameCoordinator` runs one exclusive operation on both URIs, so no request sees the old URI
+   closed before the new one is open, and sends the close and then the open.
+
+Two URIs that are equal under the policy are one document, so a rename between them changes nothing. Two
+spellings that differ only in case are two documents on a volume that the policy declares case-sensitive, and
+a rename between them is a rename.
+
+### Watching, edits and diagnostics for a non-file document
+
+- **Watching reads files only.** A non-file document is never watched, and no file change names one.
+- **A workspace edit reaches a non-file document only when the provider tracks it.** An edit that names an
+  untracked non-file document fails closed and applies nothing, as an edit that names a remote file does under
+  `FileUriAuthorityPolicy.LocalOnly`. A file target keeps the authority rule.
+- **Diagnostics are keyed by `DocumentUri`** in the client and the provider, so a payload for a tracked
+  non-file document reaches its record, and a payload for a document that nothing tracks is dropped for every
+  scheme.
+- **A read-only result passes a non-file URI through.** A definition, reference or symbol target with a
+  non-file URI reaches the host with a `null` `LocalPath`, and the host decides how to show it.
+
 ## `DocumentOperationScheduler`
 
 `DocumentOperationScheduler` serializes per-document operations, coalesces pending latest-only updates, runs
