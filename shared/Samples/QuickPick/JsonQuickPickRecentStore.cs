@@ -17,14 +17,15 @@ internal sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 	/// <param name="path">The local path of the file. A missing or damaged file means no recent items.</param>
 	internal JsonQuickPickRecentStore(string path) => _path = path;
 
-	public IReadOnlyDictionary<string, IReadOnlyList<string>> Load()
+	public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken)
 	{
 		try
 		{
 			if (!File.Exists(_path))
 				return new Dictionary<string, IReadOnlyList<string>>();
 
-			var document = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(_path)) ?? [];
+			string text = await File.ReadAllTextAsync(_path, cancellationToken);
+			var document = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(text) ?? [];
 
 			return document.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value);
 		}
@@ -35,11 +36,11 @@ internal sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 		}
 	}
 
-	public bool Save(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
+	public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
 	{
 		try
 		{
-			File.WriteAllText(_path, JsonSerializer.Serialize(keysByPrefix, s_writeOptions));
+			await File.WriteAllTextAsync(_path, JsonSerializer.Serialize(keysByPrefix, s_writeOptions), cancellationToken);
 			return true;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

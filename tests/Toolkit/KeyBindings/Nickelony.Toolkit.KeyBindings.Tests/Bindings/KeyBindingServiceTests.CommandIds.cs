@@ -25,7 +25,7 @@ public sealed partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Constructor_OverrideEntryThatDiffersOnlyByCase_IsPreservedAndNeverApplied()
+	public async Task Constructor_OverrideEntryThatDiffersOnlyByCase_IsPreservedAndNeverApplied()
 	{
 		var logger = new RecordingLogger();
 		KeyBindingOverrides? saved = null;
@@ -45,14 +45,14 @@ public sealed partial class KeyBindingServiceTests
 		AssertSingleWarning(logger, 4005, "SAVE");
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Build, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Build, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 		Assert.IsNotNull(saved);
 		Assert.Contains(entry => entry.CommandId == "SAVE", saved.Entries);
 	}
 
 	[TestMethod]
-	public void Constructor_OverrideEntriesWithEmptyIds_LoadAndArePreserved()
+	public async Task Constructor_OverrideEntriesWithEmptyIds_LoadAndArePreserved()
 	{
 		var logger = new RecordingLogger();
 		KeyBindingOverrides? saved = null;
@@ -75,7 +75,7 @@ public sealed partial class KeyBindingServiceTests
 		);
 
 		Assert.HasCount(2, logger.Entries.Where(entry => entry.EventId.Id == 4005));
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Build, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Build, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 		Assert.IsNotNull(saved);
 		Assert.Contains(entry => entry.CommandId.Length == 0, saved.Entries);
@@ -85,7 +85,7 @@ public sealed partial class KeyBindingServiceTests
 	[TestMethod]
 	[DataRow("")]
 	[DataRow("   ")]
-	public void EmptyOrWhitespaceCommandId_IsAnUnknownCommand(string commandId)
+	public async Task EmptyOrWhitespaceCommandId_IsAnUnknownCommand(string commandId)
 	{
 		KeyBindingService service = CreateService();
 		KeyChord[] proposal = [new KeyStroke(KeyCode.F5, KeyModifiers.None)];
@@ -93,12 +93,12 @@ public sealed partial class KeyBindingServiceTests
 		Assert.IsEmpty(service.GetBindings(commandId));
 		Assert.AreEqual("unbound", service.GetDisplayText(commandId, "unbound"));
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, service.Validate(commandId, proposal));
-		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, service.Apply(commandId, proposal));
-		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, service.Reset(commandId));
+		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, await service.ApplyAsync(commandId, proposal));
+		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, await service.ResetAsync(commandId));
 	}
 
 	[TestMethod]
-	public void NullCommandId_Throws()
+	public async Task NullCommandId_Throws()
 	{
 		KeyBindingService service = CreateService();
 		KeyChord[] proposal = [new KeyStroke(KeyCode.F5, KeyModifiers.None)];
@@ -106,7 +106,7 @@ public sealed partial class KeyBindingServiceTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.GetBindings(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.GetDisplayText(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.Validate(null!, proposal));
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.Apply(null!, proposal));
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.Reset(null!));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.ApplyAsync(null!, proposal));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.ResetAsync(null!));
 	}
 }

@@ -331,6 +331,7 @@ public sealed class QuickPickController : IDisposable
 		_lifetime.Dispose();
 		_queryDebouncer.Dispose();
 		_busyDebouncer.Dispose();
+		_recents.Dispose();
 
 		if (wasOpen)
 			Publish();
@@ -419,13 +420,14 @@ public sealed class QuickPickController : IDisposable
 		QuickPickGroup? recentGroup = Read(() => provider.RecentGroup, fallback: null);
 		QuickPickFilterMode filterMode = Read(() => provider.FilterMode, QuickPickFilterMode.Fuzzy);
 		string? emptyText = query.Trim().Length > 0 ? Read<string?>(() => provider.EmptyText, fallback: null) : null;
-		IReadOnlyList<string> recentKeys = recentGroup is null ? [] : _recents.GetRecentKeys(_resolver.PrefixOf(provider));
+		string recentPrefix = _resolver.PrefixOf(provider);
+		IReadOnlyList<string> recentKeys = recentGroup is null ? [] : _recents.GetRecentKeys(recentPrefix);
 		string filterText = Read(() => provider.GetFilterText(query), query) ?? query;
 
 		StartBusyTimer(generation);
 
 		_queryTask = RunQueryAsync(
-			new QueryPlan(provider, Request: new QuickPickRequest(query, recentKeys), filterText, filterMode, recentGroup, emptyText, generation)
+			new QueryPlan(provider, query, recentPrefix, recentKeys, filterText, filterMode, recentGroup, emptyText, generation)
 		);
 	}
 
@@ -433,6 +435,17 @@ public sealed class QuickPickController : IDisposable
 	{
 		try
 		{
+			// The first query can start before the store has answered, so a mode with recent items waits for the store and then reads the keys.
+			if (plan.RecentGroup is not null && !_recents.IsLoaded)
+			{
+				await _recents.WhenLoadedAsync.ConfigureAwait(true);
+
+				if (!_isOpen || !_lifetime.IsCurrent(plan.Generation))
+					return;
+
+				plan = plan with { RecentKeys = _recents.GetRecentKeys(plan.RecentPrefix) };
+			}
+
 			// The lifetime cancels the previous query when a newer one starts and drops its answer even if the provider ignored the token. The
 			// provider starts on this thread and the ranking runs wherever the answer arrives or on a pool thread, while the publication and the
 			// failure report resume on the synchronization context of the creating thread, which is the dispatcher thread.
@@ -470,14 +483,14 @@ public sealed class QuickPickController : IDisposable
 
 	private async Task<IReadOnlyList<QuickPickRow>> ComputeRowsAsync(QueryPlan plan, CancellationToken cancellationToken)
 	{
-		IReadOnlyList<QuickPickItem> items = await plan.Provider.GetItemsAsync(plan.Request, cancellationToken).ConfigureAwait(false) ?? [];
+		IReadOnlyList<QuickPickItem> items = await plan.Provider.GetItemsAsync(new QuickPickRequest(plan.Query, plan.RecentKeys), cancellationToken).ConfigureAwait(false) ?? [];
 
 		IReadOnlyList<QuickPickRow> rows = await RankAsync(
 				filterMode: plan.FilterMode,
 				recentGroup: plan.RecentGroup,
 				items,
 				filterText: plan.FilterText,
-				recentKeys: plan.Request.RecentKeys,
+				recentKeys: plan.RecentKeys,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -746,7 +759,9 @@ public sealed class QuickPickController : IDisposable
 	// What one query needs from the provider, read on the dispatcher thread because the ranking can run on any thread.
 	private readonly record struct QueryPlan(
 		IQuickPickProvider Provider,
-		QuickPickRequest Request,
+		string Query,
+		string RecentPrefix,
+		IReadOnlyList<string> RecentKeys,
 		string FilterText,
 		QuickPickFilterMode FilterMode,
 		QuickPickGroup? RecentGroup,

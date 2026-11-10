@@ -2,7 +2,7 @@ using Nickelony.Toolkit.KeyBindings;
 
 namespace Nickelony.Toolkit.Testing;
 
-/// <summary>In-memory overrides store that records the snapshots it is asked to persist.</summary>
+/// <summary>In-memory overrides store that records the snapshots it is asked to persist and completes every call at once.</summary>
 internal sealed class RecordingOverrideStore : IKeyBindingOverrideStore
 {
 	private readonly KeyBindingOverrides _loaded;
@@ -16,11 +16,11 @@ internal sealed class RecordingOverrideStore : IKeyBindingOverrideStore
 
 	internal int SaveCount { get; private set; }
 
-	public KeyBindingOverrides Load() => _loaded;
+	public Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(_loaded);
 
-	public bool Save(KeyBindingOverrides snapshot)
+	public Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
 	{
 		SaveCount++;
-		return _save(snapshot);
+		return Task.FromResult(_save(snapshot));
 	}
 }

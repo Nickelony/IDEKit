@@ -14,7 +14,7 @@ public partial class KeyBindingServiceTests
 	/// and the runtime state is left untouched.
 	/// </summary>
 	[TestMethod]
-	public void Reset_StoreThrows_PropagatesAndKeepsState()
+	public async Task Reset_StoreThrows_PropagatesAndKeepsState()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 		int fired = 0;
@@ -22,7 +22,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => service.Reset(TestCommand.Save));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.ResetAsync(TestCommand.Save));
 
 		Assert.AreEqual(0, fired);
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
@@ -30,7 +30,7 @@ public partial class KeyBindingServiceTests
 
 	/// <summary>Pins that <c>ResetAll</c> shares the same channel as <c>Reset</c>.</summary>
 	[TestMethod]
-	public void ResetAll_StoreThrows_PropagatesAndKeepsState()
+	public async Task ResetAll_StoreThrows_PropagatesAndKeepsState()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 		int fired = 0;
@@ -38,7 +38,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => service.ResetAll());
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.ResetAllAsync());
 
 		Assert.AreEqual(0, fired);
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
@@ -49,7 +49,7 @@ public partial class KeyBindingServiceTests
 	/// while the runtime bindings were the catalog defaults all along because the host-reserved entry was ignored when it was loaded.
 	/// </summary>
 	[TestMethod]
-	public void Reset_HostReservedCommand_RemovesTheStoredEntryAndPersists()
+	public async Task Reset_HostReservedCommand_RemovesTheStoredEntryAndPersists()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Exit), ("X", (int)KeyModifiers.Control));
 		KeyBindingOverrides? saved = null;
@@ -70,7 +70,7 @@ public partial class KeyBindingServiceTests
 		// The ignored entry never changed the runtime bindings.
 		Assert.AreEqual(new KeyStroke(KeyCode.F4, KeyModifiers.Alt), service.GetBindings(TestCommand.Exit)[0]);
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Exit);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Exit);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(1, fired);

@@ -33,7 +33,7 @@ public sealed class KeyBindingStateScenarioTests
 	// ---- The state a mutation produces ----
 
 	[TestMethod]
-	public void Reset_RestoringADefaultThatBecomesAPrefix_ReturnsPrefixConflictAndKeepsState()
+	public async Task Reset_RestoringADefaultThatBecomesAPrefix_ReturnsPrefixConflictAndKeepsState()
 	{
 		KeyBindingOverrides? saved = null;
 
@@ -50,12 +50,12 @@ public sealed class KeyBindingStateScenarioTests
 		);
 
 		// Undo leaves Ctrl+K unclaimed, so Find may take the two-stroke chord that starts with it.
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [new KeyStroke(KeyCode.U, KeyModifiers.Control)]));
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [PrefixChord]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Undo, [new KeyStroke(KeyCode.U, KeyModifiers.Control)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Find, [PrefixChord]));
 
 		saved = null;
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Undo);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Undo);
 
 		// Restoring Ctrl+K would make Find's longer chord unreachable, so the operation is refused instead of
 		// throwing, and it changes no state.
@@ -67,7 +67,7 @@ public sealed class KeyBindingStateScenarioTests
 	}
 
 	[TestMethod]
-	public void Apply_Replace_WhenTheOwnersRestoredDefaultBecomesAPrefix_ReturnsPrefixConflictAndKeepsState()
+	public async Task Apply_Replace_WhenTheOwnersRestoredDefaultBecomesAPrefix_ReturnsPrefixConflictAndKeepsState()
 	{
 		KeyBindingOverrides? saved = null;
 
@@ -84,11 +84,11 @@ public sealed class KeyBindingStateScenarioTests
 		);
 
 		// Undo replaces its own default with the chord that starts with it, which leaves Ctrl+K unclaimed.
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [PrefixChord], KeyBindingConflictPolicy.Replace));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Undo, [PrefixChord], KeyBindingConflictPolicy.Replace));
 
 		saved = null;
 
-		KeyBindingOutcome outcome = service.Apply(TestCommand.Find, [PrefixChord], KeyBindingConflictPolicy.Replace);
+		KeyBindingOutcome outcome = await service.ApplyAsync(TestCommand.Find, [PrefixChord], KeyBindingConflictPolicy.Replace);
 
 		// The proposal is accepted, but applying it removes Undo's entry and restores Undo's default Ctrl+K
 		// as a strict prefix of the very chord Find takes over, so the produced state is refused rather than
@@ -102,23 +102,23 @@ public sealed class KeyBindingStateScenarioTests
 	}
 
 	[TestMethod]
-	public void Reset_RestoringAShadowedDefault_ReportsSucceededAndLeavesTheCommandUnbound()
+	public async Task Reset_RestoringAShadowedDefault_ReportsSucceededAndLeavesTheCommandUnbound()
 	{
 		KeyBindingService service = CreateService();
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [new KeyStroke(KeyCode.U, KeyModifiers.Control)]));
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [Ctrl(KeyCode.Z)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Undo, [new KeyStroke(KeyCode.U, KeyModifiers.Control)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Find, [Ctrl(KeyCode.Z)]));
 
 		// Undo's default is restored but stays shadowed by Find's override, so Undo dispatches nothing while
 		// that override exists. Reset removed Undo's own override, so the operation reports success.
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Undo));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.Undo));
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
 		Assert.IsTrue(service.TryGetCommandId(Ctrl(KeyCode.Z), null, out string? owner));
 		Assert.AreEqual(TestCommand.Find, owner);
 	}
 
 	[TestMethod]
-	public void Reset_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
+	public async Task Reset_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))),
@@ -155,7 +155,7 @@ public sealed class KeyBindingStateScenarioTests
 			catalog: catalog
 		);
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Save);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Save);
 
 		Assert.AreEqual(KeyBindingOutcome.Conflict, outcome);
 		Assert.IsNull(saved);
@@ -167,7 +167,7 @@ public sealed class KeyBindingStateScenarioTests
 	/// that collides with it is refused and nothing is persisted.
 	/// </summary>
 	[TestMethod]
-	public void ResetAll_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
+	public async Task ResetAll_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))),
@@ -202,7 +202,7 @@ public sealed class KeyBindingStateScenarioTests
 			catalog: catalog
 		);
 
-		KeyBindingOutcome outcome = service.ResetAll();
+		KeyBindingOutcome outcome = await service.ResetAllAsync();
 
 		Assert.AreEqual(KeyBindingOutcome.Conflict, outcome);
 		Assert.IsNull(saved);
@@ -213,7 +213,7 @@ public sealed class KeyBindingStateScenarioTests
 	/// Pins the conservative half of the preserved-entry rule: a collision the loaded document already carries does not block an unrelated mutation.
 	/// </summary>
 	[TestMethod]
-	public void Apply_UnrelatedMutation_IsNotBlockedByAnAlreadyLoadedPreservedEntryCollision()
+	public async Task Apply_UnrelatedMutation_IsNotBlockedByAnAlreadyLoadedPreservedEntryCollision()
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))),
@@ -237,7 +237,7 @@ public sealed class KeyBindingStateScenarioTests
 
 		KeyBindingService service = CreateService(overrides, catalog: catalog);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [Ctrl(KeyCode.G)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Find, [Ctrl(KeyCode.G)]));
 		Assert.AreEqual(Ctrl(KeyCode.G), service.GetBindings(TestCommand.Find)[0]);
 	}
 
@@ -303,7 +303,7 @@ public sealed class KeyBindingStateScenarioTests
 	// ---- Diagnostics ----
 
 	[TestMethod]
-	public void Apply_MutationOfAnotherCommand_DoesNotRepeatTheLoadDiagnostics()
+	public async Task Apply_MutationOfAnotherCommand_DoesNotRepeatTheLoadDiagnostics()
 	{
 		var logger = new RecordingLogger();
 
@@ -315,7 +315,7 @@ public sealed class KeyBindingStateScenarioTests
 
 		string[] warningsAtLoad = WarningMessages(logger);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [new KeyStroke(KeyCode.U, KeyModifiers.Control)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Undo, [new KeyStroke(KeyCode.U, KeyModifiers.Control)]));
 
 		// The invalid entry was reported when it was loaded; rebuilding the maps for a mutation of another
 		// command must not repeat its diagnostics.

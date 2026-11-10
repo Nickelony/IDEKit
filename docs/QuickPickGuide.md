@@ -156,10 +156,13 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
 
 A provider that keeps recent items returns a `RecentGroup`. The controller then records each accepted key and
 lists the recent items first under that group, in the order of use. A host that keeps the keys between runs
-passes an `IQuickPickRecentStore`, whose two members load and save a document of keys per mode. The controller
-owns the order and the capacity (`MaxRecentCount`), so a store only reads and writes, as the sample does in
+passes an `IQuickPickRecentStore`, whose two asynchronous members load and save a document of keys per mode. The
+controller owns the order and the capacity (`MaxRecentCount`), so a store only reads and writes, as the sample does in
 [`JsonQuickPickRecentStore`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/JsonQuickPickRecentStore.cs).
 A store that throws is reported to the fault callback of the controller and costs the recent items, nothing else.
+The first query of a mode with recent items waits until the load ends. An accept never waits for a save, and a save
+that is still running when another accept arrives is followed by one save of the newest document, so a slow store
+skips the documents in between. Disposing the controller cancels the load and the save in flight.
 
 ## Filtering and ranking
 

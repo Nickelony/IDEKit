@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public partial class KeyBindingServiceTests
 {
 	[TestMethod]
-	public void Reset_AfterMaskedDefaultIsRestored_KeepsPersistedStateAndRuntimeConsistent()
+	public async Task Reset_AfterMaskedDefaultIsRestored_KeepsPersistedStateAndRuntimeConsistent()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Undo), ("U", (int)KeyModifiers.Control));
 		KeyBindingOverrides? persisted = null;
@@ -26,9 +26,9 @@ public partial class KeyBindingServiceTests
 		);
 
 		// The override masks Ctrl+Z as Undo's default, so Save may claim the stroke.
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.Z, KeyModifiers.Control)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.Z, KeyModifiers.Control)]));
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Undo);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Undo);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
@@ -47,7 +47,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_AfterReplaceShrankOwnerOverride_KeepsStateConsistent()
+	public async Task Reset_AfterReplaceShrankOwnerOverride_KeepsStateConsistent()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Undo), ("Z", (int)KeyModifiers.Control), ("U", (int)KeyModifiers.Control));
 
@@ -65,10 +65,10 @@ public partial class KeyBindingServiceTests
 
 		Assert.AreEqual(
 			KeyBindingOutcome.Succeeded,
-			service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.Z, KeyModifiers.Control)], KeyBindingConflictPolicy.Replace)
+			await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.Z, KeyModifiers.Control)], KeyBindingConflictPolicy.Replace)
 		);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Undo));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.Undo));
 
 		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
@@ -83,7 +83,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_RemovesOverrideAndRestoresDefault()
+	public async Task Reset_RemovesOverrideAndRestoresDefault()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 		KeyBindingOverrides? saved = null;
@@ -103,7 +103,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Save);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Save);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
@@ -116,13 +116,13 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_RemovesShadowingOverrideAndRestoresShadowedDefault()
+	public async Task Reset_RemovesShadowingOverrideAndRestoresShadowedDefault()
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("Z", (int)KeyModifiers.Control)));
 
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Save);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Save);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
@@ -131,14 +131,14 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_ARestoredDefaultOfAnotherCommand_ReportsTheChangeAsReachingOtherCommands()
+	public async Task Reset_ARestoredDefaultOfAnotherCommand_ReportsTheChangeAsReachingOtherCommands()
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("Z", (int)KeyModifiers.Control)));
 		BindingsChangedEventArgs? last = null;
 
 		service.BindingsChanged += (_, args) => last = args;
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Save));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.Save));
 
 		// Undo regains the Ctrl+Z that Save's override shadowed, so the event cannot name only Save.
 		Assert.IsNotNull(last);
@@ -147,14 +147,14 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_NoOtherCommandChanges_NamesOnlyTheResetCommand()
+	public async Task Reset_NoOtherCommandChanges_NamesOnlyTheResetCommand()
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control)));
 		BindingsChangedEventArgs? last = null;
 
 		service.BindingsChanged += (_, args) => last = args;
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Save));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.Save));
 
 		Assert.IsNotNull(last);
 		Assert.IsFalse(last.AffectsAllCommands);
@@ -162,7 +162,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_PreservesOtherCommandOverrides()
+	public async Task Reset_PreservesOtherCommandOverrides()
 	{
 		var overrides = new KeyBindingOverrides();
 
@@ -186,7 +186,7 @@ public partial class KeyBindingServiceTests
 			}
 		);
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Save);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Save);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
@@ -201,7 +201,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_CommandWithoutOverride_IsNoOp()
+	public async Task Reset_CommandWithoutOverride_IsNoOp()
 	{
 		int callbackCount = 0;
 		int fired = 0;
@@ -218,7 +218,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Save);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Save);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(0, callbackCount);
@@ -226,7 +226,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_UncatalogedCommand_ReturnsUnknownCommandWithoutTouchingOverrides()
+	public async Task Reset_UncatalogedCommand_ReturnsUnknownCommandWithoutTouchingOverrides()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.None), ("X", (int)KeyModifiers.Control));
 		int callbackCount = 0;
@@ -241,7 +241,7 @@ public partial class KeyBindingServiceTests
 			}
 		);
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.None);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.None);
 
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, outcome);
 		Assert.AreEqual(0, callbackCount);
@@ -250,7 +250,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void ResetAll_RemovesEverythingAndKeepsVersion()
+	public async Task ResetAll_RemovesEverythingAndKeepsVersion()
 	{
 		var overrides = new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion };
 
@@ -277,7 +277,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		KeyBindingOutcome outcome = service.ResetAll();
+		KeyBindingOutcome outcome = await service.ResetAllAsync();
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(1, fired);
@@ -293,7 +293,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void ResetAll_WithoutOverrides_IsNoOp()
+	public async Task ResetAll_WithoutOverrides_IsNoOp()
 	{
 		int callbackCount = 0;
 		int fired = 0;
@@ -310,7 +310,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		KeyBindingOutcome outcome = service.ResetAll();
+		KeyBindingOutcome outcome = await service.ResetAllAsync();
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(0, callbackCount);
@@ -318,7 +318,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void ResetAll_PreservesUncatalogedEntries()
+	public async Task ResetAll_PreservesUncatalogedEntries()
 	{
 		var overrides = new KeyBindingOverrides();
 
@@ -345,7 +345,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		KeyBindingOutcome outcome = service.ResetAll();
+		KeyBindingOutcome outcome = await service.ResetAllAsync();
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(1, fired);
@@ -363,7 +363,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void ResetAll_WithOnlyPreservedEntries_IsNoOp()
+	public async Task ResetAll_WithOnlyPreservedEntries_IsNoOp()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.None), ("X", (int)KeyModifiers.Control));
 
@@ -382,7 +382,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		KeyBindingOutcome outcome = service.ResetAll();
+		KeyBindingOutcome outcome = await service.ResetAllAsync();
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(0, callbackCount);
@@ -390,7 +390,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void ResetAll_ACatalogedEntryAfterPreservedEntries_ClearsItAndKeepsThePreservedOnes()
+	public async Task ResetAll_ACatalogedEntryAfterPreservedEntries_ClearsItAndKeepsThePreservedOnes()
 	{
 		var overrides = new KeyBindingOverrides();
 
@@ -419,7 +419,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.ResetAll());
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAllAsync());
 
 		Assert.AreEqual(1, fired);
 		Assert.IsNotNull(saved);
@@ -428,7 +428,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_ADottedCommandId_RemovesOverride()
+	public async Task Reset_ADottedCommandId_RemovesOverride()
 	{
 		const string commandId = "editor.save";
 
@@ -456,7 +456,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(commandId)[0]);
 
-		KeyBindingOutcome outcome = service.Reset(commandId);
+		KeyBindingOutcome outcome = await service.ResetAsync(commandId);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(commandId)[0]);
@@ -465,7 +465,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_PersistenceFailure_ReturnsPersistenceFailedAndKeepsState()
+	public async Task Reset_PersistenceFailure_ReturnsPersistenceFailedAndKeepsState()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 		int fired = 0;
@@ -473,7 +473,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		KeyBindingOutcome outcome = service.Reset(TestCommand.Save);
+		KeyBindingOutcome outcome = await service.ResetAsync(TestCommand.Save);
 
 		Assert.AreEqual(KeyBindingOutcome.PersistenceFailed, outcome);
 		Assert.AreEqual(0, fired);
@@ -482,7 +482,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void ResetAll_PersistenceFailure_ReturnsPersistenceFailedAndKeepsState()
+	public async Task ResetAll_PersistenceFailure_ReturnsPersistenceFailedAndKeepsState()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 		int fired = 0;
@@ -490,7 +490,7 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		KeyBindingOutcome outcome = service.ResetAll();
+		KeyBindingOutcome outcome = await service.ResetAllAsync();
 
 		Assert.AreEqual(KeyBindingOutcome.PersistenceFailed, outcome);
 		Assert.AreEqual(0, fired);
@@ -499,13 +499,13 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Reset_RestoresTheChordDefault()
+	public async Task Reset_RestoresTheChordDefault()
 	{
 		KeyBindingService service = CreateChordService(CreateOverrides(nameof(TestCommand.SaveAll), ("X", (int)KeyModifiers.Control)));
 
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(TestCommand.SaveAll)[0]);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.SaveAll));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.SaveAll));
 
 		Assert.AreEqual(
 			new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control)),

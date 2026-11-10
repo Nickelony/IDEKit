@@ -27,7 +27,7 @@ public class KeyBindingServiceBenchmarks
 	public void Setup()
 	{
 		_catalog = KeyBindingWorkloads.CreateCatalog(CommandCount);
-		_service = new KeyBindingService(_catalog, new MemoryKeyBindingOverrideStore());
+		_service = KeyBindingService.CreateAsync(_catalog, new MemoryKeyBindingOverrideStore()).GetAwaiter().GetResult();
 
 		_freeChord = [KeyBindingWorkloads.UnboundChord(0)];
 		_ownedChord = [KeyBindingWorkloads.DefaultChord(1)];
@@ -44,7 +44,7 @@ public class KeyBindingServiceBenchmarks
 	}
 
 	[Benchmark]
-	public KeyBindingService Construct() => new(_catalog, new MemoryKeyBindingOverrideStore());
+	public Task<KeyBindingService> Construct() => KeyBindingService.CreateAsync(_catalog, new MemoryKeyBindingOverrideStore());
 
 	[Benchmark]
 	public KeyBindingOutcome ValidateFreeChord() => _service.Validate(KeyBindingWorkloads.CommandId(0), _freeChord);
@@ -57,9 +57,9 @@ public class KeyBindingServiceBenchmarks
 
 	/// <summary>Each call moves the command between two free chords, so every call changes the bindings and publishes new maps.</summary>
 	[Benchmark]
-	public KeyBindingOutcome ApplyAndPublish()
+	public Task<KeyBindingOutcome> ApplyAndPublish()
 	{
 		_useSecondBinding = !_useSecondBinding;
-		return _service.Apply(KeyBindingWorkloads.CommandId(0), _alternatingBindings[_useSecondBinding ? 1 : 0]);
+		return _service.ApplyAsync(KeyBindingWorkloads.CommandId(0), _alternatingBindings[_useSecondBinding ? 1 : 0]);
 	}
 }

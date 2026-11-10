@@ -7,11 +7,11 @@ internal sealed class MemoryKeyBindingOverrideStore : IKeyBindingOverrideStore
 {
 	private KeyBindingOverrides _overrides = new();
 
-	public KeyBindingOverrides Load() => _overrides;
+	public Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(_overrides);
 
-	public bool Save(KeyBindingOverrides snapshot)
+	public Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
 	{
 		_overrides = snapshot;
-		return true;
+		return Task.FromResult(true);
 	}
 }

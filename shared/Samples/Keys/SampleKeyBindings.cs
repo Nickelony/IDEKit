@@ -50,7 +50,12 @@ internal sealed class SampleKeyBindings
 		_formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.ForCurrentPlatform);
 
 		_catalog = new KeyBindingCatalog(CreateDescriptors(primary));
-		_service = new KeyBindingService(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter });
+
+		// The sample store loads in one step, so the task is complete when CreateAsync returns and the wait cannot block the UI thread.
+		_service = KeyBindingService
+			.CreateAsync(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter })
+			.GetAwaiter()
+			.GetResult();
 
 		// A tier consumes a stroke only for the commands that can run, which the dispatcher also asks for the first stroke of a chord. A command that
 		// is unavailable, such as an editing command with no tab open, lets the stroke through to the next tier.
@@ -131,14 +136,16 @@ internal sealed class SampleKeyBindings
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	/// <param name="shortcutText">The shortcut as typed, for example <c>Control+Shift+C</c>.</param>
 	/// <param name="takeOver">Whether the shortcut may take a chord over from another command, which the user confirmed.</param>
-	internal string Rebind(string commandId, string shortcutText, bool takeOver = false) =>
-		KeyChord.TryParse(shortcutText, out KeyChord chord) ? Rebind(commandId, chord, takeOver) : $"'{shortcutText}' is not a valid shortcut";
+	internal Task<string> RebindAsync(string commandId, string shortcutText, bool takeOver = false) =>
+		KeyChord.TryParse(shortcutText, out KeyChord chord)
+			? RebindAsync(commandId, chord, takeOver)
+			: Task.FromResult($"'{shortcutText}' is not a valid shortcut");
 
 	/// <summary>Binds a command to a chord, such as one recorded from a key press, and describes what happened.</summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	/// <param name="chord">The chord the command takes in place of its bindings.</param>
 	/// <param name="takeOver">Whether the chord may be taken over from another command, which the user confirmed.</param>
-	internal string Rebind(string commandId, KeyChord chord, bool takeOver = false)
+	internal async Task<string> RebindAsync(string commandId, KeyChord chord, bool takeOver = false)
 	{
 		if (DeclineRejected("The shortcut was not applied.") is { } declined)
 			return declined;
@@ -148,7 +155,7 @@ internal sealed class SampleKeyBindings
 		KeyBindingOutcome outcome = _service.Validate(commandId, [chord], policy);
 
 		if (outcome == KeyBindingOutcome.Succeeded)
-			outcome = _service.Apply(commandId, [chord], policy);
+			outcome = await _service.ApplyAsync(commandId, [chord], policy);
 
 		return outcome == KeyBindingOutcome.Succeeded
 			? $"{commandId} is bound to {_service.GetDisplayText(commandId)}"
@@ -156,12 +163,13 @@ internal sealed class SampleKeyBindings
 	}
 
 	/// <summary>Gives a command its default bindings again, and describes what happened.</summary>
-	internal string Reset(string commandId) =>
-		DeclineRejected("The shortcuts were not reset.") ?? Describe(_service.Reset(commandId), $"{commandId} has its default shortcut again");
+	internal async Task<string> ResetAsync(string commandId) =>
+		DeclineRejected("The shortcuts were not reset.")
+		?? Describe(await _service.ResetAsync(commandId), $"{commandId} has its default shortcut again");
 
 	/// <summary>Gives every command its default bindings again, and describes what happened.</summary>
-	internal string ResetAll() =>
-		DeclineRejected("The shortcuts were not reset.") ?? Describe(_service.ResetAll(), "Every command has its default shortcut again");
+	internal async Task<string> ResetAllAsync() =>
+		DeclineRejected("The shortcuts were not reset.") ?? Describe(await _service.ResetAllAsync(), "Every command has its default shortcut again");
 
 	private static string Describe(KeyBindingOutcome outcome, string success) =>
 		outcome == KeyBindingOutcome.Succeeded ? success : $"The shortcuts were not reset: {outcome}";

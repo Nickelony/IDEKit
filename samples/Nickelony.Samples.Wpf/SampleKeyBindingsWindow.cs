@@ -50,10 +50,10 @@ internal sealed class SampleKeyBindingsWindow : Window
 
 		var buttons = new WrapPanel { Margin = new Thickness(left: 0, top: 8, right: 0, bottom: 0) };
 
-		buttons.Children.Add(CreateButton("_Apply", () => Apply(takeOver: false)));
-		buttons.Children.Add(CreateButton("_Take over", () => Apply(takeOver: true)));
-		buttons.Children.Add(CreateButton("_Reset", () => Run(id => _workbench.Commands.KeyBindings.Reset(id))));
-		buttons.Children.Add(CreateButton("Reset a_ll", () => Show(_workbench.Commands.KeyBindings.ResetAll())));
+		buttons.Children.Add(CreateButton("_Apply", () => ApplyAsync(takeOver: false)));
+		buttons.Children.Add(CreateButton("_Take over", () => ApplyAsync(takeOver: true)));
+		buttons.Children.Add(CreateButton("_Reset", () => RunAsync(id => _workbench.Commands.KeyBindings.ResetAsync(id))));
+		buttons.Children.Add(CreateButton("Reset a_ll", async () => Show(await _workbench.Commands.KeyBindings.ResetAllAsync())));
 
 		var layout = new StackPanel { Margin = new Thickness(14) };
 
@@ -75,7 +75,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 		ShowCommands();
 	}
 
-	private static Button CreateButton(string caption, Action execute)
+	private static Button CreateButton(string caption, Func<Task> execute)
 	{
 		var button = new Button
 		{
@@ -84,7 +84,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 			Padding = new Thickness(left: 8, top: 2, right: 8, bottom: 2),
 		};
 
-		button.Click += (_, _) => execute();
+		button.Click += async (_, _) => await execute();
 
 		return button;
 	}
@@ -117,7 +117,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 		_commands.SelectedIndex = selected;
 	}
 
-	private void Apply(bool takeOver)
+	private async Task ApplyAsync(bool takeOver)
 	{
 		if (_recorded is not { } stroke)
 		{
@@ -125,13 +125,13 @@ internal sealed class SampleKeyBindingsWindow : Window
 			return;
 		}
 
-		Run(id => _workbench.Commands.KeyBindings.Rebind(id, stroke, takeOver));
+		await RunAsync(id => _workbench.Commands.KeyBindings.RebindAsync(id, stroke, takeOver));
 	}
 
-	private void Run(Func<string, string> action)
+	private async Task RunAsync(Func<string, Task<string>> action)
 	{
 		if (_commands.SelectedItem is DockPanel { Tag: string commandId })
-			Show(action(commandId));
+			Show(await action(commandId));
 		else
 			Show("Select a command first");
 	}

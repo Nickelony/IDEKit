@@ -391,17 +391,15 @@ public sealed class SampleWindowTests
 		await SampleTestHost.RunWindowAsync(
 			directory,
 
-			window =>
+			async window =>
 			{
 				SampleKeyBindings keys = window.Workbench.Commands.KeyBindings;
 				string before = keys.GetDisplayText(SampleCommandIds.FindNext);
 
-				window.Workbench.Commands.KeyBindings.Rebind(SampleCommandIds.FindNext, "Control+Shift+G");
+				await window.Workbench.Commands.KeyBindings.RebindAsync(SampleCommandIds.FindNext, "Control+Shift+G");
 
 				Assert.AreNotEqual(before, keys.GetDisplayText(SampleCommandIds.FindNext));
 				Assert.IsTrue(File.Exists(Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName)));
-
-				return Task.CompletedTask;
 			}
 		);
 	}

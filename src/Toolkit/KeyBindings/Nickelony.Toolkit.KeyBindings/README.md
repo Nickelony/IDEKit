@@ -29,7 +29,7 @@ var catalog = new KeyBindingCatalog(
         new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 ]);
 
-var service = new KeyBindingService(catalog, new MemoryOverridesStore());
+KeyBindingService service = await KeyBindingService.CreateAsync(catalog, new MemoryOverridesStore());
 
 var dispatcher = new KeyBindingDispatcher(
     service,
@@ -52,12 +52,12 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
 {
     private KeyBindingOverrides _overrides = new();
 
-    public KeyBindingOverrides Load() => _overrides;
+    public Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(_overrides);
 
-    public bool Save(KeyBindingOverrides snapshot)
+    public Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
     {
         _overrides = snapshot;
-        return true;
+        return Task.FromResult(true);
     }
 }
 ```

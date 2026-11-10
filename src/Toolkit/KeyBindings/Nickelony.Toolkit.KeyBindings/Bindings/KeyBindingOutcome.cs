@@ -41,4 +41,7 @@ public enum KeyBindingOutcome
 
 	/// <summary>The overrides store rejected the snapshot; no runtime state was changed.</summary>
 	PersistenceFailed = 8,
+
+	/// <summary>The caller canceled the operation before it changed any state.</summary>
+	Canceled = 9,
 }

@@ -219,7 +219,7 @@ public partial class KeyBindingServiceTests
 
 	/// <summary>Pins the enum contract: <see cref="KeyBindingOutcome.Unknown"/> is the zero value, and no operation returns it.</summary>
 	[TestMethod]
-	public void Operations_NeverReturnUnknown()
+	public async Task Operations_NeverReturnUnknown()
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control)));
 		KeyBindingService failingStore = CreateService(null, _ => false);
@@ -229,19 +229,20 @@ public partial class KeyBindingServiceTests
 		List<KeyBindingOutcome> outcomes =
 		[
 			service.Validate(TestCommand.Save, [stroke]),
-			service.Apply(TestCommand.Save, [stroke]),
-			service.Reset(TestCommand.Save),
-			service.ResetAll(),
+			await service.ApplyAsync(TestCommand.Save, [stroke]),
+			await service.ResetAsync(TestCommand.Save),
+			await service.ResetAllAsync(),
 			service.Validate(TestCommand.None, [stroke]),
-			service.Apply(TestCommand.None, [stroke]),
+			await service.ApplyAsync(TestCommand.None, [stroke]),
 			service.Validate(TestCommand.Exit, [stroke]),
-			service.Apply(TestCommand.Exit, [stroke]),
+			await service.ApplyAsync(TestCommand.Exit, [stroke]),
 			service.Validate(TestCommand.Redo, [stroke]),
-			service.Apply(TestCommand.Redo, [stroke]),
+			await service.ApplyAsync(TestCommand.Redo, [stroke]),
 			service.Validate(TestCommand.Save, [stroke, stroke]),
-			service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.Z, KeyModifiers.Control)]),
-			CreateChordService().Apply(TestCommand.Build, [new KeyStroke(KeyCode.K, KeyModifiers.Control)]),
-			failingStore.Apply(TestCommand.Save, [stroke]),
+			await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.Z, KeyModifiers.Control)]),
+			await CreateChordService().ApplyAsync(TestCommand.Build, [new KeyStroke(KeyCode.K, KeyModifiers.Control)]),
+			await failingStore.ApplyAsync(TestCommand.Save, [stroke]),
+			await service.ApplyAsync(TestCommand.Save, [stroke], cancellationToken: new CancellationToken(canceled: true)),
 		];
 
 		// Pinning the enum's zero value is part of the public contract, so the constant comparison is the

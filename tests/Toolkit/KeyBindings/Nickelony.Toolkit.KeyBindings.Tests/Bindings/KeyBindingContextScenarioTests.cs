@@ -336,11 +336,11 @@ public sealed class KeyBindingContextScenarioTests
 	// ---- Mutation ----
 
 	[TestMethod]
-	public void Apply_ReplaceOverAnAlwaysActiveDefault_ShadowsItOnlyInTheProposingContext()
+	public async Task Apply_ReplaceOverAnAlwaysActiveDefault_ShadowsItOnlyInTheProposingContext()
 	{
 		KeyBindingService service = CreateService(catalog: CreateTwoContextCatalog());
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [s_undoStroke], KeyBindingConflictPolicy.Replace));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Find, [s_undoStroke], KeyBindingConflictPolicy.Replace));
 
 		// Control+Z resolves to Find in the texture context and still to Undo in every other context.
 		Assert.IsTrue(service.TryGetCommandId(s_undoStroke, TextureContext, out string? textureCommand));
@@ -357,7 +357,7 @@ public sealed class KeyBindingContextScenarioTests
 	}
 
 	[TestMethod]
-	public void Apply_ContextScopedOverride_RoundTripsThroughTheSnapshot()
+	public async Task Apply_ContextScopedOverride_RoundTripsThroughTheSnapshot()
 	{
 		KeyBindingOverrides? saved = null;
 
@@ -373,7 +373,7 @@ public sealed class KeyBindingContextScenarioTests
 			catalog: CreateTwoContextCatalog()
 		);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [s_saveStroke]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Find, [s_saveStroke]));
 
 		Assert.IsNotNull(saved);
 
@@ -388,14 +388,14 @@ public sealed class KeyBindingContextScenarioTests
 	}
 
 	[TestMethod]
-	public void Reset_ContextScopedOverride_FallsBackToTheCatalogDefault()
+	public async Task Reset_ContextScopedOverride_FallsBackToTheCatalogDefault()
 	{
 		KeyBindingService service = CreateService(
 			CreateOverrides(nameof(TestCommand.Find), ("S", (int)KeyModifiers.Control)),
 			catalog: CreateTwoContextCatalog()
 		);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Find));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.Find));
 
 		Assert.IsTrue(service.TryGetCommandId(s_findStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);

@@ -1787,10 +1787,10 @@ nothing by hand.
 **P3 · feature**
 
 The rebuild is private, so a host that watches its settings document must reconstruct the service (losing `BindingsChanged` subscribers) or
-replay `ResetAll`-plus-`Apply`. Add a `Reload()` that re-reads `IKeyBindingOverrideStore.Load()`, validates, publishes atomically and
+replay `ResetAll`-plus-`Apply`. Add a `ReloadAsync()` that re-reads `IKeyBindingOverrideStore.LoadAsync()`, validates, publishes atomically and
 raises the event. It goes on `KeyBindingService`, and on `IKeyBindingService`, which hosts implement, only as a default member.
 
-Done when `Reload()` re-reads the store, publishes atomically and raises `BindingsChanged`, covered by a test.
+Done when `ReloadAsync()` re-reads the store, publishes atomically and raises `BindingsChanged`, covered by a test.
 
 ### KEYS-4 - Additive binding helpers
 **P3 · feature**
@@ -2061,7 +2061,7 @@ members below next, and each is additive, so none waits for a breaking change:
   `BookmarkWorkspaceStore` for the document identifiers.
 - **A synchronous path.** `BookmarkWorkspaceStore` and the sidecar file system block on `GetAwaiter().GetResult()`
   because `IBookmarkStore` is synchronous. Add `Write`, `Read` and `Update` overloads to `WorkspaceStateStore` and a
-  `Write` to `AtomicFileWriter`. The file-backed stores of SET-1 need this synchronous write.
+  `Write` to `AtomicFileWriter`.
 - **A prefix rename.** A folder rename moves the bookmarks by one `TryRename` per file, and each call reads, decodes and
   may publish `bookmarks.json`. Add a default interface member `TryRenameFolder(oldFolderId, newFolderId)` to
   `IBookmarkStore` that `BookmarkWorkspaceStore` overrides with one publish.
@@ -2122,13 +2122,12 @@ Done when `QuickPick.Files` lists the same files through the leaf, a test in the
 
 Every host writes the same store by hand: read a JSON file, apply defaults, keep a file that does not parse,
 and write it back. The samples do it three times (`SampleSettings`, `JsonKeyBindingOverrideStore` and
-`JsonQuickPickRecentStore`). The key-binding store blocks on `AtomicFileWriter.WriteAsync` because
-`IKeyBindingOverrideStore.Save` is synchronous, and the recent-items store writes with `File.WriteAllText`,
-which can leave a torn file. Add `Nickelony.Toolkit.Settings` over `AtomicFiles`, `LocalPaths` and
+`JsonQuickPickRecentStore`). The recent-items store writes with `File.WriteAllTextAsync`, which can leave a
+torn file. Add `Nickelony.Toolkit.Settings` over `AtomicFiles`, `LocalPaths` and
 `AsyncCoordination`: a `JsonDocumentStore<T>` over a path and a `JsonTypeInfo<T>`, with defaults and a
 normalize step. `Load` reports read, missing or rejected with a reason, and a rejected file is never
 overwritten. Add `Save` and `SaveAsync`, a current value and a `Reload` that raises `Changed`. Add adapters
-for `IKeyBindingOverrideStore` and `IQuickPickRecentStore`; they need the synchronous write of STATE-1. The
+for `IKeyBindingOverrideStore` and `IQuickPickRecentStore`. The
 in-box `System.Text.Json` is enough; generating a schema from the settings type would need the newer package
 that only `Commands` may reference. Additive.
 
@@ -2429,15 +2428,6 @@ with a reason beyond placement, because the family rule already places these pac
 
 Done when the packages carry the new ids and the old ids are retired through the retirement route of the
 evolution policy.
-
-### V2-5 - Asynchronous stores for key bindings and recent items
-**P4 · design**
-
-`IKeyBindingOverrideStore.Save` and `IQuickPickRecentStore.Save` are synchronous. A synchronous abstract
-member cannot leave an interface in a minor release. A `SaveAsync` default member is additive; removing the
-synchronous member waits for a major version.
-
-Done when both interfaces hold only asynchronous members and the services await them.
 
 ### V2-6 - A diff and merge package
 **P4 · design**

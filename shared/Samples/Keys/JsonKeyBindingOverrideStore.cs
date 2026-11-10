@@ -29,7 +29,22 @@ internal sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <param name="reason">Why the service refused the overrides.</param>
 	internal void Reject(string reason) => RejectionReason = reason;
 
-	public KeyBindingOverrides Load()
+	// The sample reads the small file in one step, so the load is complete when it returns; a store with a slow medium awaits here instead.
+	public Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(Load());
+
+	public async Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
+	{
+		if (RejectionReason is not null)
+			return false;
+
+		byte[] content = JsonSerializer.SerializeToUtf8Bytes(snapshot, s_writeOptions);
+
+		AtomicWriteResult result = await s_writer.WriteAsync(_path, content, cancellationToken: cancellationToken);
+
+		return result.Outcome is AtomicWriteOutcome.Written;
+	}
+
+	private KeyBindingOverrides Load()
 	{
 		if (RejectionReason is not null || !File.Exists(_path))
 			return new KeyBindingOverrides();
@@ -47,17 +62,5 @@ internal sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 		}
 
 		return new KeyBindingOverrides();
-	}
-
-	public bool Save(KeyBindingOverrides snapshot)
-	{
-		if (RejectionReason is not null)
-			return false;
-
-		byte[] content = JsonSerializer.SerializeToUtf8Bytes(snapshot, s_writeOptions);
-
-		// The service saves synchronously. The writer awaits with ConfigureAwait(false) throughout, so blocking on it from a thread that owns
-		// a synchronization context cannot deadlock.
-		return s_writer.WriteAsync(_path, content).GetAwaiter().GetResult().Outcome is AtomicWriteOutcome.Written;
 	}
 }

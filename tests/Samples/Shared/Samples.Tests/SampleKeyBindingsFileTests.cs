@@ -64,16 +64,16 @@ public sealed class SampleKeyBindingsFileTests
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
 
-			workbench =>
+			async workbench =>
 			{
 				SampleKeyBindings keys = workbench.Commands.KeyBindings;
 				string before = keys.GetDisplayText(SampleCommandIds.FindNext);
 
 				string[] answers =
 				[
-					keys.Rebind(SampleCommandIds.FindNext, "Control+Shift+G"),
-					keys.Reset(SampleCommandIds.FindNext),
-					keys.ResetAll(),
+					await keys.RebindAsync(SampleCommandIds.FindNext, "Control+Shift+G"),
+					await keys.ResetAsync(SampleCommandIds.FindNext),
+					await keys.ResetAllAsync(),
 				];
 
 				Assert.AreEqual(before, keys.GetDisplayText(SampleCommandIds.FindNext), "A refused rebinding changes no shortcut.");
@@ -88,14 +88,12 @@ public sealed class SampleKeyBindingsFileTests
 						$"The answer does not give the reason '{reason}': {answer}"
 					);
 				}
-
-				return Task.CompletedTask;
 			}
 		);
 	}
 
 	[TestMethod]
-	public void Save_ReplacesTheFileWholeInsteadOfRewritingItInPlace()
+	public async Task Save_ReplacesTheFileWholeInsteadOfRewritingItInPlace()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
@@ -106,7 +104,7 @@ public sealed class SampleKeyBindingsFileTests
 
 		var store = new JsonKeyBindingOverrideStore(path);
 
-		Assert.IsTrue(store.Save(new KeyBindingOverrides()));
+		Assert.IsTrue(await store.SaveAsync(new KeyBindingOverrides(), CancellationToken.None));
 
 		Assert.AreEqual("previous", new StreamReader(reader).ReadToEnd());
 		Assert.Contains("\"version\"", File.ReadAllText(path));
@@ -123,13 +121,11 @@ public sealed class SampleKeyBindingsFileTests
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
 
-			workbench =>
+			async workbench =>
 			{
 				Assert.IsNull(workbench.Commands.KeyBindings.RejectionNotice);
-				Assert.Contains("is bound to", workbench.Commands.KeyBindings.Rebind(SampleCommandIds.FindNext, "Control+Shift+G"));
+				Assert.Contains("is bound to", await workbench.Commands.KeyBindings.RebindAsync(SampleCommandIds.FindNext, "Control+Shift+G"));
 				Assert.Contains(SampleCommandIds.FindNext, File.ReadAllText(path));
-
-				return Task.CompletedTask;
 			}
 		);
 	}

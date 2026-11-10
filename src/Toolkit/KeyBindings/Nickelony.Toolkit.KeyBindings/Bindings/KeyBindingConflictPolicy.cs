@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// Controls how <see cref="IKeyBindingService.Apply"/> and <see cref="IKeyBindingService.Validate"/> treat key chords that are currently assigned
-/// to other commands.
+/// Controls how <see cref="IKeyBindingService.ApplyAsync"/> and <see cref="IKeyBindingService.Validate"/> treat key chords that are currently
+/// assigned to other commands.
 /// </summary>
 /// <remarks>
 /// The enum can grow as the service learns another way to treat a conflict, so a host that switches over it keeps a default branch.

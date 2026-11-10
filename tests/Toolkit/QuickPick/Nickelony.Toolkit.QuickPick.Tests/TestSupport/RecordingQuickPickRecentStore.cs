@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
-/// <summary>A recent store that keeps its document in memory and records every save, so a test reads what the controller persisted.</summary>
+/// <summary>
+/// A recent store that keeps its document in memory, records every save and completes every call at once, so a test reads what the controller
+/// persisted.
+/// </summary>
 internal sealed class RecordingQuickPickRecentStore(IReadOnlyDictionary<string, IReadOnlyList<string>>? initial = null) : IQuickPickRecentStore
 {
 	/// <summary>The documents the controller saved, in order.</summary>
@@ -12,13 +15,13 @@ internal sealed class RecordingQuickPickRecentStore(IReadOnlyDictionary<string, 
 	/// <summary>The keys of a mode in the last saved document, or of the initial document before any save.</summary>
 	public IReadOnlyList<string> KeysOf(string prefix) => Document.TryGetValue(prefix, out IReadOnlyList<string>? keys) ? keys : [];
 
-	public IReadOnlyDictionary<string, IReadOnlyList<string>> Load() => Document;
+	public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(Document);
 
-	public bool Save(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
+	public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
 	{
 		Saves.Add(keysByPrefix);
 		Document = keysByPrefix;
 
-		return true;
+		return Task.FromResult(true);
 	}
 }

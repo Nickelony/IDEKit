@@ -14,8 +14,8 @@ Nickelony.Toolkit.QuickPick.IQuickPickProvider.Preview(Nickelony.Toolkit.QuickPi
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.QueryDebounceDelay.get -> System.TimeSpan?
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.RecentGroup.get -> Nickelony.Toolkit.QuickPick.QuickPickGroup?
 Nickelony.Toolkit.QuickPick.IQuickPickRecentStore
-Nickelony.Toolkit.QuickPick.IQuickPickRecentStore.Load() -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>!
-Nickelony.Toolkit.QuickPick.IQuickPickRecentStore.Save(System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! keysByPrefix) -> bool
+Nickelony.Toolkit.QuickPick.IQuickPickRecentStore.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>!>!
+Nickelony.Toolkit.QuickPick.IQuickPickRecentStore.SaveAsync(System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! keysByPrefix, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.QuickPick.LineColumnQuery
 Nickelony.Toolkit.QuickPick.LineColumnQuery.Column.get -> int?
 Nickelony.Toolkit.QuickPick.LineColumnQuery.Column.init -> void

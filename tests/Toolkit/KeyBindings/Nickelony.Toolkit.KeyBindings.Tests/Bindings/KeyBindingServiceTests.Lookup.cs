@@ -92,14 +92,14 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void GetBindings_AfterAnApply_ReturnsTheNewBindingsAndLeavesAnEarlierListUnchanged()
+	public async Task GetBindings_AfterAnApply_ReturnsTheNewBindingsAndLeavesAnEarlierListUnchanged()
 	{
 		KeyBindingService service = CreateService();
 		IReadOnlyList<KeyChord> before = service.GetBindings(TestCommand.Save);
 
 		var replacement = new KeyStroke(KeyCode.X, KeyModifiers.Control);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [replacement]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [replacement]));
 
 		IReadOnlyList<KeyChord> after = service.GetBindings(TestCommand.Save);
 
@@ -112,7 +112,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_FormatterStateReachesEveryCommandAtTheNextCommitOnly()
+	public async Task GetDisplayText_FormatterStateReachesEveryCommandAtTheNextCommitOnly()
 	{
 		var formatter = new SuffixFormatter();
 		KeyBindingService service = CreateService(displayTextFormatter: formatter);
@@ -125,7 +125,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual("Control+Z", service.GetDisplayText(TestCommand.Undo));
 
 		// A commit that touches another command formats every command, so the formatter's outside state reaches them all.
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
 
 		Assert.AreEqual("Control+Z!", service.GetDisplayText(TestCommand.Undo));
 		Assert.AreEqual("Control+X!", service.GetDisplayText(TestCommand.Save));
@@ -155,16 +155,16 @@ public partial class KeyBindingServiceTests
 	/// showing the old chord after an <c>Apply</c> and would not return to the default after a <c>Reset</c>.
 	/// </summary>
 	[TestMethod]
-	public void GetDisplayText_AfterApplyAndReset_TracksTheCurrentBindings()
+	public async Task GetDisplayText_AfterApplyAndReset_TracksTheCurrentBindings()
 	{
 		KeyBindingService service = CreateService();
 
 		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
 		Assert.AreEqual("Control+X", service.GetDisplayText(TestCommand.Save));
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Save));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.Save));
 		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
 	}
 

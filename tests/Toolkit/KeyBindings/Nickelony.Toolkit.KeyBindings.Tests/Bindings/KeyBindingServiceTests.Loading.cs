@@ -177,7 +177,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Constructor_UnknownCommandId_LogsAndPreservesTheEntry()
+	public async Task Constructor_UnknownCommandId_LogsAndPreservesTheEntry()
 	{
 		var logger = new RecordingLogger();
 
@@ -198,7 +198,7 @@ public partial class KeyBindingServiceTests
 
 		AssertSingleWarning(logger, 4005, "editor.unknown");
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 		Assert.IsNotNull(saved);
 		Assert.HasCount(2, saved.Entries);

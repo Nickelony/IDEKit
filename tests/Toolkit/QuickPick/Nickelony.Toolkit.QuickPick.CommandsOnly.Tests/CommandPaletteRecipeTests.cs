@@ -49,21 +49,24 @@ public sealed class CommandPaletteRecipeTests
 	// The key bindings name the commands by id and know nothing of the commands, so the host joins them by the id.
 	private static KeyBindingService CreateKeyBindings(PrimaryModifierProfile primary, KeyDisplayProfile display)
 	{
-		return new(
-			new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					PaletteCommand.FormatDocument,
-					KeyBindingRemappingPolicy.Remappable,
-					primary.Stroke(KeyCode.F, KeyModifiers.Shift)
-				),
+		return KeyBindingService
+			.CreateAsync(
+				new KeyBindingCatalog([
+					new KeyBindingDescriptor(
+						PaletteCommand.FormatDocument,
+						KeyBindingRemappingPolicy.Remappable,
+						primary.Stroke(KeyCode.F, KeyModifiers.Shift)
+					),
 
-				new KeyBindingDescriptor(PaletteCommand.SaveFile, KeyBindingRemappingPolicy.Remappable, primary.Stroke(KeyCode.S)),
-				new KeyBindingDescriptor(PaletteCommand.CloseAll, KeyBindingRemappingPolicy.Remappable),
-			]),
+					new KeyBindingDescriptor(PaletteCommand.SaveFile, KeyBindingRemappingPolicy.Remappable, primary.Stroke(KeyCode.S)),
+					new KeyBindingDescriptor(PaletteCommand.CloseAll, KeyBindingRemappingPolicy.Remappable),
+				]),
 
-			new RecordingOverrideStore(),
-			new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(display) }
-		);
+				new RecordingOverrideStore(),
+				new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(display) }
+			)
+			.GetAwaiter()
+			.GetResult();
 	}
 
 	[TestMethod]

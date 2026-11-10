@@ -84,7 +84,7 @@ var catalog = new KeyBindingCatalog(
 		primary.Stroke(KeyCode.S, KeyModifiers.Shift))
 ]);
 
-var service = new KeyBindingService(
+KeyBindingService service = await KeyBindingService.CreateAsync(
 	catalog,
 	overridesStore,
 	new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.ForCurrentPlatform) });
@@ -123,7 +123,7 @@ An override entry replaces its command's catalog defaults; an empty binding list
 command.
 
 An override binding takes precedence over another command's catalog default for the same chord in the override's
-context. The default stays stored but is shadowed until the override is removed, and `Reset` and `ResetAll`
+context. The default stays stored but is shadowed until the override is removed, and `ResetAsync` and `ResetAllAsync`
 remove overrides, which restores it.
 `GetBindings` reports the bindings that currently dispatch to a command, so a shadowed default is omitted
 while its shadowing override exists in that context.
@@ -132,7 +132,7 @@ An override may shadow only a remappable command's default, and the [context rul
 contexts it shadows the default in. A loaded document obeys the same rules, including when a preserved
 entry's command becomes cataloged, so a document can never win a chord the catalog refuses to give it.
 
-The `KeyBindingService` constructor throws `InvalidOperationException` when a loaded document cannot be
+`KeyBindingService.CreateAsync` throws `InvalidOperationException` when a loaded document cannot be
 applied:
 
 - The document has two entries for one command.
@@ -144,7 +144,7 @@ applied:
 A host that lets users hand-edit the document catches the failure and constructs the service again from an empty
 document, so the application still starts with the catalog defaults instead of failing to open.
 
-`Validate` returns the `KeyBindingOutcome` for a proposed binding set without changing state. `Apply` stores
+`Validate` returns the `KeyBindingOutcome` for a proposed binding set without changing state. `ApplyAsync` stores
 the set as an override, persists it through the overrides store, and publishes the rebuilt runtime maps. Under
 the default `KeyBindingConflictPolicy.Reject`, any conflict is refused.
 
@@ -157,7 +157,7 @@ under either policy.
 rebind it, so a loaded override is honored even though a proposal is refused. `HostReserved` commands are
 fully host-owned and additionally ignore every loaded override.
 
-`Reset` removes one command's override and `ResetAll` removes every cataloged command's. Neither takes a
+`ResetAsync` removes one command's override and `ResetAllAsync` removes every cataloged command's. Neither takes a
 conflict policy, but each validates the state it produces:
 
 - A restored default that collides with another command's binding or with a preserved entry is refused as
@@ -216,9 +216,10 @@ The full model, its conflict table, and the rejected alternatives are in the
 ## Persistence
 
 The library never reads or writes files. A host implements `IKeyBindingOverrideStore` and passes it to the
-service: `Load` supplies the initial overrides once, in the constructor, and `Save` receives every committed
-mutation as a snapshot to persist. `Save` is synchronous and runs on the thread that commits the change, so a
-slow store blocks that call.
+service: `LoadAsync` supplies the initial overrides once, when `KeyBindingService.CreateAsync` creates the
+service, and `SaveAsync` receives every committed mutation as a snapshot to persist. Both members are
+asynchronous, so a store can write through a file, a network or a database without blocking the input thread.
+The service runs one mutation at a time, so a store never sees two saves at once and needs no lock of its own.
 
 The service keeps its own copy of the runtime state, so the instances the store returns and receives are
 never mutated by the library, and the file format stays a host decision.
@@ -227,20 +228,20 @@ never mutated by the library, and the file format stays a host decision.
 sealed class SettingsOverridesStore : IKeyBindingOverrideStore
 {
 	// _settings is the host's own settings object.
-	public KeyBindingOverrides Load()
-		=> _settings.KeyBindings ??= new KeyBindingOverrides();
+	public Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken)
+		=> Task.FromResult(_settings.KeyBindings ??= new KeyBindingOverrides());
 
-	public bool Save(KeyBindingOverrides snapshot)
+	public async Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
 	{
 		_settings.KeyBindings = snapshot;
-		return _settings.TrySave();
+		return await _settings.TrySaveAsync(cancellationToken);
 	}
 }
 ```
 
 The model is serialization-ready for both formats with one vocabulary. `KeyBindingOverrides.CurrentVersion`
 is the only schema version this package reads or writes, and a document with any other version is rejected
-rather than tolerated: the `KeyBindingService` constructor throws `NotSupportedException`. The samples below
+rather than tolerated: `KeyBindingService.CreateAsync` throws `NotSupportedException`. The samples below
 show that version as an example value; read it from `CurrentVersion` instead of copying it.
 
 XML uses the `Version` attribute, `<Command>` elements, `<Binding>` elements that hold one or more
@@ -298,13 +299,14 @@ the package rule that a public payload collection is typed `IReadOnlyList<T>`. A
 numeric `Modifiers`. The entry types live in the `Nickelony.Toolkit.KeyBindings.OverrideEntries` namespace, which code
 that reads or edits an entry imports.
 
-`Apply`, `Reset`, and `ResetAll` call `Save` before they publish the rebuilt maps, so the next key-down uses
-the new bindings. When `Save` returns `false`, the call returns `KeyBindingOutcome.PersistenceFailed` and
-publishes nothing.
+`ApplyAsync`, `ResetAsync`, and `ResetAllAsync` await `SaveAsync` before they publish the rebuilt maps, so the next
+key-down uses the new bindings. When `SaveAsync` returns `false`, the call returns
+`KeyBindingOutcome.PersistenceFailed` and publishes nothing. A canceled token ends the call as
+`KeyBindingOutcome.Canceled`, also when the store throws `OperationCanceledException`, and changes nothing.
 
 The service persists before it publishes, so a store that writes the snapshot and then throws leaves the
 persisted document ahead of the runtime state; that divergence is not repaired and is reconciled the next
-time the service is constructed. A store that must not diverge makes `Save` atomic and reports failure by
+time the service is created. A store that must not diverge makes `SaveAsync` atomic and reports failure by
 returning `false`.
 
 ## Display text
@@ -368,9 +370,9 @@ private void OnShortcutTyped(IKeyBindingService service, string commandId, strin
 
 	// Reject, the default policy, refuses a conflict; Replace takes the chord over, so the host asks first.
 	if (outcome == KeyBindingOutcome.Conflict && ConfirmTakeOver())
-		outcome = service.Apply(commandId, [chord], KeyBindingConflictPolicy.Replace);
+		outcome = await service.ApplyAsync(commandId, [chord], KeyBindingConflictPolicy.Replace);
 	else if (outcome == KeyBindingOutcome.Succeeded)
-		outcome = service.Apply(commandId, [chord]);
+		outcome = await service.ApplyAsync(commandId, [chord]);
 
 	if (outcome != KeyBindingOutcome.Succeeded)
 		ShowError($"The shortcut was not applied: {outcome}.");
@@ -384,15 +386,18 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 }
 ```
 
-- `Validate` changes nothing, and a `Succeeded` outcome means the proposal passes the checks `Apply` makes
-  before it persists; `Apply` can still return `PersistenceFailed`. A rejection under `Reject` does not say
+- `Validate` changes nothing, and a `Succeeded` outcome means the proposal passes the checks `ApplyAsync` makes
+  before it persists; `ApplyAsync` can still return `PersistenceFailed`. A rejection under `Reject` does not say
   whether `Replace` would accept it.
-- `Apply`, `Reset`, and `ResetAll` raise `BindingsChanged` after they publish the new bindings, so
-  `GetDisplayText` returns the new text inside a handler. A `Reset` of a command with no override and a
-  `ResetAll` with no cataloged override to clear change nothing and raise nothing.
+- `ApplyAsync`, `ResetAsync`, and `ResetAllAsync` raise `BindingsChanged` after they publish the new bindings, so
+  `GetDisplayText` returns the new text inside a handler. A `ResetAsync` of a command with no override and a
+  `ResetAllAsync` with no cataloged override to clear change nothing and raise nothing.
+- A mutation continues on the thread that completes the store's task, and raises `BindingsChanged` there. A store
+  that awaits on the caller's context completes on it; a store that completes on the thread pool raises the event
+  on the thread pool, so a handler that touches the UI marshals first.
 - `BindingsChangedEventArgs.CommandId` names the command the call targeted.
-- `AffectsAllCommands` is `true` after a `ResetAll`, and after an `Apply` or a `Reset` that leaves another command
-  with different bindings: an `Apply` under `Replace` that took its chord, or a `Reset` or narrowing `Apply` that
+- `AffectsAllCommands` is `true` after a `ResetAllAsync`, and after an `ApplyAsync` or a `ResetAsync` that leaves another command
+  with different bindings: an `ApplyAsync` under `Replace` that took its chord, or a `ResetAsync` or narrowing `ApplyAsync` that
   gives a command back a default the override had shadowed.
 - `CommandId` is `null` when `AffectsAllCommands` is `true`, so read `CommandId` only when `AffectsAllCommands` is
   `false`.
@@ -427,10 +432,10 @@ The pieces connect in this order, and each one takes the one before it:
 
 1. A `KeyBindingCatalog` holds one `KeyBindingDescriptor` per command, with its default
    bindings.
-2. An `IKeyBindingOverrideStore` supplies the saved overrides. The service calls `Load` once, in its
-   constructor, and calls `Save` for each committed change.
-3. `KeyBindingService` takes the catalog, the store, and optional `KeyBindingServiceOptions`.
-   It answers lookups and runs `Apply`, `Reset`, and `ResetAll`.
+2. An `IKeyBindingOverrideStore` supplies the saved overrides. The service calls `LoadAsync` once, when it is
+   created, and calls `SaveAsync` for each committed change.
+3. `KeyBindingService.CreateAsync` takes the catalog, the store, and optional `KeyBindingServiceOptions`.
+   The service answers lookups and runs `ApplyAsync`, `ResetAsync`, and `ResetAllAsync`.
 4. `KeyBindingDispatcher` takes the service (any `IKeyBindingResolver`) and a
    `KeyBindingDispatcherHooks` that holds the `CanRunCommand` and `RunCommand` callbacks, each of which
    receives the id of a command.
@@ -443,13 +448,18 @@ sealed class EditorHost
 	// CanRun, Run, and the _editor field belong to the host.
 	private readonly KeyBindingDispatcher _dispatcher;
 
-	public EditorHost(
+	public static async Task<EditorHost> CreateAsync(
 		IReadOnlyList<KeyBindingDescriptor> descriptors,
 		IKeyBindingOverrideStore overridesStore)
 	{
 		var catalog = new KeyBindingCatalog(descriptors);
-		var service = new KeyBindingService(catalog, overridesStore);
+		KeyBindingService service = await KeyBindingService.CreateAsync(catalog, overridesStore);
 
+		return new EditorHost(service);
+	}
+
+	private EditorHost(KeyBindingService service)
+	{
 		_dispatcher = new KeyBindingDispatcher(
 			service,
 			new KeyBindingDispatcherHooks(CanRun, Run));
@@ -616,7 +626,7 @@ var catalog = new KeyBindingCatalog(
 		new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 ]);
 
-var service = new KeyBindingService(catalog, overridesStore);
+KeyBindingService service = await KeyBindingService.CreateAsync(catalog, overridesStore);
 
 var dispatcher = new KeyBindingDispatcher(
 	service,
@@ -675,14 +685,14 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   lower dispatcher's own binding of the stroke.
 - The predicate can run for several commands on one stroke, because the dispatcher asks each command under a
   prefix until one passes. Keep it cheap and free of side effects.
-- Call `Apply`, `Reset`, and `ResetAll` from one owning thread, typically the host's input thread. The
-  remarks of [`IKeyBindingService`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
+- Await `ApplyAsync`, `ResetAsync`, and `ResetAllAsync`; the service runs overlapping calls one at a time, in the
+  order they arrive. The remarks of [`IKeyBindingService`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
   state what a mutation publishes, when it raises `BindingsChanged`, and which malformed calls throw instead
   of returning a `KeyBindingOutcome`.
 
 ## Logging
 
-The `logger` parameter of the `KeyBindingService` constructor accepts an optional
+The `logger` parameter of `KeyBindingService.CreateAsync` accepts an optional
 `Microsoft.Extensions.Logging.ILogger`; diagnostics are discarded when none is supplied. The package takes its event ids from its block of the [log event
 ids](ArchitectureGuide.md#log-event-ids) registry, and each message declares its id and text on the
 `LoggerMessage` attribute that produces it, in `KeyBindingMapBuilder`, `KeyBindingOverrideCodec` and

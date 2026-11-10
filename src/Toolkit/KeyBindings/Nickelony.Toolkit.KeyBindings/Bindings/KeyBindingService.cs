@@ -10,10 +10,15 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// <para>
 /// The contract lives on <see cref="IKeyBindingService"/>. This implementation owns the runtime state; an internal builder constructs the maps
-/// and an internal detector analyzes proposals. The overrides store is read once, in the constructor, and each committed mutation persists a snapshot
-/// before it publishes the rebuilt maps.
+/// and an internal detector analyzes proposals. <see cref="CreateAsync"/> reads the overrides store once, and each committed mutation persists
+/// a snapshot before it publishes the rebuilt maps. Mutations run one at a time, in the order they acquire the service.
 /// </para>
 /// </remarks>
+[SuppressMessage(
+	"Design",
+	"CA1001:Types that own disposable fields should be disposable",
+	Justification = "The mutation gate is never disposed on purpose; a mutation still waiting on it must not fault with an ObjectDisposedException."
+)]
 public sealed partial class KeyBindingService : IKeyBindingService
 {
 	[LoggerMessage(
@@ -31,26 +36,30 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	private readonly KeyBindingMapBuilder _mapBuilder;
 	private readonly KeyBindingConflictDetector _conflictDetector;
 	private readonly KeyBindingOverrideCodec _overrideCodec;
+	private readonly SemaphoreSlim _mutationGate = new(1, 1);
 
 	private readonly FrozenSet<string> _catalogCommandIds;
 	private readonly FrozenSet<string> _contexts;
 
 	// The applied overrides are swapped as one immutable snapshot, like _published, so a reader sees a whole value of each, never a
 	// half-built one. The two fields are swapped one after the other, so a Validate that overlaps a commit can pair the maps of one
-	// state with the overrides of the other; mutations come from one owning thread, and a reader on another thread gets an advisory answer.
+	// state with the overrides of the other; mutations run one at a time, and a reader that overlaps one gets an advisory answer.
 	private volatile KeyBindingOverrides _appliedOverrides;
 
 	private volatile PublishedSnapshot _published;
 
+	/// <summary>Loads the overrides from the store and creates the service over them.</summary>
 	/// <param name="catalog">The catalog that supplies descriptors and default bindings.</param>
 	/// <param name="overridesStore">
 	/// The store that supplies the initial overrides and persists every committed mutation.
-	/// Its <see cref="IKeyBindingOverrideStore.Load"/> is called once, in the constructor.
+	/// Its <see cref="IKeyBindingOverrideStore.LoadAsync"/> is called once, by this method.
 	/// </param>
 	/// <param name="options">The optional display-text formatter for the service.</param>
 	/// <param name="logger">
 	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries; <see langword="null"/> discards them.
 	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the load.</param>
+	/// <returns>The service, with the loaded overrides applied.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="catalog"/> or <paramref name="overridesStore"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// The store returned <see langword="null"/>, or its overrides contain a <see langword="null"/> override list, a <see langword="null"/> entry,
@@ -65,24 +74,42 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// a context-scoped default. They also bind the same chord to two commands in co-active contexts, or bind two chords where one is a strict prefix
 	/// of the other in a co-active context.
 	/// </exception>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// Malformed overrides are reported before an unsupported schema version.
+	/// Malformed overrides are reported before an unsupported schema version. A store that throws propagates its exception.
 	/// </remarks>
-	public KeyBindingService(
+	public static async Task<KeyBindingService> CreateAsync(
 		KeyBindingCatalog catalog,
 		IKeyBindingOverrideStore overridesStore,
 		KeyBindingServiceOptions? options = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(catalog);
 		ArgumentNullException.ThrowIfNull(overridesStore);
 
 		KeyBindingOverrides loadedOverrides =
-			overridesStore.Load() ?? throw new ArgumentException("The overrides store must return a non-null instance.", nameof(overridesStore));
+			await overridesStore.LoadAsync(cancellationToken).ConfigureAwait(false)
+			?? throw new ArgumentException("The overrides store must return a non-null instance.", nameof(overridesStore));
 
-		options ??= KeyBindingServiceOptions.Default;
+		return new KeyBindingService(
+			catalog,
+			overridesStore,
+			loadedOverrides,
+			options: options ?? KeyBindingServiceOptions.Default,
+			logger
+		);
+	}
 
+	private KeyBindingService(
+		KeyBindingCatalog catalog,
+		IKeyBindingOverrideStore overridesStore,
+		KeyBindingOverrides loadedOverrides,
+		KeyBindingServiceOptions options,
+		ILogger? logger
+	)
+	{
 		KeyBindingOverrideValidation.ThrowIfMalformed(loadedOverrides, nameof(overridesStore));
 
 		if (loadedOverrides.Version != KeyBindingOverrides.CurrentVersion)
@@ -185,16 +212,17 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		return TryAnalyzeCandidate(candidate, out _, out KeyBindingOutcome candidateOutcome) ? KeyBindingOutcome.Succeeded : candidateOutcome;
 	}
 
-	/// <inheritdoc cref="IKeyBindingService.Apply"/>
+	/// <inheritdoc cref="IKeyBindingService.ApplyAsync"/>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The accepted binding set cannot produce a consistent runtime state.</exception>
-	public KeyBindingOutcome Apply(
+	public Task<KeyBindingOutcome> ApplyAsync(
 		string commandId,
 		IReadOnlyList<KeyChord> bindings,
-		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
+		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject,
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
@@ -202,16 +230,19 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		ValidateProposal(bindings, conflictPolicy);
 
-		KeyBindingOverrides? candidate = PlanApply(commandId, bindings, conflictPolicy, outcome: out KeyBindingOutcome planOutcome);
+		return RunExclusiveAsync(
+			operation: token =>
+			{
+				KeyBindingOverrides? candidate = PlanApply(commandId, bindings, conflictPolicy, outcome: out KeyBindingOutcome planOutcome);
+				return candidate is null ? Task.FromResult(planOutcome) : CommitAsync(candidate, commandId, token);
+			},
 
-		if (candidate is null)
-			return planOutcome;
-
-		return Commit(candidate, commandId);
+			cancellationToken
+		);
 	}
 
 	/// <summary>
-	/// Plans the override state an <see cref="Apply"/>
+	/// Plans the override state an <see cref="ApplyAsync"/>
 	/// or <see cref="IKeyBindingService.Validate(string, System.Collections.Generic.IReadOnlyList{KeyChord}, KeyBindingConflictPolicy)"/>
 	/// operation would produce, or the outcome that refuses the proposal.
 	/// </summary>
@@ -219,8 +250,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// The candidate state, or <see langword="null"/> when the proposal is refused and <paramref name="outcome"/> carries the reason.
 	/// </returns>
 	/// <remarks>
-	/// The conflict analysis and the candidate construction are shared by <see cref="Validate"/> and <see cref="Apply"/>, so a dry
-	/// run cannot disagree with what <see cref="Apply"/> does. The candidate is built from clones, so the runtime state and the overrides store
+	/// The conflict analysis and the candidate construction are shared by <see cref="Validate"/> and <see cref="ApplyAsync"/>, so a dry
+	/// run cannot disagree with what <see cref="ApplyAsync"/> does. The candidate is built from clones, so the runtime state and the overrides store
 	/// never share mutable entries.
 	/// </remarks>
 	private KeyBindingOverrides? PlanApply(
@@ -256,35 +287,76 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		return candidate;
 	}
 
-	/// <inheritdoc cref="IKeyBindingService.Reset"/>
+	/// <inheritdoc cref="IKeyBindingService.ResetAsync"/>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The resulting binding set cannot produce a consistent runtime state.</exception>
-	public KeyBindingOutcome Reset(string commandId)
+	public Task<KeyBindingOutcome> ResetAsync(string commandId, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
 
-		if (!_catalog.TryGetDescriptor(commandId, out KeyBindingDescriptor? descriptor))
-			return KeyBindingOutcome.UnknownCommand;
+		return RunExclusiveAsync(
+			operation: token =>
+			{
+				if (!_catalog.TryGetDescriptor(commandId, out KeyBindingDescriptor? descriptor))
+					return Task.FromResult(KeyBindingOutcome.UnknownCommand);
 
-		if (_appliedOverrides.Find(descriptor.CommandId) is null)
-			return KeyBindingOutcome.Succeeded;
+				if (_appliedOverrides.Find(descriptor.CommandId) is null)
+					return Task.FromResult(KeyBindingOutcome.Succeeded);
 
-		return Commit(_appliedOverrides.CloneWithout(descriptor.CommandId), commandId);
+				return CommitAsync(_appliedOverrides.CloneWithout(descriptor.CommandId), commandId, token);
+			},
+
+			cancellationToken
+		);
 	}
 
-	/// <inheritdoc cref="IKeyBindingService.ResetAll"/>
-	public KeyBindingOutcome ResetAll()
+	/// <inheritdoc cref="IKeyBindingService.ResetAllAsync"/>
+	public Task<KeyBindingOutcome> ResetAllAsync(CancellationToken cancellationToken = default)
 	{
-		// Every cataloged override is already cleared when only preserved entries remain, so nothing is
-		// persisted and the notification is not raised.
-		if (!_appliedOverrides.Entries.Exists(entry => _catalogCommandIds.Contains(entry.CommandId)))
-			return KeyBindingOutcome.Succeeded;
+		return RunExclusiveAsync(
+			operation: token =>
+			{
+				// Every cataloged override is already cleared when only preserved entries remain, so nothing is
+				// persisted and the notification is not raised.
+				if (!_appliedOverrides.Entries.Exists(entry => _catalogCommandIds.Contains(entry.CommandId)))
+					return Task.FromResult(KeyBindingOutcome.Succeeded);
 
-		// Every cataloged override is dropped while entries for commands the catalog does not contain are preserved, as
-		// IKeyBindingService guarantees for every written snapshot.
-		KeyBindingOverrides snapshot = _appliedOverrides.CloneWhere(entry => !_catalogCommandIds.Contains(entry.CommandId));
+				// Every cataloged override is dropped while entries for commands the catalog does not contain are preserved, as
+				// IKeyBindingService guarantees for every written snapshot.
+				KeyBindingOverrides snapshot = _appliedOverrides.CloneWhere(entry => !_catalogCommandIds.Contains(entry.CommandId));
 
-		return Commit(snapshot, commandId: null, targetsAllCommands: true);
+				return CommitAsync(snapshot, commandId: null, cancellationToken: token, targetsAllCommands: true);
+			},
+
+			cancellationToken
+		);
+	}
+
+	/// <summary>
+	/// Runs a mutation once no other mutation runs, or reports <see cref="KeyBindingOutcome.Canceled"/> when the token is canceled first.
+	/// </summary>
+	private async Task<KeyBindingOutcome> RunExclusiveAsync(
+		Func<CancellationToken, Task<KeyBindingOutcome>> operation,
+		CancellationToken cancellationToken
+	)
+	{
+		try
+		{
+			await _mutationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return KeyBindingOutcome.Canceled;
+		}
+
+		try
+		{
+			return await operation(cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			_mutationGate.Release();
+		}
 	}
 
 	private static void ValidateProposal(IReadOnlyList<KeyChord> bindings, KeyBindingConflictPolicy conflictPolicy)
@@ -358,6 +430,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <param name="commandId">
 	/// The id of the command the operation targets; <see langword="null"/> when <paramref name="targetsAllCommands"/> is <see langword="true"/>.
 	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <param name="targetsAllCommands">
 	/// <see langword="true"/> for an operation that targets no single command, so the <see cref="BindingsChanged"/> notification
 	/// always sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>.
@@ -367,9 +440,14 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// that reports failure leaves the applied and published states unchanged. The store receives its own copy of the candidate, and the applied
 	/// state is another copy, so a store that mutates its argument cannot change the runtime state.
 	/// </remarks>
-	private KeyBindingOutcome Commit(KeyBindingOverrides snapshot, string? commandId, bool targetsAllCommands = false)
+	private async Task<KeyBindingOutcome> CommitAsync(
+		KeyBindingOverrides snapshot,
+		string? commandId,
+		CancellationToken cancellationToken,
+		bool targetsAllCommands = false
+	)
 	{
-		// The constructor accepts only CurrentVersion, so stamping it here keeps every persisted snapshot at the current schema version.
+		// The service accepts only CurrentVersion, so stamping it here keeps every persisted snapshot at the current schema version.
 		snapshot.Version = KeyBindingOverrides.CurrentVersion;
 
 		if (!TryAnalyzeCandidate(snapshot, out PublishedSnapshot? maps, out KeyBindingOutcome outcome))
@@ -378,8 +456,15 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		KeyBindingOverrides persisted = snapshot.Clone();
 		PublishedSnapshot published = maps.WithDisplayText(_displayTextFormatter);
 
-		if (!_overridesStore.Save(persisted))
-			return KeyBindingOutcome.PersistenceFailed;
+		try
+		{
+			if (!await _overridesStore.SaveAsync(persisted, cancellationToken).ConfigureAwait(false))
+				return KeyBindingOutcome.PersistenceFailed;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return KeyBindingOutcome.Canceled;
+		}
 
 		bool affectsAllCommands = targetsAllCommands || commandId is null || _published.DiffersForCommandsOtherThan(published, commandId);
 

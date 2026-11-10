@@ -429,7 +429,10 @@ public sealed partial class QuickPickControllerTests
 
 	private sealed class ThrowingRecentStore : IQuickPickRecentStore
 	{
-		public IReadOnlyDictionary<string, IReadOnlyList<string>> Load() => throw new InvalidOperationException("store failed");
-		public bool Save(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix) => throw new InvalidOperationException("store failed");
+		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
+			throw new InvalidOperationException("store failed");
+
+		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken) =>
+			throw new InvalidOperationException("store failed");
 	}
 }

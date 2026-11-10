@@ -2,9 +2,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Carries the data of the <see cref="IKeyBindingService.BindingsChanged"/> notification.</summary>
 /// <remarks>
-/// A change either names one command or reports
-/// that other commands could have changed too, as a <see cref="IKeyBindingService.ResetAll"/> does, and as an <see cref="IKeyBindingService.Apply"/>
-/// or a <see cref="IKeyBindingService.Reset"/> does when another command dispatches different bindings afterwards.
+/// A change either names one command or reports that other commands
+/// could have changed too, as a <see cref="IKeyBindingService.ResetAllAsync"/> does, and as an <see cref="IKeyBindingService.ApplyAsync"/>
+/// or a <see cref="IKeyBindingService.ResetAsync"/> does when another command dispatches different bindings afterwards.
 /// <see cref="AffectsAllCommands"/> distinguishes the two, so a host never infers it from <see cref="CommandId"/>.
 /// </remarks>
 public sealed class BindingsChangedEventArgs : EventArgs
@@ -41,8 +41,8 @@ public sealed class BindingsChangedEventArgs : EventArgs
 
 	/// <summary>Indicates whether commands beyond one named command could have changed.</summary>
 	/// <remarks>
-	/// <see langword="true"/> for <see cref="IKeyBindingService.ResetAll"/>, which can change every cataloged command.
-	/// It is also <see langword="true"/> for an <see cref="IKeyBindingService.Apply"/> or a <see cref="IKeyBindingService.Reset"/>
+	/// <see langword="true"/> for <see cref="IKeyBindingService.ResetAllAsync"/>, which can change every cataloged command.
+	/// It is also <see langword="true"/> for an <see cref="IKeyBindingService.ApplyAsync"/> or a <see cref="IKeyBindingService.ResetAsync"/>
 	/// after which another command dispatches different bindings, such as one that took a chord under <see cref="KeyBindingConflictPolicy.Replace"/>
 	/// or regained a default that the change stopped shadowing. A host refreshes every binding it renders in that case.
 	/// </remarks>

@@ -941,7 +941,10 @@ public sealed class FileQuickPickProviderTests
 
 	private sealed class StubRecentStore(params string[] keys) : IQuickPickRecentStore
 	{
-		public IReadOnlyDictionary<string, IReadOnlyList<string>> Load() => new Dictionary<string, IReadOnlyList<string>> { [string.Empty] = keys };
-		public bool Save(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix) => true;
+		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
+			Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<string>>>(new Dictionary<string, IReadOnlyList<string>> { [string.Empty] = keys });
+
+		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken) =>
+			Task.FromResult(true);
 	}
 }

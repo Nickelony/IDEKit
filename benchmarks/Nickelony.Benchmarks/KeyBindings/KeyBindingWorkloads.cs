@@ -71,7 +71,8 @@ internal static partial class KeyBindingWorkloads
 			throw new InvalidOperationException($"The workload does not measure what the benchmark name says: {what}.");
 	}
 
-	internal static KeyBindingService CreateService(int commandCount) => new(CreateCatalog(commandCount), new MemoryKeyBindingOverrideStore());
+	internal static KeyBindingService CreateService(int commandCount) =>
+		KeyBindingService.CreateAsync(CreateCatalog(commandCount), new MemoryKeyBindingOverrideStore()).GetAwaiter().GetResult();
 
 	[GeneratedRegex("^([A-Z]|D[0-9]|F[0-9]{1,2})$", RegexOptions.CultureInvariant)]
 	private static partial Regex LetterDigitOrFunctionKey();

@@ -81,6 +81,7 @@ internal static class KeyBindingTestHelpers
 			};
 	}
 
+	/// <summary>Creates a service over a store that completes at once, so the wait for the load cannot block.</summary>
 	internal static KeyBindingService CreateService(
 		KeyBindingOverrides? overrides = null,
 		Func<KeyBindingOverrides, bool>? saveOverrides = null,
@@ -89,12 +90,15 @@ internal static class KeyBindingTestHelpers
 		KeyBindingCatalog? catalog = null
 	)
 	{
-		return new(
-			catalog: catalog ?? CreateCatalog(),
-			overridesStore: new RecordingOverrideStore(overrides, saveOverrides),
-			options: CreateOptions(displayTextFormatter),
-			logger
-		);
+		return KeyBindingService
+			.CreateAsync(
+				catalog: catalog ?? CreateCatalog(),
+				overridesStore: new RecordingOverrideStore(overrides, saveOverrides),
+				options: CreateOptions(displayTextFormatter),
+				logger
+			)
+			.GetAwaiter()
+			.GetResult();
 	}
 
 	/// <summary>Builds a catalog whose bindings include two chords that share the <c>Control+K</c> prefix, which no other catalog binds.</summary>

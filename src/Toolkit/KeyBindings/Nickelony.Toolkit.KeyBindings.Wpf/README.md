@@ -29,7 +29,7 @@ var options = new KeyBindingServiceOptions
     DisplayTextFormatter = KeyGestureDisplayTextFormatter.CurrentCulture
 };
 
-var service = new KeyBindingService(catalog, overridesStore, options);
+KeyBindingService service = await KeyBindingService.CreateAsync(catalog, overridesStore, options);
 ```
 
 ```csharp

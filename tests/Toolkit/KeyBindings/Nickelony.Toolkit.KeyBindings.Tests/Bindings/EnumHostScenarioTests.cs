@@ -75,7 +75,7 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Dispatch_AnEnumHost_RunsTheCommandOfTheChordThroughItsTable()
 	{
-		var service = new KeyBindingService(CreateCatalog(), new RecordingOverrideStore());
+		var service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
 		List<EditorCommand> run = [];
 
 		KeyBindingDispatcher dispatcher = CreateDispatcher(service, _ => true, run);
@@ -87,7 +87,7 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Dispatch_AnEnumHostWhoseCommandCannotRun_LeavesTheStrokeUnhandled()
 	{
-		var service = new KeyBindingService(CreateCatalog(), new RecordingOverrideStore());
+		var service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
 		List<EditorCommand> run = [];
 
 		KeyBindingDispatcher dispatcher = CreateDispatcher(service, command => command != EditorCommand.Undo, run);
@@ -99,28 +99,28 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void GetDisplayText_AnEnumHost_ReadsTheShortcutByTheIdOfTheCommand()
 	{
-		var service = new KeyBindingService(CreateCatalog(), new RecordingOverrideStore());
+		var service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
 		Assert.AreEqual("Control+S", service.GetDisplayText(EditorCommandIds.IdOf(EditorCommand.Save)));
 	}
 
 	[TestMethod]
-	public void Apply_AnEnumHost_PersistsTheLiteralOfTheTableAndNotTheNameOfTheMember()
+	public async Task Apply_AnEnumHost_PersistsTheLiteralOfTheTableAndNotTheNameOfTheMember()
 	{
 		KeyBindingOverrides? saved = null;
 
-		var service = new KeyBindingService(
-			CreateCatalog(),
+		var service = KeyBindingTestHelpers.CreateService(
+			catalog: CreateCatalog(),
 
-			new RecordingOverrideStore(save: snapshot =>
+			saveOverrides: snapshot =>
 			{
 				saved = snapshot;
 				return true;
-			})
+			}
 		);
 
 		string id = EditorCommandIds.IdOf(EditorCommand.Save);
 
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(id, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(id, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 		Assert.IsNotNull(saved);
 		Assert.AreEqual("editor.save", saved.Entries.Single().CommandId);
@@ -130,9 +130,9 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Constructor_AnEnumHost_AppliesTheSavedBindingsOfTheLiteralId()
 	{
-		var service = new KeyBindingService(
-			CreateCatalog(),
-			new RecordingOverrideStore(CreateOverrides("editor.save", ("F6", (int)KeyModifiers.None)))
+		var service = KeyBindingTestHelpers.CreateService(
+			CreateOverrides("editor.save", ("F6", (int)KeyModifiers.None)),
+			catalog: CreateCatalog()
 		);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.F6, KeyModifiers.None), service.GetBindings(EditorCommandIds.IdOf(EditorCommand.Save))[0]);
@@ -141,9 +141,9 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Constructor_AnEnumHost_IgnoresSavedBindingsOfTheNameOfTheMember()
 	{
-		var service = new KeyBindingService(
-			CreateCatalog(),
-			new RecordingOverrideStore(CreateOverrides(nameof(EditorCommand.Save), ("F6", (int)KeyModifiers.None)))
+		var service = KeyBindingTestHelpers.CreateService(
+			CreateOverrides(nameof(EditorCommand.Save), ("F6", (int)KeyModifiers.None)),
+			catalog: CreateCatalog()
 		);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(EditorCommandIds.IdOf(EditorCommand.Save))[0]);
