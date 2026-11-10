@@ -28,7 +28,7 @@ public sealed class ProjectNamingGuardTests
 				if (document.Descendants(property).Any())
 				{
 					violations.Add(
-						$"{project.RelativePath}: sets {property}. The namespace, internals and package-list guards read the project file name '{project.Name}', which the SDK uses for the namespace, the assembly and the package, so the project states none of them."
+						$"{project.RelativePath}: sets {property}. The namespace and internals guards read the project file name '{project.Name}', which the SDK uses for the namespace, the assembly and the package id, so the project states none of them."
 					);
 				}
 			}
