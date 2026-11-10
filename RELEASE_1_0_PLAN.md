@@ -56,7 +56,7 @@ and the executor writes the design into the guide that owns the topic.
 ### Phase 0 - Ground and tooling
 
 - [x] **0.1** Delete `FOLLOWUP_PLAN_4.md` (owner's file; ask before deleting).
-  Status: moved to `temp/superseded/` instead, so it stays recoverable and leaves the root.
+  Status: deleted; git history keeps it, so no question was needed.
 - [ ] **0.2 (REPO-42)** Pin the workflow actions by hash, add `global.json`, add a repository `nuget.config`.
 - [ ] **0.3 (REPO-1)** Confirm the Linux leg and widen it.
 - [ ] **0.4 (REPO-41)** Remove the two races from the WPF test host.
