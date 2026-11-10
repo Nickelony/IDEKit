@@ -1,0 +1,303 @@
+namespace Nickelony.Toolkit.LocalPaths.Tests;
+
+[TestClass]
+public sealed class DocumentIdentityPolicyTests
+{
+	private static readonly string s_root = Path.GetFullPath(Path.GetPathRoot(Path.GetTempPath())!);
+	private static readonly string s_work = Path.Combine(s_root, "Work");
+
+	private static readonly LocalPathComparisonPolicy s_insensitive = LocalPathComparisonPolicy.CaseInsensitive;
+	private static readonly LocalPathComparisonPolicy s_sensitive = LocalPathComparisonPolicy.CaseSensitive;
+
+	[TestMethod]
+	public void NewPolicy_IsThePlatformRuleWithoutVolumes()
+	{
+		DocumentIdentityPolicy policy = new();
+
+		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, policy.FileDefault);
+		Assert.IsEmpty(policy.Volumes);
+
+		DocumentUriComparer comparer = policy.Comparer;
+
+		Assert.AreSame(comparer, policy.Comparer);
+	}
+
+	[TestMethod]
+	public void FileDefault_DecidesTheCaseOfEveryFileOutsideAVolume()
+	{
+		DocumentUri lower = Doc("src", "a.cs");
+		DocumentUri upper = Doc("SRC", "A.CS");
+
+		Assert.IsTrue(Comparer(s_insensitive).Equals(lower, upper));
+		Assert.IsFalse(Comparer(s_sensitive).Equals(lower, upper));
+		Assert.AreEqual(0, Comparer(s_insensitive).Compare(lower, upper));
+		Assert.AreNotEqual(0, Comparer(s_sensitive).Compare(lower, upper));
+	}
+
+	[TestMethod]
+	public void EveryNonFileScheme_ComparesOrdinallyWhateverTheFileDefaultIs()
+	{
+		DocumentUri first = Parse("untitled:Untitled-1");
+		DocumentUri second = Parse("untitled:untitled-1");
+		DocumentUri escaped = Parse("git:/a%2fb/C");
+		DocumentUri normalized = Parse("GIT:/a%2Fb/C");
+
+		DocumentUriComparer comparer = Comparer(s_insensitive);
+
+		Assert.IsFalse(comparer.Equals(first, second));
+		Assert.IsTrue(comparer.Equals(escaped, normalized));
+		Assert.AreEqual(comparer.GetHashCode(escaped), comparer.GetHashCode(normalized));
+	}
+
+	[TestMethod]
+	public void AFileUriAndAnOpaqueUri_AreNeverTheSameDocument()
+	{
+		DocumentUri file = Doc("a.cs");
+		DocumentUri opaque = Parse("untitled:" + Uri.EscapeDataString(file.LocalPath!));
+
+		Assert.IsFalse(Comparer(s_insensitive).Equals(file, opaque));
+		Assert.IsFalse(Comparer(s_sensitive).Equals(opaque, file));
+		Assert.AreNotEqual(0, Comparer(s_insensitive).Compare(file, opaque));
+	}
+
+	[TestMethod]
+	public void ACaseSensitiveVolume_BelowACaseInsensitiveDefault_SplitsOnlyThePathsBelowItsRoot()
+	{
+		DocumentUriComparer comparer = Comparer(s_insensitive, (Path.Combine(s_work, "wsl"), s_sensitive));
+
+		// The default region resolves the name of the root, so any spelling of it enters the volume.
+		Assert.IsTrue(comparer.Equals(Doc("Work", "wsl", "Foo"), Doc("work", "WSL", "Foo")));
+		Assert.IsTrue(comparer.Equals(Doc("Work", "wsl"), Doc("WORK", "WSL")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "wsl", "Foo"), Doc("Work", "wsl", "foo")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "WSL", "Foo"), Doc("work", "wsl", "foo")));
+		Assert.IsTrue(comparer.Equals(Doc("Work", "other", "Foo"), Doc("WORK", "OTHER", "foo")));
+	}
+
+	[TestMethod]
+	public void ACaseInsensitiveVolume_BelowACaseSensitiveDefault_IsFoundOnlyBySpellingItsRootExactly()
+	{
+		DocumentUriComparer comparer = Comparer(s_sensitive, (Path.Combine(s_work, "win"), s_insensitive));
+
+		Assert.IsTrue(comparer.Equals(Doc("Work", "win", "Foo"), Doc("Work", "win", "FOO")));
+
+		// The default region is case-sensitive, so Work/WIN is another folder and sits outside the volume.
+		Assert.IsFalse(comparer.Equals(Doc("Work", "WIN", "Foo"), Doc("Work", "win", "Foo")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "WIN", "Foo"), Doc("Work", "WIN", "foo")));
+	}
+
+	[TestMethod]
+	public void ANestedVolume_TakesTheRuleOfTheInnermostVolumeThatContainsIt()
+	{
+		DocumentUriComparer comparer = Comparer(
+			s_insensitive,
+			(Path.Combine(s_work, "cs"), s_sensitive),
+			(Path.Combine(s_work, "cs", "ci"), s_insensitive)
+		);
+
+		// cs is found by the default rule and ci by the rule of cs.
+		Assert.IsTrue(comparer.Equals(Doc("work", "CS", "ci", "Foo"), Doc("Work", "cs", "ci", "FOO")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "cs", "CI", "foo"), Doc("Work", "cs", "ci", "foo")));
+		Assert.IsTrue(comparer.Equals(Doc("Work", "cs", "CI", "foo"), Doc("work", "CS", "CI", "foo")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "cs", "Foo"), Doc("Work", "cs", "foo")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "cs", "ci", "x"), Doc("Work", "cs", "Ci", "x")));
+	}
+
+	[TestMethod]
+	public void AVolumeAtTheRootOfTheFileSystem_CoversEveryPath()
+	{
+		DocumentUriComparer comparer = Comparer(s_insensitive, (s_root, s_sensitive));
+
+		Assert.IsFalse(comparer.Equals(Doc("Work", "a.cs"), Doc("work", "a.cs")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "a.cs"), Doc("Work", "A.cs")));
+	}
+
+	[TestMethod]
+	public void ASiblingThatSharesTheNamePrefixOfARoot_IsNotInsideTheVolume()
+	{
+		DocumentUriComparer comparer = Comparer(s_insensitive, (Path.Combine(s_work, "wsl"), s_sensitive));
+
+		Assert.IsTrue(comparer.Equals(Doc("Work", "wslx", "Foo"), Doc("work", "WSLX", "foo")));
+		Assert.IsFalse(comparer.Equals(Doc("Work", "wsl", "Foo"), Doc("Work", "wsl", "foo")));
+	}
+
+	[TestMethod]
+	public void APathThatIsOnlyAPrefixOfARoot_IsNotInsideTheVolume()
+	{
+		DocumentUriComparer comparer = Comparer(s_sensitive, (Path.Combine(s_work, "winner"), s_insensitive));
+
+		Assert.IsFalse(comparer.Equals(Doc("Work", "win"), Doc("Work", "WIN")));
+		Assert.IsTrue(comparer.Equals(Doc("Work", "winner", "A"), Doc("Work", "winner", "a")));
+	}
+
+	[TestMethod]
+	public void TheOrderOfTheDeclaredRoots_DoesNotChangeTheResult()
+	{
+		(string, LocalPathComparisonPolicy)[] volumes =
+		[
+			(Path.Combine(s_work, "cs"), s_sensitive),
+			(Path.Combine(s_work, "cs", "ci"), s_insensitive),
+			(Path.Combine(s_work, "other"), s_sensitive),
+		];
+
+		DocumentUriComparer forward = Comparer(s_insensitive, volumes);
+		DocumentUriComparer backward = Comparer(s_insensitive, [.. volumes.Reverse()]);
+
+		DocumentUri[] uris =
+		[
+			Doc("work", "CS", "ci", "Foo"),
+			Doc("Work", "cs", "CI", "foo"),
+			Doc("Work", "OTHER", "x"),
+			Doc("Work", "other", "X"),
+			Doc("Work", "Free", "x"),
+		];
+
+		foreach (DocumentUri first in uris)
+		{
+			foreach (DocumentUri second in uris)
+			{
+				Assert.AreEqual(forward.Equals(first, second), backward.Equals(first, second));
+				Assert.AreEqual(Math.Sign(forward.Compare(first, second)), Math.Sign(backward.Compare(first, second)));
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Compare_IsZeroExactlyWhenTheUrisAreEqual_AndSortsNullFirst()
+	{
+		DocumentUriComparer comparer = Comparer(s_insensitive, (Path.Combine(s_work, "cs"), s_sensitive));
+
+		DocumentUri[] unsorted =
+		[
+			Doc("Work", "z"),
+			Parse("untitled:b"),
+			Doc("Work", "cs", "B"),
+			Doc("WORK", "Z"),
+			Parse("untitled:a"),
+			Doc("Work", "cs", "b"),
+		];
+
+		DocumentUri[] sorted = [.. unsorted.Order(comparer)];
+
+		for (int i = 1; i < sorted.Length; i++)
+			Assert.AreEqual(comparer.Equals(sorted[i - 1], sorted[i]), comparer.Compare(sorted[i - 1], sorted[i]) == 0);
+
+		Assert.HasCount(5, new HashSet<DocumentUri>(sorted, comparer));
+		Assert.IsLessThan(0, comparer.Compare(null, sorted[0]));
+		Assert.IsGreaterThan(0, comparer.Compare(sorted[0], null));
+		Assert.AreEqual(0, comparer.Compare(null, null));
+		Assert.IsTrue(comparer.Equals(null, null));
+		Assert.IsFalse(comparer.Equals(null, sorted[0]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => comparer.GetHashCode(null!));
+	}
+
+	[TestMethod]
+	public void Volumes_AreCopiedAndNormalized()
+	{
+		Dictionary<string, LocalPathComparisonPolicy> declared = new() { [Path.Combine(path1: s_work, path2: "sub", path3: "..", path4: "wsl")] = s_sensitive };
+
+		DocumentIdentityPolicy policy = new() { FileDefault = s_insensitive, Volumes = declared };
+		declared.Clear();
+
+		Assert.HasCount(1, policy.Volumes);
+		Assert.AreEqual(s_sensitive, policy.Volumes[Path.Combine(s_work, "wsl")]);
+		Assert.IsFalse(policy.Comparer.Equals(Doc("Work", "wsl", "A"), Doc("Work", "wsl", "a")));
+	}
+
+	[TestMethod]
+	public void Volumes_WithARelativeRootOrADuplicateByCase_AreRejected()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentIdentityPolicy { Volumes = null! });
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new DocumentIdentityPolicy { Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine("relative", "wsl")] = s_sensitive } }
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new DocumentIdentityPolicy { Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [string.Empty] = s_sensitive } }
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new DocumentIdentityPolicy
+			{
+				Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+				{
+					[Path.Combine(s_work, "wsl")] = s_sensitive,
+					[Path.Combine(s_work, "WSL", "")] = s_insensitive,
+				},
+			}
+		);
+	}
+
+	[TestMethod]
+	public void WithExpression_RebuildsTheComparerForTheNewRule()
+	{
+		DocumentIdentityPolicy insensitive = new() { FileDefault = s_insensitive };
+		DocumentIdentityPolicy sensitive = insensitive with { FileDefault = s_sensitive };
+		DocumentIdentityPolicy withVolume = insensitive with { Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [s_work] = s_sensitive } };
+
+		Assert.IsTrue(insensitive.Comparer.Equals(Doc("a.cs"), Doc("A.CS")));
+		Assert.IsFalse(sensitive.Comparer.Equals(Doc("a.cs"), Doc("A.CS")));
+
+		// The volume covers Work, so the file at the root of the file system keeps the default rule.
+		Assert.IsTrue(withVolume.Comparer.Equals(Doc("a.cs"), Doc("A.CS")));
+		Assert.IsFalse(withVolume.Comparer.Equals(Doc("Work", "a.cs"), Doc("Work", "A.CS")));
+		Assert.AreNotSame(insensitive.Comparer, sensitive.Comparer);
+	}
+
+	[TestMethod]
+	public void Equality_ComparesTheVolumesByContent()
+	{
+		DocumentIdentityPolicy first = Policy(s_insensitive, (Path.Combine(s_work, "a"), s_sensitive), (Path.Combine(s_work, "b"), s_insensitive));
+		DocumentIdentityPolicy reordered = Policy(s_insensitive, (Path.Combine(s_work, "b"), s_insensitive), (Path.Combine(s_work, "a"), s_sensitive));
+		DocumentIdentityPolicy otherRule = Policy(s_insensitive, (Path.Combine(s_work, "a"), s_insensitive), (Path.Combine(s_work, "b"), s_insensitive));
+		DocumentIdentityPolicy otherDefault = Policy(s_sensitive, (Path.Combine(s_work, "a"), s_sensitive), (Path.Combine(s_work, "b"), s_insensitive));
+		DocumentIdentityPolicy fewer = Policy(s_insensitive, (Path.Combine(s_work, "a"), s_sensitive));
+
+		Assert.AreEqual(first, reordered);
+		Assert.AreEqual(first.GetHashCode(), reordered.GetHashCode());
+		Assert.IsTrue(first == reordered);
+		Assert.AreNotEqual(first, otherRule);
+		Assert.AreNotEqual(first, otherDefault);
+		Assert.AreNotEqual(first, fewer);
+		Assert.AreNotEqual(new DocumentIdentityPolicy(), fewer);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TheLocalPathsGuideExample_NamesOneDocumentForTheServerAndTheHost()
+	{
+		DocumentIdentityPolicy identity = new()
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [@"C:\wsl"] = LocalPathComparisonPolicy.CaseSensitive },
+		};
+
+		Assert.IsTrue(DocumentUri.TryParse("file:///c%3A/wsl/Src/A.cs", FileUriAuthorityPolicy.LocalOnly, out DocumentUri? fromServer));
+
+		DocumentUri fromHost = DocumentUri.FromLocalPath(@"C:\WSL\Src\A.cs");
+		DocumentUri unsaved = DocumentUri.Untitled("Untitled-1");
+
+		var titles = new Dictionary<DocumentUri, string>(identity.Comparer) { [unsaved] = "Scratch" };
+
+		Assert.IsTrue(identity.Comparer.Equals(fromServer, fromHost));
+		Assert.IsTrue(identity.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\WSL"), DocumentUri.FromLocalPath(@"c:\wsl")));
+		Assert.IsFalse(identity.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\wsl\Src\A.cs"), DocumentUri.FromLocalPath(@"C:\wsl\src\a.cs")));
+		Assert.AreEqual("untitled:Untitled-1", unsaved.ToString());
+		Assert.AreEqual("untitled:My%20file", DocumentUri.Untitled("My file").ToString());
+		Assert.AreEqual("Scratch", titles[DocumentUri.Untitled("Untitled-1")]);
+	}
+
+	private static DocumentUri Doc(params string[] segments) => DocumentUri.FromLocalPath(Path.Combine(s_root, Path.Combine(segments)));
+
+	private static DocumentUri Parse(string text)
+	{
+		Assert.IsTrue(DocumentUri.TryParse(text, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? uri));
+		return uri;
+	}
+
+	private static DocumentIdentityPolicy Policy(LocalPathComparisonPolicy fileDefault, params (string Root, LocalPathComparisonPolicy Rule)[] volumes) =>
+		new() { FileDefault = fileDefault, Volumes = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule) };
+
+	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy fileDefault, params (string Root, LocalPathComparisonPolicy Rule)[] volumes) =>
+		Policy(fileDefault, volumes).Comparer;
+}

@@ -29,8 +29,14 @@ public static class FileUriConversion
 	public static string FromPath(string filePath)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
-		return BuildFileUri(LocalPath.Normalize(filePath), backslashIsSeparator: Path.DirectorySeparatorChar == '\\');
+		return FromNormalizedPath(LocalPath.Normalize(filePath));
 	}
+
+	/// <summary>Builds the absolute file URI for a path that <see cref="LocalPath.Normalize(string)"/> already produced.</summary>
+	/// <param name="normalizedPath">The normalized absolute local path.</param>
+	/// <returns>The absolute file URI.</returns>
+	internal static string FromNormalizedPath(string normalizedPath) =>
+		BuildFileUri(normalizedPath, backslashIsSeparator: Path.DirectorySeparatorChar == '\\');
 
 	/// <summary>Tries to extract and normalize a local file path from a file URI.</summary>
 	/// <param name="uriText">The file URI text.</param>

@@ -254,52 +254,23 @@ write it. `ProviderLifecycleCoordinator` owns every listed method except
 ## Document identity
 
 A tracked document is identified by a `DocumentUri` of `Nickelony.Toolkit.LocalPaths`, never by a path string.
-The protocol records keep the URI a `string`, as the specification types it, and the client and the provider
-convert at the wire, so every collaborator past that boundary reads a `DocumentUri`.
+The [local paths guide](LocalPathsGuide.md#document-identity) owns the type, the spellings it treats as one
+document and the `DocumentIdentityPolicy` that decides them. The protocol records keep the URI a `string`, as
+the specification types it, and the client and the provider convert at the wire, so every collaborator past
+that boundary reads a `DocumentUri`.
 
-### The identity type
+### What the provider takes from the identity
 
-`DocumentUri` is an immutable URI with a scheme. A `file` URI also carries the normalized local path it names,
-and a URI of any other scheme, such as `untitled:Untitled-1`, `git:` or `inmemory:`, is opaque text with no
-path.
-
-- **A file URI is identified by its decoded path.** `file:///c:/x`, `file:///c%3A/x` and `file:///C:/x` are
-  one document, because the specification warns that clients spell the drive colon differently and Windows
-  ignores the case of the drive letter. The wire text is the form `FileUriConversion.FromPath` builds for that
-  path.
-- **Any other scheme is opaque.** The scheme is lowercased and the percent-escapes are uppercased, and the
-  rest of the text, its case included, is the identity.
-- **`LocalPath` is `null` for a non-file URI.** Code that opens, watches or reads a document as a file
-  branches on it and leaves a non-file document alone.
-- **The type has no equality of its own.** Whether two spellings are one document depends on the policy, so a
-  dictionary or a set keyed by `DocumentUri` takes the comparer of a policy.
+- **One policy reaches every collection keyed by document.** A host sets one policy on the client, the
+  provider, the document store and the controllers, and the tracked records, the lanes of the scheduler, the
+  pending closes, the refresh debouncer and the pull coordinator all take its `Comparer`.
+- **The comparer orders the lanes.** The scheduler takes the lanes of two documents in comparer order, so it
+  never takes the same two in opposite orders. That holds because equality, hash and order read one comparison
+  key.
+- **The tracker keeps the first spelling.** It keeps the URI a document was first seen with and reports that
+  spelling in every event.
 - **A workspace root and a configuration path stay local paths.** Both name something on disk, never a
   document.
-
-### The policy
-
-A `DocumentIdentityPolicy` decides which spellings are one document. A host builds one and gives the same
-instance to the client, the provider, the document store and the controllers, because two components with two
-rules disagree about which documents are open.
-
-- **`FileDefault` is the case rule of a file path outside every volume.** It defaults to the platform's rule.
-- **`Volumes` maps the root folder of a volume to its case rule.** A host declares here, for example, a
-  case-sensitive Linux folder below a case-insensitive Windows drive. The package probes no volume, because a
-  probe is a file-system call that races with the files it asks about.
-- **Every other scheme compares ordinally.** The text of the URI is the whole identity.
-
-A path belongs to the innermost volume that contains it. The region that holds a root resolves the name of the
-root, and the rule of the volume resolves everything below it: with `C:\wsl` declared case-sensitive below a
-case-insensitive `C:`, the paths `C:\WSL\Foo` and `C:\wsl\Foo` are one document and `C:\wsl\foo` is another.
-Roots are fully qualified and differ by more than case. The policy covers case only, so the NFC and NFD
-spellings of a name are two documents.
-
-`Comparer` implements `IEqualityComparer<DocumentUri>` and `IComparer<DocumentUri>` over one comparison key
-per URI: the scheme, the canonical spelling of the volume root and the part below it, folded by the rule of
-the volume. Equality, hash and order read that key, so documents that compare equal hash alike and sort next
-to each other, and the scheduler, which takes the lanes of two documents in comparer order, never takes the
-same two in opposite orders. The tracker keeps the first spelling it saw of a document and reports that
-spelling in every event.
 
 ### Schemes and the server selector
 

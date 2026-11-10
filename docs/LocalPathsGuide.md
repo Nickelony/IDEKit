@@ -3,8 +3,8 @@
 `Nickelony.Toolkit.LocalPaths` gives a local file-system path one spelling and one identity, so every part of an
 application agrees on which paths are the same file. It normalizes a path, compares two paths by a case rule the host
 chooses, tests whether a path lies below a folder, finds the casing of a path on disk, and converts a path to a `file:`
-URI and back. This guide owns the case policy, the identity rule and the URI rules. The package references nothing, so a
-host with no editor takes it as it is.
+URI and back. It also names a document that is not a file by URI. This guide owns the case policy, the identity rule,
+the URI rules and the document identity. The package references nothing, so a host with no editor takes it as it is.
 
 ## Example
 
@@ -107,3 +107,70 @@ bool remote = FileUriConversion.TryGetPath("file://server/share/a.map", out _); 
 - **`TryGetPath` never throws, and `FromPath` throws like `LocalPath.Normalize`.** A URI whose path the rules reject,
   such as a stream name or a device on Windows, returns `false`.
 - **`FromPath` escapes `%`, `#` and `?` itself**, so a file name such as `a%41b.txt` survives the round trip.
+
+## Document identity
+
+A language server names a document by URI, and the document is not always a file: an unsaved buffer is
+`untitled:Untitled-1`, a revision of a file is a `git:` URI, and a model with no file is an `inmemory:` URI.
+`DocumentUri` names any of them, and a `DocumentIdentityPolicy` decides which spellings are one document. The
+[provider internals](ProviderInternals.md#document-identity) say what the provider does with the identity.
+
+```csharp
+DocumentIdentityPolicy identity = new()
+{
+    FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+    Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+    {
+        [@"C:\wsl"] = LocalPathComparisonPolicy.CaseSensitive,
+    },
+};
+
+DocumentUri.TryParse("file:///c%3A/wsl/Src/A.cs", FileUriAuthorityPolicy.LocalOnly, out DocumentUri? fromServer);
+DocumentUri fromHost = DocumentUri.FromLocalPath(@"C:\WSL\Src\A.cs");
+DocumentUri unsaved = DocumentUri.Untitled("Untitled-1");              // untitled:Untitled-1
+
+bool same = identity.Comparer.Equals(fromServer, fromHost);             // true
+var titles = new Dictionary<DocumentUri, string>(identity.Comparer) { [unsaved] = "Scratch" };
+```
+
+- **A file URI is identified by its decoded path.** `file:///c:/x`, `file:///c%3A/x` and `file:///C:/x` are
+  one document, because the specification warns that clients spell the drive colon differently and Windows
+  ignores the case of the drive letter. `ToString` returns the form `FileUriConversion.FromPath` builds for
+  that path, and `TryParse` rejects what `FileUriConversion.TryGetPath` rejects, such as a remote authority
+  under `LocalOnly`.
+- **Any other scheme is opaque.** The scheme is lowercased and the percent-escapes are uppercased, and the
+  rest of the text, its case included, is the identity. `LocalPath` is `null` for it, so code that opens,
+  watches or reads a document as a file branches on `IsFile` and leaves the document alone otherwise.
+- **`Untitled` names a document that has no file.** It escapes what a URI reserves, so `Untitled("My file")`
+  is `untitled:My%20file`.
+- **`DocumentUri` has no equality of its own.** Whether two spellings are one document depends on the policy,
+  so a dictionary or a set of documents takes the `Comparer` of one, as the example shows.
+
+### The policy
+
+A host builds one `DocumentIdentityPolicy` and gives the same instance to every component that compares
+documents, because two components with two rules disagree about which documents are open.
+
+- **`FileDefault` is the case rule of a file path outside every volume.** It defaults to the platform's rule.
+- **`Volumes` maps the root folder of a volume to its case rule.** A host declares here, for example, a
+  case-sensitive Linux folder below a case-insensitive Windows drive. The package probes no volume, because a
+  probe is a file-system call that races with the files it asks about.
+- **Every other scheme compares ordinally.** The text of the URI is the whole identity.
+- **The policy covers case only.** It normalizes no Unicode, so the NFC and NFD spellings of a name are two
+  documents.
+- **A root is a fully qualified path, and two roots never differ only by case.** The policy throws
+  `ArgumentException` for a relative root and for a pair such as `/mnt/Data` and `/mnt/data`, even where the
+  file system tells them apart.
+
+A path belongs to the innermost volume that contains it. The volume or the default rule that holds a root
+resolves the name of the root, and the rule of the volume resolves everything below it. In the example,
+`C:\WSL` and `c:\wsl` are one folder because the default rule ignores case, and `C:\wsl\Src\A.cs` and
+`C:\wsl\src\a.cs` are two files because the volume does not.
+
+`Comparer` is a `DocumentUriComparer`, which implements `IEqualityComparer<DocumentUri>` and
+`IComparer<DocumentUri>` over one comparison key per URI: the scheme, the canonical spelling of the volume
+root and the part below it, folded by the rule of the volume. Equality, hash and order read that key, so
+documents that compare equal hash alike and sort next to each other. The order is ordinal over the keys and
+does not follow the order of the paths on disk. The same policy gives the same instance on every access, and
+two policies with the same default and the same volumes are equal.
+

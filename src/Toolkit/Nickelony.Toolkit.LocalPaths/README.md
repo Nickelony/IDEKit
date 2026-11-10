@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.LocalPaths
 
-**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, find its casing on disk, and convert it to a `file:` URI and back.
+**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, find its casing on disk, convert it to a `file:` URI and back, and name a document that is not a file by URI.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.LocalPaths.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.LocalPaths)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -42,6 +42,7 @@ string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");                
 - **Identity.** What counts as the same file, and why a path must be fully qualified, is in the [identity rule](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-identity-rule).
 - **Comparison.** Compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`; the [case policy](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-case-policy) says why every component shares one.
 - **URIs.** Which `file:` URIs convert to a local path is in the [file URI rules](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#file-uris).
+- **Documents.** A `DocumentUri` names a file, an unsaved buffer or any other document, and a `DocumentIdentityPolicy` decides which spellings are one document and which volumes are case-sensitive; the [document identity rules](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#document-identity) have the example.
 
 The [local paths guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md) owns the resolver as well.
 

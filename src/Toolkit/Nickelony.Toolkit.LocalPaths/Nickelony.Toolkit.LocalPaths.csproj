@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free normalization, comparison, on-disk casing and file-URI conversion of local file-system paths, so one file has one spelling and one identity in any application.</Description>
-		<PackageTags>path;file-system;normalization;case-sensitivity;file-uri;nickelony</PackageTags>
+		<Description>Dependency-free normalization, comparison, on-disk casing and file-URI conversion of local file-system paths, and document URIs with a case rule per volume, so one file or document has one spelling and one identity in any application.</Description>
+		<PackageTags>path;file-system;normalization;case-sensitivity;file-uri;document-uri;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 

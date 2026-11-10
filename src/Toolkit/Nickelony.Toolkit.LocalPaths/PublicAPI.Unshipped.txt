@@ -1,4 +1,21 @@
 #nullable enable
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.<Clone>$() -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.Comparer.get -> Nickelony.Toolkit.LocalPaths.DocumentUriComparer!
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.DocumentIdentityPolicy() -> void
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.Equals(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? other) -> bool
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.FileDefault.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.FileDefault.init -> void
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.Volumes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy>!
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.Volumes.init -> void
+Nickelony.Toolkit.LocalPaths.DocumentUri
+Nickelony.Toolkit.LocalPaths.DocumentUri.IsFile.get -> bool
+Nickelony.Toolkit.LocalPaths.DocumentUri.LocalPath.get -> string?
+Nickelony.Toolkit.LocalPaths.DocumentUri.Scheme.get -> string!
+Nickelony.Toolkit.LocalPaths.DocumentUriComparer
+Nickelony.Toolkit.LocalPaths.DocumentUriComparer.Compare(Nickelony.Toolkit.LocalPaths.DocumentUri? x, Nickelony.Toolkit.LocalPaths.DocumentUri? y) -> int
+Nickelony.Toolkit.LocalPaths.DocumentUriComparer.Equals(Nickelony.Toolkit.LocalPaths.DocumentUri? x, Nickelony.Toolkit.LocalPaths.DocumentUri? y) -> bool
+Nickelony.Toolkit.LocalPaths.DocumentUriComparer.GetHashCode(Nickelony.Toolkit.LocalPaths.DocumentUri! obj) -> int
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.AllowRemote = 1 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy.LocalOnly = 0 -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
@@ -17,7 +34,16 @@ Nickelony.Toolkit.LocalPaths.LocalPathResolver
 Nickelony.Toolkit.LocalPaths.LocalPathResolver.LocalPathResolver() -> void
 Nickelony.Toolkit.LocalPaths.LocalPathResolver.Resolve(string! path) -> string!
 Nickelony.Toolkit.LocalPaths.LocalPathResolver.ResolveEntry(string! folderPath, string! name) -> string!
+override Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.Equals(object? obj) -> bool
+override Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.GetHashCode() -> int
+override Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.ToString() -> string!
+override Nickelony.Toolkit.LocalPaths.DocumentUri.ToString() -> string!
 override Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.GetHashCode() -> int
+static Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.operator !=(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? left, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? right) -> bool
+static Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.operator ==(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? left, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? right) -> bool
+static Nickelony.Toolkit.LocalPaths.DocumentUri.FromLocalPath(string! filePath) -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+static Nickelony.Toolkit.LocalPaths.DocumentUri.TryParse(string? text, Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy authority, out Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri) -> bool
+static Nickelony.Toolkit.LocalPaths.DocumentUri.Untitled(string! name) -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 static Nickelony.Toolkit.LocalPaths.FileUriConversion.FromPath(string! filePath) -> string!
 static Nickelony.Toolkit.LocalPaths.FileUriConversion.TryGetPath(string? uriText, Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy authority, out string! normalizedFilePath) -> bool
 static Nickelony.Toolkit.LocalPaths.FileUriConversion.TryGetPath(string? uriText, out string! normalizedFilePath) -> bool
