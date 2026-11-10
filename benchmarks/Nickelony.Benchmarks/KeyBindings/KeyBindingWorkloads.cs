@@ -46,12 +46,14 @@ internal static partial class KeyBindingWorkloads
 	internal static KeyChord UnboundChord(int variant) =>
 		new(new KeyStroke(s_keys[variant % s_keys.Length], KeyModifiers.Control | KeyModifiers.Meta));
 
-	internal static KeyBindingCatalog CreateCatalog(int commandCount) =>
-		new([
+	internal static KeyBindingCatalog CreateCatalog(int commandCount)
+	{
+		return new([
 			.. Enumerable
 				.Range(0, commandCount)
 				.Select(index => new KeyBindingDescriptor(CommandId(index), KeyBindingRemappingPolicy.Remappable, DefaultChord(index))),
 		]);
+	}
 
 	internal static KeyBindingService CreateService(int commandCount) => new(CreateCatalog(commandCount), new MemoryKeyBindingOverrideStore());
 

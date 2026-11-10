@@ -12,9 +12,11 @@ public class KeyBindingServiceBenchmarks
 {
 	private KeyBindingCatalog _catalog = null!;
 	private KeyBindingService _service = null!;
+
 	private KeyChord[] _freeChord = [];
 	private KeyChord[] _ownedChord = [];
 	private KeyChord[] _prefixOfOtherChords = [];
+
 	private KeyChord[][] _alternatingBindings = [];
 	private bool _useSecondBinding;
 
@@ -52,7 +54,6 @@ public class KeyBindingServiceBenchmarks
 	public KeyBindingOutcome ApplyAndPublish()
 	{
 		_useSecondBinding = !_useSecondBinding;
-
 		return _service.Apply(KeyBindingWorkloads.CommandId(0), _alternatingBindings[_useSecondBinding ? 1 : 0]);
 	}
 }

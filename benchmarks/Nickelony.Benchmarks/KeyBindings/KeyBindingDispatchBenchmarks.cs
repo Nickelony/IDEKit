@@ -8,6 +8,7 @@ namespace Nickelony.Benchmarks;
 public class KeyBindingDispatchBenchmarks
 {
 	private KeyBindingDispatcher _dispatcher = null!;
+
 	private KeyStroke _boundStroke;
 	private KeyStroke _unboundStroke;
 	private KeyStroke _chordFirstStroke;
@@ -42,7 +43,6 @@ public class KeyBindingDispatchBenchmarks
 	public KeyStrokeDispatchOutcome DispatchTwoStrokeChord()
 	{
 		_ = _dispatcher.Dispatch(_chordFirstStroke, context: null);
-
 		return _dispatcher.Dispatch(_chordSecondStroke, context: null);
 	}
 }

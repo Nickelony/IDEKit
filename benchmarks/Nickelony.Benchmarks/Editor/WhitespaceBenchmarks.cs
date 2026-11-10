@@ -13,6 +13,7 @@ public class WhitespaceBenchmarks
 
 	private string _tabIndented = string.Empty;
 	private string _spaceIndented = string.Empty;
+
 	private StringTextSnapshot _tabSnapshot = new(string.Empty);
 	private StringTextSnapshot _spaceSnapshot = new(string.Empty);
 

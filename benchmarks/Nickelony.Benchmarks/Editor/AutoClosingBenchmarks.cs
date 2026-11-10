@@ -10,6 +10,7 @@ public class AutoClosingBenchmarks
 {
 	private StringTextSnapshot _snapshot = new(string.Empty);
 	private AutoClosingOptions _options = AutoClosingOptions.Default;
+
 	private int _insideEmptyPair;
 	private int _atEnd;
 
@@ -46,8 +47,7 @@ public class AutoClosingBenchmarks
 
 	private bool Plan(int caretOffset, string input)
 	{
-		var request = new AutoClosingRequest(_snapshot, caretOffset, input, _options);
-
+		var request = new AutoClosingRequest(Snapshot: _snapshot, caretOffset, InputText: input, Options: _options);
 		return AutoClosingPlanner.TryPlanAction(in request, out _);
 	}
 }

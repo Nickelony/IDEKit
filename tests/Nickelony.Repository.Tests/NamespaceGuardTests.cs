@@ -150,6 +150,7 @@ public sealed class NamespaceGuardTests
 			violations.Add(
 				$"{source.RelativePath}: belongs to no sample or benchmark project, so it declares no namespace that a project name could fix."
 			);
+
 			return;
 		}
 

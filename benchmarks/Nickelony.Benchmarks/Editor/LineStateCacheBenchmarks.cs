@@ -13,6 +13,7 @@ public class LineStateCacheBenchmarks
 {
 	private StringTextSnapshot _original = new(string.Empty);
 	private StringTextSnapshot _edited = new(string.Empty);
+
 	private IncrementalLineStateCache<int> _warmCache = null!;
 	private int _editOffset;
 	private bool _showsOriginal;

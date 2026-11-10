@@ -19,11 +19,13 @@ public class RegexCacheBenchmarks
 	public int PatternCount { get; set; }
 
 	[GlobalSetup]
-	public void Setup() =>
+	public void Setup()
+	{
 		_queries =
 		[
 			.. Enumerable.Range(0, PatternCount).Select(index => new SearchQuery($"offset{index}|value", RegexOptions.CultureInvariant)),
 		];
+	}
 
 	[Benchmark]
 	public int FindNextOverEveryPattern()

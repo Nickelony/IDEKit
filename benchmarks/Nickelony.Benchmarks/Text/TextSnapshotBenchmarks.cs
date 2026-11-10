@@ -26,7 +26,6 @@ public class TextSnapshotBenchmarks
 	public int BuildLineTable()
 	{
 		var snapshot = new StringTextSnapshot(_text);
-
 		return snapshot.GetLineByOffset(_text.Length).LineNumber;
 	}
 
@@ -40,7 +39,6 @@ public class TextSnapshotBenchmarks
 	public string GetTextOfTheMiddleLine()
 	{
 		ITextLine line = _snapshot.GetLineByNumber(LineCount / 2);
-
 		return _snapshot.GetText(line.Offset, line.Length);
 	}
 }

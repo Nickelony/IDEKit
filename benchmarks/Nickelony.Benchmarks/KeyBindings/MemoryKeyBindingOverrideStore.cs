@@ -12,7 +12,6 @@ internal sealed class MemoryKeyBindingOverrideStore : IKeyBindingOverrideStore
 	public bool Save(KeyBindingOverrides snapshot)
 	{
 		_overrides = snapshot;
-
 		return true;
 	}
 }

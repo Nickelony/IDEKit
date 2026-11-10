@@ -9,6 +9,7 @@ namespace Nickelony.Benchmarks;
 public class LineCommentBenchmarks
 {
 	private StringTextSnapshot _snapshot = new(string.Empty);
+
 	private TextRange _wholeDocument;
 	private TextRange _oneLine;
 
@@ -36,11 +37,11 @@ public class LineCommentBenchmarks
 	private bool Toggle(TextRange selection)
 	{
 		var request = new LineCommentRequest(
-			_snapshot,
+			Snapshot: _snapshot,
 			selection,
-			Workloads.CStyleSyntax,
-			LineCommentActionKind.Toggle,
-			LineCommentSpacingStyle.SpaceAfterDelimiter
+			Syntax: Workloads.CStyleSyntax,
+			Action: LineCommentActionKind.Toggle,
+			Spacing: LineCommentSpacingStyle.SpaceAfterDelimiter
 		);
 
 		return LineCommentPlanner.TryCreateEdit(in request, out _);

@@ -12,8 +12,10 @@ public class TextEditBenchmarks
 	private string _typedCharacter = string.Empty;
 	private string _linesEdited = string.Empty;
 	private string _crlfText = string.Empty;
+
 	private StringTextSnapshot _snapshot = new(string.Empty);
 	private StringTextSnapshot _crlfSnapshot = new(string.Empty);
+
 	private TextIncrementalEdit[] _edits = [];
 	private PreparedTextEdits _prepared = null!;
 	private int[] _offsets = [];
