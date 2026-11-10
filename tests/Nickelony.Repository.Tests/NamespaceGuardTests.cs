@@ -59,6 +59,7 @@ public sealed class NamespaceGuardTests
 			string path in RepositoryModel.SourcePathsUnder(
 				"src",
 				"samples",
+				"benchmarks",
 				"shared",
 				"tests/CodeKit/Shared",
 				"tests/Toolkit/QuickPick/Shared",
@@ -79,8 +80,8 @@ public sealed class NamespaceGuardTests
 
 			if (path.StartsWith("src/", StringComparison.Ordinal))
 				CheckSourceFile(source, violations);
-			else if (path.StartsWith("samples/", StringComparison.Ordinal))
-				CheckSampleFile(source, violations);
+			else if (path.StartsWith("samples/", StringComparison.Ordinal) || path.StartsWith("benchmarks/", StringComparison.Ordinal))
+				CheckHostFile(source, violations);
 			else
 				CheckSharedFile(source, violations, usedHomes);
 		}
@@ -136,16 +137,19 @@ public sealed class NamespaceGuardTests
 		);
 	}
 
-	// A sample project declares one flat namespace, its project name, whatever its folders.
-	private static void CheckSampleFile(SourceFile source, List<string> violations)
+	// A sample or benchmark project declares one flat namespace, its project name, whatever its folders.
+	private static void CheckHostFile(SourceFile source, List<string> violations)
 	{
 		ProjectFile? owner = RepositoryModel
-			.SampleProjects.Where(candidate => IsInside(source.RelativePath, candidate))
+			.SampleProjects.Concat(RepositoryModel.BenchmarkProjects)
+			.Where(candidate => IsInside(source.RelativePath, candidate))
 			.MaxBy(candidate => candidate.RelativeDirectory.Length);
 
 		if (owner is null)
 		{
-			violations.Add($"{source.RelativePath}: belongs to no sample project, so it declares no namespace that a project name could fix.");
+			violations.Add(
+				$"{source.RelativePath}: belongs to no sample or benchmark project, so it declares no namespace that a project name could fix."
+			);
 			return;
 		}
 

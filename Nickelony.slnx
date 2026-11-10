@@ -70,6 +70,10 @@
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Nickelony.Toolkit.QuickPick.csproj" />
 	</Folder>
 
+	<Folder Name="/benchmarks/">
+		<Project Path="benchmarks/Nickelony.Benchmarks/Nickelony.Benchmarks.csproj" />
+	</Folder>
+
 	<Folder Name="/samples/">
 		<Project Path="samples/Nickelony.Samples.Avalonia/Nickelony.Samples.Avalonia.csproj" />
 		<Project Path="samples/Nickelony.Samples.Wpf/Nickelony.Samples.Wpf.csproj" />

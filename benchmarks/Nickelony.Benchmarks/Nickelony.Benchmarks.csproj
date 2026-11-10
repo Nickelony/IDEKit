@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>		<IsPackable>false</IsPackable>
+		<!-- BenchmarkDotNet derives its runnable type from each benchmark class, so the classes are public (CA1515). -->
+		<NoWarn>$(NoWarn);CA1515</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="BenchmarkDotNet" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
+	</ItemGroup>
+</Project>

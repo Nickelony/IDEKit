@@ -7,7 +7,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// A project sits in the folder its id names: <c>src/{Family}/</c> for a package, <c>tests/{Family}/</c> for its test project,
-/// and directly below <c>samples/</c> for a sample host. Inside <c>CodeKit</c> a project of an editor engine sits in that engine's folder,
+/// directly below <c>samples/</c> for a sample host, and directly below <c>benchmarks/</c> for a benchmark project. Inside <c>CodeKit</c> a project of an editor engine sits in that engine's folder,
 /// and inside <c>Toolkit</c> a package of a group sits in the group's folder, so a reader finds a project from its id alone.
 /// </summary>
 [TestClass]
@@ -73,6 +73,7 @@ public sealed class ProjectLayoutGuardTests
 			("Nickelony.Lsp.Client.Tests.FakeServer", "tests/Lsp/Nickelony.Lsp.Client.Tests.FakeServer"),
 			("Nickelony.Samples.Wpf.Tests", "tests/Samples/Nickelony.Samples.Wpf.Tests"),
 			("Nickelony.Samples.Wpf", "samples/Nickelony.Samples.Wpf"),
+			("Nickelony.Benchmarks", "benchmarks/Nickelony.Benchmarks"),
 			(RepositoryTestsProject, "tests/" + RepositoryTestsProject),
 		];
 
@@ -105,6 +106,7 @@ public sealed class ProjectLayoutGuardTests
 	)]
 	[DataRow("Nickelony.Toolkit.QuickPick", "src/Toolkit/QuickPick/Wpf/Nickelony.Toolkit.QuickPick", DisplayName = "a project one folder too deep")]
 	[DataRow("Nickelony.Samples.Wpf", "samples/Hosts/Nickelony.Samples.Wpf", DisplayName = "a sample below a folder")]
+	[DataRow("Nickelony.Benchmarks", "benchmarks/Hosts/Nickelony.Benchmarks", DisplayName = "a benchmark project below a folder")]
 	[DataRow("Nickelony.Lsp.Client", "src/Lsp/Client", DisplayName = "a folder that differs from the project name")]
 	public void APlantedViolationIsReported(string name, string directory)
 	{
@@ -127,9 +129,9 @@ public sealed class ProjectLayoutGuardTests
 
 			string[] expected;
 
-			if (folders[0] == "samples")
+			if (folders[0] is "samples" or "benchmarks")
 			{
-				expected = ["samples", name];
+				expected = [folders[0], name];
 			}
 			else if (name == RepositoryTestsProject)
 			{

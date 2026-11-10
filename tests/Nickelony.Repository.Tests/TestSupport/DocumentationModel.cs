@@ -297,7 +297,7 @@ internal static partial class DocumentationModel
 	{
 		return
 		[
-			.. new[] { "src", "samples", "shared", "tests" }
+			.. new[] { "src", "samples", "benchmarks", "shared", "tests" }
 				.SelectMany(folder => Walk(RepositoryPaths.Below(folder), "*.cs", SearchOption.AllDirectories))
 				.OrderBy(file => file, StringComparer.Ordinal),
 		];

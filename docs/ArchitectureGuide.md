@@ -24,9 +24,10 @@ in the `Toolkit` family, not a family of its own, because a family answers a pla
 packages answer it like the leaves around them.
 
 The folder of a project follows its id, so a reader finds a project from its name alone: a package sits in
-`src/{Family}/` and its test project in `tests/{Family}/`, and a sample host sits directly below `samples/`. A
-`CodeKit` project of an editor engine sits in the folder of that engine, and a `Toolkit` package of a group sits in the
-folder of the group. `ProjectLayoutGuardTests` keeps this.
+`src/{Family}/` and its test project in `tests/{Family}/`, a sample host sits directly below `samples/`, and the
+benchmark project sits directly below `benchmarks/`. A `CodeKit` project of an editor engine sits in the folder of
+that engine, and a `Toolkit` package of a group sits in the folder of the group. `ProjectLayoutGuardTests` keeps
+this.
 
 The family decides which packages a package may reference. The `Repository` guard tests keep these rules:
 

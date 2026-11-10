@@ -385,6 +385,7 @@ a language server.
 ```
 src/        the packages, one folder per family: CodeKit/ (with Wpf/ and Avalonia/ for the editor bindings), Lsp/ and Toolkit/
 samples/    the runnable sample hosts, WPF and Avalonia
+benchmarks/ the BenchmarkDotNet project for the Text, Editor and KeyBindings hot paths
 shared/     product source compiled into more than one project; shared/Samples/ holds the sample source
 tests/      the test projects, mirroring src/, and their TestSupport/ helpers; tests/TestSupport/ states the environment-category policy
 docs/       the guides, published as a DocFX site

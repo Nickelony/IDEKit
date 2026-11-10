@@ -75,6 +75,9 @@ internal sealed class ProjectFile
 	/// <summary>Whether the project is a sample application below <c>samples</c>.</summary>
 	internal bool IsSampleProject => RelativePath.StartsWith("samples/", StringComparison.Ordinal);
 
+	/// <summary>Whether the project is a benchmark project below <c>benchmarks</c>.</summary>
+	internal bool IsBenchmarkProject => RelativePath.StartsWith("benchmarks/", StringComparison.Ordinal);
+
 	internal static ProjectFile Load(string absolutePath)
 	{
 		string root = RepositoryPaths.Root();

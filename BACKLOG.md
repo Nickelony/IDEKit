@@ -593,8 +593,8 @@ tests write each message type that the server sends and compare the JSON.
 ### CORE-1 - `IncrementalLineStateCache` span-based transition delegate
 **P3 · perf · blocked**
 
-Every transitioned line materializes a `string` for the `Func<string, TState, TState>` delegate. A one-off
-measurement, not reproducible in the repository (CORE-5 would make it so), found that a full scan allocates
+Every transitioned line materializes a `string` for the `Func<string, TState, TState>` delegate. A measurement,
+which `LineStateCacheBenchmarks.FullScan` reproduces, found that a full scan allocates
 ~2.8 B per char (~1.4x the document's UTF-16 size) in per-line substrings: 11.4 MB and 5.5-6.7 ms over 100,000
 lines. An offset-only walk allocates nothing. A transition delegate over `ReadOnlySpan<char>` would remove the
 allocations.
@@ -619,25 +619,26 @@ find/replace feature.
 
 Insertion-ordered (FIFO) eviction is deterministic and lock-free on hits, but a burst of distinct patterns can
 evict a working set that is then re-parsed. An LRU or segmented policy needs a measured pattern-churn report
-first; the cache currently stays at or below 64 entries. If the cache becomes a maintenance burden, add a
+first (`RegexCacheBenchmarks` measures it); the cache currently stays at or below 64 entries. If the cache becomes a maintenance burden, add a
 caller-supplied regex factory seam and delete the cache.
 
-### CORE-5 - Benchmark harness for the Text and Editor hot paths
+### CORE-5 - Retire the complexity probes of `TestMeasurements`
 **P3 · perf/test**
 
-The allocation fixes are covered by behavioral tests and identity assertions, but there is no benchmark
-evidence for typing-path budgets. A small BenchmarkDotNet project (whitespace conversion, resolver, edit
-preparation, line diff) would make future hot-path claims measurable. It also takes over the complexity probes
-in `tests/TestSupport/TestMeasurements.cs`.
+`tests/TestSupport/TestMeasurements.cs` times two input sizes in a test and fails on a ratio, which a loaded machine
+can disturb. `QuoteRunBenchmarks` and `TextSnapshotBenchmarks` in `benchmarks/` show the same scaling for the
+comment scanner and the snapshot line table without gating a build. The completion window sizing probe has no
+benchmark, because it needs a WPF host.
 
-Done when the listed hot paths have benchmarks and no complexity probe remains in `TestMeasurements.cs`.
+Done when no complexity probe remains in `TestMeasurements.cs`, and each scaling claim it pinned is either a
+benchmark or a deterministic test.
 
 ### CORE-7 - Snapshot span access + resolver typing path
 **P3 · perf · measurement-gated**
 
 A span accessor on `ITextSnapshot` and a clamped caret threaded through the auto-closing resolver are the
 hot-path items. `TextDocumentSnapshot` cannot answer a span without materializing the whole document text, so
-the change needs a profile (and a per-implementation strategy) before promotion; it would otherwise regress
+the change needs a profile (`AutoClosingBenchmarks` measures the resolver) and a per-implementation strategy before promotion; it would otherwise regress
 first-keystroke cost on large files. The accessor takes a default implementation over `GetText`, or goes on a
 sibling interface a snapshot opts into, so an existing implementer compiles unchanged.
 
@@ -1825,20 +1826,20 @@ it, through a new overload or an options type and never an optional parameter of
 **P4 · perf · measurement-gated**
 
 A prefix probe is a frozen-set hit, but `BindingClaimRules.HasPrefixRelationship` scans every bound chord per
-proposed binding; a trie would make it O(key length). Measure it with the benchmark of KEYS-24 before
+proposed binding; a trie would make it O(key length). Measure it with `KeyBindingServiceBenchmarks` before
 changing.
 
 ### KEYS-17 - Allocation-free dispatch
 **P4 · perf · measurement-gated**
 
 `KeyBindingDispatcher.Dispatch` builds a `KeyChord` for every stroke, and the `KeyChord` constructor copies the strokes.
-Measure before changing a path this small.
+Measure it with `KeyBindingDispatchBenchmarks` before changing a path this small.
 
 ### KEYS-18 - A lighter `Validate` dry run
 **P4 · perf · measurement-gated**
 
 A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
-the common "the chord is free" case. Measure the dry run on a large catalog before changing it.
+the common "the chord is free" case. Measure the dry run on a large catalog with `KeyBindingServiceBenchmarks` before changing it.
 
 ### KEYS-22 - Localized display text
 **P3 · feature**
@@ -1848,14 +1849,6 @@ its own `IKeyDisplayTextFormatter` until the core offers localization. `KeyDispl
 relabels single keys through `KeyTextOverrides` and the modifiers through its label properties, so the open
 item is localizing the built-in labels. Localized labels change the text a host shows, so they come behind an
 opt-in option, and the default keeps the US-layout labels.
-
-### KEYS-24 - Benchmark the dispatcher and the publish path before optimizing
-**P4 · perf**
-
-No benchmark project measures the per-stroke allocation of `Dispatch` or the cost of a publish. Add one, so
-changes such as KEYS-17 are judged on measured cost.
-
-Done when a benchmark project measures the per-stroke allocation of `Dispatch` and the publish cost.
 
 ### KEYS-25 - Dispatcher pending-context visibility for a custom chain
 **P3 · feature**

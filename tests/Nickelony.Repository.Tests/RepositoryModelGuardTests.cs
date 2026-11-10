@@ -71,7 +71,7 @@ public sealed class RepositoryModelGuardTests
 			foreach (string reference in project.ProjectReferences.Where(reference => !RepositoryModel.HasProject(reference)))
 			{
 				violations.Add(
-					$"{project.RelativePath}: references '{reference}', which no project file below src, samples or tests defines. "
+					$"{project.RelativePath}: references '{reference}', which no project file below src, samples, benchmarks or tests defines. "
 						+ "Fix the reference, or the folder name that the project moved to."
 				);
 			}

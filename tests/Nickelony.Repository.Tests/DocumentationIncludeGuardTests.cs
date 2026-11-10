@@ -25,7 +25,7 @@ public sealed partial class DocumentationIncludeGuardTests
 		Dictionary<string, XDocument> documents = new(StringComparer.Ordinal);
 		int includes = 0;
 
-		foreach (string path in RepositoryModel.SourcePathsUnder("src", "samples", "shared", "tests"))
+		foreach (string path in RepositoryModel.SourcePathsUnder("src", "samples", "benchmarks", "shared", "tests"))
 		{
 			string text = RepositoryModel.Source(path).Text;
 

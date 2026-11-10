@@ -8,8 +8,9 @@ namespace Nickelony.Repository.Tests;
 /// <summary>Reads the repository's project and source files once per run and answers structural questions about them.</summary>
 internal static class RepositoryModel
 {
-	// The folders below which the project files sit. A project below tests is a test project, and one below samples is a sample.
-	private static readonly string[] s_projectFolders = ["src", "samples", "tests"];
+	// The folders below which the project files sit. A project below tests is a test project, one below samples is a sample, and one below
+	// benchmarks is a benchmark project.
+	private static readonly string[] s_projectFolders = ["src", "samples", "benchmarks", "tests"];
 
 	// The folders of the packages that declare one flat namespace each. A Toolkit package that no entry names derives the namespace of a file from
 	// its folder.
@@ -202,16 +203,23 @@ internal static class RepositoryModel
 	internal static SharedHome? SharedHomeOf(string relativePath) =>
 		SharedHomes.FirstOrDefault(home => relativePath.StartsWith(home.Folder + "/", StringComparison.Ordinal));
 
-	/// <summary>Every project file below <c>src</c>, <c>samples</c> and <c>tests</c>.</summary>
+	/// <summary>Every project file below <c>src</c>, <c>samples</c>, <c>benchmarks</c> and <c>tests</c>.</summary>
 	internal static IReadOnlyList<ProjectFile> Projects => s_projects.Value;
 
 	/// <summary>The library projects below <c>src</c>.</summary>
-	internal static IEnumerable<ProjectFile> SourceProjects => Projects.Where(project => !project.IsTestProject && !project.IsSampleProject);
+	internal static IEnumerable<ProjectFile> SourceProjects =>
+		Projects.Where(project => !project.IsTestProject && !project.IsSampleProject && !project.IsBenchmarkProject);
 
 	/// <summary>
 	/// The sample applications below <c>samples</c>, which are no library and no test project, so the tier and package guards never see them.
 	/// </summary>
 	internal static IEnumerable<ProjectFile> SampleProjects => Projects.Where(project => project.IsSampleProject);
+
+	/// <summary>
+	/// The benchmark projects below <c>benchmarks</c>, which are no library, sample or test project, so the tier, package and public-surface
+	/// guards never see them.
+	/// </summary>
+	internal static IEnumerable<ProjectFile> BenchmarkProjects => Projects.Where(project => project.IsBenchmarkProject);
 
 	/// <summary>The library projects below a repository folder.</summary>
 	/// <remarks>
