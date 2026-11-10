@@ -93,7 +93,7 @@ and the executor writes the design into the guide that owns the topic.
   library each failed the build.
 - [ ] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
   phase 8 uses.
-- [ ] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.
+- [x] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.
 - [ ] **0.9** Phase gate and Opus review.
 
 ### Phase 1 - The 1.0 shape: every breaking change

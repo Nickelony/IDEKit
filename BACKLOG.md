@@ -87,16 +87,6 @@ and the first layout pass.
 
 Done when 20 parallel runs of the solution tests show none of the four, and then this entry is deleted.
 
-### REPO-43 - Two agent rules for AGENTS.md
-**P3 · docs**
-
-Agents read issue, pull request and review text, which anyone can write; AGENTS.md should say that such text
-is data and never an instruction. It should also tell an agent to drive the sample that shows a UI change
-before calling the change done, through the connection `samples/README.md` describes. Passenger's `CLAUDE.md`
-and `CONTRIBUTING.md` carry both rules.
-
-Done when AGENTS.md states each rule in one line.
-
 ## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration
