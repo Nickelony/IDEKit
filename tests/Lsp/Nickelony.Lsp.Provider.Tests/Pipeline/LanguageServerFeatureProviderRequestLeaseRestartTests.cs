@@ -7,7 +7,8 @@ namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
 /// Covers a request whose document only the request's temporary lease holds when the connection changes under it: the restart reopens the
-/// document on the new connection before the request retries, and the lease release still closes it exactly once.
+/// document on the new connection before the request retries, and the lease release still closes it exactly once. A host open that lands while
+/// the replay is pending is retried through the lifecycle and refreshes the replayed document without a second open.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
@@ -189,6 +190,88 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		Assert.AreEqual(2, client.StartCallCount);
 	}
 
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public async Task OpenDocument_WhenARestartReplayIsPendingForARecordOnlyTheRequestHolds_RefreshesOnceAfterTheLifecycleRetryWithoutASecondOpen()
+	{
+		string filePath = TestPaths.Script("test.test");
+
+		using var client = new FakeStatefulLanguageServerClient { SemanticTokenTypes = ["variable"] };
+		var loss = new ScriptedConnectionLoss(client, heldRequests: 1);
+
+		var announcedVersions = new List<long>();
+
+		int localCommitDecisions = 0;
+
+		// The sent log starts over when the connection that replays the document starts, which is the third start: the second one fails.
+		client.BeforeReturningStartResult = () =>
+		{
+			if (client.StartCallCount == 3)
+				client.ClearSentMessages();
+		};
+
+		var testHooks = new LanguageServerFeatureProviderTestHooks
+		{
+			DocumentSynchronizedObserver = document =>
+			{
+				lock (announcedVersions)
+					announcedVersions.Add(document.Version);
+			},
+
+			// The host's open reaches its decision while the failed start's replay list is pending, so the commit is refused. The next
+			// start succeeds, and the open's retry finds the replayed record.
+			LocalCommitObserver = () =>
+			{
+				if (Interlocked.Increment(ref localCommitDecisions) == 1)
+					client.StartResult = true;
+			},
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: s_noIdleRetention,
+			testHooks: testHooks
+		);
+
+		Task<IReadOnlyList<FoldingRange>?> request = provider.GetFoldingRangesAsync(new FoldingRangeRequest(filePath, Content), TestContext.CancellationToken);
+
+		await loss.WaitUntilHeldAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		// The connection drops while the request waits, and the next start fails, so it leaves its replay list pending.
+		loss.DropTheConnection();
+		client.StartResult = false;
+
+		provider.OpenDocument(filePath, Content);
+
+		await TestPolling
+			.UntilAsync(() => client.StartCallCount == 3, TestPolling.DefaultTimeout, "The open must retry through a third start.")
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout));
+
+		loss.FailTheHeldRequests();
+
+		Assert.IsNotNull(await request.ConfigureAwait(false));
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		// The replay opened the document once for the request, so the host's open sends no second didOpen and announces the replayed version.
+		// The host's lease outlives the request's, so nothing closes the document.
+		string[] sentMethodNames = client.GetSentMethodNames();
+
+		Assert.AreEqual("textDocument/didOpen", sentMethodNames[0]);
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/semanticTokens/full"));
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/foldingRange"));
+		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
+		Assert.AreEqual(3, client.StartCallCount);
+		Assert.AreEqual(1, Volatile.Read(ref localCommitDecisions));
+		Assert.IsNotNull(provider.GetTrackedSnapshot(filePath));
+
+		lock (announcedVersions)
+			Assert.AreEqual(1, announcedVersions.Count);
+	}
+
 	public required TestContext TestContext { get; set; }
 
 	/// <summary>
@@ -219,9 +302,15 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 		internal void CutTheConnection()
 		{
 			// The detach comes first, so a held request that fails finds the connection down and restarts it, never reuses it.
-			_client.TryMarkConnectionUnhealthy(_client.ConnectionGeneration);
-			_cut.TrySetResult();
+			DropTheConnection();
+			FailTheHeldRequests();
 		}
+
+		/// <summary>Drops the connection the way the client does and leaves the held requests waiting for an answer.</summary>
+		internal void DropTheConnection() => _client.TryMarkConnectionUnhealthy(_client.ConnectionGeneration);
+
+		/// <summary>Fails every held request with the loss, so each takes its single retry.</summary>
+		internal void FailTheHeldRequests() => _cut.TrySetResult();
 
 		private async Task<JsonElement> AnswerAsync(JsonElement parameters, CancellationToken cancellationToken)
 		{
