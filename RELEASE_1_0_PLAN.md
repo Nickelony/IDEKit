@@ -1,0 +1,268 @@
+# The 1.0 plan
+
+Temporary plan at the repository root, written on the owner's request on 2026-11-10. It replaces
+`FOLLOWUP_PLAN_4.md`, which cut the other way (breaking changes only, no features). Nothing in it leaks into
+code, comments, guides, READMEs or `BACKLOG.md`: no phase number, no item number, no decision id, no "plan"
+wording. The owner deletes it when every box is ticked.
+
+## 1. Goal and cut rule
+
+1.0 ships as the complete toolkit for building a code editor or an IDE in .NET: every LSP feature a host
+expects, the editing comforts of a modern editor, the IDE surfaces around the editor, and an agent bridge with
+consent. Every backlog entry is pulled forward unless it is low-value, blocked upstream, or a package split
+that waits for 2.0 under the owner's rule of 2026-11-08. Breaking changes are allowed until the release phase;
+after it, a breaking change costs a major version.
+
+Each item names its backlog entry, and that entry is the specification: read it before starting, and delete it
+in the commit that finishes the item. An item marked **new** has no entry; its line here is the specification,
+and the executor writes the design into the guide that owns the topic.
+
+## 2. Rules for the executor
+
+- `AGENTS.md`, `CONVENTIONS.md` and `REVIEWING.md` are binding, and so are the owner's standing rules:
+  - never run `format.ps1`; reformat one touched file at a time as `AGENTS.md` allows, or run
+    `stanza-format --since <ref>` only when the owner asks;
+  - commit per checkbox, tick it in this file, and never push;
+  - update `PublicAPI.Unshipped.txt`, the guides and the readmes in the same commit as the change;
+  - grep the adopter `tomb-gate4` before deleting or renaming a public member, and list the break for its
+    migration, but never let adopter cost stop a rename.
+- Implementers are Sonnet agents at high effort (xhigh for concurrency and correctness items). Each phase ends
+  with a read-only Opus review of the phase's commit range; the coordinator verifies each finding, a Sonnet
+  agent fixes them, and an Opus follow-up reads the fix diffs.
+- One agent builds a tree at a time. To run two lanes at once, give each lane its own git worktree and merge
+  at the phase gate; the Lsp lane and the CodeKit and Toolkit lane rarely touch the same files, but both touch
+  `BACKLOG.md`, so a lane edits only its own sections.
+- A phase gate is a full `dotnet build .\Nickelony.slnx --no-incremental` with 0 warnings and a full
+  `dotnet test .\Nickelony.slnx` with 0 failures, run with absolute paths.
+- A feature lands in both editor bindings through the shared source the editor sharing guide describes, with a
+  sample that shows it and a binding test in each engine.
+
+## 3. Decisions
+
+| Id | Decision | Reason |
+| --- | --- | --- |
+| D1 | Pull every entry forward except the list in section 5. | The owner asked for a complete 1.0. |
+| D2 | Breaking changes land in phase 1 where possible, and are allowed in any phase before phase 10. | A breaking change after 1.0 costs a major version; doing the shape first spares later phases a rework. |
+| D3 | A debug adapter (DAP) family is out of 1.0 and is the headline of 1.1. | It is a new family with its own views (breakpoints, call stack, variables); it is additive, so it breaks nothing by waiting, and it would double the scope. |
+| D4 | Package splits and moves (V2-1, V2-2, V2-3, V2-4, V2-7) stay for 2.0. | The owner's rule of 2026-11-08: no split until a consumer asks. |
+| D5 | Every measurement-gated, watch and perf entry is measured in phase 8 with the harness from phase 0, fixed when it misses its gate, and deleted with its numbers recorded in the guide when it does not. | A gate that is never measured never closes. |
+| D6 | The editor staples the code lacks (breadcrumbs, sticky scroll, bracket pairs, indent guides, rename preview) join phase 4 as new items. | A modern editor has them; a grep of `src`, `shared` and `BACKLOG.md` finds none. |
+| D7 | INTEL-52 is split: document colors, linked editing and inline values come forward; monikers and notebook sync stay. | The first set changes what a person sees in the editor; the second has no host or server that asks. |
+| D8 | The diff and merge package (V2-6) comes forward into phase 5. | It is a new feature, not a split, and a diff view is an IDE staple; `LineDiffer` and a word diff are its base. |
+| D9 | REPO-10 (the 120-column documentation width) runs in phase 10 with the documentation pass. | The owner earmarked it for the cleanup pass. |
+
+## 4. Phases
+
+### Phase 0 - Ground and tooling
+
+- [x] **0.1** Delete `FOLLOWUP_PLAN_4.md` (owner's file; ask before deleting).
+  Status: moved to `temp/superseded/` instead, so it stays recoverable and leaves the root.
+- [ ] **0.2 (REPO-42)** Pin the workflow actions by hash, add `global.json`, add a repository `nuget.config`.
+- [ ] **0.3 (REPO-1)** Confirm the Linux leg and widen it.
+- [ ] **0.4 (REPO-41)** Remove the two races from the WPF test host.
+- [ ] **0.5 (REPO-44)** Replace the fixed delays of the explorer scroll test.
+- [ ] **0.6 (REPO-38, REPO-39)** Derive the engine package lists from the project names; hoist the repeated
+  library properties.
+- [ ] **0.7 (CORE-5, KEYS-24)** The benchmark harness for the Text, Editor and KeyBindings hot paths, which
+  phase 8 uses.
+- [ ] **0.8 (REPO-43)** The two agent rules in `AGENTS.md`.
+- [ ] **0.9** Phase gate and Opus review.
+
+### Phase 1 - The 1.0 shape: every breaking change
+
+Lsp:
+
+- [ ] **1.1 (PROVIDER-18)** Document identity beyond the local path: untitled, virtual and remote documents,
+  and a case policy per volume. The largest item of the plan; design it in `docs/ProviderInternals.md` first.
+- [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
+- [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
+  seam.
+- [ ] **1.4 (ABS-2, ABS-3, ABS-5)** Formatting options extension; rename validation with `prepareRename` and a
+  rename preview (D6); capability flags for the features the snapshot lacks.
+- [ ] **1.5 (LUA-2)** Structured startup-failure data instead of library-authored copy.
+
+CodeKit:
+
+- [ ] **1.6 (EDITOR-19)** The token version on `ISemanticTokensSource` and its event args (the contract half;
+  the carry lands in phase 4).
+- [ ] **1.7 (EDITOR-10)** The on-enter action model on `IIndentationPolicy` itself.
+- [ ] **1.8 (EDITOR-12)** The auto-closing strategy shape.
+- [ ] **1.9 (EDITOR-26)** A replaceable code-action menu.
+- [ ] **1.10 (INTEL-3, INTEL-4, INTEL-5)** Snippet-expander pluggability; the outline builder factory; the
+  unset state of `InsertText` and `FilterText`.
+- [ ] **1.11 (WS-29, WS-23, WS-11, WS-17)** The async view contract as the contract, not a sibling; the
+  view-issue reason; store-level document defaults; `IDocumentFileSystem.CreateDirectoryAsync`.
+
+Toolkit:
+
+- [ ] **1.12 (V2-5)** Asynchronous stores for key bindings and recent items.
+- [ ] **1.13 (V2-9)** Rename the public roles the vocabulary stretches.
+- [ ] **1.14 (KEYS-29)** A `when`-expression subset for bindings.
+- [ ] **1.15 (AGENT-16)** The approval callback of the MCP bridge, with its refusal wording.
+- [ ] **1.16** Phase gate, Opus review, and the tomb-gate4 break list updated.
+
+### Phase 2 - Robustness and defects
+
+- [ ] **2.1 (CLIENT-51)** Kill a hung server without the shutdown wait; the optional probe hook.
+- [ ] **2.2 (PROVIDER-63)** Cap the restarts of a server that keeps dying.
+- [ ] **2.3 (PROVIDER-13)** The generation fence of the watch supervisor's captures (a lost delta and a bulk
+  `Created` dispatch are defects today).
+- [ ] **2.4 (PROVIDER-62)** Retry a request under its document's path after a rename.
+- [ ] **2.5 (PROVIDER-59, PROVIDER-60)** Report and retry a missing watch root; default watcher factories.
+- [ ] **2.6 (PROC-1, PROC-6, PROC-7)** Descendant lifetime binding; split `WindowsJobObject`; the non-Windows
+  child-process lifetime guard.
+- [ ] **2.7 (ATOMIC-1, WS-2, WS-67)** The staged file takes the destination's mode; alias canonicalization on
+  Windows and macOS; the cloud placeholders of a synced folder.
+- [ ] **2.8 (WS-60)** Run the file-link tests of the store and the atomic writer.
+- [ ] **2.9 (CLIENT-37, CLIENT-48, CLIENT-52)** `TimeProvider` for the request timeout; the server's own
+  trace; the recent wire traffic for a hang report.
+- [ ] **2.10 (ROSLYN-2)** Check the line breaks Roslyn counts.
+- [ ] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
+  moves.
+- [ ] **2.12** Phase gate and Opus review.
+
+### Phase 3 - Every LSP feature a host expects
+
+Each feature runs from Protocol through Client, Provider, Provider.Abstractions and a controller, with a
+binding surface and a sample.
+
+- [ ] **3.1 (CLIENT-1)** Show document, telemetry and dynamic registration, with server-registered file
+  watchers and per-source pull diagnostics.
+- [ ] **3.2 (CLIENT-2, CLIENT-3)** Workspace folder mutation; per-resource configuration.
+- [ ] **3.3 (CLIENT-47, CLIENT-18)** File operations; `willSave` and `willSaveWaitUntil`.
+- [ ] **3.4 (CLIENT-25)** Semantic-token deltas and ranges, with the visible range first.
+- [ ] **3.5 (INTEL-43)** Go to type definition, declaration and implementation.
+- [ ] **3.6 (INTEL-44)** Range and on-type formatting.
+- [ ] **3.7 (INTEL-45)** Document highlights.
+- [ ] **3.8 (INTEL-47, INTEL-48)** Expand and shrink selection; document links.
+- [ ] **3.9 (INTEL-49)** Inlay hints.
+- [ ] **3.10 (INTEL-50)** Code lens.
+- [ ] **3.11 (INTEL-51)** Call and type hierarchy.
+- [ ] **3.12 (INTEL-52, D7)** Document colors, linked editing ranges and inline values.
+- [ ] **3.13 (INTEL-31)** Inline completions.
+- [ ] **3.14 (PROVIDER-19, PROVIDER-38, PROVIDER-58)** Diagnostics for never-opened documents; a
+  document-scoped custom-request route; the declarative configuration-file rule.
+- [ ] **3.15 (PROVIDER-37, ROSLYN-1, CORE-10)** One Roslyn provider for C# and Visual Basic; the client-side
+  code-action commands; the LSP and Roslyn conversion helpers.
+- [ ] **3.16 (LUA-1)** Workspace-edit resource operations.
+- [ ] **3.17 (CLIENT-12)** The host-flavored knobs as options.
+- [ ] **3.18** Phase gate and Opus review.
+
+### Phase 4 - The editing experience
+
+- [ ] **4.1 (EDITOR-19)** Carry semantic tokens through edits and redraw only what changed (the carry half).
+- [ ] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands.
+- [ ] **4.3 new** Bracket-pair colors and the matching-bracket highlight.
+- [ ] **4.4 new** Indent guides, with the active scope's guide marked.
+- [ ] **4.5 new** Breadcrumbs: the symbol path of the caret from the document symbols, with a pick per
+  segment.
+- [ ] **4.6 new** Sticky scroll: the headers of the scopes the viewport is inside, from folding ranges or
+  symbols.
+- [ ] **4.7 (CORE-33)** Carry a late edit through the typing since its request.
+- [ ] **4.8 (CORE-34)** Duplicate, move, join and delete lines.
+- [ ] **4.9 (EDITOR-9, EDITOR-5)** The comment feature set; the language context for auto-closing.
+- [ ] **4.10 (INTEL-13, INTEL-21)** Snippet variables and transforms; fuzzy completion scoring.
+- [ ] **4.11 (INTEL-19, INTEL-20, INTEL-23, INTEL-29, INTEL-39, INTEL-40)** The completion refinements.
+- [ ] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
+  tags; symbols while a server loads.
+- [ ] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
+  enter.
+- [ ] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory.
+- [ ] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
+  terminator; `IdentifierSpanMode.Nearest`.
+- [ ] **4.16 (EDITOR-62, EDITOR-143, EDITOR-13)** Underline geometry options; the unsaved-changes tracker over
+  a snapshot; asynchronous bookmark persistence.
+- [ ] **4.17 (CORE-35, CORE-24)** The `.editorconfig` reader; a dedicated-thread dispatcher.
+- [ ] **4.18** Phase gate and Opus review.
+
+### Phase 5 - The IDE surfaces around the editor
+
+- [ ] **5.1 (EDITOR-135)** The find controller and the find bar.
+- [ ] **5.2 (WS-50)** Find in files.
+- [ ] **5.3 (EDITOR-133, EDITOR-134)** The overview ruler and the minimap.
+- [ ] **5.4 (V2-6, D8)** The diff and merge package, with an intra-line word diff.
+- [ ] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
+- [ ] **5.6 (WS-49, WS-66)** Commit the unattached documents an apply changed; connect a file-change batch to
+  the reload coordinator.
+- [ ] **5.7 (WS-51, WS-52, WS-53, WS-54)** Quick open honors `.gitignore`, takes a host's editor history and a
+  logger, and runs over `IDocumentFileSystem`.
+- [ ] **5.8 (CORE-26, CORE-27, CORE-28, CORE-29, CORE-31)** Quick pick: open to the side, a host matcher, an
+  order comparer, the text and runs of a row, a refresh from any thread.
+- [ ] **5.9 (EDITOR-58, EDITOR-67, EDITOR-33, EDITOR-97, EDITOR-144)** The Markdown viewer's link affordances,
+  theme geometry, keyboard access, tab order and image placeholder.
+- [ ] **5.10 (EDITOR-145)** Show what the libraries log in the sample.
+- [ ] **5.11** Phase gate and Opus review.
+
+### Phase 6 - The application toolkit
+
+- [ ] **6.1 (SET-1)** The JSON settings store with a rejected-file rule.
+- [ ] **6.2 (MENU-1)** The command surface for menus and toolbars.
+- [ ] **6.3 (OPS-1, INST-1)** Progress of the operations a host runs; the single-instance guard.
+- [ ] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit.
+- [ ] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform.
+- [ ] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
+  own defects.
+- [ ] **6.7 (KEYS-3, KEYS-4, KEYS-5, KEYS-10, KEYS-12, KEYS-22, KEYS-25, KEYS-30, KEYS-31, KEYS-33)** The key
+  binding comforts: reload, helpers, WPF capture, conflict data, aliases, localized text, pending context,
+  no-op suppression, `TryCreate`, display-text parsing.
+- [ ] **6.8 (PROC-2, PROC-5, PROC-8)** Streamed output; per-run grace; standard input of a run.
+- [ ] **6.9** Phase gate and Opus review.
+
+### Phase 7 - Agent support
+
+- [ ] **7.1 (AGENT-12, AGENT-14, AGENT-15)** The read-only query tool; progress with the approval wait; the
+  shutdown grace.
+- [ ] **7.2 (AGENT-1, AGENT-3)** The editor context snapshot; code editor commands for the bridge.
+- [ ] **7.3 (AGENT-2)** Review a proposed or external change (over the diff package of 5.4).
+- [ ] **7.4 (AGENT-4)** The streaming chat transcript.
+- [ ] **7.5 (AGENT-7, AGENT-8, AGENT-10, AGENT-11)** Lua over the catalog; answers and multi-command
+  descriptions; bridge events; `JsonTypeInfo` overloads.
+- [ ] **7.6** Phase gate and Opus review.
+
+### Phase 8 - Measure everything that waits on a measurement (D5)
+
+- [ ] **8.1** Text and Editor: CORE-1, CORE-2, CORE-3, CORE-7, CORE-18, CORE-30, EDITOR-7, EDITOR-16,
+  EDITOR-44, EDITOR-47, EDITOR-49, EDITOR-79.
+- [ ] **8.2** Language features and bindings: EDITOR-1, EDITOR-29, EDITOR-34, EDITOR-39, EDITOR-60, INTEL-7,
+  INTEL-9, INTEL-10, INTEL-12, ABS-6.
+- [ ] **8.3** Lsp: CLIENT-16, CLIENT-32, CLIENT-49, CLIENT-50, PROVIDER-14, PROVIDER-36.
+- [ ] **8.4** Documents and Toolkit: WS-4, WS-26, WS-30, WS-65, KEYS-13, KEYS-17, KEYS-18, PROC-3.
+- [ ] **8.5** Phase gate and Opus review.
+
+### Phase 9 - The whole-codebase review
+
+- [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
+  Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up.
+- [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
+- [ ] **9.3** Phase gate.
+
+### Phase 10 - Documentation and release
+
+- [ ] **10.1 (REPO-37, REPO-10)** The `///` pass over every block past the length aim, at the 120-column
+  width.
+- [ ] **10.2** Every guide and readme read against the code once more.
+- [ ] **10.3** The owner's format pass over the whole tree.
+- [ ] **10.4** The tomb-gate4 migration from the break list.
+- [ ] **10.5 (REPO-14)** Repack the local feed and spot-check.
+- [ ] **10.6** Move each `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`, publish, and delete this
+  plan.
+- [ ] **10.7 (REPO-11)** After publication: check the nuget.org links.
+
+## 5. What stays in the backlog after 1.0
+
+| Entry | Reason |
+| --- | --- |
+| SERVER-1 | A new server package; it serves VS Code hosts, which no 1.0 host is, and it is additive. |
+| V2-1, V2-2, V2-3, V2-4, V2-7 | Package splits and moves (D4). |
+| V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |
+| INTEL-52 (monikers, notebook sync) | No host or server asks (D7). |
+| EDITOR-110 | Blocked until AvaloniaEdit exposes the completion tooltip. |
+| EDITOR-55, EDITOR-56, EDITOR-57 | TextMate and highlighting resolver seams with no host that asks. |
+| CORE-15, CORE-16, STATE-1, PATH-1 | Edge dialects, cross-process bookmarks, state-folder operations and a Unix file-name edge; low value. |
+| D3 | The DAP family, as the headline of 1.1. |
+
+## 6. Execution estimate
+
+The plan holds about 115 checkboxes over 11 phases. Phases 1, 3 and 4 carry most of the work; PROVIDER-18, the
+LSP feature runs of phase 3 and the diff package are the largest items. Two worktree lanes roughly halve the
+wall time of phases 2 to 8.
