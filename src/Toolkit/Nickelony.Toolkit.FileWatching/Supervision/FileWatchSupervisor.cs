@@ -18,24 +18,72 @@ public sealed class FileWatchSupervisor : IDisposable
 	// Disposal cancels the token, so a capture that is walking the root folder stops instead of finishing for a supervisor nobody reads.
 	private readonly CancellationTokenSource _lifetime = new();
 
-	/// <param name="specification">The root, the display name, the watch patterns and the watcher and tracker factories.</param>
+	/// <summary>Creates a supervisor with a no-op logger, which does not report a missing root.</summary>
+	/// <param name="specification">
+	/// The root, the display name, the watch patterns and, optionally, the watcher and tracker factories. A missing root is not reported,
+	/// and the watcher starts again only when the owner calls <see cref="EnsureWatcherStartedAsync"/>.
+	/// </param>
+	/// <param name="hooks">
+	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="specification"/> or <paramref name="hooks"/>, a member of the specification other than a factory or a delegate of the hooks
+	/// is <see langword="null"/>.
+	/// </exception>
+	public FileWatchSupervisor(FileWatchSupervisorSpecification specification, FileWatchSupervisorHooks hooks)
+		: this(specification, hooks, logger: null, rootRetryInterval: null, timeProvider: null) { }
+
+	/// <summary>Creates a supervisor that logs to the given logger and does not report a missing root.</summary>
+	/// <param name="specification">The root, the display name, the watch patterns and, optionally, the watcher and tracker factories.</param>
 	/// <param name="hooks">
 	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="specification"/> or <paramref name="hooks"/>, a member of the specification or a delegate of the hooks
+	/// <paramref name="specification"/> or <paramref name="hooks"/>, a member of the specification other than a factory or a delegate of the hooks
 	/// is <see langword="null"/>.
 	/// </exception>
-	public FileWatchSupervisor(FileWatchSupervisorSpecification specification, FileWatchSupervisorHooks hooks, ILogger? logger = null)
+	public FileWatchSupervisor(FileWatchSupervisorSpecification specification, FileWatchSupervisorHooks hooks, ILogger? logger)
+		: this(specification, hooks, logger, rootRetryInterval: null, timeProvider: null) { }
+
+	/// <summary>Creates a supervisor that reports a missing root and starts its watcher again when the root reappears.</summary>
+	/// <param name="specification">The root, the display name, the watch patterns and, optionally, the watcher and tracker factories.</param>
+	/// <param name="hooks">
+	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
+	/// </param>
+	/// <param name="rootRetryInterval">
+	/// The time between two starts while the root folder does not exist. The first start and a recovery report a missing root
+	/// once through <see cref="FileWatchSupervisorHooks.ReportFailure"/> with the code <see cref="FileWatchFailureCodes.RootUnavailable"/>.
+	/// </param>
+	/// <param name="timeProvider">The clock that times the retry.</param>
+	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="specification"/>, <paramref name="hooks"/> or <paramref name="timeProvider"/>, a member of the specification
+	/// other than a factory or a delegate of the hooks is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="rootRetryInterval"/> is not positive.</exception>
+	public FileWatchSupervisor(
+		FileWatchSupervisorSpecification specification,
+		FileWatchSupervisorHooks hooks,
+		TimeSpan rootRetryInterval,
+		TimeProvider timeProvider,
+		ILogger? logger
+	)
+		: this(specification, hooks, logger, rootRetryInterval, timeProvider) { }
+
+	private FileWatchSupervisor(
+		FileWatchSupervisorSpecification specification,
+		FileWatchSupervisorHooks hooks,
+		ILogger? logger,
+		TimeSpan? rootRetryInterval,
+		TimeProvider? timeProvider
+	)
 	{
 		ArgumentNullException.ThrowIfNull(specification);
 		ArgumentNullException.ThrowIfNull(hooks);
 		ArgumentNullException.ThrowIfNull(specification.RootFolderPath);
 		ArgumentNullException.ThrowIfNull(specification.DisplayName);
 		ArgumentNullException.ThrowIfNull(specification.WatchSpecifications);
-		ArgumentNullException.ThrowIfNull(specification.FileWatcherFactory);
-		ArgumentNullException.ThrowIfNull(specification.FileSnapshotTrackerFactory);
 		ArgumentNullException.ThrowIfNull(hooks.IsEnabled);
 		ArgumentNullException.ThrowIfNull(hooks.IsDisposed);
 		ArgumentNullException.ThrowIfNull(hooks.ReportFailure);
@@ -52,9 +100,19 @@ public sealed class FileWatchSupervisor : IDisposable
 			logger: logger ?? NullLogger.Instance
 		);
 
-		_start = new WatcherStartCoordinator(_context, _state);
 		_reconciliation = new ReconciliationRunner(_context, _state);
+		_start = new WatcherStartCoordinator(_context, _state, _reconciliation);
 		_recovery = new WatcherRecoveryCoordinator(context: _context, state: _state, start: _start, reconciliation: _reconciliation);
+
+		if (rootRetryInterval is { } interval)
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero, nameof(rootRetryInterval));
+
+			ArgumentNullException.ThrowIfNull(timeProvider);
+
+			_context.Clock = timeProvider;
+			_context.RootRetry = new RootRetryTimer(interval, _context.Clock, StartAfterRootRetry);
+		}
 	}
 
 	/// <summary>The clock that times the retry of a faulted reconciliation dispatch, which a test replaces.</summary>
@@ -155,6 +213,7 @@ public sealed class FileWatchSupervisor : IDisposable
 			);
 
 			_lifetime.Dispose();
+			_context.RootRetry?.Dispose();
 		}
 
 		_context.DisposeWatcher(watcher, $"Failed to dispose the {_context.DisplayName} file watcher.");
@@ -167,4 +226,12 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <param name="watcher">The failed watcher.</param>
 	/// <param name="exception">The watcher error, if one was provided.</param>
 	internal void HandleWatcherFailure(IFileWatcher watcher, Exception? exception) => _recovery.HandleWatcherFailure(watcher, exception);
+
+	private void StartAfterRootRetry()
+	{
+		_context.ObserveBackgroundTask(
+			_start.EnsureStartedAsync(_context.LifetimeToken),
+			$"{_context.DisplayName} file watcher start after the root folder was missing"
+		);
+	}
 }

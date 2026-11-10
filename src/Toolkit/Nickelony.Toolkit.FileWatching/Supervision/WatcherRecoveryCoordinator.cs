@@ -101,7 +101,7 @@ internal sealed class WatcherRecoveryCoordinator
 		if (recoveryOutcome is RecoveryOutcome.Recovered or RecoveryOutcome.Unavailable or RecoveryOutcome.Abandoned)
 			return;
 
-		if (!_state.TryClaimFailureReport())
+		if (!_state.TryClaimFailureReport(FileWatchFailureCodes.RecoveryFailed))
 			return;
 
 		_context.ReportFailure(new FileWatchFailure(FileWatchFailureCodes.RecoveryFailed, _context.RootFolderPath, exception));
@@ -221,6 +221,11 @@ internal sealed class WatcherRecoveryCoordinator
 
 		if (rootFolderUnavailable)
 		{
+			if (failedWatcherWasActive && _context.RootRetry is not null)
+				_reconciliation.RetainOwnerSnapshot();
+
+			_start.ReportRootUnavailable();
+
 			_context.Logger.LogInformation(
 				"{DisplayName} file watching remains unavailable for '{RootFolder}' because the root folder does not exist.",
 				_context.DisplayName,

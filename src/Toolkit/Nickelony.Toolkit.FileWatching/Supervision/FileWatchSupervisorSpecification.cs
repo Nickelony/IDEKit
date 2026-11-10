@@ -7,12 +7,17 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <param name="RootFolderPath">The normalized root folder the supervisor owns.</param>
 /// <param name="DisplayName">The name of the owner in log text.</param>
 /// <param name="WatchSpecifications">The file patterns that the watcher and the tracker follow.</param>
-/// <param name="FileWatcherFactory">Builds the file watcher for this root.</param>
-/// <param name="FileSnapshotTrackerFactory">Builds the snapshot tracker for this root.</param>
+/// <param name="FileWatcherFactory">Builds the file watcher for this root, or <see langword="null"/> for the stock watcher.</param>
+/// <param name="FileSnapshotTrackerFactory">Builds the snapshot tracker for this root, or <see langword="null"/> for the stock tracker.</param>
+/// <remarks>
+/// A factory left <see langword="null"/> selects the stock type: a <see cref="FileWatcher"/> over the watch specifications,
+/// and a <see cref="FileSnapshotTracker"/>, each with the path comparison of the platform and the logger of the supervisor. A host that observes
+/// another file view than the real file system supplies both factories, because the two must agree on it.
+/// </remarks>
 public sealed record FileWatchSupervisorSpecification(
 	string RootFolderPath,
 	string DisplayName,
 	IReadOnlyList<FileWatchSpecification> WatchSpecifications,
-	FileWatcherFactory FileWatcherFactory,
-	FileSnapshotTrackerFactory FileSnapshotTrackerFactory
+	FileWatcherFactory? FileWatcherFactory = null,
+	FileSnapshotTrackerFactory? FileSnapshotTrackerFactory = null
 );

@@ -21,7 +21,7 @@ internal sealed class SupervisorContext
 	{
 		RootFolderPath = specification.RootFolderPath;
 		DisplayName = specification.DisplayName;
-		FileWatcherFactory = specification.FileWatcherFactory;
+		FileWatcherFactory = specification.FileWatcherFactory ?? CreateStockWatcher(specification.WatchSpecifications, logger);
 		IsEnabled = hooks.IsEnabled;
 		IsOwnerDisposed = hooks.IsDisposed;
 		ReportFailure = hooks.ReportFailure;
@@ -32,8 +32,10 @@ internal sealed class SupervisorContext
 
 		ObserveBackgroundTask = hooks.ObserveBackgroundTask ?? LogBackgroundFault;
 
+		FileSnapshotTrackerFactory snapshotTrackerFactory = specification.FileSnapshotTrackerFactory ?? CreateStockTracker(logger);
+
 		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() =>
-			specification.FileSnapshotTrackerFactory(specification.RootFolderPath, specification.WatchSpecifications)
+			snapshotTrackerFactory(specification.RootFolderPath, specification.WatchSpecifications)
 		);
 	}
 
@@ -65,9 +67,31 @@ internal sealed class SupervisorContext
 
 	internal TimeProvider Clock { get; set; } = TimeProvider.System;
 
+	/// <summary>The timer that starts the watcher again while its root is missing, or <see langword="null"/> when the owner did not opt in.</summary>
+	internal RootRetryTimer? RootRetry { get; set; }
+
 	internal ILogger Logger { get; }
 
 	internal IFileSnapshotTracker SnapshotTracker => _snapshotTracker.Value;
+
+	private static FileWatcherFactory CreateStockWatcher(IReadOnlyList<FileWatchSpecification> watchSpecifications, ILogger logger)
+	{
+		return (rootFolderPath, dispatchAsync, onWatcherFailed) =>
+			new FileWatcher(
+				rootFolderPath,
+				dispatchAsync,
+				watchSpecifications,
+				onWatcherFailed,
+				pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
+				logger
+			);
+	}
+
+	private static FileSnapshotTrackerFactory CreateStockTracker(ILogger logger)
+	{
+		return (rootFolderPath, watchSpecifications) =>
+			new FileSnapshotTracker(rootFolderPath, watchSpecifications, pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform, logger);
+	}
 
 	internal void DisposeWatcher(IFileWatcher? watcher, string message)
 	{

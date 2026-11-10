@@ -16,7 +16,7 @@ public sealed partial class FileWatchSupervisorTests
 		private readonly List<Task> _backgroundTasks = [];
 		private readonly List<(string Root, IReadOnlyList<FileWatchSpecification> Specifications)> _trackerCreations = [];
 
-		internal TestHost(string? root = null, bool isEnabled = true)
+		internal TestHost(string? root = null, bool isEnabled = true, TimeSpan? rootRetryInterval = null)
 		{
 			Root = root ?? TestPaths.Root;
 			IsEnabled = isEnabled;
@@ -54,28 +54,24 @@ public sealed partial class FileWatchSupervisorTests
 				},
 			};
 
-			Supervisor = new FileWatchSupervisor(
-				specification: new FileWatchSupervisorSpecification(
-					RootFolderPath: Root,
-					DisplayName: "Test",
-					WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
-					FileWatcherFactory: Watchers.Factory,
+			var specification = new FileWatchSupervisorSpecification(
+				RootFolderPath: Root,
+				DisplayName: "Test",
+				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
+				FileWatcherFactory: Watchers.Factory,
 
-					FileSnapshotTrackerFactory: (root, specifications) =>
-					{
-						lock (_syncRoot)
-							_trackerCreations.Add((root, specifications));
+				FileSnapshotTrackerFactory: (root, specifications) =>
+				{
+					lock (_syncRoot)
+						_trackerCreations.Add((root, specifications));
 
-						return Tracker;
-					}
-				),
+					return Tracker;
+				}
+			);
 
-				hooks,
-				Logger
-			)
-			{
-				Clock = Time,
-			};
+			Supervisor = rootRetryInterval is { } interval
+				? new FileWatchSupervisor(specification, hooks, rootRetryInterval: interval, timeProvider: Time, Logger)
+				: new FileWatchSupervisor(specification, hooks, Logger) { Clock = Time };
 		}
 
 		internal string Root { get; }

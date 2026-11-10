@@ -93,7 +93,8 @@ watcher stays inside the root.
    between the two. A failure callback for a watcher that was already replaced is stale and ignored.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
    `FileWatchFailure` with the code `StartFailed` or `RecoveryFailed`, until a watcher starts again. A root that
-   does not exist reports nothing, because nothing can be watched there.
+   does not exist reports nothing, because nothing can be watched there, unless the owner opts in to the
+   [retry of a missing root](#a-missing-root).
 
 The hooks carry everything the owner decides: the enabled and disposed probes, the failure report, the dispatch of
 coalesced batches (which names the delivering supervisor, so a nested root's own watcher stays the single forwarder
@@ -158,11 +159,30 @@ replacing a watcher.
   reconciliation captures the root and dispatches nothing.
 - **The latest reconciliation owns the delta.** An earlier reconciliation that finishes its capture after a later
   one began dispatches nothing, because the later one compares against the same view and reports a superset.
+- **A missing root.** See [A missing root](#a-missing-root).
 - **A faulted dispatch keeps the delta.** The capture has replaced the tracked snapshot by then, so the supervisor
   keeps the snapshot the owner last saw until a dispatch of the delta succeeds. A recovery retries the dispatch with
   bounded exponential backoff, because no caller awaits it. When the attempts run out, the fault reaches
   `ObserveBackgroundTask`, and the next recovery or `RescanAsync` dispatches the delta again. A rescan does not
   retry: its returned task faults, and the caller decides.
+
+### A missing root
+
+A supervisor treats a root that does not exist as unavailable: it starts no watcher and, by default, reports
+nothing, so the watcher starts again only when the owner calls `EnsureWatcherStartedAsync`. An owner that wants the
+supervisor to take care of it passes a retry interval and a `TimeProvider` to the constructor overload that takes them:
+
+- The first start and a recovery that find the root missing report `RootUnavailable` once, until a watcher starts
+  again, and arm a timer for one interval.
+- The timer starts the watcher as a first start does and arms itself again while the root is still missing. A start
+  that fails for another reason reports `StartFailed` and ends the retries.
+- A recovery that found the root missing keeps the snapshot the owner last saw, so the start that follows reconciles
+  what changed while the root was missing instead of replacing the snapshot with a new baseline.
+- Disabling watching through `IsEnabled`, or disposing the supervisor, ends the retries.
+
+A real watcher on a deleted root does not raise a watcher error on every platform, so a supervisor whose watcher
+looks active reports nothing there. The integration test of the deleted root ends inconclusive where the platform
+raises none.
 
 ## How a change travels
 
@@ -246,7 +266,9 @@ unchanged and older than the margin opens none of them.
 `IFileWatcher` and `IFileSnapshotTracker` are the two seams. A host that observes a different file view than the real
 file system, such as a virtual folder, returns its own implementations from a `FileWatcherFactory` and a
 `FileSnapshotTrackerFactory`. The two must agree on the file view: a tracker that captures from the real file system
-produces a delta that does not match the changes of a substituted watcher.
+produces a delta that does not match the changes of a substituted watcher. A `FileWatchSupervisorSpecification` that
+leaves both factories `null` selects the stock `FileWatcher` and `FileSnapshotTracker`, each with the path comparison
+of the platform and the logger of the supervisor.
 
 A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`, whose `FileWatcherStartOutcome` is
 `Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`, `RootFolderMissing` or `StartupFailed` for one
@@ -272,9 +294,7 @@ var supervisor = new FileWatchSupervisor(
     new FileWatchSupervisorSpecification(
         LocalPath.Normalize(folder),
         "Editor",
-        specifications,
-        (root, dispatch, onFailed) => new FileWatcher(root, dispatch, specifications, onFailed),
-        (root, watched) => new FileSnapshotTracker(root, watched)),
+        specifications),
     new FileWatchSupervisorHooks
     {
         IsEnabled = () => true,

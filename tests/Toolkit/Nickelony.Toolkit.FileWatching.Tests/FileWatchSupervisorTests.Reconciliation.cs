@@ -326,14 +326,17 @@ public sealed partial class FileWatchSupervisorTests
 		return watcher;
 	}
 
-	/// <summary>Waits for every background task the supervisor handed to its observer, ignoring the fault of a task that a test made fail.</summary>
+	/// <summary>
+	/// Waits for every background task the supervisor handed to its observer, including the ones a waited task hands over meanwhile,
+	/// and ignores the fault of a task that a test made fail.
+	/// </summary>
 	private async Task AwaitBackgroundTasksAsync(TestHost fixture)
 	{
-		foreach (Task task in fixture.BackgroundTasks)
+		for (int index = 0; index < fixture.BackgroundTasks.Count; index++)
 		{
 			try
 			{
-				await task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+				await fixture.BackgroundTasks[index].WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 			}
 			catch (IOException)
 			{

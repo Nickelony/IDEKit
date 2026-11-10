@@ -31,6 +31,32 @@ internal sealed class ReconciliationRunner
 		_state = state;
 	}
 
+	/// <summary>Keeps the tracked snapshot as the snapshot the owner saw, so a later reconciliation reports what changed since.</summary>
+	/// <remarks>
+	/// A recovery that finds the root missing calls it before the next start replaces the tracked snapshot with a new baseline.
+	/// A baseline that did not publish leaves no snapshot the owner saw, so the call keeps nothing.
+	/// </remarks>
+	internal void RetainOwnerSnapshot()
+	{
+		BaselineGate? baseline;
+
+		lock (_state.SyncRoot)
+			baseline = _state.Baseline;
+
+		if (baseline is { Published: { IsCompletedSuccessfully: false } or { Result: false } })
+			return;
+
+		lock (_state.SyncRoot)
+			_state.UnreconciledSnapshot ??= _context.SnapshotTracker.CloneTrackedSnapshot();
+	}
+
+	/// <summary>Whether a reconciliation that did not finish, or a missing root, left a snapshot the owner saw to compare against.</summary>
+	internal bool HasUnreconciledSnapshot()
+	{
+		lock (_state.SyncRoot)
+			return _state.UnreconciledSnapshot is not null;
+	}
+
 	/// <summary>Runs one reconciliation.</summary>
 	/// <param name="retriesDispatch">
 	/// Whether a faulted dispatch is retried, as a recovery does because nobody awaits it, instead of thrown to the caller.

@@ -11,11 +11,13 @@ internal sealed class WatcherStartCoordinator
 {
 	private readonly SupervisorContext _context;
 	private readonly WatcherState _state;
+	private readonly ReconciliationRunner _reconciliation;
 
-	internal WatcherStartCoordinator(SupervisorContext context, WatcherState state)
+	internal WatcherStartCoordinator(SupervisorContext context, WatcherState state, ReconciliationRunner reconciliation)
 	{
 		_context = context;
 		_state = state;
+		_reconciliation = reconciliation;
 	}
 
 	/// <summary>Starts the watcher when the owner enables watching and captures the recovery baseline snapshot.</summary>
@@ -65,8 +67,13 @@ internal sealed class WatcherStartCoordinator
 					: $"Failed to dispose an unstarted {_context.DisplayName} file watcher."
 			);
 
-			if (!watcherStarted && !settlement.SupervisorDisposed && startResult.Outcome == FileWatcherStartOutcome.StartupFailed)
-				ReportStartFailure(startResult.Exception);
+			if (!watcherStarted && !settlement.SupervisorDisposed)
+			{
+				if (startResult.Outcome == FileWatcherStartOutcome.StartupFailed)
+					ReportStartFailure(startResult.Exception);
+				else if (startResult.Outcome == FileWatcherStartOutcome.RootFolderMissing)
+					ReportRootUnavailable();
+			}
 
 			return;
 		}
@@ -149,7 +156,7 @@ internal sealed class WatcherStartCoordinator
 	/// <param name="exception">The startup exception reported by the watcher, if any.</param>
 	internal void ReportStartFailure(Exception? exception)
 	{
-		if (!_state.TryClaimFailureReport())
+		if (!_state.TryClaimFailureReport(FileWatchFailureCodes.StartFailed))
 			return;
 
 		_context.Logger.LogWarning(
@@ -160,6 +167,31 @@ internal sealed class WatcherStartCoordinator
 		);
 
 		_context.ReportFailure(new FileWatchFailure(FileWatchFailureCodes.StartFailed, _context.RootFolderPath, exception));
+	}
+
+	/// <summary>
+	/// Reports a missing root once until a watcher starts again, and arms the retry, when the owner opted in with a root retry interval.
+	/// </summary>
+	/// <remarks>
+	/// An owner that did not opt in sees nothing: the root stays unwatched until it calls <see cref="EnsureStartedAsync"/> again.
+	/// </remarks>
+	internal void ReportRootUnavailable()
+	{
+		if (_context.RootRetry is not { } rootRetry)
+			return;
+
+		rootRetry.Arm();
+
+		if (!_state.TryClaimFailureReport(FileWatchFailureCodes.RootUnavailable))
+			return;
+
+		_context.Logger.LogWarning(
+			"{DisplayName} file watching is unavailable for '{RootFolder}' because the root folder does not exist. The start is retried until the folder reappears.",
+			_context.DisplayName,
+			_context.RootFolderPath
+		);
+
+		_context.ReportFailure(new FileWatchFailure(FileWatchFailureCodes.RootUnavailable, _context.RootFolderPath, Exception: null));
 	}
 
 	// The capture runs outside the supervisor lock so disposal, failure handling, and the owner's
@@ -194,7 +226,20 @@ internal sealed class WatcherStartCoordinator
 
 		// The watcher failed before the start settled, so it was absorbed. Recover now that the baseline is in place.
 		if (settlement.FailureRaced)
+		{
 			_context.OnWatcherFailed(watcher, settlement.RacedFailure);
+			return;
+		}
+
+		// A recovery that found the root missing kept the snapshot the owner saw, and the baseline replaced the tracked one,
+		// so the changes made while the root was missing are reconciled now.
+		if (_reconciliation.HasUnreconciledSnapshot())
+		{
+			_context.ObserveBackgroundTask(
+				_reconciliation.RunAsync(retriesDispatch: true, CancellationToken.None),
+				$"{_context.DisplayName} file watcher reconciliation after the root reappeared"
+			);
+		}
 	}
 
 	/// <summary>Disposes a watcher whose baseline capture was canceled, unless a recovery already replaced it.</summary>

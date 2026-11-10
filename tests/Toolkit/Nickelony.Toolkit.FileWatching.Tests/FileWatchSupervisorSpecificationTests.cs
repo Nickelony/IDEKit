@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
-/// <summary>Covers the argument checks and the optional logger of the supervisor constructor.</summary>
+/// <summary>Covers the argument checks, the optional logger and the stock factories of the supervisor constructor.</summary>
 [TestClass]
 public sealed class FileWatchSupervisorSpecificationTests
 {
@@ -66,8 +66,6 @@ public sealed class FileWatchSupervisorSpecificationTests
 	[DataRow(0, "RootFolderPath")]
 	[DataRow(1, "DisplayName")]
 	[DataRow(2, "WatchSpecifications")]
-	[DataRow(3, "FileWatcherFactory")]
-	[DataRow(4, "FileSnapshotTrackerFactory")]
 	public void Constructor_WithANullMemberOfTheSpecification_Throws(int member, string name)
 	{
 		FileWatchSupervisorSpecification specification = CreateSpecification();
@@ -76,9 +74,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 		{
 			0 => specification with { RootFolderPath = null! },
 			1 => specification with { DisplayName = null! },
-			2 => specification with { WatchSpecifications = null! },
-			3 => specification with { FileWatcherFactory = null! },
-			_ => specification with { FileSnapshotTrackerFactory = null! },
+			_ => specification with { WatchSpecifications = null! },
 		};
 
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(invalid, CreateHooks()));
@@ -111,4 +107,88 @@ public sealed class FileWatchSupervisorSpecificationTests
 
 		Assert.AreEqual(name, exception.ParamName?.Split('.').Last(), "The guard names the callback that is null.");
 	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(-1)]
+	public void Constructor_WithANonPositiveRootRetryInterval_Throws(int seconds)
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new FileWatchSupervisor(specification: CreateSpecification(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(seconds), timeProvider: TimeProvider.System, logger: null)
+		);
+	}
+
+	[TestMethod]
+	public void Constructor_WithARootRetryIntervalAndNoTimeProvider_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new FileWatchSupervisor(specification: CreateSpecification(), hooks: CreateHooks(), rootRetryInterval: TimeSpan.FromSeconds(1), timeProvider: null!, logger: null)
+		);
+	}
+
+	[TestMethod]
+	public void Constructor_WithoutFactories_Succeeds()
+	{
+		FileWatchSupervisorSpecification specification = CreateSpecification() with { FileWatcherFactory = null, FileSnapshotTrackerFactory = null };
+
+		using var supervisor = new FileWatchSupervisor(specification, CreateHooks());
+
+		Assert.AreEqual(TestPaths.Root, supervisor.RootFolderPath);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	[Timeout(120000, CooperativeCancellation = true)]
+	public async Task EnsureWatcherStartedAsync_WithoutFactories_WatchesARealFolderAndDispatchesItsChanges()
+	{
+		using var folder = new TemporaryDirectory("FileWatchSupervisorDefaults_");
+
+		string root = LocalPath.Normalize(folder.Path);
+		string existingPath = System.IO.Path.Combine(root, "existing.test");
+		string createdPath = System.IO.Path.Combine(root, "created.test");
+
+		await File.WriteAllTextAsync(existingPath, "a", TestContext.CancellationToken).ConfigureAwait(false);
+
+		var dispatched = new List<FileChange>();
+
+		FileWatchSupervisorHooks hooks = new()
+		{
+			IsEnabled = static () => true,
+			IsDisposed = static () => false,
+			ReportFailure = static _ => { },
+
+			DispatchAsync = (_, batch, _) =>
+			{
+				lock (dispatched)
+					dispatched.AddRange(batch.Entries);
+
+				return Task.CompletedTask;
+			},
+		};
+
+		using var supervisor = new FileWatchSupervisor(
+			new FileWatchSupervisorSpecification(root, "Test", [new FileWatchSpecification("*.test", IncludeSubdirectories: true)]),
+			hooks
+		);
+
+		await supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(supervisor.IsWatcherActive);
+
+		await File.WriteAllTextAsync(createdPath, "b", TestContext.CancellationToken).ConfigureAwait(false);
+
+		await TestPolling
+			.UntilAsync(
+				() =>
+				{
+					lock (dispatched)
+						return dispatched.Any(change => string.Equals(change.FilePath, createdPath, StringComparison.OrdinalIgnoreCase));
+				},
+
+				TestPolling.DefaultTimeout
+			)
+			.ConfigureAwait(false);
+	}
+
+	public required TestContext TestContext { get; set; }
 }

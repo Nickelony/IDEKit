@@ -17,7 +17,9 @@ public sealed class FileWatchSupervisorHooks
 	/// <summary>Reports whether the owner is disposed, which stops every start, recovery and reconciliation.</summary>
 	public required Func<bool> IsDisposed { get; init; }
 
-	/// <summary>Reports a failure that the supervisor could not recover from, once until a watcher starts again.</summary>
+	/// <summary>
+	/// Reports a failure that the supervisor could not recover from, once until a watcher starts again or the failure code changes.
+	/// </summary>
 	public required Action<FileWatchFailure> ReportFailure { get; init; }
 
 	/// <summary>

@@ -12,4 +12,10 @@ public static class FileWatchFailureCodes
 
 	/// <summary>A failed watcher could not be replaced.</summary>
 	public const string RecoveryFailed = "RecoveryFailed";
+
+	/// <summary>The root folder does not exist, so nothing can be watched until it reappears.</summary>
+	/// <remarks>
+	/// Only a supervisor built with a root retry interval reports it. It retries the start on that interval and reports the code once.
+	/// </remarks>
+	public const string RootUnavailable = "RootUnavailable";
 }

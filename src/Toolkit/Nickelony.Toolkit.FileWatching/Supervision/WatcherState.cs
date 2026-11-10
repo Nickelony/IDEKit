@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </remarks>
 internal sealed class WatcherState
 {
-	private int _failureReported;
+	private string? _reportedFailureCode;
 
 	internal object SyncRoot { get; } = new();
 
@@ -39,9 +39,11 @@ internal sealed class WatcherState
 	/// </summary>
 	internal IReadOnlyDictionary<string, FileSnapshotEntry>? UnreconciledSnapshot { get; set; }
 
-	/// <summary>Claims the report of an unrecoverable failure, which is raised once until <see cref="RearmFailureReport"/>.</summary>
-	/// <returns><see langword="true"/> when the caller claimed the report; <see langword="false"/> when it was raised already.</returns>
-	internal bool TryClaimFailureReport() => Interlocked.Exchange(ref _failureReported, 1) == 0;
+	/// <summary>Claims the report of a failure, which is raised once per code until <see cref="RearmFailureReport"/>.</summary>
+	/// <param name="code">The <see cref="FileWatchFailureCodes"/> value of the failure.</param>
+	/// <returns><see langword="true"/> when the caller claimed the report; <see langword="false"/> when this code was raised already.</returns>
+	internal bool TryClaimFailureReport(string code) =>
+		!string.Equals(Interlocked.Exchange(ref _reportedFailureCode, code), code, StringComparison.Ordinal);
 
-	internal void RearmFailureReport() => Interlocked.Exchange(ref _failureReported, 0);
+	internal void RearmFailureReport() => Interlocked.Exchange(ref _reportedFailureCode, null);
 }

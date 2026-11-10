@@ -413,35 +413,16 @@ remarks document that the conventions of a language package follow the platform.
 Done when a profile with the declarative rule makes the client push its settings on a change of a named file under the
 comparison of the provider's options, and a profile without it behaves as before.
 
-### PROVIDER-59 - Report and retry the missing root of a watch supervisor
-**P3 · feature**
+### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
+**P4 · verification**
 
-`FileWatchSupervisor` treats a root that does not exist as unavailable: it reports no `FileWatchFailure`, a
-recovery logs the case while a first start stays silent, and the watcher starts again only when the owner
-calls `EnsureWatcherStartedAsync`. The file list of `Nickelony.Toolkit.QuickPick.Files` reports a missing root
-to its owner and tries the watcher again from a later query, no sooner than an interval after the last
-attempt. Add the code `RootUnavailable` to `FileWatchFailureCodes`, reported once until a watcher starts
-again, and an opt-in retry interval taken through a new constructor overload with a `TimeProvider`, which
-starts the watcher on a timer. A host that does not opt in sees today's behavior. Additive.
+A `FileWatchSupervisor` built with a root retry interval reports a missing root and starts its watcher again when the
+root reappears. On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that
+looks active and reports nothing. The integration test of a deleted real root ends inconclusive where the platform
+raises none, and no Linux or macOS run has shown which case holds.
 
-On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that looks active
-and reports nothing; no test has run that case on a real watcher.
-
-Done when a supervisor whose root reappears starts its watcher without an owner call, a host that opts out gets
-no report, and a real-watcher test on the Linux leg shows what a deleted root raises, covered by tests with a fake
-`TimeProvider`.
-
-### PROVIDER-60 - Default factories for `FileWatchSupervisorSpecification`
-**P4 · feature**
-
-Every host that builds a `FileWatchSupervisor` writes two lambdas that construct the stock `FileWatcher` and
-`FileSnapshotTracker` (`docs/FileWatchingGuide.md` shows both), and only a test or a virtual-folder host
-substitutes them. Give the `FileWatcherFactory` and `FileSnapshotTrackerFactory` members of the specification
-a `null` default that selects the stock types with the path comparison of the platform, and let the supervisor
-constructor accept `null` for them. A caller that passes both factories compiles unchanged. Additive.
-
-Done when a supervisor built without factories watches a real folder, covered by a test, and the guide example
-drops the two lambdas.
+Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
+no error and the supervisor then checks the existence of its root itself.
 
 ### PROVIDER-62 - Send the retry of a request under the path its document has after a rename
 **P4 · bug**
