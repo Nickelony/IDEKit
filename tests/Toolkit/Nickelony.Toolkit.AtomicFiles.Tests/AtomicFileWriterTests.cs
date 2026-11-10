@@ -1139,4 +1139,84 @@ public sealed class AtomicFileWriterTests
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(mode, File.GetUnixFileMode(destination));
 	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	[UnsupportedOSPlatform("windows")]
+	public async Task WriteAsync_OnAUnixLikeSystem_NeverExposesTheContentWithAWiderModeThanTheReplacedFile()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+		const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+		File.SetUnixFileMode(destination, mode);
+
+		UnixFileMode[] stagedModes = await WriteAndObserveStagedModesAsync(destination, AtomicWriteMode.ReplaceExisting);
+
+		Assert.HasCount(1, stagedModes);
+		Assert.AreEqual(mode, stagedModes[0], "The staged file must be created with the mode of the destination.");
+		Assert.AreEqual(mode, File.GetUnixFileMode(destination));
+		Assert.AreEqual("replacement", await File.ReadAllTextAsync(destination, Token));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	[UnsupportedOSPlatform("windows")]
+	public async Task WriteAsync_OnAUnixLikeSystem_StagesWithTheModeOfAnExistingDestinationInReplaceOrCreateMode()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+		const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+		File.SetUnixFileMode(destination, mode);
+
+		UnixFileMode[] stagedModes = await WriteAndObserveStagedModesAsync(destination, AtomicWriteMode.ReplaceOrCreate);
+
+		Assert.HasCount(1, stagedModes);
+		Assert.AreEqual(mode, stagedModes[0]);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	[UnsupportedOSPlatform("windows")]
+	public async Task WriteAsync_OnAUnixLikeSystem_OfAReadOnlyDestination_StagesAndReplacesIt()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+		const UnixFileMode mode = UnixFileMode.UserRead;
+
+		File.SetUnixFileMode(destination, mode);
+
+		UnixFileMode[] stagedModes = await WriteAndObserveStagedModesAsync(destination, AtomicWriteMode.ReplaceExisting);
+
+		Assert.HasCount(1, stagedModes);
+		Assert.AreEqual(mode, stagedModes[0]);
+		Assert.AreEqual(mode, File.GetUnixFileMode(destination));
+		Assert.AreEqual("replacement", await File.ReadAllTextAsync(destination, Token));
+	}
+
+	// The precondition runs after the staging and before the publish, so it sees the staged file with the mode it was created with.
+	[UnsupportedOSPlatform("windows")]
+	private async Task<UnixFileMode[]> WriteAndObserveStagedModesAsync(string destination, AtomicWriteMode writeMode)
+	{
+		string directory = Path.GetDirectoryName(destination)!;
+		List<UnixFileMode> stagedModes = [];
+
+		var options = new AtomicWriteOptions
+		{
+			Mode = writeMode,
+
+			Precondition = _ =>
+			{
+				stagedModes.AddRange(Directory.GetFiles(directory, "*.tmp").Select(File.GetUnixFileMode));
+				return Task.FromResult(true);
+			},
+		};
+
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destinationPath: destination, content: "replacement"u8.ToArray(), options, cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+
+		return [.. stagedModes];
+	}
 }

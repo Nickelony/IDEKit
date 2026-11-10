@@ -8,15 +8,29 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <remarks>
 /// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, so after a crash or a power
 /// loss the destination holds either the old content or the complete new content. The staged file is removed on every path, except when it holds
-/// the only copy of the new content or another process keeps it open past the cleanup's retries. The destination's directory must exist,
-/// and the writer does not create it. A destination that is a symbolic link is written through to the file it points at, and the link stays.
-/// Nothing coordinates two writers of one destination: the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change
-/// that happened before the publish.
+/// the only copy of the new content or another process keeps it open past the cleanup's retries. On a Unix-like system the staged file is created
+/// with the permission bits of the file it replaces, so the new content is never readable by more users than the old content was, and the bits
+/// are preserved on a best-effort basis: the process's umask can narrow the created file, and the writer re-applies the bits after the publish
+/// and ignores a failure. The destination's directory must exist, and the writer does not create it. A destination that is a symbolic
+/// link is written through to the file it points at, and the link stays. Nothing coordinates two writers of one destination: the last publish wins,
+/// and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
 /// </remarks>
 public sealed class AtomicFileWriter
 {
 	// The answer of a precondition that declined, as the retry reports it.
 	private static readonly object s_declined = new();
+
+	// The owner, group and other bits of a mode, without the set-user-ID, set-group-ID and sticky bits.
+	private const UnixFileMode PermissionBits =
+		UnixFileMode.UserRead
+		| UnixFileMode.UserWrite
+		| UnixFileMode.UserExecute
+		| UnixFileMode.GroupRead
+		| UnixFileMode.GroupWrite
+		| UnixFileMode.GroupExecute
+		| UnixFileMode.OtherRead
+		| UnixFileMode.OtherWrite
+		| UnixFileMode.OtherExecute;
 
 	private readonly AtomicFilePrimitives _primitives;
 
@@ -94,7 +108,11 @@ public sealed class AtomicFileWriter
 			if (CheckDestinationKind(publishPath, options.Mode) is { } unexpected)
 				return new AtomicWriteResult(AtomicWriteOutcome.Failed, unexpected);
 
-			await StageAsync(stagedPath, content, cancellationToken).ConfigureAwait(false);
+			// The staged file takes the destination's mode when it is created, so the new content is never readable by more users than the old
+			// content was, even for the time between the staging and the publish.
+			UnixFileMode? destinationMode = CaptureUnixFileMode(publishPath, destinationExists: options.Mode != AtomicWriteMode.CreateNew);
+
+			await StageAsync(stagedPath, content, destinationMode, cancellationToken).ConfigureAwait(false);
 
 			cancellationToken.ThrowIfCancellationRequested();
 
@@ -176,8 +194,8 @@ public sealed class AtomicFileWriter
 				_ => _primitives.FileExists(destinationPath),
 			};
 
-			// The replacement is a new file, so the destination's file mode (for example the executable bit) is captured and re-applied on
-			// Unix-like systems.
+			// The staged file took the destination's mode when it was created, but the umask can narrow a created file and the special bits are
+			// not part of the creation mode, so the mode is captured again here and re-applied after the publish on Unix-like systems.
 			UnixFileMode? preservedMode = CaptureUnixFileMode(destinationPath, replacesExisting);
 
 			Action publish = replacesExisting
@@ -337,17 +355,28 @@ public sealed class AtomicFileWriter
 	}
 
 	// Stages the bytes in the chosen path and flushes them to the physical device. Without the flush a power loss can leave a zero-length
-	// destination behind a write that already reported success.
-	private static async Task StageAsync(string stagedPath, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+	// destination behind a write that already reported success. On a Unix-like system the file is created with the permission bits of the
+	// destination; the special bits stay out of the creation mode because the publish restores them with the rest.
+	private static async Task StageAsync(
+		string stagedPath,
+		ReadOnlyMemory<byte> content,
+		UnixFileMode? destinationMode,
+		CancellationToken cancellationToken
+	)
 	{
-		FileStream stream = new(
-			path: stagedPath,
-			mode: FileMode.CreateNew,
-			access: FileAccess.Write,
-			share: FileShare.None,
-			bufferSize: 64 * 1024,
-			options: FileOptions.Asynchronous | FileOptions.SequentialScan
-		);
+		var streamOptions = new FileStreamOptions
+		{
+			Mode = FileMode.CreateNew,
+			Access = FileAccess.Write,
+			Share = FileShare.None,
+			BufferSize = 64 * 1024,
+			Options = FileOptions.Asynchronous | FileOptions.SequentialScan,
+		};
+
+		if (destinationMode is { } mode && !OperatingSystem.IsWindows())
+			streamOptions.UnixCreateMode = mode & PermissionBits;
+
+		FileStream stream = new(stagedPath, streamOptions);
 
 		await using ConfiguredAsyncDisposable streamDisposal = stream.ConfigureAwait(false);
 
@@ -356,7 +385,8 @@ public sealed class AtomicFileWriter
 	}
 
 	// Returns the destination file mode when it can be preserved across a replacement: only an existing file on a Unix-like system has one,
-	// and a failed probe falls back to the default mode of the replacement file instead of failing the write.
+	// and a failed probe, including the probe of a file that is absent, falls back to the default mode of the replacement file instead of
+	// failing the write.
 	private static UnixFileMode? CaptureUnixFileMode(string destinationPath, bool destinationExists)
 	{
 		if (!destinationExists || OperatingSystem.IsWindows())

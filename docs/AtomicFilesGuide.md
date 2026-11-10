@@ -149,9 +149,12 @@ passes `ignoreMetadataErrors`, so a replace that cannot merge them still publish
 replacement can lack some of the old attributes or entries. The alternative is a save that fails on every network
 share that cannot merge them.
 
-On a Unix-like system the writer reads the old file's permission bits before the replace and applies them to the
-replacement afterward, best effort: a failure to read or apply them does not turn a completed write into a failure.
-Ownership and extended attributes are not carried across. A file created by `CreateNew` or by the create half of
+On a Unix-like system the writer reads the old file's permission bits before it stages and creates the staged file with
+them, so the new content is never readable by more users than the old content was, even between the staging and the
+publish. It applies the bits again after the publish, because the umask of the process can narrow a created file and the
+set-user-ID, set-group-ID and sticky bits are not part of a creation mode. The preservation is best effort: a failure
+to read or apply the bits does not turn a completed write into a failure, and a failure to apply them leaves the
+published file with the narrowed bits of its creation. Ownership and extended attributes are not carried across. A file created by `CreateNew` or by the create half of
 `ReplaceOrCreate` has no old file to copy from.
 
 The publish replaces the directory entry, and the writer does not clear attributes first:

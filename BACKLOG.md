@@ -2046,22 +2046,6 @@ backslash on the Linux leg of the CI job. Additive.
 
 Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
 
-## Nickelony.Toolkit.AtomicFiles
-
-### ATOMIC-1 - Create the staged file with the mode of the destination
-**P4 · design**
-
-`AtomicFileWriter` stages the new content in a file with the default mode of the process. On a Unix-like
-system it captures the mode of the destination only when it publishes, and sets that mode on the published
-file afterwards, ignoring a failure. A destination with mode `0600` is therefore replaced by a file that
-others can read: the staged file holds the content with the default mode for the whole write, and the
-published file keeps it when the restore fails. Capture the mode before staging, pass it as
-`FileStreamOptions.UnixCreateMode` when the staged file is created, keep the restore because the umask narrows
-the created mode, and state in the remarks of `AtomicFileWriter` that the mode is preserved on a best-effort
-basis.
-
-Done when a write over a `0600` file never exposes its content with a wider mode, covered by a test on Linux.
-
 ## New Toolkit packages
 
 ### GLOB-1 - Share the glob filter and the file walk
