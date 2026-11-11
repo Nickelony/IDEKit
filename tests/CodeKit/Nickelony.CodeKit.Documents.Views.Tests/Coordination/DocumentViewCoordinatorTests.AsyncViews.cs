@@ -47,6 +47,30 @@ public sealed partial class DocumentViewCoordinatorTests
 	private Task<DocumentViewCoordinatorOpenResult> StartCreateUntitled(CoordinatorTestHost fixture, IDocumentView view, string initialText = "new") =>
 		fixture.Coordinator.CreateUntitledWithViewAsync(initialText, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
 
+	// Tracks a second document in the directory of the fixture without attaching a view to it.
+	private async Task<DocumentSnapshot> OpenOtherDocumentAsync(CoordinatorTestHost fixture, string fileName)
+	{
+		string path = Path.Combine(fixture.DirectoryPath, fileName);
+
+		await File.WriteAllTextAsync(path, "other", TestContext.CancellationToken);
+
+		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenAsync(path, s_openOptions, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
+		return opened.Snapshot!;
+	}
+
+	// Does what a host does to show a view on another document: detaches it, closes it and attaches it to the document.
+	private async Task MoveViewAsync(CoordinatorTestHost fixture, GatedDocumentView view, DocumentSnapshot document)
+	{
+		fixture.Coordinator.DetachView(view);
+		await view.CloseAsync();
+
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(document.DocumentUri, view, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
+	}
+
 	private static DocumentSnapshot StoreSnapshotOf(CoordinatorTestHost fixture)
 	{
 		Assert.IsTrue(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out DocumentSnapshot? snapshot));
@@ -396,6 +420,102 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.StoreResult?.Outcome);
 		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseEntryIsPending_LeavesThatViewOpen()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+
+		DocumentSnapshot other = await OpenOtherDocumentAsync(fixture, "other.txt");
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+		await MoveViewAsync(fixture, view, other);
+
+		view.Resume(EnterLease);
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.StoreResult?.Outcome);
+		Assert.AreEqual(1, view.CloseCount, "Only the host closed the view.");
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreSame(view, Assert.ContainsSingle(fixture.Coordinator.GetAttachedViews(other.DocumentUri)));
+		Assert.AreEqual(other.DocumentKey, view.Held?.DocumentKey);
+		Assert.AreEqual(0, view.LeaseDepth);
+	}
+
+	[TestMethod]
+	public async Task DeleteDirectoryAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseEntryIsPending_LeavesThatViewOpen()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		string directory = Path.Combine(fixture.DirectoryPath, "removed");
+
+		Directory.CreateDirectory(directory);
+
+		string path = Path.Combine(directory, "inside.txt");
+
+		await File.WriteAllTextAsync(path, "inside", TestContext.CancellationToken);
+
+		var view = new GatedDocumentView("late");
+
+		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenWithViewAsync(
+			filePath: path,
+			options: s_openOptions,
+			view,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
+
+		view.GateOn(EnterLease);
+
+		DocumentSnapshot other = await OpenOtherDocumentAsync(fixture, "kept.txt");
+
+		Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>> delete = fixture.Coordinator.DeleteDirectoryAsync(
+			new DocumentDirectoryDeleteRequest(directory),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+		await MoveViewAsync(fixture, view, other);
+
+		view.Resume(EnterLease);
+		DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.StoreResult?.Outcome);
+		Assert.IsFalse(Directory.Exists(directory));
+		Assert.AreEqual(1, view.CloseCount, "Only the host closed the view.");
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreSame(view, Assert.ContainsSingle(fixture.Coordinator.GetAttachedViews(other.DocumentUri)));
+		Assert.AreEqual(0, view.LeaseDepth);
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenAViewWasDetachedMeanwhile_StillClosesIt()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+
+		fixture.Coordinator.DetachView(view);
+
+		view.Resume(EnterLease);
+		await delete.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(1, view.CloseCount, "A detached view that showed the deleted document is closed.");
 		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
 	}
 

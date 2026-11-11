@@ -637,6 +637,29 @@ internal sealed class ViewAttacher
 		);
 	}
 
+	/// <summary>Closes and detaches a view that was attached to a removed document when an operation captured it.</summary>
+	/// <param name="section">The section whose dispatched action runs the call, and which continues after a close that completes later.</param>
+	/// <param name="view">The captured view.</param>
+	/// <param name="deletedDocumentKey">The key of the removed document instance.</param>
+	/// <param name="failedViewIssues">Receives an issue when the view's close throws.</param>
+	/// <remarks>
+	/// Runs inside a dispatched action. A view that the host detached since is still closed, because it showed the removed document.
+	/// A view that is registered to another document by now, as after a host moved it, is left alone, because the removal does not concern
+	/// its document.
+	/// </remarks>
+	internal void CloseCapturedView(
+		ViewSection section,
+		IDocumentView view,
+		DocumentKey deletedDocumentKey,
+		List<DocumentViewSynchronizationIssue> failedViewIssues
+	)
+	{
+		if (_views.GetDocumentKey(view) is { } registeredKey && registeredKey != deletedDocumentKey)
+			return;
+
+		CloseDeletedView(section, view, failedViewIssues);
+	}
+
 	/// <summary>Closes the views that attached while a store operation was in flight and are still attached to the removed instance.</summary>
 	/// <param name="section">The section whose dispatched action runs the calls, and which continues after a close that completes later.</param>
 	/// <param name="documentUri">The id of the removed document.</param>

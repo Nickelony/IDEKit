@@ -234,7 +234,7 @@ internal sealed class DestroyOperationRunner
 						UpdateViews = (section, _, failedViewIssues) =>
 						{
 							foreach (IDocumentView view in views)
-								_attacher.CloseDeletedView(section, view, failedViewIssues);
+								_attacher.CloseCapturedView(section, view, deletedDocumentKey: request.Identity.DocumentKey, failedViewIssues);
 
 							_attacher.CloseLateAttachedViews(section, documentUri: request.Identity.DocumentUri, deletedDocumentKey: request.Identity.DocumentKey, failedViewIssues);
 						},
@@ -286,7 +286,7 @@ internal sealed class DestroyOperationRunner
 						UpdateViews = (section, result, failedViewIssues) =>
 						{
 							foreach (ViewSnapshotPair pair in pairs)
-								_attacher.CloseDeletedView(section, pair.View, failedViewIssues);
+								_attacher.CloseCapturedView(section, view: pair.View, deletedDocumentKey: pair.Snapshot.DocumentKey, failedViewIssues);
 
 							// The result snapshots cover every removed descendant, including descendants that
 							// attached after this operation enumerated them; views reopened at the same paths

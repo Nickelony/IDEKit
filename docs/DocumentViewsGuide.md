@@ -491,7 +491,8 @@ result reports as an unsynchronized view, and any other view decides for itself.
   while the coordinator read the id or the state, the failure of the result carries the exception.
 - Any other unexpected exception of the open or attach phase is `OpenFailed` without a snapshot.
 - A file or directory delete that completes closes and detaches every attached view of the removed
-  documents, including a view that attached to a removed document while the delete ran.
+  documents, including a view that attached to a removed document while the delete ran. A view that the host
+  attached to another document while the delete ran stays open.
 - A view whose `CloseAsync` throws is still detached, and the result reports it as an `Unsynchronized` issue whose
   `Failure` has the code `ViewCloseFailed` and carries the exception.
 - Stopping the coordinator (`StopAsync`/`DisposeAsync`) rejects new operations, waits for active ones, closes and

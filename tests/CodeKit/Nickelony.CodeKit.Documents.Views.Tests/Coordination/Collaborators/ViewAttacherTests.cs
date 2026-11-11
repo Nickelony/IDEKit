@@ -682,6 +682,38 @@ public sealed class ViewAttacherTests
 	}
 
 	[TestMethod]
+	public async Task CloseCapturedView_ClosesAViewOfTheDeletedDocumentAndAViewTheHostDetached_ButNotAViewRegisteredToAnotherDocument()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot deleted = TestSnapshots.Create("deleted", content: "content");
+
+		var attached = new FakeDocumentView("attached");
+		var detached = new FakeDocumentView("detached");
+		var moved = new FakeDocumentView("moved");
+
+		fixture.Register(attached, deleted);
+		fixture.Register(moved, TestSnapshots.Create("other", content: "content"));
+
+		await ViewSection
+			.RunAsync(
+				fixture.Probe.Dispatch,
+
+				section =>
+				{
+					foreach (FakeDocumentView view in new[] { attached, detached, moved })
+						fixture.Attacher.CloseCapturedView(section, view, deletedDocumentKey: deleted.DocumentKey, failedViewIssues: []);
+				}
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(1, attached.CloseCount);
+		Assert.AreEqual(1, detached.CloseCount);
+		Assert.AreEqual(0, moved.CloseCount);
+		Assert.IsFalse(fixture.Tracker.Contains(attached));
+		Assert.IsTrue(fixture.Tracker.Contains(moved));
+	}
+
+	[TestMethod]
 	public async Task CloseLateAttachedViews_ClosesOnlyTheViewsAttachedToTheDeletedInstance()
 	{
 		var fixture = new TestHost();

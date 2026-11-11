@@ -278,6 +278,15 @@ internal sealed class ViewTracker
 			return _registrations.TryGetValue(view, out ViewEntry? registration) ? registration.DocumentUri : null;
 	}
 
+	/// <summary>Reads the key of the document a registered view is attached to.</summary>
+	/// <param name="view">The view instance.</param>
+	/// <returns>The document key, or <see langword="null"/> when the view is not registered.</returns>
+	internal DocumentKey? GetDocumentKey(IDocumentView view)
+	{
+		lock (_syncRoot)
+			return _registrations.TryGetValue(view, out ViewEntry? registration) ? registration.DocumentKey : null;
+	}
+
 	/// <summary>Returns the views registered to a document, optionally without one of them.</summary>
 	/// <param name="documentUri">The document URI.</param>
 	/// <param name="sourceView">The view to leave out, or <see langword="null"/> to return every view of the document.</param>
