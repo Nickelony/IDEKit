@@ -304,8 +304,11 @@ binding surface and a sample.
   live in `Toolkit.FileEnumeration`).
 - [x] **5.8 (CORE-26, CORE-27, CORE-28, CORE-29, CORE-31)** Quick pick: open to the side, a host matcher, an
   order comparer, the text and runs of a row, a refresh from any thread. Status: `d5ebb7fe7`.
-- [ ] **5.9 (EDITOR-58, EDITOR-67, EDITOR-33, EDITOR-97, EDITOR-144)** The Markdown viewer's link affordances,
-  theme geometry, keyboard access, tab order and image placeholder.
+- [x] **5.9 (EDITOR-58, EDITOR-67, EDITOR-33, EDITOR-97, EDITOR-144)** The Markdown viewer's link affordances,
+  theme geometry, keyboard access, tab order and image placeholder. Status: `8124b1841` (the options
+  `UnderlineLinks`, `HandCursorOverLinks`, `FocusableLinks`, `CodeBlockFocus` for keyboard access and tab order, and
+  `ImagePlaceholderText`; eight geometry members of the theme; the defaults keep today's rendering, so no sample
+  window changes).
 - [ ] **5.10 (EDITOR-145)** Show what the libraries log in the sample.
 - [ ] **5.11** Phase gate and Opus review.
 
