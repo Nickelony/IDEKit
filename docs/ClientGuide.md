@@ -383,9 +383,11 @@ A malformed protocol payload follows a per-feature tolerance policy:
   server that advertises `diagnosticProvider`.
 - **The `Lua` provider consumes push diagnostics only.** Its client capabilities advertise no pull support, and
   `textDocument/publishDiagnostics` is its only delivery model.
-- **The send surface stays generic.** The client exposes `SendRequestAsync<TResult>`/`SendNotificationAsync` plus
-  the records of `Nickelony.Lsp.Protocol`, not a per-feature typed facade (that lives in
-  `Nickelony.Lsp.Provider`/`Nickelony.Lsp.Lua`). `LspMethodNames` holds the method strings
+- **The interface sends generically, and extension methods type it.** `ILanguageServerClient` exposes
+  `SendRequestAsync<TResult>`/`SendNotificationAsync` plus the records of `Nickelony.Lsp.Protocol`. The extension
+  methods of `LanguageServerClientExtensions`, such as `RequestHoverAsync`, pair a method name with its parameter and
+  result types and forward to `SendRequestAsync<TResult>`, so a fake or a decorator of the interface sees the same
+  call. A request they do not model goes through the generic member. `LspMethodNames` holds the method strings
   those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
   methods and handles every server-to-client method itself.
 - **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only

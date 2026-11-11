@@ -1,0 +1,324 @@
+using System.Text.Json;
+using Nickelony.Lsp.Protocol;
+
+namespace Nickelony.Lsp.Client;
+
+/// <summary>Sends the document and workspace requests of the protocol with typed parameters and a typed result.</summary>
+/// <remarks>
+/// <para>
+/// Each method pairs a method name of <see cref="LspMethodNames"/> with the parameter
+/// and result types of the wire, and forwards to <see cref="ILanguageServerClient.SendRequestAsync{TResult}"/>, so a fake or a decorator
+/// of the interface sees the same call. The exceptions, the missing request timeout and the <see langword="null"/> result follow that member:
+/// a result is <see langword="null"/> when the server answered with JSON <c>null</c>.
+/// </para>
+/// <para>
+/// A request that no method here models goes through <see cref="ILanguageServerClient.SendRequestAsync{TResult}"/> directly.
+/// </para>
+/// </remarks>
+public static class LanguageServerClientExtensions
+{
+	/// <summary>Sends <c>textDocument/completion</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the position and the trigger of the request.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The completion list, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<CompletionResponse?> RequestCompletionAsync(
+		this ILanguageServerClient client,
+		CompletionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<CompletionResponse?>(LspMethodNames.Completion, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>completionItem/resolve</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="item">The item to resolve, as the server sent it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The resolved item, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="item"/> is <see langword="null"/>.</exception>
+	public static Task<CompletionItemPayload?> ResolveCompletionItemAsync(
+		this ILanguageServerClient client,
+		CompletionItemPayload item,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		ArgumentNullException.ThrowIfNull(item);
+
+		return client.SendRequestAsync<CompletionItemPayload?>(LspMethodNames.CompletionResolve, item, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/codeAction</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the range and the context of the request.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The code actions, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<CodeActionResponse?> RequestCodeActionsAsync(
+		this ILanguageServerClient client,
+		CodeActionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<CodeActionResponse?>(LspMethodNames.CodeAction, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>codeAction/resolve</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="action">The action to resolve, as the server sent it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The resolved action, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="action"/> is <see langword="null"/>.</exception>
+	public static Task<CodeActionPayload?> ResolveCodeActionAsync(
+		this ILanguageServerClient client,
+		CodeActionPayload action,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		ArgumentNullException.ThrowIfNull(action);
+
+		return client.SendRequestAsync<CodeActionPayload?>(LspMethodNames.CodeActionResolve, action, cancellationToken);
+	}
+
+	/// <summary>Sends <c>workspace/executeCommand</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The command and its arguments.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The result the command returned, which is <see langword="null"/> for a command that returns none.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<JsonElement?> ExecuteCommandAsync(
+		this ILanguageServerClient client,
+		ExecuteCommandParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<JsonElement?>(LspMethodNames.ExecuteCommand, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/documentSymbol</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document to list the symbols of.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The symbols, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<DocumentSymbolResponse?> RequestDocumentSymbolsAsync(
+		this ILanguageServerClient client,
+		DocumentSymbolParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<DocumentSymbolResponse?>(LspMethodNames.DocumentSymbol, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>workspace/symbol</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The query to search the workspace for.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The matching symbols, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<WorkspaceSymbolResponse?> RequestWorkspaceSymbolsAsync(
+		this ILanguageServerClient client,
+		WorkspaceSymbolParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<WorkspaceSymbolResponse?>(LspMethodNames.WorkspaceSymbol, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>workspaceSymbol/resolve</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="symbol">The symbol to resolve, as the server sent it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The resolved symbol, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="symbol"/> is <see langword="null"/>.</exception>
+	public static Task<WorkspaceSymbolPayload?> ResolveWorkspaceSymbolAsync(
+		this ILanguageServerClient client,
+		WorkspaceSymbolPayload symbol,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		ArgumentNullException.ThrowIfNull(symbol);
+
+		return client.SendRequestAsync<WorkspaceSymbolPayload?>(LspMethodNames.WorkspaceSymbolResolve, symbol, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/formatting</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the formatting options.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edits that format the document, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<TextEditPayload>?> RequestFormattingAsync(
+		this ILanguageServerClient client,
+		DocumentFormattingParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<TextEditPayload[]?>(LspMethodNames.Formatting, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>textDocument/hover</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to describe.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The hover, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<HoverResponse?> RequestHoverAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<HoverResponse?>(LspMethodNames.Hover, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/definition</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to resolve.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The definition targets, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<DefinitionResponse?> RequestDefinitionAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<DefinitionResponse?>(LspMethodNames.Definition, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/references</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the position and whether to include the declaration.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The locations of the references, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<LocationPayload>?> RequestReferencesAsync(
+		this ILanguageServerClient client,
+		ReferenceParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<LocationPayload[]?>(LspMethodNames.References, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>textDocument/prepareRename</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position of the symbol to rename.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>
+	/// The range to rename, or <see langword="null"/> when the server answered with JSON <c>null</c>, which means no rename is valid there.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<PrepareRenameResponse?> PrepareRenameAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<PrepareRenameResponse?>(LspMethodNames.PrepareRename, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/rename</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the position and the new name.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The workspace edit that renames the symbol, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<WorkspaceEditPayload?> RequestRenameAsync(
+		this ILanguageServerClient client,
+		RenameParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<WorkspaceEditPayload?>(LspMethodNames.Rename, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/signatureHelp</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the position and the trigger of the request.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The signature help, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<SignatureHelpPayload?> RequestSignatureHelpAsync(
+		this ILanguageServerClient client,
+		SignatureHelpParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<SignatureHelpPayload?>(LspMethodNames.SignatureHelp, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/foldingRange</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document to fold.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The folding ranges, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<FoldingRangePayload>?> RequestFoldingRangesAsync(
+		this ILanguageServerClient client,
+		FoldingRangeParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<FoldingRangePayload[]?>(LspMethodNames.FoldingRange, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>textDocument/semanticTokens/full</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document to color.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The encoded tokens, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<SemanticTokensResponse?> RequestSemanticTokensAsync(
+		this ILanguageServerClient client,
+		SemanticTokensParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<SemanticTokensResponse?>(LspMethodNames.SemanticTokensFull, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/diagnostic</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the identifier of the previous report.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The diagnostic report, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<DocumentDiagnosticReportPayload?> RequestDocumentDiagnosticsAsync(
+		this ILanguageServerClient client,
+		DocumentDiagnosticParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<DocumentDiagnosticReportPayload?>(LspMethodNames.DocumentDiagnostic, parameters, cancellationToken);
+	}
+}

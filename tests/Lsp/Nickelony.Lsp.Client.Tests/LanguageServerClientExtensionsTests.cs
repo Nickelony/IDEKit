@@ -1,0 +1,275 @@
+using System.Text.Json;
+
+namespace Nickelony.Lsp.Client.Tests;
+
+[TestClass]
+public sealed class LanguageServerClientExtensionsTests
+{
+	private static readonly TextDocumentIdentifier s_document = new("file:///a.ext");
+	private static readonly PositionPayload s_position = new(1, 2);
+	private static readonly RangePayload s_range = new(new PositionPayload(0, 0), new PositionPayload(0, 3));
+
+	private static readonly CodeActionParams s_codeActionParams = new(s_document, s_range, new CodeActionContextPayload([]));
+
+	public static IEnumerable<(string Name, string Method, object Parameters, Func<ILanguageServerClient, CancellationToken, Task> Send)> Cases { get; } =
+		[
+			("completion", LspMethodNames.Completion, new CompletionParams(s_document, s_position), (c, t) => c.RequestCompletionAsync(new CompletionParams(s_document, s_position), t)),
+
+			(
+				"completion resolve",
+				LspMethodNames.CompletionResolve,
+				new CompletionItemPayload { Label = "x" },
+				(c, t) => c.ResolveCompletionItemAsync(new CompletionItemPayload { Label = "x" }, t)
+			),
+
+			(
+				"code action",
+				LspMethodNames.CodeAction,
+				s_codeActionParams,
+				(c, t) => c.RequestCodeActionsAsync(s_codeActionParams, t)
+			),
+
+			(
+				"code action resolve",
+				LspMethodNames.CodeActionResolve,
+				new CodeActionPayload { Title = "fix" },
+				(c, t) => c.ResolveCodeActionAsync(new CodeActionPayload { Title = "fix" }, t)
+			),
+
+			(
+				"execute command",
+				LspMethodNames.ExecuteCommand,
+				new ExecuteCommandParams("lua.run"),
+				(c, t) => c.ExecuteCommandAsync(new ExecuteCommandParams("lua.run"), t)
+			),
+
+			(
+				"document symbol",
+				LspMethodNames.DocumentSymbol,
+				new DocumentSymbolParams(s_document),
+				(c, t) => c.RequestDocumentSymbolsAsync(new DocumentSymbolParams(s_document), t)
+			),
+
+			(
+				"workspace symbol",
+				LspMethodNames.WorkspaceSymbol,
+				new WorkspaceSymbolParams("main"),
+				(c, t) => c.RequestWorkspaceSymbolsAsync(new WorkspaceSymbolParams("main"), t)
+			),
+
+			(
+				"workspace symbol resolve",
+				LspMethodNames.WorkspaceSymbolResolve,
+				new WorkspaceSymbolPayload { Name = "main" },
+				(c, t) => c.ResolveWorkspaceSymbolAsync(new WorkspaceSymbolPayload { Name = "main" }, t)
+			),
+
+			(
+				"formatting",
+				LspMethodNames.Formatting,
+				new DocumentFormattingParams(s_document, new FormattingOptionsPayload(4, true)),
+				(c, t) => c.RequestFormattingAsync(new DocumentFormattingParams(s_document, new FormattingOptionsPayload(4, true)), t)
+			),
+
+			(
+				"hover",
+				LspMethodNames.Hover,
+				new TextDocumentPositionParams(s_document, s_position),
+				(c, t) => c.RequestHoverAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"definition",
+				LspMethodNames.Definition,
+				new TextDocumentPositionParams(s_document, s_position),
+				(c, t) => c.RequestDefinitionAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"references",
+				LspMethodNames.References,
+				new ReferenceParams(s_document, s_position, new ReferenceContextPayload(IncludeDeclaration: true)),
+				(c, t) => c.RequestReferencesAsync(new ReferenceParams(s_document, s_position, new ReferenceContextPayload(IncludeDeclaration: true)), t)
+			),
+
+			(
+				"prepare rename",
+				LspMethodNames.PrepareRename,
+				new TextDocumentPositionParams(s_document, s_position),
+				(c, t) => c.PrepareRenameAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"rename",
+				LspMethodNames.Rename,
+				new RenameParams(s_document, s_position, "renamed"),
+				(c, t) => c.RequestRenameAsync(new RenameParams(s_document, s_position, "renamed"), t)
+			),
+
+			(
+				"signature help",
+				LspMethodNames.SignatureHelp,
+				new SignatureHelpParams(s_document, s_position),
+				(c, t) => c.RequestSignatureHelpAsync(new SignatureHelpParams(s_document, s_position), t)
+			),
+
+			(
+				"folding range",
+				LspMethodNames.FoldingRange,
+				new FoldingRangeParams(s_document),
+				(c, t) => c.RequestFoldingRangesAsync(new FoldingRangeParams(s_document), t)
+			),
+
+			(
+				"semantic tokens",
+				LspMethodNames.SemanticTokensFull,
+				new SemanticTokensParams(s_document),
+				(c, t) => c.RequestSemanticTokensAsync(new SemanticTokensParams(s_document), t)
+			),
+
+			(
+				"document diagnostic",
+				LspMethodNames.DocumentDiagnostic,
+				new DocumentDiagnosticParams(s_document, "previous"),
+				(c, t) => c.RequestDocumentDiagnosticsAsync(new DocumentDiagnosticParams(s_document, "previous"), t)
+			),
+		];
+
+	[TestMethod]
+	public async Task EveryMethod_SendsItsRequestWithTheParametersAndTheTokenThroughTheClient()
+	{
+		using var cancellation = new CancellationTokenSource();
+		var client = new RecordingRequestClient();
+
+		foreach ((string name, string method, object parameters, Func<ILanguageServerClient, CancellationToken, Task> send) in Cases)
+		{
+			client.Sent.Clear();
+
+			await send(client, cancellation.Token);
+
+			Assert.HasCount(1, client.Sent, name);
+			Assert.AreEqual(method, client.Sent[0].Method, name);
+			Assert.AreEqual(parameters, client.Sent[0].Parameters, name);
+			Assert.AreEqual(cancellation.Token, client.Sent[0].CancellationToken, name);
+		}
+	}
+
+	[TestMethod]
+	public async Task ARequest_ReturnsTheResultTheClientAnswered()
+	{
+		var hover = new HoverResponse { Contents = [new MarkupContentPayload { Kind = MarkupKind.PlainText, Value = "text" }] };
+		var client = new RecordingRequestClient { Answer = hover };
+
+		HoverResponse? result = await client.RequestHoverAsync(new TextDocumentPositionParams(s_document, s_position), CancellationToken.None);
+
+		Assert.AreSame(hover, result);
+	}
+
+	[TestMethod]
+	public async Task ARequest_PassesAnAnswerOfNullThrough()
+	{
+		var client = new RecordingRequestClient();
+		Assert.IsNull(await client.RequestHoverAsync(new TextDocumentPositionParams(s_document, s_position), CancellationToken.None));
+	}
+
+	[TestMethod]
+	public async Task ARequest_LetsTheExceptionOfTheClientPropagate()
+	{
+		var client = new RecordingRequestClient { Failure = new InvalidOperationException("no connection") };
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			client.RequestHoverAsync(new TextDocumentPositionParams(s_document, s_position), CancellationToken.None)
+		);
+	}
+
+	[TestMethod]
+	public void EveryMethod_RejectsANullClient()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			LanguageServerClientExtensions.RequestHoverAsync(null!, new TextDocumentPositionParams(s_document, s_position), CancellationToken.None)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			LanguageServerClientExtensions.ResolveCodeActionAsync(null!, new CodeActionPayload(), CancellationToken.None)
+		);
+	}
+
+	[TestMethod]
+	public void AResolveMethod_RejectsANullPayload()
+	{
+		var client = new RecordingRequestClient();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => client.ResolveCompletionItemAsync(null!, CancellationToken.None));
+		Assert.ThrowsExactly<ArgumentNullException>(() => client.ResolveCodeActionAsync(null!, CancellationToken.None));
+		Assert.ThrowsExactly<ArgumentNullException>(() => client.ResolveWorkspaceSymbolAsync(null!, CancellationToken.None));
+	}
+
+	[TestMethod]
+	public async Task TheUntypedSend_StillCarriesARequestTheFacadeDoesNotModel()
+	{
+		var client = new RecordingRequestClient();
+
+		await client.SendRequestAsync<JsonElement?>("custom/request", new { value = 1 }, CancellationToken.None);
+
+		Assert.AreEqual("custom/request", client.Sent[0].Method);
+	}
+
+	/// <summary>Records each request and answers it with a configured value or failure.</summary>
+	private sealed class RecordingRequestClient : ILanguageServerClient
+	{
+		public List<(string Method, object Parameters, CancellationToken CancellationToken)> Sent { get; } = [];
+
+		public object? Answer { get; init; }
+
+		public Exception? Failure { get; init; }
+
+		public bool IsReady => true;
+
+		public long ConnectionGeneration => 1;
+
+		public NegotiatedServerCapabilities NegotiatedCapabilities => NegotiatedServerCapabilities.None;
+
+		public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished
+		{
+			add { }
+			remove { }
+		}
+
+		public event EventHandler? SemanticTokensRefreshRequested
+		{
+			add { }
+			remove { }
+		}
+
+		public event EventHandler? DiagnosticRefreshRequested
+		{
+			add { }
+			remove { }
+		}
+
+		public event EventHandler<ConnectionUnavailableEventArgs>? ConnectionUnavailable
+		{
+			add { }
+			remove { }
+		}
+
+		public Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
+		{
+			Sent.Add((method, parameters, cancellationToken));
+			return Failure is null ? Task.FromResult((TResult)Answer!) : Task.FromException<TResult>(Failure);
+		}
+
+		public Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+		public bool TryMarkConnectionUnhealthy(long connectionGeneration) => throw new NotSupportedException();
+
+		public Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken) =>
+			throw new NotSupportedException();
+
+		public Task PushSettingsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+		public void Dispose() { }
+
+		public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+	}
+}

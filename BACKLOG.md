@@ -156,14 +156,6 @@ fallback and `scopeUri` preserved.
 Done when a configuration item with a `scopeUri` is answered from that resource's settings, covered by a
 client test.
 
-### CLIENT-4 - Protocol optional-member retention
-**P2 · feature**
-
-Not modeled yet: a typed `codeAction/resolve` request. The provider sends it through the untyped send, and it
-lands as a method of the typed request facade (CLIENT-27) over `CodeActionPayload`.
-
-Done when the facade sends `codeAction/resolve` with a `CodeActionPayload` and returns one.
-
 ### CLIENT-12 - Remaining host-flavored knobs
 **P3 · feature · trigger-gated**
 
@@ -212,14 +204,11 @@ and tests cover both.
 ### CLIENT-27 - Typed per-feature request facade
 **P3 · feature**
 
-Add a typed per-feature request facade for the subset `Provider` uses and for a protocol-only host, as extension
-methods over `ILanguageServerClient`, so a fake or a decorator of the interface keeps working, beside the untyped
-`SendRequestAsync<TResult>(string method, object parameters, ...)`. The untyped path and the public
-`LspMethodNames` constants stay as the escape hatch for a request the facade does not model, as
-vscode-languageclient keeps `sendRequest(method, params)`.
+`LanguageServerClientExtensions` types the requests of the subset `Provider` uses, but `Provider` still sends them
+through the untyped `SendRequestAsync<TResult>` with a method string. `DocumentRequestDescriptor` and the request
+runners carry that string, so the move replaces it with a delegate over the facade method.
 
-Done when `Provider` sends its requests through the facade, covered by a client test, and the untyped
-`SendRequestAsync` keeps its signature.
+Done when `Provider` sends its requests through the facade and no request descriptor carries a method string.
 
 ### CLIENT-32 - `System.Text.Json` source generation
 **P3 · perf**

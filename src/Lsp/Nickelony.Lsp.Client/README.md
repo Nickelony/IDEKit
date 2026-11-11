@@ -15,8 +15,8 @@ dotnet add package Nickelony.Lsp.Client --prerelease
 ```
 
 ```csharp
-using System.Text.Json.Nodes;
 using Nickelony.Lsp.Client;
+using Nickelony.Lsp.Protocol;
 
 var transport = new StdioLanguageServerTransport(
     "/opt/example-language-server/example-language-server",
@@ -35,16 +35,14 @@ LanguageServerStartupResult started = await client.EnsureStartedAsync(Cancellati
 if (started.Succeeded)
 {
     // The server has the document only after a textDocument/didOpen notification.
-    JsonNode? hover = await client.SendRequestAsync<JsonNode?>(
-        "textDocument/hover",
-        new JsonObject
-        {
-            ["textDocument"] = new JsonObject { ["uri"] = "file:///home/user/workspace/main.lua" },
-            ["position"] = new JsonObject { ["line"] = 0, ["character"] = 0 },
-        },
+    HoverResponse? hover = await client.RequestHoverAsync(
+        new TextDocumentPositionParams(new TextDocumentIdentifier("file:///home/user/workspace/main.lua"), new PositionPayload(0, 0)),
         CancellationToken.None);
 }
 ```
+
+`RequestHoverAsync` is one of the typed requests in `LanguageServerClientExtensions`. A request that it does not
+model goes through `client.SendRequestAsync<TResult>(method, parameters, cancellationToken)`.
 
 The stdio transport's options hold the launch settings of the server process, and the client options tune
 the lifecycle timeouts and provide the LSP payloads the host owns. Start from the `Default` of either and
