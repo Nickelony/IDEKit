@@ -30,8 +30,8 @@ public interface ITreeListDragSourcePolicy<TItem, TKey>
 	/// </summary>
 	/// <param name="session">The session of the drag.</param>
 	/// <param name="result">
-	/// What the drop did. For a target in another application only the effect the system reported is known, and a source deletes
-	/// nothing because of a reported move.
+	/// What the drop did. For a target in another application <see cref="TransferResult.IsReported"/> is <see langword="true"/>, only the effect
+	/// the system reported is known, and a source deletes nothing because of a reported move.
 	/// </param>
 	void HandleDragCompleted(TreeListDragSession session, TransferResult result);
 }

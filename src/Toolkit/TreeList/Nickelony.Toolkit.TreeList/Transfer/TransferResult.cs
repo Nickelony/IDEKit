@@ -3,20 +3,22 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>What a drop did, as the target reports it to the tree and to the source of the drag.</summary>
 public sealed record TransferResult
 {
-	private TransferResult(TransferOutcome outcome, TransferEffects effect, IReadOnlyList<object> newKeys, string? message)
+	private TransferResult(TransferOutcome outcome, TransferEffects effect, IReadOnlyList<object> newKeys, string? message, bool isReported = false)
 	{
 		Outcome = outcome;
 		Effect = effect;
 		NewKeys = newKeys;
 		Message = message;
+		IsReported = isReported;
 	}
 
 	/// <summary>How the transfer ended.</summary>
 	public TransferOutcome Outcome { get; }
 
-	/// <summary>
-	/// What the transfer did to the items; a source deletes nothing because of a <see cref="TransferEffects.Move"/> that a foreign target reported.
-	/// </summary>
+	/// <summary>What the transfer did to the items.</summary>
+	/// <remarks>
+	/// A source deletes nothing because of a <see cref="TransferEffects.Move"/> when <see cref="IsReported"/> is <see langword="true"/>.
+	/// </remarks>
 	public TransferEffects Effect { get; }
 
 	/// <summary>The keys of the items that arrived, which the target tree selects.</summary>
@@ -24,6 +26,17 @@ public sealed record TransferResult
 
 	/// <summary>What went wrong, or <see langword="null"/> when nothing did.</summary>
 	public string? Message { get; }
+
+	/// <summary>
+	/// Whether the target is another application that the operating system reported, so only <see cref="Effect"/> is known and the source cannot tell
+	/// whether the items arrived.
+	/// </summary>
+	public bool IsReported { get; }
+
+	/// <summary>Creates the result of a drop on another application, of which only the effect that the operating system reported is known.</summary>
+	/// <param name="effect">The effect the operating system reported.</param>
+	public static TransferResult Reported(TransferEffects effect) =>
+		new(outcome: TransferOutcome.Completed, effect, newKeys: [], message: null, isReported: true);
 
 	/// <summary>Creates the result of a transfer that moved every item.</summary>
 	/// <param name="effect">What the transfer did.</param>

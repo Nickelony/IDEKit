@@ -150,7 +150,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 
 		// A tree of this process that took the drop completes the session itself, once its work is done; otherwise the drop went to another application.
 		if (!session.IsHandled)
-			session.Complete(effect == TransferEffects.None ? TransferResult.Canceled() : TransferResult.Completed(effect, newKeys: []));
+			session.Complete(effect == TransferEffects.None ? TransferResult.Canceled() : TransferResult.Reported(effect));
 
 		Hub.Release(session);
 		EndWhenCompleted(session);

@@ -181,6 +181,7 @@ Nickelony.Toolkit.TreeList.TransferResult
 Nickelony.Toolkit.TreeList.TransferResult.<Clone>$() -> Nickelony.Toolkit.TreeList.TransferResult!
 Nickelony.Toolkit.TreeList.TransferResult.Effect.get -> Nickelony.Toolkit.TreeList.TransferEffects
 Nickelony.Toolkit.TreeList.TransferResult.Equals(Nickelony.Toolkit.TreeList.TransferResult? other) -> bool
+Nickelony.Toolkit.TreeList.TransferResult.IsReported.get -> bool
 Nickelony.Toolkit.TreeList.TransferResult.Message.get -> string?
 Nickelony.Toolkit.TreeList.TransferResult.NewKeys.get -> System.Collections.Generic.IReadOnlyList<object!>!
 Nickelony.Toolkit.TreeList.TransferResult.Outcome.get -> Nickelony.Toolkit.TreeList.TransferOutcome
@@ -635,6 +636,7 @@ static Nickelony.Toolkit.TreeList.TransferResult.Failed(string! message) -> Nick
 static Nickelony.Toolkit.TreeList.TransferResult.operator !=(Nickelony.Toolkit.TreeList.TransferResult? left, Nickelony.Toolkit.TreeList.TransferResult? right) -> bool
 static Nickelony.Toolkit.TreeList.TransferResult.operator ==(Nickelony.Toolkit.TreeList.TransferResult? left, Nickelony.Toolkit.TreeList.TransferResult? right) -> bool
 static Nickelony.Toolkit.TreeList.TransferResult.Partial(Nickelony.Toolkit.TreeList.TransferEffects effect, System.Collections.Generic.IReadOnlyList<object!>! newKeys, string! message) -> Nickelony.Toolkit.TreeList.TransferResult!
+static Nickelony.Toolkit.TreeList.TransferResult.Reported(Nickelony.Toolkit.TreeList.TransferEffects effect) -> Nickelony.Toolkit.TreeList.TransferResult!
 static Nickelony.Toolkit.TreeList.TreeListControllerOptions.Default.get -> Nickelony.Toolkit.TreeList.TreeListControllerOptions!
 static Nickelony.Toolkit.TreeList.TreeListControllerOptions.operator !=(Nickelony.Toolkit.TreeList.TreeListControllerOptions? left, Nickelony.Toolkit.TreeList.TreeListControllerOptions? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListControllerOptions.operator ==(Nickelony.Toolkit.TreeList.TreeListControllerOptions? left, Nickelony.Toolkit.TreeList.TreeListControllerOptions? right) -> bool

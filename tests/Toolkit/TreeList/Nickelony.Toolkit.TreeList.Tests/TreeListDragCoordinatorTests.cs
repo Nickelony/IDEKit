@@ -508,7 +508,28 @@ public sealed class TreeListDragCoordinatorTests
 		Assert.AreEqual(TransferOutcome.Completed, session.Completion.Result.Outcome);
 		Assert.AreEqual(TransferEffects.Move, session.Completion.Result.Effect);
 		Assert.IsEmpty(session.Completion.Result.NewKeys);
+		Assert.IsTrue(session.Completion.Result.IsReported);
 		Assert.IsNull(_hub.Active);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_OnATreeOfThisProcess_IsNotReportedByTheSystem()
+	{
+		using TreeListTestHost host = CreateHost();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
+
+		host.Controller.SelectRow(2, InputModifiers.None);
+		coordinator.HandlePress(2, InputModifiers.None);
+
+		TreeListDragRequest request = coordinator.StartDrag()!;
+		TreeListDragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
+
+		TreeListDropResult drop = coordinator.HandleDrop(payload, hit: new TreeListHit(RowIndex: 1, YFraction: 0.5, XOffset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		coordinator.HandleDragFinished(drop.Effect);
+		_ = await drop.Completion;
+
+		Assert.IsFalse((await request.Session.Completion).IsReported);
+		Assert.IsFalse(_policy.Completed[0].IsReported);
 	}
 
 	[TestMethod]

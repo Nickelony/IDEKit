@@ -110,8 +110,8 @@ feeds it with the pointer.
   or of an ended session leaves files and text only. The next drag may begin as soon as the drag of the operating system
   ended, while the work behind the earlier drop still runs.
 - **The source learns the result.** `HandleDragCompleted` runs when the work behind a drop ends, possibly seconds
-  after the operating system ended the drag. For a target in another application only the effect that the system
-  reported is known, and a source deletes nothing because the system reported a move.
+  after the operating system ended the drag. For a target in another application `TransferResult.IsReported` is true,
+  only the effect that the system reported is known, and a source deletes nothing because the system reported a move.
 - **Hovering expands.** A decision with `ExpandsTarget` expands the hovered container after
   `AutoExpandDelay`; the adapter calls `Tick` from the frame timer that also scrolls the list, with the step that
   `State.AutoScrollStep` carries.
