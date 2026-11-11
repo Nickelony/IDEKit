@@ -60,6 +60,9 @@ public sealed class QuickPickController : IDisposable
 
 	private bool _keepsActiveItem;
 
+	// Set when a session opens, and cleared by its first answer, which starts on the item the mode names.
+	private bool _awaitsFirstAnswer;
+
 	// The rows on screen answer an older text from a change of the text until its answer arrives, so a refresh in between has no active item to keep.
 	private bool _isTextAnswerOutstanding;
 	private bool _isOpen;
@@ -152,6 +155,8 @@ public sealed class QuickPickController : IDisposable
 		EndSession(cancelPreview: true);
 
 		_isOpen = true;
+		_awaitsFirstAnswer = true;
+
 		SelectMode(text);
 		Publish();
 		RunQuery();
@@ -562,7 +567,16 @@ public sealed class QuickPickController : IDisposable
 		_isTextAnswerOutstanding = false;
 		_isBusy = false;
 		_rows = rows;
-		_activeRowIndex = ChooseActiveRow(rows, keptKey);
+
+		string? preferredKey = keptKey;
+
+		if (_awaitsFirstAnswer)
+		{
+			_awaitsFirstAnswer = false;
+			preferredKey ??= Read<string?>(() => _mode.InitialActiveKey, fallback: null);
+		}
+
+		_activeRowIndex = ChooseActiveRow(rows, preferredKey);
 
 		Publish();
 		SyncPreview();

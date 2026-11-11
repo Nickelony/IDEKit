@@ -75,6 +75,17 @@ public interface IQuickPickProvider
 	/// </remarks>
 	string GetFilterText(string query) => query;
 
+	/// <summary>
+	/// The key of the item that starts active for the first answer of a session, or <see langword="null"/> to start on the first selectable item;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// A mode whose list has a natural starting point names it, such as the symbol that contains the caret. The controller reads the member
+	/// on its dispatcher thread when the first answer of a session arrives, and starts on the first selectable item when no row has the key.
+	/// Later answers of the session keep the item that is active, as they do without it.
+	/// </remarks>
+	string? InitialActiveKey => null;
+
 	/// <summary>The text of the one row that the list shows when a query leaves no item; defaults to "No matching results".</summary>
 	/// <remarks>
 	/// The row is not selectable, so accepting does nothing there. An empty query shows no such row.

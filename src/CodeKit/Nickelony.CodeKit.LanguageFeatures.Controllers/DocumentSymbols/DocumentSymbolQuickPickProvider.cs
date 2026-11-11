@@ -27,6 +27,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	private (SymbolDocumentDescriptor Document, Task<IReadOnlyList<OutlineEntry>> Outline, CancellationTokenSource Cancellation)? _outline;
 	private IEditorNavigationTarget? _previewed;
 	private Exception? _lastReportedFault;
+	private string? _initialActiveKey;
 
 	/// <param name="getDocument">
 	/// Gets the document to list the symbols of, or <see langword="null"/> when no document has an outline. It runs on the dispatcher thread.
@@ -94,7 +95,31 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 			entries = [];
 		}
 
+		_initialActiveKey = FindSymbolAtCaret(document.Target, entries);
+
 		return entries.Count == 0 ? [Hint(_options.NoSymbolsText)] : Rank(document, entries, request.Query);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The key names the innermost symbol whose extent holds the caret of the document, so the mode starts on the symbol
+	/// the caret is in, as the symbol mode of VS Code does. A caret outside every symbol names none.
+	/// </remarks>
+	public string? InitialActiveKey => _initialActiveKey;
+
+	// The entries list parents before their children, so the last entry whose extent holds the caret is the innermost one.
+	private static string? FindSymbolAtCaret(IEditorNavigationTarget target, IReadOnlyList<OutlineEntry> entries)
+	{
+		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumn - 1);
+		string? key = null;
+
+		for (int index = 0; index < entries.Count; index++)
+		{
+			if (entries[index].Extent is { } extent && extent.Start <= caret && caret <= extent.End)
+				key = index.ToString(CultureInfo.InvariantCulture);
+		}
+
+		return key;
 	}
 
 	/// <inheritdoc/>
@@ -139,6 +164,8 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	/// <inheritdoc/>
 	public void OnDeactivated()
 	{
+		_initialActiveKey = null;
+
 		CancellationTokenSource? cancellation;
 
 		lock (_outlineGate)
@@ -280,7 +307,8 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 					Name: symbol.Name,
 					Kind: symbol.Kind,
 					container,
-					Range: range is { } textRange ? lineMap.GetPositionRange(textRange) : null
+					Range: range is { } textRange ? lineMap.GetPositionRange(textRange) : null,
+					Extent: symbol.Range is { } extent ? lineMap.GetPositionRange(extent) : null
 				)
 			);
 
@@ -366,5 +394,5 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 
 	private static QuickPickItem Hint(string text) => new("hint", text) { IsEnabled = false };
 
-	private readonly record struct OutlineEntry(string Name, DocumentSymbolKind Kind, string? Container, TextPositionRange? Range);
+	private readonly record struct OutlineEntry(string Name, DocumentSymbolKind Kind, string? Container, TextPositionRange? Range, TextPositionRange? Extent);
 }

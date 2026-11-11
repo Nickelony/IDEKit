@@ -22,6 +22,57 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
+	public void Open_StartsOnTheItemTheProviderNamesForTheFirstAnswer()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("");
+
+		provider.Items.AddRange([ScriptedQuickPickProvider.Item("a"), ScriptedQuickPickProvider.Item("b"), ScriptedQuickPickProvider.Item("c")]);
+		provider.InitialActiveKey = "b";
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+
+		Assert.AreEqual("b", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
+	public void Open_AKeyThatNoSelectableRowHas_StartsOnTheFirstSelectableItem()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("");
+
+		provider.Items.AddRange([ScriptedQuickPickProvider.Item("off", isEnabled: false), ScriptedQuickPickProvider.Item("a"), ScriptedQuickPickProvider.Item("b")]);
+		provider.InitialActiveKey = "off";
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+
+		Assert.AreEqual("a", host.Controller.State.ActiveItem!.Key);
+	}
+
+	[TestMethod]
+	public void TheNamedKey_AppliesToTheFirstAnswerOfASessionOnly()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("");
+
+		provider.Items.AddRange([ScriptedQuickPickProvider.Item("ax"), ScriptedQuickPickProvider.Item("bx"), ScriptedQuickPickProvider.Item("cx")]);
+		provider.InitialActiveKey = "cx";
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Controller.Open();
+		host.Controller.MoveActive(-1);
+
+		Assert.AreEqual("bx", host.Controller.State.ActiveItem!.Key);
+
+		host.Controller.SetText("x");
+		host.PassDebounce();
+
+		Assert.AreEqual("ax", host.Controller.State.ActiveItem!.Key, "A later answer starts on the first item again, as it does without a named key.");
+	}
+
+	[TestMethod]
 	public void Open_NoItemCanBeActive_LeavesNoActiveRow()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("");

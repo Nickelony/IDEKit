@@ -672,20 +672,16 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-32 - Symbol modes: the symbol at the caret and streamed workspace results
+### INTEL-32 - Streamed workspace symbol results
 **P3 · feature**
 
-The `@` mode of VS Code starts with the symbol that contains the caret active, and `DocumentSymbolQuickPickProvider` starts with the first
-symbol active. The server answers `workspace/symbol` in its response alone, because the request carries no partial-result token, so a large
-workspace shows nothing until the list is complete.
+The server answers `workspace/symbol` in its response alone, because the request carries no partial-result token, so a large workspace shows
+nothing until the list is complete.
 
-Let a provider name the key of the item that starts active, through a default
-interface member of `IQuickPickProvider` that names none, and let the controller honor it for the first answer of a session. Handle
-`$/progress` of partial workspace symbols in the client, and let a provider report the symbols that arrived so far to the quick pick,
+Handle `$/progress` of partial workspace symbols in the client, and let a provider report the symbols that arrived so far to the quick pick,
 which lists them before the final answer, through a sibling interface of `IWorkspaceSymbolProvider` that a provider opts into.
 
-Done when a test starts `@` on the symbol that contains the caret, a fake server streams partial results that list before the final answer,
-and a live drive of both sample heads shows both.
+Done when a fake server streams partial results that list before the final answer, and a live drive of both sample heads shows it.
 
 ### INTEL-52 - The remaining language features of LSP 3.17
 **P4 · feature · trigger-gated**

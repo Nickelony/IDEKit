@@ -213,3 +213,4 @@ Nickelony.Toolkit.QuickPick.QuickPickController.RequestRefresh() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.AcceptAsync(bool opensToSide) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.QuickPick.QuickPickItem.IsDeprecated.get -> bool
 Nickelony.Toolkit.QuickPick.QuickPickItem.IsDeprecated.init -> void
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.InitialActiveKey.get -> string?

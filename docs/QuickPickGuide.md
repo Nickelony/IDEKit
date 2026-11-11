@@ -150,6 +150,9 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   there, such as a request in flight.
 - **`QueryDebounceDelay` sets the rest before a query.** A mode that costs a request to a server returns a longer
   delay than the controller's, and `null`, the default, keeps the delay of the controller.
+- **`InitialActiveKey` names the item that starts active.** The controller reads it when the first answer of a session
+  arrives and starts on that item, or on the first selectable item when no row has the key. Later answers keep the
+  active item, as they do without it, and `null`, the default, names none.
 - **A host hook runs on the dispatcher thread when it may touch the UI.** A provider calls a hook before its first
   `await`, or after an `await` that resumes on the captured context (`.ConfigureAwait(true)`), and the doc of each hook
   parameter says the thread it runs on ([C18](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)).
@@ -527,6 +530,9 @@ callback of the files mode, whose doc names the threads it runs on.
 - **The rows.** The mode flattens the outline of `SymbolDocumentDescriptor.Provider` in document order. A row shows the
   name of the symbol, the name of the symbol that contains it as the description, and the kind as the icon key. A
   symbol without a range is listed dimmed, because nothing can reveal it.
+- **The first row.** The mode starts on the innermost symbol whose range holds the caret of the document, as VS Code
+  does, through `InitialActiveKey`. A caret outside every symbol starts on the first row, and the preview of that row
+  moves the caret like any other.
 - **The match.** The mode filters and ranks the rows itself, as VS Code does.
   - The first word of the query must match the name and the words after it must match the container, so `one alp`
     finds the member `One` of `Alpha`, and `alp` finds `Alpha` and none of its members.

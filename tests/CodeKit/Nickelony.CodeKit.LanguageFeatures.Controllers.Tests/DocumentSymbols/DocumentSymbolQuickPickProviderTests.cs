@@ -76,6 +76,53 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task InitialActiveKey_NamesTheInnermostSymbolThatHoldsTheCaret_UntilTheStayEnds()
+	{
+		DocumentSymbol[] outline =
+		[
+			new(name: "Alpha", kind: DocumentSymbolKind.Class, range: Of("class Alpha\n  method One\n  method Two"), selectionRange: Of("Alpha"))
+			{
+				Children =
+				[
+					new(name: "One", kind: DocumentSymbolKind.Method, range: Of("method One"), selectionRange: Of("One")),
+					new("Two", DocumentSymbolKind.Method, selectionRange: Of("Two")),
+				],
+			},
+
+			new("Gamma", DocumentSymbolKind.Class, selectionRange: Of("Gamma")),
+		];
+
+		FakeEditorNavigationTarget target = Target();
+		DocumentSymbolQuickPickProvider provider = ProviderOver(new RecordingDocumentSymbolProvider(outline), target);
+
+		Assert.IsNull(provider.InitialActiveKey);
+
+		// The caret is inside `method One`, whose extent is nested in the extent of Alpha.
+		target.MoveCaret(2, 11);
+		await ListAsync(provider, cancellationToken: TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual("1", provider.InitialActiveKey);
+
+		// The caret is inside Alpha and outside the symbols it contains.
+		target.MoveCaret(3, 3);
+		await ListAsync(provider, cancellationToken: TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual("0", provider.InitialActiveKey);
+
+		// The caret is outside every symbol.
+		target.MoveCaret(4, 1);
+		await ListAsync(provider, cancellationToken: TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsNull(provider.InitialActiveKey);
+
+		target.MoveCaret(3, 3);
+		await ListAsync(provider, cancellationToken: TestContext.CancellationToken).ConfigureAwait(false);
+		provider.OnDeactivated();
+
+		Assert.IsNull(provider.InitialActiveKey);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_PutsTheKindAsTheIconKey()
 	{
 		DocumentSymbolQuickPickProvider provider = ProviderOver(new RecordingDocumentSymbolProvider(Outline()), Target());

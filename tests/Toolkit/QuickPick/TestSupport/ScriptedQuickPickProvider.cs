@@ -94,6 +94,8 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 
 	public string Prefix { get; } = prefix;
 
+	public string? InitialActiveKey { get; set; }
+
 	public string Name => NameFault is null ? name : throw NameFault;
 
 	public string Placeholder => PlaceholderFault is null ? $"Placeholder of {name}" : throw PlaceholderFault;
