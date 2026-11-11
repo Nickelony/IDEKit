@@ -64,6 +64,23 @@ public sealed class AppBundleIconWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_ADamagedImageOfASizeTheFileNeeds_ReportsFailedAndWritesNothing()
+	{
+		using var directory = new TemporaryDirectory("icons-bundle-");
+		string bundle = MakeBundle(directory);
+
+		var source = new IconImageSet([IconImage.FromPng(IcnsTestHelpers.Pattern(1024, 7)), new IconImage(width: 16, height: 16, bitsPerPixel: 32, data: new byte[] { 1, 2, 3, 4, 5 })]);
+
+		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, source, cancellationToken: TestContext.CancellationToken);
+
+		Assert.AreEqual(IconTargetOutcome.Failed, result.Outcome);
+		Assert.Contains("16 pixels", result.Detail!);
+		Assert.IsEmpty(result.WrittenFiles);
+		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
+		Assert.AreEqual(InfoPlistWriterTests.Sample, await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken));
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_ASource256PixelsWide_ReportsTheLargerSizesAsMissing()
 	{
 		using var directory = new TemporaryDirectory("icons-bundle-");

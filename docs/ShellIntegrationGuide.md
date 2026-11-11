@@ -137,8 +137,8 @@ writer produces every size from the 1024 pixel image and the tables below tell w
   of a target to fill it. A smaller source gives the sizes it can, ends the target as `WrittenWithMissingSizes` and
   lists the rest in `MissingSizes`. `AllowUpscaling = true` enlarges the largest image instead and lists the sizes in
   `UpscaledSizes`.
-- **One failure stops one target.** A binary property list, an executable with no resource section or an unwritable
-  folder is the outcome of its target, and the other targets are still written.
+- **One failure stops one target.** A binary property list, an executable with no resource section, an unwritable
+  folder or a source image with damaged data is the outcome of its target, and the other targets are still written.
 - **Every file is written atomically.** A reader sees the old file or the complete new one.
 - **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature.
 

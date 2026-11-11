@@ -84,9 +84,8 @@ public static class IcnsCodec
 	/// <param name="images">The images to write; each is square, with an edge from <see cref="SupportedSizes"/>.</param>
 	/// <returns>The complete content of the file.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="images"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// An image is not square, has an edge outside <see cref="SupportedSizes"/>, or holds damaged data.
-	/// </exception>
+	/// <exception cref="ArgumentException">An image is not square, or has an edge outside <see cref="SupportedSizes"/>.</exception>
+	/// <exception cref="InvalidDataException">An image holds damaged data, or its PNG data has another size than the image states.</exception>
 	/// <remarks>
 	/// A stored PNG is copied unchanged and a bitmap is converted to PNG. Of several images of one size, the deepest is written.
 	/// </remarks>
@@ -144,7 +143,7 @@ public static class IcnsCodec
 			(int width, int height) = PngDecoder.ReadSize(image.Data.Span);
 
 			if (width != size || height != size)
-				throw new ArgumentException($"An image states {size} pixels and its PNG data is {width} by {height}.", nameof(image));
+				throw new InvalidDataException($"its PNG data is {width} by {height} pixels");
 
 			_ = PngCodec.Decode(image.Data.Span, maxPixels: size * size);
 
@@ -152,7 +151,7 @@ public static class IcnsCodec
 		}
 		catch (InvalidDataException exception)
 		{
-			throw new ArgumentException($"The {size} pixel image holds damaged data.", nameof(image), exception);
+			throw new InvalidDataException($"The image of {size} pixels holds damaged data: {exception.Message}", exception);
 		}
 	}
 

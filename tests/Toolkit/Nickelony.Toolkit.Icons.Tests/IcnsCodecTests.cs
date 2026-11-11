@@ -88,10 +88,29 @@ public sealed class IcnsCodecTests
 	}
 
 	[TestMethod]
-	public void Encode_APngOfAnotherSizeThanTheImageStates_ThrowsArgumentException()
+	public void Encode_APngOfAnotherSizeThanTheImageStates_ThrowsInvalidData()
 	{
 		var icon = new IconImageSet([new IconImage(width: 32, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(IcnsTestHelpers.Pattern(16, 0)))]);
-		Assert.ThrowsExactly<ArgumentException>(() => IcnsCodec.Encode(icon));
+		Assert.ThrowsExactly<InvalidDataException>(() => IcnsCodec.Encode(icon));
+	}
+
+	[TestMethod]
+	public void Encode_AnImageOfGarbageBytes_ThrowsInvalidDataNamingTheSize()
+	{
+		var icon = new IconImageSet([new IconImage(width: 16, height: 16, bitsPerPixel: 32, data: new byte[] { 1, 2, 3, 4, 5 })]);
+
+		InvalidDataException exception = Assert.ThrowsExactly<InvalidDataException>(() => IcnsCodec.Encode(icon));
+
+		Assert.Contains("16 pixels", exception.Message);
+	}
+
+	[TestMethod]
+	public void Encode_APngWhoseDataIsCut_ThrowsInvalidData()
+	{
+		byte[] png = PngCodec.Encode(IcnsTestHelpers.Pattern(32, 4));
+		var icon = new IconImageSet([new IconImage(width: 32, height: 32, bitsPerPixel: 32, data: png[..^30])]);
+
+		Assert.ThrowsExactly<InvalidDataException>(() => IcnsCodec.Encode(icon));
 	}
 
 	[TestMethod]
