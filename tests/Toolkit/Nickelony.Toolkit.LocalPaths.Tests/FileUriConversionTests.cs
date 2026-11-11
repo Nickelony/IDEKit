@@ -66,6 +66,24 @@ public sealed class FileUriConversionTests
 		Assert.IsFalse(FileUriConversion.TryGetPath("file://server/share/folder/test.ext", out _));
 
 	[TestMethod]
+	[DataRow("/c:/work/a.lua", true, "c:/work/a.lua")]
+	[DataRow(@"\C:\work\a.lua", true, @"C:\work\a.lua")]
+	[DataRow("/c:/work/a.lua", false, "/c:/work/a.lua")]
+	[DataRow("/c:", true, "c:")]
+	[DataRow("/cc:/work/a.lua", true, "/cc:/work/a.lua")]
+	[DataRow("/work/a.lua", true, "/work/a.lua")]
+	public void StripSeparatorBeforeDrive_RemovesTheSeparatorOfADrivePathOnWindowsOnly(string localPath, bool windows, string expected) =>
+		Assert.AreEqual(expected, FileUriConversion.StripSeparatorBeforeDrive(localPath, windows));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public void TryGetPath_OnUnix_ReadsALetterAndAColonAsAFolderName()
+	{
+		Assert.IsTrue(FileUriConversion.TryGetPath("file:///c:/work/a.lua", out string filePath));
+		Assert.AreEqual("/c:/work/a.lua", filePath);
+	}
+
+	[TestMethod]
 	public void TryGetPath_ReturnsFalseForNonFileUri()
 	{
 		Assert.IsFalse(FileUriConversion.TryGetPath("https://example.com/test.ext", out string filePath));

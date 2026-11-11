@@ -186,10 +186,7 @@ public static class FileUriConversion
 
 		string localPath = uri.LocalPath;
 
-		// An escaped drive colon (file:///c%3A/...), which VS Code and the Lua language server send, hides the drive from the URI parser, so the
-		// path arrives as /c:/... behind a separator that a drive path does not have.
-		if (localPath.Length >= 3 && localPath[0] is '/' or '\\' && char.IsAsciiLetter(localPath[1]) && localPath[2] == ':')
-			localPath = localPath[1..];
+		localPath = StripSeparatorBeforeDrive(localPath, hasDriveLetters: OperatingSystem.IsWindows());
 
 		// An escaped separator (file:///%5C%5Cserver%5Cshare%5Ca.lua) hides a UNC or extended-length path from the host check above, because the
 		// decoded path is the only place its server shows. No local path starts with two separators, so the policy rejects the decoded path too.
@@ -207,6 +204,22 @@ public static class FileUriConversion
 			throw new ArgumentException("The file URI decodes to a path that starts with three or more separators.", nameof(uri));
 
 		return LocalPath.Normalize(localPath);
+	}
+
+	/// <summary>Removes the separator in front of a drive letter that the URI parser leaves in a decoded path.</summary>
+	/// <param name="localPath">The path that <see cref="Uri.LocalPath"/> returned.</param>
+	/// <param name="hasDriveLetters">Whether the platform has drive letters; elsewhere, a letter and a colon are a folder name.</param>
+	/// <returns>The path without the separator before a drive letter, or <paramref name="localPath"/> unchanged.</returns>
+	/// <remarks>
+	/// An escaped drive colon (<c>file:///c%3A/...</c>), which VS Code and the Lua language server send, hides the drive from the URI parser,
+	/// so the path arrives as <c>/c:/...</c> behind a separator that a drive path does not have. Internal so the rule is tested on every platform.
+	/// </remarks>
+	internal static string StripSeparatorBeforeDrive(string localPath, bool hasDriveLetters)
+	{
+		if (hasDriveLetters && localPath.Length >= 3 && localPath[0] is '/' or '\\' && char.IsAsciiLetter(localPath[1]) && localPath[2] == ':')
+			return localPath[1..];
+
+		return localPath;
 	}
 
 	/// <summary>Reports whether a file-URI host names the local machine rather than a remote authority.</summary>
