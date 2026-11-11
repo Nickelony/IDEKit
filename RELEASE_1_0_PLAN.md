@@ -232,7 +232,7 @@ binding surface and a sample.
 - [ ] **4.6 new** Sticky scroll: the headers of the scopes the viewport is inside, from folding ranges or
   symbols.
 - [ ] **4.7 (CORE-33)** Carry a late edit through the typing since its request.
-- [ ] **4.8 (CORE-34)** Duplicate, move, join and delete lines.
+- [x] **4.8 (CORE-34)** Duplicate, move, join and delete lines. Status: `915f48d87`.
 - [ ] **4.9 (EDITOR-9, EDITOR-5)** The comment feature set; the language context for auto-closing.
 - [ ] **4.10 (INTEL-13, INTEL-21)** Snippet variables and transforms; fuzzy completion scoring.
 - [ ] **4.11 (INTEL-19, INTEL-20, INTEL-23, INTEL-29, INTEL-39, INTEL-40)** The completion refinements.
