@@ -174,6 +174,35 @@ internal sealed class DestroyOperationRunner
 		});
 	}
 
+	/// <summary>
+	/// Releases a document that an operation created and that no view shows, so a create whose attach failed leaves nothing tracked.
+	/// </summary>
+	/// <param name="created">The snapshot the create returned.</param>
+	/// <remarks>
+	/// The operation that created the document calls this member, so it does not admit a second operation. The check of the views and the store
+	/// release run in one dispatched action. A document that a view shows, or that has unsaved changes, stays tracked. A fault is contained,
+	/// because the operation reports the failure that ended the create.
+	/// </remarks>
+	internal async Task ReleaseUnattachedAsync(DocumentSnapshot created)
+	{
+		try
+		{
+			await _dispatchViewAction(() =>
+				{
+					if (_views.GetPeersByDocumentKey(created.DocumentKey).Length > 0)
+						return;
+
+					if (_store.TryGetSnapshot(created.DocumentUri, out DocumentSnapshot? current) && current.DocumentKey == created.DocumentKey)
+						_store.Release(new DocumentReleaseRequest(current.Identity));
+				})
+				.ConfigureAwait(false);
+		}
+		catch (Exception)
+		{
+			// The store or the dispatcher failed, and the caller reports the failure that ended the create.
+		}
+	}
+
 	internal Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> DeleteAsync(
 		DocumentDeleteRequest request,
 		CancellationToken cancellationToken

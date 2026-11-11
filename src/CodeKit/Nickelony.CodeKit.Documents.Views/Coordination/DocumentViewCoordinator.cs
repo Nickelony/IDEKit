@@ -171,17 +171,43 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		ArgumentNullException.ThrowIfNull(initialText);
 		ArgumentNullException.ThrowIfNull(view);
 
-		return _operations.RunAsync(() =>
-			_attacher.OpenWithViewAsync(
-				view,
+		return _operations.RunAsync(async () =>
+		{
+			DocumentSnapshot? created = null;
+			DocumentViewCoordinatorOpenResult result;
 
-				() =>
-				{
-					cancellationToken.ThrowIfCancellationRequested();
-					return Task.FromResult(_store.CreateUntitled(initialText, options));
-				}
-			)
-		);
+			try
+			{
+				result = await _attacher
+					.OpenWithViewAsync(
+						view,
+
+						() =>
+						{
+							cancellationToken.ThrowIfCancellationRequested();
+
+							DocumentOpenResult untitled = _store.CreateUntitled(initialText, options);
+							created = untitled.Snapshot;
+
+							return Task.FromResult(untitled);
+						}
+					)
+					.ConfigureAwait(false);
+			}
+			catch
+			{
+				if (created is not null)
+					await _destroy.ReleaseUnattachedAsync(created).ConfigureAwait(false);
+
+				throw;
+			}
+
+			// A document that no view shows would stay tracked with no one to release it.
+			if (result.Outcome != DocumentViewCoordinatorOpenOutcome.Opened && created is not null)
+				await _destroy.ReleaseUnattachedAsync(created).ConfigureAwait(false);
+
+			return result;
+		});
 	}
 
 	/// <inheritdoc/>

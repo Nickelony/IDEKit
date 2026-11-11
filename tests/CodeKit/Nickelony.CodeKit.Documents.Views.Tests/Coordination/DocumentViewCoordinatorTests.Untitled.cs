@@ -94,7 +94,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task CreateUntitledWithView_AViewThatRefusesTheDocument_LeavesItTrackedForTheHostToRelease()
+	public async Task CreateUntitledWithView_AViewThatRefusesTheDocument_ReleasesTheNewDocumentAndFreesItsName()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		fixture.View.OpenOutcome = DocumentViewOpenOutcome.Unavailable;
@@ -102,19 +102,16 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, created.Outcome);
-
-		DocumentSnapshot snapshot = created.Snapshot!;
-
-		Assert.AreEqual("untitled:Untitled-1", snapshot.DocumentUri.ToString());
+		Assert.AreEqual("untitled:Untitled-1", created.Snapshot?.DocumentUri.ToString());
 		Assert.IsFalse(fixture.Coordinator.IsViewAttached(fixture.View));
-
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(snapshot.Identity),
-			TestContext.CancellationToken
-		);
-
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
 		Assert.IsEmpty(fixture.Store.GetSnapshots());
+
+		fixture.View.OpenOutcome = DocumentViewOpenOutcome.Opened;
+
+		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, again.Outcome);
+		Assert.AreEqual("untitled:Untitled-1", again.Snapshot?.DocumentUri.ToString());
 	}
 
 	[TestMethod]

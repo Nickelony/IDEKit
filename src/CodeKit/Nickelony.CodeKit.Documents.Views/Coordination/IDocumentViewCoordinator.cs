@@ -109,14 +109,18 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </param>
 	/// <param name="view">The view to attach to the new document.</param>
 	/// <param name="cancellationToken">A token that can cancel the creation and attachment.</param>
-	/// <returns>The open outcome; a failed attachment carries the new snapshot and the attachment failure.</returns>
+	/// <returns>
+	/// The open outcome; a view that refused the document carries the snapshot of the document the call released, and the attachment failure.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="initialText"/> or <paramref name="view"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// The view is checked before the document exists, so a view that is registered, in use,
-	/// or unavailable creates nothing, with the outcomes of <see cref="OpenWithViewAsync"/>. A view that refuses the document leaves it tracked,
-	/// and the host releases it. The commit, reload and delete of the document report their <c>NotOnDisk</c> outcome, and a <see cref="SaveAsAsync"/>
-	/// gives it a file and raises <see cref="AttachedDocumentChangeKind.Renamed"/>.
+	/// or unavailable creates nothing, with the outcomes of <see cref="OpenWithViewAsync"/>. A call that ends without the view
+	/// attached releases the document it created, whether the view refused it, failed to open it, or was attached by a concurrent call,
+	/// so no outcome other than <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> leaves a document tracked that no view shows. The commit,
+	/// reload and delete of the document report their <c>NotOnDisk</c> outcome, and a <see cref="SaveAsAsync"/> gives it a file
+	/// and raises <see cref="AttachedDocumentChangeKind.Renamed"/>.
 	/// </remarks>
 	Task<DocumentViewCoordinatorOpenResult> CreateUntitledWithViewAsync(
 		string initialText,

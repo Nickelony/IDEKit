@@ -44,6 +44,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		return (view, opened.Snapshot!);
 	}
 
+	private Task<DocumentViewCoordinatorOpenResult> StartCreateUntitled(CoordinatorTestHost fixture, IDocumentView view, string initialText = "new") =>
+		fixture.Coordinator.CreateUntitledWithViewAsync(initialText, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+
 	private static DocumentSnapshot StoreSnapshotOf(CoordinatorTestHost fixture)
 	{
 		Assert.IsTrue(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out DocumentSnapshot? snapshot));
@@ -146,6 +149,101 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual("The view cannot open.", result.Failure?.Message);
 		Assert.AreEqual(1, view.CloseCount);
 		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+	}
+
+	[TestMethod]
+	public async Task CreateUntitledWithViewAsync_WhenTheOpenFaultsLater_ReleasesTheNewDocument()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> create = StartCreateUntitled(fixture, view);
+
+		await view.StartedAsync(Open);
+
+		Assert.ContainsSingle(fixture.Store.GetSnapshots());
+
+		view.Fault(Open, new InvalidOperationException("The view cannot open."));
+		DocumentViewCoordinatorOpenResult result = await create.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, result.Outcome);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsEmpty(fixture.Store.GetSnapshots());
+		Assert.IsEmpty(fixture.Coordinator.AttachedDocuments);
+	}
+
+	[TestMethod]
+	public async Task CreateUntitledWithViewAsync_WhenTheViewRefusesTheDocumentLater_ReleasesTheNewDocument()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open).AnswerOpenWith(new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable));
+
+		Task<DocumentViewCoordinatorOpenResult> create = StartCreateUntitled(fixture, view);
+
+		await view.StartedAsync(Open);
+		view.Resume(Open);
+
+		DocumentViewCoordinatorOpenResult result = await create.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsEmpty(fixture.Store.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task CreateUntitledWithViewAsync_ForTwoCallsWithOneViewWhileItOpens_ReleasesTheDocumentOfTheSecondCall()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> first = StartCreateUntitled(fixture, view, "first");
+
+		await view.StartedAsync(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> second = StartCreateUntitled(fixture, view, "second");
+
+		await TestPolling.UntilAsync(() => fixture.Store.GetSnapshots().Count == 2, s_viewTimeout, "The second call creates its document.");
+
+		view.Resume(Open);
+
+		DocumentViewCoordinatorOpenResult firstResult = await first.WaitAsync(s_viewTimeout);
+		DocumentViewCoordinatorOpenResult secondResult = await second.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, firstResult.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, secondResult.Outcome);
+		Assert.AreEqual(firstResult.Snapshot?.DocumentKey, Assert.ContainsSingle(fixture.Store.GetSnapshots()).DocumentKey);
+		Assert.AreEqual("first", view.Text);
+		Assert.AreEqual(1, view.Calls.Count(call => call == "OpenAsync:start"));
+		Assert.AreEqual(0, view.CloseCount);
+	}
+
+	[TestMethod]
+	public async Task CreateUntitledWithViewAsync_WhenTheCallThatHoldsTheViewFails_OpensTheViewForTheWaitingCall()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> first = StartCreateUntitled(fixture, view, "first");
+
+		await view.StartedAsync(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> second = StartCreateUntitled(fixture, view, "second");
+
+		await TestPolling.UntilAsync(() => fixture.Store.GetSnapshots().Count == 2, s_viewTimeout, "The second call creates its document.");
+
+		view.Fault(Open, new InvalidOperationException("The view cannot open."));
+		DocumentViewCoordinatorOpenResult firstResult = await first.WaitAsync(s_viewTimeout);
+
+		await view.StartedAsync(Open, count: 2);
+		view.Resume(Open);
+
+		DocumentViewCoordinatorOpenResult secondResult = await second.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, firstResult.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, secondResult.Outcome);
+		Assert.AreEqual(secondResult.Snapshot?.DocumentKey, Assert.ContainsSingle(fixture.Store.GetSnapshots()).DocumentKey);
+		Assert.AreEqual("second", view.Text);
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
 	}
 
 	[TestMethod]
