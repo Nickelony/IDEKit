@@ -884,6 +884,7 @@ public sealed partial class PublicSurfaceGuardTests
 			"Lsp.Provider.Abstractions: FileOperationTargetExtensions",
 			"extension: A host that creates, renames or deletes a file calls RunFileOperationAsync around its own work (ProviderAuthoring)."
 		),
+
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Provider: HostIdentity", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
