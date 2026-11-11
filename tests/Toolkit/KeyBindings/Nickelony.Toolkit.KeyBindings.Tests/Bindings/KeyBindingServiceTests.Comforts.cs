@@ -76,13 +76,6 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public async Task ReloadAsync_ThroughTheInterfaceOfAServiceThatDoesNotReload_Throws()
-	{
-		IKeyBindingService service = new StubKeyBindingService();
-		await Assert.ThrowsExactlyAsync<NotSupportedException>(() => service.ReloadAsync());
-	}
-
-	[TestMethod]
 	public async Task CreateOrReportAsync_OverAnApplicableDocument_ReturnsTheService()
 	{
 		KeyBindingServiceCreateResult result = await KeyBindingService.CreateOrReportAsync(CreateCatalog(), new ScriptedOverrideStore(new KeyBindingOverrides()));
@@ -259,48 +252,6 @@ public partial class KeyBindingServiceTests
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => service.AddBindingAsync(TestCommand.Save, default));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => KeyBindingServiceExtensions.RemoveBindingAsync(null!, TestCommand.Save, s_f6));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.RemoveBindingAsync(null!, s_f6));
-	}
-
-	// A host's own implementation of the interface, which has no reload and no detailed validation of its own.
-	private sealed class StubKeyBindingService : IKeyBindingService
-	{
-		public event EventHandler<BindingsChangedEventArgs>? BindingsChanged
-		{
-			add { }
-			remove { }
-		}
-
-		public IReadOnlySet<string> Contexts { get; } = new HashSet<string>();
-
-		public bool TryGetCommandId(KeyChord keyChord, string? context, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? commandId)
-		{
-			commandId = null;
-			return false;
-		}
-
-		public bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate) => false;
-
-		public IReadOnlyList<KeyChord> GetBindings(string commandId) => [];
-
-		public string GetDisplayText(string commandId, string fallbackDisplayText = "") => fallbackDisplayText;
-
-		public KeyBindingOutcome Validate(string commandId, IReadOnlyList<KeyChord> bindings, KeyBindingConflictPolicy conflictPolicy) =>
-			KeyBindingOutcome.Conflict;
-
-		public Task<KeyBindingOutcome> ApplyAsync(
-			string commandId,
-			IReadOnlyList<KeyChord> bindings,
-			KeyBindingConflictPolicy conflictPolicy,
-			CancellationToken cancellationToken
-		)
-		{
-			return Task.FromResult(KeyBindingOutcome.Succeeded);
-		}
-
-		public Task<KeyBindingOutcome> ResetAsync(string commandId, CancellationToken cancellationToken) =>
-			Task.FromResult(KeyBindingOutcome.Succeeded);
-
-		public Task<KeyBindingOutcome> ResetAllAsync(CancellationToken cancellationToken) => Task.FromResult(KeyBindingOutcome.Succeeded);
 	}
 
 	private sealed class CancellingOverrideStore : IKeyBindingOverrideStore

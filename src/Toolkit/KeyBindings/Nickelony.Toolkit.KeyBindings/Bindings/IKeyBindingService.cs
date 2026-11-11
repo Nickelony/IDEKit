@@ -187,17 +187,13 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
 	/// <remarks>
-	/// A remap surface names the command that owns a colliding chord from the result. The default implementation reports the outcome
-	/// of <see cref="Validate"/> alone, so a service that predates the member names no owner.
+	/// A remap surface names the command that owns a colliding chord from the result.
 	/// </remarks>
 	KeyBindingValidationResult ValidateDetailed(
 		string commandId,
 		IReadOnlyList<KeyChord> bindings,
 		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
-	)
-	{
-		return new(Validate(commandId, bindings, conflictPolicy));
-	}
+	);
 
 	/// <summary>Reads the overrides from the store again, validates them, and publishes them as one change.</summary>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -206,11 +202,9 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// was raised with <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>; <see cref="KeyBindingOutcome.InvalidOverrides"/> when the store
 	/// returned a document that cannot be applied, which leaves the runtime state as it was; or <see cref="KeyBindingOutcome.Canceled"/>.
 	/// </returns>
-	/// <exception cref="NotSupportedException">The service does not reload its store.</exception>
 	/// <remarks>
 	/// A host that watches the settings document calls it when the file changes, so it keeps the subscribers of <see cref="BindingsChanged"/>
-	/// instead of creating the service again. A store that throws propagates its exception and changes nothing. The default implementation throws.
+	/// instead of creating the service again. A store that throws propagates its exception and changes nothing.
 	/// </remarks>
-	Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default) =>
-		Task.FromException<KeyBindingOutcome>(new NotSupportedException("This key binding service does not reload its overrides store."));
+	Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default);
 }

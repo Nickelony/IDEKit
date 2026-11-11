@@ -404,8 +404,7 @@ A host that watches its settings document calls `ReloadAsync` when the file chan
 again, checks the document as `CreateAsync` does, publishes it as one change and raises `BindingsChanged` with
 `AffectsAllCommands`, so the subscribers of the event stay. A document that cannot be applied ends the call as
 `KeyBindingOutcome.InvalidOverrides` and leaves the bindings as they were. The reload writes nothing back. A store
-that throws propagates its exception. `ReloadAsync` is a default member of `IKeyBindingService` that throws
-`NotSupportedException`, so a host implementation of the interface that does not reload stays valid.
+that throws propagates its exception.
 
 ### Skipping an apply that changes nothing
 
