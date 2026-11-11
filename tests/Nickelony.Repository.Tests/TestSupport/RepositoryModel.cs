@@ -100,12 +100,14 @@ internal static class RepositoryModel
 		),
 
 		new(Folder: "shared/Editor.Markdown", Kind: SharedHomeKind.Editor, Namespace: "Nickelony.CodeKit.Markdown.{Engine}", FolderDerived: true),
+
 		new(
 			Folder: "shared/Editor.Documents.Views",
 			Kind: SharedHomeKind.Editor,
 			Namespace: "Nickelony.CodeKit.Documents.Views.{Engine}",
 			FolderDerived: false
 		),
+
 		new(Folder: "shared/Editor.TextMate", Kind: SharedHomeKind.Editor, Namespace: "Nickelony.CodeKit.TextMate.{Engine}", FolderDerived: true),
 		new(Folder: "shared/KeyBindings", Kind: SharedHomeKind.KeyBindings, Namespace: "Nickelony.Toolkit.KeyBindings.{Engine}", FolderDerived: true),
 		new(Folder: "shared/QuickPick", Kind: SharedHomeKind.QuickPick, Namespace: "Nickelony.Toolkit.QuickPick.{Engine}", FolderDerived: true),
