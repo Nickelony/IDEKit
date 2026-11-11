@@ -109,11 +109,12 @@ internal sealed class SampleLanguageSession : IDisposable
 		References = new SampleReferenceSearch(editor, features.References, _documentUri);
 		Outline = new SampleOutline(editor, features.DocumentSymbols, _documentUri);
 
-		// The features that read the symbols of the document share one controller, so one request asks for them.
+		// The breadcrumbs and the sticky scroll read the same symbols, so one controller asks for them.
 		if (features.DocumentSymbols is { } documentSymbols)
 		{
 			Symbols = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, documentUri: _documentUri, provider: documentSymbols, logger: logger);
 			Breadcrumbs = new SampleBreadcrumbs(editor, bar: breadcrumbBar, Symbols, theme, logger);
+			StickyScroll = new SampleStickyScroll(editor, Symbols, theme, logger);
 		}
 		else
 		{
@@ -149,11 +150,14 @@ internal sealed class SampleLanguageSession : IDisposable
 
 	internal SampleOutline Outline { get; }
 
-	/// <summary>The symbols that the features of the document share, or <see langword="null"/> when the features answer no symbols.</summary>
+	/// <summary>The symbols that the breadcrumbs and the sticky scroll share, or <see langword="null"/> when the features answer no symbols.</summary>
 	private DocumentSymbolController? Symbols { get; }
 
 	/// <summary>The bar of the symbol path above the editor, or <see langword="null"/> when the features answer no symbols.</summary>
 	internal SampleBreadcrumbs? Breadcrumbs { get; }
+
+	/// <summary>The pinned header lines over the editor's view, or <see langword="null"/> when the features answer no symbols.</summary>
+	internal SampleStickyScroll? StickyScroll { get; }
 
 	/// <summary>The folding margin, or <see langword="null"/> when the features answer no folding range.</summary>
 	internal SampleFolding? Folding { get; }
@@ -203,10 +207,12 @@ internal sealed class SampleLanguageSession : IDisposable
 		SemanticTokens?.ApplyTheme(theme);
 		Folding?.ApplyTheme(theme);
 		Breadcrumbs?.ApplyTheme(theme);
+		StickyScroll?.ApplyTheme(theme);
 	}
 
 	public void Dispose()
 	{
+		StickyScroll?.Dispose();
 		Breadcrumbs?.Dispose();
 		Symbols?.Dispose();
 		Folding?.Dispose();

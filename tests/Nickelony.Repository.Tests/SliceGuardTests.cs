@@ -33,7 +33,8 @@ public sealed class SliceGuardTests
 		"binding-only slices",
 		("Breadcrumbs", "The bar and the factory that show the symbol path of a caret, which exist only against an engine's controls."),
 		("Popups", "The frame theme that the hover and signature-help presenters share, which exists only against an engine's brushes."),
-		("Rendering", "Text-run styling types that exist only against an engine's rendering types.")
+		("Rendering", "Text-run styling types that exist only against an engine's rendering types."),
+		("StickyScroll", "The strip and the factory that pin header lines over a text view, which exist only against an engine's controls.")
 	);
 
 	// A slice name that Text or Editor and LanguageFeatures both declare as a namespace directly below their own root, keyed by the slice name.

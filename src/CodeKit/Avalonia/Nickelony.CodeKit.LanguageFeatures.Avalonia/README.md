@@ -83,6 +83,8 @@ bool opened = await completion.RequestAsync();
   while the next answer holds them.
 - `BreadcrumbsControllerFactory` shows the symbol path of the caret in a `BreadcrumbBar`, over the symbols that a
   `DocumentSymbolControllerFactory` controller keeps; each segment lists its sibling symbols, and picking one moves the caret.
+- `StickyScrollControllerFactory` pins the header lines of the scopes that the view is inside to the top of the text view in a
+  `StickyScrollStrip`, over the same symbols; it is off until a host calls it, and a click on a row scrolls to the header.
 - The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)
   owns the [typing triggers](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#typing-triggers),
   the request-coordination semantics, the completion window sizing and tooltip rules, the refresh behavior,

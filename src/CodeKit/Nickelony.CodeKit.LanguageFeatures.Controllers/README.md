@@ -1,7 +1,7 @@
 # Nickelony.CodeKit.LanguageFeatures.Controllers
 
 **The editor-side behavior of the language features**, independent of any editor engine: the controllers that drive
-hover, signature help, completion, code actions, diagnostics, folding and breadcrumbs for one editor, and the engine-free
+hover, signature help, completion, code actions, diagnostics, folding, breadcrumbs and sticky scroll for one editor, and the engine-free
 machinery the controllers drive, such as the completion session kernel, the snippet expander and the
 definition resolvers.
 

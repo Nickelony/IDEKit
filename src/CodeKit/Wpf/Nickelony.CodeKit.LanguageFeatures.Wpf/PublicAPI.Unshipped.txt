@@ -226,6 +226,19 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Show
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.SignatureHelpPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Func<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation!, System.Windows.UIElement?>! buildContent, Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? presentation = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Theme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Popups.FeaturePopupTheme!
 Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresenter.Theme.set -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs.Header.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs.HeaderClickedEventArgs(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader! header) -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollControllerFactory
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.HeaderClicked -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.HeaderClickedEventArgs!>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.Headers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!>!
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.RowHeight.get -> double
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.RowHeight.set -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.ShowHeaders(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!>! headers) -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.StickyScrollStrip() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.TabSize.get -> int
+Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip.TabSize.set -> void
 override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme.ToString() -> string!
@@ -288,4 +301,5 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpControl
 static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? left, Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp.SignatureHelpPresentationOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollControllerFactory.Create(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController! symbols, Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll.StickyScrollStrip! strip, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollController!
 static readonly Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.OpensOnLeftClickProperty -> System.Windows.DependencyProperty!

@@ -1,0 +1,115 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
+#if AVALONIAEDIT
+using AvaloniaEdit;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>
+/// Verifies that the factory installs the strip in a real text view and connects it to the controller. The choice of the headers is covered
+/// by the planner and controller tests, which run without an editor.
+/// </summary>
+/// <remarks>
+/// The editors are never shown in a window, so the class also runs in a headless leg.
+/// </remarks>
+[STATestClass]
+public sealed class StickyScrollControllerFactoryTests
+{
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("sticky-factory.lua");
+
+	private static readonly DocumentSymbolControllerOptions s_fastOptions = DocumentSymbolControllerOptions.Default with
+	{
+		SettleDelay = TimeSpan.FromMilliseconds(1.0),
+	};
+
+	private static string BuildText() => "function f()\n" + string.Concat(Enumerable.Range(0, 30).Select(i => $"  line{i}\n")) + "end\n";
+
+	private static DocumentSymbolController CreateSymbols(TextEditor editor, string text)
+	{
+		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, text.Length - 1));
+		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider: new FixedSymbolProvider(symbol), options: s_fastOptions);
+
+		DispatcherTestHelpers.PumpUntil(() => controller.Snapshot.Symbols.Count > 0);
+
+		return controller;
+	}
+
+	[TestMethod]
+	public void Create_AddsTheStripToTheTextView_AndDisposeRemovesIt()
+	{
+		string text = BuildText();
+		TextEditor editor = TestHost.CreateEditor(text);
+
+		using DocumentSymbolController symbols = CreateSymbols(editor, text);
+		var strip = new StickyScrollStrip();
+
+		StickyScrollController controller = StickyScrollControllerFactory.Create(editor.TextArea, symbols, strip);
+
+		Assert.Contains(strip, editor.TextArea.TextView.Layers.Cast<object>());
+
+		controller.Dispose();
+
+		Assert.DoesNotContain(strip, editor.TextArea.TextView.Layers.Cast<object>());
+	}
+
+	[TestMethod]
+	public void Strip_ShowHeaders_KeepsTheHeadersOnShow()
+	{
+		var strip = new StickyScrollStrip();
+		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
+
+		StickyScrollHeader[] headers = [new(symbol, 0, "function f()"), new(symbol, 1, "\tinner")];
+
+		strip.ShowHeaders(headers);
+
+		CollectionAssert.AreEqual(headers, strip.Headers.ToArray());
+
+		strip.ShowHeaders([]);
+
+		Assert.IsEmpty(strip.Headers);
+	}
+
+	[TestMethod]
+	public void HeaderClickedEventArgs_CarryTheHeader_AndRejectNull()
+	{
+		var header = new StickyScrollHeader(new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5)), 0, "function f()");
+
+		Assert.AreSame(header, new HeaderClickedEventArgs(header).Header);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new HeaderClickedEventArgs(null!));
+	}
+
+	[TestMethod]
+	public void Create_NullArguments_Throw()
+	{
+		string text = BuildText();
+		TextEditor editor = TestHost.CreateEditor(text);
+
+		using DocumentSymbolController symbols = CreateSymbols(editor, text);
+		var strip = new StickyScrollStrip();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => StickyScrollControllerFactory.Create(null!, symbols, strip));
+		Assert.ThrowsExactly<ArgumentNullException>(() => StickyScrollControllerFactory.Create(editor.TextArea, null!, strip));
+		Assert.ThrowsExactly<ArgumentNullException>(() => StickyScrollControllerFactory.Create(editor.TextArea, symbols, null!));
+	}
+
+	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
+	{
+		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+	}
+}

@@ -398,6 +398,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.LanguageFeatures.Wpf: HeaderClickedEventArgs",
+			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Avalonia: HeaderClickedEventArgs",
+			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Controllers: CodeActionExecutionOutcome",
 			"scenario: A host with its own menu or key command reads the outcome of ExecuteActionAsync to tell the user why nothing changed (EditorLanguageFeaturesGuide)."
 		),

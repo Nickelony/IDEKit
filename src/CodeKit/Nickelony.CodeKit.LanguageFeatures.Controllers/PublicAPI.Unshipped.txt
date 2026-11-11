@@ -631,6 +631,39 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresen
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.SignatureHelp.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.SignatureHelpPresentationState() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.SignatureHelpPresentationState(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation? SignatureHelp, bool IsVisible, bool IsRequestInFlight, bool IsRequestScheduled) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollController
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollController.HandleViewportChanged(int firstVisibleLine) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollController.Pick(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader! header) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollController.StickyScrollController(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController! symbols, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks hooks, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.Deconstruct(out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!>!>! ShowHeaders, out System.Action<int>! ScrollToLine, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.ScrollToLine.get -> System.Action<int>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.ScrollToLine.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.ShowHeaders.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.ShowHeaders.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.StickyScrollControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.StickyScrollControllerHooks(System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!>!>! ShowHeaders, System.Action<int>! ScrollToLine, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.MaxLines.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.MaxLines.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.StickyScrollControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader!
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol! Symbol, out int Line, out string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Line.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Line.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.StickyScrollHeader(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol! Symbol, int Line, string! Text) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Symbol.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Symbol.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Text.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions!
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.ContainerSeparator.get -> string!
@@ -758,6 +791,13 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureH
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.ToString() -> string!
@@ -894,6 +934,13 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHel
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.Empty.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader? left, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader? left, Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollHeader? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? right) -> bool
@@ -938,3 +985,5 @@ virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.Snipp
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.ToString() -> string

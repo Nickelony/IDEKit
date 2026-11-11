@@ -852,6 +852,37 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
 - The controller serves one document, like the others: when the text area replaces its document the symbols clear, and
   a host creates the controllers again.
 
+## Sticky scroll
+
+`StickyScrollControllerFactory.Create` pins the header lines of the scopes that the view is inside to the top of the text
+view, so a long function or section keeps its heading in sight. It reads the symbols that a `DocumentSymbolController`
+keeps, adds a `StickyScrollStrip` to the text view as a layer above the text, and follows the scrolling. The library
+pins nothing until a host calls `Create`, so sticky scroll is off unless the host turns it on.
+
+```csharp
+using StickyScrollController sticky = StickyScrollControllerFactory.Create(
+    editor.TextArea,
+    symbols,
+    new StickyScrollStrip(),
+    StickyScrollControllerOptions.Default with { MaxLines = 3 });
+```
+
+- The controller chooses the headers. A scope is the `Range` of a symbol, its header is the line the range
+  starts on, and a line is inside a scope when the scope starts on an earlier line and extends past the start of that
+  line. A scope that ends at the start of the next line does not pin its header over that line.
+- The pinned headers cover the first lines of the view, so the planner pins the headers of the first line that stays
+  visible below them: the smallest number of headers that equals the number of scopes of the line below them. Where no
+  such number exists, because pinning one more header moves that line out of a scope, it pins the most headers that any
+  such line asks for. A scope whose header is the first visible line is pinned while an outer header covers it.
+- `StickyScrollControllerOptions.MaxLines` caps the headers at 5 by default, and the outermost scopes win. Two scopes that
+  start on one line pin that line once.
+- A click on a row scrolls the view so that the header sits right below the headers of the scopes around it. A host
+  that handles `StickyScrollStrip.HeaderClicked` itself reads `HeaderClickedEventArgs.Header`.
+- A row is as high as a text line and shows the text of its header line in the editor's font, with tabs as spaces. The strip
+  takes the editor's background unless it has one of its own, because the text it covers must not show through.
+- The lines of an answer address the text it was asked about, so between an edit and the answer to it the headers are those
+  of the older text. A provider whose `Range` covers only the declaration line pins nothing.
+
 ## Code actions
 
 `CodeActionController` is host-driven and engine-free: the host's `BuildRequest` hook builds a
