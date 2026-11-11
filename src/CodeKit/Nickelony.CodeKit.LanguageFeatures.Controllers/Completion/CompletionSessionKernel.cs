@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
@@ -186,15 +187,91 @@ public sealed class CompletionSessionKernel
 			offsetDescription: "caret"
 		);
 
-		retargeted = directive;
-
-		if (directive.ReplacementRange is not { } range)
+		if (directive.ReplacementRange is null)
+		{
+			retargeted = directive;
 			return true;
+		}
 
 		TextRange word = _wordLocator(snapshot, caretOffset).Range;
 
 		if (!word.FitsWithin(snapshot.TextLength))
 			throw new InvalidOperationException("The completion word locator returned a range outside the snapshot.");
+
+		return RetargetCore(directive, requestSnapshot, snapshot, word, out retargeted);
+	}
+
+	/// <summary>
+	/// Moves a decision that was computed for an earlier snapshot onto an explicit word span, when the caret has only moved on within that word
+	/// since the request.
+	/// </summary>
+	/// <param name="directive">The decision, computed against <paramref name="requestSnapshot"/>.</param>
+	/// <param name="requestSnapshot">The snapshot the decision was computed against.</param>
+	/// <param name="snapshot">The snapshot of the document now.</param>
+	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
+	/// <param name="currentWord">The word at the caret now, which replaces the configured word locator.</param>
+	/// <param name="retargeted">The decision to apply when the method returns <see langword="true"/>; otherwise, the default value.</param>
+	/// <returns>
+	/// <see langword="true"/> when the decision still describes the word at the caret; otherwise, <see langword="false"/>, and the caller discards
+	/// the decision.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="requestSnapshot"/> or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length, or the range of <paramref name="currentWord"/> lies
+	/// outside the snapshot.
+	/// </exception>
+	/// <exception cref="ArgumentException">The range of <paramref name="currentWord"/> does not contain the caret.</exception>
+	/// <remarks>
+	/// The span is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the decision is tested
+	/// as <see cref="TryRetarget(CompletionSessionDirective, ITextSnapshot, ITextSnapshot, int, out CompletionSessionDirective)"/> tests it.
+	/// </remarks>
+	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The overload sits beside the instance form that finds the word with the configured locator.")]
+	public bool TryRetarget(
+		CompletionSessionDirective directive,
+		ITextSnapshot requestSnapshot,
+		ITextSnapshot snapshot,
+		int caretOffset,
+		CompletionWordSpan currentWord,
+		out CompletionSessionDirective retargeted
+	)
+	{
+		ArgumentNullException.ThrowIfNull(requestSnapshot);
+		ArgumentNullException.ThrowIfNull(snapshot);
+
+		TextOffsetValidation.ValidateOffset(
+			textLength: snapshot.TextLength,
+			offset: caretOffset,
+			parameterName: nameof(caretOffset),
+			offsetDescription: "caret"
+		);
+
+		TextOffsetValidation.ValidateRange(
+			textLength: snapshot.TextLength,
+			range: currentWord.Range,
+			parameterName: nameof(currentWord),
+			rangeDescription: "word span"
+		);
+
+		if (caretOffset < currentWord.Range.Offset || caretOffset > currentWord.Range.EndOffset)
+			throw new ArgumentException("The word span must contain the caret.", nameof(currentWord));
+
+		return RetargetCore(directive, requestSnapshot, snapshot, word: currentWord.Range, out retargeted);
+	}
+
+	private static bool RetargetCore(
+		CompletionSessionDirective directive,
+		ITextSnapshot requestSnapshot,
+		ITextSnapshot snapshot,
+		TextRange word,
+		out CompletionSessionDirective retargeted
+	)
+	{
+		retargeted = directive;
+
+		if (directive.ReplacementRange is not { } range)
+			return true;
 
 		if (
 			word.Offset != range.Offset
@@ -297,7 +374,7 @@ public sealed class CompletionSessionKernel
 			throw new InvalidOperationException("The completion word locator returned a range outside the snapshot.");
 		}
 
-		var request = new CompletionRequest(documentUri, documentText: snapshot.GetText(0, snapshot.TextLength), caretOffset, context);
+		var request = new CompletionRequest(documentUri, snapshot, caretOffset) { Context = context ?? CompletionContext.Invoked };
 
 		return (request, word);
 	}

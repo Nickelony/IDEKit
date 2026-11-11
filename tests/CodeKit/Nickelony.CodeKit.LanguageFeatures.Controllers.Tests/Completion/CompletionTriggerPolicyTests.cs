@@ -78,4 +78,18 @@ public sealed class CompletionTriggerPolicyTests
 		Assert.AreSame(digits, policy.WordStart);
 		Assert.IsTrue(policy.WordStart('7'));
 	}
+
+	[TestMethod]
+	public void AcceptsTriggerCharacter_Default_AcceptsEveryCharacter()
+	{
+		Assert.IsTrue(CompletionTriggerPolicy.Default.AcceptsTriggerCharacter('.'));
+		Assert.IsTrue(CompletionTriggerPolicy.Default.AcceptsTriggerCharacter(' '));
+	}
+
+	[TestMethod]
+	public void AcceptsTriggerCharacter_Null_Throws()
+	{
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = null! });
+		Assert.AreEqual("AcceptsTriggerCharacter", exception.ParamName);
+	}
 }

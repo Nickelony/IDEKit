@@ -983,48 +983,6 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-19 - Snapshot-typed completion request overload
-**P3 · perf**
-
-`CompletionSessionKernel.GetDirectiveAsync` already takes an `ITextSnapshot`, but it builds a
-`CompletionRequest` whose `DocumentText` is a string, so every call runs `snapshot.GetText(0, TextLength)`. A
-string-backed snapshot returns its own string, while an editor-backed snapshot such as `TextDocumentSnapshot`
-copies the document once per keystroke. Add a `CompletionRequest` constructor overload that accepts an
-`ITextSnapshot`, as EDITOR-1 does for code actions, so those hosts avoid the document-sized copy. The record
-keeps `string DocumentText` and its string constructor, and the snapshot is a new init-only property beside
-them.
-
-Done when a snapshot-typed `CompletionRequest` overload exists and the string overload is unchanged.
-
-### INTEL-20 - `CompletionContext.FromIdentifier`
-**P3 · feature**
-
-Add `CompletionContext.FromIdentifier`, the parse counterpart of `CompletionItemKind.FromIdentifier`, as a new
-static member.
-
-`ForCharacter` is the only way to make a trigger-character context, because the character is part of its equality, so
-`FromIdentifier` refuses the reserved name `TriggerCharacter` as `CreateCustom` does.
-
-Done when a test parses `Invoked` and a custom identifier through `FromIdentifier` and gets an equal context back, and the
-reserved `TriggerCharacter` is refused.
-
-### INTEL-23 - `CompletionItem` ordering helpers
-**P3 · feature**
-
-Add optional comparer helpers that derive ordering from `SortText`, so a host cannot let `Priority` drift from it. Additive.
-
-Done when a comparer derives ordering from `SortText`, covered by a test.
-
-### INTEL-29 - `TryRetarget` over an explicit word span
-**P3 · feature**
-
-`CompletionSessionKernel.TryRetarget` finds the word at the caret now with the kernel's configured `CompletionWordLocator`, so a host that
-asks through `GetDirectiveForWordSpanAsync` with spans of its own cannot say where the word is now. Add an overload that takes the current
-`CompletionWordSpan`, validated like the explicit span of `GetDirectiveForWordSpanAsync`: it lies within the snapshot and contains the
-caret. Additive: the existing overload stays.
-
-Done when a test retargets a decision with an explicit span in place of the locator, and a test shows that a span which misses the caret throws.
-
 ### INTEL-30 - Wait for the last run of `ProjectDiagnosticsSource`
 **P3 · feature**
 
@@ -1100,29 +1058,6 @@ Additive.
 
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
-
-### INTEL-39 - Replace or drop the additional edits of a completion item
-**P3 · feature**
-
-`CompletionItem.WithoutTextEdit()` clears `TextEdit` and keeps `AdditionalTextEdits`, and the class is sealed with
-init-only members and an internal copy constructor, so no public member drops or replaces the additional edits. A host
-that rebases an open item onto newer text therefore still commits additional edits whose ranges were computed for the
-older text, atomically with the insertion. Add `CompletionItem.WithAdditionalTextEdits(IReadOnlyList<CompletionTextEdit>)`,
-which returns a copy with the given edits, an empty list dropping them, and name it in the language-features guide.
-
-Done when a test replaces and drops the edits of an item and keeps every other field, and the guide names the call.
-
-### INTEL-40 - Choose which trigger characters of a provider open completion
-**P3 · feature**
-
-`CompletionTriggerResolver` treats every one-character entry of `ICompletionTriggerCharacters.TriggerCharacters` as a
-trigger, and `LanguageServerFeatureProvider` answers the server's negotiated list unchanged. A server that announces a
-space, a parenthesis or a quote, as LuaLS does, makes the default policy request completion after each of them, and the
-only remedy is a wrapper provider that forwards every other member. Add an init-only
-`CompletionTriggerPolicy.AcceptsTriggerCharacter`, a `Func<char, bool>` that accepts every character by default.
-
-Done when a test with a predicate that rejects the space and the parenthesis requests for a dot only, and the default
-requests for every announced character.
 
 ### INTEL-43 - Go to type definition, declaration and implementation
 **P2 · feature**

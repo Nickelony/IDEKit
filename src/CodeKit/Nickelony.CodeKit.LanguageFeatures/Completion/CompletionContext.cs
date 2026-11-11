@@ -58,6 +58,19 @@ public sealed class CompletionContext : IEquatable<CompletionContext>
 		return new CompletionContext(normalizedIdentifier, triggerCharacter: null);
 	}
 
+	/// <summary>Parses the identifier of a trigger, the counterpart of <see cref="Identifier"/>.</summary>
+	/// <param name="identifier">The identifier; surrounding whitespace is trimmed.</param>
+	/// <returns><see cref="Invoked"/> for its identifier, ignoring case; otherwise, the custom trigger of the identifier.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="identifier"/> is <see langword="null"/>, blank or the reserved name of the trigger-character trigger,
+	/// which <see cref="ForCharacter"/> alone creates because the character is part of its equality.
+	/// </exception>
+	public static CompletionContext FromIdentifier(string identifier)
+	{
+		string normalizedIdentifier = IdentifierVocabulary.Normalize(identifier);
+		return IdentifierVocabulary.IsReserved(normalizedIdentifier, Invoked.Identifier) ? Invoked : CreateCustom(normalizedIdentifier);
+	}
+
 	/// <inheritdoc/>
 	public bool Equals(CompletionContext? other) =>
 		other is not null && StringComparer.Ordinal.Equals(Identifier, other.Identifier) && TriggerCharacter == other.TriggerCharacter;

@@ -26,7 +26,7 @@ internal static class CompletionTriggerResolver
 
 		bool isInWordScope = (policy.WordScopes & scope) != 0;
 
-		if ((policy.TriggerCharactersInEveryScope || isInWordScope) && IsTriggerCharacter(typed, triggerCharacters))
+		if ((policy.TriggerCharactersInEveryScope || isInWordScope) && IsTriggerCharacter(typed, triggerCharacters) && policy.AcceptsTriggerCharacter(typed))
 			return CompletionTriggerMode.Immediate;
 
 		return isInWordScope && policy.WordStart(typed) ? CompletionTriggerMode.Scheduled : CompletionTriggerMode.None;

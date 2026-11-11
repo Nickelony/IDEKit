@@ -409,6 +409,26 @@ public sealed class CompletionItem
 		return item;
 	}
 
+	/// <summary>Creates a copy with the given secondary edits in place of the item's own.</summary>
+	/// <param name="additionalTextEdits">The edits of the copy; an empty list drops them.</param>
+	/// <returns>A completion item that carries the supplied edits and every other field of this item.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="additionalTextEdits"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A host that rebases an open item onto newer text uses it to drop the edits whose ranges were computed for the older text, or to replace
+	/// them with edits it computed again. The stored value is a defensive read-only snapshot, as for <see cref="AdditionalTextEdits"/>.
+	/// </remarks>
+	public CompletionItem WithAdditionalTextEdits(IReadOnlyList<CompletionTextEdit> additionalTextEdits)
+	{
+		ArgumentNullException.ThrowIfNull(additionalTextEdits);
+
+		CompletionItem item = new(this)
+		{
+			_additionalTextEdits = CollectionSnapshots.Capture(additionalTextEdits, "additional text edits", nameof(additionalTextEdits)),
+		};
+
+		return item;
+	}
+
 	/// <summary>Creates a copy that merges richer resolved content onto the current item.</summary>
 	/// <param name="resolvedItem">The resolved item carrying richer detail, description, kind, or commit data.</param>
 	/// <returns>

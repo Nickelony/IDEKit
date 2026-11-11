@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// Each option validates itself when assigned.
 /// </para>
 /// <para>
-/// Record equality compares <see cref="WordStart"/> by reference.
+/// Record equality compares <see cref="WordStart"/> and <see cref="AcceptsTriggerCharacter"/> by reference.
 /// </para>
 /// </remarks>
 public sealed record CompletionTriggerPolicy
@@ -19,8 +19,12 @@ public sealed record CompletionTriggerPolicy
 	// Letters and underscores start a word, so a typed digit, such as one of a number, schedules no request.
 	private static readonly Func<char, bool> s_wordStart = static character => char.IsLetter(character) || character == '_';
 
+	private static readonly Func<char, bool> s_acceptsEveryCharacter = static _ => true;
+
 	private readonly CompletionScopes _wordScopes = CompletionScopes.Code;
+
 	private readonly Func<char, bool> _wordStart = s_wordStart;
+	private readonly Func<char, bool> _acceptsTriggerCharacter = s_acceptsEveryCharacter;
 
 	/// <summary>
 	/// The policy that schedules a request for a word character typed in code, and requests at once for a trigger character anywhere.
@@ -61,5 +65,18 @@ public sealed record CompletionTriggerPolicy
 	{
 		get => _wordStart;
 		init => _wordStart = value ?? throw new ArgumentNullException(nameof(WordStart));
+	}
+
+	/// <summary>Whether a one-character trigger character that the provider announces opens completion; defaults to every character.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A server can announce a space, a parenthesis or a quote, and each of them then requests completion. A host that wants
+	/// only some of them rejects the others here. A rejected character still schedules a request when <see cref="WordStart"/> accepts
+	/// it in a word scope.
+	/// </remarks>
+	public Func<char, bool> AcceptsTriggerCharacter
+	{
+		get => _acceptsTriggerCharacter;
+		init => _acceptsTriggerCharacter = value ?? throw new ArgumentNullException(nameof(AcceptsTriggerCharacter));
 	}
 }

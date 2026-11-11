@@ -86,10 +86,13 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Tags.get -> System.
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Tags.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.TextEdit.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit?
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.TextEdit.init -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithAdditionalTextEdits(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit>! additionalTextEdits) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithRequestContext(long requestDocumentVersion, int requestGeneration) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithResolveCallback(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!>! resolveAsync) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithResolvedContent(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! resolvedItem) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithoutTextEdit() -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer.Compare(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem? x, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem? y) -> int
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Equals(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Identifier.get -> string!
@@ -106,11 +109,14 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.Equals(Nick
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.CaretOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.CompletionRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset) -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.CompletionRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? context = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.Context.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext!
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.Context.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.DocumentText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot?
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.CompletionTextEdit() -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.CompletionTextEdit(Nickelony.CodeKit.Text.TextRange insertRange, Nickelony.CodeKit.Text.TextRange? replaceRange = null, string? newText = null) -> void
@@ -684,9 +690,11 @@ static Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.operator
 static Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest? left, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.CreateCustom(string! identifier) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.ForCharacter(char triggerCharacter) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext!
+static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.FromIdentifier(string! identifier) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.Invoked.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.operator !=(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.operator ==(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer.BySortText.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemComparer!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Array.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Class.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Color.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!

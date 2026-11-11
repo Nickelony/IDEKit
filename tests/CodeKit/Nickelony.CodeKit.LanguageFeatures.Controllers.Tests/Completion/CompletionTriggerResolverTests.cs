@@ -111,4 +111,33 @@ public sealed class CompletionTriggerResolverTests
 			)
 		);
 	}
+
+	[TestMethod]
+	public void Resolve_APolicyThatRejectsTheSpaceAndTheParenthesis_RequestsForTheDotOnly()
+	{
+		IReadOnlyList<string> announced = [" ", "(", "."];
+		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = character => character == '.' };
+
+		Assert.AreEqual(CompletionTriggerMode.Immediate, CompletionTriggerResolver.Resolve(typed: '.', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
+		Assert.AreEqual(CompletionTriggerMode.None, CompletionTriggerResolver.Resolve(typed: ' ', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
+		Assert.AreEqual(CompletionTriggerMode.None, CompletionTriggerResolver.Resolve(typed: '(', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
+	}
+
+	[TestMethod]
+	public void Resolve_TheDefaultPolicy_RequestsForEveryAnnouncedCharacter()
+	{
+		IReadOnlyList<string> announced = [" ", "(", "."];
+
+		foreach (char typed in " (.")
+			Assert.AreEqual(CompletionTriggerMode.Immediate, CompletionTriggerResolver.Resolve(typed, scope: CompletionScopes.Code, triggerCharacters: announced, policy: CompletionTriggerPolicy.Default));
+	}
+
+	[TestMethod]
+	public void Resolve_ARejectedTriggerCharacterThatStartsAWord_StillSchedulesARequest()
+	{
+		IReadOnlyList<string> announced = ["_"];
+		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = static _ => false };
+
+		Assert.AreEqual(CompletionTriggerMode.Scheduled, CompletionTriggerResolver.Resolve(typed: '_', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
+	}
 }

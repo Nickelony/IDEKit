@@ -102,12 +102,18 @@ per-feature notes that do not belong on a signature.
   provider and throws `OperationCanceledException` for a canceled token even when the provider ignores it, and a host
   that supersedes in-flight work cancels the token and discards stale results with a `LatestRequestGate` of
   `Nickelony.Toolkit.AsyncCoordination` or the item stamps.
-- Building the request materializes the snapshot as a string, so a call may allocate a document-sized copy. The
-  caret is validated before the snapshot text is materialized, and an invalid word or replacement range is
-  rejected before the copy, so neither pays for the string.
+- The request wraps the snapshot and copies its text only when a provider reads `DocumentText`, so a provider that
+  reads ranges from `CompletionRequest.Snapshot` pays for no document-sized copy. The caret is validated before any
+  text is read, and an invalid word or replacement range is rejected before the request is built.
 - `CompletionSessionKernel.GetDirectiveForWordSpanAsync` takes a `CompletionWordSpan` in place of the
   configured locator, and its range must contain the caret, as the LSP requires of a replacement range; a span
   elsewhere, such as an unset `default` one away from the document start, throws.
+- `CompletionSessionKernel.TryRetarget` takes the current `CompletionWordSpan` the same way, validated like that
+  span, in place of the locator. `CompletionContext.FromIdentifier` parses the identifier of a trigger and refuses the
+  reserved name of the trigger-character trigger, which `ForCharacter` alone creates.
+- `CompletionTriggerPolicy.AcceptsTriggerCharacter` rejects the announced trigger characters that should not open
+  completion, such as the space or the parenthesis that LuaLS announces; it accepts every character by default.
+  `CompletionItemComparer.BySortText` orders items by sort text, falling back to the label.
 
 ### Snippet grammar
 
@@ -211,11 +217,12 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   library never stamps or reads them.
 - A host sets the stamps so an item that outlives the pipeline, such as an entry of an open completion session
   resolved asynchronously, stays attributable to the document state it was produced for.
-- `WithRequestContext` sets the stamps again on a copy, and `WithoutTextEdit` drops a resolved edit payload.
+- `WithRequestContext` sets the stamps again on a copy, `WithoutTextEdit` drops a resolved edit payload, and
+  `WithAdditionalTextEdits` replaces the secondary edits, an empty list dropping them.
 - A host that rebases an open item onto a newer document version applies both, so the commit uses the plain
   insertion text instead of an edit range captured against older text.
-- `AdditionalTextEdits` stay on a rebased item with their ranges of the older text, so the host drops such an item
-  instead of committing it.
+- `AdditionalTextEdits` stay on a rebased item with their ranges of the older text, so the host drops them with
+  `WithAdditionalTextEdits` or drops such an item instead of committing it.
 
 ## Payload conventions
 
