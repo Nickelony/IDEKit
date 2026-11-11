@@ -231,8 +231,10 @@ binding surface and a sample.
 - [x] **4.3 new** Bracket-pair colors and the matching-bracket highlight. Status: `6b48de7e7`.
 - [x] **4.4 new** Indent guides, with the active scope's guide marked. Status: `d2b55bdd9` (the renderer existed;
   this adds the active scope's guide).
-- [ ] **4.5 new** Breadcrumbs: the symbol path of the caret from the document symbols, with a pick per
-  segment.
+- [x] **4.5 new** Breadcrumbs: the symbol path of the caret from the document symbols, with a pick per
+  segment. Status: `9bd25143a` (the sample Markdown outline answers whole sections; the in-process Lua outline
+  keeps declaration-line ranges, so its path shows only on the declaration line, while a Lua server answers whole
+  symbols).
 - [ ] **4.6 new** Sticky scroll: the headers of the scopes the viewport is inside, from folding ranges or
   symbols.
 - [ ] **4.7 (CORE-33)** Carry a late edit through the typing since its request.
