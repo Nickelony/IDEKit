@@ -309,7 +309,9 @@ binding surface and a sample.
   `UnderlineLinks`, `HandCursorOverLinks`, `FocusableLinks`, `CodeBlockFocus` for keyboard access and tab order, and
   `ImagePlaceholderText`; eight geometry members of the theme; the defaults keep today's rendering, so no sample
   window changes).
-- [ ] **5.10 (EDITOR-145)** Show what the libraries log in the sample.
+- [x] **5.10 (EDITOR-145)** Show what the libraries log in the sample. Status: `81d84edd8` (`SampleOutputLogger` wraps the
+  logger of the workbench, so a warning or an error reaches the Output tab from any thread; a window test finds it
+  there, and a rejected server request is simulated by a logged warning because no server fault was driven live).
 - [ ] **5.11** Phase gate and Opus review.
 
 ### Phase 6 - The application toolkit
