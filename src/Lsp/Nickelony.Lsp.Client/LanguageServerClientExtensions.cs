@@ -189,6 +189,54 @@ public static class LanguageServerClientExtensions
 			.ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>workspace/willCreateFiles</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The files that are about to be created.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edit to apply before the files are created, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<WorkspaceEditPayload?> RequestWillCreateFilesAsync(
+		this ILanguageServerClient client,
+		CreateFilesParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<WorkspaceEditPayload?>(LspMethodNames.WillCreateFiles, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>workspace/willRenameFiles</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The files that are about to be renamed.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edit to apply before the files are renamed, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<WorkspaceEditPayload?> RequestWillRenameFilesAsync(
+		this ILanguageServerClient client,
+		RenameFilesParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<WorkspaceEditPayload?>(LspMethodNames.WillRenameFiles, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>workspace/willDeleteFiles</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The files that are about to be deleted.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edit to apply before the files are deleted, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<WorkspaceEditPayload?> RequestWillDeleteFilesAsync(
+		this ILanguageServerClient client,
+		DeleteFilesParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<WorkspaceEditPayload?>(LspMethodNames.WillDeleteFiles, parameters, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/hover</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document and the position to describe.</param>

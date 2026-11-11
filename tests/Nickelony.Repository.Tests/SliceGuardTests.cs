@@ -67,6 +67,8 @@ public sealed class SliceGuardTests
 		),
 
 		("Provider/ClientCapabilities", "The client-capability payload of the initialize handshake belongs to no editor feature."),
+		("Provider/FileOperations", "The will and did calls for a created, renamed or deleted file belong to no editor feature."),
+		("Provider/Globs", "The glob matching that the watched-file filters and the file operation filters of a server share."),
 		("Provider/Lifecycle", "The startup and replay flows and the provider state."),
 		("Provider/Mirroring", "The mirroring of tracked documents to the server serves every feature and belongs to none."),
 

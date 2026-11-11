@@ -15,7 +15,8 @@ public sealed partial class LanguageServerFeatureProvider
 		ICodeActionCommandRunner,
 		IWorkspaceSymbolResolver,
 		IWorkspaceFolderTarget,
-		IWillSaveTarget
+		IWillSaveTarget,
+		IFileOperationTarget
 {
 	/// <inheritdoc/>
 	/// <remarks>
@@ -229,6 +230,24 @@ public sealed partial class LanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		return Composition.WillSave.GetWillSaveEditsAsync(documentUri, documentText, kind, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task<WorkspaceEdit?> WillRunFileOperationAsync(
+		FileOperationKind kind,
+		IReadOnlyList<FileOperationDescriptor> files,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(files);
+		return Composition.FileOperations.GetWillRunEditsAsync(kind, files, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task DidRunFileOperationAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(files);
+		return Composition.FileOperations.SendDidRunAsync(kind, files, cancellationToken);
 	}
 
 	/// <inheritdoc/>

@@ -159,6 +159,9 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server wants <c>workspace/didChangeWorkspaceFolders</c> when a folder joins or leaves the workspace.</summary>
 	public bool SupportsWorkspaceFolderChanges { get; init; }
 
+	/// <summary>The file operations the server wants to hear about, each under its filters.</summary>
+	public NegotiatedFileOperations FileOperations { get; init; } = NegotiatedFileOperations.None;
+
 	/// <summary>The diagnostic sources a pull request asks for, by identifier, in the order the server stated or registered them.</summary>
 	/// <remarks>
 	/// A <see langword="null"/> entry names the source that states no identifier, which a request asks for by sending no identifier.
@@ -221,6 +224,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsSemanticTokensFull == other.SupportsSemanticTokensFull
 			&& SupportsPullDiagnostics == other.SupportsPullDiagnostics
 			&& SupportsWorkspaceFolderChanges == other.SupportsWorkspaceFolderChanges
+			&& FileOperations.Equals(other.FileOperations)
 			&& DiagnosticIdentifiers.SequenceEqual(other.DiagnosticIdentifiers)
 			&& FileWatchers.SequenceEqual(other.FileWatchers);
 	}
@@ -270,6 +274,7 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsSemanticTokensFull);
 		hash.Add(SupportsPullDiagnostics);
 		hash.Add(SupportsWorkspaceFolderChanges);
+		hash.Add(FileOperations);
 
 		hash.Add(DiagnosticIdentifiers.Count);
 

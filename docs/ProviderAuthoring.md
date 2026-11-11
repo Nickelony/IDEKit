@@ -313,6 +313,13 @@ that is about to be written, sends `textDocument/willSave` to a server that aske
 apply first. The wait is bounded by `LanguageServerFeatureProviderOptions.WillSaveWaitUntilTimeout`, and a late answer is
 dropped, so a stalled server delays a save by at most that bound.
 
+A host that creates, renames or deletes a file calls `RunFileOperationAsync` of `IFileOperationTarget` around its own work. The
+call asks the server for its edit first (`workspace/willCreateFiles`, `willRenameFiles` or `willDeleteFiles`), hands the edit to
+the host's apply delegate, runs the operation, and then tells the server (`didCreateFiles`, `didRenameFiles` or `didDeleteFiles`).
+The server states by glob which files it wants to hear about, so the provider sends only the files its filters select, and nothing
+when none is left or the server is not ready. A rename is selected by its old URI. A host that wants the steps apart calls
+`WillRunFileOperationAsync` and `DidRunFileOperationAsync` itself.
+
 A host reports a written file with `SaveDocument`. The provider sends `textDocument/didSave` only when the server asked
 for it through the `save` option of `textDocumentSync`, with the tracked text when the option asks for the text, and
 only for a document the server holds open. The save changes no text, so it starts no refresh and does not move the

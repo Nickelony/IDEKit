@@ -70,6 +70,19 @@ public static class LanguageServerClientCapabilitiesBuilder
 			// workspaceEdit is omitted so the server keeps the simple changes form; the versioned form can
 			// carry resource operations the workspace-edit model cannot represent.
 			["didChangeWatchedFiles"] = new JsonObject { ["dynamicRegistration"] = false },
+
+			// A host that creates, renames or deletes a file asks the server for its edit first and tells it afterwards.
+			["fileOperations"] = new JsonObject
+			{
+				["dynamicRegistration"] = false,
+				["didCreate"] = true,
+				["willCreate"] = true,
+				["didRename"] = true,
+				["willRename"] = true,
+				["didDelete"] = true,
+				["willDelete"] = true,
+			},
+
 			// The server sends workspace/semanticTokens/refresh when a change invalidates cached token colors.
 			// The flag is required: without it the server never sends that refresh, and cached colors stay stale after a configuration change.
 			["semanticTokens"] = new JsonObject { ["refreshSupport"] = true },

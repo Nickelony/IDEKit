@@ -71,14 +71,14 @@ that feature, its response parser and its converters, and `Markup/` and `Ranges/
 features share.
 
 ```text
-ClientCapabilities, Markup, Ranges, Tracking
+ClientCapabilities, Globs, Markup, Ranges, Tracking
 Editing
 (root)
 Scheduling, Session
 Lifecycle, Watching/Changes
 Mirroring, Watching
 Pipeline
-Completion, Diagnostics, DocumentSymbols, Folding, Formatting, Hover, Navigation, Rename, SemanticTokens, SignatureHelp, Synchronization
+Completion, Diagnostics, DocumentSymbols, FileOperations, Folding, Formatting, Hover, Navigation, Rename, SemanticTokens, SignatureHelp, Synchronization
 CodeActions, WorkspaceSymbols
 (composition)
 ```
@@ -243,6 +243,17 @@ that wants either message. One unit sends `textDocument/willSave` to a server th
 `textDocument/willSaveWaitUntil` to a server that answers it, and a retry across a connection boundary sends both again to
 the new connection. A timeout of its own, `WillSaveWaitUntilTimeout` on the provider's clock, bounds the unit apart from the
 request timeout, because a save is waiting; the timeout does not count toward the restart threshold.
+
+## File operations
+
+`FileOperationProvider` sends `workspace/will{Create,Rename,Delete}Files` through `RequestRunner` and the matching `did` notification
+through the client. `FileOperationFilterMatcher` selects the files that the negotiated filters of the operation ask for, so a
+batch sends only its matching files and a batch without one sends nothing. The glob matching is `ServerGlobMatcher`, the same
+matching the registered file watchers use. A provider whose server is not ready sends nothing and starts nothing, because
+starting a server to ask about one rename would cost more than the edit is worth, and the server scans the files when it starts.
+The edit a `will` request answers is parsed like every other workspace edit, so an edit with a resource operation is dropped
+whole. A `did` notification that fails on the connection marks it unavailable and still completes, because the operation
+already happened.
 
 ## Provider state
 
@@ -659,9 +670,9 @@ provider adds the part that talks to the server:
 - `WorkspaceWatchingFactory` creates the default watcher and snapshot tracker of a root with the file case rule
   of the provider's document identity, unless a replacement factory was given.
 - `RegisteredFileWatcherFilter` narrows what the sender forwards once the server has registered watchers. It matches
-  the shared `PathGlobFilter` of `Nickelony.Toolkit.FileEnumeration` after expanding the `{a,b}` alternatives of a
-  pattern, and a pattern with a `[` range accepts every path of its kinds, because forwarding an unrequested change costs
-  less than dropping a requested one. The watchers still come from the profile's `FileWatchSpecification` list, so a
+  with `ServerGlobMatcher`, which runs the shared `PathGlobFilter` of `Nickelony.Toolkit.FileEnumeration` after expanding the
+  `{a,b}` alternatives of a pattern, and a pattern with a `[` range accepts every path of its kinds, because forwarding an
+  unrequested change costs less than dropping a requested one. The watchers still come from the profile's `FileWatchSpecification` list, so a
   registered glob selects among the files the provider already watches and widens nothing. The sender reads the watchers
   from the client snapshot on every send, so a replay after a restart meets the registrations of the new connection, and
   a change sent before the server registered anything went out unfiltered. A configuration path still pushes the settings

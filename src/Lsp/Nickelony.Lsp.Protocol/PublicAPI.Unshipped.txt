@@ -269,6 +269,13 @@ Nickelony.Lsp.Protocol.CreateFilePayload.Options.get -> Nickelony.Lsp.Protocol.W
 Nickelony.Lsp.Protocol.CreateFilePayload.Options.init -> void
 Nickelony.Lsp.Protocol.CreateFilePayload.Uri.get -> string!
 Nickelony.Lsp.Protocol.CreateFilePayload.Uri.init -> void
+Nickelony.Lsp.Protocol.CreateFilesParams
+Nickelony.Lsp.Protocol.CreateFilesParams.CreateFilesParams() -> void
+Nickelony.Lsp.Protocol.CreateFilesParams.CreateFilesParams(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileCreatePayload>! Files) -> void
+Nickelony.Lsp.Protocol.CreateFilesParams.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileCreatePayload>! Files) -> void
+Nickelony.Lsp.Protocol.CreateFilesParams.Equals(Nickelony.Lsp.Protocol.CreateFilesParams other) -> bool
+Nickelony.Lsp.Protocol.CreateFilesParams.Files.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileCreatePayload>!
+Nickelony.Lsp.Protocol.CreateFilesParams.Files.init -> void
 Nickelony.Lsp.Protocol.DefinitionResponse
 Nickelony.Lsp.Protocol.DefinitionResponse.DefinitionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DefinitionTargetPayload!>? targets) -> void
 Nickelony.Lsp.Protocol.DefinitionResponse.Targets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DefinitionTargetPayload!>!
@@ -293,6 +300,13 @@ Nickelony.Lsp.Protocol.DeleteFilePayload.Options.get -> Nickelony.Lsp.Protocol.W
 Nickelony.Lsp.Protocol.DeleteFilePayload.Options.init -> void
 Nickelony.Lsp.Protocol.DeleteFilePayload.Uri.get -> string!
 Nickelony.Lsp.Protocol.DeleteFilePayload.Uri.init -> void
+Nickelony.Lsp.Protocol.DeleteFilesParams
+Nickelony.Lsp.Protocol.DeleteFilesParams.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileDeletePayload>! Files) -> void
+Nickelony.Lsp.Protocol.DeleteFilesParams.DeleteFilesParams() -> void
+Nickelony.Lsp.Protocol.DeleteFilesParams.DeleteFilesParams(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileDeletePayload>! Files) -> void
+Nickelony.Lsp.Protocol.DeleteFilesParams.Equals(Nickelony.Lsp.Protocol.DeleteFilesParams other) -> bool
+Nickelony.Lsp.Protocol.DeleteFilesParams.Files.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileDeletePayload>!
+Nickelony.Lsp.Protocol.DeleteFilesParams.Files.init -> void
 Nickelony.Lsp.Protocol.DiagnosticPayload
 Nickelony.Lsp.Protocol.DiagnosticPayload.<Clone>$() -> Nickelony.Lsp.Protocol.DiagnosticPayload!
 Nickelony.Lsp.Protocol.DiagnosticPayload.Code.get -> System.Text.Json.JsonElement?
@@ -492,6 +506,20 @@ Nickelony.Lsp.Protocol.FileChangeType
 Nickelony.Lsp.Protocol.FileChangeType.Changed = 2 -> Nickelony.Lsp.Protocol.FileChangeType
 Nickelony.Lsp.Protocol.FileChangeType.Created = 1 -> Nickelony.Lsp.Protocol.FileChangeType
 Nickelony.Lsp.Protocol.FileChangeType.Deleted = 3 -> Nickelony.Lsp.Protocol.FileChangeType
+Nickelony.Lsp.Protocol.FileCreatePayload
+Nickelony.Lsp.Protocol.FileCreatePayload.Deconstruct(out string! Uri) -> void
+Nickelony.Lsp.Protocol.FileCreatePayload.Equals(Nickelony.Lsp.Protocol.FileCreatePayload other) -> bool
+Nickelony.Lsp.Protocol.FileCreatePayload.FileCreatePayload() -> void
+Nickelony.Lsp.Protocol.FileCreatePayload.FileCreatePayload(string! Uri) -> void
+Nickelony.Lsp.Protocol.FileCreatePayload.Uri.get -> string!
+Nickelony.Lsp.Protocol.FileCreatePayload.Uri.init -> void
+Nickelony.Lsp.Protocol.FileDeletePayload
+Nickelony.Lsp.Protocol.FileDeletePayload.Deconstruct(out string! Uri) -> void
+Nickelony.Lsp.Protocol.FileDeletePayload.Equals(Nickelony.Lsp.Protocol.FileDeletePayload other) -> bool
+Nickelony.Lsp.Protocol.FileDeletePayload.FileDeletePayload() -> void
+Nickelony.Lsp.Protocol.FileDeletePayload.FileDeletePayload(string! Uri) -> void
+Nickelony.Lsp.Protocol.FileDeletePayload.Uri.get -> string!
+Nickelony.Lsp.Protocol.FileDeletePayload.Uri.init -> void
 Nickelony.Lsp.Protocol.FileEventPayload
 Nickelony.Lsp.Protocol.FileEventPayload.Deconstruct(out string! Uri, out Nickelony.Lsp.Protocol.FileChangeType Type) -> void
 Nickelony.Lsp.Protocol.FileEventPayload.Equals(Nickelony.Lsp.Protocol.FileEventPayload other) -> bool
@@ -501,6 +529,65 @@ Nickelony.Lsp.Protocol.FileEventPayload.Type.get -> Nickelony.Lsp.Protocol.FileC
 Nickelony.Lsp.Protocol.FileEventPayload.Type.init -> void
 Nickelony.Lsp.Protocol.FileEventPayload.Uri.get -> string!
 Nickelony.Lsp.Protocol.FileEventPayload.Uri.init -> void
+Nickelony.Lsp.Protocol.FileOperationFilterPayload
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.Deconstruct(out string? Scheme, out Nickelony.Lsp.Protocol.FileOperationPatternPayload Pattern) -> void
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.Equals(Nickelony.Lsp.Protocol.FileOperationFilterPayload other) -> bool
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.FileOperationFilterPayload() -> void
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.FileOperationFilterPayload(string? Scheme, Nickelony.Lsp.Protocol.FileOperationPatternPayload Pattern) -> void
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.Pattern.get -> Nickelony.Lsp.Protocol.FileOperationPatternPayload
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.Pattern.init -> void
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.Scheme.get -> string?
+Nickelony.Lsp.Protocol.FileOperationFilterPayload.Scheme.init -> void
+Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload
+Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.Deconstruct(out bool IgnoreCase) -> void
+Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.Equals(Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload other) -> bool
+Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.FileOperationPatternOptionsPayload() -> void
+Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.FileOperationPatternOptionsPayload(bool IgnoreCase) -> void
+Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.IgnoreCase.get -> bool
+Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.IgnoreCase.init -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Deconstruct(out string! Glob, out string? Matches, out Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Equals(Nickelony.Lsp.Protocol.FileOperationPatternPayload other) -> bool
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.FileOperationPatternPayload() -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.FileOperationPatternPayload(string! Glob, string? Matches, Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Glob.get -> string!
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Glob.init -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Matches.get -> string?
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Matches.init -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Options.get -> Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload?
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Options.init -> void
+Nickelony.Lsp.Protocol.FileOperationRegistrationPayload
+Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>? Filters) -> void
+Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.Equals(Nickelony.Lsp.Protocol.FileOperationRegistrationPayload other) -> bool
+Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.FileOperationRegistrationPayload() -> void
+Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.FileOperationRegistrationPayload(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>? Filters) -> void
+Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.Filters.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileOperationFilterPayload>?
+Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.Filters.init -> void
+Nickelony.Lsp.Protocol.FileOperationsCapability
+Nickelony.Lsp.Protocol.FileOperationsCapability.<Clone>$() -> Nickelony.Lsp.Protocol.FileOperationsCapability!
+Nickelony.Lsp.Protocol.FileOperationsCapability.DidCreate.get -> Nickelony.Lsp.Protocol.FileOperationRegistrationPayload?
+Nickelony.Lsp.Protocol.FileOperationsCapability.DidCreate.init -> void
+Nickelony.Lsp.Protocol.FileOperationsCapability.DidDelete.get -> Nickelony.Lsp.Protocol.FileOperationRegistrationPayload?
+Nickelony.Lsp.Protocol.FileOperationsCapability.DidDelete.init -> void
+Nickelony.Lsp.Protocol.FileOperationsCapability.DidRename.get -> Nickelony.Lsp.Protocol.FileOperationRegistrationPayload?
+Nickelony.Lsp.Protocol.FileOperationsCapability.DidRename.init -> void
+Nickelony.Lsp.Protocol.FileOperationsCapability.Equals(Nickelony.Lsp.Protocol.FileOperationsCapability? other) -> bool
+Nickelony.Lsp.Protocol.FileOperationsCapability.FileOperationsCapability() -> void
+Nickelony.Lsp.Protocol.FileOperationsCapability.WillCreate.get -> Nickelony.Lsp.Protocol.FileOperationRegistrationPayload?
+Nickelony.Lsp.Protocol.FileOperationsCapability.WillCreate.init -> void
+Nickelony.Lsp.Protocol.FileOperationsCapability.WillDelete.get -> Nickelony.Lsp.Protocol.FileOperationRegistrationPayload?
+Nickelony.Lsp.Protocol.FileOperationsCapability.WillDelete.init -> void
+Nickelony.Lsp.Protocol.FileOperationsCapability.WillRename.get -> Nickelony.Lsp.Protocol.FileOperationRegistrationPayload?
+Nickelony.Lsp.Protocol.FileOperationsCapability.WillRename.init -> void
+Nickelony.Lsp.Protocol.FileRenamePayload
+Nickelony.Lsp.Protocol.FileRenamePayload.Deconstruct(out string! OldUri, out string! NewUri) -> void
+Nickelony.Lsp.Protocol.FileRenamePayload.Equals(Nickelony.Lsp.Protocol.FileRenamePayload other) -> bool
+Nickelony.Lsp.Protocol.FileRenamePayload.FileRenamePayload() -> void
+Nickelony.Lsp.Protocol.FileRenamePayload.FileRenamePayload(string! OldUri, string! NewUri) -> void
+Nickelony.Lsp.Protocol.FileRenamePayload.NewUri.get -> string!
+Nickelony.Lsp.Protocol.FileRenamePayload.NewUri.init -> void
+Nickelony.Lsp.Protocol.FileRenamePayload.OldUri.get -> string!
+Nickelony.Lsp.Protocol.FileRenamePayload.OldUri.init -> void
 Nickelony.Lsp.Protocol.FileSystemWatcherPayload
 Nickelony.Lsp.Protocol.FileSystemWatcherPayload.BaseUri.get -> string?
 Nickelony.Lsp.Protocol.FileSystemWatcherPayload.BaseUri.init -> void
@@ -730,6 +817,13 @@ Nickelony.Lsp.Protocol.RenameFilePayload.OldUri.init -> void
 Nickelony.Lsp.Protocol.RenameFilePayload.Options.get -> Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload?
 Nickelony.Lsp.Protocol.RenameFilePayload.Options.init -> void
 Nickelony.Lsp.Protocol.RenameFilePayload.RenameFilePayload(string! OldUri, string! NewUri, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.RenameFilesParams
+Nickelony.Lsp.Protocol.RenameFilesParams.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileRenamePayload>! Files) -> void
+Nickelony.Lsp.Protocol.RenameFilesParams.Equals(Nickelony.Lsp.Protocol.RenameFilesParams other) -> bool
+Nickelony.Lsp.Protocol.RenameFilesParams.Files.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileRenamePayload>!
+Nickelony.Lsp.Protocol.RenameFilesParams.Files.init -> void
+Nickelony.Lsp.Protocol.RenameFilesParams.RenameFilesParams() -> void
+Nickelony.Lsp.Protocol.RenameFilesParams.RenameFilesParams(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileRenamePayload>! Files) -> void
 Nickelony.Lsp.Protocol.RenameParams
 Nickelony.Lsp.Protocol.RenameParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.PositionPayload Position, out string! NewName) -> void
 Nickelony.Lsp.Protocol.RenameParams.Equals(Nickelony.Lsp.Protocol.RenameParams other) -> bool
@@ -1114,6 +1208,8 @@ Nickelony.Lsp.Protocol.WorkDoneProgressPayload.WorkDoneProgressPayload(string! K
 Nickelony.Lsp.Protocol.WorkspaceCapability
 Nickelony.Lsp.Protocol.WorkspaceCapability.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceCapability!
 Nickelony.Lsp.Protocol.WorkspaceCapability.Equals(Nickelony.Lsp.Protocol.WorkspaceCapability? other) -> bool
+Nickelony.Lsp.Protocol.WorkspaceCapability.FileOperations.get -> Nickelony.Lsp.Protocol.FileOperationsCapability?
+Nickelony.Lsp.Protocol.WorkspaceCapability.FileOperations.init -> void
 Nickelony.Lsp.Protocol.WorkspaceCapability.WorkspaceCapability() -> void
 Nickelony.Lsp.Protocol.WorkspaceCapability.WorkspaceFolders.get -> Nickelony.Lsp.Protocol.WorkspaceFoldersCapability?
 Nickelony.Lsp.Protocol.WorkspaceCapability.WorkspaceFolders.init -> void
@@ -1270,7 +1366,10 @@ const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeConfiguration = "workspace/
 const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeWatchedFiles = "workspace/didChangeWatchedFiles" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeWorkspaceFolders = "workspace/didChangeWorkspaceFolders" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidClose = "textDocument/didClose" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.DidCreateFiles = "workspace/didCreateFiles" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.DidDeleteFiles = "workspace/didDeleteFiles" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidOpen = "textDocument/didOpen" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.DidRenameFiles = "workspace/didRenameFiles" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidSave = "textDocument/didSave" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DocumentDiagnostic = "textDocument/diagnostic" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DocumentSymbol = "textDocument/documentSymbol" -> string!
@@ -1301,6 +1400,9 @@ const Nickelony.Lsp.Protocol.LspMethodNames.Shutdown = "shutdown" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SignatureHelp = "textDocument/signatureHelp" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.TelemetryEvent = "telemetry/event" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.UnregisterCapability = "client/unregisterCapability" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.WillCreateFiles = "workspace/willCreateFiles" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.WillDeleteFiles = "workspace/willDeleteFiles" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.WillRenameFiles = "workspace/willRenameFiles" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WillSave = "textDocument/willSave" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WillSaveWaitUntil = "textDocument/willSaveWaitUntil" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkDoneProgressCreate = "window/workDoneProgress/create" -> string!
@@ -1344,6 +1446,7 @@ override Nickelony.Lsp.Protocol.CreateFilePayload.<Clone>$() -> Nickelony.Lsp.Pr
 override Nickelony.Lsp.Protocol.CreateFilePayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.CreateFilePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CreateFilePayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.CreateFilesParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DefinitionTargetPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.DefinitionTargetPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DefinitionTargetPayload.ToString() -> string!
@@ -1351,6 +1454,7 @@ override Nickelony.Lsp.Protocol.DeleteFilePayload.<Clone>$() -> Nickelony.Lsp.Pr
 override Nickelony.Lsp.Protocol.DeleteFilePayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.DeleteFilePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DeleteFilePayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.DeleteFilesParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DiagnosticPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.DiagnosticPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DiagnosticPayload.ToString() -> string!
@@ -1376,7 +1480,17 @@ override Nickelony.Lsp.Protocol.DocumentSymbolPayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.EmptyParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ExecuteCommandParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileCreatePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileDeletePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.FileEventPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileOperationFilterPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileOperationPatternPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileOperationsCapability.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.FileOperationsCapability.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.FileOperationsCapability.ToString() -> string!
+override Nickelony.Lsp.Protocol.FileRenamePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.FileSystemWatcherPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.FoldingRangeParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.FoldingRangePayload.Equals(object? obj) -> bool
@@ -1414,6 +1528,7 @@ override Nickelony.Lsp.Protocol.RenameFilePayload.<Clone>$() -> Nickelony.Lsp.Pr
 override Nickelony.Lsp.Protocol.RenameFilePayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.RenameFilePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameFilePayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.RenameFilesParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameProviderCapability.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SaveOptionsPayload.GetHashCode() -> int
@@ -1530,10 +1645,14 @@ static Nickelony.Lsp.Protocol.CompletionTextEditPayload.operator !=(Nickelony.Ls
 static Nickelony.Lsp.Protocol.CompletionTextEditPayload.operator ==(Nickelony.Lsp.Protocol.CompletionTextEditPayload? left, Nickelony.Lsp.Protocol.CompletionTextEditPayload? right) -> bool
 static Nickelony.Lsp.Protocol.CreateFilePayload.operator !=(Nickelony.Lsp.Protocol.CreateFilePayload? left, Nickelony.Lsp.Protocol.CreateFilePayload? right) -> bool
 static Nickelony.Lsp.Protocol.CreateFilePayload.operator ==(Nickelony.Lsp.Protocol.CreateFilePayload? left, Nickelony.Lsp.Protocol.CreateFilePayload? right) -> bool
+static Nickelony.Lsp.Protocol.CreateFilesParams.operator !=(Nickelony.Lsp.Protocol.CreateFilesParams left, Nickelony.Lsp.Protocol.CreateFilesParams right) -> bool
+static Nickelony.Lsp.Protocol.CreateFilesParams.operator ==(Nickelony.Lsp.Protocol.CreateFilesParams left, Nickelony.Lsp.Protocol.CreateFilesParams right) -> bool
 static Nickelony.Lsp.Protocol.DefinitionTargetPayload.operator !=(Nickelony.Lsp.Protocol.DefinitionTargetPayload? left, Nickelony.Lsp.Protocol.DefinitionTargetPayload? right) -> bool
 static Nickelony.Lsp.Protocol.DefinitionTargetPayload.operator ==(Nickelony.Lsp.Protocol.DefinitionTargetPayload? left, Nickelony.Lsp.Protocol.DefinitionTargetPayload? right) -> bool
 static Nickelony.Lsp.Protocol.DeleteFilePayload.operator !=(Nickelony.Lsp.Protocol.DeleteFilePayload? left, Nickelony.Lsp.Protocol.DeleteFilePayload? right) -> bool
 static Nickelony.Lsp.Protocol.DeleteFilePayload.operator ==(Nickelony.Lsp.Protocol.DeleteFilePayload? left, Nickelony.Lsp.Protocol.DeleteFilePayload? right) -> bool
+static Nickelony.Lsp.Protocol.DeleteFilesParams.operator !=(Nickelony.Lsp.Protocol.DeleteFilesParams left, Nickelony.Lsp.Protocol.DeleteFilesParams right) -> bool
+static Nickelony.Lsp.Protocol.DeleteFilesParams.operator ==(Nickelony.Lsp.Protocol.DeleteFilesParams left, Nickelony.Lsp.Protocol.DeleteFilesParams right) -> bool
 static Nickelony.Lsp.Protocol.DiagnosticPayload.operator !=(Nickelony.Lsp.Protocol.DiagnosticPayload? left, Nickelony.Lsp.Protocol.DiagnosticPayload? right) -> bool
 static Nickelony.Lsp.Protocol.DiagnosticPayload.operator ==(Nickelony.Lsp.Protocol.DiagnosticPayload? left, Nickelony.Lsp.Protocol.DiagnosticPayload? right) -> bool
 static Nickelony.Lsp.Protocol.DiagnosticProviderCapability.operator !=(Nickelony.Lsp.Protocol.DiagnosticProviderCapability left, Nickelony.Lsp.Protocol.DiagnosticProviderCapability right) -> bool
@@ -1572,8 +1691,24 @@ static Nickelony.Lsp.Protocol.ExecuteCommandParams.operator !=(Nickelony.Lsp.Pro
 static Nickelony.Lsp.Protocol.ExecuteCommandParams.operator ==(Nickelony.Lsp.Protocol.ExecuteCommandParams left, Nickelony.Lsp.Protocol.ExecuteCommandParams right) -> bool
 static Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.operator !=(Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability left, Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability right) -> bool
 static Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.operator ==(Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability left, Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.FileCreatePayload.operator !=(Nickelony.Lsp.Protocol.FileCreatePayload left, Nickelony.Lsp.Protocol.FileCreatePayload right) -> bool
+static Nickelony.Lsp.Protocol.FileCreatePayload.operator ==(Nickelony.Lsp.Protocol.FileCreatePayload left, Nickelony.Lsp.Protocol.FileCreatePayload right) -> bool
+static Nickelony.Lsp.Protocol.FileDeletePayload.operator !=(Nickelony.Lsp.Protocol.FileDeletePayload left, Nickelony.Lsp.Protocol.FileDeletePayload right) -> bool
+static Nickelony.Lsp.Protocol.FileDeletePayload.operator ==(Nickelony.Lsp.Protocol.FileDeletePayload left, Nickelony.Lsp.Protocol.FileDeletePayload right) -> bool
 static Nickelony.Lsp.Protocol.FileEventPayload.operator !=(Nickelony.Lsp.Protocol.FileEventPayload left, Nickelony.Lsp.Protocol.FileEventPayload right) -> bool
 static Nickelony.Lsp.Protocol.FileEventPayload.operator ==(Nickelony.Lsp.Protocol.FileEventPayload left, Nickelony.Lsp.Protocol.FileEventPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationFilterPayload.operator !=(Nickelony.Lsp.Protocol.FileOperationFilterPayload left, Nickelony.Lsp.Protocol.FileOperationFilterPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationFilterPayload.operator ==(Nickelony.Lsp.Protocol.FileOperationFilterPayload left, Nickelony.Lsp.Protocol.FileOperationFilterPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.operator !=(Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload left, Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.operator ==(Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload left, Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationPatternPayload.operator !=(Nickelony.Lsp.Protocol.FileOperationPatternPayload left, Nickelony.Lsp.Protocol.FileOperationPatternPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationPatternPayload.operator ==(Nickelony.Lsp.Protocol.FileOperationPatternPayload left, Nickelony.Lsp.Protocol.FileOperationPatternPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.operator !=(Nickelony.Lsp.Protocol.FileOperationRegistrationPayload left, Nickelony.Lsp.Protocol.FileOperationRegistrationPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.operator ==(Nickelony.Lsp.Protocol.FileOperationRegistrationPayload left, Nickelony.Lsp.Protocol.FileOperationRegistrationPayload right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationsCapability.operator !=(Nickelony.Lsp.Protocol.FileOperationsCapability? left, Nickelony.Lsp.Protocol.FileOperationsCapability? right) -> bool
+static Nickelony.Lsp.Protocol.FileOperationsCapability.operator ==(Nickelony.Lsp.Protocol.FileOperationsCapability? left, Nickelony.Lsp.Protocol.FileOperationsCapability? right) -> bool
+static Nickelony.Lsp.Protocol.FileRenamePayload.operator !=(Nickelony.Lsp.Protocol.FileRenamePayload left, Nickelony.Lsp.Protocol.FileRenamePayload right) -> bool
+static Nickelony.Lsp.Protocol.FileRenamePayload.operator ==(Nickelony.Lsp.Protocol.FileRenamePayload left, Nickelony.Lsp.Protocol.FileRenamePayload right) -> bool
 static Nickelony.Lsp.Protocol.FileSystemWatcherPayload.operator !=(Nickelony.Lsp.Protocol.FileSystemWatcherPayload left, Nickelony.Lsp.Protocol.FileSystemWatcherPayload right) -> bool
 static Nickelony.Lsp.Protocol.FileSystemWatcherPayload.operator ==(Nickelony.Lsp.Protocol.FileSystemWatcherPayload left, Nickelony.Lsp.Protocol.FileSystemWatcherPayload right) -> bool
 static Nickelony.Lsp.Protocol.FoldingRangeParams.operator !=(Nickelony.Lsp.Protocol.FoldingRangeParams left, Nickelony.Lsp.Protocol.FoldingRangeParams right) -> bool
@@ -1622,6 +1757,8 @@ static Nickelony.Lsp.Protocol.ReferenceParams.operator !=(Nickelony.Lsp.Protocol
 static Nickelony.Lsp.Protocol.ReferenceParams.operator ==(Nickelony.Lsp.Protocol.ReferenceParams left, Nickelony.Lsp.Protocol.ReferenceParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameFilePayload.operator !=(Nickelony.Lsp.Protocol.RenameFilePayload? left, Nickelony.Lsp.Protocol.RenameFilePayload? right) -> bool
 static Nickelony.Lsp.Protocol.RenameFilePayload.operator ==(Nickelony.Lsp.Protocol.RenameFilePayload? left, Nickelony.Lsp.Protocol.RenameFilePayload? right) -> bool
+static Nickelony.Lsp.Protocol.RenameFilesParams.operator !=(Nickelony.Lsp.Protocol.RenameFilesParams left, Nickelony.Lsp.Protocol.RenameFilesParams right) -> bool
+static Nickelony.Lsp.Protocol.RenameFilesParams.operator ==(Nickelony.Lsp.Protocol.RenameFilesParams left, Nickelony.Lsp.Protocol.RenameFilesParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator !=(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator ==(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameProviderCapability.operator !=(Nickelony.Lsp.Protocol.RenameProviderCapability left, Nickelony.Lsp.Protocol.RenameProviderCapability right) -> bool
@@ -1759,6 +1896,10 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.CompletionParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CompletionProviderCapability.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.CompletionProviderCapability.ToString() -> string
+~override Nickelony.Lsp.Protocol.CreateFilesParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.CreateFilesParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.DeleteFilesParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DeleteFilesParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DiagnosticProviderCapability.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DiagnosticProviderCapability.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DiagnosticRelatedInformationPayload.Equals(object obj) -> bool
@@ -1791,8 +1932,22 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.ExecuteCommandParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.ExecuteCommandProviderCapability.ToString() -> string
+~override Nickelony.Lsp.Protocol.FileCreatePayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FileCreatePayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.FileDeletePayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FileDeletePayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.FileEventPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.FileEventPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.FileOperationFilterPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FileOperationFilterPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.FileOperationPatternPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FileOperationPatternPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FileOperationRegistrationPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.FileRenamePayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.FileRenamePayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.FileSystemWatcherPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.FileSystemWatcherPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.FoldingRangeParams.Equals(object obj) -> bool
@@ -1817,6 +1972,8 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.ReferenceContextPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.ReferenceParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.ReferenceParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.RenameFilesParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.RenameFilesParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.RenameParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.RenameParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.RenameProviderCapability.Equals(object obj) -> bool

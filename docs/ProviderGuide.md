@@ -96,6 +96,10 @@ such as an untitled one, reaches the server under its own URI, and a rename is a
 open of the new one. The [internals guide](ProviderInternals.md#schemes-and-the-server-selector) owns the
 rules.
 
+A host that creates, renames or deletes a file wraps the operation in `RunFileOperationAsync` of `IFileOperationTarget`, which asks
+the server for its edit, applies it through the host, runs the operation and tells the server, as the
+[provider authoring guide](ProviderAuthoring.md) describes.
+
 A host that writes a file calls `WillSaveDocumentAsync` of `IWillSaveTarget` before the write, applies the edit it returns,
 and calls `SaveDocument` after the write, so a server that asked for `textDocument/willSaveWaitUntil` and one that asked
 for `textDocument/didSave` learn of the save. An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members

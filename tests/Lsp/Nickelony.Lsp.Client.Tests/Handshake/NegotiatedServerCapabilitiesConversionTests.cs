@@ -24,6 +24,58 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	public void FromInitializeResponse_ReadsTheFileOperationFiltersAndDropsAFilterWithoutAGlob()
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(
+				"""
+				{ "workspace": { "fileOperations": {
+				  "willRename": { "filters": [ { "scheme": "file", "pattern": { "glob": "**/*.lua" } }, { "pattern": { "glob": " " } } ] },
+				  "didDelete": { "filters": [ { "pattern": { "glob": "**/*", "matches": "folder" } } ] }
+				} } }
+				"""
+			),
+
+			requireTextDocumentSynchronization: false
+		);
+
+		NegotiatedFileOperations operations = negotiated.FileOperations;
+
+		Assert.HasCount(1, operations.WillRename);
+		Assert.AreEqual("**/*.lua", operations.WillRename[0].Pattern.Glob);
+		Assert.AreEqual("folder", operations.DidDelete[0].Pattern.Matches);
+		Assert.IsEmpty(operations.DidRename);
+		Assert.IsEmpty(operations.WillCreate);
+	}
+
+	[TestMethod]
+	public void FromInitializeResponse_WithoutFileOperations_ReadsNone()
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response("""{ "textDocumentSync": 2 }"""),
+			requireTextDocumentSynchronization: false
+		);
+
+		Assert.AreEqual(NegotiatedFileOperations.None, negotiated.FileOperations);
+	}
+
+	[TestMethod]
+	public void NegotiatedFileOperations_ComparesItsFiltersByContent()
+	{
+		var filter = new FileOperationFilterPayload(null, new FileOperationPatternPayload("**/*.lua", null, null));
+
+		var first = new NegotiatedFileOperations { WillRename = [filter] };
+		var second = new NegotiatedFileOperations { WillRename = [filter] };
+		var other = new NegotiatedFileOperations { DidRename = [filter] };
+
+		Assert.AreEqual(first, second);
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+		Assert.AreNotEqual(first, other);
+		Assert.AreEqual(new NegotiatedServerCapabilities { FileOperations = first }, new NegotiatedServerCapabilities { FileOperations = second });
+		Assert.AreNotEqual(new NegotiatedServerCapabilities { FileOperations = first }, new NegotiatedServerCapabilities { FileOperations = other });
+	}
+
+	[TestMethod]
 	public void FromInitializeResponse_NullResponse_ThrowsNotSupportedException()
 	{
 		Assert.ThrowsExactly<NotSupportedException>(() =>

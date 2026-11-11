@@ -455,6 +455,10 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Dynamic registration is opt-in.** Without `HonorDynamicRegistration` the RPC target logs and ignores
   `client/registerCapability` and `client/unregisterCapability`, and the `initialize` payload sets
   `dynamicRegistration` to `false` (see [Dynamic registration](#dynamic-registration)).
+- **The file operations are read, not sent.** The `workspace.fileOperations` options of the server read into
+  `NegotiatedCapabilities.FileOperations`, one filter list per operation, and an empty list means the server asked for
+  nothing of that operation. `Nickelony.Lsp.Provider` sends the requests and the notifications when the host reports a
+  file operation through `IFileOperationTarget`. The client does not honor dynamic registration of file operations.
 - **The client sends no document notification itself.** The `willSave` and `willSaveWaitUntil` options of
   `textDocumentSync` read into `NegotiatedCapabilities.SupportsWillSave` and `SupportsWillSaveWaitUntil`, and
   `Nickelony.Lsp.Provider` sends the notification and the request only when the host reports a save in progress

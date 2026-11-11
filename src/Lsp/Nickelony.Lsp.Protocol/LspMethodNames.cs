@@ -54,6 +54,12 @@ public static class LspMethodNames
 	public const string DidChangeConfiguration = "workspace/didChangeConfiguration";
 	public const string DidChangeWatchedFiles = "workspace/didChangeWatchedFiles";
 	public const string DidChangeWorkspaceFolders = "workspace/didChangeWorkspaceFolders";
+	public const string WillCreateFiles = "workspace/willCreateFiles";
+	public const string DidCreateFiles = "workspace/didCreateFiles";
+	public const string WillRenameFiles = "workspace/willRenameFiles";
+	public const string DidRenameFiles = "workspace/didRenameFiles";
+	public const string WillDeleteFiles = "workspace/willDeleteFiles";
+	public const string DidDeleteFiles = "workspace/didDeleteFiles";
 	public const string SetTrace = "$/setTrace";
 
 	// Client-to-server requests

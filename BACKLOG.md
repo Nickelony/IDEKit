@@ -102,19 +102,6 @@ snapshot of its own so a rescan after an outage covers those files too.
 Done when a glob registered for a file the profile does not watch forwards that file's changes, and the supervisor
 goes away when the registration does, covered by a provider test.
 
-### CLIENT-47 - File operations
-**P3 · feature**
-
-A host that creates, renames or deletes a file tells the server nothing, so a server that rewrites imports on a rename
-or keeps an index of files misses it until the watched-file event arrives, and cannot answer with edits.
-`workspace/willCreateFiles`, `workspace/willRenameFiles` and `workspace/willDeleteFiles` are requests whose answer is a
-workspace edit applied before the operation, and `workspace/didCreateFiles`, `workspace/didRenameFiles` and
-`workspace/didDeleteFiles` notify after it. The server names, by glob, the files it wants to hear about. Additive: new
-members on `LanguageServerFeatureProvider`, and on its interface only as default members or on a sibling interface.
-
-Done when a rename through the host asks the server first, applies its edits, then notifies it, and a file the server's
-filters leave out sends nothing.
-
 ### CLIENT-12 - Remaining host-flavored knobs
 **P3 · feature · trigger-gated**
 

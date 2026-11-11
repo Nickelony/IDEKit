@@ -56,7 +56,8 @@ public interface ILanguageServerFeatureProvider
 		ILanguageServerCapabilitiesSource,
 		IDocumentSynchronizationTarget,
 		IWorkspaceFolderTarget,
-		IWillSaveTarget
+		IWillSaveTarget,
+		IFileOperationTarget
 {
 	/// <summary>Indicates whether a ready language-server session is available to serve requests.</summary>
 	/// <remarks>

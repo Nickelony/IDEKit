@@ -878,6 +878,12 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.LanguageFeatures: RenamePreviewChange", "scenario: A host lists the changes of a RenamePreviewDocument (DocumentViewsGuide)."),
 		("CodeKit.LanguageFeatures: RenamePreviewDocument", "scenario: A host lists the documents of a RenamePreview (DocumentViewsGuide)."),
 		("Lsp.Protocol: RenameProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: FileOperationPatternPayload", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+
+		(
+			"Lsp.Provider.Abstractions: FileOperationTargetExtensions",
+			"extension: A host that creates, renames or deletes a file calls RunFileOperationAsync around its own work (ProviderAuthoring)."
+		),
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Provider: HostIdentity", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),

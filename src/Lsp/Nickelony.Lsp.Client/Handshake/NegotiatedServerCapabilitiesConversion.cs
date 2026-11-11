@@ -73,6 +73,28 @@ internal static class NegotiatedServerCapabilitiesConversion
 		return negotiated;
 	}
 
+	/// <summary>Reads the filters of each file operation the server stated.</summary>
+	/// <param name="fileOperations">The file operations of the server, or <see langword="null"/> when it stated none.</param>
+	/// <returns>The filters, with an empty list for an operation the server did not state or stated without a filter.</returns>
+	private static NegotiatedFileOperations ReadFileOperations(FileOperationsCapability? fileOperations)
+	{
+		if (fileOperations is null)
+			return NegotiatedFileOperations.None;
+
+		return new NegotiatedFileOperations
+		{
+			DidCreate = FiltersOf(fileOperations.DidCreate),
+			WillCreate = FiltersOf(fileOperations.WillCreate),
+			DidRename = FiltersOf(fileOperations.DidRename),
+			WillRename = FiltersOf(fileOperations.WillRename),
+			DidDelete = FiltersOf(fileOperations.DidDelete),
+			WillDelete = FiltersOf(fileOperations.WillDelete),
+		};
+	}
+
+	private static FileOperationFilterPayload[] FiltersOf(FileOperationRegistrationPayload? registration) =>
+		registration?.Filters is { } filters ? [.. filters.Where(static filter => !string.IsNullOrWhiteSpace(filter.Pattern.Glob))] : [];
+
 	/// <summary>Reads the negotiated capabilities from the capabilities a server stated.</summary>
 	/// <param name="capabilities">The server capabilities, including any that a dynamic registration overlaid.</param>
 	/// <returns>The negotiated capabilities, whose registered watchers are empty.</returns>
@@ -131,6 +153,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsFoldingRanges = capabilities.FoldingRangeProvider?.IsSupported == true,
 			SupportsSemanticTokensFull = supportsSemanticTokensFull,
 			SupportsPullDiagnostics = capabilities.DiagnosticProvider?.IsSupported == true,
+			FileOperations = ReadFileOperations(capabilities.Workspace?.FileOperations),
 			SupportsWorkspaceFolderChanges = capabilities.Workspace is WorkspaceCapability { WorkspaceFolders: WorkspaceFoldersCapability { ChangeNotifications: true } },
 			DiagnosticIdentifiers = capabilities.DiagnosticProvider is { IsSupported: true } diagnostics ? [diagnostics.Identifier] : [],
 		};
