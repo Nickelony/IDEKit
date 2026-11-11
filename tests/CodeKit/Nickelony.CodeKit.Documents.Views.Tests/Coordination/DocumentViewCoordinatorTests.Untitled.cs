@@ -154,6 +154,56 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	[DataRow(true, false, DisplayName = "PendingEdits")]
+	[DataRow(false, true, DisplayName = "Conflict")]
+	public async Task Untitled_CommitReloadResolveAndDelete_ReportNotOnDiskWhileAViewHoldsPendingEditsOrAConflict(bool hasPendingEdits, bool hasConflict)
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		DocumentSnapshot snapshot = (
+			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		fixture.View.HasPendingEdits = hasPendingEdits;
+		fixture.View.HasConflict = hasConflict;
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> commit = await fixture.Coordinator.CommitAsync(
+			new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reload = await fixture.Coordinator.ReloadAsync(
+			new DocumentReloadRequest(snapshot.Identity),
+			TestContext.CancellationToken
+		);
+
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolution = await fixture.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(snapshot.Identity, snapshot.OnDiskStamp, DocumentConflictResolutionMode.ResolveWithDisk),
+			TestContext.CancellationToken
+		);
+
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> delete = await fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentCommitOutcome.NotOnDisk, commit.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentReloadOutcome.NotOnDisk, reload.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentConflictResolutionOutcome.NotOnDisk, resolution.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentDeleteOutcome.NotOnDisk, delete.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, commit.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, reload.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, resolution.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, delete.ViewSynchronization.Outcome);
+
+		// The views are left alone: no lease is entered and no refresh or close reaches the view.
+		Assert.AreEqual(0, fixture.View.DeleteLeaseReleaseCount);
+		Assert.AreEqual(0, fixture.View.RefreshCount);
+		Assert.AreEqual(0, fixture.View.CloseCount);
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(fixture.View));
+	}
+
+	[TestMethod]
 	public async Task Untitled_ReplaceAndDiscard_TrackTheDirtyStateAndRefreshTheView()
 	{
 		await using var fixture = new CoordinatorTestHost();

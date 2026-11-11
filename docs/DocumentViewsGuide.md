@@ -423,9 +423,10 @@ A view that attached while a directory move was in flight is acknowledged as wel
 document by its document key.
 
 The save-as of an untitled document is such a change: the view keeps its `DocumentKey` and receives the
-snapshot of the `file` document, and a `DocumentTextViewBase` raises `DocumentRenamed`. A commit, a reload or a
-delete of an untitled document reports the `NotOnDisk` outcome of its store result and leaves the views alone, so
-a host that offers a save for it [publishes the held-back edits](#publishing-held-back-edits) and then saves as.
+snapshot of the `file` document, and a `DocumentTextViewBase` raises `DocumentRenamed`. A commit, a reload, a
+conflict resolution or a delete of an untitled document reports the `NotOnDisk` outcome of its store result
+whatever its views hold, and leaves the views alone, so a host that offers a save for it
+[publishes the held-back edits](#publishing-held-back-edits) and then saves as.
 The [document store guide](DocumentStoreGuide.md#untitled-documents) describes the document.
 
 ## Concurrent operations

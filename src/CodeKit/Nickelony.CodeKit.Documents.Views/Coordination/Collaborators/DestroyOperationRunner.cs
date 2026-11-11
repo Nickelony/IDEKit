@@ -210,6 +210,15 @@ internal sealed class DestroyOperationRunner
 	{
 		return _operations.RunAsync(async () =>
 		{
+			// A document without a file answers NotOnDisk and changes nothing, so its views have nothing to lease, block on or close.
+			if (!request.Identity.DocumentUri.IsFile)
+			{
+				return DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.FromStore(
+					await _store.DeleteAsync(request, cancellationToken).ConfigureAwait(false),
+					Synchronized
+				);
+			}
+
 			IDocumentView[] views = _views.GetPeers(request.Identity.DocumentUri, sourceView: null);
 
 			return await _deleteLeases

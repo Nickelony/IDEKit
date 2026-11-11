@@ -109,6 +109,10 @@ internal sealed class RecoverOperationRunner
 	{
 		return _operations.RunAsync(async () =>
 		{
+			// A document without a file answers NotOnDisk and changes nothing, so its views have nothing to block on or to follow.
+			if (!documentUri.IsFile)
+				return DocumentViewCoordinatorDocumentResult<TStoreResult>.FromStore(await executeStoreAsync().ConfigureAwait(false), Synchronized);
+
 			IReadOnlyList<DocumentViewSynchronizationIssue>? blockingIssues = await _synchronizer
 				.GetBlockingIssuesAsync(documentUri, includeUnsynchronizedState: false)
 				.ConfigureAwait(false);
