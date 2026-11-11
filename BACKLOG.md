@@ -684,20 +684,6 @@ Done when a set that arrives after further typing paints at the right offsets, a
 dropped, a theme switch needs no `Rebuild()`, and a set that changes one line redraws only that line, covered
 by binding tests in both engines.
 
-### EDITOR-147 - Keep the TextMate colors of an edited line until the new pass lands
-**P2 · feature · pre-1.0**
-
-`TextMateColorizer` paints a line that the model marks invalid in the base style, and
-`TextMateDocumentLineList` invalidates every line of a changed region, so the line being typed can paint
-uncolored until the background tokenizer catches up. Keep the last tokens of each line, map them through the
-edit, and paint those for an invalid line until the pass lands; the paint thread still never drives
-TextMateSharp's tokenizer, which is not thread-safe. Passenger's `TextMateHighlighter` keeps the previous
-colors the same way over its own engine, so only the idea transfers. Confirm the uncolored paint in the sample
-first, and close the entry if it never shows.
-
-Done when a binding test types into a colored line and reads the previous colors on it before the background
-pass ends, in both engines.
-
 ### EDITOR-129 - A completion scope tracker from a comment syntax
 **P3 · feature**
 
