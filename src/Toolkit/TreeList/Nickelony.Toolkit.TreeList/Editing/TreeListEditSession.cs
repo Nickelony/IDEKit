@@ -89,7 +89,7 @@ internal sealed class TreeListEditSession<TItem, TKey>
 			await _nodes.ExpandAsync(parent).ConfigureAwait(true);
 		}
 
-		if (!parent.AreChildrenLoaded && !parent.IsRoot)
+		if (parent.IsDetached || (!parent.AreChildrenLoaded && !parent.IsRoot))
 			return false;
 
 		_node = _nodes.InsertPlaceholder(parent);
@@ -163,6 +163,13 @@ internal sealed class TreeListEditSession<TItem, TKey>
 			_issue = result.Issue;
 
 		return (result.Outcome, result);
+	}
+
+	/// <summary>Ends the edit when its row left the tree or lies below a collapsed node, because nothing shows its box any more.</summary>
+	internal void CancelIfRowGone()
+	{
+		if (_node is not null && (_node.IsDetached || _nodes.Tree.IndexOf(_node) < 0))
+			Cancel();
 	}
 
 	/// <summary>Ends the edit and removes the placeholder row of a new item.</summary>

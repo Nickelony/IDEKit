@@ -48,7 +48,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 
 	internal Task ExpandAsync(RowNode<TItem, TKey> node)
 	{
-		if (!node.IsExpandable || node.Kind != TreeListRowKind.Item)
+		if (node.IsDetached || !node.IsExpandable || node.Kind != TreeListRowKind.Item)
 			return Task.CompletedTask;
 
 		_ = _expanded.Add(node.Key);
@@ -69,7 +69,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 
 	internal void Collapse(RowNode<TItem, TKey> node)
 	{
-		if (node.Kind != TreeListRowKind.Item)
+		if (node.IsDetached || node.Kind != TreeListRowKind.Item)
 			return;
 
 		_ = _expanded.Remove(node.Key);
@@ -77,14 +77,17 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		_changed();
 	}
 
-	/// <summary>Expands a node and every expandable node below it, loading what is not loaded.</summary>
+	/// <summary>Expands a node and every expandable node below it, loading what is not loaded; the walk ends where a node leaves the tree.</summary>
 	internal async Task ExpandSubtreeAsync(RowNode<TItem, TKey> node)
 	{
 		await ExpandAsync(node).ConfigureAwait(true);
 
 		foreach (RowNode<TItem, TKey> child in node.Children.ToList())
 		{
-			if (child.Kind == TreeListRowKind.Item && child.IsExpandable && !_cancellationToken.IsCancellationRequested)
+			if (node.IsDetached || _cancellationToken.IsCancellationRequested)
+				return;
+
+			if (child.Kind == TreeListRowKind.Item && child.IsExpandable)
 				await ExpandSubtreeAsync(child).ConfigureAwait(true);
 		}
 	}
@@ -92,6 +95,9 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	/// <summary>Reloads the children of one node and keeps the state of the keys that survive.</summary>
 	internal void Invalidate(RowNode<TItem, TKey> node)
 	{
+		if (node.IsDetached)
+			return;
+
 		if (node.IsRoot)
 		{
 			Reset();
@@ -134,17 +140,25 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		return placeholder;
 	}
 
+	/// <summary>Removes the row of a new item; a placeholder that left the tree with its parent has no row to remove.</summary>
 	internal void RemovePlaceholder(RowNode<TItem, TKey> placeholder)
 	{
+		if (placeholder.IsDetached)
+			return;
+
 		if (placeholder.Parent is { } parent)
 			RowTree<TItem, TKey>.RemoveChild(parent, placeholder);
 
+		placeholder.IsDetached = true;
 		_changed();
 	}
 
 	// Replaces the children of a node by the items of the source. A child whose key survives keeps its node, so its expanded subtree stays.
 	private void ApplyChildren(RowNode<TItem, TKey> parent, IReadOnlyList<TItem> items)
 	{
+		if (parent.IsDetached)
+			return;
+
 		Dictionary<TKey, RowNode<TItem, TKey>> previous = new(_source.KeyComparer);
 		RowNode<TItem, TKey>? placeholder = null;
 
@@ -154,6 +168,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 				previous[child.Key] = child;
 			else if (child.Kind == TreeListRowKind.Placeholder)
 				placeholder = child;
+			else
+				child.IsDetached = true;
 		}
 
 		IEnumerable<TItem> ordered = _sort is null ? items : items.OrderBy(item => item, _sort);
@@ -263,10 +279,9 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 
 	private void ReplaceWithSynthetic(RowNode<TItem, TKey> node, TreeListRowKind kind)
 	{
-		List<RowNode<TItem, TKey>> real = node.Children.Where(child => child.Kind == TreeListRowKind.Item).ToList();
 		List<TKey> removedKeys = [];
 
-		foreach (RowNode<TItem, TKey> child in real)
+		foreach (RowNode<TItem, TKey> child in node.Children)
 			Drop(child, removedKeys);
 
 		RowTree<TItem, TKey>.SetChildren(node, [new RowNode<TItem, TKey>(item: node.Item, key: node.Key, parent: node, kind)]);
@@ -290,9 +305,11 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		RowTree<TItem, TKey>.ClearChildren(node);
 	}
 
-	// Removes a node and its subtree from the lookup, unless another node has taken over a key, as a move does.
+	// Removes a node and its subtree from the lookup, unless another node has taken over a key, as a move does. The subtree keeps its links but
+	// is marked detached, so a load, an expand or an edit that still holds it changes no row of the live tree.
 	private void Drop(RowNode<TItem, TKey> node, List<TKey> removedKeys)
 	{
+		node.IsDetached = true;
 		node.LoadVersion++;
 
 		foreach (RowNode<TItem, TKey> child in node.Children)

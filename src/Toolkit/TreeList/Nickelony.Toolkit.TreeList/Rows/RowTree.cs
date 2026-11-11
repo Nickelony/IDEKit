@@ -46,7 +46,7 @@ internal sealed class RowTree<TItem, TKey>
 
 		while (current.Parent is { } parent)
 		{
-			bool attached = current.IndexInParent < parent.Children.Count && parent.Children[current.IndexInParent] == current;
+			bool attached = !current.IsDetached && current.IndexInParent < parent.Children.Count && parent.Children[current.IndexInParent] == current;
 
 			if (!attached || (!parent.IsRoot && !parent.IsExpanded))
 				return -1;
@@ -133,11 +133,12 @@ internal sealed class RowTree<TItem, TKey>
 	}
 
 	// The row count of a node changed by delta: every ancestor counts it until one is collapsed, because a collapsed ancestor hides the rows below.
+	// A detached node is counted by no ancestor, so the walk stops there.
 	private static void Propagate(RowNode<TItem, TKey> node, int delta)
 	{
 		RowNode<TItem, TKey> current = node;
 
-		while (delta != 0 && current.Parent is { } parent)
+		while (delta != 0 && !current.IsDetached && current.Parent is { } parent)
 		{
 			parent.ChildSizes.Add(current.IndexInParent, delta);
 			parent.ChildRowCount += delta;

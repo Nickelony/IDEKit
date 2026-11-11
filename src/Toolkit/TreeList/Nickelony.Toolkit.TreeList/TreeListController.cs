@@ -946,6 +946,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (_isDisposed)
 			return;
 
+		_edit?.CancelIfRowGone();
+
 		_version++;
 		_lastFocusIndex = FocusIndex;
 

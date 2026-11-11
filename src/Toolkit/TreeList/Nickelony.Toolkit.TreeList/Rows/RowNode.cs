@@ -27,6 +27,12 @@ internal sealed class RowNode<TItem, TKey>
 
 	internal bool IsRoot => Parent is null;
 
+	/// <summary>
+	/// Whether the node left the tree. A detached node keeps its parent and index, so a change of its rows is never counted in the ancestors,
+	/// whose sizes no longer include it.
+	/// </summary>
+	internal bool IsDetached { get; set; }
+
 	internal bool IsExpandable { get; set; }
 
 	internal bool IsExpanded { get; set; }

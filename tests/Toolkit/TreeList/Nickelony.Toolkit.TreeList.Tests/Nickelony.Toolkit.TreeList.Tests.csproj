@@ -18,6 +18,7 @@
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
+		<Compile Include="..\..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

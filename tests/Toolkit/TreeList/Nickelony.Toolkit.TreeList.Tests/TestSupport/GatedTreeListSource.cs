@@ -8,6 +8,9 @@ internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 
 	public GatedTreeListSource(IEnumerable<FakeNode> roots) => _roots = [.. roots];
 
+	/// <summary>The items at the top level, which a test edits before it raises a change.</summary>
+	public List<FakeNode> Roots => _roots;
+
 	public IEqualityComparer<string> KeyComparer { get; } = StringComparer.Ordinal;
 
 	public event EventHandler<ItemsChangedEventArgs<string>>? ItemsChanged;
