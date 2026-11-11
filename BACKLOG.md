@@ -627,12 +627,6 @@ by binding tests in both engines.
 Every entry point re-parses and re-builds the document. Hosts that re-render identical content could benefit from a small bounded cache
 keyed by content identity plus theme and options identity. Measure first.
 
-### EDITOR-33 - Keyboard access for embedded code blocks
-**P4 · feature**
-
-Embedded blocks are never focusable, so keyboard copy is unavailable; the host presents its own editor through `CreateCodeBlockEditor`. Add
-an opt-in only with a concrete host requirement.
-
 ### EDITOR-34 - Highlighting-name scan
 **P4 · perf · measurement-gated**
 
@@ -687,17 +681,6 @@ Add the seam when computed-style overlays or a second resolver implementation ap
 
 Add the TextMate highlighting-registry seam when two isolated editor configurations need different registries in one process.
 
-### EDITOR-58 - Configurable Markdown link affordances
-**P3 · feature**
-
-`MarkdownRenderOptions` should expose the underline, cursor, and focusability of a rendered link (only its
-color is themable today), defaulting to today's values. `MarkdownFlowDocumentEmitter` hardcodes
-`TextDecorations.Underline` and `Cursors.Hand`/`Cursors.Arrow`, and `MarkdownRenderPlanner` sets the link's `IsFocusable`
-from `AllowContentInteraction` and the openable target only.
-
-Done when the link underline, cursor and focusability are `MarkdownRenderOptions` members, with today's values
-as the defaults.
-
 ### EDITOR-60 - Lighter Markdown code-block presenter
 **P4 · perf · watch**
 
@@ -706,29 +689,12 @@ inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel o
 Consider lazy materialization, which keeps the editor a host receives, or a lighter
 presenter, which changes it and is therefore an opt-in option whose default keeps the editor.
 
-### EDITOR-67 - Expose Markdown block-layout geometry as theme members
-**P3 · feature**
-
-`MarkdownLayout` (the block measurements the planner hands to both emitters) hard-codes the
-corner radius, border, quote-bar thickness, list indent, and table/inline-code padding. Surface the most
-opinionated ones as init-only members of `MarkdownRenderTheme`, which both bindings share and whose defaults equal
-today's constants, so a host can restyle the content without forking the emitter.
-
 ### EDITOR-79 - `DocumentLineStateCache` incremental line map
 **P3 · perf · watch**
 
 Avoid re-splitting snapshot text by maintaining an incremental line map (as `UnsavedChangesTracker` does). The materialization cost (a
 snapshot line read forces a full text copy once per recomputing burst) is documented on the type and pinned with a deletion-burst test, but
 the incremental line map stays open here.
-
-### EDITOR-97 - Code-block editors in the tab order
-**P4 · feature**
-
-The AvaloniaEdit viewer sets `IsTabStop` from `AllowContentInteraction`
-(`src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/MarkdownRenderer.cs`), but the code-block editors
-never take a tab stop. `MarkdownCodeBlockFactory` (`shared/Editor.Markdown/MarkdownCodeBlockFactory.Common.cs`) sets
-`IsTabStop = false` on the editor and its text area. Decide whether a host needs code-block editors in the tab
-order; if it does, add an option on `MarkdownRenderOptions`.
 
 ### EDITOR-110 - Re-enable the completion tooltip when AvaloniaEdit exposes it
 **P3 · feature · trigger-gated**
@@ -755,15 +721,6 @@ is configured.
 Done when the Avalonia binding shows a completion tooltip through the members above, a Markdown documentation
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it.
-
-### EDITOR-144 - The placeholder text of a Markdown image is an option
-**P4 · feature**
-
-`MarkdownDocumentModelBuilder` uses the literal `image` as the text of an image that has no URL, so a host cannot localize
-or restyle it. Add an init-only member of the render options that holds the text and defaults to `image`, and an overload
-of the public `MarkdownDocumentModelBuilder.Build` that takes it. Additive.
-
-Done when a test renders an image with no URL under the default and under the option.
 
 ### EDITOR-145 - Show what the libraries log in the sample
 **P3 · feature**

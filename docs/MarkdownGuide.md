@@ -32,7 +32,7 @@ definition that no reference uses is left out.
 
 Extensions left disabled render as literal text: mathematics, definition lists, custom containers, and the
 subscript, superscript, marked, and inserted emphasis variants. An image whose alt text is empty renders a
-muted placeholder showing the image target (or the literal word `image` when the target is also empty)
+muted placeholder showing the image target (or `ImagePlaceholderText`, `image` by default, when the target is also empty)
 instead of nothing.
 
 ## The content model
@@ -284,9 +284,14 @@ FrameworkElement content = MarkdownRenderer.CreateContent(
 
 The Avalonia binding's `CreateContent` returns a `Control` instead of a `FrameworkElement`.
 
-Link affordances are fixed: a link always carries the link brush and an underline, an openable link
-shows the hand cursor and takes keyboard focus when content interaction is enabled, and a link the
-options cannot open shows the arrow cursor and stays out of the tab order.
+Link affordances follow the options. A link carries the link brush, and `UnderlineLinks` and `HandCursorOverLinks` (both on by
+default) decide the underline and the hand cursor over an openable link, which shows the arrow when the hand is off. An
+openable link takes keyboard focus when `FocusableLinks` is `true`, or when it is unset and content interaction is enabled,
+and a link the options cannot open shows the arrow cursor and stays out of the tab order.
+
+`CodeBlockFocus` lets a code block take keyboard focus (`Focusable`) or be a Tab stop (`TabStop`), which gives keyboard
+selection and copy of its read-only text; `None` is the default. The theme sets the geometry of a quote bar, a list indent,
+a code block's corner radius and border, and the padding of a table cell and of inline code.
 
 ## Wheel chaining
 

@@ -44,7 +44,17 @@ public sealed record MarkdownCodeTextPlan(string Text) : MarkdownInlinePlan;
 /// Whether the link is a keyboard stop, which only an openable link is and only while content interaction is enabled.
 /// </param>
 /// <param name="Inlines">The link's displayed content.</param>
-public sealed record MarkdownLinkPlan(Uri? OpenableUri, bool IsFocusable, IReadOnlyList<MarkdownInlinePlan> Inlines) : MarkdownInlinePlan;
+public sealed record MarkdownLinkPlan(Uri? OpenableUri, bool IsFocusable, IReadOnlyList<MarkdownInlinePlan> Inlines) : MarkdownInlinePlan
+{
+	/// <summary>Whether the link is underlined; <see langword="true"/> unless the options turn it off.</summary>
+	public bool IsUnderlined { get; init; } = true;
+
+	/// <summary>
+	/// Whether the pointer shows the hand cursor over the link, which only an openable link has; <see langword="true"/> unless the options turn
+	/// it off.
+	/// </summary>
+	public bool UsesHandCursor { get; init; } = true;
+}
 
 /// <summary>Bold, italic or strikethrough content.</summary>
 /// <param name="Kind">The emphasis kind.</param>

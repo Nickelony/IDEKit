@@ -44,6 +44,14 @@ public sealed record MarkdownRenderTheme
 	private double _blockSpacing = 6.0;
 	private double _codeBackgroundBlendRatio = 0.08;
 	private double _borderBlendRatio = 0.18;
+	private double _codeBlockCornerRadius = 3.0;
+	private double _codeBlockBorderThickness = 1.0;
+	private double _quoteBarThickness = 3.0;
+	private double _listIndent = 18.0;
+	private double _tableCellHorizontalPadding = 6.0;
+	private double _tableCellVerticalPadding = 2.0;
+	private double _inlineCodeHorizontalPadding = 4.0;
+	private double _inlineCodeVerticalPadding = 1.0;
 
 	/// <summary>The default theme: a self-contained platform baseline with tooltip-sized limits.</summary>
 	public static MarkdownRenderTheme Default { get; } = new();
@@ -220,6 +228,70 @@ public sealed record MarkdownRenderTheme
 
 			_headingFontSizeScales = Array.AsReadOnly([.. value]);
 		}
+	}
+
+	/// <summary>The corner radius of a code block's border; defaults to <c>3.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double CodeBlockCornerRadius
+	{
+		get => _codeBlockCornerRadius;
+		init => _codeBlockCornerRadius = NumericValidation.FiniteNonNegative(value, nameof(CodeBlockCornerRadius));
+	}
+
+	/// <summary>The thickness of a code block's border; defaults to <c>1.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double CodeBlockBorderThickness
+	{
+		get => _codeBlockBorderThickness;
+		init => _codeBlockBorderThickness = NumericValidation.FiniteNonNegative(value, nameof(CodeBlockBorderThickness));
+	}
+
+	/// <summary>The thickness of the bar at the left of a quote; defaults to <c>3.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double QuoteBarThickness
+	{
+		get => _quoteBarThickness;
+		init => _quoteBarThickness = NumericValidation.FiniteNonNegative(value, nameof(QuoteBarThickness));
+	}
+
+	/// <summary>The indent of a list from the left edge of its container; defaults to <c>18.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double ListIndent
+	{
+		get => _listIndent;
+		init => _listIndent = NumericValidation.FiniteNonNegative(value, nameof(ListIndent));
+	}
+
+	/// <summary>The padding at the left and right of a table cell; defaults to <c>6.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double TableCellHorizontalPadding
+	{
+		get => _tableCellHorizontalPadding;
+		init => _tableCellHorizontalPadding = NumericValidation.FiniteNonNegative(value, nameof(TableCellHorizontalPadding));
+	}
+
+	/// <summary>The padding above and below the content of a table cell; defaults to <c>2.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double TableCellVerticalPadding
+	{
+		get => _tableCellVerticalPadding;
+		init => _tableCellVerticalPadding = NumericValidation.FiniteNonNegative(value, nameof(TableCellVerticalPadding));
+	}
+
+	/// <summary>The padding at the left and right of inline code; defaults to <c>4.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double InlineCodeHorizontalPadding
+	{
+		get => _inlineCodeHorizontalPadding;
+		init => _inlineCodeHorizontalPadding = NumericValidation.FiniteNonNegative(value, nameof(InlineCodeHorizontalPadding));
+	}
+
+	/// <summary>The padding above and below inline code; defaults to <c>1.0</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
+	public double InlineCodeVerticalPadding
+	{
+		get => _inlineCodeVerticalPadding;
+		init => _inlineCodeVerticalPadding = NumericValidation.FiniteNonNegative(value, nameof(InlineCodeVerticalPadding));
 	}
 
 	private static double ValidateFontSize(double value, string propertyName)

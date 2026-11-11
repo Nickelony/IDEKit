@@ -184,15 +184,15 @@ public static class MarkdownRenderPlanner
 			Block: codeBlock,
 			Margin: MarkdownThickness.Symmetric(horizontal: 0.0, vertical: theme.BlockSpacing),
 			Padding: MarkdownThickness.Symmetric(MarkdownLayout.CodeBlockHorizontalPadding, MarkdownLayout.CodeBlockVerticalPadding),
-			BorderThickness: MarkdownThickness.Uniform(MarkdownLayout.CodeBlockBorderThickness),
-			CornerRadius: MarkdownLayout.CodeBlockCornerRadius,
+			BorderThickness: MarkdownThickness.Uniform(theme.CodeBlockBorderThickness),
+			CornerRadius: theme.CodeBlockCornerRadius,
 			MaxWidth: theme.MaxCodeWidth,
 
 			// The editor stretches inside the border, so the width the code wraps at is the border's own content width.
 			WrapWidth: MarkdownLayout.GetInnerContentWidth(
 				theme.MaxCodeWidth,
 				MarkdownLayout.CodeBlockHorizontalPadding,
-				MarkdownLayout.CodeBlockBorderThickness
+				theme.CodeBlockBorderThickness
 			)
 		);
 	}
@@ -202,7 +202,7 @@ public static class MarkdownRenderPlanner
 		return new MarkdownQuotePlan(
 			Margin: MarkdownThickness.Below(theme.BlockSpacing),
 			Padding: MarkdownThickness.Symmetric(MarkdownLayout.QuotePaddingHorizontal, MarkdownLayout.QuotePaddingVertical),
-			BorderThickness: new MarkdownThickness(Left: MarkdownLayout.QuoteBarThickness, Top: 0.0, Right: 0.0, Bottom: 0.0),
+			BorderThickness: new MarkdownThickness(Left: theme.QuoteBarThickness, Top: 0.0, Right: 0.0, Bottom: 0.0),
 			Blocks: PlanBlocks(blocks: quote.Blocks, theme, options, suppressVerticalSpacing: false)
 		);
 	}
@@ -228,7 +228,7 @@ public static class MarkdownRenderPlanner
 		}
 
 		return new MarkdownListPlan(
-			Margin: new MarkdownThickness(Left: MarkdownLayout.ListIndent, Top: 0.0, Right: 0.0, Bottom: theme.BlockSpacing),
+			Margin: new MarkdownThickness(Left: theme.ListIndent, Top: 0.0, Right: 0.0, Bottom: theme.BlockSpacing),
 			IsOrdered: list.IsOrdered,
 			StartIndex: list.StartIndex,
 			hasMarkers,
@@ -260,7 +260,7 @@ public static class MarkdownRenderPlanner
 				// The cell pads itself, so the spacing between its blocks would leave dead space above and below the content.
 				cells.Add(
 					new MarkdownTableCellPlan(
-						Padding: MarkdownThickness.Symmetric(MarkdownLayout.TableCellHorizontalPadding, MarkdownLayout.TableCellVerticalPadding),
+						Padding: MarkdownThickness.Symmetric(theme.TableCellHorizontalPadding, theme.TableCellVerticalPadding),
 						BorderThickness: MarkdownThickness.Uniform(MarkdownLayout.TableCellBorderThickness),
 						IsBold: row.IsHeader,
 						Alignment: cell.Alignment,
@@ -305,9 +305,13 @@ public static class MarkdownRenderPlanner
 				OpenableUri: link.OpenableUri,
 				// Only an openable link becomes a keyboard stop when interaction is enabled; a link the
 				// renderer cannot open must not add a dead stop.
-				IsFocusable: link.OpenableUri is not null && options.AllowContentInteraction,
+				IsFocusable: link.OpenableUri is not null && (options.FocusableLinks ?? options.AllowContentInteraction),
 				Inlines: PlanInlines(link.Inlines, theme, options)
-			),
+			)
+			{
+				IsUnderlined = options.UnderlineLinks,
+				UsesHandCursor = options.HandCursorOverLinks,
+			},
 
 			MarkdownEmphasis emphasis => new MarkdownEmphasisPlan(emphasis.Kind, PlanInlines(emphasis.Inlines, theme, options)),
 			MarkdownLineBreak => new MarkdownLineBreakPlan(),
@@ -337,13 +341,13 @@ public static class MarkdownRenderPlanner
 
 		return new MarkdownCodeSpanPlan(
 			Text: codeSpan.Text,
-			Padding: MarkdownThickness.Symmetric(MarkdownLayout.InlineCodeHorizontalPadding, MarkdownLayout.InlineCodeVerticalPadding),
+			Padding: MarkdownThickness.Symmetric(theme.InlineCodeHorizontalPadding, theme.InlineCodeVerticalPadding),
 			BorderThickness: MarkdownThickness.Uniform(MarkdownLayout.InlineCodeBorderThickness),
 			CornerRadius: MarkdownLayout.InlineCodeCornerRadius,
 
 			MaxWidth: MarkdownLayout.GetInnerContentWidth(
 				theme.MaxCodeWidth,
-				MarkdownLayout.InlineCodeHorizontalPadding,
+				theme.InlineCodeHorizontalPadding,
 				MarkdownLayout.InlineCodeBorderThickness
 			)
 		);

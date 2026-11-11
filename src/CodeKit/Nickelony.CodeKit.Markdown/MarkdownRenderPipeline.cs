@@ -89,7 +89,7 @@ public static class MarkdownRenderPipeline
 	{
 		try
 		{
-			MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(normalizedContent, options.SupportedHyperlinkSchemes);
+			MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(normalizedContent, options.SupportedHyperlinkSchemes, options.ImagePlaceholderText);
 			return emit(model);
 		}
 		catch (Exception exception) when (exception is not (OutOfMemoryException or OperationCanceledException))

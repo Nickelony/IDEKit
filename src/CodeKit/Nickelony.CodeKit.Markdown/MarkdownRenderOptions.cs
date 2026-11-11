@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Markdown.Model;
 
 namespace Nickelony.CodeKit.Markdown;
 
@@ -29,6 +30,7 @@ public sealed record MarkdownRenderOptions
 
 	private readonly IReadOnlySet<string> _supportedHyperlinkSchemes = s_defaultSupportedHyperlinkSchemes;
 	private readonly IReadOnlyDictionary<string, string> _highlightingAliases = s_defaultHighlightingAliases;
+	private readonly string _imagePlaceholderText = MarkdownDocumentModelBuilder.DefaultImagePlaceholderText;
 
 	/// <summary>Indicates whether content that exceeds the theme limits may scroll; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
@@ -79,13 +81,56 @@ public sealed record MarkdownRenderOptions
 
 	/// <summary>Whether a code block allows mouse text selection and text drag-and-drop; defaults to <see langword="false"/>.</summary>
 	/// <remarks>
-	/// Code blocks are never focusable and never accept keyboard input, so keyboard copy is not available; this controls mouse
+	/// Code blocks take no keyboard focus unless <see cref="CodeBlockFocus"/> says so; this controls mouse
 	/// selection and drag-and-drop only. When <see langword="false"/>, code blocks are passive. When <see langword="true"/>, hosts presenting content
 	/// outside a tooltip can let users select code with the mouse, drag it out, or copy it programmatically through the editor. A host that needs
-	/// keyboard access presents its own editor from <c>MarkdownRenderer.CreateCodeBlockEditor</c> and makes it focusable itself, because the returned
-	/// editor is host-owned.
+	/// keyboard copy sets <see cref="CodeBlockFocus"/>, or presents its own editor from <c>MarkdownRenderer.CreateCodeBlockEditor</c> and makes
+	/// it focusable itself, because the returned editor is host-owned.
 	/// </remarks>
 	public bool AllowCodeBlockSelection { get; init; }
+
+	/// <summary>Whether a hyperlink is underlined, whether or not its target can be opened; defaults to <see langword="true"/>.</summary>
+	public bool UnderlineLinks { get; init; } = true;
+
+	/// <summary>Whether the pointer shows the hand cursor over a hyperlink whose target can be opened; defaults to <see langword="true"/>.</summary>
+	/// <remarks>
+	/// When <see langword="false"/>, an openable link shows the arrow, as a link that cannot be opened always does.
+	/// </remarks>
+	public bool HandCursorOverLinks { get; init; } = true;
+
+	/// <summary>
+	/// Whether an openable hyperlink is a keyboard stop, or <see langword="null"/> (the default) to follow <see cref="AllowContentInteraction"/>.
+	/// </summary>
+	/// <remarks>
+	/// A link whose target cannot be opened is never a keyboard stop, so a value of <see langword="true"/> adds no dead stop either.
+	/// </remarks>
+	public bool? FocusableLinks { get; init; }
+
+	/// <summary>
+	/// Whether an embedded code block takes keyboard focus and a Tab stop; defaults to <see cref="MarkdownCodeBlockFocusMode.None"/>.
+	/// </summary>
+	/// <remarks>
+	/// A host that needs keyboard copy of a code block, or a code block in the reading order of a keyboard user,
+	/// sets <see cref="MarkdownCodeBlockFocusMode.Focusable"/> or <see cref="MarkdownCodeBlockFocusMode.TabStop"/>. A standalone editor
+	/// from <c>MarkdownRenderer.CreateCodeBlockEditor</c> belongs to the host, which makes it focusable itself.
+	/// </remarks>
+	public MarkdownCodeBlockFocusMode CodeBlockFocus { get; init; }
+
+	/// <summary>The text that stands for an image that has no URL; defaults to <c>image</c>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The assigned value is empty or white space.</exception>
+	/// <remarks>
+	/// A host localizes or restyles the word here. An image that has a URL shows the URL.
+	/// </remarks>
+	public string ImagePlaceholderText
+	{
+		get => _imagePlaceholderText;
+		init
+		{
+			ArgumentException.ThrowIfNullOrWhiteSpace(value);
+			_imagePlaceholderText = value;
+		}
+	}
 
 	/// <summary>The URI schemes that may be opened from hyperlinks; defaults to HTTP and HTTPS.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>

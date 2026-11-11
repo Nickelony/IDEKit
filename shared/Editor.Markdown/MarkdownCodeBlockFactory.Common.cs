@@ -32,8 +32,9 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 
 /// <summary>Creates the read-only code-block editors used by <see cref="MarkdownRenderer"/> and wraps them in their bordered host element.</summary>
 /// <remarks>
-/// Members create and touch toolkit elements, so they must run on the UI thread that owns those elements;
-/// the editors are never focusable, and mouse selection and drag-and-drop follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection"/>.
+/// Members create and touch toolkit elements, so they must run
+/// on the UI thread that owns those elements; the editors take focus only as <see cref="MarkdownRenderOptions.CodeBlockFocus"/> says,
+/// and mouse selection and drag-and-drop follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection"/>.
 /// Language resolution follows <see cref="MarkdownRenderer.CreateCodeBlockEditor"/>, and the factory measures with the editor's own text view so tabs
 /// and word-wrap indentation count: the block is clamped to <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines"/>.
 /// </remarks>
@@ -83,16 +84,16 @@ internal static partial class MarkdownCodeBlockFactory
 			FontSize = resources.Theme.CodeFontSize,
 			ShowLineNumbers = false,
 			WordWrap = true,
-			Focusable = false,
-			IsTabStop = false,
+			Focusable = options.CodeBlockFocus != MarkdownCodeBlockFocusMode.None,
+			IsTabStop = options.CodeBlockFocus == MarkdownCodeBlockFocusMode.TabStop,
 		};
 
 		editor.Options.EnableHyperlinks = false;
 		editor.Options.EnableEmailHyperlinks = false;
 		editor.Options.EnableTextDragDrop = options.AllowCodeBlockSelection;
 		editor.TextArea.Margin = new Thickness(0.0);
-		editor.TextArea.Focusable = false;
-		editor.TextArea.IsTabStop = false;
+		editor.TextArea.Focusable = options.CodeBlockFocus != MarkdownCodeBlockFocusMode.None;
+		editor.TextArea.IsTabStop = options.CodeBlockFocus == MarkdownCodeBlockFocusMode.TabStop;
 
 		// The editor selects text with the mouse even when it cannot take focus, so the passive contract
 		// has to suppress the press that starts a selection; marking it handled also prevents the

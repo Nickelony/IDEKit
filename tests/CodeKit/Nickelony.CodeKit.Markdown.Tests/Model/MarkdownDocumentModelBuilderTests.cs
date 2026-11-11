@@ -219,6 +219,33 @@ public sealed class MarkdownDocumentModelBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_ImageWithoutAltTextOrTarget_UsesTheGivenPlaceholderText()
+	{
+		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("![]()", new HashSet<string>(), "Bild");
+
+		var span = (MarkdownSpan)SingleParagraph(model).Inlines.Single();
+
+		Assert.AreEqual("Bild", span.Inlines.OfType<MarkdownImagePlaceholder>().Single().Text);
+	}
+
+	[TestMethod]
+	public void Build_AnImageWithATarget_KeepsTheTargetWhateverThePlaceholderText()
+	{
+		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("![](https://example.com/a.png)", new HashSet<string>(), "Bild");
+
+		var span = (MarkdownSpan)SingleParagraph(model).Inlines.Single();
+
+		Assert.AreEqual("https://example.com/a.png", span.Inlines.OfType<MarkdownImagePlaceholder>().Single().Text);
+	}
+
+	[TestMethod]
+	public void Build_ABlankOrNullPlaceholderText_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => MarkdownDocumentModelBuilder.Build("x", new HashSet<string>(), " "));
+		Assert.ThrowsExactly<ArgumentNullException>(() => MarkdownDocumentModelBuilder.Build("x", new HashSet<string>(), null!));
+	}
+
+	[TestMethod]
 	public void Build_LinkedImage_ProducesLinkSpanningAltTextOnly()
 	{
 		MarkdownParagraph paragraph = SingleParagraph(Build("[![alt text](https://example.com/image.png)](https://example.com)"));

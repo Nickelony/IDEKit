@@ -251,6 +251,27 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
+	public void CreateContent_LinkAffordanceOptionsOff_RemoveTheUnderlineAndTheHandCursor()
+	{
+		var options = new MarkdownRenderOptions { UnderlineLinks = false, HandCursorOverLinks = false };
+
+		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options)).Single();
+
+		Assert.IsFalse(look.IsUnderlined);
+		Assert.IsFalse(look.ShowsHandCursor);
+	}
+
+	[TestMethod]
+	public void CreateContent_FocusableLinksWithoutContentInteraction_MakesAnOpenableLinkFocusable()
+	{
+		var options = new MarkdownRenderOptions { FocusableLinks = true };
+
+		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
+
+		Assert.IsTrue(focusable);
+	}
+
+	[TestMethod]
 	public void CreateContent_OpenHyperlinkDeclines_UsesExternalOpener()
 	{
 		Uri? externalOpenedUri = null;

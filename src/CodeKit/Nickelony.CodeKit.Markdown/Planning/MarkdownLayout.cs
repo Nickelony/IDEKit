@@ -7,26 +7,18 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 /// </remarks>
 internal static class MarkdownLayout
 {
-	internal const double InlineCodeHorizontalPadding = 4.0;
-	internal const double InlineCodeVerticalPadding = 1.0;
 	internal const double InlineCodeBorderThickness = 1.0;
 	internal const double InlineCodeCornerRadius = 2.0;
 	internal const double QuotePaddingHorizontal = 10.0;
 	internal const double QuotePaddingVertical = 4.0;
-	internal const double QuoteBarThickness = 3.0;
-	internal const double ListIndent = 18.0;
 	internal const double ListMarkerGap = 6.0;
 	internal const double TableCellBorderThickness = 0.5;
-	internal const double TableCellHorizontalPadding = 6.0;
-	internal const double TableCellVerticalPadding = 2.0;
 
 	// The narrowest a table column is laid out when the table scrolls horizontally: wide enough for a short word beside the cell padding.
 	internal const double MinTableColumnWidth = 40.0;
 	internal const double ThematicBreakThickness = 1.0;
 	internal const double CodeBlockHorizontalPadding = 8.0;
 	internal const double CodeBlockVerticalPadding = 6.0;
-	internal const double CodeBlockBorderThickness = 1.0;
-	internal const double CodeBlockCornerRadius = 3.0;
 
 	/// <summary>
 	/// Returns the width available to the content inside a code surface, never reporting less than one device-independent pixel so a degenerate

@@ -62,6 +62,32 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
+	public void CreateContent_CodeBlockFocusFocusable_MakesTheEditorFocusableAndLeavesTheTabOrder()
+	{
+		var options = new MarkdownRenderOptions { CodeBlockFocus = MarkdownCodeBlockFocusMode.Focusable };
+
+		EditorControl editor = FindCodeBlockEditor(MarkdownRenderer.CreateContent("```lua\nprint(1)\n```", MarkdownRenderTheme.Default, options));
+
+		Assert.IsTrue(editor.Focusable);
+		Assert.IsTrue(editor.TextArea.Focusable);
+		Assert.IsFalse(editor.IsTabStop);
+		Assert.IsFalse(editor.TextArea.IsTabStop);
+		Assert.IsTrue(editor.IsReadOnly);
+	}
+
+	[TestMethod]
+	public void CreateContent_CodeBlockFocusTabStop_PutsTheEditorInTheTabOrder()
+	{
+		var options = new MarkdownRenderOptions { CodeBlockFocus = MarkdownCodeBlockFocusMode.TabStop };
+
+		EditorControl editor = FindCodeBlockEditor(MarkdownRenderer.CreateContent("```lua\nprint(1)\n```", MarkdownRenderTheme.Default, options));
+
+		Assert.IsTrue(editor.Focusable);
+		Assert.IsTrue(editor.IsTabStop);
+		Assert.IsTrue(editor.TextArea.IsTabStop);
+	}
+
+	[TestMethod]
 	public void CreateContent_IndentedCodeBlock_ProducesEditor()
 	{
 		EditorControl editor = FindCodeBlockEditor(MarkdownRenderer.CreateContent("    var x = 1;"));

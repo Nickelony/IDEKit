@@ -95,13 +95,13 @@ public sealed class MarkdownRenderPlannerTests
 			plan.Padding
 		);
 
-		Assert.AreEqual(MarkdownThickness.Uniform(MarkdownLayout.CodeBlockBorderThickness), plan.BorderThickness);
-		Assert.AreEqual(MarkdownLayout.CodeBlockCornerRadius, plan.CornerRadius);
+		Assert.AreEqual(MarkdownThickness.Uniform(MarkdownRenderTheme.Default.CodeBlockBorderThickness), plan.BorderThickness);
+		Assert.AreEqual(MarkdownRenderTheme.Default.CodeBlockCornerRadius, plan.CornerRadius);
 		Assert.AreEqual(300.0, plan.MaxWidth);
 
 		// The code wraps inside the surface without its padding and border on both sides.
 		Assert.AreEqual(
-			MarkdownLayout.GetInnerContentWidth(300.0, MarkdownLayout.CodeBlockHorizontalPadding, MarkdownLayout.CodeBlockBorderThickness),
+			MarkdownLayout.GetInnerContentWidth(300.0, MarkdownLayout.CodeBlockHorizontalPadding, MarkdownRenderTheme.Default.CodeBlockBorderThickness),
 			plan.WrapWidth
 		);
 	}
@@ -131,7 +131,7 @@ public sealed class MarkdownRenderPlannerTests
 		MarkdownQuotePlan plan = Single<MarkdownQuotePlan>(new MarkdownQuote([new MarkdownParagraph([])]));
 
 		Assert.AreEqual(new MarkdownThickness(Left: 0.0, Top: 0.0, Right: 0.0, Bottom: 7.0), plan.Margin);
-		Assert.AreEqual(new MarkdownThickness(Left: MarkdownLayout.QuoteBarThickness, Top: 0.0, Right: 0.0, Bottom: 0.0), plan.BorderThickness);
+		Assert.AreEqual(new MarkdownThickness(Left: MarkdownRenderTheme.Default.QuoteBarThickness, Top: 0.0, Right: 0.0, Bottom: 0.0), plan.BorderThickness);
 
 		Assert.AreEqual(
 			new MarkdownThickness(
@@ -152,7 +152,7 @@ public sealed class MarkdownRenderPlannerTests
 	{
 		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 1));
 
-		Assert.AreEqual(new MarkdownThickness(Left: MarkdownLayout.ListIndent, Top: 0.0, Right: 0.0, Bottom: 7.0), plan.Margin);
+		Assert.AreEqual(new MarkdownThickness(Left: MarkdownRenderTheme.Default.ListIndent, Top: 0.0, Right: 0.0, Bottom: 7.0), plan.Margin);
 		Assert.AreEqual(MarkdownLayout.ListMarkerGap, plan.MarkerGap);
 	}
 
@@ -248,10 +248,10 @@ public sealed class MarkdownRenderPlannerTests
 
 		Assert.AreEqual(
 			new MarkdownThickness(
-				Left: MarkdownLayout.TableCellHorizontalPadding,
-				Top: MarkdownLayout.TableCellVerticalPadding,
-				Right: MarkdownLayout.TableCellHorizontalPadding,
-				Bottom: MarkdownLayout.TableCellVerticalPadding
+				Left: MarkdownRenderTheme.Default.TableCellHorizontalPadding,
+				Top: MarkdownRenderTheme.Default.TableCellVerticalPadding,
+				Right: MarkdownRenderTheme.Default.TableCellHorizontalPadding,
+				Bottom: MarkdownRenderTheme.Default.TableCellVerticalPadding
 			),
 
 			cell.Padding
@@ -325,6 +325,66 @@ public sealed class MarkdownRenderPlannerTests
 	}
 
 	[TestMethod]
+	public void Plan_Link_ByDefault_IsUnderlinedAndShowsTheHandCursor()
+	{
+		MarkdownLinkPlan link = PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), MarkdownRenderOptions.Default);
+
+		Assert.IsTrue(link.IsUnderlined);
+		Assert.IsTrue(link.UsesHandCursor);
+	}
+
+	[TestMethod]
+	public void Plan_Link_WithTheAffordancesTurnedOff_CarriesThem()
+	{
+		MarkdownLinkPlan link = PlanLink(
+			new MarkdownLink(new Uri("https://example.com/"), []),
+			new MarkdownRenderOptions { UnderlineLinks = false, HandCursorOverLinks = false }
+		);
+
+		Assert.IsFalse(link.IsUnderlined);
+		Assert.IsFalse(link.UsesHandCursor);
+	}
+
+	[TestMethod]
+	public void Plan_Link_FocusableLinksOverridesContentInteraction_ForAnOpenableTargetOnly()
+	{
+		var focusable = new MarkdownRenderOptions { FocusableLinks = true };
+		var notFocusable = new MarkdownRenderOptions { AllowContentInteraction = true, FocusableLinks = false };
+
+		Assert.IsTrue(PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), focusable).IsFocusable);
+		Assert.IsFalse(PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), notFocusable).IsFocusable);
+		Assert.IsFalse(PlanLink(new MarkdownLink(OpenableUri: null, Inlines: []), focusable).IsFocusable);
+	}
+
+	[TestMethod]
+	public void Plan_ThemeGeometry_ReachesTheQuoteTheListTheTableTheCodeBlockAndTheCodeSpan()
+	{
+		MarkdownRenderTheme theme = s_theme with
+		{
+			QuoteBarThickness = 5.0,
+			ListIndent = 24.0,
+			CodeBlockCornerRadius = 7.0,
+			CodeBlockBorderThickness = 2.0,
+			TableCellHorizontalPadding = 9.0,
+			TableCellVerticalPadding = 3.0,
+			InlineCodeHorizontalPadding = 6.0,
+			InlineCodeVerticalPadding = 2.5,
+		};
+
+		Assert.AreEqual(5.0, ((MarkdownQuotePlan)Plan(theme, new MarkdownQuote([])).Single()).BorderThickness.Left);
+		Assert.AreEqual(24.0, ((MarkdownListPlan)Plan(theme, List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 1)).Single()).Margin.Left);
+
+		MarkdownCodeBlockPlan code = (MarkdownCodeBlockPlan)Plan(theme, new MarkdownCodeBlock("lua", "x")).Single();
+
+		Assert.AreEqual(7.0, code.CornerRadius);
+		Assert.AreEqual(MarkdownThickness.Uniform(2.0), code.BorderThickness);
+
+		var span = (MarkdownCodeSpanPlan)((MarkdownParagraphPlan)Plan(theme, new MarkdownParagraph([new MarkdownCodeSpan("x")])).Single()).Inlines.Single();
+
+		Assert.AreEqual(MarkdownThickness.Symmetric(6.0, 2.5), span.Padding);
+	}
+
+	[TestMethod]
 	public void Plan_CodeSpan_SizesItsTextBySubtractingThePaddingAndBorderFromTheMaxCodeWidth()
 	{
 		MarkdownRenderTheme theme = s_theme with { MaxCodeWidth = 300.0 };
@@ -335,7 +395,7 @@ public sealed class MarkdownRenderPlannerTests
 		Assert.AreEqual("x", codeSpan.Text);
 
 		Assert.AreEqual(
-			MarkdownLayout.GetInnerContentWidth(300.0, MarkdownLayout.InlineCodeHorizontalPadding, MarkdownLayout.InlineCodeBorderThickness),
+			MarkdownLayout.GetInnerContentWidth(300.0, MarkdownRenderTheme.Default.InlineCodeHorizontalPadding, MarkdownLayout.InlineCodeBorderThickness),
 			codeSpan.MaxWidth
 		);
 
@@ -343,7 +403,7 @@ public sealed class MarkdownRenderPlannerTests
 		Assert.AreEqual(MarkdownThickness.Uniform(MarkdownLayout.InlineCodeBorderThickness), codeSpan.BorderThickness);
 
 		Assert.AreEqual(
-			MarkdownThickness.Symmetric(MarkdownLayout.InlineCodeHorizontalPadding, MarkdownLayout.InlineCodeVerticalPadding),
+			MarkdownThickness.Symmetric(MarkdownRenderTheme.Default.InlineCodeHorizontalPadding, MarkdownRenderTheme.Default.InlineCodeVerticalPadding),
 			codeSpan.Padding
 		);
 	}

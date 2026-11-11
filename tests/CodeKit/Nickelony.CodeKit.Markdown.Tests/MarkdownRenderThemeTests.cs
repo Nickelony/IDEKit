@@ -19,6 +19,9 @@ public sealed class MarkdownRenderThemeTests
 			nameof(MarkdownRenderTheme.MaxVisibleCodeBlockLines) => MarkdownRenderTheme.Default with { MaxVisibleCodeBlockLines = (int)value },
 			nameof(MarkdownRenderTheme.BlockSpacing) => MarkdownRenderTheme.Default with { BlockSpacing = value },
 			nameof(MarkdownRenderTheme.HeadingFontSizeScales) => MarkdownRenderTheme.Default with { HeadingFontSizeScales = [1.0, value] },
+			nameof(MarkdownRenderTheme.QuoteBarThickness) => MarkdownRenderTheme.Default with { QuoteBarThickness = value },
+			nameof(MarkdownRenderTheme.ListIndent) => MarkdownRenderTheme.Default with { ListIndent = value },
+			nameof(MarkdownRenderTheme.CodeBlockCornerRadius) => MarkdownRenderTheme.Default with { CodeBlockCornerRadius = value },
 			_ => throw new InvalidOperationException($"Unknown theme property '{propertyName}'."),
 		};
 	}
@@ -36,6 +39,9 @@ public sealed class MarkdownRenderThemeTests
 	[DataRow(nameof(MarkdownRenderTheme.BlockSpacing), -1.0, DisplayName = "BlockSpacingNegative")]
 	[DataRow(nameof(MarkdownRenderTheme.BlockSpacing), double.PositiveInfinity, DisplayName = "BlockSpacingInfinity")]
 	[DataRow(nameof(MarkdownRenderTheme.HeadingFontSizeScales), 0.0, DisplayName = "HeadingFontSizeScaleZero")]
+	[DataRow(nameof(MarkdownRenderTheme.QuoteBarThickness), -1.0, DisplayName = "QuoteBarThicknessNegative")]
+	[DataRow(nameof(MarkdownRenderTheme.ListIndent), double.NaN, DisplayName = "ListIndentNaN")]
+	[DataRow(nameof(MarkdownRenderTheme.CodeBlockCornerRadius), double.PositiveInfinity, DisplayName = "CodeBlockCornerRadiusInfinity")]
 	[TestMethod]
 	public void Theme_InvalidValue_ThrowsArgumentOutOfRangeReportingThePropertyName(string propertyName, double value)
 	{

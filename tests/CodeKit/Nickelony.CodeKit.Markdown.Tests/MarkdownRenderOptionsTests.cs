@@ -5,6 +5,25 @@ namespace Nickelony.CodeKit.Markdown.Tests;
 public sealed class MarkdownRenderOptionsTests
 {
 	[TestMethod]
+	public void DefaultOptions_KeepTheAffordancesOfALinkAndTheImagePlaceholder()
+	{
+		MarkdownRenderOptions options = MarkdownRenderOptions.Default;
+
+		Assert.IsTrue(options.UnderlineLinks);
+		Assert.IsTrue(options.HandCursorOverLinks);
+		Assert.IsNull(options.FocusableLinks);
+		Assert.AreEqual(MarkdownCodeBlockFocusMode.None, options.CodeBlockFocus);
+		Assert.AreEqual("image", options.ImagePlaceholderText);
+	}
+
+	[TestMethod]
+	public void Options_ABlankImagePlaceholderText_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => _ = new MarkdownRenderOptions { ImagePlaceholderText = "  " });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new MarkdownRenderOptions { ImagePlaceholderText = null! });
+	}
+
+	[TestMethod]
 	public void DefaultOptions_HyperlinkSchemes_CannotBeMutatedThroughTheInterface()
 	{
 		var schemes = (ICollection<string>)MarkdownRenderOptions.Default.SupportedHyperlinkSchemes;

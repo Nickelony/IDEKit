@@ -406,8 +406,9 @@ internal static class MarkdownFlowDocumentEmitter
 		{
 			NavigateUri = openableUri,
 			Foreground = resources.LinkForeground,
-			TextDecorations = TextDecorations.Underline,
-			Cursor = openableUri is not null ? Cursors.Hand : Cursors.Arrow,
+			// A Hyperlink underlines itself by default, so a link without the underline needs an empty collection and not null.
+			TextDecorations = plan.IsUnderlined ? TextDecorations.Underline : [],
+			Cursor = openableUri is not null && plan.UsesHandCursor ? Cursors.Hand : Cursors.Arrow,
 			Focusable = plan.IsFocusable,
 		};
 

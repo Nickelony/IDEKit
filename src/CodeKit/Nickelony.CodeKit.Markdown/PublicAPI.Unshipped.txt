@@ -775,3 +775,38 @@ virtual Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan.Equals(Nickelony.
 virtual Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Nickelony.CodeKit.Markdown.MarkdownThickness.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Markdown.MarkdownThickness.ToString() -> string
+Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
+Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode.Focusable = 1 -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
+Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode.None = 0 -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
+Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode.TabStop = 2 -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.CodeBlockFocus.get -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.CodeBlockFocus.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.FocusableLinks.get -> bool?
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.FocusableLinks.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.HandCursorOverLinks.get -> bool
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.HandCursorOverLinks.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.ImagePlaceholderText.get -> string!
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.ImagePlaceholderText.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.UnderlineLinks.get -> bool
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.UnderlineLinks.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeBlockBorderThickness.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeBlockBorderThickness.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeBlockCornerRadius.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeBlockCornerRadius.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.InlineCodeHorizontalPadding.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.InlineCodeHorizontalPadding.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.InlineCodeVerticalPadding.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.InlineCodeVerticalPadding.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.ListIndent.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.ListIndent.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.QuoteBarThickness.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.QuoteBarThickness.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.TableCellHorizontalPadding.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.TableCellHorizontalPadding.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.TableCellVerticalPadding.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.TableCellVerticalPadding.init -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.IsUnderlined.get -> bool
+Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.IsUnderlined.init -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.get -> bool
+Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.init -> void
+static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown, System.Collections.Generic.IReadOnlySet<string!>! supportedSchemes, string! imagePlaceholderText) -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
