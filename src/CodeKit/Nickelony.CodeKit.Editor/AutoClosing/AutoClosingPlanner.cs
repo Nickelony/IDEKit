@@ -177,8 +177,8 @@ public static class AutoClosingPlanner
 
 		if (context.IsWrappingSelection)
 		{
-			// Typing over a selection replaces it unless the pair opts into wrapping it.
-			if (!pair.WrapSelection)
+			// Typing over a selection replaces it unless the pair opts into wrapping it and the surround mode admits its kind.
+			if (!pair.WrapSelection || !SurroundsKind(context.Options.SurroundMode, pair.Kind))
 				return false;
 
 			action = AutoClosingAction.CreateInsert(closingString);
@@ -370,6 +370,18 @@ public static class AutoClosingPlanner
 	/// </summary>
 	private static bool IsWordCharacterBeforeCaret(in AutoClosingRequest context) =>
 		context.CaretOffset > 0 && context.Options.IdentifierPolicy.IsPartCharacter(context.Snapshot.GetCharAt(context.CaretOffset - 1));
+
+	/// <summary>Returns whether a surround mode admits the wrapping of a selection by a pair of the given kind.</summary>
+	private static bool SurroundsKind(AutoClosingSurroundMode mode, AutoClosingPairKind kind)
+	{
+		return mode switch
+		{
+			AutoClosingSurroundMode.Quotes => kind == AutoClosingPairKind.Quote,
+			AutoClosingSurroundMode.Brackets => kind == AutoClosingPairKind.Bracket,
+			AutoClosingSurroundMode.Never => false,
+			_ => true,
+		};
+	}
 
 	/// <summary>Applies a tracking mode to the closing text at the caret.</summary>
 	private static bool AppliesToExistingClosingText(AutoClosingTrackingMode mode, int offset, Func<int, bool>? isTrackedClosingText)

@@ -49,6 +49,8 @@ Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.PairDeletionTracking.get
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.PairDeletionTracking.init -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Pairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!>!
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Pairs.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.SurroundMode.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.SurroundMode.init -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.<Clone>$() -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.AutoClosingPair(string! open, string! close) -> void
@@ -86,6 +88,11 @@ Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Options.get -> Nickelony
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Options.init -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Snapshot.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode.Brackets = 2 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode.LanguageDefined = 0 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode.Never = 3 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode.Quotes = 1 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingSurroundMode
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.Always = 1 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.Never = 2 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode

@@ -122,7 +122,8 @@ document. The rest of its behavior:
 - **An insert action** applies the typed text and the closing text as one edit, keeps the caret between them, and
   marks the event handled. A refused insertion at the caret, which the editor's read-only section provider
   decides, leaves the event unhandled.
-- **A non-empty selection is wrapped** and stays selected. A whitespace-only selection, a selection that only
+- **A non-empty selection is wrapped** and stays selected, unless `AutoClosingOptions.SurroundMode` or the
+  `WrapSelection` of the pair keeps its kind from wrapping. A whitespace-only selection, a selection that only
   repeats the typed quote text, and a selection the provider will not replace wholesale fall through to normal
   text input.
 - **A skip action** moves the caret past the existing closing text and marks the event handled without changing

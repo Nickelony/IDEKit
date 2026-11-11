@@ -47,6 +47,13 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((AutoClosingPairKind.Bracket, 0), (AutoClosingPairKind.Quote, 1));
 
 		AssertPinnedValues((AutoClosingTrackingMode.TrackedOnly, 0), (AutoClosingTrackingMode.Always, 1), (AutoClosingTrackingMode.Never, 2));
+
+		AssertPinnedValues(
+			(AutoClosingSurroundMode.LanguageDefined, 0),
+			(AutoClosingSurroundMode.Quotes, 1),
+			(AutoClosingSurroundMode.Brackets, 2),
+			(AutoClosingSurroundMode.Never, 3)
+		);
 	}
 
 	/// <summary>

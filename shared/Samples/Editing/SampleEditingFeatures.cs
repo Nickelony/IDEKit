@@ -65,6 +65,8 @@ internal sealed class SampleEditingFeatures
 		// A closing character skips or deletes with its opener only when this service inserted the pair.
 		ClosingTextSkipTracking = AutoClosingTrackingMode.TrackedOnly,
 		PairDeletionTracking = AutoClosingTrackingMode.TrackedOnly,
+		// A pair wraps a selection when its WrapSelection is set.
+		SurroundMode = AutoClosingSurroundMode.LanguageDefined,
 	};
 
 	/// <param name="editor">The editor control the features serve.</param>

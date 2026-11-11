@@ -965,17 +965,6 @@ Block-comment toggling (including the line-comment fallback), VS Code's minimum-
 and comment continuation on Enter are absent. They belong to the `Editor` planner plus a sibling service; add with the first host that needs
 them.
 
-### EDITOR-12 - Auto-closing strategy shape
-**P3 · feature**
-
-A per-kind `autoSurround` strategy would align the `Editor` auto-closing options with VS Code. It lands as a new
-init-only option on `AutoClosingOptions` whose default keeps today's wrapping through
-`AutoClosingPair.WrapSelection`, and the overtype default stays as it is. It waits for a host that needs
-VS Code parity.
-
-Done when the surround option selects per pair kind whether typing an opening token wraps a selection, and its
-default keeps today's behavior, covered by a test.
-
 ### EDITOR-13 - Asynchronous bookmark persistence
 **P4 · feature**
 

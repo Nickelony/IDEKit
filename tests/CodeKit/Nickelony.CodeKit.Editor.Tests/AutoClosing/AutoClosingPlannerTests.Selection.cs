@@ -25,6 +25,48 @@ public sealed partial class AutoClosingPlannerTests
 	}
 
 	[TestMethod]
+	[DataRow(AutoClosingSurroundMode.LanguageDefined, "(", true, DisplayName = "LanguageDefinedWrapsBrackets")]
+	[DataRow(AutoClosingSurroundMode.LanguageDefined, "\"", true, DisplayName = "LanguageDefinedWrapsQuotes")]
+	[DataRow(AutoClosingSurroundMode.Quotes, "(", false, DisplayName = "QuotesDoesNotWrapBrackets")]
+	[DataRow(AutoClosingSurroundMode.Quotes, "\"", true, DisplayName = "QuotesWrapsQuotes")]
+	[DataRow(AutoClosingSurroundMode.Brackets, "(", true, DisplayName = "BracketsWrapsBrackets")]
+	[DataRow(AutoClosingSurroundMode.Brackets, "\"", false, DisplayName = "BracketsDoesNotWrapQuotes")]
+	[DataRow(AutoClosingSurroundMode.Never, "(", false, DisplayName = "NeverDoesNotWrapBrackets")]
+	[DataRow(AutoClosingSurroundMode.Never, "\"", false, DisplayName = "NeverDoesNotWrapQuotes")]
+	public void TryPlanAction_IsWrappingSelection_SurroundMode_SelectsTheWrappingKinds(AutoClosingSurroundMode mode, string input, bool expected)
+	{
+		AutoClosingOptions options = AutoClosingOptions.Default with { SurroundMode = mode };
+
+		bool resolved = Resolve(text: "abcd", caretOffset: 3, input, action: out _, options, wrappingSelection: true);
+
+		Assert.AreEqual(expected, resolved);
+	}
+
+	[TestMethod]
+	public void TryPlanAction_IsWrappingSelection_SurroundModeNeverWidensAPairThatDoesNotWrap()
+	{
+		AutoClosingOptions options = CreateOptions(new AutoClosingPair("(", ")") { WrapSelection = false }) with
+		{
+			SurroundMode = AutoClosingSurroundMode.Brackets,
+		};
+
+		bool resolved = Resolve(text: "abcd", caretOffset: 3, input: "(", action: out _, options, wrappingSelection: true);
+
+		Assert.IsFalse(resolved);
+	}
+
+	[TestMethod]
+	public void TryPlanAction_SurroundModeNever_StillAutoClosesAtACollapsedCaret()
+	{
+		AutoClosingOptions options = AutoClosingOptions.Default with { SurroundMode = AutoClosingSurroundMode.Never };
+
+		bool resolved = Resolve(text: "ab ", caretOffset: 3, input: "(", out AutoClosingAction action, options);
+
+		Assert.IsTrue(resolved);
+		Assert.AreEqual(AutoClosingActionKind.InsertClosingText, action.Kind);
+	}
+
+	[TestMethod]
 	public void TryPlanAction_IsWrappingSelection_BypassesWordCharacterSuppression()
 	{
 		// Wrapping bypasses the collapsed-caret gates: the quote is inserted even after a word character.

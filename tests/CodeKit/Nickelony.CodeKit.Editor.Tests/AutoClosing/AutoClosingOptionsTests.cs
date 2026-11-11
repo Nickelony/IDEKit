@@ -52,6 +52,10 @@ public sealed class AutoClosingOptionsTests
 	}
 
 	[TestMethod]
+	public void DefaultOptions_SurroundModeLeavesTheDecisionToEachPair() =>
+		Assert.AreEqual(AutoClosingSurroundMode.LanguageDefined, AutoClosingOptions.Default.SurroundMode);
+
+	[TestMethod]
 	public void Options_NullPairs_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new AutoClosingOptions { Pairs = null! });
 

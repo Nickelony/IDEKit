@@ -125,4 +125,12 @@ public sealed record AutoClosingOptions
 	/// by an editor-side service; otherwise, the host deletes a single character.
 	/// </remarks>
 	public AutoClosingTrackingMode PairDeletionTracking { get; init; } = AutoClosingTrackingMode.TrackedOnly;
+
+	/// <summary>
+	/// Which pair kinds wrap a selection when the opening token is typed over it; defaults to <see cref="AutoClosingSurroundMode.LanguageDefined"/>.
+	/// </summary>
+	/// <remarks>
+	/// The mode narrows <see cref="AutoClosingPair.WrapSelection"/> and never widens it: a pair that does not wrap stays unwrapped in every mode.
+	/// </remarks>
+	public AutoClosingSurroundMode SurroundMode { get; init; } = AutoClosingSurroundMode.LanguageDefined;
 }
