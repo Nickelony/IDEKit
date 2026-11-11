@@ -34,10 +34,10 @@ public sealed class IconImageSetTests
 
 	[TestMethod]
 	[DataRow(0, 16)]
-	[DataRow(257, 16)]
+	[DataRow(8193, 16)]
 	[DataRow(16, 0)]
-	[DataRow(16, 257)]
-	public void IconImageConstructor_ASizeOutsideOneTo256_ThrowsArgumentOutOfRange(int width, int height) =>
+	[DataRow(16, 8193)]
+	public void IconImageConstructor_ASizeOutsideTheRasterRange_ThrowsArgumentOutOfRange(int width, int height) =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new IconImage(width, height, bitsPerPixel: 32, data: new byte[4]));
 
 	[TestMethod]

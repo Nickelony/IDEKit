@@ -68,4 +68,26 @@ public sealed class IconFileCodecTests
 	[TestMethod]
 	public void Decode_ABufferShorterThanTheHeader_ThrowsInvalidData() =>
 		Assert.ThrowsExactly<InvalidDataException>(() => IconFileCodec.Decode(new byte[3]));
+
+	[TestMethod]
+	public void Encode_AnImageLargerThanTheDirectoryCanState_ThrowsArgumentException()
+	{
+		var icon = new IconImageSet([new IconImage(width: 512, height: 512, bitsPerPixel: 32, data: new byte[] { 1 })]);
+		Assert.ThrowsExactly<ArgumentException>(() => IconFileCodec.Encode(icon));
+	}
+
+	[TestMethod]
+	public void Encode_ABitmapAndAPngOfRenderedPixels_DecodeToTheSamePixels()
+	{
+		byte[] pixels = new byte[48 * 48 * 4];
+		new Random(2).NextBytes(pixels);
+
+		var raster = new RasterImage(48, 48, pixels);
+		var icon = new IconImageSet([IconImage.FromBitmap(raster), IconImage.FromPng(raster)]);
+
+		IconImageSet decoded = IconFileCodec.Decode(IconFileCodec.Encode(icon));
+
+		Assert.AreSequenceEqual(pixels, decoded[0].Decode().Pixels.ToArray());
+		Assert.AreSequenceEqual(pixels, decoded[1].Decode().Pixels.ToArray());
+	}
 }

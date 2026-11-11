@@ -21,6 +21,9 @@ public static class ExecutableIconWriter
 	/// <param name="icon">The images of the new icon.</param>
 	/// <returns>The complete content of the changed executable.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="icon"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// An image of <paramref name="icon"/> is wider or higher than <see cref="IconFileCodec.MaxImageSize"/> pixels.
+	/// </exception>
 	/// <exception cref="InvalidDataException">The bytes are no PE image, or its resources are malformed.</exception>
 	/// <exception cref="NotSupportedException">The executable has no resource section.</exception>
 	public static byte[] Replace(ReadOnlySpan<byte> image, IconImageSet icon)
@@ -40,7 +43,10 @@ public static class ExecutableIconWriter
 	/// <param name="icon">The images of the new icon.</param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>A task that ends when the executable holds the new icon; the file keeps its old content when the task fails.</returns>
-	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="path"/> is blank, or an image of <paramref name="icon"/> is wider or higher
+	/// than <see cref="IconFileCodec.MaxImageSize"/> pixels.
+	/// </exception>
 	/// <exception cref="InvalidDataException">The file is no PE image, or its resources are malformed.</exception>
 	/// <exception cref="NotSupportedException">The executable has no resource section.</exception>
 	/// <exception cref="IOException">The file cannot be read or replaced, such as when a running process holds it.</exception>

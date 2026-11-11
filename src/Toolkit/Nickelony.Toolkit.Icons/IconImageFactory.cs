@@ -14,11 +14,11 @@ internal static class IconImageFactory
 	/// <param name="heightByte">The height byte of the directory entry, where 0 means 256.</param>
 	/// <param name="bitCount">The depth of the directory entry, or 0.</param>
 	/// <param name="data">The stored image bytes.</param>
-	/// <exception cref="InvalidDataException">A PNG image is wider or higher than <see cref="IconImage.MaxSize"/>.</exception>
+	/// <exception cref="InvalidDataException">A PNG image is wider or higher than <see cref="IconFileCodec.MaxImageSize"/>.</exception>
 	internal static IconImage Create(int widthByte, int heightByte, int bitCount, byte[] data)
 	{
-		int width = widthByte == 0 ? IconImage.MaxSize : widthByte;
-		int height = heightByte == 0 ? IconImage.MaxSize : heightByte;
+		int width = widthByte == 0 ? IconFileCodec.MaxImageSize : widthByte;
+		int height = heightByte == 0 ? IconFileCodec.MaxImageSize : heightByte;
 		int bitsPerPixel = Math.Min(bitCount, 32);
 
 		var image = new IconImage(width, height, bitsPerPixel, data);

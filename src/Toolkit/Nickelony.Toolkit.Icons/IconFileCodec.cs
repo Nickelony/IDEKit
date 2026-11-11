@@ -3,12 +3,18 @@ using System.Buffers.Binary;
 namespace Nickelony.Toolkit.Icons;
 
 /// <summary>Converts an <see cref="IconImageSet"/> to and from the bytes of an ICO file.</summary>
+/// <remarks>
+/// A directory entry states a size of at most <see cref="MaxImageSize"/> pixels in one byte, so a file holds no larger image.
+/// </remarks>
 public static class IconFileCodec
 {
 	private const int HeaderLength = 6;
 	private const int EntryLength = 16;
 
 	private const ushort IconType = 1;
+
+	/// <summary>The most pixels an image of an ICO file or of a group icon resource is wide or high.</summary>
+	public static int MaxImageSize => 256;
 
 	/// <summary>Reads the images of an ICO file.</summary>
 	/// <param name="icoBytes">The complete content of the file.</param>
@@ -48,9 +54,13 @@ public static class IconFileCodec
 	/// <summary>Writes the images as an ICO file.</summary>
 	/// <param name="images">The images to write.</param>
 	/// <returns>The complete content of the file.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="images"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">An image is wider or higher than <see cref="MaxImageSize"/> pixels.</exception>
 	public static byte[] Encode(IconImageSet images)
 	{
 		ArgumentNullException.ThrowIfNull(images);
+
+		EnsureFits(images);
 
 		int dataOffset = HeaderLength + (images.Count * EntryLength);
 		int total = dataOffset;
@@ -70,8 +80,8 @@ public static class IconFileCodec
 			Span<byte> entry = span.Slice(HeaderLength + (i * EntryLength), EntryLength);
 			int bitCount = image.BitsPerPixel;
 
-			entry[0] = (byte)(image.Width == IconImage.MaxSize ? 0 : image.Width);
-			entry[1] = (byte)(image.Height == IconImage.MaxSize ? 0 : image.Height);
+			entry[0] = (byte)(image.Width == MaxImageSize ? 0 : image.Width);
+			entry[1] = (byte)(image.Height == MaxImageSize ? 0 : image.Height);
 			entry[2] = (byte)(bitCount is > 0 and < 8 ? 1 << bitCount : 0);
 
 			BinaryPrimitives.WriteUInt16LittleEndian(entry[4..], 1);
@@ -85,5 +95,16 @@ public static class IconFileCodec
 		}
 
 		return bytes;
+	}
+
+	/// <summary>Refuses a set that holds an image larger than the directory of an ICO file or of a group icon resource can state.</summary>
+	/// <exception cref="ArgumentException">An image is wider or higher than <see cref="MaxImageSize"/> pixels.</exception>
+	internal static void EnsureFits(IconImageSet images)
+	{
+		foreach (IconImage image in images)
+		{
+			if (image.Width > MaxImageSize || image.Height > MaxImageSize)
+				throw new ArgumentException($"An icon holds images of at most {MaxImageSize} pixels, and one image is {image.Width} by {image.Height}.", nameof(images));
+		}
 	}
 }

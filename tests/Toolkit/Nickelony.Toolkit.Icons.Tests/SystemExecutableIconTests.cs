@@ -39,6 +39,62 @@ public sealed class SystemExecutableIconTests
 
 	[TestMethod]
 	[TestCategory("Integration")]
+	public void Decode_EveryImageOfTheIconsOfSystemFiles_ReturnsVisiblePixelsOfTheStatedSize()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("The system files are Windows files.");
+
+		string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+
+		IEnumerable<string> candidates = new[] { windows, Environment.SystemDirectory }
+			.Where(Directory.Exists)
+			.SelectMany(directory => Directory.EnumerateFiles(directory, "*.exe"))
+			.Concat(Directory.Exists(Path.Combine(windows, "SystemResources")) ? Directory.EnumerateFiles(Path.Combine(windows, "SystemResources"), "*.mun") : []);
+
+		int files = 0;
+		int images = 0;
+		int bitmaps = 0;
+
+		foreach (string path in candidates.Take(300))
+		{
+			IconImageSet? icon;
+
+			try
+			{
+				icon = ExecutableIconReader.Read(path);
+			}
+			catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
+			{
+				continue;
+			}
+
+			if (icon is null)
+				continue;
+
+			files++;
+
+			foreach (IconImage image in icon)
+			{
+				RasterImage pixels = image.Decode();
+
+				Assert.AreEqual(image.Width, pixels.Width, path);
+				Assert.AreEqual(image.Height, pixels.Height, path);
+				Assert.IsTrue(pixels.Pixels.Span.ToArray().Where((value, index) => index % 4 == 3).Any(alpha => alpha > 0), $"{path}: an image of {image.Width} pixels is blank.");
+
+				images++;
+				bitmaps += image.IsPng ? 0 : 1;
+			}
+		}
+
+		if (files == 0)
+			Assert.Inconclusive("No system file holds an icon.");
+
+		Assert.IsGreaterThan(0, images);
+		Assert.IsGreaterThan(0, bitmaps, "No image of the system icons was a bitmap, so the bitmap decoder met no real file.");
+	}
+
+	[TestMethod]
+	[TestCategory("Integration")]
 	public async Task ReplaceAsync_ACopyOfASystemExecutable_StillRunsAndHoldsTheNewIcon()
 	{
 		string source = SystemExecutable("hostname.exe");

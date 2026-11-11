@@ -52,6 +52,8 @@ internal static class IconResources
 	/// <summary>Replaces the images of the first group icon, or adds a group icon when the tree has none.</summary>
 	internal static void Replace(ResourceDirectory root, IconImageSet images)
 	{
+		IconFileCodec.EnsureFits(images);
+
 		ResourceDirectory icons = root.GetOrAddDirectory(ResourceKey.ForId(IconResourceType));
 		ResourceDirectory groups = root.GetOrAddDirectory(ResourceKey.ForId(GroupIconResourceType));
 
@@ -91,8 +93,8 @@ internal static class IconResources
 
 			Span<byte> entry = group.AsSpan(GroupHeaderLength + (i * GroupEntryLength), GroupEntryLength);
 
-			entry[0] = (byte)(image.Width == IconImage.MaxSize ? 0 : image.Width);
-			entry[1] = (byte)(image.Height == IconImage.MaxSize ? 0 : image.Height);
+			entry[0] = (byte)(image.Width == IconFileCodec.MaxImageSize ? 0 : image.Width);
+			entry[1] = (byte)(image.Height == IconFileCodec.MaxImageSize ? 0 : image.Height);
 
 			BinaryPrimitives.WriteUInt16LittleEndian(entry[4..], 1);
 			BinaryPrimitives.WriteUInt16LittleEndian(entry[6..], (ushort)image.BitsPerPixel);

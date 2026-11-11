@@ -123,6 +123,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Icons: RasterImage",
+			"scenario: A host reads the pixels of an icon image for its own imaging library, or scales one large image to the sizes a platform wants (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: PngCodec",
+			"scenario: A build tool reads or writes the PNG files of an icon without an imaging library (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.FileAssociation: FileAssociationOutcome",
 			"scenario: A settings page tells an applied association from one that macOS declares in the bundle at build time (ShellIntegrationGuide)."
 		),

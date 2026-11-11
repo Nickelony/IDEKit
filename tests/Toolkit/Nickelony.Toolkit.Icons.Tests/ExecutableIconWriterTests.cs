@@ -185,6 +185,15 @@ public sealed class ExecutableIconWriterTests
 		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconWriter.Replace(new byte[] { 1, 2, 3, 4 }, SmallIcon()));
 
 	[TestMethod]
+	public void Replace_AnImageLargerThanTheGroupDirectoryCanState_ThrowsArgumentException()
+	{
+		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(SmallIcon()));
+		IconImageSet icon = Icon(new IconImage(width: 512, height: 512, bitsPerPixel: 32, data: new byte[] { 1 }));
+
+		Assert.ThrowsExactly<ArgumentException>(() => ExecutableIconWriter.Replace(image, icon));
+	}
+
+	[TestMethod]
 	public void Replace_ANullIcon_ThrowsArgumentNull() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => ExecutableIconWriter.Replace(PeImageTestHelpers.Build(null), null!));
 
