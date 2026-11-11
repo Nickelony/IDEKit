@@ -120,6 +120,9 @@ Nickelony.CodeKit.Text.EscapeRunProbe.Consume(char character) -> bool
 Nickelony.CodeKit.Text.EscapeRunProbe.EscapeRunProbe() -> void
 Nickelony.CodeKit.Text.EscapeRunProbe.EscapeRunProbe(char escapeCharacter) -> void
 Nickelony.CodeKit.Text.EscapeRunProbe.IsEscaped.get -> bool
+Nickelony.CodeKit.Text.ISavedTextSource
+Nickelony.CodeKit.Text.ISavedTextSource.SavedText.get -> Nickelony.CodeKit.Text.ITextSnapshot?
+Nickelony.CodeKit.Text.ISavedTextSource.SavedTextChanged -> System.EventHandler?
 Nickelony.CodeKit.Text.ITextCharSource
 Nickelony.CodeKit.Text.ITextCharSource.GetCharAt(int offset) -> char
 Nickelony.CodeKit.Text.ITextCharSource.TextLength.get -> int

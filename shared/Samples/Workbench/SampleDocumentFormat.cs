@@ -234,8 +234,7 @@ internal sealed class SampleDocumentFormat
 
 		switch (reloaded)
 		{
-			case { Outcome: DocumentReloadOutcome.Reloaded, Snapshot: { } snapshot }:
-				_operations.MarkWritten(pane.FilePath, snapshot.Content);
+			case { Outcome: DocumentReloadOutcome.Reloaded }:
 				_statusBar.Report($"Reopened {pane.Title} with {name}");
 				break;
 

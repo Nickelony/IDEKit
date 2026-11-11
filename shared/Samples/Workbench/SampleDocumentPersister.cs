@@ -29,7 +29,6 @@ internal sealed class SampleDocumentPersister
 		_settingsPath = settingsPath;
 
 		documents.DiskTextApplied += (_, e) => ApplyDiskText(e.Path, e.Text);
-		documents.EditorTextWritten += (_, e) => MarkWritten(e.Path, e.Text);
 	}
 
 	/// <summary>
@@ -103,9 +102,6 @@ internal sealed class SampleDocumentPersister
 
 		string text = written.Content;
 
-		foreach (SamplePane view in _tabs.Panes.Showing(pane.FilePath))
-			view.Session.LineStatus.MarkSaved(text);
-
 		if (SampleDocuments.PathComparer.Equals(pane.FilePath, _settingsPath) && SampleSettings.FromJson(text) is { } settings)
 		{
 			_tabs.ApplySettings(settings);
@@ -144,9 +140,6 @@ internal sealed class SampleDocumentPersister
 		}
 
 		_tabs.FollowRenamedDocument(written.DocumentKey);
-
-		foreach (SamplePane view in _tabs.Panes.Where(view => view.View.DocumentKey == written.DocumentKey))
-			view.Session.LineStatus.MarkSaved(written.Content);
 
 		_statusBar.Report($"Saved {title} as {newName}");
 		_statusBar.NotifyFormatChanged();
@@ -336,14 +329,6 @@ internal sealed class SampleDocumentPersister
 			: $"{outcome} ({failure.Code})";
 	}
 
-	/// <summary>Makes the text of a file the baseline of the change markers of every tab that shows it, unless the user typed meanwhile.</summary>
-	internal void MarkWritten(string path, string text)
-	{
-		// The editor text is on disk now, so it is the new baseline of the change markers unless the user typed meanwhile.
-		foreach (SamplePane pane in _tabs.Panes.Showing(path).Where(pane => !_tabs.IsStopped && pane.Editor.Text == text))
-			pane.Session.LineStatus.MarkSaved(text);
-	}
-
 	// Answers why the tab stays open, or null when it closed, so a caller chooses how the reason reaches the user.
 	private async Task<string?> CloseCoreAsync(SamplePane pane)
 	{
@@ -396,9 +381,6 @@ internal sealed class SampleDocumentPersister
 			_statusBar.Report($"{pane.Title} changed on disk; the editor kept the text typed meanwhile");
 			return;
 		}
-
-		foreach (SamplePane view in _tabs.Panes.Showing(path))
-			view.Session.LineStatus.MarkSaved(text);
 
 		_statusBar.Report($"{pane.Title} changed on disk and was reloaded");
 		_statusBar.NotifyFormatChanged();

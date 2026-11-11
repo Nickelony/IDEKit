@@ -481,13 +481,16 @@ internal sealed class SampleTabs
 			logger: _logger
 		);
 
-		session.LineStatus.Bind(path, editor.Text);
+		session.LineStatus.Bind(path);
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);
 
 		var view = new EditorDocumentView($"{path} #{++_viewCount}", editor, s_publishDelay);
 		var pane = new SamplePane(editor, session, view, instance);
+
+		// The change markers compare the editor with the text the store saved, so no save, reload or rename sets a baseline by hand.
+		session.LineStatus.Follow(view);
 
 		// The coordinator moves the view while a rename runs, so the pane follows once the rename is done.
 		view.DocumentRenamed += (_, _) => _dispatcher.Post(() => FollowRename(pane));

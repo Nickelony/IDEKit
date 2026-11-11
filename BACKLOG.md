@@ -1017,17 +1017,6 @@ both sample heads decides first whether moving the pointer onto the popup counts
 Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
 closes once the pointer leaves both, and a test pins each default.
 
-### EDITOR-143 - The unsaved-changes tracker follows the saved text of a document snapshot
-**P4 · feature**
-
-`SampleDocumentPersister` sets the baseline of the change markers by hand: it calls `SampleLineStatus.MarkSaved`, which calls
-`UnsavedChangesTracker.SetBaseline`, after each save and each reopen, and from the `DiskTextApplied` and `EditorTextWritten`
-events of `SampleDocuments`, which tell the editors when disk text replaced theirs. Every host that shows change markers
-writes the same wiring. Add a way for the tracker to follow the saved text of a document snapshot, and use it in the sample.
-It adds a public member of the editor bindings, so it waits for a change of the public surface. Additive.
-
-Done when a test pins the tracker following the saved text of a document snapshot, and the sample sets no baseline by hand.
-
 ### EDITOR-144 - The placeholder text of a Markdown image is an option
 **P4 · feature**
 

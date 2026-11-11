@@ -208,8 +208,12 @@ edits mark nothing, and a final line terminator is part of the comparison, so ad
 trailing empty line. Line terminators are normalized before comparison, so CRLF, LF, and lone CR compare
 equal.
 
-A host records the baseline after a load or save with `UnsavedChangesTracker.SetBaseline`. A different
-source can render other kinds of change markers, such as git diff lines; the tracker follows the document
+A host records the baseline after a load or save with `UnsavedChangesTracker.SetBaseline`, or lets the tracker
+follow an `ISavedTextSource` with `Follow`: the tracker takes the saved text of the source as the baseline now and each
+time the source reports a new one. A document view that derives from `DocumentTextViewBase` is such a source. It reports
+the text of each snapshot it synchronizes to that has no unsaved changes, so a save, a reload from disk and a rename move
+the baseline without a call from the host; a view opened on a document that already has unsaved changes has no saved
+text until the next save. A different source can render other kinds of change markers, such as git diff lines; the tracker follows the document
 its provider returns, reattaching when the provider returns a different one.
 
 Because the tracker implements `IChangeNotificationSource`, an attached margin invalidates itself after

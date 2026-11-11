@@ -204,6 +204,8 @@ Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.OpenAsync(Nickelony.CodeK
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.PublishPendingEditsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.RefreshAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult!>
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReleaseDeleteLeaseAsync() -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.SavedText.get -> Nickelony.CodeKit.Text.ITextSnapshot?
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.SavedTextChanged -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.TakeStoreText() -> void
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ViewId.get -> string!
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome

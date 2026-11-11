@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Editor.Bookmarks;
 #if AVALONIAEDIT
 using AvaloniaEdit;
@@ -49,15 +50,15 @@ internal sealed class SampleLineStatus : IDisposable
 	/// <summary>The one-based numbers of the bookmarked lines.</summary>
 	internal IReadOnlyList<int> BookmarkedLines => _bookmarks.GetMarkedLineNumbers();
 
-	/// <summary>
-	/// Binds the trackers to a file that has been loaded or saved: its text becomes the baseline and the store restores the bookmarks.
-	/// </summary>
-	internal void Bind(string filePath, string savedText)
+	/// <summary>Binds the trackers to a file that has been loaded: the store restores its bookmarks.</summary>
+	internal void Bind(string filePath)
 	{
 		_filePath = filePath;
-		_unsavedChanges.SetBaseline(savedText);
 		_bookmarks.RestoreFrom(_store, SampleDocuments.UriOf(filePath));
 	}
+
+	/// <summary>Makes the change markers compare the editor text with the saved text of a view, which follows the store.</summary>
+	internal void Follow(ISavedTextSource view) => _unsavedChanges.Follow(view);
 
 	/// <summary>Gives the bookmark icons and the change markers the colors of the theme.</summary>
 	internal void ApplyTheme(SampleTheme theme)
@@ -73,9 +74,6 @@ internal sealed class SampleLineStatus : IDisposable
 	/// The store moves the stored bookmarks of the old path when the rename happens, which the explorer entries do for every document, open or not.
 	/// </remarks>
 	internal void FollowRename(string newFilePath) => _filePath = newFilePath;
-
-	/// <summary>Makes the text the new baseline after a save.</summary>
-	internal void MarkSaved(string savedText) => _unsavedChanges.SetBaseline(savedText);
 
 	/// <summary>Toggles the bookmark of the line at the offset.</summary>
 	internal void ToggleBookmark(int offset) => _bookmarks.ToggleBookmark(offset);

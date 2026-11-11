@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// each call as a synchronous one. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable outcome
 /// of the call, with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
 /// </remarks>
-public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, IDisposable
+public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, ISavedTextSource, IDisposable
 {
 	private const string NoDocumentMessage = "The view has no open document.";
 
@@ -27,6 +27,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	private readonly DeleteLeaseCounter _leases;
 
 	private DocumentSnapshot? _synchronized;
+	private long _savedPersistedVersion;
 	private bool _wasDirty;
 
 	// The text the view synchronized before the conflicting change, against which the typed change is measured until the conflict ends.
@@ -66,6 +67,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <summary>Raised after <see cref="IsDirty"/> changed, so a tab can show whether the document has unsaved changes.</summary>
 	public event EventHandler? DirtyChanged;
 
+	/// <inheritdoc/>
+	public event EventHandler? SavedTextChanged;
+
 	/// <summary>
 	/// Raised after <see cref="HasConflict"/> changed, so the host can offer <see cref="KeepViewText"/> and <see cref="TakeStoreText"/>.
 	/// </summary>
@@ -83,6 +87,15 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	public string ViewId { get; }
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The text is that of the last snapshot the view synchronized to that had no unsaved changes, because the store's snapshot holds
+	/// the current text of the document. A view opened on a document with unsaved changes has no saved text until a snapshot without them arrives,
+	/// such as the one of the next save. <see cref="SavedTextChanged"/> follows the first such snapshot and each one with a newer persisted version,
+	/// which a save, a reload from disk and a rename produce.
+	/// </remarks>
+	public ITextSnapshot? SavedText { get; private set; }
 
 	/// <inheritdoc/>
 	public DocumentKey? DocumentKey => _synchronized?.DocumentKey;
@@ -600,6 +613,19 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		SynchronizedText = snapshot.Content;
 
 		RaiseDirtyChanged();
+		FollowSavedText(snapshot);
+	}
+
+	// A snapshot without unsaved changes holds the text of the file, and a new persisted version means the file was written or read again.
+	private void FollowSavedText(DocumentSnapshot snapshot)
+	{
+		if (snapshot.IsDirty || (SavedText is not null && snapshot.PersistedVersion == _savedPersistedVersion))
+			return;
+
+		SavedText = snapshot.Text;
+		_savedPersistedVersion = snapshot.PersistedVersion;
+
+		SavedTextChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private void RaiseDirtyChanged()

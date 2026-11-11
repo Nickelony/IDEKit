@@ -27,11 +27,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 /// in the current document are returned. <see cref="SetBaseline"/> may run on any thread and raises <see cref="Changed"/> on the calling thread,
 /// while <see cref="GetMarkedLineNumbers"/> reads the document and must run on the document's owner thread. The tracker subscribes
 /// to a document on the first <see cref="GetMarkedLineNumbers"/> call that reads it, so edits made before that call raise no <see cref="Changed"/>.
-/// Disposal is optional and releases the document subscription and the maintained line view; after disposal the read returns an empty list
-/// and <see cref="SetBaseline"/> throws <see cref="ObjectDisposedException"/>.
+/// <see cref="Follow"/> sets the baseline from the saved text of a source instead of by hand. Disposal is optional and releases
+/// the source and document subscriptions and the maintained line view; after disposal the read returns an empty list and <see cref="SetBaseline"/>
+/// throws <see cref="ObjectDisposedException"/>.
 /// </remarks>
 public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificationSource, IDisposable
 {
+	private ISavedTextSource? _savedTextSource;
+
 	private readonly Func<TextDocument?> _documentProvider;
 
 	private string[] _baselineLines = [];
@@ -111,6 +114,29 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
+	/// <summary>Makes the saved text of a source the baseline, now and each time the source reports a new saved text.</summary>
+	/// <param name="source">The source whose saved text the baseline follows, such as a document view that follows the store.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The tracker is disposed.</exception>
+	/// <remarks>
+	/// The tracker follows one source: a call replaces the source it followed before. A source with no saved text leaves the baseline
+	/// as it is, and <see cref="SetBaseline"/> still sets one by hand. The baseline changes on the thread that raises the source's event, so a source
+	/// that raises it off the thread of the document makes <see cref="Changed"/> fire there.
+	/// </remarks>
+	public void Follow(ISavedTextSource source)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+		if (_savedTextSource is { } previous)
+			previous.SavedTextChanged -= HandleSavedTextChanged;
+
+		_savedTextSource = source;
+		source.SavedTextChanged += HandleSavedTextChanged;
+
+		ApplySavedText(source);
+	}
+
 	/// <summary>Returns the current document line numbers inserted or modified relative to the baseline.</summary>
 	/// <remarks>
 	/// Only lines present in the current document are returned, so deletion-only changes produce no marked line and an empty baseline
@@ -148,6 +174,12 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 		_isDisposed = true;
 
+		if (_savedTextSource is not null)
+		{
+			_savedTextSource.SavedTextChanged -= HandleSavedTextChanged;
+			_savedTextSource = null;
+		}
+
 		if (_trackedDocument is not null)
 		{
 			_trackedDocument.Changed -= HandleDocumentChanged;
@@ -158,6 +190,18 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 		_documentLines.Clear();
 		_markedLinesCache.Invalidate();
+	}
+
+	private void HandleSavedTextChanged(object? sender, EventArgs e)
+	{
+		if (!_isDisposed && sender is ISavedTextSource source)
+			ApplySavedText(source);
+	}
+
+	private void ApplySavedText(ISavedTextSource source)
+	{
+		if (source.SavedText is { } saved)
+			SetBaseline(saved.GetText(0, saved.TextLength));
 	}
 
 	private IReadOnlyList<int> CollectMarkedLineNumbers(TextDocument document)

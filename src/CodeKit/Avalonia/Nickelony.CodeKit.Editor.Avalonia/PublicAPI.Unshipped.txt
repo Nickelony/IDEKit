@@ -146,6 +146,7 @@ Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.SetNotifyingSo
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.Follow(Nickelony.CodeKit.Text.ISavedTextSource! source) -> void
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.SetBaseline(string! content) -> void
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.UnsavedChangesTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! documentProvider) -> void

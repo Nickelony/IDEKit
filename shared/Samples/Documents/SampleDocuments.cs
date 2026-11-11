@@ -117,9 +117,6 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Raised on the UI thread with the path and the text of a file whose change on disk replaced the editor text.</summary>
 	internal event EventHandler<DiskTextAppliedEventArgs>? DiskTextApplied;
 
-	/// <summary>Raised on the UI thread with the path and the text of a file that the editor text replaced on disk.</summary>
-	internal event EventHandler<EditorTextWrittenEventArgs>? EditorTextWritten;
-
 	/// <summary>Raised on the UI thread with a one-line message about a change on disk that the sample handled.</summary>
 	internal event EventHandler<StatusChangedEventArgs>? StatusChanged;
 
@@ -524,12 +521,6 @@ internal sealed class SampleDocuments : IAsyncDisposable
 					await ReportAsync(
 						$"{name} changed on disk while it had unsaved edits; the editor text replaced the file: {resolved?.Outcome.ToString() ?? "blocked"}"
 					);
-
-					if (resolved is { Outcome: DocumentConflictResolutionOutcome.ResolvedWithLogical, Snapshot: { } written })
-					{
-						string text = written.Content;
-						_runOnUiThread(() => EditorTextWritten?.Invoke(this, new EditorTextWrittenEventArgs(PathOf(written.DocumentUri), text)));
-					}
 
 					return resolved;
 				},

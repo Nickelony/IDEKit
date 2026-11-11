@@ -146,6 +146,7 @@ Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.SetNotifyingSource(
 Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker
 Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.Follow(Nickelony.CodeKit.Text.ISavedTextSource! source) -> void
 Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.SetBaseline(string! content) -> void
 Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.UnsavedChangesTracker(System.Func<ICSharpCode.AvalonEdit.Document.TextDocument?>! documentProvider) -> void
