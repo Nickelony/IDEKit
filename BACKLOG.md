@@ -549,19 +549,6 @@ edit that overlaps nothing can still be stale in meaning, such as a rename. Addi
 Done when a formatting answer that arrives after typing on another line applies at the right offsets, one that
 overlaps the typing is refused as today, and tests cover the boundaries.
 
-### CORE-34 - Duplicate, move, join and delete lines
-**P3 · feature**
-
-`CodeKit.Editor` plans comments, indentation and auto-closing, but has no line commands, so a host writes its
-own duplicate, move, join and delete lines. Add them as planners over `ITextSnapshot`, `EditorSelection` and
-`PreparedTextEdits`, applied through the existing edit applier, with a move that steps over a folded range as
-one line. Passenger's `TextEditing` plans the same commands as pure functions of a snapshot and a selection,
-with a folded-range list for the move; the logic transfers, and its multi-caret selection type does not.
-Additive.
-
-Done when each command has a planner, and tests cover a selection across lines, the first and last line, and a
-fold.
-
 ### CORE-35 - Read `.editorconfig` for a file
 **P4 · feature · trigger-gated**
 

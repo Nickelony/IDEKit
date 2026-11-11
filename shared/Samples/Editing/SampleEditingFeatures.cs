@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.Editor.Scanning;
 #if AVALONIAEDIT
 using Avalonia.Input;
@@ -11,12 +12,14 @@ using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.Comments;
 using Nickelony.CodeKit.Editor.Avalonia.Formatting;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
+using Nickelony.CodeKit.Editor.Avalonia.LineEditing;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Comments;
 using Nickelony.CodeKit.Editor.Wpf.Formatting;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
+using Nickelony.CodeKit.Editor.Wpf.LineEditing;
 #endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
@@ -115,6 +118,10 @@ internal sealed class SampleEditingFeatures
 
 	/// <summary>Comments the selected lines, or uncomments them when every one is already commented.</summary>
 	internal void ToggleLineComment() => _lineComments.ApplyEdit(_editor, _comments, LineCommentActionKind.Toggle);
+
+	/// <summary>Duplicates, moves, joins or deletes the lines of the selection as one undo step; a collapsed fold counts as one line.</summary>
+	/// <returns>Whether the text changed.</returns>
+	internal bool EditLines(LineEditKind kind) => _editor.ApplyLineEdit(kind);
 
 	/// <summary>Trims the trailing whitespace of every line as one undo step.</summary>
 	internal void TrimTrailingWhitespace() => _formatting.FormatDocument(_editor, TrimTrailingWhitespaceFormatter.Instance);

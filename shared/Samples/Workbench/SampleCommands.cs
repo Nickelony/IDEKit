@@ -1,5 +1,6 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
@@ -558,6 +559,55 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Edit",
 				run: _edits.FormatDocumentAsync,
 				description: "Formats a document with the formatting provider of its language, and answers the document after the change. A language with no provider has its trailing whitespace trimmed instead. A formatting that applied no edit because the document changed meanwhile, or because the edits conflict, is unavailable."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.DuplicateLinesUp,
+				caption: "Duplicate lines _up",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DuplicateUp, "Nothing to duplicate"),
+				description: "Copies the lines of the selection, or the caret line, above themselves as one undo step, and answers the document after the change. A collapsed fold counts as one line.",
+				beginsGroup: true
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.DuplicateLinesDown,
+				caption: "Duplicate lines _down",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DuplicateDown, "Nothing to duplicate"),
+				description: "Copies the lines of the selection, or the caret line, below themselves as one undo step, and answers the document after the change. A collapsed fold counts as one line."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.MoveLinesUp,
+				caption: "Move lines u_p",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.MoveUp, "The lines are already at the top"),
+				description: "Swaps the lines of the selection, or the caret line, with the line above as one undo step, and answers the document after the change. A collapsed fold counts as one line."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.MoveLinesDown,
+				caption: "Move lines dow_n",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.MoveDown, "The lines are already at the bottom"),
+				description: "Swaps the lines of the selection, or the caret line, with the line below as one undo step, and answers the document after the change. A collapsed fold counts as one line."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.JoinLines,
+				caption: "_Join lines",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.Join, "There is no next line to join"),
+				description: "Joins the lines of the selection, or the caret line with the next line, into one line as one undo step, and answers the document after the change. A joined line loses its indentation and a single space separates the parts."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.DeleteLines,
+				caption: "Delete _line",
+				menu: "_Edit",
+				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.Delete, "There is no line to delete"),
+				description: "Deletes the lines of the selection, or the caret line, with their line breaks as one undo step, and answers the document after the change. A collapsed fold counts as one line."
 			),
 
 			Command<DocumentArguments, ChangedDocument>(

@@ -90,6 +90,7 @@ Nickelony.CodeKit.Editor.Wpf.Indentation.PolicyIndentationStrategy.IndentLine(IC
 Nickelony.CodeKit.Editor.Wpf.Indentation.PolicyIndentationStrategy.IndentLines(ICSharpCode.AvalonEdit.Document.TextDocument! document, int beginLine, int endLine) -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.PolicyIndentationStrategy.PolicyIndentationStrategy(ICSharpCode.AvalonEdit.TextEditorOptions! options, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy! policy, System.Func<ICSharpCode.AvalonEdit.Document.TextDocument!, ICSharpCode.AvalonEdit.Document.DocumentLine!, bool>? shouldUseSmartIndent = null) -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions
+Nickelony.CodeKit.Editor.Wpf.LineEditing.TextEditorLineEditingExtensions
 Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin
 Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.ChangeMarkerMargin(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! markerSource) -> void
 Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.MarkerBrush.get -> System.Windows.Media.Brush!
@@ -226,6 +227,7 @@ static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ConvertIndentationToTabs(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.DetectIndentation(this ICSharpCode.AvalonEdit.TextEditor! textEditor, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ResizeIndentation(this ICSharpCode.AvalonEdit.TextEditor! textEditor, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Wpf.LineEditing.TextEditorLineEditingExtensions.ApplyLineEdit(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.LineEditing.LineEditKind kind, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.SampleMarkerBrush.get -> System.Windows.Media.Brush!
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DesignFontSize.get -> double
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool

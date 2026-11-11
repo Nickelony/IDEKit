@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Toolkit.Commands;
 
@@ -98,6 +99,16 @@ internal sealed class SampleEdits
 			throw new CommandUnavailableException(reason);
 
 		pane.Session.Editing.ToggleLineComment();
+
+		return await PublishChangeAsync(pane);
+	}
+
+	internal async Task<ChangedDocument> EditLinesAsync(DocumentArguments arguments, LineEditKind kind, string unchanged)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (!pane.Session.Editing.EditLines(kind))
+			_statusBar.Report(unchanged);
 
 		return await PublishChangeAsync(pane);
 	}

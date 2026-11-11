@@ -25,6 +25,19 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void LineEditingVocabularyValues_AreStable()
+	{
+		AssertPinnedValues(
+			(LineEditKind.DuplicateUp, 0),
+			(LineEditKind.DuplicateDown, 1),
+			(LineEditKind.MoveUp, 2),
+			(LineEditKind.MoveDown, 3),
+			(LineEditKind.Join, 4),
+			(LineEditKind.Delete, 5)
+		);
+	}
+
+	[TestMethod]
 	public void IndentationVocabularyValues_AreStable()
 	{
 		AssertPinnedValues(

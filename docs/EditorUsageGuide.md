@@ -28,6 +28,7 @@ global using Nickelony.CodeKit.Editor.AutoClosing;
 global using Nickelony.CodeKit.Editor.Bookmarks;
 global using Nickelony.CodeKit.Editor.Highlighting;
 global using Nickelony.CodeKit.Editor.Indentation;
+global using Nickelony.CodeKit.Editor.LineEditing;
 global using Nickelony.CodeKit.Editor.LineStatus;
 global using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 global using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
@@ -35,6 +36,7 @@ global using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 global using Nickelony.CodeKit.Editor.Wpf.Editing;
 global using Nickelony.CodeKit.Editor.Wpf.Highlighting;
 global using Nickelony.CodeKit.Editor.Wpf.Indentation;
+global using Nickelony.CodeKit.Editor.Wpf.LineEditing;
 global using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 global using Nickelony.CodeKit.Text.Editing;
 ```
@@ -347,6 +349,24 @@ editor.TextArea.TextView.BackgroundRenderers.Add(guides);
   for example with `TextView.Redraw()`, because a new pen does not redraw by itself. An `EditorVisualPalette`
   assigns the pen of a theme in one call.
 - The guides draw in the background layer, so the text and the selection cover them.
+
+## Line commands
+
+`ApplyLineEdit` duplicates, moves, joins or deletes the lines of the editor's selection:
+
+```csharp
+editor.ApplyLineEdit(LineEditKind.MoveDown);
+```
+
+- The command is one undo step, and it returns `false`, with the document and the undo stack untouched, when it
+  changes nothing, for example a move above the first line.
+- A collapsed fold of the editor's `FoldingManager` counts as one line, so a move steps over it and a delete takes
+  it whole.
+- The caret and the selection come back as the [planner](EditorGuide.md#line-commands) placed them, and the view
+  scrolls to the caret. Bind the commands to keys through the host's key bindings; the samples use Alt+Up and
+  Alt+Down to move, Shift+Alt+Up and Shift+Alt+Down to duplicate, Ctrl+J to join and Ctrl+Shift+K to delete.
+- An optional `ITextEditTarget` routes the edit through a host-owned target that holds the same content as the editor
+  and applies the edit before it returns.
 
 ## Line terminators
 

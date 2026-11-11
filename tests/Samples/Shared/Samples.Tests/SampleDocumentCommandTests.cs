@@ -483,6 +483,45 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task TheLineCommands_ChangeTheLinesOfTheCaretAndAnswerTheDocument()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+				var arguments = new DocumentArguments(pane.FilePath);
+
+				pane.Editor.Text = "a\nb\nc";
+				pane.Editor.CaretOffset = 2;
+
+				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.MoveLinesDown, arguments));
+				Assert.AreEqual("a\nc\nb", pane.Editor.Text);
+
+				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.MoveLinesUp, arguments));
+				Assert.AreEqual("a\nb\nc", pane.Editor.Text);
+
+				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.DuplicateLinesDown, arguments));
+				Assert.AreEqual("a\nb\nb\nc", pane.Editor.Text);
+
+				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.DuplicateLinesUp, arguments));
+				Assert.AreEqual("a\nb\nb\nb\nc", pane.Editor.Text);
+
+				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.DeleteLines, arguments));
+				Assert.AreEqual("a\nb\nb\nc", pane.Editor.Text);
+
+				pane.Editor.CaretOffset = 0;
+
+				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.JoinLines, arguments));
+				Assert.AreEqual("a b\nb\nc", pane.Editor.Text);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ConvertIndentationToTabs_AnswersTheDocumentAfterTheChange()
 	{
 		using var directory = new TemporaryDirectory("sample-");

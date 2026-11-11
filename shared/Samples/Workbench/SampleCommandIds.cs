@@ -18,6 +18,12 @@ internal static class SampleCommandIds
 	internal const string CodeActions = "edit.codeActions";
 	internal const string ToggleComment = "edit.toggleComment";
 	internal const string TrimWhitespace = "edit.trimWhitespace";
+	internal const string DuplicateLinesUp = "edit.duplicateLinesUp";
+	internal const string DuplicateLinesDown = "edit.duplicateLinesDown";
+	internal const string MoveLinesUp = "edit.moveLinesUp";
+	internal const string MoveLinesDown = "edit.moveLinesDown";
+	internal const string JoinLines = "edit.joinLines";
+	internal const string DeleteLines = "edit.deleteLines";
 	internal const string Format = "edit.format";
 	internal const string ConvertIndentationToSpaces = "edit.convertIndentationToSpaces";
 	internal const string ConvertIndentationToTabs = "edit.convertIndentationToTabs";

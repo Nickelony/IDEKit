@@ -5,6 +5,7 @@ global using Nickelony.CodeKit.Editor.FindReplace;
 global using Nickelony.CodeKit.Editor.Formatting;
 global using Nickelony.CodeKit.Editor.Highlighting;
 global using Nickelony.CodeKit.Editor.Indentation;
+global using Nickelony.CodeKit.Editor.LineEditing;
 global using Nickelony.CodeKit.Editor.LineStatus;
 global using Nickelony.CodeKit.Editor.Media;
 global using Nickelony.CodeKit.Editor.Navigation;

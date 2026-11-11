@@ -90,6 +90,7 @@ Nickelony.CodeKit.Editor.Avalonia.Indentation.PolicyIndentationStrategy.IndentLi
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PolicyIndentationStrategy.IndentLines(AvaloniaEdit.Document.TextDocument! document, int beginLine, int endLine) -> void
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PolicyIndentationStrategy.PolicyIndentationStrategy(AvaloniaEdit.TextEditorOptions! options, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy! policy, System.Func<AvaloniaEdit.Document.TextDocument!, AvaloniaEdit.Document.DocumentLine!, bool>? shouldUseSmartIndent = null) -> void
 Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtensions
+Nickelony.CodeKit.Editor.Avalonia.LineEditing.TextEditorLineEditingExtensions
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin.ChangeMarkerMargin(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! markerSource) -> void
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin.MarkerBrush.get -> Avalonia.Media.IBrush!
@@ -226,6 +227,7 @@ static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtens
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtensions.ConvertIndentationToTabs(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtensions.DetectIndentation(this AvaloniaEdit.TextEditor! textEditor, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 static Nickelony.CodeKit.Editor.Avalonia.Indentation.TextEditorIndentationExtensions.ResizeIndentation(this AvaloniaEdit.TextEditor! textEditor, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.LineEditing.TextEditorLineEditingExtensions.ApplyLineEdit(this AvaloniaEdit.TextEditor! textEditor, Nickelony.CodeKit.Editor.LineEditing.LineEditKind kind, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin.SampleMarkerBrush.get -> Avalonia.Media.IBrush!
 static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DesignFontSize.get -> double
 static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool

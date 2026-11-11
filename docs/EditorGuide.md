@@ -180,6 +180,26 @@ indentation, as the [editor conventions](#editor-conventions) state.
 - A line pair that aligns after a comma does not vote unless the default is spaces of that size, because the
   alignment says nothing about the size of a level.
 
+## Line commands
+
+`LineEditPlanner.TryPlan` plans the duplicate, move, join and delete line commands over a snapshot, the selection
+and the collapsed fold ranges, and returns the edits with the caret and the selection to apply after them.
+
+- **A command acts on the lines the selection touches.** A selection that ends at the start of a line leaves that
+  line out, and a collapsed selection acts on the caret's line.
+- **A collapsed fold counts as one line.** `LineEditRequest.FoldedRanges` names the folds; a block that reaches
+  into one takes the whole fold, and a move steps over a whole fold.
+- **A move keeps the block's text in place.** The planner deletes the stepped-over line and inserts it on the other
+  side, so the block keeps its own anchors, and a text that ends without a terminator still does.
+- **A copy takes the terminator of the block's last line**, otherwise the nearest earlier one, otherwise
+  `Environment.NewLine`.
+- **A join drops the indentation of the joined line and adds one space** unless a side is empty or the left side
+  ends with whitespace. A line of whitespace only joins as nothing, and the caret lands on the last junction.
+- **A delete keeps the column.** The caret goes to the line that took the block's place, at the same column or at
+  its end; a block that ends the text takes the terminator before it, so no empty last line remains.
+- **A command that changes nothing reports `false`.** That covers a move above the first line or below the last, a
+  join on the last line and a delete in an empty text.
+
 ## Bookmarks
 
 `IBookmarkStore` persists the one-based line numbers of bookmarks, which a bookmark model otherwise keeps in

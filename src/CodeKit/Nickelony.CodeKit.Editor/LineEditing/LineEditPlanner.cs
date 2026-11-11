@@ -1,0 +1,353 @@
+using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
+
+namespace Nickelony.CodeKit.Editor.LineEditing;
+
+/// <summary>Plans the line commands: duplicate, move, join and delete lines.</summary>
+/// <remarks>
+/// <para>
+/// The planner is stateless and engine-free: a binding captures its document into a snapshot, calls <see cref="TryPlan"/>, prepares the edits
+/// against the snapshot and applies them as one undo step. The commands act on the lines the selection touches: a non-empty selection that ends
+/// at the start of a line excludes that line, and a collapsed selection acts on the caret's line.
+/// </para>
+/// <para>
+/// A copy takes the terminator of the block's last line, otherwise the nearest earlier terminator, otherwise <see cref="Environment.NewLine"/>.
+/// A move or a join never changes the number of terminators, so a text without a final terminator stays without one.
+/// </para>
+/// </remarks>
+public static class LineEditPlanner
+{
+	/// <summary>Tries to plan a line command.</summary>
+	/// <param name="request">The command and the text it acts on.</param>
+	/// <param name="plan">
+	/// The planned edits and selection when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the command changes the text; otherwise, <see langword="false"/>, for example for a move above the first line,
+	/// a move below the last line, a join on the last line, or a delete in an empty text.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><see cref="LineEditRequest.Snapshot"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException"><see cref="LineEditRequest.Kind"/> is not a member of <see cref="LineEditKind"/>.</exception>
+	/// <remarks>
+	/// A move deletes the line it steps over and inserts it on the other side of the block, so the block keeps its own text.
+	/// The caret and the selection keep their place in the block, except after a join, which collapses them to the last junction, and after a delete,
+	/// which places the caret on the line that took the block's place, in the same column when the line is long enough.
+	/// </remarks>
+	public static bool TryPlan(in LineEditRequest request, out LineEditPlan plan)
+	{
+		ITextSnapshot snapshot = request.Snapshot;
+		ArgumentNullException.ThrowIfNull(snapshot);
+
+		if (!Enum.IsDefined(request.Kind))
+			throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command is not a member of LineEditKind.");
+
+		var context = new PlanContext(snapshot, request.Selection, request.FoldedRanges);
+
+		LineEditPlan? planned = request.Kind switch
+		{
+			LineEditKind.DuplicateUp => context.DuplicateUp(),
+			LineEditKind.DuplicateDown => context.DuplicateDown(),
+			LineEditKind.MoveUp => context.MoveUp(),
+			LineEditKind.MoveDown => context.MoveDown(),
+			LineEditKind.Join => context.Join(),
+			_ => context.Delete(),
+		};
+
+		plan = planned ?? default;
+
+		return planned is not null;
+	}
+
+	private sealed class PlanContext
+	{
+		private readonly ITextSnapshot _snapshot;
+		private readonly EditorSelection _selection;
+		private readonly List<(int First, int Last)> _folds;
+
+		private readonly int _firstLine;
+		private readonly int _lastLine;
+
+		internal PlanContext(ITextSnapshot snapshot, EditorSelection selection, IReadOnlyList<TextRange>? foldedRanges)
+		{
+			_snapshot = snapshot;
+
+			int length = snapshot.TextLength;
+			int caret = Math.Clamp(selection.CaretOffset, 0, length);
+			int start = Math.Clamp(selection.Selection.Offset, 0, length);
+			int end = Math.Clamp(selection.Selection.EndOffset, start, length);
+
+			if (start == end)
+				start = end = caret;
+
+			_selection = new EditorSelection(caret, TextRange.FromBounds(start, end));
+			_folds = MapFolds(snapshot, foldedRanges);
+
+			int firstLine = snapshot.GetLineByOffset(start).LineNumber;
+			ITextLine endLine = snapshot.GetLineByOffset(end);
+			int lastLine = endLine.LineNumber;
+
+			// A non-collapsed selection that ends at the start of a line does not include that line.
+			if (lastLine > firstLine && endLine.Offset == end)
+				lastLine--;
+
+			(_firstLine, _lastLine) = ExpandOverFolds(firstLine, lastLine);
+		}
+
+		internal LineEditPlan? DuplicateUp()
+		{
+			string copy = BlockText() + TerminatorAtOrBefore(_lastLine);
+			return new LineEditPlan([Insert(LineStart(_firstLine), copy)], _selection);
+		}
+
+		internal LineEditPlan? DuplicateDown()
+		{
+			string copy = TerminatorAtOrBefore(_lastLine) + BlockText();
+			return new LineEditPlan([Insert(LineEnd(_lastLine), copy)], Shift(_selection, copy.Length));
+		}
+
+		internal LineEditPlan? MoveUp()
+		{
+			if (_firstLine == 1)
+				return null;
+
+			int stepFirst = _firstLine - 1;
+
+			while (FindFold(stepFirst, startsAbove: true) is { } fold)
+				stepFirst = fold.First;
+
+			int stepStart = LineStart(stepFirst);
+			int blockStart = LineStart(_firstLine);
+			int blockEnd = LineEnd(_lastLine);
+
+			// The stepped-over lines leave with their terminator and return after the block. A block that ends the text has no terminator to
+			// return them behind, so they bring the one they left with.
+			string stepped = _snapshot.GetText(stepStart, blockStart - stepStart);
+			bool blockHasTerminator = LineTerminators.GetTerminatorLength(_snapshot, blockEnd) > 0;
+
+			TextIncrementalEdit insertion;
+
+			if (blockHasTerminator)
+			{
+				insertion = Insert(LineStartAfter(_lastLine), stepped);
+			}
+			else
+			{
+				int terminatorLength = TrailingTerminatorLength(stepped);
+				insertion = Insert(blockEnd, stepped[^terminatorLength..] + stepped[..^terminatorLength]);
+			}
+
+			return new LineEditPlan(
+				[new TextIncrementalEdit(new TextRange(stepStart, blockStart - stepStart), string.Empty), insertion],
+				Shift(_selection, stepStart - blockStart)
+			);
+		}
+
+		internal LineEditPlan? MoveDown()
+		{
+			if (_lastLine >= _snapshot.LineCount)
+				return null;
+
+			int stepLast = _lastLine + 1;
+
+			while (FindFold(stepLast, startsAbove: false) is { } fold)
+				stepLast = fold.Last;
+
+			int blockStart = LineStart(_firstLine);
+			int blockEnd = LineEnd(_lastLine);
+			int stepEnd = LineEnd(stepLast);
+
+			// The stepped-over lines leave with the terminator that separates them from the block and return before the block with it.
+			string stepped = _snapshot.GetText(blockEnd, stepEnd - blockEnd);
+			int terminatorLength = LineTerminators.GetTerminatorLength(_snapshot, blockEnd);
+			string returned = stepped[terminatorLength..] + stepped[..terminatorLength];
+
+			// An empty block leaves nothing between the insertion and the removal, so one replacement carries both.
+			IReadOnlyList<TextIncrementalEdit> edits =
+				blockStart == blockEnd
+					? [new TextIncrementalEdit(TextRange.FromBounds(blockStart, stepEnd), returned)]
+					: [Insert(blockStart, returned), new TextIncrementalEdit(TextRange.FromBounds(blockEnd, stepEnd), string.Empty)];
+
+			return new LineEditPlan(edits, Shift(_selection, stepEnd - blockEnd));
+		}
+
+		internal LineEditPlan? Join()
+		{
+			int lastLine = _lastLine;
+
+			if (_firstLine == lastLine)
+				lastLine++;
+
+			if (lastLine > _snapshot.LineCount)
+				return null;
+
+			var edits = new List<TextIncrementalEdit>(lastLine - _firstLine);
+			ITextLine first = _snapshot.GetLineByNumber(_firstLine);
+
+			string leftText = _snapshot.GetText(first.Offset, first.Length);
+
+			int delta = 0;
+			int caret = first.EndOffset;
+
+			for (int number = _firstLine; number < lastLine; number++)
+			{
+				ITextLine next = _snapshot.GetLineByNumber(number + 1);
+				string nextText = _snapshot.GetText(next.Offset, next.Length);
+				int indentation = LineTextOperations.GetLeadingWhitespaceLength(nextText);
+				bool nextIsBlank = indentation == nextText.Length;
+				int joinStart = LineEnd(number);
+
+				// A line of whitespace only joins as nothing, and a junction next to whitespace or an empty side takes no space of its own.
+				bool takesSpace = !nextIsBlank && leftText.Length > 0 && leftText[^1] is not (' ' or '\t');
+				string separator = takesSpace ? " " : string.Empty;
+				int joinEnd = nextIsBlank ? next.EndOffset : next.Offset + indentation;
+
+				edits.Add(new TextIncrementalEdit(TextRange.FromBounds(joinStart, joinEnd), separator));
+
+				caret = joinStart + delta;
+				delta += separator.Length - (joinEnd - joinStart);
+
+				if (!nextIsBlank)
+					leftText = nextText[indentation..];
+			}
+
+			return new LineEditPlan(edits, new EditorSelection(caret, new TextRange(caret, 0)));
+		}
+
+		internal LineEditPlan? Delete()
+		{
+			int textLength = _snapshot.TextLength;
+
+			if (textLength == 0)
+				return null;
+
+			int column = _selection.CaretOffset - _snapshot.GetLineByOffset(_selection.CaretOffset).Offset;
+
+			TextRange removed;
+			int caret;
+
+			if (_lastLine < _snapshot.LineCount)
+			{
+				// The line below takes the place of the block.
+				removed = TextRange.FromBounds(LineStart(_firstLine), LineStart(_lastLine + 1));
+				caret = removed.Offset + Math.Min(column, _snapshot.GetLineByNumber(_lastLine + 1).Length);
+			}
+			else if (_firstLine > 1)
+			{
+				// A block that ends the text takes the terminator before it along, and the line above becomes the last line.
+				removed = TextRange.FromBounds(LineEnd(_firstLine - 1), LineEnd(_lastLine));
+				caret = LineStart(_firstLine - 1) + Math.Min(column, _snapshot.GetLineByNumber(_firstLine - 1).Length);
+			}
+			else
+			{
+				removed = new TextRange(0, textLength);
+				caret = 0;
+			}
+
+			return new LineEditPlan([new TextIncrementalEdit(removed, string.Empty)], new EditorSelection(caret, new TextRange(caret, 0)));
+		}
+
+		private static EditorSelection Shift(EditorSelection selection, int amount)
+		{
+			return new EditorSelection(
+				selection.CaretOffset + amount,
+				new TextRange(selection.Selection.Offset + amount, selection.Selection.Length)
+			);
+		}
+
+		private static TextIncrementalEdit Insert(int offset, string text) => new(new TextRange(offset, 0), text);
+
+		private static int TrailingTerminatorLength(string text)
+		{
+			if (text.EndsWith("\r\n", StringComparison.Ordinal))
+				return 2;
+
+			return text.Length > 0 && LineTerminators.IsTerminator(text[^1]) ? 1 : 0;
+		}
+
+		private static List<(int First, int Last)> MapFolds(ITextSnapshot snapshot, IReadOnlyList<TextRange>? foldedRanges)
+		{
+			var folds = new List<(int First, int Last)>();
+
+			if (foldedRanges is null)
+				return folds;
+
+			int length = snapshot.TextLength;
+
+			foreach (TextRange range in foldedRanges)
+			{
+				int first = snapshot.GetLineByOffset(Math.Min(range.Offset, length)).LineNumber;
+				int last = snapshot.GetLineByOffset(Math.Min(range.EndOffset, length)).LineNumber;
+
+				if (last > first)
+					folds.Add((first, last));
+			}
+
+			return folds;
+		}
+
+		/// <summary>Widens the lines to take every fold that reaches into them whole.</summary>
+		private (int First, int Last) ExpandOverFolds(int first, int last)
+		{
+			bool changed = true;
+
+			while (changed)
+			{
+				changed = false;
+
+				foreach ((int foldFirst, int foldLast) in _folds)
+				{
+					if (foldFirst > last || foldLast < first || (foldFirst >= first && foldLast <= last))
+						continue;
+
+					first = Math.Min(first, foldFirst);
+					last = Math.Max(last, foldLast);
+					changed = true;
+				}
+			}
+
+			return (first, last);
+		}
+
+		/// <summary>Finds a fold that holds a line the move steps onto and reaches past it, away from the block.</summary>
+		/// <param name="line">The line that the move steps onto.</param>
+		/// <param name="startsAbove"><see langword="true"/> for a fold that starts above the line, otherwise for one that ends below it.</param>
+		private (int First, int Last)? FindFold(int line, bool startsAbove)
+		{
+			foreach ((int first, int last) in _folds)
+			{
+				if (first > line || last < line)
+					continue;
+
+				if (startsAbove ? first < line : last > line)
+					return (first, last);
+			}
+
+			return null;
+		}
+
+		private int LineStart(int number) => _snapshot.GetLineByNumber(number).Offset;
+
+		private int LineEnd(int number) => _snapshot.GetLineByNumber(number).EndOffset;
+
+		private int LineStartAfter(int number) => LineEnd(number) + LineTerminators.GetTerminatorLength(_snapshot, LineEnd(number));
+
+		/// <summary>The text of the block without the terminator of its last line.</summary>
+		private string BlockText() => _snapshot.GetText(LineStart(_firstLine), LineEnd(_lastLine) - LineStart(_firstLine));
+
+		/// <summary>The terminator after a line, or the nearest earlier one, or the platform's.</summary>
+		private string TerminatorAtOrBefore(int number)
+		{
+			for (int line = number; line >= 1; line--)
+			{
+				int end = LineEnd(line);
+				int length = LineTerminators.GetTerminatorLength(_snapshot, end);
+
+				if (length > 0)
+					return _snapshot.GetText(end, length);
+			}
+
+			return Environment.NewLine;
+		}
+	}
+}

@@ -256,6 +256,36 @@ Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.get -> bo
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.init -> void
 Nickelony.CodeKit.Editor.Indentation.LineTextOperations
 Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.Delete = 5 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.DuplicateDown = 1 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.DuplicateUp = 0 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.Join = 4 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.MoveDown = 3 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.MoveUp = 2 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, out Nickelony.CodeKit.Text.Editing.EditorSelection Selection) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Edits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Edits.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Equals(Nickelony.CodeKit.Editor.LineEditing.LineEditPlan other) -> bool
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.LineEditPlan() -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.LineEditPlan(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, Nickelony.CodeKit.Text.Editing.EditorSelection Selection) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Selection.get -> Nickelony.CodeKit.Text.Editing.EditorSelection
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Selection.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlanner
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Text.Editing.EditorSelection Selection, out Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Equals(Nickelony.CodeKit.Editor.LineEditing.LineEditRequest other) -> bool
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FoldedRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>?
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FoldedRanges.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Kind.get -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Kind.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.LineEditRequest() -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.LineEditRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Text.Editing.EditorSelection Selection, Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Selection.get -> Nickelony.CodeKit.Text.Editing.EditorSelection
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Selection.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Snapshot.init -> void
 Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource
 Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations
@@ -412,6 +442,8 @@ override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.ToString()
 override Nickelony.CodeKit.Editor.Indentation.EnterAction.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Media.ArgbColor.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.GetHashCode() -> int
@@ -499,6 +531,11 @@ static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ConvertIndentat
 static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ConvertIndentationToTabs(string! text, int tabSize) -> string!
 static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ExpandTabs(string! text, int tabSize) -> string!
 static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ResizeIndentation(string! text, int currentSize, int newSize) -> string!
+static Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.operator !=(Nickelony.CodeKit.Editor.LineEditing.LineEditPlan left, Nickelony.CodeKit.Editor.LineEditing.LineEditPlan right) -> bool
+static Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.operator ==(Nickelony.CodeKit.Editor.LineEditing.LineEditPlan left, Nickelony.CodeKit.Editor.LineEditing.LineEditPlan right) -> bool
+static Nickelony.CodeKit.Editor.LineEditing.LineEditPlanner.TryPlan(in Nickelony.CodeKit.Editor.LineEditing.LineEditRequest request, out Nickelony.CodeKit.Editor.LineEditing.LineEditPlan plan) -> bool
+static Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.operator !=(Nickelony.CodeKit.Editor.LineEditing.LineEditRequest left, Nickelony.CodeKit.Editor.LineEditing.LineEditRequest right) -> bool
+static Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.operator ==(Nickelony.CodeKit.Editor.LineEditing.LineEditRequest left, Nickelony.CodeKit.Editor.LineEditing.LineEditRequest right) -> bool
 static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations.GetTopWithinLine(double lineHeight, double firstRowHeight, double iconHeight) -> double
 static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations.Place(double boundsLeft, double boundsTop, double boundsWidth, double boundsHeight, double fontScale, double marginWidth) -> Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement
 static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.operator !=(Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement left, Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement right) -> bool
@@ -557,6 +594,10 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.ToString() -> string
+~override Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.ToString() -> string
+~override Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.ToString() -> string
 ~override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Media.ArgbColor.Equals(object obj) -> bool
