@@ -56,6 +56,24 @@ public sealed class TreeListControllerEditingTests
 	}
 
 	[TestMethod]
+	public void BeginRename_OfARowWhoseLabelShowsMoreThanItsName_StartsTheBoxFromTheEditText()
+	{
+		DelegateTreeListSource<FakeNode, string> source = new(getKey: node => node.Name, getRoots: () => [TreeListTestHost.File("util.txt")]);
+
+		using TreeListController<FakeNode, string> controller = new(
+			source,
+			hooks: new TreeListControllerHooks<FakeNode> { DescribeItem = node => new TreeListItemDescriptor("src/" + node.Name) { EditText = node.Name } },
+			editPolicy: _policy
+		);
+
+		controller.SelectRow(0, InputModifiers.None);
+
+		Assert.IsTrue(controller.BeginRename());
+		Assert.AreEqual("util.txt", controller.Edit?.Text);
+		Assert.AreEqual(new NameSelectionRange(0, 4), controller.Edit?.Selection);
+	}
+
+	[TestMethod]
 	public void CycleEditSelection_MovesFromTheStemToTheWholeNameToTheExtension()
 	{
 		using TreeListTestHost host = CreateHost();

@@ -1,9 +1,15 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>What a row shows of an item.</summary>
-/// <param name="Label">The text of the row; the inline edit box starts from it.</param>
+/// <param name="Label">The text of the row; the inline edit box starts from it unless <see cref="EditText"/> says otherwise.</param>
 public sealed record TreeListItemDescriptor(string Label)
 {
+	/// <summary>
+	/// The text the inline edit box starts from, or <see langword="null"/> for <see cref="Label"/>. A row whose label shows more than the name
+	/// that the user renames, such as a compact folder row, sets the name.
+	/// </summary>
+	public string? EditText { get; init; }
+
 	/// <summary>The key of the icon, which the host maps to an image, or <see langword="null"/> for no icon.</summary>
 	public string? IconKey { get; init; }
 

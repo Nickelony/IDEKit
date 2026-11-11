@@ -445,6 +445,8 @@ Nickelony.Toolkit.TreeList.TreeListHit.YFraction.init -> void
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor.<Clone>$() -> Nickelony.Toolkit.TreeList.TreeListItemDescriptor!
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor.Deconstruct(out string! Label) -> void
+Nickelony.Toolkit.TreeList.TreeListItemDescriptor.EditText.get -> string?
+Nickelony.Toolkit.TreeList.TreeListItemDescriptor.EditText.init -> void
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor.Equals(Nickelony.Toolkit.TreeList.TreeListItemDescriptor? other) -> bool
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor.IconKey.get -> string?
 Nickelony.Toolkit.TreeList.TreeListItemDescriptor.IconKey.init -> void

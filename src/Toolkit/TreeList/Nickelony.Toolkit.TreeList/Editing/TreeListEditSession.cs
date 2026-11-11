@@ -70,8 +70,8 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		_parent = node.Parent;
 		_kind = TreeListEditKind.Rename;
 		_isContainer = descriptor.IsContainer || node.IsExpandable;
-		_original = descriptor.Label;
-		_text = descriptor.Label;
+		_original = descriptor.EditText ?? descriptor.Label;
+		_text = _original;
 		_selectionMode = NameSelectionMode.Stem;
 		_issue = null;
 

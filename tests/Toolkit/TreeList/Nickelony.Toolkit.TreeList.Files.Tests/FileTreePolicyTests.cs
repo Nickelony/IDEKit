@@ -35,6 +35,30 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
+	public async Task ARenameOfACompactRow_StartsFromTheNameOfTheDeepestFolderAndRenamesThatFolder()
+	{
+		using FileTreeTestHost host = new(FileTreeSourceOptions.Default);
+		_ = host.Tree.AddFile("src/main/App.cs");
+
+		host.Source.Refresh();
+
+		await host.WaitForRowsAsync("src/main");
+		host.Controller.SelectRow(0, InputModifiers.None);
+
+		Assert.IsTrue(host.Controller.BeginRename());
+		Assert.AreEqual("main", host.Controller.Edit?.Text);
+
+		host.Controller.SetEditText("java");
+
+		Assert.IsNull(host.Controller.Edit?.Issue);
+
+		TreeListEditOutcome outcome = await host.Controller.CommitEditAsync("java");
+
+		Assert.AreEqual(TreeListEditOutcome.Committed, outcome);
+		CollectionAssert.AreEqual(new[] { "src", "src/java", "src/java/App.cs" }, host.Tree.Paths().ToArray());
+	}
+
+	[TestMethod]
 	public void Validate_OfARenameToAnExistingName_ShowsAnIssue()
 	{
 		using FileTreeTestHost host = new();

@@ -24,7 +24,10 @@ public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 	/// <returns>The path of the segment; <see cref="Path"/> for an ordinary row or an index outside the segments.</returns>
 	public string GetSegmentPath(int segmentIndex) => segmentIndex >= 0 && segmentIndex < SegmentPaths.Count ? SegmentPaths[segmentIndex] : Path;
 
-	/// <summary>Describes the item for its row: the name or the folded names, an icon key and the full path as the tooltip.</summary>
+	/// <summary>
+	/// Describes the item for its row: the name or the folded names, an icon key and the full path as the tooltip; a rename of a compact row starts
+	/// from the name of its deepest folder.
+	/// </summary>
 	/// <returns>
 	/// The descriptor; its icon key is <c>folder</c> for a folder, and <c>file</c> followed by the extension for a file, such as <c>file.cs</c>.
 	/// </returns>
@@ -32,6 +35,7 @@ public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 	{
 		return new(SegmentNames.Count > 1 ? string.Join('/', SegmentNames) : Name)
 		{
+			EditText = Name,
 			IconKey = IsDirectory ? "folder" : "file" + System.IO.Path.GetExtension(Name),
 			Tooltip = Path,
 			Segments = SegmentNames.Count > 1 ? SegmentNames : [],

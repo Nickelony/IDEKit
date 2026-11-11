@@ -77,7 +77,8 @@ An `ITreeListEditPolicy<TItem, TKey>` makes a tree editable. `BeginRename` opens
 `BeginCreateAsync` expands a parent and opens it on a placeholder row as its first child.
 
 - **The box selects the stem.** The box opens with the name without its extension selected, and the whole name of a
-  container, and `CycleEditSelection` moves on to the whole name and to the extension.
+  container, and `CycleEditSelection` moves on to the whole name and to the extension. It starts from the `Label` of
+  the row, or from `EditText` when the label shows more than the name.
 - **The policy validates while the user types.** An error issue keeps the box open and commits nothing, and a warning
   shows the message and still commits.
 - **A commit answers with a result.** `TreeListEditResult.Committed` carries the key that the controller selects, and
@@ -128,8 +129,8 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with a `PathGlobFilter` or a
   `GitIgnoreFilter`, and can show the root as one item.
 - **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
-  keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, and a new sibling
-  splits the row on the next reload.
+  keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, a rename edits the
+  name of the deepest folder, and a new sibling splits the row on the next reload.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
   tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
