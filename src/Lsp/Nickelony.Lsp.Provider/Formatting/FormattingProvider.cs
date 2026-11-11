@@ -36,9 +36,9 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 							LanguageServerClientExtensions.RequestFormattingAsync
 						),
 
-					parseResponse: (response, _) =>
+					parseResponse: (response, document) =>
 					{
-						IReadOnlyList<TextEdit> textEdits = WorkspaceEditParser.ParseTextEdits(response);
+						IReadOnlyList<TextEdit> textEdits = WorkspaceEditParser.ParseTextEdits(response, request.DocumentUri, document.Positions);
 						return textEdits.Count == 0 ? null : new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, textEdits)]);
 					},
 

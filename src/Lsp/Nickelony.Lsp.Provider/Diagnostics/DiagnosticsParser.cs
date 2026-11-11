@@ -35,6 +35,7 @@ internal static class DiagnosticsParser
 		string content,
 		int documentVersion,
 		DiagnosticMappingPolicy policy,
+		LineTerminatorMode lineTerminators,
 		[NotNullWhen(true)] out ParsedDiagnostics? publishedDiagnostics
 	)
 	{
@@ -46,7 +47,7 @@ internal static class DiagnosticsParser
 			return false;
 
 		IReadOnlyList<DiagnosticEntry> diagnostics = parameters.Diagnostics is { Count: > 0 }
-			? BuildEntries(content, parameters.Diagnostics, policy)
+			? BuildEntries(content, payloads: parameters.Diagnostics, policy, lineTerminators)
 			: [];
 
 		publishedDiagnostics = new ParsedDiagnostics(documentUri, diagnostics, diagnosticsVersion);
@@ -56,10 +57,11 @@ internal static class DiagnosticsParser
 	private static List<DiagnosticEntry> BuildEntries(
 		string content,
 		IReadOnlyList<Protocol.DiagnosticPayload> payloads,
-		DiagnosticMappingPolicy policy
+		DiagnosticMappingPolicy policy,
+		LineTerminatorMode lineTerminators
 	)
 	{
-		var lineMap = TextLineMap.Build(content);
+		var lineMap = TextLineMap.Build(content, lineTerminators);
 
 		// Each entry carries its server order so the sort below can preserve it among equal (offset, severity)
 		// pairs. List<T>.Sort is unstable, so without the order key, diagnostics that share an offset and a

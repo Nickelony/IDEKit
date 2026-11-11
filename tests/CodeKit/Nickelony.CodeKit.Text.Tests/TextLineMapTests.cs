@@ -209,4 +209,58 @@ public sealed class TextLineMapTests
 
 		Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
 	}
+
+	[TestMethod]
+	[DataRow(0x85, DisplayName = "NextLine")]
+	[DataRow(0x2028, DisplayName = "LineSeparator")]
+	[DataRow(0x2029, DisplayName = "ParagraphSeparator")]
+	public void Build_UnicodeMode_EndsALineAtEachUnicodeSeparator(int separator)
+	{
+		string text = $"one{(char)separator}two\r\nthree";
+
+		var lineMap = TextLineMap.Build(text, LineTerminatorMode.Unicode);
+
+		Assert.AreEqual(3, lineMap.LineCount);
+		Assert.AreEqual("one", lineMap.GetLineText(0));
+		Assert.AreEqual("two", lineMap.GetLineText(1));
+		Assert.AreEqual("three", lineMap.GetLineText(2));
+		Assert.AreEqual(new TextPosition(1, 0), lineMap.GetPosition(4));
+		Assert.AreEqual(4, lineMap.GetOffset(1, 0));
+	}
+
+	[TestMethod]
+	[DataRow(0x85, DisplayName = "NextLine")]
+	[DataRow(0x2028, DisplayName = "LineSeparator")]
+	[DataRow(0x2029, DisplayName = "ParagraphSeparator")]
+	public void Build_StandardMode_KeepsAUnicodeSeparatorInsideItsLine(int separator)
+	{
+		string text = $"one{(char)separator}two";
+
+		Assert.AreEqual(1, TextLineMap.Build(text).LineCount);
+		Assert.AreEqual(1, TextLineMap.Build(text, LineTerminatorMode.Standard).LineCount);
+	}
+
+	[TestMethod]
+	public void Build_UnicodeMode_StillCountsCrLfAsOneTerminator()
+	{
+		var lineMap = TextLineMap.Build("a\r\nb\rc\nd", LineTerminatorMode.Unicode);
+
+		Assert.AreEqual(4, lineMap.LineCount);
+		Assert.AreEqual(3, lineMap.GetLineStartOffset(1));
+	}
+
+	[TestMethod]
+	[DataRow(0x85, DisplayName = "NextLine")]
+	[DataRow(0x2028, DisplayName = "LineSeparator")]
+	[DataRow(0x2029, DisplayName = "ParagraphSeparator")]
+	public void GetPositionRange_Static_UnicodeMode_EqualsTheMapBuiltInTheSameMode(int separator)
+	{
+		string text = $"ab{(char)separator}cd\r\nef";
+		var range = TextRange.FromBounds(1, 8);
+
+		TextPositionRange scanned = TextLineMap.GetPositionRange(text, range, LineTerminatorMode.Unicode);
+
+		Assert.AreEqual(TextLineMap.Build(text, LineTerminatorMode.Unicode).GetPositionRange(range), scanned);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 1), new TextPosition(2, 1)), scanned);
+	}
 }

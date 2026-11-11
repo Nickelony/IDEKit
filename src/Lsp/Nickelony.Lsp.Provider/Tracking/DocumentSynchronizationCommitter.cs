@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Commits a synchronization's content and leases to the tracked records and returns what mirrors it to the server.</summary>
 /// <param name="syncRoot">The tracker's lock, which the commit takes for the state mutation.</param>
 /// <param name="documents">The set of tracked records.</param>
+/// <param name="serverLineTerminators">The characters that end a line for the server, which the incremental change ranges are counted in.</param>
 /// <remarks>
 /// <para>
 /// The provider reads each document URI once, as it enters, so the committer takes the URI as it is.
@@ -22,7 +23,11 @@ namespace Nickelony.Lsp.Provider;
 /// detect reordering.
 /// </para>
 /// </remarks>
-internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedDocumentSet documents)
+internal sealed class DocumentSynchronizationCommitter(
+	object syncRoot,
+	TrackedDocumentSet documents,
+	LineTerminatorMode serverLineTerminators = LineTerminatorMode.Standard
+)
 {
 	/// <summary>Synchronizes the tracked state for a document and returns the LSP action required to mirror it to the server.</summary>
 	/// <param name="documentUri">
@@ -172,7 +177,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 			new DocumentSynchronizationDirective(
 				DocumentSynchronizationKind.Change,
 				changeSnapshot,
-				new DocumentChangeEdit(TextLineMap.GetPositionRange(previousContent, change.Range), Text: change.NewText)
+				new DocumentChangeEdit(TextLineMap.GetPositionRange(previousContent, change.Range, serverLineTerminators), Text: change.NewText)
 			)
 		);
 	}

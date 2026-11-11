@@ -94,6 +94,43 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		Assert.IsFalse(typeErrorReported, "A file in no loaded project reports no compiler error of its types.");
 	}
 
+	[TestMethod]
+	[DataRow('\u0085', DisplayName = "Next line")]
+	[DataRow('\u2028', DisplayName = "Line separator")]
+	[DataRow('\u2029', DisplayName = "Paragraph separator")]
+	public async Task Provider_WithRealRoslynLanguageServerAndALineBreakOfTheUnicodeSet_ReportsADiagnosticWhereTheHostCountsIt(char lineBreak)
+	{
+		using var session = new RealRoslynLanguageServerTestSession();
+		using var logger = new RecordingLogger();
+
+		// A C# comment ends at each of these characters, so the declaration after one is a line of its own for Roslyn, which the host does not count.
+		string source = $"class Probe\r\n{{\r\n    // note{lineBreak}    int Broken = 1\r\n}}\r\n";
+		string filePath = session.WriteSource(source);
+
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 };
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, options),
+			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
+			serverExecutablePath: session.ExecutablePath,
+			logger: logger
+		);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
+
+		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath))),
+			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == SyntaxErrorCode),
+			timeout: s_diagnosticsTimeout,
+			failureMessage: "Expected the server to report the seeded syntax error.",
+			describeLastResult: reported => Describe(reported, logger)
+		);
+
+		Diagnostic syntaxError = diagnostics.First(diagnostic => diagnostic.Code == SyntaxErrorCode);
+
+		Assert.AreEqual(source.IndexOf("1\r\n}", StringComparison.Ordinal) + 1, syntaxError.Range.Offset);
+	}
+
 	private static string Describe(IReadOnlyList<Diagnostic> diagnostics, RecordingLogger logger)
 	{
 		return "Last diagnostic codes: "

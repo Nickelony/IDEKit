@@ -2,8 +2,9 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Provides a precomputed table of line start offsets and lengths for document content.</summary>
 /// <remarks>
-/// Line indexes are zero-based, and LF, CRLF, and lone CR are line terminators. Out-of-range line indexes and offsets are clamped
-/// rather than rejected, so a caller that tolerates stale host coordinates need not pre-validate them.
+/// Line indexes are zero-based, and LF, CRLF, and lone CR are line terminators unless the map is built with <see cref="LineTerminatorMode.Unicode"/>,
+/// which adds U+0085, U+2028 and U+2029. Out-of-range line indexes and offsets are clamped rather than rejected, so a caller that tolerates stale
+/// host coordinates need not pre-validate them.
 /// </remarks>
 public sealed class TextLineMap
 {
@@ -138,7 +139,18 @@ public sealed class TextLineMap
 	/// avoids building a line map. The results equal those of <see cref="GetPositionRange(TextRange)"/> on a map built from the same text,
 	/// including the position between the CR and the LF of a CRLF terminator, which is the end of the preceding line.
 	/// </remarks>
-	public static TextPositionRange GetPositionRange(ReadOnlySpan<char> text, TextRange range)
+	public static TextPositionRange GetPositionRange(ReadOnlySpan<char> text, TextRange range) =>
+		GetPositionRange(text, range, LineTerminatorMode.Standard);
+
+	/// <summary>Converts an offset range into the positions of its start and end with one forward scan and no line map.</summary>
+	/// <param name="text">The document text the range belongs to.</param>
+	/// <param name="range">The offset range to convert. An endpoint past the end of the text clamps to it.</param>
+	/// <param name="mode">The mode whose terminators end a line.</param>
+	/// <returns>The positions of the range start and the range end.</returns>
+	/// <remarks>
+	/// The results equal those of <see cref="GetPositionRange(TextRange)"/> on a map built from the same text in the same mode.
+	/// </remarks>
+	public static TextPositionRange GetPositionRange(ReadOnlySpan<char> text, TextRange range, LineTerminatorMode mode)
 	{
 		int endOffset = Math.Min(range.EndOffset, text.Length);
 		int startOffset = Math.Min(range.Offset, endOffset);
@@ -147,10 +159,10 @@ public sealed class TextLineMap
 		int lineStart = 0;
 		int scanned = 0;
 
-		ScanTo(text, limit: startOffset, ref line, ref lineStart, ref scanned);
+		ScanTo(text, limit: startOffset, mode, ref line, ref lineStart, ref scanned);
 		var start = new TextPosition(line, scanned - lineStart);
 
-		ScanTo(text, limit: endOffset, ref line, ref lineStart, ref scanned);
+		ScanTo(text, limit: endOffset, mode, ref line, ref lineStart, ref scanned);
 		return new TextPositionRange(start, new TextPosition(line, scanned - lineStart));
 	}
 
@@ -158,11 +170,11 @@ public sealed class TextLineMap
 
 	// Advances the scan to the limit, counting the terminators that end at or before it. A limit between the CR and the LF of a CRLF stops on the
 	// CR without consuming it, so the character is measured from the CR and a later scan sees the terminator as a pair.
-	private static void ScanTo(ReadOnlySpan<char> text, int limit, ref int line, ref int lineStart, ref int scanned)
+	private static void ScanTo(ReadOnlySpan<char> text, int limit, LineTerminatorMode mode, ref int line, ref int lineStart, ref int scanned)
 	{
 		while (scanned < limit)
 		{
-			int terminatorIndex = text[scanned..limit].IndexOfAny('\r', '\n');
+			int terminatorIndex = LineTerminators.IndexOfTerminator(text[scanned..limit], mode);
 
 			if (terminatorIndex < 0)
 			{
@@ -171,7 +183,7 @@ public sealed class TextLineMap
 			}
 
 			int terminator = scanned + terminatorIndex;
-			int terminatorLength = LineTerminators.GetTerminatorLength(text, terminator);
+			int terminatorLength = LineTerminators.GetTerminatorLength(text, terminator, mode);
 
 			if (terminator + terminatorLength > limit)
 			{
@@ -187,10 +199,15 @@ public sealed class TextLineMap
 
 	/// <summary>Builds a line map from the supplied content.</summary>
 	/// <param name="text">The document text to analyze. A <see langword="null"/> value is treated as empty.</param>
-	public static TextLineMap Build(string? text)
+	public static TextLineMap Build(string? text) => Build(text, LineTerminatorMode.Standard);
+
+	/// <summary>Builds a line map from the supplied content, ending lines at the terminators of a mode.</summary>
+	/// <param name="text">The document text to analyze. A <see langword="null"/> value is treated as empty.</param>
+	/// <param name="mode">The mode whose terminators end a line.</param>
+	public static TextLineMap Build(string? text, LineTerminatorMode mode)
 	{
 		text ??= string.Empty;
-		(int[] startOffsets, int[] lengths) = TextLineIndexBuilder.Build(text);
+		(int[] startOffsets, int[] lengths) = TextLineIndexBuilder.Build(text, mode);
 
 		return new(text, startOffsets, lengths);
 	}

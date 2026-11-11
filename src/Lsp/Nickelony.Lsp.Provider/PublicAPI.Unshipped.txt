@@ -122,6 +122,8 @@ Nickelony.Lsp.Provider.LanguageServerProfile.PersistentStartupFailureMessage.get
 Nickelony.Lsp.Provider.LanguageServerProfile.PersistentStartupFailureMessage.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerDisplayName.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerDisplayName.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfile.ServerLineTerminators.get -> Nickelony.CodeKit.Text.LineTerminatorMode
+Nickelony.Lsp.Provider.LanguageServerProfile.ServerLineTerminators.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.get -> string?
 Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.WatchSpecifications.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>!

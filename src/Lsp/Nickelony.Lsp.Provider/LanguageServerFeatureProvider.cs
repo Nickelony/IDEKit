@@ -566,7 +566,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				logger: logger ?? NullLogger.Instance,
 				authority: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
 				maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters,
-				isTracked: trackedDocuments.IsTracked
+				isTracked: trackedDocuments.IsTracked,
+
+				positions: profile.ServerLineTerminators == Nickelony.CodeKit.Text.LineTerminatorMode.Standard
+					? null
+					: new ServerPositionMapper(profile.ServerLineTerminators, trackedDocuments.TextOf)
 			);
 
 		var client = new LanguageServerClient(

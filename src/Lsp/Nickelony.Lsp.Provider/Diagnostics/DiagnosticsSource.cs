@@ -165,6 +165,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 				content: document.Content,
 				documentVersion: document.Version,
 				policy,
+				lineTerminators: _context.LineTerminators,
 				out ParsedDiagnostics? publishedDiagnostics
 			)
 		)

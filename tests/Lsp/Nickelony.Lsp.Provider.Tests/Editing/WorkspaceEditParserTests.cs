@@ -728,7 +728,7 @@ public sealed class WorkspaceEditParserTests
 		new(new PositionPayload(startLine, startCharacter), new PositionPayload(endLine, endCharacter));
 
 	[TestMethod]
-	public void ParseTextEdits_NullEdits_YieldsNoEdits() => Assert.IsEmpty(WorkspaceEditParser.ParseTextEdits(null));
+	public void ParseTextEdits_NullEdits_YieldsNoEdits() => Assert.IsEmpty(WorkspaceEditParser.ParseTextEdits(null, TestDocumentUris.Of("a.lua")));
 
 	[TestMethod]
 	public void ParseTextEdits_ParsesFormattingTextEdits()
@@ -745,7 +745,9 @@ public sealed class WorkspaceEditParserTests
 
 					new { range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 4 } }, newText = "    " },
 				}
-			)
+			),
+
+			TestDocumentUris.Of("a.lua")
 		);
 
 		Assert.HasCount(2, textEdits);
@@ -754,6 +756,38 @@ public sealed class WorkspaceEditParserTests
 		Assert.AreEqual(new TextPosition(0, 0), textEdits[0].Range.End);
 		Assert.AreEqual(new TextPosition(1, 0), textEdits[1].Range.Start);
 		Assert.AreEqual(new TextPosition(1, 4), textEdits[1].Range.End);
+	}
+
+	[TestMethod]
+	public void Parse_WithAServerThatEndsLinesAtUnicodeSeparators_ConvertsThePositionsToTheHostsLines()
+	{
+		// The server counts the next-line character as a line end, so its line 2 is the host's line 1.
+		string text = "// note" + (char)0x85 + "int a;\r\nint b;";
+		(string uri, _) = CreateTarget("a.cs");
+
+		var response = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [uri] = [CreateEdit(startLine: 1, startCharacter: 4, endLine: 1, endCharacter: 5, newText: "x"), CreateEdit(startLine: 2, startCharacter: 4, endLine: 2, endCharacter: 5, newText: "y")] },
+			documentChanges: null
+		);
+
+		var mapper = new ServerPositionMapper(LineTerminatorMode.Unicode, _ => text);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.Identity, positions: mapper);
+
+		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit!.DocumentEdits);
+
+		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 12), new TextPosition(0, 13)), documentEdit.TextEdits[0].Range);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 4), new TextPosition(1, 5)), documentEdit.TextEdits[1].Range);
+	}
+
+	[TestMethod]
+	public void Parse_WithAServerThatCountsLikeTheHost_KeepsThePositions()
+	{
+		(string uri, _) = CreateTarget("a.cs");
+		var response = new WorkspaceEditPayload(changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [uri] = [CreateEdit(startLine: 1, startCharacter: 4, endLine: 1, endCharacter: 5, newText: "x")] }, documentChanges: null);
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.Identity, positions: ServerPositionMapper.None);
+
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 4), new TextPosition(1, 5)), Assert.ContainsSingle(edit!.DocumentEdits).TextEdits[0].Range);
 	}
 
 	private static WorkspaceDocumentChangePayload CreateDocumentChange(string uri, params TextEditPayload[] edits)

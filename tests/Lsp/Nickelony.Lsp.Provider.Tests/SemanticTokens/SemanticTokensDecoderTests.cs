@@ -6,6 +6,26 @@ public sealed class SemanticTokensDecoderTests
 	private static readonly IReadOnlyList<string> s_tokenTypes = ["variable"];
 
 	[TestMethod]
+	[DataRow(0x85, DisplayName = "NextLine")]
+	[DataRow(0x2028, DisplayName = "LineSeparator")]
+	[DataRow(0x2029, DisplayName = "ParagraphSeparator")]
+	public void Decode_WithUnicodeLineTerminators_ResolvesTheTokenOnTheLineTheServerCounts(int separator)
+	{
+		string content = $"// note{(char)separator}int a;";
+		int[] data = [1, 4, 1, 0, 0];
+
+		IReadOnlyList<SemanticToken> tokens = SemanticTokensDecoder.Decode(
+			data,
+			content,
+			tokenTypes: s_tokenTypes,
+			tokenModifiers: null,
+			lineTerminators: LineTerminatorMode.Unicode
+		);
+
+		Assert.AreEqual(new TextRange(content.IndexOf('a', StringComparison.Ordinal), 1), Assert.ContainsSingle(tokens).Range);
+	}
+
+	[TestMethod]
 	public void Decode_EmptyData_ReturnsEmpty()
 	{
 		IReadOnlyList<SemanticToken> tokens = SemanticTokensDecoder.Decode(

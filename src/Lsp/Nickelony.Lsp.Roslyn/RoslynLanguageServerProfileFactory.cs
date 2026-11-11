@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.Lsp.Roslyn;
@@ -85,6 +86,7 @@ public static class RoslynLanguageServerProfileFactory
 			ServerDisplayName = "Roslyn language server",
 			WatchSpecifications = WorkspaceConventions.ComposeWatchSpecifications(descriptor.WatchSpecifications),
 			DiagnosticMappingPolicy = s_diagnosticMappingPolicy,
+			ServerLineTerminators = LineTerminatorMode.Unicode,
 			ClientCapabilities = ClientCapabilities,
 			Launch = StdioLanguageServerTransportOptions.Default with { ServerArguments = ServerArgumentsBuilder.Build(serverOptions) },
 

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -25,6 +26,7 @@ public sealed record LanguageServerProfile
 
 	private readonly IReadOnlyList<FileWatchSpecification> _watchSpecifications = [];
 	private readonly IReadOnlyList<string> _documentSchemes = Array.AsReadOnly(["file"]);
+	private readonly LineTerminatorMode _serverLineTerminators = LineTerminatorMode.Standard;
 	private readonly StdioLanguageServerTransportOptions _launch = StdioLanguageServerTransportOptions.Default;
 	private readonly LanguageServerProfileHooks _hooks = LanguageServerProfileHooks.Default;
 	private readonly LanguageServerClientCapabilitiesOptions _clientCapabilities = LanguageServerClientCapabilitiesOptions.Default;
@@ -152,6 +154,24 @@ public sealed record LanguageServerProfile
 	/// A delegate of the policy that throws is contained, and the payload it was read for is dropped.
 	/// </remarks>
 	public DiagnosticMappingPolicy? DiagnosticMappingPolicy { get; init; }
+
+	/// <summary>The characters that end a line for the language server; <see cref="LineTerminatorMode.Standard"/> by default.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="LineTerminatorMode"/>.</exception>
+	/// <remarks>
+	/// A server that also ends a line at U+0085, U+2028 and U+2029 numbers the lines of a document differently from an editor
+	/// that does not, so the provider reads and writes the positions of that server in the mode named here.
+	/// </remarks>
+	public LineTerminatorMode ServerLineTerminators
+	{
+		get => _serverLineTerminators;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The value is not a defined line terminator mode.");
+
+			_serverLineTerminators = value;
+		}
+	}
 
 	/// <summary>The client capabilities that the language server needs beyond the shared baseline, for a client that the provider creates.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>

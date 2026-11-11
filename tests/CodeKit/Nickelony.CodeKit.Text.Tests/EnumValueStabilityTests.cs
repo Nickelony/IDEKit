@@ -34,6 +34,10 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void LineTerminatorModeValues_AreStable() =>
+		AssertPinnedValues((LineTerminatorMode.Standard, 0), (LineTerminatorMode.Unicode, 1));
+
+	[TestMethod]
 	public void LineEditVocabularyValues_AreStable()
 	{
 		AssertPinnedValues((LineReplacementSelectionMode.Collapse, 0), (LineReplacementSelectionMode.Select, 1));

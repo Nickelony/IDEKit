@@ -17,4 +17,15 @@ internal sealed class TrackedDocumentProbe
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns><see langword="true"/> when a tracker is attached and tracks the document; otherwise, <see langword="false"/>.</returns>
 	internal bool IsTracked(DocumentUri documentUri) => _documents?.IsTracked(documentUri) == true;
+
+	/// <summary>Returns the text the server holds for a document.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <returns>The tracked content, or <see langword="null"/> when no tracker is attached or it does not track the document.</returns>
+	internal string? TextOf(DocumentUri documentUri)
+	{
+		if (_documents is not { } documents)
+			return null;
+
+		return documents.TryGetContent(documentUri, out string? content) ? content : null;
+	}
 }

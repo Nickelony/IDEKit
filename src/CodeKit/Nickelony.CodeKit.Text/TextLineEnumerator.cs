@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.Text;
 public ref struct TextLineEnumerator
 {
 	private readonly ReadOnlySpan<char> _text;
+	private readonly LineTerminatorMode _mode;
 
 	private int _position;
 	private int _contentLength;
@@ -18,8 +19,14 @@ public ref struct TextLineEnumerator
 
 	/// <param name="text">The text to enumerate.</param>
 	public TextLineEnumerator(ReadOnlySpan<char> text)
+		: this(text, LineTerminatorMode.Standard) { }
+
+	/// <param name="text">The text to enumerate.</param>
+	/// <param name="mode">The mode whose terminators end a line.</param>
+	internal TextLineEnumerator(ReadOnlySpan<char> text, LineTerminatorMode mode)
 	{
 		_text = text;
+		_mode = mode;
 		_position = 0;
 		_contentLength = 0;
 		_terminatorLength = 0;
@@ -47,7 +54,7 @@ public ref struct TextLineEnumerator
 		StartOffset = _position;
 
 		// IndexOfAny vectorizes the scan, which keeps large single-line documents fast.
-		int terminatorIndex = _text[StartOffset..].IndexOfAny('\r', '\n');
+		int terminatorIndex = LineTerminators.IndexOfTerminator(_text[StartOffset..], _mode);
 		int lineEnd = terminatorIndex < 0 ? _text.Length : StartOffset + terminatorIndex;
 
 		_contentLength = lineEnd - StartOffset;
@@ -62,7 +69,7 @@ public ref struct TextLineEnumerator
 		}
 
 		// Treat CRLF as one line terminator while preserving standalone CR and LF.
-		_terminatorLength = LineTerminators.GetTerminatorLength(_text, lineEnd);
+		_terminatorLength = LineTerminators.GetTerminatorLength(_text, lineEnd, _mode);
 
 		_position = lineEnd + _terminatorLength;
 

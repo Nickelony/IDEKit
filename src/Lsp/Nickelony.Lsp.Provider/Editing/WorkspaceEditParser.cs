@@ -48,11 +48,14 @@ internal static class WorkspaceEditParser
 		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
-		Func<DocumentUri, bool>? isTracked = null
+		Func<DocumentUri, bool>? isTracked = null,
+		ServerPositionMapper? positions = null
 	)
 	{
 		if (response is null)
 			return null;
+
+		ServerLineMapCache? lineMaps = positions?.Begin();
 
 		var editsByDocument = new Dictionary<DocumentUri, List<TextEdit>>(documentIdentity.Comparer);
 		var statedVersions = new Dictionary<DocumentUri, int>(documentIdentity.Comparer);
@@ -67,7 +70,8 @@ internal static class WorkspaceEditParser
 				logger,
 				authority,
 				isTracked,
-				maxLoggedTextCharacters
+				maxLoggedTextCharacters,
+				lineMaps
 			)
 		)
 		{
@@ -79,7 +83,7 @@ internal static class WorkspaceEditParser
 		if (
 			!HasUsableEdit(editsByDocument)
 			&& (
-				!ParseChangeMap(changes: response.Value.Changes, editsByDocument, logger, authority, isTracked, maxLoggedTextCharacters)
+				!ParseChangeMap(changes: response.Value.Changes, editsByDocument, logger, authority, isTracked, maxLoggedTextCharacters, lineMaps)
 				|| !HasUsableEdit(editsByDocument)
 			)
 		)
@@ -102,26 +106,35 @@ internal static class WorkspaceEditParser
 
 	/// <summary>Converts the convertible edits of a protocol text-edit list, such as a formatting response.</summary>
 	/// <param name="edits">The protocol edits to convert, or <see langword="null"/> when unavailable.</param>
+	/// <param name="documentUri">The document the edits are for.</param>
+	/// <param name="positions">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
 	/// <returns>The converted edits in response order, or an empty list when none are present.</returns>
-	internal static IReadOnlyList<TextEdit> ParseTextEdits(IReadOnlyList<TextEditPayload>? edits)
+	internal static IReadOnlyList<TextEdit> ParseTextEdits(IReadOnlyList<TextEditPayload>? edits, DocumentUri documentUri, ServerPositionMapper? positions = null)
 	{
 		var textEdits = new List<TextEdit>(edits?.Count ?? 0);
 
-		AppendTextEdits(edits, textEdits);
+		AppendTextEdits(edits, textEdits, documentUri, lineMaps: positions?.Begin());
 		return textEdits;
 	}
 
 	/// <summary>Appends the convertible edits from <paramref name="edits"/> to <paramref name="textEdits"/>.</summary>
 	/// <param name="edits">The protocol edits to convert, or <see langword="null"/> when unavailable.</param>
 	/// <param name="textEdits">The destination list that receives the converted edits.</param>
-	private static void AppendTextEdits(IReadOnlyList<TextEditPayload>? edits, List<TextEdit> textEdits)
+	/// <param name="documentUri">The document the edits are for.</param>
+	/// <param name="lineMaps">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
+	private static void AppendTextEdits(
+		IReadOnlyList<TextEditPayload>? edits,
+		List<TextEdit> textEdits,
+		DocumentUri documentUri,
+		ServerLineMapCache? lineMaps
+	)
 	{
 		if (edits is null)
 			return;
 
 		for (int i = 0; i < edits.Count; i++)
 		{
-			if (TryParseTextEdit(edits[i], out TextEdit? textEdit))
+			if (TryParseTextEdit(edit: edits[i], documentUri, lineMaps, out TextEdit? textEdit))
 				textEdits.Add(textEdit);
 		}
 	}
@@ -143,7 +156,8 @@ internal static class WorkspaceEditParser
 		ILogger? logger,
 		FileUriAuthorityPolicy authority,
 		Func<DocumentUri, bool>? isTracked,
-		int? maxLoggedTextCharacters
+		int? maxLoggedTextCharacters,
+		ServerLineMapCache? lineMaps
 	)
 	{
 		// A null map is an absent representation, not a failure.
@@ -163,7 +177,7 @@ internal static class WorkspaceEditParser
 			}
 
 			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByDocument, documentUri);
-			AppendTextEdits(edits, textEdits);
+			AppendTextEdits(edits, textEdits, documentUri, lineMaps);
 		}
 
 		return true;
@@ -176,7 +190,8 @@ internal static class WorkspaceEditParser
 		ILogger? logger,
 		FileUriAuthorityPolicy authority,
 		Func<DocumentUri, bool>? isTracked,
-		int? maxLoggedTextCharacters
+		int? maxLoggedTextCharacters,
+		ServerLineMapCache? lineMaps
 	)
 	{
 		if (documentChanges is null)
@@ -210,7 +225,7 @@ internal static class WorkspaceEditParser
 			}
 
 			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByDocument, documentUri);
-			AppendTextEdits(documentChange.Edits, textEdits);
+			AppendTextEdits(edits: documentChange.Edits, textEdits, documentUri, lineMaps);
 
 			if (documentChange.TextDocument?.Version is { } statedVersion)
 			{
@@ -241,16 +256,23 @@ internal static class WorkspaceEditParser
 
 	/// <summary>Tries to convert a single protocol edit into a shared text edit.</summary>
 	/// <param name="edit">The protocol edit to convert.</param>
+	/// <param name="documentUri">The document the edit is for.</param>
+	/// <param name="lineMaps">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
 	/// <param name="textEdit">The converted edit when successful.</param>
 	/// <returns><see langword="true"/> when the edit has a valid range and replacement text; otherwise, <see langword="false"/>.</returns>
-	private static bool TryParseTextEdit(TextEditPayload edit, [NotNullWhen(true)] out TextEdit? textEdit)
+	private static bool TryParseTextEdit(
+		TextEditPayload edit,
+		DocumentUri documentUri,
+		ServerLineMapCache? lineMaps,
+		[NotNullWhen(true)] out TextEdit? textEdit
+	)
 	{
 		textEdit = null;
 
 		if (!ProtocolRangeConversion.TryGetTextPositionRange(edit.Range, out TextPositionRange range) || edit.NewText is null)
 			return false;
 
-		textEdit = new TextEdit(range, edit.NewText);
+		textEdit = new TextEdit(lineMaps?.ToHost(documentUri, range) ?? range, edit.NewText);
 		return true;
 	}
 

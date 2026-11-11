@@ -471,6 +471,12 @@ server did not send.
   [tracker](#mirroreddocumenttracker). An entry that states none, or whose document the host never numbered,
   states none; one for a numbered document whose text the host numbered nothing for states `long.MinValue`,
   which no text holds.
+- A profile whose `ServerLineTerminators` is `Unicode` builds every line map in that mode: the request's
+  `RequestedDocument`, `DiagnosticsParser`, `SemanticTokensDecoder` and the incremental change ranges of the
+  committer count U+0085, U+2028 and U+2029 as line ends, as the server does. The positions of a workspace edit
+  and of a formatting response are then converted back to the host's lines through the text the provider holds
+  for the document (`ServerPositionMapper`); an edit for a document the provider holds no text of keeps its
+  positions.
 - An unresolvable URI or a resource operation (create, rename, or delete) fails the whole edit closed, because
   a partial rename must not be applied. A text edit that cannot be mapped or has no `newText` is skipped,
   never turned into a deletion.

@@ -19,13 +19,15 @@ internal static class ClientHooksFactory
 	/// <param name="isTracked">
 	/// Tells whether the provider tracks a document that is no file, which an edit may name only then; or <see langword="null"/> for none.
 	/// </param>
+	/// <param name="positions">Converts the positions of an edit to the host's line numbering, or <see langword="null"/> for none.</param>
 	internal static LanguageServerClientHooks Create(
 		LanguageServerFeatureProviderHooks hooks,
 		DocumentIdentityPolicy documentIdentity,
 		ILogger logger,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
-		Func<DocumentUri, bool>? isTracked = null
+		Func<DocumentUri, bool>? isTracked = null,
+		ServerPositionMapper? positions = null
 	)
 	{
 		return new LanguageServerClientHooks
@@ -49,6 +51,7 @@ internal static class ClientHooksFactory
 						authority,
 						maxLoggedTextCharacters,
 						isTracked,
+						positions,
 						cancellationToken
 					)
 				: null,
@@ -100,6 +103,7 @@ internal static class ClientHooksFactory
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters,
 		Func<DocumentUri, bool>? isTracked,
+		ServerPositionMapper? positions,
 		CancellationToken cancellationToken
 	)
 	{
@@ -109,7 +113,8 @@ internal static class ClientHooksFactory
 			logger,
 			authority: authority,
 			maxLoggedTextCharacters: maxLoggedTextCharacters,
-			isTracked: isTracked
+			isTracked: isTracked,
+			positions: positions
 		);
 
 		if (edit is null)

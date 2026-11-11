@@ -17,7 +17,7 @@ internal static class CodeActionResponseParser
 	/// <para>
 	/// The shared action model carries no disabled state or per-action diagnostics, so a disabled action is surfaced
 	/// as enabled without its explanation. Edit versions map through <paramref name="hostVersionOf"/>, and a target that is no file is a target
-	/// only through <paramref name="isTracked"/>, as <see cref="WorkspaceEditParser"/> describes.
+	/// only through <see cref="EditTargetPolicy.IsTracked"/>, as <see cref="WorkspaceEditParser"/> describes.
 	/// </para>
 	/// </remarks>
 	internal static IReadOnlyList<CodeAction> Parse(
@@ -30,7 +30,7 @@ internal static class CodeActionResponseParser
 		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
-		Func<DocumentUri, bool>? isTracked = null
+		EditTargetPolicy? targets = null
 	)
 	{
 		if (response is null || response.CodeActions.Count == 0)
@@ -44,7 +44,7 @@ internal static class CodeActionResponseParser
 			var offer = new CodeActionOffer(payload, DocumentUri: request.DocumentUri, DocumentText: request.DocumentText, connectionGeneration);
 
 			if (
-				ParseAction(payload, offer, capabilities, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters, isTracked) is not { } action
+				ParseAction(payload, offer, capabilities, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters, targets) is not { } action
 			)
 			{
 				continue;
@@ -75,7 +75,7 @@ internal static class CodeActionResponseParser
 		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
-		Func<DocumentUri, bool>? isTracked = null
+		EditTargetPolicy? targets = null
 	)
 	{
 		CodeActionPayload payload = resolved with
@@ -85,7 +85,17 @@ internal static class CodeActionResponseParser
 			IsPreferred = resolved.IsPreferred ?? offer.Payload.IsPreferred,
 		};
 
-		CodeAction? action = ParseAction(payload, offer, capabilities, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters, isTracked);
+		CodeAction? action = ParseAction(
+			payload,
+			offer,
+			capabilities,
+			documentIdentity,
+			logger,
+			hostVersionOf,
+			authority,
+			maxLoggedTextCharacters,
+			targets
+		);
 
 		return action is { Edit: not null } or { Command: not null } ? action : null;
 	}
@@ -99,7 +109,7 @@ internal static class CodeActionResponseParser
 		Func<DocumentUri, int, long?>? hostVersionOf,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters,
-		Func<DocumentUri, bool>? isTracked
+		EditTargetPolicy? targets
 	)
 	{
 		if (string.IsNullOrWhiteSpace(payload.Title))
@@ -109,7 +119,16 @@ internal static class CodeActionResponseParser
 
 		if (payload.Edit is { } editPayload)
 		{
-			edit = WorkspaceEditParser.Parse(response: editPayload, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters, isTracked);
+			edit = WorkspaceEditParser.Parse(
+				response: editPayload,
+				documentIdentity,
+				logger,
+				hostVersionOf,
+				authority,
+				maxLoggedTextCharacters,
+				isTracked: targets?.IsTracked,
+				positions: targets?.Positions
+			);
 
 			if (edit is null)
 			{

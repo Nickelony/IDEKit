@@ -22,6 +22,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -46,6 +47,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -67,6 +69,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -115,6 +118,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -159,6 +163,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -195,6 +200,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -237,6 +243,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -277,6 +284,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -317,6 +325,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -371,6 +380,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -409,6 +419,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -454,6 +465,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -490,6 +502,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -530,6 +543,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -558,6 +572,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -605,6 +620,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -658,6 +674,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -706,6 +723,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: customPolicy,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -728,6 +746,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -743,6 +762,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			publishedDiagnostics: out ParsedDiagnostics? unknownVersionPayload
 		);
 
@@ -764,6 +784,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -785,6 +806,7 @@ public sealed class DiagnosticsParserTests
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Standard,
 			out ParsedDiagnostics? publishedDiagnostics
 		);
 
@@ -793,6 +815,28 @@ public sealed class DiagnosticsParserTests
 		Assert.HasCount(1, publishedDiagnostics.Diagnostics);
 		Assert.AreEqual(0, publishedDiagnostics.Diagnostics[0].Range.Offset);
 		Assert.AreEqual(0, publishedDiagnostics.Diagnostics[0].Range.EndOffset);
+	}
+
+	[TestMethod]
+	[DataRow(0x85, DisplayName = "NextLine")]
+	[DataRow(0x2028, DisplayName = "LineSeparator")]
+	[DataRow(0x2029, DisplayName = "ParagraphSeparator")]
+	public void TryParse_WithUnicodeLineTerminators_PlacesTheDiagnosticOnTheLineTheServerCounts(int separator)
+	{
+		string content = $"// note{(char)separator}int a;";
+
+		bool parsed = DiagnosticsParser.TryParse(
+			parameters: CreateDiagnostics(line: 1, startCharacter: 4, endLine: 1, endCharacter: 5),
+			documentUri: s_document,
+			content,
+			documentVersion: 1,
+			policy: DiagnosticMappingPolicy.Default,
+			lineTerminators: LineTerminatorMode.Unicode,
+			out ParsedDiagnostics? publishedDiagnostics
+		);
+
+		Assert.IsTrue(parsed);
+		Assert.AreEqual(content.IndexOf('a', StringComparison.Ordinal), Assert.ContainsSingle(publishedDiagnostics!.Diagnostics).Range.Offset);
 	}
 
 	private static Protocol.PublishDiagnosticsParams CreateDiagnostics(int line, int startCharacter, int endLine, int endCharacter, int version = 1)

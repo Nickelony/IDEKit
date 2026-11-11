@@ -11,10 +11,10 @@ public sealed class DocumentSynchronizationCommitterTests
 	{
 		private readonly object _syncRoot = new();
 
-		internal TestHost()
+		internal TestHost(LineTerminatorMode serverLineTerminators = LineTerminatorMode.Standard)
 		{
 			Set = new TrackedDocumentSet(_syncRoot, new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
-			Committer = new DocumentSynchronizationCommitter(_syncRoot, Set);
+			Committer = new DocumentSynchronizationCommitter(_syncRoot, Set, serverLineTerminators);
 		}
 
 		internal TrackedDocumentSet Set { get; }
@@ -72,6 +72,24 @@ public sealed class DocumentSynchronizationCommitterTests
 		Assert.IsTrue(state.IsOpen);
 		Assert.AreEqual(1, state.Leases.OpenLeaseCount);
 		Assert.AreEqual(0, state.Leases.RequestLeaseCount);
+	}
+
+	[TestMethod]
+	[DataRow(LineTerminatorMode.Standard, 0, 12, DisplayName = "StandardMode")]
+	[DataRow(LineTerminatorMode.Unicode, 1, 4, DisplayName = "UnicodeMode")]
+	public void Synchronize_ForAChangeAfterANextLineCharacter_CountsTheChangeRangeInTheServersLines(LineTerminatorMode mode, int line, int character)
+	{
+		var fixture = new TestHost(mode);
+
+		string before = "// note" + (char)0x85 + "int a;";
+		string after = "// note" + (char)0x85 + "int b;";
+
+		fixture.Synchronize(before, DocumentLeaseKinds.Open);
+
+		DocumentSynchronizationDirective? directive = fixture.Synchronize(after, DocumentLeaseKinds.Open);
+
+		Assert.IsNotNull(directive);
+		Assert.AreEqual(new TextPosition(line, character), directive.Value.ChangeEdit!.Value.Range.Start);
 	}
 
 	[TestMethod]

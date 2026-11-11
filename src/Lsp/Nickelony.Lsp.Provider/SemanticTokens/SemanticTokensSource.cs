@@ -182,7 +182,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			data,
 			content: document.Content,
 			tokenTypes: capabilities.SemanticTokenTypes,
-			tokenModifiers: capabilities.SemanticTokenModifiers
+			tokenModifiers: capabilities.SemanticTokenModifiers,
+			lineTerminators: _context.LineTerminators
 		);
 
 		// Store and announce only when the decoded tokens match the currently tracked document version;

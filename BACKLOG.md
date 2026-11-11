@@ -374,22 +374,6 @@ offers the nested and fix-all actions only when a new init-only option asks for 
 Done when the Roslyn package offers the nested actions of an issue and a fix-all action with the option set and omits
 them without it, and applying one changes the documents, covered by a Roslyn test against a scripted client.
 
-### ROSLYN-2 - Count the line breaks Roslyn counts
-**P3 · bug**
-
-Roslyn's `SourceText` ends a line at U+0085, U+2028 and U+2029 as well, while `LineTerminators` in `CodeKit.Text`
-knows only LF, CRLF and CR, so a position in a file that holds one of the others lands on the wrong line. A
-real Roslyn server confirms it: a C# comment that ends at each of these characters puts the syntax error of the next line
-at the wrong offset. Passenger converts such positions in `ServerLines`.
-
-The provider builds the `TextLineMap` of a document in `RequestedDocument`, `DiagnosticsParser`,
-`SemanticTokensDecoder` and the incremental changes of `DocumentSynchronizationCommitter`, and hands the positions
-of a server edit to the host in `WorkspaceEditParser`. A profile member that names the line breaks its server
-counts, set by the Roslyn profile, selects the map for all of them.
-
-Done when a test against the real Roslyn server opens a file with each of these characters and reads a diagnostic at
-the right offset.
-
 ## Nickelony.Lsp.Provider.Abstractions
 
 ### ABS-6 - Measure the full-text-per-request hand-off

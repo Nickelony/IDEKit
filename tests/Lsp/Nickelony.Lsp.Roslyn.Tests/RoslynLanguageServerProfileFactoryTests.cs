@@ -50,6 +50,15 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		typeof(TestRoslynLanguages),
 		DynamicDataDisplayName = nameof(GetLanguageDisplayName)
 	)]
+	public void Create_CountsTheLinesTheWayRoslynDoes(RoslynLanguage language) =>
+		Assert.AreEqual(LineTerminatorMode.Unicode, RoslynLanguageServerProfileFactory.Create(language).ServerLineTerminators);
+
+	[TestMethod]
+	[DynamicData(
+		nameof(TestRoslynLanguages.ShippedLanguageRows),
+		typeof(TestRoslynLanguages),
+		DynamicDataDisplayName = nameof(GetLanguageDisplayName)
+	)]
 	public void Create_ServesFileDocumentsOnly(RoslynLanguage language) =>
 		Assert.AreSequenceEqual(["file"], RoslynLanguageServerProfileFactory.Create(language).DocumentSchemes);
 

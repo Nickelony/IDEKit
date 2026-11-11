@@ -46,6 +46,15 @@ public sealed class LanguageServerProfileTests
 	}
 
 	[TestMethod]
+	public void ServerLineTerminators_DefaultToTheStandardSetAndRejectAnUndefinedMode()
+	{
+		Assert.AreEqual(LineTerminatorMode.Standard, CreateProfile().ServerLineTerminators);
+		Assert.AreEqual(LineTerminatorMode.Unicode, (CreateProfile() with { ServerLineTerminators = LineTerminatorMode.Unicode }).ServerLineTerminators);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CreateProfile() with { ServerLineTerminators = (LineTerminatorMode)99 });
+	}
+
+	[TestMethod]
 	public void DocumentSchemes_DefaultToFileAlone() => Assert.AreSequenceEqual(["file"], CreateProfile().DocumentSchemes);
 
 	[TestMethod]

@@ -63,6 +63,7 @@ public sealed class DiagnosticsSourceTests
 				Content,
 				documentVersion: document.Version,
 				policy: DiagnosticMappingPolicy.Default,
+				lineTerminators: LineTerminatorMode.Standard,
 				publishedDiagnostics: out ParsedDiagnostics? published
 			)
 		);

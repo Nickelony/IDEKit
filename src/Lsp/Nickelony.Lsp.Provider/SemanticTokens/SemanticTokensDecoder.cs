@@ -28,13 +28,14 @@ internal static class SemanticTokensDecoder
 		IReadOnlyList<int> data,
 		string content,
 		IReadOnlyList<string>? tokenTypes,
-		IReadOnlyList<string>? tokenModifiers
+		IReadOnlyList<string>? tokenModifiers,
+		LineTerminatorMode lineTerminators = LineTerminatorMode.Standard
 	)
 	{
 		if (data.Count == 0 || tokenTypes is null || tokenTypes.Count == 0)
 			return [];
 
-		var lineMap = TextLineMap.Build(content);
+		var lineMap = TextLineMap.Build(content, lineTerminators);
 		var semanticTokens = new List<SemanticToken>(data.Count / 5);
 
 		Dictionary<int, IReadOnlyList<string>>? modifierCache = null;

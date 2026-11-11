@@ -16,7 +16,8 @@ internal sealed class ProviderContext(
 	LanguageServerFeatureProviderOptions options,
 	ILogger logger,
 	TimeProvider? timeProvider = null,
-	IReadOnlyList<string>? documentSchemes = null
+	IReadOnlyList<string>? documentSchemes = null,
+	LineTerminatorMode lineTerminators = LineTerminatorMode.Standard
 )
 {
 	private readonly HashSet<string> _documentSchemes = new(documentSchemes ?? ["file"], StringComparer.OrdinalIgnoreCase);
@@ -28,6 +29,15 @@ internal sealed class ProviderContext(
 
 	/// <summary>The tracker of the documents mirrored to the server, with the payloads cached for them.</summary>
 	internal MirroredDocumentTracker Documents { get; } = documents;
+
+	/// <summary>The characters that end a line for the server, which every line map of the provider is built in.</summary>
+	internal LineTerminatorMode LineTerminators { get; } = lineTerminators;
+
+	/// <summary>Converts the positions of a server edit to the host's line numbering, over the text of the tracked documents.</summary>
+	internal ServerPositionMapper PositionMapper { get; } =
+		lineTerminators == LineTerminatorMode.Standard
+			? ServerPositionMapper.None
+			: new ServerPositionMapper(lineTerminators, uri => documents.TryGetContent(uri, out string? content) ? content : null);
 
 	/// <summary>The disposal of the provider; its start ends the work of every collaborator.</summary>
 	internal ProviderLifetime Disposal { get; } = disposal;

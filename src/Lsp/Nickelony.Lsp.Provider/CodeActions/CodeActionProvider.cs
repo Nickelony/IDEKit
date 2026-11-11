@@ -62,9 +62,9 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 							documentIdentity: context.Options.DocumentIdentity,
 							logger: context.Logger,
 							hostVersionOf: context.Documents.GetHostVersion,
-							isTracked: context.Documents.IsTracked,
 							authority: context.Options.FileUriAuthority,
-							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
+							targets: new EditTargetPolicy(context.Documents.IsTracked, context.PositionMapper)
 						),
 
 						requestDocumentUri: request.DocumentUri,
@@ -156,9 +156,9 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			documentIdentity: context.Options.DocumentIdentity,
 			logger: context.Logger,
 			hostVersionOf: context.Documents.GetHostVersion,
-			isTracked: context.Documents.IsTracked,
 			authority: context.Options.FileUriAuthority,
-			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
+			targets: new EditTargetPolicy(context.Documents.IsTracked, context.PositionMapper)
 		);
 
 		if (resolvedAction is null)

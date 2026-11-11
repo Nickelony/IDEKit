@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Text;
+
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
@@ -26,13 +28,14 @@ internal sealed class MirroredDocumentTracker
 	/// <param name="identity">
 	/// The policy that decides which spellings of a URI identify one document, or <see langword="null"/> for the platform default.
 	/// </param>
-	internal MirroredDocumentTracker(DocumentIdentityPolicy? identity = null)
+	/// <param name="serverLineTerminators">The characters that end a line for the server, which the incremental change ranges are counted in.</param>
+	internal MirroredDocumentTracker(DocumentIdentityPolicy? identity = null, LineTerminatorMode serverLineTerminators = LineTerminatorMode.Standard)
 	{
 		identity ??= new DocumentIdentityPolicy();
 
 		_comparer = identity.Comparer;
 		_documents = new TrackedDocumentSet(_syncRoot, identity);
-		_committer = new DocumentSynchronizationCommitter(_syncRoot, _documents);
+		_committer = new DocumentSynchronizationCommitter(_syncRoot, _documents, serverLineTerminators);
 	}
 
 	/// <summary>Returns the current snapshot for a tracked document.</summary>
