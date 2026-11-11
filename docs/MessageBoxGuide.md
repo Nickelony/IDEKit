@@ -28,6 +28,27 @@ if (answer == MessageBoxOutcome.Yes)
 The Avalonia call is the same with `using Nickelony.Toolkit.MessageBox.Avalonia;`. The owner is the window the box belongs
 to; `null` means the active window of the application, then its main window, and a box with neither centers on the screen.
 
+## Blocking and asynchronous calls
+
+A WPF message box is modal, as `System.Windows.MessageBox` is, so the WPF `MessageBoxWindow` also has `Show` overloads
+with the shapes of `ShowAsync`. `Show` blocks until the person closes the box and returns the outcome itself, for code
+that is not asynchronous:
+
+```csharp
+MessageBoxOutcome answer = MessageBoxWindow.Show(
+    owner: this,
+    message: "Delete the file?",
+    buttons: MessageBoxButtons.YesNo,
+    icon: MessageBoxIcon.Warning);
+```
+
+- **`Show` and `ShowAsync` answer the same.** `Show` returns the result of the task of `ShowAsync`, which is complete
+  when the dialog returns, so the owner rule, the options, the roles and the argument checks cannot differ between the two.
+- **Avalonia has `ShowAsync` only.** An Avalonia dialog cannot block its thread, because the loop that shows it runs on
+  that thread, so a caller awaits the task.
+- **The owner is a WPF `Window`.** A call takes no window handle, so a host whose owner is not a WPF window passes
+  `null`.
+
 ## What a close answers
 
 A person can answer with a button, with Enter, with Escape or by closing the window. `MessageBoxButtonFactory.Create`
@@ -158,10 +179,48 @@ and instance properties. Each became an option with the same effect, and a stati
 | `WINDOW_STYLE_KEY` and `BUTTON_STYLE_KEY` (`WINDOW_STYLE_CLASS` and `BUTTON_STYLE_CLASS`) | `MessageBoxWindow.WindowStyleKey`, `MessageBoxWindow.ButtonStyleKey` |
 | `defaultButtonClassNames` | `DefaultButtonStyleKey` |
 | `CMessageBoxButton.SpecialRole`, `StyleKey` (`MessageBoxButton.ClassNames`) | `MessageBoxButton<TOutcome>.Roles`, `StyleKey` |
-| `Show`, which blocks in WPF and returns a task in Avalonia | `ShowAsync` |
+| `Show`, which blocks in WPF and returns a task in Avalonia | `Show` in WPF, `ShowAsync` in both |
 
 A property that a host set on a `CMessageBox` or `MessageBox` instance before showing it, such as `MaxIconWidth` or
 `HorizontalButtonsPanelAlignment`, moves into the options of that call.
+
+A call that built the box, set its properties and showed it with custom buttons becomes one call. This WPF host asks a
+question with three buttons and reads the answer in code that is not asynchronous:
+
+```csharp
+// Before: CustomMessageBox.WPF
+var messageBox = new CMessageBox(
+    "Visual Studio Code is not installed. Would you like to install it now?",
+    "VSCode not found",
+    CMessageBoxIcon.Question);
+
+SetMessageBoxOwner(messageBox, dialogOwner);
+
+CMessageBoxResult result = messageBox.Show(
+    new CMessageBoxButton<CMessageBoxResult>("Yes", CMessageBoxResult.Yes),
+    new CMessageBoxButton<CMessageBoxResult>("No", CMessageBoxResult.No),
+    new CMessageBoxButton<CMessageBoxResult>("Select Code.exe file...", CMessageBoxResult.Continue));
+
+// After: Nickelony.Toolkit.MessageBox.Wpf
+MessageBoxOutcome result = MessageBoxWindow.Show(
+    owner: dialogOwner,
+    message: "Visual Studio Code is not installed. Would you like to install it now?",
+    caption: "VSCode not found",
+    icon: MessageBoxIcon.Question,
+    buttons:
+    [
+        new MessageBoxButton<MessageBoxOutcome>("Yes", MessageBoxOutcome.Yes),
+        new MessageBoxButton<MessageBoxOutcome>("No", MessageBoxOutcome.No),
+        new MessageBoxButton<MessageBoxOutcome>("Select Code.exe file...", MessageBoxOutcome.Continue),
+    ]);
+```
+
+- **The owner moves into the call.** `dialogOwner` is a WPF `Window` here. The original set a window handle through
+  `WindowInteropHelper`, and a call takes no handle.
+- **The outcome type is a choice.** `MessageBoxOutcome` has `Yes`, `No` and `Continue`, and a host that prefers its own
+  enum passes it as the outcome type of the buttons.
+- **Roles are optional.** A set of buttons without a cancel role answers the default value of the outcome type when the
+  window closes without a choice; give one button `MessageBoxButtonRoles.Cancel` to answer Escape.
 
 ## What stays out
 

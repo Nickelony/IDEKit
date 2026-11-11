@@ -83,6 +83,59 @@ public sealed partial class MessageBoxWindow
 		IsVisibleChanged += HandleFirstVisible;
 	}
 
+	/// <summary>Shows a message box with a preset set of buttons and blocks until the person closes it.</summary>
+	/// <inheritdoc cref="ShowAsync(Window?, object, string?, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxWindowOptions?)" path="/param|/returns|/exception"/>
+	/// <remarks>
+	/// The box is a modal dialog, so the call
+	/// returns the outcome itself, as <see cref="System.Windows.MessageBox.Show(string)"/> does. It shares its body with <c>ShowAsync</c> and differs
+	/// only in handing back the outcome instead of the completed task.
+	/// </remarks>
+	public static MessageBoxOutcome Show(
+		Window? owner,
+		object message,
+		string? caption = null,
+		MessageBoxButtons buttons = MessageBoxButtons.OK,
+		MessageBoxIcon icon = MessageBoxIcon.None,
+		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None,
+		MessageBoxWindowOptions? options = null
+	)
+	{
+		return Complete(ShowAsync(owner, message, caption, buttons, icon, defaultButton, options));
+	}
+
+	/// <summary>
+	/// Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>, and blocks until the person closes it.
+	/// </summary>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?)" path="/typeparam|/param[not(@name='options')]|/returns"/>
+	/// <exception cref="ArgumentNullException"><paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
+	public static TOutcome Show<TOutcome>(
+		Window? owner,
+		object message,
+		string? caption,
+		MessageBoxIcon icon,
+		IReadOnlyList<MessageBoxButton<TOutcome>> buttons
+	)
+		where TOutcome : struct
+	{
+		return Complete(ShowAsync(owner, message, caption, icon, buttons));
+	}
+
+	/// <summary>Shows a message box with the host's own buttons and blocks until the person closes it.</summary>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?)" path="/typeparam|/param|/returns|/exception"/>
+	public static TOutcome Show<TOutcome>(
+		Window? owner,
+		object message,
+		string? caption,
+		MessageBoxIcon icon,
+		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxWindowOptions? options
+	)
+		where TOutcome : struct
+	{
+		return Complete(ShowAsync(owner, message, caption, icon, buttons, options));
+	}
+
 	internal StackPanel DialogPanel { get; }
 
 	internal StackPanel MessagePanel { get; }
@@ -100,6 +153,13 @@ public sealed partial class MessageBoxWindow
 	internal StackPanel ButtonsPanel { get; }
 
 	private static bool IsShown(Window window) => window.IsLoaded;
+
+	// ShowDialog returns only after the window closed, so the task of a modal box is complete and this never waits.
+	private static TOutcome Complete<TOutcome>(Task<TOutcome> task)
+		where TOutcome : struct
+	{
+		return task.GetAwaiter().GetResult();
+	}
 
 	private static Window? FindOwner()
 	{
