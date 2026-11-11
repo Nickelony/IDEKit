@@ -254,8 +254,10 @@ public sealed class ProjectDiagnosticsSourceTests
 		source.Dispose();
 	}
 
+	// The tests of the asynchronous disposal block on the task instead of awaiting it: the host makes the pumped dispatcher the synchronization
+	// context of the test thread, so a continuation that resumes the test method waits for a pump that never comes.
 	[TestMethod]
-	public async Task DisposeAsync_AHookThatIgnoresItsToken_StaysPendingUntilTheHookReturns()
+	public void DisposeAsync_AHookThatIgnoresItsToken_StaysPendingUntilTheHookReturns()
 	{
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
@@ -264,30 +266,25 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
 
-		ValueTask disposal = source.DisposeAsync();
+		Task disposal = source.DisposeAsync().AsTask();
 
 		// The hook sees its token canceled and holds on, so the host cannot release what the hook reads yet.
 		Assert.IsTrue(analysis.Token.IsCancellationRequested);
-
-		await Task.Delay(100);
-
-		Assert.IsFalse(disposal.IsCompleted);
+		Assert.IsFalse(disposal.Wait(TimeSpan.FromMilliseconds(100.0)));
 
 		analysis.Complete(Result((s_firstId, [s_firstChanged])));
 
-		await disposal.AsTask().WaitAsync(TimeSpan.FromSeconds(5.0));
-
+		Assert.IsTrue(disposal.Wait(TimeSpan.FromSeconds(5.0)));
 		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
 	}
 
 	[TestMethod]
-	public async Task DisposeAsync_NoAnalysisRunning_CompletesAtOnce()
+	public void DisposeAsync_NoAnalysisRunning_CompletesAtOnce()
 	{
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
 
-		await source.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5.0));
-
+		Assert.IsTrue(source.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5.0)));
 		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
 	}
 
@@ -799,6 +796,13 @@ public sealed class ProjectDiagnosticsSourceTests
 				_hold = true;
 		}
 
+		// Completes every call that is still held, so no test leaves a call pending when it fails before it completes one.
+		internal void ReleaseHeld()
+		{
+			foreach (PendingAnalysis run in Runs)
+				run.Complete(new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>());
+		}
+
 		internal Task<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>> AnalyzeAsync(CancellationToken cancellationToken)
 		{
 			var run = new PendingAnalysis(
@@ -938,6 +942,8 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		public void Dispose()
 		{
+			Analyzer.ReleaseHeld();
+
 			Logger.Dispose();
 			Dispatcher.Dispose();
 		}
