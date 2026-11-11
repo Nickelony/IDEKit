@@ -420,6 +420,11 @@ one shared source: `CommandSurfaceEmitter.CreateMenu(surface)` returns the menu 
 command on the runner and follows its availability. A checked item shows the state of the command and does not toggle
 by itself, so the check mark follows the host.
 
+A menu or a toolbar follows the surface from its creation until it leaves its window, because the surface and its
+commands outlive a window and would otherwise keep the closed window alive through the handlers of the controls. A
+control that is shown again is written from the surface at once, and a control that was never shown follows the
+surface until it is.
+
 ## Arguments and the schema
 
 The arguments arrive as JSON and bind to the record with one set of rules, which the schema describes:

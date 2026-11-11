@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
+using Host = Nickelony.Testing.AvaloniaToolkitTestHost;
 using Toolbar = Avalonia.Controls.StackPanel;
 
 namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
@@ -9,6 +10,7 @@ namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
 #else
 using System.Windows.Controls;
 using System.Windows.Threading;
+using Host = Nickelony.Testing.WpfToolkitTestHost;
 using Toolbar = System.Windows.Controls.ToolBar;
 
 namespace Nickelony.Toolkit.Commands.Surface.Wpf.Tests;
@@ -201,6 +203,94 @@ public sealed class CommandSurfaceEmitterTests
 
 		Assert.HasCount(2, menu.Items);
 		Assert.AreEqual("Two", HeaderOf((MenuItem)menu.Items[1]!));
+	}
+
+	[TestMethod]
+	public void CreateMenu_OnceItsWindowIsGone_StopsFollowingTheSurface_AndCatchesUpWhenItIsShownAgain()
+	{
+		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+
+		using var window = Host.ShowInHostWindow(menu);
+
+		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"), TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two")]);
+
+		Assert.HasCount(2, menu.Items, "A menu on display follows the surface.");
+
+		window.Content = null;
+		Flush();
+
+		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);
+
+		Assert.HasCount(2, menu.Items, "A menu that left its window is no longer written, so the surface does not keep it alive.");
+
+		window.Content = menu;
+		Flush();
+
+		Assert.HasCount(1, menu.Items, "A menu that is shown again catches up with the surface.");
+
+		catalog.Replace([TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("Three"), TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("Four")]);
+
+		Assert.HasCount(2, menu.Items);
+		Assert.AreEqual("Three", HeaderOf((MenuItem)menu.Items[0]!));
+	}
+
+	[TestMethod]
+	public void CreateToolbar_OnceItsWindowIsGone_StopsFollowingTheSurface_AndCatchesUpWhenItIsShownAgain()
+	{
+		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main")]);
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Toolbar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main");
+
+		using var window = Host.ShowInHostWindow(toolbar);
+
+		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main"), TestSurfaceCatalogs.Action("b", "B").WithToolbarPlacement("Main")]);
+
+		Assert.HasCount(2, ControlsOf(toolbar));
+
+		window.Content = null;
+		Flush();
+
+		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main")]);
+
+		Assert.HasCount(2, ControlsOf(toolbar), "A toolbar that left its window is no longer written.");
+
+		window.Content = toolbar;
+		Flush();
+
+		Assert.HasCount(1, ControlsOf(toolbar), "A toolbar that is shown again catches up with the surface.");
+	}
+
+	[TestMethod]
+	public void CreateMenu_OnceItsWindowIsGone_NoLongerFollowsTheCommandsOfTheSurface()
+	{
+		bool wrapped = false;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], wordWrap: () => wrapped));
+		using var surface = new CommandSurface(runner);
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+		var wrap = (MenuItem)ChildrenOf((MenuItem)menu.Items[1]!).Last()!;
+
+		using var window = Host.ShowInHostWindow(menu);
+
+		window.Content = null;
+		Flush();
+
+		wrapped = true;
+		runner.NotifyStateChanged("view.wordWrap");
+
+		Assert.IsFalse(wrap.IsChecked, "An item of a menu that left its window ignores the commands, so the commands do not keep it alive.");
+
+		window.Content = menu;
+		Flush();
+
+		var current = (MenuItem)ChildrenOf((MenuItem)menu.Items[1]!).Last()!;
+
+		Assert.IsTrue(current.IsChecked, "A menu that is shown again writes the state of the commands.");
 	}
 
 	[TestMethod]

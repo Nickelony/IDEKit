@@ -19,6 +19,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
+		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
 		<Compile Include="..\TestSupport\TestSurfaceCatalogs.cs" Link="TestSupport\TestSurfaceCatalogs.cs" />
 		<Compile Include="..\TestSupport\FakeNotifyingCatalog.cs" Link="TestSupport\FakeNotifyingCatalog.cs" />
 		<!-- Shared emitter tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIACOMMANDS define. -->

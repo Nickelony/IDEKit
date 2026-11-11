@@ -38,6 +38,10 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 /// After a <see cref="CommandSurface.Rebuilt"/> the controls are written again from the new lists. The controls belong to the UI thread,
 /// and the surface refreshes on the thread that raised the notice, so a runner that raises on another thread has a dispatcher configured.
 /// </para>
+/// <para>
+/// A control follows the surface from its creation until it leaves its window, so a window that closes does not stay alive through the surface.
+/// A control that is shown again is written from the surface at once, and a control that was never shown follows the surface until it is.
+/// </para>
 /// </remarks>
 public static class CommandSurfaceEmitter
 {
@@ -51,15 +55,21 @@ public static class CommandSurfaceEmitter
 		ArgumentNullException.ThrowIfNull(surface);
 
 		var menu = new Menu();
-
-		FillMenu(menu, surface, createIcon);
+		var subscription = new SurfaceSubscription(surface, current => FillMenu(menu, surface, subscription: current, createIcon));
 
 #if AVALONIACOMMANDS
 		menu.AddHandler(MenuItem.SubmenuOpenedEvent, new EventHandler<RoutedEventArgs>((_, _) => surface.Refresh()));
+
+		menu.AttachedToVisualTree += (_, _) => subscription.Attach();
+		menu.DetachedFromVisualTree += (_, _) => subscription.Detach();
 #else
 		menu.AddHandler(MenuItem.SubmenuOpenedEvent, new RoutedEventHandler((_, _) => surface.Refresh()));
+
+		menu.Loaded += (_, _) => subscription.Attach();
+		menu.Unloaded += (_, _) => subscription.Detach();
 #endif // AVALONIACOMMANDS
-		surface.Rebuilt += (_, _) => FillMenu(menu, surface, createIcon);
+
+		subscription.Attach();
 
 		return menu;
 	}
@@ -81,21 +91,30 @@ public static class CommandSurfaceEmitter
 		var toolbar = new Toolbar();
 #endif
 
-		FillToolbar(toolbar, surface, name, createIcon);
-		surface.Rebuilt += (_, _) => FillToolbar(toolbar, surface, name, createIcon);
+		var subscription = new SurfaceSubscription(surface, current => FillToolbar(toolbar, surface, name, subscription: current, createIcon));
+
+#if AVALONIACOMMANDS
+		toolbar.AttachedToVisualTree += (_, _) => subscription.Attach();
+		toolbar.DetachedFromVisualTree += (_, _) => subscription.Detach();
+#else
+		toolbar.Loaded += (_, _) => subscription.Attach();
+		toolbar.Unloaded += (_, _) => subscription.Detach();
+#endif // AVALONIACOMMANDS
+
+		subscription.Attach();
 
 		return toolbar;
 	}
 
-	private static void FillMenu(Menu menu, CommandSurface surface, Func<string, object?>? createIcon)
+	private static void FillMenu(Menu menu, CommandSurface surface, SurfaceSubscription subscription, Func<string, object?>? createIcon)
 	{
 		menu.Items.Clear();
 
 		foreach (SurfaceMenu surfaceMenu in surface.Menus)
-			menu.Items.Add(CreateMenuItem(surfaceMenu, createIcon));
+			menu.Items.Add(CreateMenuItem(surfaceMenu, subscription, createIcon));
 	}
 
-	private static void FillToolbar(Toolbar toolbar, CommandSurface surface, string name, Func<string, object?>? createIcon)
+	private static void FillToolbar(Toolbar toolbar, CommandSurface surface, string name, SurfaceSubscription subscription, Func<string, object?>? createIcon)
 	{
 #if AVALONIACOMMANDS
 		toolbar.Children.Clear();
@@ -111,14 +130,14 @@ public static class CommandSurfaceEmitter
 		foreach (SurfaceEntry entry in surfaceToolbar.Entries)
 		{
 #if AVALONIACOMMANDS
-			toolbar.Children.Add(CreateToolbarControl(entry, createIcon));
+			toolbar.Children.Add(CreateToolbarControl(entry, subscription, createIcon));
 #else
-			toolbar.Items.Add(CreateToolbarControl(entry, createIcon));
+			toolbar.Items.Add(CreateToolbarControl(entry, subscription, createIcon));
 #endif
 		}
 	}
 
-	private static MenuItem CreateMenuItem(SurfaceMenu surfaceMenu, Func<string, object?>? createIcon)
+	private static MenuItem CreateMenuItem(SurfaceMenu surfaceMenu, SurfaceSubscription subscription, Func<string, object?>? createIcon)
 	{
 		var item = new MenuItem { Header = surfaceMenu.HeaderText };
 
@@ -126,8 +145,8 @@ public static class CommandSurfaceEmitter
 		{
 			object child = entry switch
 			{
-				SurfaceMenu submenu => CreateMenuItem(submenu, createIcon),
-				SurfaceCommand command => CreateCommandItem(command, createIcon),
+				SurfaceMenu submenu => CreateMenuItem(submenu, subscription, createIcon),
+				SurfaceCommand command => CreateCommandItem(command, subscription, createIcon),
 				SurfaceSeparator => new Separator(),
 				_ => throw new InvalidOperationException("The surface holds an entry of an unknown kind."),
 			};
@@ -138,7 +157,7 @@ public static class CommandSurfaceEmitter
 		return item;
 	}
 
-	private static MenuItem CreateCommandItem(SurfaceCommand command, Func<string, object?>? createIcon)
+	private static MenuItem CreateCommandItem(SurfaceCommand command, SurfaceSubscription subscription, Func<string, object?>? createIcon)
 	{
 		var item = new MenuItem { Command = command.Command };
 
@@ -191,12 +210,12 @@ public static class CommandSurfaceEmitter
 #endif // AVALONIACOMMANDS
 
 		Show();
-		command.Changed += (_, _) => Show();
+		subscription.Watch(command, (_, _) => Show());
 
 		return item;
 	}
 
-	private static Control CreateToolbarControl(SurfaceEntry entry, Func<string, object?>? createIcon)
+	private static Control CreateToolbarControl(SurfaceEntry entry, SurfaceSubscription subscription, Func<string, object?>? createIcon)
 	{
 		if (entry is not SurfaceCommand command)
 		{
@@ -226,7 +245,7 @@ public static class CommandSurfaceEmitter
 			}
 
 			ShowToggle();
-			command.Changed += (_, _) => ShowToggle();
+			subscription.Watch(command, (_, _) => ShowToggle());
 
 			// A toggle button flips itself on a click, so the state of the command is written back once the click is done.
 #if AVALONIACOMMANDS
@@ -241,7 +260,7 @@ public static class CommandSurfaceEmitter
 		var button = new Button { Command = command.Command, Content = content };
 
 		SetTip(button, command);
-		command.Changed += (_, _) => SetTip(button, command);
+		subscription.Watch(command, (_, _) => SetTip(button, command));
 
 		return button;
 	}
@@ -256,5 +275,66 @@ public static class CommandSurfaceEmitter
 #else
 		control.ToolTip = tip;
 #endif
+	}
+
+	// The surface and its commands outlive a window, so every handler an emitted control registers on them goes through here, and a control that
+	// leaves its window releases them all. Attaching again writes the control from the surface, because it missed the changes made while it was away.
+	private sealed class SurfaceSubscription
+	{
+		private readonly CommandSurface _surface;
+		private readonly Action<SurfaceSubscription> _fill;
+		private readonly List<Action> _releases = [];
+
+		private bool _isAttached;
+
+		internal SurfaceSubscription(CommandSurface surface, Action<SurfaceSubscription> fill)
+		{
+			_surface = surface;
+			_fill = fill;
+		}
+
+		internal void Attach()
+		{
+			if (_isAttached)
+				return;
+
+			_isAttached = true;
+			_surface.Rebuilt += HandleRebuilt;
+
+			Fill();
+		}
+
+		internal void Detach()
+		{
+			if (!_isAttached)
+				return;
+
+			_isAttached = false;
+			_surface.Rebuilt -= HandleRebuilt;
+
+			ReleaseCommands();
+		}
+
+		internal void Watch(SurfaceCommand command, EventHandler handler)
+		{
+			command.Changed += handler;
+			_releases.Add(() => command.Changed -= handler);
+		}
+
+		private void HandleRebuilt(object? sender, EventArgs e) => Fill();
+
+		private void Fill()
+		{
+			ReleaseCommands();
+			_fill(this);
+		}
+
+		private void ReleaseCommands()
+		{
+			foreach (Action release in _releases)
+				release();
+
+			_releases.Clear();
+		}
 	}
 }
