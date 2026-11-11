@@ -737,7 +737,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.FindInFiles,
 				caption: "Find in f_iles",
 				menu: "_Search",
-				run: arguments => Task.FromResult(_find.FindInFiles(arguments)),
+				run: arguments => _find.FindInFilesAsync(arguments),
 				description: "Lists every match of a search in every file of the open folder in the search results panel of the window, and answers the matches with their files, positions and lines. Pass search, or omit it to use the text and the options of the find bar. Offsets are zero-based UTF-16 code units.",
 				runsAnywhere: true
 			),
@@ -748,6 +748,15 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Search",
 				run: _find.ReplaceAllAsync,
 				description: "Replaces every match of a search in a document with the replacement text as one undo step, leaves the file unsaved, and answers how many matches it replaced and the document after the change. Pass search and replacementText, or omit them to use the find bar. Prefer edit.replaceText for one known edit."
+			),
+
+			Command<ReplaceInFilesArguments, ReplacedInFiles>(
+				id: SampleCommandIds.ReplaceInFiles,
+				caption: "Replace in _files...",
+				menu: "_Search",
+				run: arguments => _find.ReplaceInFilesAsync(arguments),
+				description: "Replaces every match of a search in every file of the open folder with the replacement text, one change for each file through the document store, and answers how many matches and files it changed. An open document changes in its editor as one undo step and stays unsaved, and a file no tab shows is saved. Pass search or replacementText, or omit both to use the find bar, which asks first. Use include to limit the files, such as [\"*.lua\"].",
+				runsAnywhere: true
 			),
 
 			Command(

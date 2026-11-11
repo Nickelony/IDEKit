@@ -376,6 +376,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   with it, and a host that scans a folder for another job takes the package alone. The contract lives in this leaf and
   not in `Nickelony.CodeKit.Documents`, because a `Toolkit` package never references a `CodeKit` one, so a host with a
   virtual file system implements it beside `IDocumentFileSystem`.
+- The search and the replacement of text in the files below a folder are in `Nickelony.Toolkit.FileSearch`
+  (`FileSearchOperations`), which walks with `FileEnumeration` and decodes with `TextFiles`. It names
+  no editor, so a host without one takes the package alone, and a host with one applies the planned edits through its own
+  editing path, such as `WorkspaceEditApplier`.
 - The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process, is in
   `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`), over the Windows job
   object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract. The language-server

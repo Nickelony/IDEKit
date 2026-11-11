@@ -445,12 +445,12 @@ public sealed class SampleWindowWorkspaceTests
 		await SampleTestHost.RunWindowAsync(
 			directory,
 
-			window =>
+			async window =>
 			{
 				window.Workbench.LuaPane().Editor.Document.Insert(0, "-- shout here too\n");
 				window.Workbench.FindAndReplace.Search = new SampleSearchOptions("shout", MatchCase: true);
 
-				window.Workbench.FindAndReplace.FindInFiles();
+				await window.Workbench.FindAndReplace.FindInFilesAsync();
 
 				string[] files = [.. window.Workbench.Panels.SearchResults.Select(row => row.Text.Split(':')[0]).Distinct()];
 
@@ -460,8 +460,6 @@ public sealed class SampleWindowWorkspaceTests
 					"sample.lua:1:4",
 					window.Workbench.Panels.SearchResults.First(row => row.Text.StartsWith("sample.lua", StringComparison.Ordinal)).Text
 				);
-
-				return Task.CompletedTask;
 			}
 		);
 	}

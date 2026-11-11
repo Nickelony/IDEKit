@@ -1,8 +1,11 @@
+using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Editor.FindReplace;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.FileSearch;
 
 namespace Nickelony.Samples;
 
@@ -10,6 +13,7 @@ namespace Nickelony.Samples;
 internal sealed class SampleFindAndReplace
 {
 	private readonly SampleFiles _files;
+	private readonly SampleDocuments _documents;
 	private readonly SampleTabs _tabs;
 	private readonly SamplePanels _panels;
 	private readonly SampleStatusBar _statusBar;
@@ -17,7 +21,10 @@ internal sealed class SampleFindAndReplace
 	private readonly SampleQueries _queries;
 	private readonly ConditionalWeakTable<SamplePane, object> _followed = new();
 
+	private CancellationTokenSource? _filesSearch;
+
 	/// <param name="files">The open folder that a search over the files covers, without its state folder.</param>
+	/// <param name="documents">The store that a replacement in the files changes.</param>
 	/// <param name="tabs">Holds the document a search runs in and the text of the open ones.</param>
 	/// <param name="panels">Lists the matches of a search.</param>
 	/// <param name="statusBar">Receives what each search found.</param>
@@ -25,6 +32,7 @@ internal sealed class SampleFindAndReplace
 	/// <param name="queries">Reads the selection that a find leaves.</param>
 	internal SampleFindAndReplace(
 		SampleFiles files,
+		SampleDocuments documents,
 		SampleTabs tabs,
 		SamplePanels panels,
 		SampleStatusBar statusBar,
@@ -33,6 +41,7 @@ internal sealed class SampleFindAndReplace
 	)
 	{
 		_files = files;
+		_documents = documents;
 		_tabs = tabs;
 		_panels = panels;
 		_statusBar = statusBar;
@@ -48,6 +57,15 @@ internal sealed class SampleFindAndReplace
 
 	/// <summary>The text that replaces every match when a run names none.</summary>
 	internal string ReplaceText { get; set; } = string.Empty;
+
+	/// <summary>
+	/// Asks whether to replace in the listed number of files; the window shows the question, and without one every replacement goes ahead.
+	/// </summary>
+	/// <remarks>
+	/// The parameters are the number of files and the number of matches. Only a replacement that takes its search and its replacement from the find
+	/// bar asks.
+	/// </remarks>
+	internal Func<int, int, Task<bool>> ConfirmReplaceInFiles { get; set; } = (_, _) => Task.FromResult(true);
 
 	/// <summary>Opens the find bar of the active pane on <see cref="Search"/>, and shows its replace box for a replacement.</summary>
 	internal void OpenBar(bool showReplace) => _tabs.RequirePane().Session.Search.OpenBar(Search, ReplaceText, showReplace);
@@ -66,12 +84,24 @@ internal sealed class SampleFindAndReplace
 	}
 
 	/// <summary>Lists every match of <see cref="Search"/> in every file of the folder, reading an open document from its editor.</summary>
-	internal void FindInFiles()
+	internal async Task FindInFilesAsync()
 	{
 		if (Search.FindText.Length == 0)
 			_statusBar.Report("Type what to find in the find bar first");
 		else
-			ListMatchesInFiles(Search);
+			await ListMatchesInFilesAsync(Search, include: null, exclude: null);
+	}
+
+	/// <summary>
+	/// Replaces every match of <see cref="Search"/> in every file of the folder with <see cref="ReplaceText"/> after the person confirmed,
+	/// and leaves an open document unsaved.
+	/// </summary>
+	internal async Task ReplaceInFilesAsync()
+	{
+		if (Search.FindText.Length == 0)
+			_statusBar.Report("Type what to find in the find bar first");
+		else
+			await ReplaceInFilesAsync(new ReplaceInFilesArguments());
 	}
 
 	/// <summary>Replaces every match of <see cref="Search"/> in the active pane with <see cref="ReplaceText"/> as one undo step.</summary>
@@ -111,12 +141,87 @@ internal sealed class SampleFindAndReplace
 		return SampleQueries.ReadLocations(ListMatches(pane, search), _panels.SearchResultLines, arguments.MaxCount);
 	}
 
-	internal LocationsReading FindInFiles(FindInFilesArguments arguments)
+	internal async Task<LocationsReading> FindInFilesAsync(FindInFilesArguments arguments)
 	{
 		SampleSearchOptions search = RequireSearch(arguments.Search);
 		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
 
-		return SampleQueries.ReadLocations(ListMatchesInFiles(search), _panels.SearchResultLines, arguments.MaxCount);
+		IReadOnlyList<SampleLocation> rows = await ListMatchesInFilesAsync(search, arguments.Include, arguments.Exclude);
+
+		return SampleQueries.ReadLocations(rows, _panels.SearchResultLines, arguments.MaxCount);
+	}
+
+	/// <summary>
+	/// Replaces every match in the files of the folder, one change for each file through the document store: an open document is replaced
+	/// in its editor as one undo step and stays unsaved, and a file no tab shows is saved.
+	/// </summary>
+	/// <remarks>
+	/// A run that passes neither the search nor the replacement takes both from the find bar and asks first, because a person starts it from a menu;
+	/// a run that passes either was approved with the command, as the agent bridge asks.
+	/// </remarks>
+	internal async Task<ReplacedInFiles> ReplaceInFilesAsync(ReplaceInFilesArguments arguments)
+	{
+		SampleSearchOptions search = RequireSearch(arguments.Search);
+		string replacement = arguments.ReplacementText ?? ReplaceText;
+		FileSearchQuery query = CreateQuery(search, arguments.Include, arguments.Exclude);
+
+		var found = new ConcurrentQueue<FileSearchFileResult>();
+
+		await FileSearchOperations.SearchAsync(
+			root: _files.Root,
+			query,
+			results: new QueueProgress<FileSearchFileResult>(found.Enqueue),
+			options: CreateOptions()
+		);
+
+		FileSearchFileResult[] files = [.. found.OrderBy(file => file.Path, StringComparer.Ordinal)];
+		int matches = files.Sum(file => file.Matches.Count);
+
+		if (files.Length == 0)
+		{
+			_statusBar.Report($"No match for '{search.FindText}' in the files");
+			return new ReplacedInFiles(FileCount: 0, Replacements: 0);
+		}
+
+		if (arguments.Search is null && arguments.ReplacementText is null && !await ConfirmReplaceInFiles(files.Length, matches))
+		{
+			_statusBar.Report("Replace in files canceled");
+			return new ReplacedInFiles(FileCount: 0, Replacements: 0, Canceled: true);
+		}
+
+		List<TextDocumentEdit> documentEdits = [];
+
+		foreach (FileSearchFileResult file in files)
+		{
+			// The store holds the text a view published, and the plan addresses that text, so a view that holds typed text publishes it first.
+			await _documents.PublishAsync(file.Path);
+
+			string text = await _documents.OpenAsync(file.Path);
+
+			IReadOnlyList<FileSearchEdit> edits = FileSearchOperations.PlanReplacement(text, query, replacement);
+
+			if (edits.Count > 0)
+			{
+				documentEdits.Add(
+					new TextDocumentEdit(
+						SampleDocuments.UriOf(file.Path),
+						[.. edits.Select(edit => new TextEdit(new TextPositionRange(new TextPosition(edit.Line, edit.Character), new TextPosition(edit.EndLine, edit.EndCharacter)), edit.NewText))]
+					)
+				);
+			}
+		}
+
+		int changed = documentEdits.Count > 0 ? await _documents.ApplyEditAsync(new WorkspaceEdit(documentEdits)) : 0;
+
+		// A file that was opened only to plan keeps no tracking when nothing changed it.
+		foreach (FileSearchFileResult file in files)
+			await _documents.ReleaseAsync(file.Path);
+
+		int replacements = documentEdits.Sum(documentEdit => documentEdit.TextEdits.Count);
+
+		_statusBar.Report($"Replaced {replacements} match(es) in {changed} file(s)");
+
+		return new ReplacedInFiles(FileCount: changed, replacements);
 	}
 
 	internal async Task<ReplacedText> ReplaceAllAsync(ReplaceAllArguments arguments)
@@ -161,30 +266,119 @@ internal sealed class SampleFindAndReplace
 		return _panels.SearchResults;
 	}
 
-	private IReadOnlyList<SampleLocation> ListMatchesInFiles(SampleSearchOptions search)
+	private async Task<IReadOnlyList<SampleLocation>> ListMatchesInFilesAsync(
+		SampleSearchOptions search,
+		IReadOnlyList<string>? include,
+		IReadOnlyList<string>? exclude
+	)
 	{
-		List<(string Path, string Text, IReadOnlyList<TextRange> Matches)> files = [];
+		FileSearchQuery query = CreateQuery(search, include, exclude);
 
-		foreach (
-			string path in Directory
-				.EnumerateFiles(_files.Root, "*", SearchOption.AllDirectories)
-				.Where(path => IsSearchable(path) && !_files.IsInStateFolder(path))
-				.Order(StringComparer.Ordinal)
-		)
+		// A newer search replaces this one, so its rows never mix into the list of the newer search.
+		_filesSearch?.Cancel();
+
+		using var cancellation = new CancellationTokenSource();
+
+		_filesSearch = cancellation;
+
+		var found = new ConcurrentQueue<FileSearchFileResult>();
+		bool finished = false;
+
+		// The queue receives every file on the search thread; the panel shows them as the progress callbacks arrive on the UI thread, and the
+		// queue settles the final list, so a late callback cannot reorder or duplicate it.
+		var streamed = new Progress<FileSearchFileResult>(file =>
 		{
-			if (_tabs.Panes.ReadText(path) is not { } text)
-				continue;
+			if (!finished && !cancellation.IsCancellationRequested)
+				_panels.AddSearchFile(file);
+		});
 
-			IReadOnlyList<TextRange> matches = SampleSearch.FindAll(text, search);
+		var counted = new Progress<FileSearchProgress>(progress =>
+		{
+			if (!finished && !cancellation.IsCancellationRequested)
+				_statusBar.Report($"Searching '{search.FindText}': {progress.Matches} match(es) in {progress.MatchedFiles} file(s), {progress.FilesSearched} searched");
+		});
 
-			if (matches.Count > 0)
-				files.Add((path, text, matches));
+		_panels.BeginSearchResults();
+
+		FileSearchResult result;
+
+		try
+		{
+			result = await FileSearchOperations.SearchAsync(
+				root: _files.Root,
+				query,
+
+				results: new QueueProgress<FileSearchFileResult>(file =>
+				{
+					found.Enqueue(file);
+					((IProgress<FileSearchFileResult>)streamed).Report(file);
+				}),
+
+				options: CreateOptions(),
+				progress: counted,
+				cancellationToken: cancellation.Token
+			);
+		}
+		catch (OperationCanceledException)
+		{
+			return _panels.SearchResults;
+		}
+		finally
+		{
+			finished = true;
+
+			if (ReferenceEquals(_filesSearch, cancellation))
+				_filesSearch = null;
 		}
 
-		_panels.ShowSearchResults(files);
-		_statusBar.Report($"{files.Sum(file => file.Matches.Count)} match(es) for '{search.FindText}' in {files.Count} file(s)");
+		_panels.BeginSearchResults();
+
+		foreach (FileSearchFileResult file in found.OrderBy(file => file.Path, StringComparer.Ordinal))
+			_panels.AddSearchFile(file);
+
+		_panels.EndSearchResults(_tabs.Panes.ReadText);
+
+		int matches = result.Progress.Matches;
+
+		_statusBar.Report(
+			$"{matches} match(es) for '{search.FindText}' in {result.Progress.MatchedFiles} file(s){(result.Truncated ? ", the search stopped at its limit" : string.Empty)}"
+		);
 
 		return _panels.SearchResults;
+	}
+
+	// The state folder changes with every save of the sample's own state, and .git holds objects, so neither is searched by default.
+	private FileSearchQuery CreateQuery(SampleSearchOptions search, IReadOnlyList<string>? include, IReadOnlyList<string>? exclude)
+	{
+		var query = new FileSearchQuery(search.FindText)
+		{
+			UseRegex = search.UseRegex,
+			MatchCase = search.MatchCase,
+			MatchWholeWord = search.MatchWholeWord,
+			IncludeGlobs = include ?? [],
+			ExcludeGlobs = exclude ?? [".git", SampleFiles.StateFolderName],
+			PathComparison = SampleDocuments.PathComparison,
+		};
+
+		if (query.Validate() is { } reason)
+			throw new CommandUnavailableException($"The search pattern is not valid: {reason}");
+
+		return query;
+	}
+
+	// An editor allows its text only on the UI thread, so the text of every open document is copied before the search starts on a pool thread.
+	private FileSearchOptions CreateOptions()
+	{
+		var texts = new Dictionary<string, string>(SampleDocuments.PathComparer);
+
+		foreach (SamplePane pane in _tabs.Panes)
+			texts.TryAdd(pane.FilePath, pane.Editor.Text);
+
+		return new FileSearchOptions
+		{
+			UnsavedText = path => texts.GetValueOrDefault(path),
+			NoBomEncodings = SampleEncodings.Candidates,
+		};
 	}
 
 	private int ReplaceMatches(SamplePane pane, SampleSearchOptions search, string replacement)
@@ -206,7 +400,4 @@ internal sealed class SampleFindAndReplace
 
 		return search;
 	}
-
-	private static bool IsSearchable(string path) =>
-		SampleFiles.KindOf(path) != SampleDocumentKind.PlainText || Path.GetExtension(path).Equals(".txt", StringComparison.OrdinalIgnoreCase);
 }

@@ -387,6 +387,7 @@ imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `
 | Looking up the icon that the operating system shows for a file | `Nickelony.Toolkit.Icons` | `Nickelony.Toolkit.Icons.Host` |
 | Watching workspace files | `Nickelony.Toolkit.FileWatching` | `Nickelony.Toolkit.FileWatching` |
 | Listing the files below a folder and excluding some by gitignore-like globs | `Nickelony.Toolkit.FileEnumeration`; NuGet brings `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.FileEnumeration` |
+| Searching and replacing text in the files below a folder | `Nickelony.Toolkit.FileSearch`; NuGet brings `Nickelony.Toolkit.FileEnumeration`, `Nickelony.Toolkit.LocalPaths` and `Nickelony.Toolkit.TextFiles` | `Nickelony.Toolkit.FileSearch` |
 | Running a process, and ending a child process with its parent | `Nickelony.Toolkit.Subprocess`; NuGet brings `Nickelony.Toolkit.Subprocess.Windows` | `Nickelony.Toolkit.Subprocess`, and `Nickelony.Toolkit.Subprocess.Windows` for a job object of its own |
 
 The binding packages split their namespaces as finely as the neutral packages do, so a feature name imports

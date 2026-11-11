@@ -92,6 +92,7 @@ internal sealed class SampleWindow : Window
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
 		Workbench.Persister.ChooseSavePathAsync = ChooseSavePathAsync;
+		Workbench.FindAndReplace.ConfirmReplaceInFiles = ConfirmReplaceInFilesAsync;
 		Workbench.AgentBridge.ApproveAsync = ApproveAgentRunAsync;
 
 		Subscribe();
@@ -218,7 +219,7 @@ internal sealed class SampleWindow : Window
 		panels.OutlineChanged += (_, _) => _outline.ItemsSource = panels.Outline;
 		panels.ProblemsChanged += (_, _) => _problems.ItemsSource = panels.Problems;
 		panels.ReferencesChanged += (_, _) => Show(_references, () => _references.ItemsSource = panels.References);
-		panels.SearchResultsChanged += (_, _) => Show(_searchResults, () => _searchResults.ItemsSource = panels.SearchResults);
+		panels.SearchResultsChanged += (_, _) => Show(_searchResults, () => _searchResults.ItemsSource = panels.SearchRows);
 
 		_outline.ItemsSource = panels.Outline;
 		_problems.ItemsSource = panels.Problems;
@@ -935,6 +936,20 @@ internal sealed class SampleWindow : Window
 			System.Windows.Threading.DispatcherPriority.Normal,
 			cancellationToken
 		);
+	}
+
+	private async Task<bool> ConfirmReplaceInFilesAsync(int fileCount, int matchCount)
+	{
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+			owner: this,
+			message: $"Replace {matchCount} match(es) in {fileCount} file(s)? A file with an open tab keeps the change unsaved and can be undone, and any other file is saved.",
+			caption: "Replace in files",
+			buttons: MessageBoxButtons.YesNo,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button2
+		);
+
+		return answer == MessageBoxOutcome.Yes;
 	}
 
 	private Task<SampleSaveDecision> DecideSaveAllAsync(IReadOnlyList<SamplePane> panes) =>

@@ -66,7 +66,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Persister = new SampleDocumentPersister(Tabs, documents, StatusBar, settingsPath: files.SettingsPath);
 		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, operations: Persister);
 		Entries = new SampleEntries(root: files.Root, Explorer, documents, Tabs, operations: Persister, bookmarks, StatusBar);
-		FindAndReplace = new SampleFindAndReplace(files, Tabs, Panels, StatusBar, edits, Queries);
+		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);

@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.FileSearch;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
@@ -19,7 +21,15 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SamplePanels
 {
+	private static readonly TimeSpan s_searchPublishInterval = TimeSpan.FromMilliseconds(100);
+
 	private readonly string _root;
+	private readonly List<SampleLocation> _searchMatches = [];
+	private readonly List<(string Path, SampleLocation Header, List<SampleLocation> Rows)> _searchGroups = [];
+	private readonly Dictionary<string, TextLineMap> _searchLines = new(SampleDocuments.PathComparer);
+	private readonly Stopwatch _searchPublishClock = Stopwatch.StartNew();
+
+	private TimeSpan _lastSearchPublish;
 
 	private SamplePane? _active;
 	private string _outlineFilter = string.Empty;
@@ -48,8 +58,14 @@ internal sealed class SamplePanels
 	/// <summary>The references the last search found, in open tabs and in files on disk.</summary>
 	internal IReadOnlyList<SampleLocation> References { get; private set; } = [];
 
-	/// <summary>The matches the last find-all or find-in-files search found.</summary>
+	/// <summary>The matches the last find-all or find-in-files search found, one row for each match.</summary>
 	internal IReadOnlyList<SampleLocation> SearchResults { get; private set; } = [];
+
+	/// <summary>
+	/// The rows a window lists for <see cref="SearchResults"/>: a header row for each file with its match count, and below it a row for each match
+	/// of that file.
+	/// </summary>
+	internal IReadOnlyList<SampleLocation> SearchRows { get; private set; } = [];
 
 	/// <summary>The line map of the text each row of <see cref="References"/> was found in, keyed by document id.</summary>
 	internal IReadOnlyDictionary<string, TextLineMap> ReferenceLines { get; private set; } = new Dictionary<string, TextLineMap>();
@@ -144,21 +160,89 @@ internal sealed class SamplePanels
 		return rows.Count;
 	}
 
-	/// <summary>Shows the matches of a search, grouped by the file they are in.</summary>
+	/// <summary>Shows the matches of one search over texts the caller holds, grouped by the file they are in.</summary>
 	internal void ShowSearchResults(IReadOnlyList<(string Path, string Text, IReadOnlyList<TextRange> Matches)> files)
 	{
-		List<SampleLocation> rows = [];
-		Dictionary<string, TextLineMap> lines = new(SampleDocuments.PathComparer);
+		BeginSearchResults();
 
 		foreach ((string path, string text, IReadOnlyList<TextRange> matches) in files)
 		{
 			var lineMap = TextLineMap.Build(text);
-			rows.AddRange(matches.Select(match => CreateLineRow(path, lineMap, match)));
-			lines[path] = lineMap;
+
+			AddSearchFile(
+				path,
+				[.. matches.Select(match => (match, lineMap.GetPosition(match.Offset), lineMap.GetLineText(lineMap.GetPosition(match.Offset).Line)))],
+				lineMap
+			);
 		}
 
-		SearchResults = rows;
-		SearchResultLines = lines;
+		EndSearchResults(readText: _ => null);
+	}
+
+	/// <summary>Clears the search results, so a search that streams its files starts from an empty list.</summary>
+	internal void BeginSearchResults()
+	{
+		_searchMatches.Clear();
+		_searchGroups.Clear();
+		_searchLines.Clear();
+
+		PublishSearchResults();
+	}
+
+	/// <summary>Adds the matches a search streamed for one file; the windows are told at most every 100 milliseconds.</summary>
+	internal void AddSearchFile(FileSearchFileResult file)
+	{
+		AddSearchFile(
+			file.Path,
+			[.. file.Matches.Select((FileSearchMatch match) => (new TextRange(match.Offset, match.Length), new TextPosition(match.Line, match.Character), match.Preview))],
+			lines: null
+		);
+
+		if (_searchPublishClock.Elapsed - _lastSearchPublish >= s_searchPublishInterval)
+			PublishSearchResults();
+	}
+
+	/// <summary>
+	/// Ends a search: it gives every file the line map of its text, which commands that read positions need, and tells the windows.
+	/// </summary>
+	/// <param name="readText">Returns the text of a file that streamed its matches, or <see langword="null"/> when it cannot be read.</param>
+	internal void EndSearchResults(Func<string, string?> readText)
+	{
+		foreach (string path in _searchGroups.Select(group => group.Path))
+		{
+			if (!_searchLines.ContainsKey(path) && readText(path) is { } text)
+				_searchLines[path] = TextLineMap.Build(text);
+		}
+
+		PublishSearchResults();
+	}
+
+	private void AddSearchFile(string path, IReadOnlyList<(TextRange Range, TextPosition Start, string Preview)> matches, TextLineMap? lines)
+	{
+		if (lines is not null)
+			_searchLines[path] = lines;
+
+		List<SampleLocation> rows = [];
+		string name = DisplayName(path);
+
+		foreach ((TextRange range, TextPosition start, string preview) in matches)
+		{
+			string text = preview.Trim();
+
+			_searchMatches.Add(new SampleLocation($"{name}:{start.Line + 1}:{start.Character + 1}  {text}", path, range));
+			rows.Add(new SampleLocation($"    {start.Line + 1}:{start.Character + 1}  {text}", path, range));
+		}
+
+		_searchGroups.Add((path, new SampleLocation($"{name}  ({matches.Count})", path, default), rows));
+	}
+
+	private void PublishSearchResults()
+	{
+		SearchResults = [.. _searchMatches];
+		SearchRows = [.. _searchGroups.SelectMany(group => group.Rows.Prepend(group.Header))];
+		SearchResultLines = new Dictionary<string, TextLineMap>(_searchLines, SampleDocuments.PathComparer);
+
+		_lastSearchPublish = _searchPublishClock.Elapsed;
 
 		SearchResultsChanged?.Invoke(this, EventArgs.Empty);
 	}

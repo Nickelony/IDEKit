@@ -39,6 +39,7 @@ internal static class SampleCommandIds
 	internal const string FindAll = "find.all";
 	internal const string FindInFiles = "find.inFiles";
 	internal const string ReplaceAll = "find.replaceAll";
+	internal const string ReplaceInFiles = "find.replaceInFiles";
 	internal const string QuickOpen = "navigate.quickOpen";
 	internal const string GoToLine = "navigate.goToLine";
 	internal const string GoToSymbol = "navigate.goToSymbol";

@@ -40,6 +40,7 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Icons/Nickelony.Toolkit.Icons.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileAssociation/Nickelony.Toolkit.FileAssociation.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileEnumeration/Nickelony.Toolkit.FileEnumeration.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.FileSearch/Nickelony.Toolkit.FileSearch.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileWatching/Nickelony.Toolkit.FileWatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FuzzyMatching/Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
@@ -153,6 +154,7 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Icons.Tests/Nickelony.Toolkit.Icons.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests/Nickelony.Toolkit.FileAssociation.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests/Nickelony.Toolkit.FileEnumeration.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileSearch.Tests/Nickelony.Toolkit.FileSearch.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests/Nickelony.Toolkit.FileWatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests/Nickelony.Toolkit.FuzzyMatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />

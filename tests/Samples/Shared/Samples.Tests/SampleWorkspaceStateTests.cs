@@ -423,19 +423,17 @@ public sealed class SampleWorkspaceStateTests
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
 
-			workbench =>
+			async workbench =>
 			{
 				workbench.LuaPane().Session.LineStatus.ToggleBookmark(0);
 
 				Assert.IsTrue(File.Exists(StateFileOf(workbench, BookmarksFileName)));
 				Assert.DoesNotContain(SampleFiles.StateFolderName, workbench.Explorer.Root.Children.Select(node => node.Name));
 
-				// The bookmark file holds the word "documents", and the search reads every file of the folder that has a known language.
-				LocationsReading reading = workbench.FindAndReplace.FindInFiles(new FindInFilesArguments(new SampleSearchOptions("documents")));
+				// The bookmark file holds the word "documents", and the search reads every file of the folder but the state folder.
+				LocationsReading reading = await workbench.FindAndReplace.FindInFilesAsync(new FindInFilesArguments(new SampleSearchOptions("documents")));
 
 				Assert.IsFalse(reading.Locations.Any(location => workbench.Files.IsInStateFolder(location.Path)));
-
-				return Task.CompletedTask;
 			}
 		);
 	}

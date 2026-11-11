@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Find and replace in the files of a folder for any application: a literal or regular-expression search with case and whole-word options, include and exclude globs and the .gitignore files, which skips binary and large files, reads the unsaved text of open documents in place of the disk, and streams its results with progress, a cap and cancellation.</Description>
+		<PackageTags>find-in-files;search;replace;regex;glob;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.FileSearch.Tests" />
+	</ItemGroup>
+</Project>

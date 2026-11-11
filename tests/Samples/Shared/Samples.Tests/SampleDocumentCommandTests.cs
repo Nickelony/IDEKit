@@ -162,6 +162,7 @@ public sealed class SampleDocumentCommandTests
 						SampleCommandIds.FindAll,
 						SampleCommandIds.FindInFiles,
 						SampleCommandIds.ReplaceAll,
+						SampleCommandIds.ReplaceInFiles,
 					}
 				)
 				{

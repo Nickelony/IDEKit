@@ -229,6 +229,7 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.FindAll),
 			Descriptor(SampleCommandIds.FindInFiles, primary.Stroke(KeyCode.F, KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.ReplaceAll),
+			Descriptor(SampleCommandIds.ReplaceInFiles),
 			Descriptor(SampleCommandIds.QuickOpen, primary.Stroke(KeyCode.P)),
 			Descriptor(SampleCommandIds.GoToLine, primary.Stroke(KeyCode.G)),
 			Descriptor(SampleCommandIds.GoToSymbol, primary.Stroke(KeyCode.O, KeyModifiers.Shift)),

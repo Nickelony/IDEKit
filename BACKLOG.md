@@ -538,19 +538,6 @@ snapshot that the list carries.
 Done when the option commits only the unattached documents the apply changed, the result names them, a failed commit is
 reported without undoing the other replacements, and each case has a test.
 
-### WS-50 - Find in files
-**P3 · feature**
-
-A Find in Files panel needs a workspace search. The query is a literal or a regular expression with case and
-whole-word options and include and exclude globs, and it reads the unsaved text of open documents in place of the
-disk. Results stream per file with the line, the character and a preview, under a bound on the files and the matches
-and with cancellation. A replace applies through the view coordinator as one change per file (reviewable through
-AGENT-2 when that exists). Agents bring their own search, so this serves the user's panel.
-
-Done when a test searches a folder with an unsaved open document, an excluded folder and a binary file, streams the
-results, cancels a long search, and replaces across two files, and a live drive of both sample heads searches the
-sample folder.
-
 ### WS-56 - An editor-backed document view in each binding
 **P3 · feature**
 

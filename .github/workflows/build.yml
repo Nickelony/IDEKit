@@ -69,6 +69,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.FileSearch.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Subprocess.Windows.Tests
@@ -129,6 +130,10 @@ jobs:
       - name: Test FileEnumeration
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test FileSearch
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.FileSearch.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test WorkspaceState
         if: success() || failure()

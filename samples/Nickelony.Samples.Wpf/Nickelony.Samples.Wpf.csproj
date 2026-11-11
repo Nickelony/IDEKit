@@ -25,6 +25,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.FileSearch\Nickelony.Toolkit.FileSearch.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.WorkspaceState\Nickelony.Toolkit.WorkspaceState.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
