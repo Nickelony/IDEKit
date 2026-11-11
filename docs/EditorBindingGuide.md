@@ -115,7 +115,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 
 - **Auto-closing** (`Editor.AutoClosing`): `AutoClosingPlanner`.
 - **Comment and string scanning** (`Editor.Scanning`): `CommentOperations`.
-- **Line comments** (`Editor.Comments`): `LineCommentPlanner`.
+- **Line comments** (`Editor.Comments`): `LineCommentPlanner`, `BlockCommentPlanner` and `CommentContinuationPlanner`.
 - **Brackets** (`Editor.Brackets`): `BracketOperations`.
 - **Line commands** (`Editor.LineEditing`): `LineEditPlanner`.
 - **Navigation identity** (`Editor.Navigation`): `NavigationLocation`.
@@ -205,6 +205,7 @@ binding is free to arrange them differently.
 | Editing and line operations | `TextEditorEditingExtensions` (base) | `CodeKit.Text`/`CodeKit.Text.Editing` primitives |
 | Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
 | Line-comment service | `LineCommentService` (base) | `LineCommentPlanner` (`Editor.Comments`) |
+| Block-comment service | `BlockCommentService` (base) | `BlockCommentPlanner` (`Editor.Comments`) |
 | Formatting service and indentation bridge | `DocumentFormatterService` (base) | `Editor.Formatting`/`Editor.Indentation` contracts, `EditorSelectionMapper` (`CodeKit.Text.Editing`) |
 | Indentation conversion and detected options | `TextEditorIndentationExtensions` (base) | `IndentationPlanner`, `IndentationDetector`, `IndentationCaretMapper` (`Editor.Indentation`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Line terminator conversion | `TextEditorLineTerminatorExtensions` (base) | `LineTerminatorPlanner`, `TextEditKernel` (`CodeKit.Text.Editing`) |

@@ -14,4 +14,8 @@ public readonly record struct LineCommentRequest(
 	CommentSyntax Syntax,
 	LineCommentActionKind Action,
 	LineCommentSpacingStyle Spacing
-);
+)
+{
+	/// <summary>Where the delimiter goes on each commented line; <see cref="LineCommentPlacementMode.AtLineIndentation"/> by default.</summary>
+	public LineCommentPlacementMode Placement { get; init; }
+}

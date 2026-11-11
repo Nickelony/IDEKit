@@ -141,6 +141,30 @@ Nickelony.CodeKit.Editor.Brackets.BracketToken.Offset.get -> int
 Nickelony.CodeKit.Editor.Brackets.BracketToken.Offset.init -> void
 Nickelony.CodeKit.Editor.Brackets.BracketToken.PartnerOffset.get -> int
 Nickelony.CodeKit.Editor.Brackets.BracketToken.PartnerOffset.init -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.BlockCommentPlan() -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.BlockCommentPlan(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, out Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Edits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Edits.init -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Equals(Nickelony.CodeKit.Editor.Comments.BlockCommentPlan other) -> bool
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Selection.init -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentPlanner
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.BlockCommentRequest() -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.BlockCommentRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Text.TextRange Selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax Syntax) -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Text.TextRange Selection, out Nickelony.CodeKit.Editor.Scanning.CommentSyntax Syntax) -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Equals(Nickelony.CodeKit.Editor.Comments.BlockCommentRequest other) -> bool
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Selection.init -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Snapshot.init -> void
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Syntax.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Syntax.init -> void
+Nickelony.CodeKit.Editor.Comments.CommentContinuationPolicy
+Nickelony.CodeKit.Editor.Comments.CommentContinuationPolicy.CommentContinuationPolicy(Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy! inner, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> void
+Nickelony.CodeKit.Editor.Comments.CommentContinuationPolicy.GetEnterAction(in Nickelony.CodeKit.Editor.Indentation.IndentationRequest request) -> Nickelony.CodeKit.Editor.Indentation.EnterAction
 Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
 Nickelony.CodeKit.Editor.Comments.LineCommentActionKind.Comment = 0 -> Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
 Nickelony.CodeKit.Editor.Comments.LineCommentActionKind.Toggle = 2 -> Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
@@ -156,6 +180,9 @@ Nickelony.CodeKit.Editor.Comments.LineCommentEdit.ReplaceRange.get -> Nickelony.
 Nickelony.CodeKit.Editor.Comments.LineCommentEdit.ReplaceRange.init -> void
 Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Selection.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Selection.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode
+Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode.AtLineIndentation = 0 -> Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode
+Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode.AtMinimumIndentation = 1 -> Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode
 Nickelony.CodeKit.Editor.Comments.LineCommentPlanner
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Action.get -> Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
@@ -164,6 +191,8 @@ Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Deconstruct(out Nickelony.C
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Equals(Nickelony.CodeKit.Editor.Comments.LineCommentRequest other) -> bool
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest.LineCommentRequest() -> void
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest.LineCommentRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Text.TextRange Selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax Syntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind Action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle Spacing) -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Placement.get -> Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Placement.init -> void
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Selection.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Selection.init -> void
 Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
@@ -462,6 +491,8 @@ override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.ToString() -> stri
 override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Brackets.BracketPair.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Brackets.BracketToken.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.GetHashCode() -> int
@@ -525,6 +556,11 @@ static Nickelony.CodeKit.Editor.Brackets.BracketPair.operator !=(Nickelony.CodeK
 static Nickelony.CodeKit.Editor.Brackets.BracketPair.operator ==(Nickelony.CodeKit.Editor.Brackets.BracketPair left, Nickelony.CodeKit.Editor.Brackets.BracketPair right) -> bool
 static Nickelony.CodeKit.Editor.Brackets.BracketToken.operator !=(Nickelony.CodeKit.Editor.Brackets.BracketToken left, Nickelony.CodeKit.Editor.Brackets.BracketToken right) -> bool
 static Nickelony.CodeKit.Editor.Brackets.BracketToken.operator ==(Nickelony.CodeKit.Editor.Brackets.BracketToken left, Nickelony.CodeKit.Editor.Brackets.BracketToken right) -> bool
+static Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.operator !=(Nickelony.CodeKit.Editor.Comments.BlockCommentPlan left, Nickelony.CodeKit.Editor.Comments.BlockCommentPlan right) -> bool
+static Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.operator ==(Nickelony.CodeKit.Editor.Comments.BlockCommentPlan left, Nickelony.CodeKit.Editor.Comments.BlockCommentPlan right) -> bool
+static Nickelony.CodeKit.Editor.Comments.BlockCommentPlanner.TryPlan(in Nickelony.CodeKit.Editor.Comments.BlockCommentRequest request, out Nickelony.CodeKit.Editor.Comments.BlockCommentPlan plan) -> bool
+static Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.operator !=(Nickelony.CodeKit.Editor.Comments.BlockCommentRequest left, Nickelony.CodeKit.Editor.Comments.BlockCommentRequest right) -> bool
+static Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.operator ==(Nickelony.CodeKit.Editor.Comments.BlockCommentRequest left, Nickelony.CodeKit.Editor.Comments.BlockCommentRequest right) -> bool
 static Nickelony.CodeKit.Editor.Comments.LineCommentEdit.operator !=(Nickelony.CodeKit.Editor.Comments.LineCommentEdit left, Nickelony.CodeKit.Editor.Comments.LineCommentEdit right) -> bool
 static Nickelony.CodeKit.Editor.Comments.LineCommentEdit.operator ==(Nickelony.CodeKit.Editor.Comments.LineCommentEdit left, Nickelony.CodeKit.Editor.Comments.LineCommentEdit right) -> bool
 static Nickelony.CodeKit.Editor.Comments.LineCommentPlanner.TryCreateEdit(in Nickelony.CodeKit.Editor.Comments.LineCommentRequest request, out Nickelony.CodeKit.Editor.Comments.LineCommentEdit edit) -> bool
@@ -632,6 +668,10 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Brackets.BracketPair.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Brackets.BracketToken.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Brackets.BracketToken.ToString() -> string
+~override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.ToString() -> string
+~override Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Equals(object obj) -> bool

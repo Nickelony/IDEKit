@@ -103,6 +103,18 @@ internal sealed class SampleEdits
 		return await PublishChangeAsync(pane);
 	}
 
+	internal async Task<ChangedDocument> ToggleBlockCommentAsync(DocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (FindLineCommentsReason(pane) is { } reason)
+			throw new CommandUnavailableException(reason);
+
+		pane.Session.Editing.ToggleBlockComment();
+
+		return await PublishChangeAsync(pane);
+	}
+
 	internal async Task<ChangedDocument> EditLinesAsync(DocumentArguments arguments, LineEditKind kind, string unchanged)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);

@@ -546,6 +546,15 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.ToggleBlockComment,
+				caption: "Toggle _block comment",
+				menu: "_Edit",
+				run: _edits.ToggleBlockCommentAsync,
+				description: "Wraps the selection of a document in a block comment, or removes the block comment around it, and answers the document after the change. A caret with no selection inserts an empty block comment, or removes the one it is in. Lua and C# have block comments, and a Visual Basic document comments the selected lines instead.",
+				availability: () => _tabs.ActivePane is { } pane ? SampleEdits.FindLineCommentsReason(pane) : SampleTabs.NoDocumentReason
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
 				id: SampleCommandIds.TrimWhitespace,
 				caption: "_Trim trailing whitespace",
 				menu: "_Edit",

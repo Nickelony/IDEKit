@@ -208,6 +208,7 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.Complete, primary.Stroke(KeyCode.Space)),
 			Descriptor(SampleCommandIds.CodeActions, primary.Stroke(KeyCode.Period)),
 			Descriptor(SampleCommandIds.ToggleComment, primary.Stroke(KeyCode.Slash)),
+			Descriptor(SampleCommandIds.ToggleBlockComment, new KeyStroke(KeyCode.A, KeyModifiers.Shift | KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.TrimWhitespace, primary.Stroke(KeyCode.W, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.DuplicateLinesUp, new KeyStroke(KeyCode.Up, KeyModifiers.Shift | KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.DuplicateLinesDown, new KeyStroke(KeyCode.Down, KeyModifiers.Shift | KeyModifiers.Alt)),

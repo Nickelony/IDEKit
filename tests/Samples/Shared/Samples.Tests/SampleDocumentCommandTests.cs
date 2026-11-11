@@ -483,6 +483,57 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task ToggleBlockComment_WrapsTheSelectionInTheBlockCommentOfTheLanguage()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "print(1)";
+				pane.Editor.Select(0, pane.Editor.Text.Length);
+
+				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.ToggleBlockComment, new DocumentArguments(pane.FilePath)));
+
+				Assert.AreEqual("--[[ print(1) ]]", pane.Editor.Text);
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.ToggleBlockComment, new DocumentArguments(workbench.SettingsPane().FilePath)),
+					"has no line comments"
+				);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task EnterAfterACommentLine_ContinuesTheComment()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "-- note";
+				pane.Editor.CaretOffset = pane.Editor.Text.Length;
+
+				pane.Editor.TextArea.PerformTextInput("\n");
+
+				Assert.EndsWith(Environment.NewLine + "-- ", pane.Editor.Text);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task TheLineCommands_ChangeTheLinesOfTheCaretAndAnswerTheDocument()
 	{
 		using var directory = new TemporaryDirectory("sample-");

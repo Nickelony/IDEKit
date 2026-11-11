@@ -48,6 +48,7 @@ internal sealed class SampleEditingFeatures
 	private readonly TextEditor _editor;
 	private readonly AutoClosingService _autoClosing = new();
 	private readonly LineCommentService _lineComments = new();
+	private readonly BlockCommentService _blockComments = new();
 	private readonly DocumentFormatterService _formatting = new();
 
 	private CommentSyntax _comments = s_luaComments;
@@ -110,14 +111,21 @@ internal sealed class SampleEditingFeatures
 	{
 		_comments = CodeSyntaxOf(kind) ?? s_luaComments;
 
-		_editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(
-			_editor.Options,
-			kind == SampleDocumentKind.Lua ? new LuaIndentationPolicy() : new PreviousLineIndentationPolicy()
-		);
+		IIndentationPolicy policy = kind == SampleDocumentKind.Lua ? new LuaIndentationPolicy() : new PreviousLineIndentationPolicy();
+
+		// Enter continues a comment in a language that has comments, and a Markdown or JSON document has none.
+		if (CodeSyntaxOf(kind) is { } syntax)
+			policy = new CommentContinuationPolicy(policy, syntax);
+
+		_editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(_editor.Options, policy);
 	}
 
-	/// <summary>Comments the selected lines, or uncomments them when every one is already commented.</summary>
-	internal void ToggleLineComment() => _lineComments.ApplyEdit(_editor, _comments, LineCommentActionKind.Toggle);
+	/// <summary>Comments the selected lines, or uncomments them when every one is already commented; the delimiters line up.</summary>
+	internal void ToggleLineComment() =>
+		_lineComments.ApplyEdit(editor: _editor, commentSyntax: _comments, action: LineCommentActionKind.Toggle, placement: LineCommentPlacementMode.AtMinimumIndentation);
+
+	/// <summary>Wraps the selection in a block comment, or removes the block comment around it; a language with only line comments comments the lines.</summary>
+	internal void ToggleBlockComment() => _blockComments.ApplyEdit(_editor, _comments);
 
 	/// <summary>Duplicates, moves, joins or deletes the lines of the selection as one undo step; a collapsed fold counts as one line.</summary>
 	/// <returns>Whether the text changed.</returns>

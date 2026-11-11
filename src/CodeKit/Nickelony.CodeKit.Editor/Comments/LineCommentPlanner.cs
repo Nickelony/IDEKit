@@ -72,6 +72,10 @@ public static class LineCommentPlanner
 				: LineCommentActionKind.Comment;
 		}
 
+		string? sharedIndentation = effectiveAction == LineCommentActionKind.Comment && request.Placement == LineCommentPlacementMode.AtMinimumIndentation
+			? FindSharedIndentation(lineTexts)
+			: null;
+
 		var builder = new StringBuilder();
 
 		int totalLineLength = 0;
@@ -81,7 +85,14 @@ public static class LineCommentPlanner
 		{
 			ITextLine currentLine = lines[index];
 
-			builder.Append(TransformLine(currentLineText: lineTexts[index], commentPrefix, action: effectiveAction, spacing: request.Spacing));
+			builder.Append(TransformLine(
+					currentLineText: lineTexts[index],
+					commentPrefix,
+					action: effectiveAction,
+					spacing: request.Spacing,
+					sharedIndentation,
+					commentsBlankLines: sharedIndentation is not null && lineTexts.TrueForAll(IsBlank)
+				));
 
 			// Preserve the line's original terminator (CRLF, LF, or none for a final unterminated
 			// line).
@@ -155,12 +166,28 @@ public static class LineCommentPlanner
 	/// <param name="commentPrefix">The line-comment delimiter.</param>
 	/// <param name="action">The effective transformation to apply.</param>
 	/// <param name="spacing">How a commented line follows its delimiter.</param>
+	/// <param name="sharedIndentation">
+	/// The indentation that every line shares when the delimiters line up, or <see langword="null"/> for none.
+	/// </param>
+	/// <param name="commentsBlankLines">
+	/// Whether a line of whitespace only takes the delimiter too, which a placement at the shared indentation does when every selected line is blank.
+	/// </param>
 	/// <returns>The transformed line text.</returns>
-	private static string TransformLine(string currentLineText, string commentPrefix, LineCommentActionKind action, LineCommentSpacingStyle spacing)
+	private static string TransformLine(
+		string currentLineText,
+		string commentPrefix,
+		LineCommentActionKind action,
+		LineCommentSpacingStyle spacing,
+		string? sharedIndentation,
+		bool commentsBlankLines
+	)
 	{
-		return action == LineCommentActionKind.Uncomment
-			? UncommentLine(currentLineText, commentPrefix)
-			: CommentLine(currentLineText, commentPrefix, spacing);
+		if (action == LineCommentActionKind.Uncomment)
+			return UncommentLine(currentLineText, commentPrefix);
+
+		return sharedIndentation is null
+			? CommentLine(currentLineText, commentPrefix, spacing)
+			: CommentLineAtSharedIndentation(currentLineText, commentPrefix, spacing, sharedIndentation, commentsBlankLines);
 	}
 
 	/// <summary>
@@ -183,6 +210,63 @@ public static class LineCommentPlanner
 
 		return currentLineText[..indentationLength] + commentedPrefix + currentLineText[indentationLength..];
 	}
+
+	/// <summary>Adds the delimiter after the indentation that every selected line shares, so the delimiters line up.</summary>
+	/// <param name="currentLineText">The line text without its terminator.</param>
+	/// <param name="commentPrefix">The line-comment delimiter.</param>
+	/// <param name="spacing">How the delimiter is followed.</param>
+	/// <param name="sharedIndentation">The indentation that every selected line begins with.</param>
+	/// <param name="commentsBlankLines">Whether a line of whitespace only takes the delimiter as well.</param>
+	/// <returns>The commented line text.</returns>
+	private static string CommentLineAtSharedIndentation(
+		string currentLineText,
+		string commentPrefix,
+		LineCommentSpacingStyle spacing,
+		string sharedIndentation,
+		bool commentsBlankLines
+	)
+	{
+		if (IsBlank(currentLineText) && !commentsBlankLines)
+			return currentLineText;
+
+		string commentedPrefix = spacing == LineCommentSpacingStyle.SpaceAfterDelimiter ? commentPrefix + " " : commentPrefix;
+
+		return currentLineText[..sharedIndentation.Length] + commentedPrefix + currentLineText[sharedIndentation.Length..];
+	}
+
+	/// <summary>
+	/// Finds the longest leading run of spaces and tabs that every non-blank line begins with, or, when every line is blank, that every line
+	/// begins with.
+	/// </summary>
+	private static string FindSharedIndentation(List<string> lineTexts)
+	{
+		bool allBlank = lineTexts.TrueForAll(IsBlank);
+		string? shared = null;
+
+		foreach (string lineText in lineTexts)
+		{
+			if (!allBlank && IsBlank(lineText))
+				continue;
+
+			string indentation = lineText[..LineTextOperations.GetLeadingWhitespaceLength(lineText)];
+
+			shared = shared is null ? indentation : shared[..CommonPrefixLength(shared, indentation)];
+		}
+
+		return shared ?? string.Empty;
+	}
+
+	private static int CommonPrefixLength(string first, string second)
+	{
+		int length = 0;
+
+		while (length < first.Length && length < second.Length && first[length] == second[length])
+			length++;
+
+		return length;
+	}
+
+	private static bool IsBlank(string lineText) => LineTextOperations.GetLeadingWhitespaceLength(lineText) == lineText.Length;
 
 	/// <summary>
 	/// Removes one leading comment delimiter and the single space that follows it when present; the space is removed regardless

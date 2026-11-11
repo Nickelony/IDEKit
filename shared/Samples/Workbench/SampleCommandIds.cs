@@ -17,6 +17,7 @@ internal static class SampleCommandIds
 	internal const string Complete = "edit.complete";
 	internal const string CodeActions = "edit.codeActions";
 	internal const string ToggleComment = "edit.toggleComment";
+	internal const string ToggleBlockComment = "edit.toggleBlockComment";
 	internal const string TrimWhitespace = "edit.trimWhitespace";
 	internal const string DuplicateLinesUp = "edit.duplicateLinesUp";
 	internal const string DuplicateLinesDown = "edit.duplicateLinesDown";

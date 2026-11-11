@@ -39,13 +39,14 @@ public sealed class LineCommentService : ILineCommentService
 		CommentSyntax commentSyntax,
 		LineCommentActionKind action,
 		LineCommentSpacingStyle spacing,
+		LineCommentPlacementMode placement,
 		out LineCommentEdit edit
 	)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 
 		return LineCommentPlanner.TryCreateEdit(
-			new LineCommentRequest(Snapshot: new TextDocumentSnapshot(document), selection, Syntax: commentSyntax, action, spacing),
+			new LineCommentRequest(Snapshot: new TextDocumentSnapshot(document), selection, Syntax: commentSyntax, action, spacing) { Placement = placement },
 			out edit
 		);
 	}
@@ -56,6 +57,7 @@ public sealed class LineCommentService : ILineCommentService
 		CommentSyntax commentSyntax,
 		LineCommentActionKind action,
 		LineCommentSpacingStyle spacing = LineCommentSpacingStyle.SpaceAfterDelimiter,
+		LineCommentPlacementMode placement = LineCommentPlacementMode.AtLineIndentation,
 		ITextEditTarget? editTarget = null
 	)
 	{
@@ -70,6 +72,7 @@ public sealed class LineCommentService : ILineCommentService
 				commentSyntax,
 				action,
 				spacing,
+				placement,
 				out LineCommentEdit edit
 			)
 		)

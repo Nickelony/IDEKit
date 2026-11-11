@@ -107,7 +107,7 @@ needs no document.
 
 The same optional target is exposed by the other editing surfaces:
 
-- `LineCommentService.ApplyEdit` and `DocumentFormatterService.FormatDocument` route comment
+- `LineCommentService.ApplyEdit`, `BlockCommentService.ApplyEdit` and `DocumentFormatterService.FormatDocument` route comment
   transformations and whole-document formatting through it; the formatter receives the editor's text, and
   `FormatDocument` throws `InvalidOperationException` before it runs the formatter when the target's content
   differs from the editor's document.

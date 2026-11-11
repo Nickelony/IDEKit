@@ -36,6 +36,7 @@ public interface ILineCommentService
 	/// <param name="commentSyntax">The comment syntax whose line-comment delimiter is applied.</param>
 	/// <param name="action">The line-comment transformation to apply.</param>
 	/// <param name="spacing">How a commented line follows its delimiter; see <see cref="LineCommentSpacingStyle"/>.</param>
+	/// <param name="placement">Where the delimiter goes on each commented line; see <see cref="LineCommentPlacementMode"/>.</param>
 	/// <param name="edit">The created edit when the method returns <see langword="true"/>; otherwise, the default edit.</param>
 	/// <returns>
 	/// <see langword="true"/> when the document contains text and <paramref name="commentSyntax"/> provides
@@ -56,6 +57,7 @@ public interface ILineCommentService
 		CommentSyntax commentSyntax,
 		LineCommentActionKind action,
 		LineCommentSpacingStyle spacing,
+		LineCommentPlacementMode placement,
 		out LineCommentEdit edit
 	);
 
@@ -64,6 +66,7 @@ public interface ILineCommentService
 	/// <param name="commentSyntax">The syntax providing the line-comment delimiter.</param>
 	/// <param name="action">The transformation to apply.</param>
 	/// <param name="spacing">How a commented line follows its delimiter; see <see cref="LineCommentSpacingStyle"/>.</param>
+	/// <param name="placement">Where the delimiter goes on each commented line; see <see cref="LineCommentPlacementMode"/>.</param>
 	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
@@ -77,6 +80,7 @@ public interface ILineCommentService
 		CommentSyntax commentSyntax,
 		LineCommentActionKind action,
 		LineCommentSpacingStyle spacing = LineCommentSpacingStyle.SpaceAfterDelimiter,
+		LineCommentPlacementMode placement = LineCommentPlacementMode.AtLineIndentation,
 		ITextEditTarget? editTarget = null
 	);
 }

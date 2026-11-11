@@ -1,4 +1,5 @@
 #if AVALONIAEDIT
+using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Comments;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
@@ -10,6 +11,7 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
+using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
@@ -46,6 +48,7 @@ public sealed class LineCommentServiceTests
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
+			placement: LineCommentPlacementMode.AtLineIndentation,
 			out LineCommentEdit edit
 		);
 
@@ -66,6 +69,7 @@ public sealed class LineCommentServiceTests
 			commentSyntax: syntaxWithoutLineComments,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
+			placement: LineCommentPlacementMode.AtLineIndentation,
 			out LineCommentEdit edit
 		);
 
@@ -85,6 +89,7 @@ public sealed class LineCommentServiceTests
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
+			placement: LineCommentPlacementMode.AtLineIndentation,
 			out LineCommentEdit edit
 		);
 
@@ -108,6 +113,7 @@ public sealed class LineCommentServiceTests
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Uncomment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
+			placement: LineCommentPlacementMode.AtLineIndentation,
 			out LineCommentEdit edit
 		);
 
@@ -276,6 +282,7 @@ public sealed class LineCommentServiceTests
 			commentSyntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.DelimiterOnly,
+			placement: LineCommentPlacementMode.AtLineIndentation,
 			out LineCommentEdit edit
 		);
 
@@ -334,5 +341,18 @@ public sealed class LineCommentServiceTests
 
 		// The pair is intact after the line is rewritten with its delimiter prefix.
 		Assert.IsTrue(char.IsSurrogatePair(editor.Text, 4), "The surrogate pair must survive the edit.");
+	}
+
+	[TestMethod]
+	public void ApplyEdit_AtMinimumIndentation_AlignsTheDelimitersOfTheSelectedLines()
+	{
+		var editor = TestHost.CreateEditor("    a\n  b");
+		var service = new LineCommentService();
+
+		editor.Select(0, editor.Text.Length);
+
+		service.ApplyEdit(editor, commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, placement: LineCommentPlacementMode.AtMinimumIndentation);
+
+		Assert.AreEqual("  //   a\n  // b", editor.Text);
 	}
 }

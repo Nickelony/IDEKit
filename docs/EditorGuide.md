@@ -97,6 +97,25 @@ bool vbi = ContinuationMarkerProbe.EndsWithContinuationMarker(
     "Dim foo_", vb, "_", markerMustBePrecededByWhitespace: true);   // false
 ```
 
+## Comment commands
+
+`LineCommentPlanner` and `BlockCommentPlanner` plan the comment commands, and `CommentContinuationPolicy` plans what the Enter key does,
+over the [comment syntax](#comment-and-string-scanning) of a language.
+
+- **A line comment can align.** `LineCommentRequest.Placement` set to `LineCommentPlacementMode.AtMinimumIndentation` puts every
+  delimiter after the leading run of spaces and tabs that all the non-blank selected lines share, as VS Code does, so the
+  delimiters line up. A blank line stays as it is, unless every selected line is blank, and then each one gets the delimiter.
+  The default, `AtLineIndentation`, puts each delimiter after the indentation of its own line.
+- **A block comment toggles around the selection.** `BlockCommentPlanner.TryPlan` wraps the selection in the delimiters with one
+  space inside each, or removes them when the selection is a block comment or sits inside one. A caret with no selection removes
+  the comment it is in, or inserts an empty one with the caret in its middle.
+- **A language with no block comment falls back to line comments.** The planner then toggles the selected lines with aligned
+  delimiters, and a syntax with no comment at all plans nothing.
+- **Enter continues a comment.** `CommentContinuationPolicy` wraps an `IIndentationPolicy` and gives the new line the text that continues the
+  comment above it as `EnterAction.AppendText`, ahead of the policy it wraps. A line comment
+  that stands alone continues with its own marker, a marker with no text after it ends the comment, and a comment that trails code
+  does not continue. A block comment in the `/*` and `*/` style continues with a star on each line, until the line that closes it.
+
 ## Auto-closing
 
 `AutoClosingPlanner` is the stateless half of auto-closing. It reads a snapshot, the caret offset, the typed
