@@ -108,7 +108,7 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 
 		builder.AddSegment(
 			textView,
-			new TextSegment { StartOffset = document.GetLineByNumber(first + 1).Offset, EndOffset = document.GetLineByNumber(last + 1).EndOffset }
+			new TextSegment { StartOffset = document.GetLineByNumber(first + 1).Offset, EndOffset = LineEndWithDelimiter(document.GetLineByNumber(last + 1)) }
 		);
 
 		Geometry? geometry = builder.CreateGeometry();
@@ -116,6 +116,9 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 		if (geometry is not null)
 			drawingContext.DrawGeometry(GetLineBrush(span.Kind), null, geometry);
 	}
+
+	// The segment ends after the line break, so the last tinted line extends to the full width like the lines above it.
+	private static int LineEndWithDelimiter(DocumentLine line) => line.Offset + line.TotalLength;
 
 	// An empty run sits before the line it names, or after the last line of the document.
 	private void DrawMarker(TextView textView, DrawingContext drawingContext, TextDocument document, DiffLineSpan span)

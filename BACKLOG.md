@@ -1143,9 +1143,11 @@ everything the change touched.
 
 Add three parts:
 
-- An engine-free change set (per file: the base text, the proposed text, and the hunks that `LineDiffer` and
-  `TextIncrementalEditCalculator` compute).
-- A presenter per binding that renders the change set on an open editor.
+- An engine-free change set (per file: the base text, the proposed text, and the hunks that `LineDiffer` of
+  `Nickelony.Toolkit.TextDiff` computes, whose `GetRevertEdit` and `GetStageEdit` give the undo and the keep of one
+  hunk).
+- A presenter per binding that renders the change set on an open editor, over the `DiffHighlightRenderer` and
+  `DiffHunkMargin` of the diff panel.
 - A path that applies or reverts a hunk through the view coordinator in one undo step.
 
 An external write to an open document with no unsaved changes becomes a reviewable change against the text before the

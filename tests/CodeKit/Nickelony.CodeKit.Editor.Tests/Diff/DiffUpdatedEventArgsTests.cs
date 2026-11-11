@@ -10,7 +10,6 @@ public sealed class DiffUpdatedEventArgsTests
 	public void Constructor_KeepsTheDiff()
 	{
 		DiffResult result = LineDiffer.Compare("a\n", "b\n");
-
 		Assert.AreSame(result, new DiffUpdatedEventArgs(result).Result);
 	}
 
