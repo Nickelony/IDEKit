@@ -16,7 +16,4 @@ public sealed record TreeListEditState(
 {
 	/// <summary>The problem with the text, or <see langword="null"/> when it is acceptable.</summary>
 	public TreeListEditIssue? Issue { get; init; }
-
-	/// <summary>Whether a commit is running, so the box ignores further commits.</summary>
-	public bool IsCommitting { get; init; }
 }

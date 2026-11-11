@@ -213,23 +213,6 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		_ = _controller.ExpandAsync(key);
 	}
 
-	/// <inheritdoc/>
-	public void Cancel()
-	{
-		_isPressed = false;
-		_controller.CancelPress();
-		ClearHover();
-		Publish(TreeListDragState.Idle);
-
-		if (_session is { } session)
-		{
-			_session = null;
-			session.Complete(TransferResult.Canceled());
-			Hub.Release(session);
-			EndWhenCompleted(session);
-		}
-	}
-
 	/// <summary>Cancels the drops in flight.</summary>
 	public void Dispose()
 	{

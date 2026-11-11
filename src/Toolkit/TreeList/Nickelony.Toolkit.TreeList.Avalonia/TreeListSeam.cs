@@ -25,7 +25,7 @@ internal static class TreeListSeam
 	private const double PreviewOffset = 16.0;
 	private const double DragThreshold = 4.0;
 
-	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat("nickelony-treelist");
+	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(TreeListDragHub.DescriptorFormatName);
 
 	internal static void SetToolTip(Element element, string? text) => ToolTip.SetTip(element, text);
 

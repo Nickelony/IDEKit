@@ -109,10 +109,11 @@ feeds it with the pointer.
   does its own copy, including any remapping of ids. The source names the kind of its items in `SourceKind` and
   offers a copy only when it is read-only.
 - **The hub holds the drag.** `TreeListDragHub` is an instance a host shares among the trees, windows and tests that
-  exchange items; two trees with two hubs stay apart. Data in the operating system carries a `TreeListDragDescriptor`
-  of a few fields, and the hub resolves it to the typed session of the same process. A descriptor of another process
-  or of an ended session leaves files and text only. The next drag may begin as soon as the drag of the operating system
-  ended, while the work behind the earlier drop still runs.
+  exchange items; two trees with two hubs stay apart. Data in the operating system carries a small descriptor text under
+  `TreeListDragHub.DescriptorFormatName`, and the hub resolves it to the typed session of the same process. A descriptor
+  of another process or of an ended session leaves files and text only, and the payload still names the kind of items in
+  `ForeignSourceKind` and tells with `IsFromOtherProcess` whether another process sent it. The next drag may begin as
+  soon as the drag of the operating system ended, while the work behind the earlier drop still runs.
 - **The source learns the result.** `HandleDragCompleted` runs when the work behind a drop ends, possibly seconds
   after the operating system ended the drag. For a target in another application `TransferResult.IsReported` is true,
   only the effect that the system reported is known, and a source deletes nothing because the system reported a move.

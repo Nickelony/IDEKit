@@ -216,7 +216,9 @@ public sealed class TreeListViewTests
 
 		Assert.IsNotNull(seen);
 		CollectionAssert.AreEqual(new object[] { "item3" }, seen.Session.Keys.ToArray());
-		Assert.IsTrue(TreeListDragDescriptor.TryParse(seen.DescriptorText, out _));
+
+		// The drag ended at once, so the hub reads the descriptor as one of a session that is over.
+		Assert.AreEqual("view-nodes", host.Hub.ReadPayload(seen.DescriptorText, [], null).ForeignSourceKind);
 	}
 
 	[TestMethod]

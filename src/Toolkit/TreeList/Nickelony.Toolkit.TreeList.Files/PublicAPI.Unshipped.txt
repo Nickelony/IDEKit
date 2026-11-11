@@ -236,7 +236,6 @@ static Nickelony.Toolkit.TreeList.Files.FileNamePolicy.Portable.get -> Nickelony
 static Nickelony.Toolkit.TreeList.Files.FileNamePolicy.Windows.get -> Nickelony.Toolkit.TreeList.Files.FileNamePolicy!
 static Nickelony.Toolkit.TreeList.Files.FileOperationPlan.operator !=(Nickelony.Toolkit.TreeList.Files.FileOperationPlan? left, Nickelony.Toolkit.TreeList.Files.FileOperationPlan? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.FileOperationPlan.operator ==(Nickelony.Toolkit.TreeList.Files.FileOperationPlan? left, Nickelony.Toolkit.TreeList.Files.FileOperationPlan? right) -> bool
-static Nickelony.Toolkit.TreeList.Files.FileOperationPlanner.CreateInverse(string! label, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileOperationStep!>! completedSteps) -> Nickelony.Toolkit.TreeList.Files.FileOperationPlan?
 static Nickelony.Toolkit.TreeList.Files.FileOperationResult.operator !=(Nickelony.Toolkit.TreeList.Files.FileOperationResult? left, Nickelony.Toolkit.TreeList.Files.FileOperationResult? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.FileOperationResult.operator ==(Nickelony.Toolkit.TreeList.Files.FileOperationResult? left, Nickelony.Toolkit.TreeList.Files.FileOperationResult? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.FileOperationStep.operator !=(Nickelony.Toolkit.TreeList.Files.FileOperationStep? left, Nickelony.Toolkit.TreeList.Files.FileOperationStep? right) -> bool

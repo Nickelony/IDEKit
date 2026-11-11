@@ -130,8 +130,7 @@ public sealed class WadTransferScenarioTests
 		await request.Session.Completion;
 
 		Assert.IsTrue(payload.IsExternal);
-		Assert.IsNotNull(payload.ForeignDescriptor);
-		Assert.AreEqual("wad", payload.ForeignDescriptor.SourceKind);
+		Assert.AreEqual("wad", payload.ForeignSourceKind);
 		Assert.AreEqual(TransferEffects.None, effect);
 	}
 

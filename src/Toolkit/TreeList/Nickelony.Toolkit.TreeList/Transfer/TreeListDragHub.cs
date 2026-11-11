@@ -28,8 +28,13 @@ public sealed class TreeListDragHub
 	/// </summary>
 	public event EventHandler? Changed;
 
+	/// <summary>
+	/// The name of the data format under which a drag stores its descriptor text, which both toolkit packages register with their toolkit.
+	/// </summary>
+	public static string DescriptorFormatName { get; } = "nickelony-treelist";
+
 	/// <summary>The session of the drag in progress, or <see langword="null"/> when none runs.</summary>
-	public TreeListDragSession? Active
+	internal TreeListDragSession? Active
 	{
 		get
 		{
@@ -40,25 +45,21 @@ public sealed class TreeListDragHub
 
 	/// <summary>Gets the descriptor that the data of a session's drag carries.</summary>
 	/// <param name="session">The session.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="session"/> is <see langword="null"/>.</exception>
-	public static TreeListDragDescriptor DescribeSession(TreeListDragSession session)
-	{
-		ArgumentNullException.ThrowIfNull(session);
-		return new TreeListDragDescriptor(SessionId: session.SessionId, ProcessId: Environment.ProcessId, SourceId: session.SourceId, SourceKind: session.SourceKind, Count: session.Items.Count);
-	}
+	internal static TreeListDragDescriptor DescribeSession(TreeListDragSession session) =>
+		new(SessionId: session.SessionId, ProcessId: Environment.ProcessId, SourceId: session.SourceId, SourceKind: session.SourceKind, Count: session.Items.Count);
 
 	/// <summary>Gets a session by the id that its descriptor carries.</summary>
 	/// <param name="sessionId">The id of the session.</param>
 	/// <param name="session">The session when the call returns <see langword="true"/>.</param>
 	/// <returns><see langword="true"/> when the session is in progress; otherwise, <see langword="false"/>.</returns>
-	public bool TryGetSession(Guid sessionId, [NotNullWhen(true)] out TreeListDragSession? session)
+	internal bool TryGetSession(Guid sessionId, [NotNullWhen(true)] out TreeListDragSession? session)
 	{
 		lock (_syncRoot)
 			return _sessions.TryGetValue(sessionId, out session);
 	}
 
 	/// <summary>Reads what a drag carries from the data that the operating system holds.</summary>
-	/// <param name="descriptorText">The text under <see cref="TreeListDragDescriptor.FormatName"/>, or <see langword="null"/>.</param>
+	/// <param name="descriptorText">The text under <see cref="DescriptorFormatName"/>, or <see langword="null"/>.</param>
 	/// <param name="files">The paths of the files in the data.</param>
 	/// <param name="text">The plain text in the data, or <see langword="null"/>.</param>
 	/// <returns>

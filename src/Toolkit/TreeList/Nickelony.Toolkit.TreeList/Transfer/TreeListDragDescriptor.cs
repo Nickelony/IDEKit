@@ -9,15 +9,12 @@ namespace Nickelony.Toolkit.TreeList;
 /// <param name="SourceId">The id of the tree that started the drag.</param>
 /// <param name="SourceKind">The host's name for the kind of items the source holds.</param>
 /// <param name="Count">The number of dragged items.</param>
-public sealed record TreeListDragDescriptor(Guid SessionId, int ProcessId, Guid SourceId, string SourceKind, int Count)
+internal sealed record TreeListDragDescriptor(Guid SessionId, int ProcessId, Guid SourceId, string SourceKind, int Count)
 {
 	private const string Header = "nickelony-treelist/1";
 
-	/// <summary>The name of the data format that carries the descriptor; the adapters register it with their toolkit.</summary>
-	public static string FormatName { get; } = "application/x-nickelony-treelist";
-
 	/// <summary>Writes the descriptor as text.</summary>
-	public string ToText()
+	internal string ToText()
 	{
 		return string.Create(
 			CultureInfo.InvariantCulture,
@@ -29,7 +26,7 @@ public sealed record TreeListDragDescriptor(Guid SessionId, int ProcessId, Guid 
 	/// <param name="text">The text a drag left in the data of the operating system.</param>
 	/// <param name="descriptor">The descriptor when the call returns <see langword="true"/>.</param>
 	/// <returns><see langword="true"/> when the text is a descriptor; otherwise, <see langword="false"/>.</returns>
-	public static bool TryParse(string? text, [NotNullWhen(true)] out TreeListDragDescriptor? descriptor)
+	internal static bool TryParse(string? text, [NotNullWhen(true)] out TreeListDragDescriptor? descriptor)
 	{
 		descriptor = null;
 

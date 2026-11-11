@@ -117,7 +117,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public TreeListSelectionMode SelectionMode => _options.SelectionMode;
 
 	/// <summary>Compares the keys of the items, as the source does.</summary>
-	public IEqualityComparer<TKey> KeyComparer => _source.KeyComparer;
+	internal IEqualityComparer<TKey> KeyComparer => _source.KeyComparer;
 
 	/// <inheritdoc/>
 	public int FocusIndex
@@ -174,7 +174,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Gets the number of rows of an item and the rows below it.</summary>
 	/// <param name="index">The index of the row.</param>
-	public int GetSubtreeRowCount(int index) => index >= 0 && index < RowCount ? _nodes.Tree.GetNode(index).RowCount : 0;
+	internal int GetSubtreeRowCount(int index) => index >= 0 && index < RowCount ? _nodes.Tree.GetNode(index).RowCount : 0;
 
 	/// <summary>Gets the selected rows in the order of their rows.</summary>
 	public IReadOnlyList<TreeListRowSnapshot<TItem, TKey>> GetSelectedRows()
@@ -203,13 +203,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Tells whether an item is one of the items or lies below one of them.</summary>
 	/// <param name="key">The key of the item.</param>
 	/// <param name="ancestors">The keys of the candidate ancestors.</param>
-	public bool IsSelfOrDescendant(TKey key, IReadOnlyCollection<TKey> ancestors)
+	internal bool IsSelfOrDescendant(TKey key, IReadOnlyCollection<TKey> ancestors)
 	{
-		if (key is null)
-			throw new ArgumentNullException(nameof(key));
-
-		ArgumentNullException.ThrowIfNull(ancestors);
-
 		HashSet<TKey> set = new(ancestors, _source.KeyComparer);
 
 		for (RowNode<TItem, TKey>? node = _nodes.FindNode(key); node is { IsRoot: false }; node = node.Parent)
@@ -313,11 +308,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Selects the items that a drop brought in, which the target reports as keys of any type.</summary>
 	/// <param name="keys">The keys; those of another type are ignored.</param>
-	public void SelectTransferred(IEnumerable<object> keys)
-	{
-		ArgumentNullException.ThrowIfNull(keys);
-		SelectKeys(keys.OfType<TKey>());
-	}
+	internal void SelectTransferred(IEnumerable<object> keys) => SelectKeys(keys.OfType<TKey>());
 
 	/// <summary>Starts the naming of a new item as the first child of an item.</summary>
 	/// <param name="parentKey">The key of the item that receives the new one.</param>

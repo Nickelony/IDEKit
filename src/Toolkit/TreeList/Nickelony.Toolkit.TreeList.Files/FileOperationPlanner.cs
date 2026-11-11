@@ -314,12 +314,8 @@ public sealed class FileOperationPlanner
 	/// <param name="label">The label of the operation that ran.</param>
 	/// <param name="completedSteps">The steps that ran, in order.</param>
 	/// <returns>The inverse steps in reverse order, or <see langword="null"/> when a step cannot be reverted.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="label"/> or <paramref name="completedSteps"/> is <see langword="null"/>.</exception>
-	public static FileOperationPlan? CreateInverse(string label, IReadOnlyList<FileOperationStep> completedSteps)
+	internal static FileOperationPlan? CreateInverse(string label, IReadOnlyList<FileOperationStep> completedSteps)
 	{
-		ArgumentNullException.ThrowIfNull(label);
-		ArgumentNullException.ThrowIfNull(completedSteps);
-
 		List<FileOperationStep> inverse = [];
 
 		foreach (FileOperationStep step in completedSteps.Reverse())

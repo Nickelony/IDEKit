@@ -533,22 +533,6 @@ public sealed class TreeListDragCoordinatorTests
 	}
 
 	[TestMethod]
-	public void Cancel_EndsTheDragAndClearsTheFeedback()
-	{
-		using TreeListTestHost host = CreateHost();
-		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
-
-		coordinator.HandlePress(2, InputModifiers.None);
-		TreeListDragSession session = coordinator.StartDrag()!.Session;
-
-		coordinator.Cancel();
-
-		Assert.AreEqual(TransferOutcome.Canceled, session.Completion.Result.Outcome);
-		Assert.AreEqual(TreeListDragState.Idle, coordinator.State);
-		Assert.IsNull(_hub.Active);
-	}
-
-	[TestMethod]
 	public void Tick_ExpandsAHoveredCollapsedContainerAfterTheDelay()
 	{
 		using TreeListTestHost host = CreateHost();

@@ -71,7 +71,4 @@ public interface ITreeListDragCoordinator
 
 	/// <summary>Advances the timers of a drag in; the adapter calls it from the frame timer that also scrolls the list.</summary>
 	void Tick();
-
-	/// <summary>Ends a drag in or out without a drop, as the Escape key does.</summary>
-	void Cancel();
 }

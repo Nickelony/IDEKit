@@ -88,7 +88,8 @@ public sealed class TreeListDragHubTests
 		TreeListDragPayload payload = hub.ReadPayload(text, [], null);
 
 		Assert.IsTrue(payload.IsExternal);
-		Assert.AreEqual("wad", payload.ForeignDescriptor?.SourceKind);
+		Assert.IsFalse(payload.IsFromOtherProcess, "The session ended in this process.");
+		Assert.AreEqual("wad", payload.ForeignSourceKind);
 	}
 
 	[TestMethod]
@@ -103,6 +104,7 @@ public sealed class TreeListDragHubTests
 		TreeListDragPayload payload = hub.ReadPayload(text, [], null);
 
 		Assert.IsTrue(payload.IsExternal);
+		Assert.IsTrue(payload.IsFromOtherProcess);
 		Assert.IsNull(payload.Session);
 	}
 
@@ -112,7 +114,7 @@ public sealed class TreeListDragHubTests
 		TreeListDragPayload payload = new TreeListDragHub().ReadPayload(null, ["C:\\a"], "t");
 
 		Assert.IsTrue(payload.IsExternal);
-		Assert.IsNull(payload.ForeignDescriptor);
+		Assert.IsNull(payload.ForeignSourceKind);
 	}
 
 	[TestMethod]
@@ -174,5 +176,5 @@ public sealed class TreeListDragHubTests
 	public void TryParse_OfSomethingElse_ReturnsFalse(string? text) => Assert.IsFalse(TreeListDragDescriptor.TryParse(text, out _));
 
 	[TestMethod]
-	public void TheFormatName_IsStable() => Assert.AreEqual("application/x-nickelony-treelist", TreeListDragDescriptor.FormatName);
+	public void TheDescriptorFormatName_IsStable() => Assert.AreEqual("nickelony-treelist", TreeListDragHub.DescriptorFormatName);
 }

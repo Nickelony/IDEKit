@@ -178,7 +178,7 @@ internal static class TreeListSeam
 	{
 		DataObject data = new();
 
-		data.SetData(TreeListDragDescriptor.FormatName, request.DescriptorText);
+		data.SetData(TreeListDragHub.DescriptorFormatName, request.DescriptorText);
 
 		if (request.FilePaths.Count > 0)
 		{
@@ -235,7 +235,7 @@ internal static class TreeListSeam
 	{
 		Point position = e.GetPosition(surface);
 		IDataObject data = e.Data;
-		string? descriptor = data.GetDataPresent(TreeListDragDescriptor.FormatName) ? data.GetData(TreeListDragDescriptor.FormatName) as string : null;
+		string? descriptor = data.GetDataPresent(TreeListDragHub.DescriptorFormatName) ? data.GetData(TreeListDragHub.DescriptorFormatName) as string : null;
 		string[] files = data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] dropped ? dropped : [];
 		string? text = data.GetDataPresent(DataFormats.UnicodeText) ? data.GetData(DataFormats.UnicodeText) as string : null;
 

@@ -3,10 +3,13 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>What a drag carries to a drop target: the session of a tree in this process, or only files and text from outside.</summary>
 public sealed class TreeListDragPayload
 {
+	private readonly TreeListDragDescriptor? _foreign;
+
 	internal TreeListDragPayload(TreeListDragSession? session, TreeListDragDescriptor? foreign, IReadOnlyList<string> files, string? text)
 	{
 		Session = session;
-		ForeignDescriptor = foreign;
+		_foreign = foreign;
+
 		Files = files;
 		Text = text;
 	}
@@ -14,8 +17,13 @@ public sealed class TreeListDragPayload
 	/// <summary>The session of the drag, or <see langword="null"/> when the drag comes from outside this hub.</summary>
 	public TreeListDragSession? Session { get; }
 
-	/// <summary>The descriptor of a drag that another process started, or <see langword="null"/>.</summary>
-	public TreeListDragDescriptor? ForeignDescriptor { get; }
+	/// <summary>
+	/// The kind of items that a drag of a tree list from outside this hub names, or <see langword="null"/> when the drag names none.
+	/// </summary>
+	public string? ForeignSourceKind => _foreign?.SourceKind;
+
+	/// <summary>Whether the drag names a tree list of another process; an ended session of this process is not.</summary>
+	public bool IsFromOtherProcess => _foreign is { } foreign && foreign.ProcessId != Environment.ProcessId;
 
 	/// <summary>The paths of the files the drag carries.</summary>
 	public IReadOnlyList<string> Files { get; }

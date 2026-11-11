@@ -53,7 +53,6 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		)
 		{
 			Issue = _issue,
-			IsCommitting = _isCommitting,
 		};
 	}
 
