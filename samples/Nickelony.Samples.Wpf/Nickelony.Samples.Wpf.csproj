@@ -10,6 +10,8 @@
 		<IsPackable>false</IsPackable>
 		<RootNamespace>Nickelony.Samples.Wpf</RootNamespace>
 		<AssemblyName>Nickelony.Samples.Wpf</AssemblyName>
+		<!-- The manifest depends on common controls version 6, which the message box needs for the modern system icons. -->
+		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<!-- The agent bridge needs a newer logging abstraction than the central pin holds, so a project that references it turns transitive pinning off. -->
 		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
 	</PropertyGroup>
