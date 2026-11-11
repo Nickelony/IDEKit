@@ -384,7 +384,7 @@ public sealed class InitializeParamsBuilderTests
 			LanguageServerClientOptions.Default with
 			{
 				Locale = "de-DE",
-				ClientInfo = new ClientInfoPayload("Example Host", "1.2.3"),
+				ClientInfo = new ClientInfoPayload { Name = "Example Host", Version = "1.2.3" },
 			}
 		);
 
@@ -398,7 +398,7 @@ public sealed class InitializeParamsBuilderTests
 	[TestMethod]
 	public void Serialization_OfAClientInfoWithoutVersion_OmitsTheVersion()
 	{
-		JsonElement wire = JsonSerializer.SerializeToElement(new ClientInfoPayload("Example Host"));
+		JsonElement wire = JsonSerializer.SerializeToElement(new ClientInfoPayload { Name = "Example Host" });
 
 		Assert.AreEqual("Example Host", wire.GetProperty("name").GetString());
 		Assert.IsFalse(wire.TryGetProperty("version", out _));

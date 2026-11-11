@@ -339,7 +339,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 		LanguageServerClientOptions options = RequireSpecification(provider).Options;
 
 		Assert.AreEqual("de-DE", options.Locale);
-		Assert.AreEqual(new ClientInfoPayload("Tomb Editor", "2.0"), options.ClientInfo);
+		Assert.AreEqual(new ClientInfoPayload { Name = "Tomb Editor", Version = "2.0" }, options.ClientInfo);
 	}
 
 	[TestMethod]

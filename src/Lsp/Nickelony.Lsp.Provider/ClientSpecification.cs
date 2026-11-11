@@ -32,7 +32,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			HangReport = tunables.HangReport,
 			Trace = ServerTraceModeConversion.ToProtocol(tunables.Trace),
 			Locale = tunables.Locale,
-			ClientInfo = tunables.ClientInfo is { } info ? new ClientInfoPayload(info.Name, info.Version) : null,
+			ClientInfo = tunables.ClientInfo is { } info ? new ClientInfoPayload { Name = info.Name, Version = info.Version } : null,
 			ResponsivenessProbe = profile.Hooks.ResponsivenessProbe,
 		};
 
