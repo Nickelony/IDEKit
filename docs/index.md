@@ -48,6 +48,8 @@ command and a runnable example.
   [KeyBindings package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md).
 - To add a command palette, quick open or another quick pick, read the [quick pick guide](QuickPickGuide.md).
 - To rank a list of names by a typed query, read the [fuzzy matching guide](FuzzyMatchingGuide.md).
+- To localize the strings of an application, with fallback languages, plural forms and a check that every key resolves,
+  read the [localization guide](LocalizationGuide.md).
 - To track documents and their files without an editor, read the [document store guide](DocumentStoreGuide.md) and the
   [Documents package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
 - To keep the open tabs, the layout or the bookmarks of a project folder in one state folder and not in a file beside

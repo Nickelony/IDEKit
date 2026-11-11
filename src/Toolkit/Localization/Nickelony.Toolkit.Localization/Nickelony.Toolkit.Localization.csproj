@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Localization for any application: per-language JSON files flattened at load, a fallback chain of language tags, CLDR plural forms, named placeholders that never throw, a type-scoped key, and a key check that reports every lookup that does not resolve.</Description>
+		<PackageTags>localization;i18n;l10n;plural;json;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Localization.Tests" />
+	</ItemGroup>
+</Project>

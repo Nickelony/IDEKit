@@ -1,0 +1,8 @@
+#nullable enable
+Nickelony.Toolkit.Localization.Wpf.LocalizeExtension
+Nickelony.Toolkit.Localization.Wpf.LocalizeExtension.Key.get -> string!
+Nickelony.Toolkit.Localization.Wpf.LocalizeExtension.Key.set -> void
+Nickelony.Toolkit.Localization.Wpf.LocalizeExtension.LocalizeExtension(string! key) -> void
+Nickelony.Toolkit.Localization.Wpf.LocalizeExtension.Source.get -> Nickelony.Toolkit.Localization.Localizer?
+Nickelony.Toolkit.Localization.Wpf.LocalizeExtension.Source.set -> void
+override Nickelony.Toolkit.Localization.Wpf.LocalizeExtension.ProvideValue(System.IServiceProvider! serviceProvider) -> object!

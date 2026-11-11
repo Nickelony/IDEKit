@@ -55,6 +55,9 @@ internal static class RepositoryModel
 	/// <summary>The folder below which each subfolder is one shared test tree of the UI-dispatcher adapter packages.</summary>
 	internal const string AsyncCoordinationSharedTreesFolder = "tests/Toolkit/AsyncCoordination/Shared";
 
+	/// <summary>The folder below which each subfolder is one shared test tree of the localization adapter packages.</summary>
+	internal const string LocalizationSharedTreesFolder = "tests/Toolkit/Localization/Shared";
+
 	/// <summary>The folder below which each subfolder is one shared test tree of the key-binding adapter packages.</summary>
 	internal const string KeyBindingsSharedTreesFolder = "tests/Toolkit/KeyBindings/Shared";
 
@@ -63,7 +66,14 @@ internal static class RepositoryModel
 
 	/// <summary>Every folder below which each subfolder is one shared test tree.</summary>
 	internal static IReadOnlyList<string> SharedTreeFolders { get; } =
-	[SharedTreesFolder, QuickPickSharedTreesFolder, AsyncCoordinationSharedTreesFolder, KeyBindingsSharedTreesFolder, SamplesSharedTreesFolder];
+	[
+		SharedTreesFolder,
+		QuickPickSharedTreesFolder,
+		AsyncCoordinationSharedTreesFolder,
+		LocalizationSharedTreesFolder,
+		KeyBindingsSharedTreesFolder,
+		SamplesSharedTreesFolder,
+	];
 
 	/// <summary>
 	/// Every folder of source that more than one project compiles: the subfolders of <c>shared/</c> except <c>docs</c>, the shared test trees,
@@ -89,6 +99,13 @@ internal static class RepositoryModel
 			Folder: "shared/AsyncCoordination",
 			Kind: SharedHomeKind.AsyncCoordination,
 			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: "shared/Localization",
+			Kind: SharedHomeKind.Localization,
+			Namespace: "Nickelony.Toolkit.Localization.{Engine}",
 			FolderDerived: false
 		),
 
@@ -137,6 +154,13 @@ internal static class RepositoryModel
 		),
 
 		new(
+			Folder: $"{LocalizationSharedTreesFolder}/Extension.Tests",
+			Kind: SharedHomeKind.Localization,
+			Namespace: "Nickelony.Toolkit.Localization.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
 			Folder: $"{KeyBindingsSharedTreesFolder}/Conversion.Tests",
 			Kind: SharedHomeKind.KeyBindings,
 			Namespace: "Nickelony.Toolkit.KeyBindings.{Engine}.Tests",
@@ -163,6 +187,13 @@ internal static class RepositoryModel
 			Folder: "tests/Toolkit/KeyBindings/TestSupport",
 			Kind: SharedHomeKind.Neutral,
 			Namespace: "Nickelony.Toolkit.KeyBindings.Testing",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: "tests/Toolkit/Localization/TestSupport",
+			Kind: SharedHomeKind.Neutral,
+			Namespace: "Nickelony.Toolkit.Localization.Testing",
 			FolderDerived: false
 		),
 

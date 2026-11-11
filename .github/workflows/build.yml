@@ -86,6 +86,7 @@ jobs:
           dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
+          dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
           dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Tests
           dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files.Tests
           dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands.Tests
@@ -194,6 +195,10 @@ jobs:
       - name: Test FuzzyMatching
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Localization
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test KeyBindings
         if: success() || failure()

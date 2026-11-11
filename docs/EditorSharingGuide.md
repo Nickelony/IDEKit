@@ -128,6 +128,7 @@ compiles the `#else` branch:
 - `AVALONIAKEYBINDINGS` selects the toolkit `using` and the namespace of a file under `shared/KeyBindings/`.
 - `AVALONIAQUICKPICK` selects them for the window under `shared/QuickPick/`, which both toolkits compile.
 - `AVALONIAASYNCCOORDINATION` selects them for the one source of `UiDispatcher` under `shared/AsyncCoordination/`.
+- `AVALONIALOCALIZATION` selects them for the one source of `LocalizeExtension` under `shared/Localization/`.
 
 None of these projects states an editor engine, because they reference no editor.
 

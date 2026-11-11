@@ -28,6 +28,11 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/Localizer.cs: Localizer.Default",
+			"The instance that the markup extension of an XAML file reads, which a host sets once before the XAML loads because the extension cannot take a constructor argument."
+		),
+
+		(
 			"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/FuzzyMatcher.cs: FuzzyMatcher.s_positions",
 			"A thread-static list buffer that a score clears before it fills it, which no test sets."
 		)

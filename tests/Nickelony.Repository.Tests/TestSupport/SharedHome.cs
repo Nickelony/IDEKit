@@ -17,6 +17,9 @@ internal enum SharedHomeKind
 	/// <summary>A UI-dispatcher adapter namespace, chosen by the AVALONIAASYNCCOORDINATION symbol.</summary>
 	AsyncCoordination,
 
+	/// <summary>A localization adapter namespace, chosen by the AVALONIALOCALIZATION symbol.</summary>
+	Localization,
+
 	/// <summary>A sample-head namespace, chosen by the AVALONIAEDIT symbol.</summary>
 	Sample,
 

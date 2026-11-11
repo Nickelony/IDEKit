@@ -167,7 +167,7 @@ public sealed class TestLayoutGuardTests
 			if (!TryGetProjectNames(root, tree, out string[] projectNames))
 			{
 				violations.Add(
-					$"{root}/{tree}: is no Editor{{.Package}}.Tests tree of the editor bindings, Presenter.Tests tree of the quick-pick toolkits, Dispatcher.Tests tree of the UI-dispatcher adapters, Conversion.Tests tree of the key-binding adapters or Samples.Tests tree of the sample heads."
+					$"{root}/{tree}: is no Editor{{.Package}}.Tests tree of the editor bindings, Presenter.Tests tree of the quick-pick toolkits, Dispatcher.Tests tree of the UI-dispatcher adapters, Extension.Tests tree of the localization adapters, Conversion.Tests tree of the key-binding adapters or Samples.Tests tree of the sample heads."
 				);
 
 				continue;
@@ -229,6 +229,14 @@ public sealed class TestLayoutGuardTests
 				tree == "Dispatcher.Tests"
 					? ["Nickelony.Toolkit.AsyncCoordination.Wpf.Tests", "Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests"]
 					: [];
+
+			return projectNames.Length > 0;
+		}
+
+		if (root == RepositoryModel.LocalizationSharedTreesFolder)
+		{
+			projectNames =
+				tree == "Extension.Tests" ? ["Nickelony.Toolkit.Localization.Wpf.Tests", "Nickelony.Toolkit.Localization.Avalonia.Tests"] : [];
 
 			return projectNames.Length > 0;
 		}

@@ -64,6 +64,12 @@
 		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Nickelony.Toolkit.KeyBindings.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/Localization/">
+		<Project Path="src/Toolkit/Localization/Nickelony.Toolkit.Localization.Avalonia/Nickelony.Toolkit.Localization.Avalonia.csproj" />
+		<Project Path="src/Toolkit/Localization/Nickelony.Toolkit.Localization.Wpf/Nickelony.Toolkit.Localization.Wpf.csproj" />
+		<Project Path="src/Toolkit/Localization/Nickelony.Toolkit.Localization/Nickelony.Toolkit.Localization.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/QuickPick/">
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/Nickelony.Toolkit.QuickPick.Avalonia.csproj" />
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/Nickelony.Toolkit.QuickPick.Commands.csproj" />
@@ -147,6 +153,12 @@
 		<Project Path="tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia.Tests/Nickelony.Toolkit.KeyBindings.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests/Nickelony.Toolkit.KeyBindings.Tests.csproj" />
 		<Project Path="tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf.Tests/Nickelony.Toolkit.KeyBindings.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Localization/">
+		<Project Path="tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Avalonia.Tests/Nickelony.Toolkit.Localization.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests/Nickelony.Toolkit.Localization.Tests.csproj" />
+		<Project Path="tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Wpf.Tests/Nickelony.Toolkit.Localization.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/QuickPick/">

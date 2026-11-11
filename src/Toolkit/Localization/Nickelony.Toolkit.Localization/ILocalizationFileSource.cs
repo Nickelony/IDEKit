@@ -1,0 +1,22 @@
+namespace Nickelony.Toolkit.Localization;
+
+/// <summary>Supplies the JSON text of the localization files of each language.</summary>
+/// <remarks>
+/// A file is the first segment of a key, so the source answers for <c>TombEditor</c> in <c>TombEditor.MainWindow.Title</c>.
+/// The shipped <see cref="FolderLocalizationFileSource"/> reads a folder with one subfolder per language, and a host or a test supplies
+/// another to keep the files in memory or in resources.
+/// </remarks>
+public interface ILocalizationFileSource
+{
+	/// <summary>Tells whether the source holds any file of a language.</summary>
+	/// <param name="languageTag">The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.</param>
+	/// <returns><see langword="true"/> when the language exists; otherwise, <see langword="false"/>.</returns>
+	bool HasLanguage(string languageTag);
+
+	/// <summary>Reads the JSON text of one file of a language.</summary>
+	/// <param name="languageTag">The language tag.</param>
+	/// <param name="fileName">The file name without its extension.</param>
+	/// <returns>The text, or <see langword="null"/> when the language holds no such file.</returns>
+	/// <exception cref="IOException">The file exists and cannot be read.</exception>
+	string? ReadFile(string languageTag, string fileName);
+}

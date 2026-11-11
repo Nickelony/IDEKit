@@ -1,0 +1,103 @@
+#nullable enable
+Nickelony.Toolkit.Localization.FolderLocalizationFileSource
+Nickelony.Toolkit.Localization.FolderLocalizationFileSource.FolderLocalizationFileSource(string! rootFolderPath, string! fileExtension = ".json") -> void
+Nickelony.Toolkit.Localization.FolderLocalizationFileSource.HasLanguage(string! languageTag) -> bool
+Nickelony.Toolkit.Localization.FolderLocalizationFileSource.ReadFile(string! languageTag, string! fileName) -> string?
+Nickelony.Toolkit.Localization.ILocalizationFileSource
+Nickelony.Toolkit.Localization.ILocalizationFileSource.HasLanguage(string! languageTag) -> bool
+Nickelony.Toolkit.Localization.ILocalizationFileSource.ReadFile(string! languageTag, string! fileName) -> string?
+Nickelony.Toolkit.Localization.KeyCheckReport
+Nickelony.Toolkit.Localization.KeyCheckReport.<Clone>$() -> Nickelony.Toolkit.Localization.KeyCheckReport!
+Nickelony.Toolkit.Localization.KeyCheckReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Unresolved, out System.Collections.Generic.IReadOnlyList<string!>! Unused) -> void
+Nickelony.Toolkit.Localization.KeyCheckReport.Equals(Nickelony.Toolkit.Localization.KeyCheckReport? other) -> bool
+Nickelony.Toolkit.Localization.KeyCheckReport.IsComplete.get -> bool
+Nickelony.Toolkit.Localization.KeyCheckReport.KeyCheckReport(System.Collections.Generic.IReadOnlyList<string!>! Unresolved, System.Collections.Generic.IReadOnlyList<string!>! Unused) -> void
+Nickelony.Toolkit.Localization.KeyCheckReport.Unresolved.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Localization.KeyCheckReport.Unresolved.init -> void
+Nickelony.Toolkit.Localization.KeyCheckReport.Unused.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Localization.KeyCheckReport.Unused.init -> void
+Nickelony.Toolkit.Localization.LocalizationKeyCheck
+Nickelony.Toolkit.Localization.LocalizationProblem
+Nickelony.Toolkit.Localization.LocalizationProblem.<Clone>$() -> Nickelony.Toolkit.Localization.LocalizationProblem!
+Nickelony.Toolkit.Localization.LocalizationProblem.Deconstruct(out Nickelony.Toolkit.Localization.LocalizationProblemKind Kind, out string! Message, out string? Key, out string? Language, out string? FileName, out System.Exception? Exception) -> void
+Nickelony.Toolkit.Localization.LocalizationProblem.Equals(Nickelony.Toolkit.Localization.LocalizationProblem? other) -> bool
+Nickelony.Toolkit.Localization.LocalizationProblem.Exception.get -> System.Exception?
+Nickelony.Toolkit.Localization.LocalizationProblem.Exception.init -> void
+Nickelony.Toolkit.Localization.LocalizationProblem.FileName.get -> string?
+Nickelony.Toolkit.Localization.LocalizationProblem.FileName.init -> void
+Nickelony.Toolkit.Localization.LocalizationProblem.Key.get -> string?
+Nickelony.Toolkit.Localization.LocalizationProblem.Key.init -> void
+Nickelony.Toolkit.Localization.LocalizationProblem.Kind.get -> Nickelony.Toolkit.Localization.LocalizationProblemKind
+Nickelony.Toolkit.Localization.LocalizationProblem.Kind.init -> void
+Nickelony.Toolkit.Localization.LocalizationProblem.Language.get -> string?
+Nickelony.Toolkit.Localization.LocalizationProblem.Language.init -> void
+Nickelony.Toolkit.Localization.LocalizationProblem.LocalizationProblem(Nickelony.Toolkit.Localization.LocalizationProblemKind Kind, string! Message, string? Key = null, string? Language = null, string? FileName = null, System.Exception? Exception = null) -> void
+Nickelony.Toolkit.Localization.LocalizationProblem.Message.get -> string!
+Nickelony.Toolkit.Localization.LocalizationProblem.Message.init -> void
+Nickelony.Toolkit.Localization.LocalizationProblemKind
+Nickelony.Toolkit.Localization.LocalizationProblemKind.BadPlaceholder = 4 -> Nickelony.Toolkit.Localization.LocalizationProblemKind
+Nickelony.Toolkit.Localization.LocalizationProblemKind.BrokenFile = 3 -> Nickelony.Toolkit.Localization.LocalizationProblemKind
+Nickelony.Toolkit.Localization.LocalizationProblemKind.MissingFile = 2 -> Nickelony.Toolkit.Localization.LocalizationProblemKind
+Nickelony.Toolkit.Localization.LocalizationProblemKind.MissingKey = 1 -> Nickelony.Toolkit.Localization.LocalizationProblemKind
+Nickelony.Toolkit.Localization.LocalizationProblemKind.MissingLanguage = 5 -> Nickelony.Toolkit.Localization.LocalizationProblemKind
+Nickelony.Toolkit.Localization.LocalizationScope
+Nickelony.Toolkit.Localization.Localizer
+Nickelony.Toolkit.Localization.Localizer.For(System.Type! type) -> Nickelony.Toolkit.Localization.ScopedLocalizer!
+Nickelony.Toolkit.Localization.Localizer.For<T>() -> Nickelony.Toolkit.Localization.ScopedLocalizer!
+Nickelony.Toolkit.Localization.Localizer.Format(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! arguments) -> string!
+Nickelony.Toolkit.Localization.Localizer.Format(string! key, params object?[]! arguments) -> string!
+Nickelony.Toolkit.Localization.Localizer.GetLoadedKeys() -> System.Collections.Generic.IReadOnlySet<string!>!
+Nickelony.Toolkit.Localization.Localizer.GetPlural(string! key, long count, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? arguments = null) -> string!
+Nickelony.Toolkit.Localization.Localizer.IsLanguageLoaded.get -> bool
+Nickelony.Toolkit.Localization.Localizer.KeyOf(System.Type! type, string! key) -> string!
+Nickelony.Toolkit.Localization.Localizer.Language.get -> string?
+Nickelony.Toolkit.Localization.Localizer.LoadLanguage(string! languageTag) -> bool
+Nickelony.Toolkit.Localization.Localizer.Localizer(Nickelony.Toolkit.Localization.ILocalizationFileSource! source, Nickelony.Toolkit.Localization.LocalizerOptions? options = null) -> void
+Nickelony.Toolkit.Localization.Localizer.ProblemReported -> System.EventHandler<Nickelony.Toolkit.Localization.ProblemReportedEventArgs!>?
+Nickelony.Toolkit.Localization.Localizer.TryGetValue(string! key, out string? value) -> bool
+Nickelony.Toolkit.Localization.Localizer.this[string! key].get -> string!
+Nickelony.Toolkit.Localization.LocalizerOptions
+Nickelony.Toolkit.Localization.LocalizerOptions.<Clone>$() -> Nickelony.Toolkit.Localization.LocalizerOptions!
+Nickelony.Toolkit.Localization.LocalizerOptions.Equals(Nickelony.Toolkit.Localization.LocalizerOptions? other) -> bool
+Nickelony.Toolkit.Localization.LocalizerOptions.FallbackLanguage.get -> string?
+Nickelony.Toolkit.Localization.LocalizerOptions.FallbackLanguage.init -> void
+Nickelony.Toolkit.Localization.LocalizerOptions.LocalizerOptions() -> void
+Nickelony.Toolkit.Localization.LocalizerOptions.PreloadedFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Localization.LocalizerOptions.PreloadedFiles.init -> void
+Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffix.get -> string!
+Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffix.init -> void
+Nickelony.Toolkit.Localization.ProblemReportedEventArgs
+Nickelony.Toolkit.Localization.ProblemReportedEventArgs.Problem.get -> Nickelony.Toolkit.Localization.LocalizationProblem!
+Nickelony.Toolkit.Localization.ProblemReportedEventArgs.ProblemReportedEventArgs(Nickelony.Toolkit.Localization.LocalizationProblem! problem) -> void
+Nickelony.Toolkit.Localization.PseudoLocalizer
+Nickelony.Toolkit.Localization.ScopedLocalizer
+Nickelony.Toolkit.Localization.ScopedLocalizer.Format(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! arguments) -> string!
+Nickelony.Toolkit.Localization.ScopedLocalizer.Format(string! key, params object?[]! arguments) -> string!
+Nickelony.Toolkit.Localization.ScopedLocalizer.GetPlural(string! key, long count, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? arguments = null) -> string!
+Nickelony.Toolkit.Localization.ScopedLocalizer.Prefix.get -> string!
+Nickelony.Toolkit.Localization.ScopedLocalizer.this[string! key].get -> string!
+override Nickelony.Toolkit.Localization.KeyCheckReport.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Localization.KeyCheckReport.GetHashCode() -> int
+override Nickelony.Toolkit.Localization.KeyCheckReport.ToString() -> string!
+override Nickelony.Toolkit.Localization.LocalizationProblem.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Localization.LocalizationProblem.GetHashCode() -> int
+override Nickelony.Toolkit.Localization.LocalizationProblem.ToString() -> string!
+override Nickelony.Toolkit.Localization.LocalizerOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Localization.LocalizerOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Localization.LocalizerOptions.ToString() -> string!
+static Nickelony.Toolkit.Localization.KeyCheckReport.operator !=(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
+static Nickelony.Toolkit.Localization.KeyCheckReport.operator ==(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
+static Nickelony.Toolkit.Localization.LocalizationKeyCheck.Check(Nickelony.Toolkit.Localization.Localizer! localizer, System.Collections.Generic.IEnumerable<string!>! keysInUse) -> Nickelony.Toolkit.Localization.KeyCheckReport!
+static Nickelony.Toolkit.Localization.LocalizationKeyCheck.FindKeysInXaml(string! xaml, string? typeNameSuffix = "ViewModel") -> System.Collections.Generic.IReadOnlyList<string!>!
+static Nickelony.Toolkit.Localization.LocalizationProblem.operator !=(Nickelony.Toolkit.Localization.LocalizationProblem? left, Nickelony.Toolkit.Localization.LocalizationProblem? right) -> bool
+static Nickelony.Toolkit.Localization.LocalizationProblem.operator ==(Nickelony.Toolkit.Localization.LocalizationProblem? left, Nickelony.Toolkit.Localization.LocalizationProblem? right) -> bool
+static Nickelony.Toolkit.Localization.LocalizationScope.AbsoluteKeyMarker.get -> char
+static Nickelony.Toolkit.Localization.LocalizationScope.Compose(string! prefix, string! key) -> string!
+static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOf(System.Type! type, string? typeNameSuffix) -> string!
+static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOfTypeName(string! fullTypeName, string? typeNameSuffix) -> string!
+static Nickelony.Toolkit.Localization.Localizer.Default.get -> Nickelony.Toolkit.Localization.Localizer?
+static Nickelony.Toolkit.Localization.Localizer.Default.set -> void
+static Nickelony.Toolkit.Localization.LocalizerOptions.Default.get -> Nickelony.Toolkit.Localization.LocalizerOptions!
+static Nickelony.Toolkit.Localization.LocalizerOptions.operator !=(Nickelony.Toolkit.Localization.LocalizerOptions? left, Nickelony.Toolkit.Localization.LocalizerOptions? right) -> bool
+static Nickelony.Toolkit.Localization.LocalizerOptions.operator ==(Nickelony.Toolkit.Localization.LocalizerOptions? left, Nickelony.Toolkit.Localization.LocalizerOptions? right) -> bool
+static Nickelony.Toolkit.Localization.PseudoLocalizer.Convert(string! text) -> string!

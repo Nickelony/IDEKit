@@ -1,0 +1,281 @@
+using System.ComponentModel;
+
+namespace Nickelony.Toolkit.Localization.Tests;
+
+/// <summary>Covers the lookup, the fallback chain, the language switch and the reports of a <see cref="Localizer"/>.</summary>
+[TestClass]
+public sealed class LocalizerTests
+{
+	private const string English = """
+		{
+			// A comment and a trailing comma are allowed.
+			"MainWindow": { "Title": "Editor", "Hint": "Line one\\nLine two", },
+			"Only": "English only"
+		}
+		""";
+
+	private static FakeLocalizationFileSource Source() => new FakeLocalizationFileSource().With("en", "Editor", English);
+
+	private static Localizer LoadedLocalizer(FakeLocalizationFileSource source, string language = "en", LocalizerOptions? options = null)
+	{
+		var localizer = new Localizer(source, options);
+
+		Assert.IsTrue(localizer.LoadLanguage(language));
+
+		return localizer;
+	}
+
+	[TestMethod]
+	public void Indexer_AKeyOfALoadedFile_ReturnsTheString()
+	{
+		Localizer localizer = LoadedLocalizer(Source());
+
+		Assert.AreEqual("Editor", localizer["Editor.MainWindow.Title"]);
+		Assert.AreEqual("Line one\nLine two", localizer["Editor.MainWindow.Hint"], "The escapes of a value become characters.");
+		Assert.AreEqual("English only", localizer["Editor.Only"]);
+	}
+
+	[TestMethod]
+	public void Indexer_ALeadingTilde_IsDropped() => Assert.AreEqual("Editor", LoadedLocalizer(Source())["~Editor.MainWindow.Title"]);
+
+	[TestMethod]
+	public void Indexer_AMissingKey_ReturnsTheLastSegmentAndReportsItOnce()
+	{
+		Localizer localizer = LoadedLocalizer(Source());
+		var problems = Collect(localizer);
+
+		Assert.AreEqual("Nope", localizer["Editor.MainWindow.Nope"]);
+		Assert.AreEqual("Nope", localizer["Editor.MainWindow.Nope"]);
+
+		LocalizationProblem problem = Assert.ContainsSingle(problems);
+
+		Assert.AreEqual(LocalizationProblemKind.MissingKey, problem.Kind);
+		Assert.AreEqual("Editor.MainWindow.Nope", problem.Key);
+	}
+
+	[TestMethod]
+	public void Indexer_AKeyWhoseFileExistsInNoLanguage_ReportsAMissingFile()
+	{
+		Localizer localizer = LoadedLocalizer(Source());
+		var problems = Collect(localizer);
+
+		Assert.AreEqual("Browse", localizer["Generic.Browse"]);
+
+		Assert.AreEqual(LocalizationProblemKind.MissingFile, Assert.ContainsSingle(problems).Kind);
+	}
+
+	[TestMethod]
+	public void Indexer_AKeyWithoutAFileSegment_ReportsAMissingKey()
+	{
+		Localizer localizer = LoadedLocalizer(Source());
+		var problems = Collect(localizer);
+
+		Assert.AreEqual("Title", localizer["Title"]);
+		Assert.AreEqual("", localizer[""]);
+
+		Assert.IsNotEmpty(problems);
+		Assert.IsTrue(problems.All(problem => problem.Kind == LocalizationProblemKind.MissingKey));
+	}
+
+	[TestMethod]
+	public void Indexer_BeforeALanguageIsLoaded_ReturnsTheLastSegmentWithoutThrowing()
+	{
+		var localizer = new Localizer(Source());
+
+		Assert.AreEqual("Title", localizer["Editor.MainWindow.Title"]);
+		Assert.IsFalse(localizer.IsLanguageLoaded);
+		Assert.IsNull(localizer.Language);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ARegionalTag_FallsBackToTheLanguageAndThenToEnglish()
+	{
+		FakeLocalizationFileSource source = Source()
+			.With("pt", "Editor", """{ "MainWindow": { "Title": "Editor PT" } }""")
+			.With("pt-BR", "Editor", """{ "MainWindow": { "Title": "Editor BR", "Hint": "Dica" } }""");
+
+		Localizer localizer = LoadedLocalizer(source, "pt-BR");
+
+		Assert.AreEqual("Editor BR", localizer["Editor.MainWindow.Title"], "The regional file wins.");
+		Assert.AreEqual("Dica", localizer["Editor.MainWindow.Hint"]);
+		Assert.AreEqual("English only", localizer["Editor.Only"], "A string only English holds comes last.");
+
+		Assert.AreEqual("pt-BR", localizer.Language);
+
+		localizer.LoadLanguage("pt");
+
+		Assert.AreEqual("Editor PT", localizer["Editor.MainWindow.Title"]);
+		Assert.AreEqual("Line one\nLine two", localizer["Editor.MainWindow.Hint"], "The parent lacks the string, so English supplies it.");
+	}
+
+	[TestMethod]
+	public void LoadLanguage_TheTagIsComparedIgnoringCase()
+	{
+		FakeLocalizationFileSource source = Source().With("PT-br", "Editor", """{ "MainWindow": { "Title": "Editor BR" } }""");
+		Assert.AreEqual("Editor BR", LoadedLocalizer(source, "pt-BR")["Editor.MainWindow.Title"]);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ALanguageTheSourceLacks_ReturnsFalseReportsItAndKeepsTheLoadedLanguage()
+	{
+		Localizer localizer = LoadedLocalizer(Source());
+		var problems = Collect(localizer);
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.AreEqual("en", localizer.Language);
+		Assert.AreEqual(LocalizationProblemKind.MissingLanguage, Assert.ContainsSingle(problems).Kind);
+		Assert.AreEqual("Editor", localizer["Editor.MainWindow.Title"]);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ABlankTag_Throws()
+	{
+		var localizer = new Localizer(Source());
+
+		Assert.ThrowsExactly<ArgumentException>(() => localizer.LoadLanguage(" "));
+		Assert.ThrowsExactly<ArgumentException>(() => localizer.LoadLanguage(null!));
+	}
+
+	[TestMethod]
+	public void LoadLanguage_RaisesTheIndexerNotificationSoABindingRefreshes()
+	{
+		var localizer = new Localizer(Source());
+		var names = new List<string?>();
+
+		((INotifyPropertyChanged)localizer).PropertyChanged += (_, e) => names.Add(e.PropertyName);
+
+		localizer.LoadLanguage("en");
+
+		Assert.Contains("Item[]", names);
+		Assert.Contains("Item", names, "Avalonia listens for the second spelling of the indexer.");
+		Assert.Contains(nameof(Localizer.Language), names);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_PreloadedFiles_AreReadOnceAndNotAgainByLookups()
+	{
+		FakeLocalizationFileSource source = Source();
+
+		Localizer localizer = LoadedLocalizer(source, options: new LocalizerOptions { PreloadedFiles = ["Editor"] });
+
+		int afterLoad = source.ReadCount;
+
+		_ = localizer["Editor.MainWindow.Title"];
+		_ = localizer["Editor.Only"];
+
+		Assert.AreEqual(afterLoad, source.ReadCount);
+	}
+
+	[TestMethod]
+	public void Indexer_AFileThatIsNotPreloaded_IsReadOnFirstUseOnce()
+	{
+		FakeLocalizationFileSource source = Source();
+		Localizer localizer = LoadedLocalizer(source);
+
+		_ = localizer["Editor.Only"];
+		_ = localizer["Editor.MainWindow.Title"];
+
+		Assert.AreEqual(1, source.ReadCount, "The language is its own fallback, so the file is read once.");
+	}
+
+	[TestMethod]
+	public void Indexer_ABrokenFile_IsReportedOnceAndTheOtherFilesStillResolve()
+	{
+		FakeLocalizationFileSource source = Source().With("en", "Broken", "{ not json").WithUnreadable("en", "Locked");
+		Localizer localizer = LoadedLocalizer(source);
+
+		var problems = Collect(localizer);
+
+		Assert.AreEqual("A", localizer["Broken.A"]);
+		Assert.AreEqual("A", localizer["Broken.A"]);
+		Assert.AreEqual("B", localizer["Locked.B"]);
+		Assert.AreEqual("Close", localizer["Common.Close"], "Common is a missing file, so the last segment shows.");
+
+		Assert.AreEqual(2, problems.Count(problem => problem.Kind == LocalizationProblemKind.BrokenFile));
+		Assert.IsNotNull(problems.First(problem => problem.Kind == LocalizationProblemKind.BrokenFile).Exception);
+	}
+
+	[TestMethod]
+	public void Indexer_AFileWhoseRootIsNotAnObject_IsReportedAsBroken()
+	{
+		Localizer localizer = LoadedLocalizer(Source().With("en", "List", "[1, 2]"));
+		var problems = Collect(localizer);
+
+		Assert.AreEqual("Item", localizer["List.Item"]);
+		Assert.AreEqual(LocalizationProblemKind.BrokenFile, problems[0].Kind);
+		Assert.AreEqual(LocalizationProblemKind.MissingKey, problems[1].Kind, "The broken file holds no strings, so the key is missing too.");
+	}
+
+	[TestMethod]
+	public void ProblemReported_AHandlerThatThrows_DoesNotBreakTheLookup()
+	{
+		Localizer localizer = LoadedLocalizer(Source());
+
+		localizer.ProblemReported += static (_, _) => throw new InvalidOperationException("The host handler failed.");
+
+		Assert.AreEqual("Nope", localizer["Editor.Nope"]);
+	}
+
+	[TestMethod]
+	public void TryGetValue_AMissingKey_ReportsNothing()
+	{
+		Localizer localizer = LoadedLocalizer(Source());
+		var problems = Collect(localizer);
+
+		Assert.IsFalse(localizer.TryGetValue("Editor.Nope", out _));
+		Assert.IsTrue(localizer.TryGetValue("~Editor.MainWindow.Title", out string? value));
+		Assert.AreEqual("Editor", value);
+		Assert.IsEmpty(problems);
+	}
+
+	[TestMethod]
+	public void Default_HoldsTheInstanceAHostSets()
+	{
+		Localizer? before = Localizer.Default;
+
+		try
+		{
+			var localizer = new Localizer(Source());
+
+			Localizer.Default = localizer;
+
+			Assert.AreSame(localizer, Localizer.Default);
+		}
+		finally
+		{
+			Localizer.Default = before;
+		}
+	}
+
+	[TestMethod]
+	public async Task Indexer_ConcurrentLookupsAndASwitch_NeverThrowAndSeeAWholeLanguage()
+	{
+		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor PT" } }""");
+		Localizer localizer = LoadedLocalizer(source);
+
+		void ReadRepeatedly()
+		{
+			for (int i = 0; i < 2000; i++)
+				Assert.IsTrue(localizer["Editor.MainWindow.Title"] is "Editor" or "Editor PT");
+		}
+
+		Task[] readers = [.. Enumerable.Range(0, 4).Select(_ => Task.Run(ReadRepeatedly, TestContext.CancellationToken))];
+
+		for (int i = 0; i < 200; i++)
+			localizer.LoadLanguage(i % 2 == 0 ? "pt" : "en");
+
+		await Task.WhenAll(readers).ConfigureAwait(false);
+	}
+
+	private static List<LocalizationProblem> Collect(Localizer localizer)
+	{
+		var problems = new List<LocalizationProblem>();
+
+		localizer.ProblemReported += (object? _, ProblemReportedEventArgs e) => problems.Add(e.Problem);
+
+		return problems;
+	}
+
+	public required TestContext TestContext { get; set; }
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF adapter for Nickelony.Toolkit.Localization: the Localize markup extension binds a property to a localized string, scoped by the root object of the XAML file, and refreshes when the language changes.</Description>
+		<PackageTags>wpf;localization;i18n;markup-extension;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Localization\Nickelony.Toolkit.Localization.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The adapter is one source with the Avalonia package; the AVALONIALOCALIZATION define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Localization\**\*.cs" LinkBase="." />
+	</ItemGroup>
+</Project>

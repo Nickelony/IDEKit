@@ -85,6 +85,8 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination"]),
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
+		("Toolkit.Localization", []),
+		("Toolkit.Localization.{Engine}", ["Toolkit.Localization"]),
 		("Toolkit.LocalPaths", []),
 		("Toolkit.AtomicFiles", []),
 		("Toolkit.TextFiles", []),

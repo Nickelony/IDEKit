@@ -47,6 +47,10 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 
+			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
+
+			.. Nouns("A defect, a check and the report of a check, which the localization package names for what it finds.", "Check", "Problem", "Report"),
+
 			.. Nouns(
 				"A part of the Markdown document model or of its presentation, named for the Markdown term.",
 				"Alignment",

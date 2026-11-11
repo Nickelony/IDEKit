@@ -1,0 +1,409 @@
+using System.Collections.Concurrent;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Text.Json;
+
+namespace Nickelony.Toolkit.Localization;
+
+/// <summary>Resolves the strings of the loaded language, falls back through the parents of its tag, and reports every defect it meets.</summary>
+/// <remarks>
+/// <para>
+/// A key is <c>{file}.{key inside the file}</c>, such as <c>TombEditor.MainWindow.Title</c>. A language loads with its parents and the fallback
+/// language of the options, so <c>pt-BR</c> finds a string in <c>pt-BR</c>, then <c>pt</c>, then <c>en</c>. Each file is flattened into a dictionary
+/// the first time a key names it, and a lookup afterwards takes no lock.
+/// </para>
+/// <para>
+/// A string that cannot be resolved shows the last segment of its key, and a defect is reported once through <see cref="ProblemReported"/>:
+/// a missing key, a missing or broken file, a missing language and a placeholder that stayed unfilled. A lookup never throws
+/// for any of them. An instance is safe for concurrent lookups, and a language switch is atomic.
+/// </para>
+/// <para>
+/// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <c>Item[]</c> and <c>Item</c> when the language changes, so a binding
+/// to it refreshes in WPF and in Avalonia. <see cref="Default"/> holds the instance that a markup extension reads.
+/// </para>
+/// </remarks>
+public sealed class Localizer : INotifyPropertyChanged
+{
+	private const string IndexerName = "Item[]";
+	private const string IndexerPropertyName = "Item";
+
+	private readonly ILocalizationFileSource _source;
+	private readonly LocalizerOptions _options;
+	private readonly ConcurrentDictionary<string, byte> _reported = new(StringComparer.Ordinal);
+	private readonly object _loadSyncRoot = new();
+
+	private PropertyChangedEventHandler? _propertyChanged;
+	private volatile LanguageState? _state;
+
+	/// <param name="source">Supplies the files.</param>
+	/// <param name="options">What the host decides, or <see langword="null"/> for the defaults.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+	public Localizer(ILocalizationFileSource source, LocalizerOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+
+		_source = source;
+		_options = options ?? LocalizerOptions.Default;
+	}
+
+	/// <summary>Raised when the language changes, with the property names <c>Item[]</c> and <c>Item</c> for the indexer.</summary>
+	event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
+	{
+		add => _propertyChanged += value;
+		remove => _propertyChanged -= value;
+	}
+
+	/// <summary>Raised the first time a defect is met, on the thread that met it.</summary>
+	/// <remarks>
+	/// A handler that throws is contained, so a lookup that reports a defect still returns its string.
+	/// </remarks>
+	public event EventHandler<ProblemReportedEventArgs>? ProblemReported;
+
+	/// <summary>The instance that a markup extension reads; a host sets it once at startup.</summary>
+	public static Localizer? Default { get; set; }
+
+	/// <summary>The language tag that is loaded, or <see langword="null"/> before the first successful <see cref="LoadLanguage"/>.</summary>
+	public string? Language => _state?.Tag;
+
+	/// <summary>Whether a language is loaded.</summary>
+	public bool IsLanguageLoaded => _state is not null;
+
+	/// <summary>The strings of the loaded language, by key.</summary>
+	/// <param name="key">The absolute key; a leading <c>~</c> is dropped.</param>
+	/// <returns>The string, or the last segment of the key when none resolves.</returns>
+	public string this[string key]
+	{
+		get
+		{
+			ArgumentNullException.ThrowIfNull(key);
+
+			string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
+
+			return TryGetValue(absoluteKey, out string? value, reportMissing: true) ? value : LastSegment(absoluteKey);
+		}
+	}
+
+	/// <summary>Loads a language with its parents and the fallback language, and replaces the loaded one.</summary>
+	/// <param name="languageTag">The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.</param>
+	/// <returns>
+	/// <see langword="true"/> when the source holds the tag or one of its parents; otherwise, <see langword="false"/> and the loaded language stays
+	/// as it was.
+	/// </returns>
+	/// <exception cref="ArgumentException"><paramref name="languageTag"/> is <see langword="null"/>, empty or whitespace.</exception>
+	public bool LoadLanguage(string languageTag)
+	{
+		if (string.IsNullOrWhiteSpace(languageTag))
+			throw new ArgumentException("The language tag must not be blank.", nameof(languageTag));
+
+		bool requestedOrParentPresent = LanguageFallbackChain.Build(languageTag, fallbackLanguage: null).Any(_source.HasLanguage);
+
+		if (!requestedOrParentPresent)
+		{
+			Report(new LocalizationProblem(LocalizationProblemKind.MissingLanguage, $"The language '{languageTag}' has no localization files.", Language: languageTag));
+			return false;
+		}
+
+		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguage).Where(_source.HasLanguage)];
+
+		lock (_loadSyncRoot)
+		{
+			var state = new LanguageState(languageTag, present);
+
+			foreach (string language in present)
+			{
+				foreach (string file in _options.PreloadedFiles)
+					state.GetTable(language, file, ReadTable);
+			}
+
+			_state = state;
+		}
+
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLanguageLoaded)));
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerName));
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerPropertyName));
+
+		return true;
+	}
+
+	/// <summary>Resolves a key without reporting a defect when it is missing.</summary>
+	/// <param name="key">The absolute key; a leading <c>~</c> is dropped.</param>
+	/// <param name="value">The string, when the key resolves.</param>
+	/// <returns><see langword="true"/> when a loaded language holds the key; otherwise, <see langword="false"/>.</returns>
+	public bool TryGetValue(string key, [NotNullWhen(true)] out string? value)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+		return TryGetValue(key.TrimStart(LocalizationScope.AbsoluteKeyMarker), out value, reportMissing: false);
+	}
+
+	/// <summary>Fills the positional placeholders of a string.</summary>
+	/// <param name="key">The absolute key.</param>
+	/// <param name="arguments">The values of <c>{0}</c>, <c>{1}</c> and so on.</param>
+	/// <returns>The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.</returns>
+	public string Format(string key, params object?[] arguments)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+		ArgumentNullException.ThrowIfNull(arguments);
+
+		return Fill(key, pattern: this[key], positional: arguments, named: null);
+	}
+
+	/// <summary>Fills the named placeholders of a string.</summary>
+	/// <param name="key">The absolute key.</param>
+	/// <param name="arguments">The values of <c>{name}</c>, compared ignoring case.</param>
+	/// <returns>The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.</returns>
+	public string Format(string key, IReadOnlyDictionary<string, object?> arguments)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+		ArgumentNullException.ThrowIfNull(arguments);
+
+		return Fill(key, pattern: this[key], positional: [], named: arguments);
+	}
+
+	/// <summary>Selects the plural form of a string by the CLDR rules of the loaded language and fills it.</summary>
+	/// <param name="key">
+	/// The absolute key of a JSON object whose members are plural forms (<c>zero</c>, <c>one</c>, <c>two</c>, <c>few</c>, <c>many</c>, <c>other</c>);
+	/// a plain string is used for every count.
+	/// </param>
+	/// <param name="count">The whole count, which fills <c>{count}</c> and <c>{0}</c>.</param>
+	/// <param name="arguments">More named values, or <see langword="null"/> for none.</param>
+	/// <returns>The string of the form the count selects, with the placeholders it could fill filled.</returns>
+	/// <remarks>
+	/// A form the language needs and the file lacks falls back to <c>other</c>.
+	/// </remarks>
+	public string GetPlural(string key, long count, IReadOnlyDictionary<string, object?>? arguments = null)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+
+		string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
+		string form = PluralRules.Select(Language ?? _options.FallbackLanguage ?? "en", count);
+
+		string pattern;
+
+		if (TryGetValue(absoluteKey + "." + form, out string? selected, reportMissing: false))
+			pattern = selected;
+		else if (TryGetValue(absoluteKey + ".other", out string? other, reportMissing: false))
+			pattern = other;
+		else
+			pattern = this[absoluteKey];
+
+		var named = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+
+		if (arguments is not null)
+		{
+			foreach (KeyValuePair<string, object?> pair in arguments)
+				named[pair.Key] = pair.Value;
+		}
+
+		named["count"] = count;
+
+		return Fill(key: absoluteKey, pattern, positional: [count], named);
+	}
+
+	/// <summary>Scopes the keys to a type, as <c>IStringLocalizer&lt;T&gt;</c> does.</summary>
+	/// <typeparam name="T">The type that owns the strings.</typeparam>
+	/// <returns>A localizer whose keys start with the scope of the type.</returns>
+	public ScopedLocalizer For<T>() => For(typeof(T));
+
+	/// <summary>Scopes the keys to a type.</summary>
+	/// <param name="type">The type that owns the strings.</param>
+	/// <returns>A localizer whose keys start with the scope of the type.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
+	public ScopedLocalizer For(Type type)
+	{
+		ArgumentNullException.ThrowIfNull(type);
+		return new ScopedLocalizer(this, LocalizationScope.PrefixOf(type, _options.TypeNameSuffix));
+	}
+
+	/// <summary>Gets the key of a string that a type owns, as a lookup resolves it.</summary>
+	/// <param name="type">The type that owns the string, such as the root of a XAML file.</param>
+	/// <param name="key">The key inside the scope of the type, or an absolute key that starts with <c>~</c>.</param>
+	/// <returns>The absolute key.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="type"/> or <paramref name="key"/> is <see langword="null"/>.</exception>
+	public string KeyOf(Type type, string key)
+	{
+		ArgumentNullException.ThrowIfNull(type);
+		ArgumentNullException.ThrowIfNull(key);
+
+		return LocalizationScope.Compose(LocalizationScope.PrefixOf(type, _options.TypeNameSuffix), key);
+	}
+
+	/// <summary>Lists the keys of every file loaded for the language itself, not for its parents, with a plural object as one key.</summary>
+	/// <returns>The absolute keys.</returns>
+	public IReadOnlySet<string> GetLoadedKeys()
+	{
+		LanguageState? state = _state;
+		return state is null ? new HashSet<string>() : state.GetOwnKeys();
+	}
+
+	internal string TypeNameSuffix => _options.TypeNameSuffix;
+
+	private bool TryGetValue(string key, [NotNullWhen(true)] out string? value, bool reportMissing)
+	{
+		value = null;
+
+		LanguageState? state = _state;
+
+		int firstDot = key.IndexOf('.', StringComparison.Ordinal);
+
+		if (state is null || firstDot <= 0 || firstDot == key.Length - 1)
+		{
+			if (reportMissing)
+				Report(new LocalizationProblem(Kind: LocalizationProblemKind.MissingKey, Message: $"The key '{key}' does not name a file and a string.", key, Language: state?.Tag));
+
+			return false;
+		}
+
+		string file = key[..firstDot];
+		string inner = key[(firstDot + 1)..];
+
+		bool anyFile = false;
+
+		foreach (string language in state.Chain)
+		{
+			IReadOnlyDictionary<string, string>? table = state.GetTable(language, file, ReadTable);
+
+			if (table is null)
+				continue;
+
+			anyFile = true;
+
+			if (table.TryGetValue(inner, out string? found))
+			{
+				value = found;
+				return true;
+			}
+		}
+
+		if (reportMissing)
+		{
+			Report(
+				anyFile
+					? new LocalizationProblem(Kind: LocalizationProblemKind.MissingKey, Message: $"The key '{key}' is missing in '{state.Tag}' and its fallbacks.", key, Language: state.Tag, FileName: file)
+					: new LocalizationProblem(Kind: LocalizationProblemKind.MissingFile, Message: $"The file '{file}' of the key '{key}' exists in no language of '{state.Tag}'.", key, Language: state.Tag, FileName: file)
+			);
+		}
+
+		return false;
+	}
+
+	[SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A file that cannot be read is reported as a broken file, and a lookup never throws.")]
+	private IReadOnlyDictionary<string, string>? ReadTable(string language, string file)
+	{
+		try
+		{
+			string? json = _source.ReadFile(language, file);
+			return json is null ? null : LocalizationTableReader.Read(json);
+		}
+		catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
+		{
+			Report(new LocalizationProblem(Kind: LocalizationProblemKind.BrokenFile, Message: $"The file '{file}' of '{language}' is unreadable: {exception.Message}", Language: language, FileName: file, Exception: exception));
+			return new Dictionary<string, string>();
+		}
+	}
+
+	private string Fill(string key, string pattern, IReadOnlyList<object?> positional, IReadOnlyDictionary<string, object?>? named)
+	{
+		string? language = Language;
+		CultureInfo culture = CultureOf(language);
+
+		return PlaceholderFormatter.Format(
+			pattern,
+			positional,
+			named,
+			culture,
+			reportProblem: message => Report(new LocalizationProblem(Kind: LocalizationProblemKind.BadPlaceholder, Message: $"{message} (key '{key}')", key, language))
+		);
+	}
+
+	private static CultureInfo CultureOf(string? languageTag)
+	{
+		if (languageTag is null)
+			return CultureInfo.InvariantCulture;
+
+		try
+		{
+			return CultureInfo.GetCultureInfo(languageTag);
+		}
+		catch (CultureNotFoundException)
+		{
+			return CultureInfo.InvariantCulture;
+		}
+	}
+
+	private static string LastSegment(string key)
+	{
+		int lastDot = key.LastIndexOf('.');
+		return lastDot < 0 ? key : key[(lastDot + 1)..];
+	}
+
+	[SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A handler of the report must not break the lookup that met the defect.")]
+	private void Report(LocalizationProblem problem)
+	{
+		string identity = $"{problem.Kind}|{problem.Key}|{problem.Language}|{problem.FileName}|{problem.Message}";
+
+		if (!_reported.TryAdd(identity, 0))
+			return;
+
+		EventHandler<ProblemReportedEventArgs>? handlers = ProblemReported;
+
+		if (handlers is null)
+			return;
+
+		foreach (EventHandler<ProblemReportedEventArgs> handler in handlers.GetInvocationList().Cast<EventHandler<ProblemReportedEventArgs>>())
+		{
+			try
+			{
+				handler(this, new ProblemReportedEventArgs(problem));
+			}
+			catch (Exception)
+			{
+				// The handler's failure is the host's, and the lookup goes on.
+			}
+		}
+	}
+
+	/// <summary>The loaded language with the tables its lookups have read.</summary>
+	private sealed class LanguageState
+	{
+		private readonly ConcurrentDictionary<(string Language, string File), IReadOnlyDictionary<string, string>?> _tables = new();
+
+		internal LanguageState(string tag, IReadOnlyList<string> chain)
+		{
+			Tag = tag;
+			Chain = chain;
+		}
+
+		internal string Tag { get; }
+
+		/// <summary>The languages that exist in the source, from the most specific to the fallback.</summary>
+		internal IReadOnlyList<string> Chain { get; }
+
+		internal IReadOnlyDictionary<string, string>? GetTable(string language, string file, Func<string, string, IReadOnlyDictionary<string, string>?> read) =>
+			_tables.GetOrAdd((language, file), static (key, reader) => reader(key.Language, key.File), read);
+
+		internal HashSet<string> GetOwnKeys()
+		{
+			string own = Chain.Count > 0 ? Chain[0] : Tag;
+			var keys = new HashSet<string>(StringComparer.Ordinal);
+
+			foreach (((string language, string file), IReadOnlyDictionary<string, string>? table) in _tables)
+			{
+				if (table is null || !string.Equals(language, own, StringComparison.OrdinalIgnoreCase))
+					continue;
+
+				foreach (string inner in table.Keys)
+					keys.Add(file + "." + StripPluralForm(inner));
+			}
+
+			return keys;
+		}
+
+		private static string StripPluralForm(string inner)
+		{
+			int lastDot = inner.LastIndexOf('.');
+			return lastDot > 0 && Array.IndexOf(PluralRules.FormNames, inner[(lastDot + 1)..]) >= 0 ? inner[..lastDot] : inner;
+		}
+	}
+}

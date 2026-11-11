@@ -335,6 +335,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
   and `Nickelony.Toolkit.AsyncCoordination.Avalonia`. The editor bindings that need a dispatcher reference them, and a
   host with no code editor takes them alone, so the adapter exists once.
+- The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
+  `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
+  `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes
+  localization alone.
 - The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
   `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`). The quick-open file list walks with
   it, and a host that scans a folder for another job takes the package alone.

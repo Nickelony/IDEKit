@@ -8,6 +8,66 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"Toolkit.Localization: FolderLocalizationFileSource",
+			"scenario: A host reads its language folders with it (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: ILocalizationFileSource",
+			"scenario: A host that keeps its localization files in resources or in memory implements it (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: KeyCheckReport",
+			"scenario: A test of a host reads the unresolved keys from it (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: LocalizationKeyCheck",
+			"scenario: A test of a host checks the keys of its XAML files against the loaded language (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: LocalizationProblem",
+			"scenario: A host logs the defects that the localizer reports (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: LocalizationProblemKind",
+			"scenario: A host branches on the kind of a reported defect (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: LocalizerOptions",
+			"scenario: A host sets the preloaded files and the fallback language of its localizer (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: PseudoLocalizer",
+			"scenario: A host generates a pseudo-language to test its layout (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: ProblemReportedEventArgs",
+			"scenario: A host handler of the ProblemReported event reads the defect from it (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization: ScopedLocalizer",
+			"scenario: A view model reads its strings through the scope of its type (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization.Wpf: LocalizeExtension",
+			"scenario: A XAML file of a host writes the Localize markup extension (LocalizationGuide)."
+		),
+
+		(
+			"Toolkit.Localization.Avalonia: LocalizeExtension",
+			"scenario: A XAML file of a host writes the Localize markup extension (LocalizationGuide)."
+		),
+
+		(
 			"Toolkit.FileWatching: FileSnapshotDiffer",
 			"scenario: A host that substitutes IFileSnapshotTracker computes the reconciliation delta of its snapshots with it (FileWatchingGuide)."
 		),

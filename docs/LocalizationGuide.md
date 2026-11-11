@@ -1,0 +1,123 @@
+# Localization guide
+
+`Nickelony.Toolkit.Localization` resolves the strings of an application from per-language JSON files, falls back
+through the parents of a language tag, selects plural forms by the CLDR rules, and reports every defect it meets
+instead of hiding it behind a fallback string. This guide owns the file layout, the key rules, the fallback, the
+plurals, the placeholders, the reports and the key check. The WPF and Avalonia adapters add one markup extension.
+
+The package references nothing, so a host adopts localization without a UI-framework dependency.
+
+## Example
+
+```csharp
+using Nickelony.Toolkit.Localization;
+
+var localizer = new Localizer(
+    new FolderLocalizationFileSource(Path.Combine(AppContext.BaseDirectory, "Resources", "Localization")),
+    new LocalizerOptions { PreloadedFiles = ["TombEditor", "Common"] });
+
+localizer.ProblemReported += (_, e) => log.Warning(e.Problem.Message);
+
+if (!localizer.LoadLanguage("pt-BR"))
+    localizer.LoadLanguage("en");
+
+string title = localizer["TombEditor.MainWindow.Title"];
+```
+
+## Files and keys
+
+A language is a folder named for its tag, and an area of the application is a JSON file inside it:
+`Resources/Localization/en/TombEditor.json`. The file name is the first segment of a key and the nested objects of
+the file are the rest, so `TombEditor.MainWindow.Title` is the `Title` of `MainWindow` in `TombEditor.json`.
+
+- A file may hold comments and trailing commas.
+- A value spells a line break as `\\n`, a tab as `\\t` and a carriage return as `\\r`.
+- A localizer flattens a file into one dictionary the first time a key names it, so a lookup takes no lock and reads
+  no file. `PreloadedFiles` moves that read to `LoadLanguage`.
+- `FolderLocalizationFileSource` matches the language folder ignoring case, so a folder named `EN` serves `en`. A host
+  that keeps the files in resources or in memory implements `ILocalizationFileSource`.
+
+A key that starts with `~` is absolute and drops the tilde. `LocalizerOptions` holds what a host decides: the
+preloaded files, the fallback language and the suffix a type name drops.
+
+## Scope by type
+
+`localizer.For<T>()` returns a `ScopedLocalizer` whose keys start with the scope of the type: the first segment of
+its namespace and its name as written, so `TombEditor.ViewModels.SettingsViewModel` scopes the keys of
+`TombEditor.Settings`. Only the `ViewModel` suffix is dropped. A scoped localizer holds no state beyond its prefix, so
+one instance serves any thread. The markup extensions build the same key from the root object of the XAML file,
+without dropping a suffix unless the name has one.
+
+## Fallback
+
+`LoadLanguage("pt-BR")` loads `pt-BR`, then `pt`, then the fallback language of the options, which is `en` by
+default. A string that the first language lacks comes from the next, and the key is missing only when none has it.
+`LoadLanguage` returns `false` and keeps the loaded language when the source has neither the tag nor a parent of it.
+
+## Plurals and placeholders
+
+A plural string is an object of forms in the file, named as the CLDR names them (`zero`, `one`, `two`, `few`, `many`,
+`other`):
+
+```json
+{ "Rooms": { "one": "{count} room", "other": "{count} rooms" } }
+```
+
+`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package knows the rules of
+the languages that applications ship most often, among them English, Polish, Russian, Czech, French, Portuguese and
+Arabic, and an unknown language takes the English rule. A form the file lacks falls back to `other`. The rules cover
+whole counts.
+
+A placeholder is `{name}` or `{0}`, optionally followed by a format after a colon (`{size:N1}`), and a doubled brace is
+one brace. `Format` fills positional placeholders from an argument list and named ones from a dictionary, with the
+culture of the loaded language. A placeholder without an argument, a brace that closes nothing and a format the
+value rejects stay in the text as written and are reported, because a translator can write any of them.
+
+## Reports
+
+A defect raises `ProblemReported` once, on the thread that met it, with a `ProblemReportedEventArgs` that carries a
+`LocalizationProblem` whose `LocalizationProblemKind` says what went wrong, and the lookup goes on:
+
+| Kind | Meaning |
+| --- | --- |
+| `MissingKey` | No loaded language holds the key. |
+| `MissingFile` | The file of the key exists in no language of the chain. |
+| `BrokenFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
+| `BadPlaceholder` | A placeholder stayed unfilled. |
+| `MissingLanguage` | The source has no files for the language that was requested. |
+
+A string that cannot be resolved shows the last segment of its key. A handler that throws is contained.
+
+## The key check
+
+A fallback string hides a lookup that does not resolve, and a view-model test that mocks the localizer cannot see it.
+`LocalizationKeyCheck` finds it:
+
+```csharp
+IEnumerable<string> keys = Directory.EnumerateFiles(viewsFolder, "*.xaml", SearchOption.AllDirectories)
+    .SelectMany(file => LocalizationKeyCheck.FindKeysInXaml(File.ReadAllText(file)));
+
+localizer.LoadLanguage("en");
+
+KeyCheckReport report = LocalizationKeyCheck.Check(localizer, keys);
+
+Assert.IsEmpty(report.Unresolved);
+```
+
+`FindKeysInXaml` scopes the keys of a file by its `x:Class` as the markup extension does, and it keeps the absolute
+keys of a file with no class. `report.Unused` lists the keys of the files that nothing uses. A plural key resolves
+through its `other` form.
+
+## Pseudo-language
+
+`PseudoLocalizer.Convert` accents the letters of a string, grows it by about a third and brackets it, and keeps every
+placeholder. A host that generates a pseudo-language folder from its English files, or a test that builds one in
+memory, finds the clipped label and the hard-coded string by switching to it. The `Localizer` raises
+`PropertyChanged` for the indexer when the language changes, so a bound string follows the switch at once.
+
+## Adapters
+
+`Nickelony.Toolkit.Localization.Wpf` and `Nickelony.Toolkit.Localization.Avalonia` hold the `LocalizeExtension`
+markup extension. It binds one way to the indexer of `Localizer.Default`, or of the localizer in its `Source`
+property, and it adds no converter. A host sets `Localizer.Default` once before the XAML loads. The two adapters
+compile one source from `shared/Localization/`.

@@ -1,0 +1,90 @@
+namespace Nickelony.Toolkit.Localization.Tests;
+
+/// <summary>Covers how a type scopes the keys of its strings, and the absolute marker.</summary>
+[TestClass]
+public sealed class LocalizationScopeTests
+{
+	[TestMethod]
+	public void PrefixOf_AViewModel_DropsOnlyTheSuffix() =>
+		Assert.AreEqual("Nickelony.StubSettings", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), "ViewModel"));
+
+	[TestMethod]
+	public void PrefixOf_AViewWithAWindowName_KeepsTheNameAsWritten() =>
+		Assert.AreEqual("Nickelony.StubGeometryIOSettingsWindow", LocalizationScope.PrefixOf(typeof(StubGeometryIOSettingsWindow), "ViewModel"));
+
+	[TestMethod]
+	public void PrefixOfTypeName_ANameThatIsOnlyTheSuffix_KeepsTheName() =>
+		Assert.AreEqual("Nickelony.ViewModel", LocalizationScope.PrefixOfTypeName("Nickelony.Views.ViewModel", "ViewModel"));
+
+	[TestMethod]
+	public void PrefixOf_AGenericType_DropsTheArityAndTheSuffix() =>
+		Assert.AreEqual("Nickelony.StubList", LocalizationScope.PrefixOf(typeof(StubListViewModel<int>), "ViewModel"));
+
+	[TestMethod]
+	public void PrefixOf_ANullSuffix_KeepsTheName() =>
+		Assert.AreEqual("Nickelony.StubSettingsViewModel", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), typeNameSuffix: null));
+
+	[TestMethod]
+	public void PrefixOfTypeName_ASpelledOutName_MatchesTheType()
+	{
+		Assert.AreEqual(
+			LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), "ViewModel"),
+			LocalizationScope.PrefixOfTypeName("Nickelony.Toolkit.Localization.Tests.StubSettingsViewModel", "ViewModel")
+		);
+	}
+
+	[TestMethod]
+	public void Compose_AnAbsoluteKey_DropsTheTildeAndAddsNoScope() =>
+		Assert.AreEqual("Common.Close", LocalizationScope.Compose("Nickelony.StubSettings", "~Common.Close"));
+
+	[TestMethod]
+	public void Compose_ARelativeKey_AddsTheScope() =>
+		Assert.AreEqual("Nickelony.StubSettings.Title", LocalizationScope.Compose("Nickelony.StubSettings", "Title"));
+
+	[TestMethod]
+	public void For_AViewModelType_LooksUpInTheScopeAndHonorsTheTilde()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
+			.With("en", "Nickelony", """{ "StubSettings": { "Title": "Settings", "Count": { "one": "{count} option", "other": "{count} options" } } }""")
+			.With("en", "Common", """{ "Close": "Close" }""");
+
+		var localizer = new Localizer(source);
+
+		localizer.LoadLanguage("en");
+
+		ScopedLocalizer scoped = localizer.For<StubSettingsViewModel>();
+
+		Assert.AreEqual("Nickelony.StubSettings", scoped.Prefix);
+		Assert.AreEqual("Settings", scoped["Title"]);
+		Assert.AreEqual("Close", scoped["~Common.Close"]);
+		Assert.AreEqual("3 options", scoped.GetPlural("Count", 3));
+		Assert.AreEqual("Nickelony.StubSettings.Title", localizer.KeyOf(typeof(StubSettingsViewModel), "Title"));
+	}
+
+	[TestMethod]
+	public void For_TwoScopesOfOneLocalizer_DoNotChangeEachOther()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource().With(
+			"en",
+			"Nickelony",
+			"""{ "StubSettings": { "Title": "Settings" }, "StubGeometryIOSettingsWindow": { "Title": "Geometry" } }"""
+		);
+
+		var localizer = new Localizer(source);
+
+		localizer.LoadLanguage("en");
+
+		ScopedLocalizer first = localizer.For<StubSettingsViewModel>();
+		ScopedLocalizer second = localizer.For<StubGeometryIOSettingsWindow>();
+
+		Assert.AreEqual("Settings", first["Title"]);
+		Assert.AreEqual("Geometry", second["Title"]);
+		Assert.AreEqual("Settings", first["Title"]);
+	}
+}
+
+internal sealed class StubSettingsViewModel;
+
+internal sealed class StubGeometryIOSettingsWindow;
+
+internal sealed class StubListViewModel<T>;
