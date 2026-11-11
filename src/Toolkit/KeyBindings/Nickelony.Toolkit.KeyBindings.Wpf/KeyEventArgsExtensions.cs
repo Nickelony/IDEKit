@@ -89,7 +89,7 @@ public static class KeyEventArgsExtensions
 	/// </summary>
 	/// <param name="keyboardDevice">The keyboard device to read.</param>
 	/// <returns>The modifier flags held with the event.</returns>
-	private static KeyModifiers ReadModifiers(KeyboardDevice keyboardDevice)
+	internal static KeyModifiers ReadModifiers(KeyboardDevice keyboardDevice)
 	{
 		var modifiers = KeyCodeConversion.ToKeyModifiers(keyboardDevice.Modifiers);
 

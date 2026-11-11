@@ -147,6 +147,17 @@ Nickelony.Toolkit.KeyBindings.KeyChord.KeyChord() -> void
 Nickelony.Toolkit.KeyBindings.KeyChord.KeyChord(params Nickelony.Toolkit.KeyBindings.KeyStroke[]! strokes) -> void
 Nickelony.Toolkit.KeyBindings.KeyChord.StrokeCount.get -> int
 Nickelony.Toolkit.KeyBindings.KeyChord.Strokes.get -> System.ReadOnlySpan<Nickelony.Toolkit.KeyBindings.KeyStroke>
+Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome.Canceled = 3 -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome.Ignored = 1 -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome.Recorded = 2 -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome.Unknown = 0 -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.Draft.get -> Nickelony.Toolkit.KeyBindings.KeyChord
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.HeldModifiers.get -> Nickelony.Toolkit.KeyBindings.KeyModifiers
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.KeyChordRecorder() -> void
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.Record(Nickelony.Toolkit.KeyBindings.KeyStroke? stroke, Nickelony.Toolkit.KeyBindings.KeyModifiers heldModifiers, bool isRepeat = false) -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.Reset() -> void
 Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.A = 42 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.AbntC1 = 135 -> Nickelony.Toolkit.KeyBindings.KeyCode

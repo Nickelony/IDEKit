@@ -1,5 +1,6 @@
 #nullable enable
 Nickelony.Toolkit.KeyBindings.Wpf.KeyBindingDispatcherExtensions
+Nickelony.Toolkit.KeyBindings.Wpf.KeyChordRecorderExtensions
 Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.<Clone>$() -> Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions!
@@ -18,6 +19,7 @@ override Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.Equals(object?
 override Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.GetHashCode() -> int
 override Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.ToString() -> string!
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyBindingDispatcherExtensions.HandleKeyDown(this Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher! dispatcher, System.Windows.Input.KeyEventArgs! e, string? context, Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? options = null) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyChordRecorderExtensions.Record(this Nickelony.Toolkit.KeyBindings.KeyChordRecorder! recorder, System.Windows.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion.ToKeyCode(System.Windows.Input.Key key) -> Nickelony.Toolkit.KeyBindings.KeyCode?
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion.ToKeyModifiers(System.Windows.Input.ModifierKeys modifiers) -> Nickelony.Toolkit.KeyBindings.KeyModifiers
 static Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion.ToWpfKey(Nickelony.Toolkit.KeyBindings.KeyCode keyCode) -> System.Windows.Input.Key

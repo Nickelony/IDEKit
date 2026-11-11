@@ -1663,12 +1663,6 @@ nothing by hand.
 
 ## Nickelony.Toolkit.KeyBindings
 
-### KEYS-5 - WPF keystroke capture helper
-**P3 · feature**
-
-VS Code-style "define keybinding" capture (ignore modifier-only/repeat/IME, Escape cancels, live draft chord) is host UI. Provide a tested
-WPF helper or a documented recipe when the first remap surface is built.
-
 ### KEYS-12 - Host-supplied typed-text alias set
 **P3 · feature**
 

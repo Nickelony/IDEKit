@@ -370,6 +370,34 @@ overrides `GetStrokeText` and keeps the base's stroke sequencing and uninitializ
 A host that wants localized or toolkit-specific text supplies its own formatter through
 `KeyBindingServiceOptions.DisplayTextFormatter`; the WPF package ships `KeyGestureDisplayTextFormatter`.
 
+### Capturing a shortcut
+
+The "define keybinding" box of a shortcut editor feeds each key-down event to a `KeyChordRecorder`. The recorder
+ignores an auto-repeat, a press of a modifier alone, an IME event and a key that cannot be bound; it treats Escape
+pressed alone as a cancel; and it keeps the other strokes in `Draft`, up to `KeyChord.MaxStrokeCount`. `HeldModifiers`
+follows the modifiers held after the latest event, so the box shows the draft followed by the modifiers held for the
+next stroke.
+
+```csharp
+private readonly KeyChordRecorder _recorder = new();
+
+// Subscribed with captureBox.PreviewKeyDown += HandleCaptureKeyDown on WPF.
+private void HandleCaptureKeyDown(object sender, KeyEventArgs e)
+{
+	if (_recorder.Record(e) is KeyChordRecordOutcome.Canceled)
+		CloseCaptureBox();
+	else
+		ShowDraft(_recorder.Draft, _recorder.HeldModifiers);
+}
+
+// The host decides when the chord is complete, such as an Enter button or a pause, then validates and applies it.
+private Task<KeyBindingOutcome> CommitAsync(string commandId) => _service.ApplyAsync(commandId, [_recorder.Draft]);
+```
+
+`Record(KeyEventArgs)` of `KeyChordRecorderExtensions` in the WPF package reads the stroke, the held modifiers and the
+auto-repeat flag of the event and marks the event handled, so no key types into the box. The recorder itself takes
+the stroke, the modifiers and the repeat flag as values, so a host on another toolkit feeds it from its own events.
+
 ### Reloading an edited document
 
 A host that watches its settings document calls `ReloadAsync` when the file changes. The service reads the store

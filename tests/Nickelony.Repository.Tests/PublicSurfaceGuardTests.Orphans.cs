@@ -8,6 +8,11 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"Toolkit.KeyBindings.Wpf: KeyChordRecorderExtensions",
+			"extension: A WPF shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings: KeyBindingServiceCreateResult",
 			"scenario: A host starts its key bindings from an empty document when the loaded document cannot be applied, without a try block (KeyBindingsGuide)."
 		),
