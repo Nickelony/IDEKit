@@ -242,8 +242,9 @@ binding surface and a sample.
 - [ ] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
   enter.
 - [ ] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory.
-- [ ] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
-  terminator; `IdentifierSpanMode.Nearest`.
+- [x] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
+  terminator; `IdentifierSpanMode.Nearest`. Status: `ca9e6db9e` (EDITOR-131), `18b1ebabb` (EDITOR-132), `e7d286cb1`
+  (CORE-12, as a `Nearest` member of the enum).
 - [ ] **4.16 (EDITOR-62, EDITOR-143, EDITOR-13)** Underline geometry options; the unsaved-changes tracker over
   a snapshot; asynchronous bookmark persistence.
 - [ ] **4.17 (CORE-35, CORE-24)** The `.editorconfig` reader; a dedicated-thread dispatcher.
