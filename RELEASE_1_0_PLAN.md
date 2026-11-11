@@ -141,8 +141,8 @@ Lsp:
 
 CodeKit:
 
-- [ ] **1.6 (EDITOR-19)** The token version on `ISemanticTokensSource` and its event args (the contract half;
-  the carry lands in phase 4).
+- [x] **1.6 (EDITOR-19)** The token version on `ISemanticTokensSource` and its event args (the contract half;
+  the carry lands in phase 4). Status: `dad48e068` (the carry is 4.1).
 - [x] **1.7 (EDITOR-10)** The on-enter action model on `IIndentationPolicy` itself. Status: `90de9851`.
 - [x] **1.8 (EDITOR-12)** The auto-closing strategy shape. Status: `6314b935`.
 - [x] **1.9 (EDITOR-26)** A replaceable code-action menu. Status: `ef306f92`.
@@ -188,8 +188,9 @@ Toolkit:
 - [x] **2.9 (CLIENT-37, CLIENT-48, CLIENT-52)** `TimeProvider` for the request timeout; the server's own
   trace; the recent wire traffic for a hang report. Status: `f2146d6fb` (CLIENT-37), `6e2f29f55` and
   `95991b6dd` (CLIENT-48; no real server sent a trace in a headless run), `6f4bf1cd5` (CLIENT-52).
-- [ ] **2.10 (ROSLYN-2)** Check the line breaks Roslyn counts. Status: confirmed against a real Roslyn server
-  (`d62ca4de5`); the fix runs in the Lsp lane.
+- [x] **2.10 (ROSLYN-2)** Check the line breaks Roslyn counts. Status: confirmed against a real Roslyn server
+  (`d62ca4de5`); the fix runs in the Lsp lane. `757d1b244` (a profile names the line breaks its server counts;
+  the real-server test passes).
 - [x] **2.11 (EDITOR-28, KEYS-34)** Wide rendered Markdown content; forget the consumed press when focus
   moves. Status: `0a34b3d2` (opt-in horizontal scroll) and `088da53c`.
 - [ ] **2.12** Phase gate and Opus review.
@@ -200,8 +201,10 @@ Each feature runs from Protocol through Client, Provider, Provider.Abstractions 
 binding surface and a sample.
 
 - [ ] **3.1 (CLIENT-1)** Show document, telemetry and dynamic registration, with server-registered file
-  watchers and per-source pull diagnostics.
-- [ ] **3.2 (CLIENT-2, CLIENT-3)** Workspace folder mutation; per-resource configuration.
+  watchers and per-source pull diagnostics. Status: show document and telemetry landed (`b8fba104d`); dynamic
+  registration and server-registered watchers are open.
+- [ ] **3.2 (CLIENT-2, CLIENT-3)** Workspace folder mutation; per-resource configuration. Status: CLIENT-3
+  landed (`18515b4ad`); CLIENT-2 is open.
 - [ ] **3.3 (CLIENT-47, CLIENT-18)** File operations; `willSave` and `willSaveWaitUntil`.
 - [ ] **3.4 (CLIENT-25)** Semantic-token deltas and ranges, with the visible range first.
 - [ ] **3.5 (INTEL-43)** Go to type definition, declaration and implementation.
@@ -279,7 +282,8 @@ binding surface and a sample.
   `19ebe4de` (`Nickelony.Toolkit.Operations`), `c6016e2b` (`SingleInstance` over the `UserPipes` package).
 - [x] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit. Status: `f78aa3da0` (the `MessageBox`
   packages; the samples ask through `MessageBoxWindow`).
-- [ ] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform.
+- [x] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform. Status: `2e1538384`
+  (the `FileAssociation` and `ExecutableIcons` packages; deprecating the old NuGet packages is the owner's).
 - [x] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
   own defects. Status: `6c8659ea` (the `Nickelony.Toolkit.FileEnumeration` package), `8c2ec051` (the
   localization packages).
@@ -294,8 +298,8 @@ binding surface and a sample.
 
 ### Phase 7 - Agent support
 
-- [ ] **7.1 (AGENT-12, AGENT-14, AGENT-15)** The read-only query tool; progress with the approval wait; the
-  shutdown grace.
+- [x] **7.1 (AGENT-12, AGENT-14, AGENT-15)** The read-only query tool; progress with the approval wait; the
+  shutdown grace. Status: `62f89de1b` (AGENT-12), `2e06449bb` (AGENT-14), `06b9ecc9d` (AGENT-15).
 - [ ] **7.2 (AGENT-1, AGENT-3)** The editor context snapshot; code editor commands for the bridge.
 - [ ] **7.3 (AGENT-2)** Review a proposed or external change (over the diff package of 5.4).
 - [ ] **7.4 (AGENT-4)** The streaming chat transcript.
