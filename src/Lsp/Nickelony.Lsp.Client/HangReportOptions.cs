@@ -46,7 +46,7 @@ public sealed record HangReportOptions
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
 	/// The report cuts a message at the smaller of this value and <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>,
-	/// and says how many characters it cut.
+	/// and states the size of the whole message in bytes.
 	/// </remarks>
 	public int MaxMessageCharacters
 	{

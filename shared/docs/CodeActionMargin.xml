@@ -33,9 +33,16 @@
 		<member name="IndicatorPressed">
 			<summary>Raised when a left-button press lands on the line that carries the indicator.</summary>
 			<remarks>
-			  The margin raises the event before it decides whether to open the menu, so a host that sets <see cref="OpensOnLeftClick" /> to
-			  <see langword="false" /> reads the pressed line and position here and shows its own popup from <see cref="CodeActionController.Actions" />.
-			  A press on a line without the indicator raises nothing.
+				<para>
+			    The margin raises the event before it decides whether to open the menu, so a host that sets <see cref="OpensOnLeftClick" /> to
+			    <see langword="false" /> reads the pressed line and position here and shows its own popup from <see cref="CodeActionController.Actions" />.
+			    A press on a line without the indicator raises nothing.
+			  </para>
+				<para>
+			    The position is in the coordinate space of the margin. <see cref="CodeActionPresenter.TryOpenMenu(int, Point)" /> takes a point in the
+			    text area's coordinate space, so a host translates the position from the margin to the text area, for example with
+			    <c>TranslatePoint</c>, before it opens the menu from this event.
+			  </para>
 			</remarks>
 		</member>
 
