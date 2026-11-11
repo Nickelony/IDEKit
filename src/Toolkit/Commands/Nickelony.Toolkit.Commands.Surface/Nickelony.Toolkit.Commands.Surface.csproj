@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral menus and toolbars for a command catalog: the menu tree from the placements of the commands, separators, access keys, checked items, the shortcut text from the host, and an ICommand per item that follows the availability of the command.</Description>
+		<PackageTags>commands;menu;toolbar;mvvm;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Commands.Surface.Tests" />
+	</ItemGroup>
+</Project>

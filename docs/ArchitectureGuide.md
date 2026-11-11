@@ -335,6 +335,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
   and `Nickelony.Toolkit.AsyncCoordination.Avalonia`. The editor bindings that need a dispatcher reference them, and a
   host with no code editor takes them alone, so the adapter exists once.
+- The menus and toolbars of a command catalog are in `Nickelony.Toolkit.Commands.Surface`, which references
+  `Nickelony.Toolkit.Commands` only and takes the shortcut text as a hook, so `Commands` and `KeyBindings` still reach
+  neither the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
+  `Nickelony.Toolkit.Commands.Surface.Avalonia` is one source that both compile.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes

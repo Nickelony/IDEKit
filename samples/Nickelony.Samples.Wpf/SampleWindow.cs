@@ -10,6 +10,7 @@ using Microsoft.Win32;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.Commands.Surface.Wpf;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples.Wpf;
@@ -751,33 +752,16 @@ internal sealed class SampleWindow : Window
 
 	private Menu CreateMenu()
 	{
-		var menu = new Menu();
+		Menu menu = CommandSurfaceEmitter.CreateMenu(Workbench.Commands.Surface);
 
-		foreach (IGrouping<string, SampleCommand> group in Workbench.Commands.MenuCommands.GroupBy(command => command.Menu))
-		{
-			var item = new MenuItem { Header = group.Key };
+		// The File menu is the first one the catalog names. The window adds the command that only it can run.
+		var exit = new MenuItem { Header = "E_xit" };
+		exit.Click += (_, _) => Close();
 
-			foreach (SampleCommand command in group)
-			{
-				if (command.BeginsGroup)
-					item.Items.Add(new Separator());
+		var file = (MenuItem)menu.Items[0]!;
 
-				item.Items.Add(CreateMenuItem(command));
-			}
-
-			if (group.Key == "_File")
-			{
-				var exit = new MenuItem { Header = "E_xit" };
-				exit.Click += (_, _) => Close();
-
-				item.Items.Add(new Separator());
-				item.Items.Add(exit);
-			}
-
-			menu.Items.Add(item);
-		}
-
-		ShowShortcuts();
+		file.Items.Add(new Separator());
+		file.Items.Add(exit);
 
 		return menu;
 	}

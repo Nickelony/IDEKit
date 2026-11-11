@@ -49,6 +49,15 @@ public sealed class CommandRunner
 	public event EventHandler<RanEventArgs>? Ran;
 
 	/// <summary>
+	/// Raised after the host called <see cref="NotifyStateChanged"/>, so a surface reads the availability and the checked state again.
+	/// </summary>
+	/// <remarks>
+	/// With a dispatcher the event is raised on its thread, and without one on the thread of the caller of <see cref="NotifyStateChanged"/>.
+	/// A subscriber that throws changes nothing, and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// </remarks>
+	public event EventHandler<StateChangedEventArgs>? StateChanged;
+
+	/// <summary>
 	/// Tells whether a run that sends no arguments can start now, which is the question a key, a menu item and a palette entry ask.
 	/// </summary>
 	/// <param name="commandId">The id of the command.</param>
@@ -77,6 +86,36 @@ public sealed class CommandRunner
 			// The run asks the check again and reports its fault through Ran, where the host reads every failure.
 			return true;
 		}
+	}
+
+	/// <summary>Tells the surfaces that the availability or the checked state of a command changed.</summary>
+	/// <param name="commandId">The id of the command that changed, or <see langword="null"/> when any command may have.</param>
+	/// <remarks>
+	/// The availability check and the checked state are polled, so nothing else tells a menu that a host state changed.
+	/// Any thread may call it, and the call returns without waiting for the subscribers.
+	/// </remarks>
+	public void NotifyStateChanged(string? commandId = null)
+	{
+		if (StateChanged is null)
+			return;
+
+		var args = new StateChangedEventArgs(commandId);
+
+		if (_options.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+		{
+			try
+			{
+				dispatcher.Post(() => RaiseStateChanged(args));
+			}
+			catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
+			{
+				// A dispatcher that has shut down has no surface left to tell.
+			}
+
+			return;
+		}
+
+		RaiseStateChanged(args);
 	}
 
 	/// <summary>Runs a command and reports how the run ended.</summary>
@@ -296,6 +335,18 @@ public sealed class CommandRunner
 		foreach (Delegate subscriber in subscribers.GetInvocationList())
 		{
 			var handler = (EventHandler<RanEventArgs>)subscriber;
+			CallbackContainment.TryRun(() => handler(this, args), ReportSubscriberFault);
+		}
+	}
+
+	private void RaiseStateChanged(StateChangedEventArgs args)
+	{
+		if (StateChanged is not { } subscribers)
+			return;
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<StateChangedEventArgs>)subscriber;
 			CallbackContainment.TryRun(() => handler(this, args), ReportSubscriberFault);
 		}
 	}

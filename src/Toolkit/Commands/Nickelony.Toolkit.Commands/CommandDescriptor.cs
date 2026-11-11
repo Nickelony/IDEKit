@@ -5,8 +5,7 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Describes one command to the catalog and the runner: its id, kind, display text, parameter schema and handler.</summary>
 /// <remarks>
-/// A descriptor is immutable: <see cref="WithTitle"/>, <see cref="WithCategory"/>,
-/// <see cref="WithDescription"/> and <see cref="WithAvailability"/> return copies.
+/// A descriptor is immutable: the <c>With</c> methods return copies.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#targets-are-parameters">commands guide</see> says
 /// why a parameter an agent may omit needs a default value.
 /// </remarks>
@@ -24,6 +23,7 @@ public sealed class CommandDescriptor
 
 	private readonly CommandInvoker _invoker;
 	private readonly Func<string?>? _availability;
+	private readonly Func<bool>? _isChecked;
 
 	private CommandDescriptor(
 		string id,
@@ -32,7 +32,8 @@ public sealed class CommandDescriptor
 		string? title,
 		string? category,
 		string? description,
-		Func<string?>? availability
+		Func<string?>? availability,
+		DescriptorSurface surface
 	)
 	{
 		Id = id;
@@ -40,10 +41,24 @@ public sealed class CommandDescriptor
 		Title = title;
 		Category = category;
 		Description = description;
+		MenuPlacement = surface.MenuPlacement;
+		ToolbarPlacement = surface.ToolbarPlacement;
+		AccessKey = surface.AccessKey;
+		IconId = surface.IconId;
 
 		_invoker = invoker;
 		_availability = availability;
+		_isChecked = surface.IsChecked;
 	}
+
+	// What a menu or a toolbar needs beyond the title: the fields that the surface methods set and every other copy carries along.
+	private readonly record struct DescriptorSurface(
+		CommandPlacement? MenuPlacement,
+		CommandPlacement? ToolbarPlacement,
+		char? AccessKey,
+		string? IconId,
+		Func<bool>? IsChecked
+	);
 
 	/// <summary>The id of the command, unique in a catalog; ids compare ordinally.</summary>
 	public string Id { get; }
@@ -66,6 +81,30 @@ public sealed class CommandDescriptor
 	/// the description of its target, as it does not inherit the title or the category.
 	/// </remarks>
 	public string? Description { get; }
+
+	/// <summary>Where a menu lists the command, or <see langword="null"/> when no menu does.</summary>
+	public CommandPlacement? MenuPlacement { get; }
+
+	/// <summary>Where a toolbar lists the command, or <see langword="null"/> when no toolbar does.</summary>
+	public CommandPlacement? ToolbarPlacement { get; }
+
+	/// <summary>
+	/// The character of <see cref="Title"/> that a menu marks as the access key, or <see langword="null"/> when the command has none.
+	/// </summary>
+	/// <remarks>
+	/// The title stays plain text. A surface marks the first occurrence of the character in the title, ignoring case,
+	/// and marks nothing when the title does not contain it.
+	/// </remarks>
+	public char? AccessKey { get; }
+
+	/// <summary>The key of the icon that a surface shows beside the command, or <see langword="null"/> when it shows none.</summary>
+	/// <remarks>
+	/// The key is the host's own: the host's icon factory resolves it, and the library never reads it.
+	/// </remarks>
+	public string? IconId { get; }
+
+	/// <summary>Whether the command has a checked state, which a menu shows as a check mark and a toolbar as a pressed button.</summary>
+	public bool IsCheckable => _isChecked is not null;
 
 	/// <summary>Whether the command is a preset of another command, with its arguments filled in.</summary>
 	public bool IsPreset => PresetTargetId is not null;
@@ -206,7 +245,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithTitle(string title)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(title);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, title, Category, Description, availability: _availability);
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, title, Category, Description, availability: _availability, surface: GetSurface());
 	}
 
 	/// <summary>Returns a copy of the descriptor with a category.</summary>
@@ -216,7 +255,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithCategory(string category)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(category);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, category, Description, availability: _availability);
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, category, Description, availability: _availability, surface: GetSurface());
 	}
 
 	/// <summary>Returns a copy of the descriptor with a description.</summary>
@@ -226,7 +265,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithDescription(string description)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, description, availability: _availability);
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, description, availability: _availability, surface: GetSurface());
 	}
 
 	/// <summary>Returns a copy of the descriptor with the check that tells whether a run without arguments can start now.</summary>
@@ -245,8 +284,85 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithAvailability(Func<string?> getUnavailableReason)
 	{
 		ArgumentNullException.ThrowIfNull(getUnavailableReason);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, Description, availability: getUnavailableReason);
+		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, Description, availability: getUnavailableReason, surface: GetSurface());
 	}
+
+	/// <summary>Returns a copy of the descriptor that a menu lists.</summary>
+	/// <param name="menu">
+	/// The menu that lists the command, as a path of plain-text names separated by <c>/</c>, such as <c>File</c> or <c>File/Recent</c>.
+	/// The menus appear in the order the catalog first names them.
+	/// </param>
+	/// <param name="beginsGroup">Whether a separator comes before the command, unless the command is the first one of its menu.</param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="menu"/> is not a path, or the command needs arguments, because a menu item sends none.
+	/// </exception>
+	public CommandDescriptor WithMenuPlacement(string menu, bool beginsGroup = false)
+	{
+		var placement = new CommandPlacement(menu, beginsGroup, isPath: true);
+		RequireRunsWithoutArguments();
+
+		return Copy(GetSurface() with { MenuPlacement = placement });
+	}
+
+	/// <summary>Returns a copy of the descriptor that a toolbar lists.</summary>
+	/// <param name="toolbar">
+	/// The plain-text name of the toolbar that lists the command. The toolbars appear in the order the catalog first names them.
+	/// </param>
+	/// <param name="beginsGroup">Whether a separator comes before the command, unless the command is the first one of its toolbar.</param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="toolbar"/> is empty, whitespace-only or a path, or the command needs arguments, because a toolbar button sends none.
+	/// </exception>
+	public CommandDescriptor WithToolbarPlacement(string toolbar, bool beginsGroup = false)
+	{
+		var placement = new CommandPlacement(toolbar, beginsGroup, isPath: false);
+		RequireRunsWithoutArguments();
+
+		return Copy(GetSurface() with { ToolbarPlacement = placement });
+	}
+
+	/// <summary>Returns a copy of the descriptor with the character of its title that a menu marks as the access key.</summary>
+	/// <param name="accessKey">A letter or a digit.</param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentException"><paramref name="accessKey"/> is not a letter or a digit.</exception>
+	public CommandDescriptor WithAccessKey(char accessKey)
+	{
+		if (!char.IsLetterOrDigit(accessKey))
+			throw new ArgumentException("The access key must be a letter or a digit.", nameof(accessKey));
+
+		return Copy(GetSurface() with { AccessKey = accessKey });
+	}
+
+	/// <summary>Returns a copy of the descriptor with the key of the icon that a surface shows beside it.</summary>
+	/// <param name="iconId">The host's key of the icon.</param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentException"><paramref name="iconId"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	public CommandDescriptor WithIcon(string iconId)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(iconId);
+		return Copy(GetSurface() with { IconId = iconId });
+	}
+
+	/// <summary>Returns a copy of the descriptor with a checked state.</summary>
+	/// <param name="getIsChecked">
+	/// Tells whether the command is on now. It runs on the dispatcher thread of the runner and stays cheap, like the availability check, and the host
+	/// calls <see cref="CommandRunner.NotifyStateChanged"/> when its answer changes.
+	/// </param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="getIsChecked"/> is <see langword="null"/>.</exception>
+	public CommandDescriptor WithChecked(Func<bool> getIsChecked)
+	{
+		ArgumentNullException.ThrowIfNull(getIsChecked);
+		return Copy(GetSurface() with { IsChecked = getIsChecked });
+	}
+
+	/// <summary>Asks the checked state whether the command is on now.</summary>
+	/// <returns><see langword="true"/> when the command declares a checked state and it is on; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The method calls the check of the host, so an exception of the check reaches the caller.
+	/// </remarks>
+	public bool GetIsChecked() => _isChecked?.Invoke() ?? false;
 
 	/// <summary>Asks the availability check why a run without arguments cannot start now.</summary>
 	/// <returns>The reason, or <see langword="null"/> when the command can run or declares no check.</returns>
@@ -262,6 +378,17 @@ public sealed class CommandDescriptor
 		_invoker.InvokeAsync(arguments, context, cancellationToken);
 
 	internal JsonElement? ToResultElement(object? result) => _invoker.ToResultElement(result);
+
+	private DescriptorSurface GetSurface() => new(MenuPlacement, ToolbarPlacement, AccessKey, IconId, IsChecked: _isChecked);
+
+	private CommandDescriptor Copy(DescriptorSurface surface) =>
+		new(Id, Kind, invoker: _invoker, Title, Category, Description, availability: _availability, surface);
+
+	private void RequireRunsWithoutArguments()
+	{
+		if (!RunsWithoutArguments)
+			throw new ArgumentException($"The command '{Id}' needs arguments, and a menu or a toolbar sends none, so it cannot be placed on one.");
+	}
 
 	private static CommandDescriptor Build(string id, CommandKind kind, CommandInvoker invoker)
 	{
@@ -281,6 +408,6 @@ public sealed class CommandDescriptor
 		if (!Enum.IsDefined(kind))
 			throw new ArgumentException("The kind must be a defined value.", nameof(kind));
 
-		return new CommandDescriptor(id, kind, invoker, title: null, category: null, description: null, availability: null);
+		return new CommandDescriptor(id, kind, invoker, title: null, category: null, description: null, availability: null, surface: default);
 	}
 }

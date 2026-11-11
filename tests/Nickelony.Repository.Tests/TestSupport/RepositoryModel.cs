@@ -55,6 +55,9 @@ internal static class RepositoryModel
 	/// <summary>The folder below which each subfolder is one shared test tree of the UI-dispatcher adapter packages.</summary>
 	internal const string AsyncCoordinationSharedTreesFolder = "tests/Toolkit/AsyncCoordination/Shared";
 
+	/// <summary>The folder below which each subfolder is one shared test tree of the command-surface adapter packages.</summary>
+	internal const string CommandsSharedTreesFolder = "tests/Toolkit/Commands/Shared";
+
 	/// <summary>The folder below which each subfolder is one shared test tree of the localization adapter packages.</summary>
 	internal const string LocalizationSharedTreesFolder = "tests/Toolkit/Localization/Shared";
 
@@ -71,6 +74,7 @@ internal static class RepositoryModel
 		QuickPickSharedTreesFolder,
 		AsyncCoordinationSharedTreesFolder,
 		LocalizationSharedTreesFolder,
+		CommandsSharedTreesFolder,
 		KeyBindingsSharedTreesFolder,
 		SamplesSharedTreesFolder,
 	];
@@ -101,6 +105,8 @@ internal static class RepositoryModel
 			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}",
 			FolderDerived: false
 		),
+
+		new(Folder: "shared/Commands", Kind: SharedHomeKind.Commands, Namespace: "Nickelony.Toolkit.Commands.Surface.{Engine}", FolderDerived: false),
 
 		new(
 			Folder: "shared/Localization",
@@ -150,6 +156,13 @@ internal static class RepositoryModel
 			Folder: $"{AsyncCoordinationSharedTreesFolder}/Dispatcher.Tests",
 			Kind: SharedHomeKind.AsyncCoordination,
 			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{CommandsSharedTreesFolder}/Emitter.Tests",
+			Kind: SharedHomeKind.Commands,
+			Namespace: "Nickelony.Toolkit.Commands.Surface.{Engine}.Tests",
 			FolderDerived: false
 		),
 

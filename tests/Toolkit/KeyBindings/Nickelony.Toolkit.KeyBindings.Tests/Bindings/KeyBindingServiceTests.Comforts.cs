@@ -76,6 +76,15 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
+	public async Task ReloadAsyncAndValidateDetailed_ThroughTheInterface_ReachTheService()
+	{
+		IKeyBindingService service = await CreateServiceOverAsync(new ScriptedOverrideStore(new KeyBindingOverrides()));
+
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ReloadAsync());
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.ValidateDetailed(TestCommand.Save, [s_f6]).Outcome);
+	}
+
+	[TestMethod]
 	public async Task CreateOrReportAsync_OverAnApplicableDocument_ReturnsTheService()
 	{
 		KeyBindingServiceCreateResult result = await KeyBindingService.CreateOrReportAsync(CreateCatalog(), new ScriptedOverrideStore(new KeyBindingOverrides()));

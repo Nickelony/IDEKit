@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF adapter for Nickelony.Toolkit.Commands.Surface: a menu bar and toolbars written from the menu model of a command catalog, with the shortcut text, access keys, check marks and the availability of each command.</Description>
+		<PackageTags>wpf;menu;toolbar;commands;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Commands.Surface\Nickelony.Toolkit.Commands.Surface.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The adapter is one source with the Avalonia package; the AVALONIACOMMANDS define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Commands\**\*.cs" LinkBase="." />
+	</ItemGroup>
+</Project>

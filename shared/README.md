@@ -17,6 +17,7 @@ Each folder below is one home. A file that differs by editor engine or UI toolki
 | Home | Compiled by | Define |
 | --- | --- | --- |
 | `AsyncCoordination/` | `Nickelony.Toolkit.AsyncCoordination.Wpf`, `Nickelony.Toolkit.AsyncCoordination.Avalonia` | `AVALONIAASYNCCOORDINATION` |
+| `Commands/` | `Nickelony.Toolkit.Commands.Surface.Wpf`, `Nickelony.Toolkit.Commands.Surface.Avalonia` | `AVALONIACOMMANDS` |
 | `Editor/` | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `AVALONIAEDIT` |
 | `Editor.LanguageFeatures/` | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `AVALONIAEDIT` |
 | `Editor.Markdown/` | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `AVALONIAEDIT` |
@@ -34,7 +35,7 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 
 - **`AVALONIAEDIT`** is derived. A project states `<EditorEngine>Avalonia</EditorEngine>`, and
   `Directory.Build.targets` defines the symbol for it. A project that states `Wpf` compiles the `#else` branch.
-- **`AVALONIAASYNCCOORDINATION`**, **`AVALONIAKEYBINDINGS`**, **`AVALONIALOCALIZATION`** and **`AVALONIAQUICKPICK`** are derived too. An adapter
+- **`AVALONIAASYNCCOORDINATION`**, **`AVALONIACOMMANDS`**, **`AVALONIAKEYBINDINGS`**, **`AVALONIALOCALIZATION`** and **`AVALONIAQUICKPICK`** are derived too. An adapter
   project and its test project state `<AdapterEngine>Avalonia</AdapterEngine>` or `<AdapterEngine>Wpf</AdapterEngine>`.
 - **The adapter symbol is built from the folder name.** For an Avalonia project, `Directory.Build.targets` defines `AVALONIA` followed by the name of the folder that holds
   the project folder in capitals (`QuickPick` for `src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia`).

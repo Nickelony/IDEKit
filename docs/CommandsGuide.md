@@ -362,6 +362,64 @@ runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
 runner.Start(new CommandRunRequest("rooms.rotateClockwise")); // rooms.rotateClockwise -> Completed
 ```
 
+## Menus and toolbars
+
+A menu item and a toolbar button run a command with no arguments, so a descriptor carries what they show beyond the
+title, and `Nickelony.Toolkit.Commands.Surface` turns a catalog into the menus and toolbars:
+
+```csharp
+using Nickelony.Toolkit.Commands.Surface;
+
+bool wrapped = false;
+
+CommandDescriptor wrap = CommandDescriptor
+    .CreateWithoutResult("view.wordWrap", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask)
+    .WithTitle("Word wrap")
+    .WithAccessKey('W')
+    .WithMenuPlacement("View/Text", beginsGroup: true)
+    .WithToolbarPlacement("Main")
+    .WithIcon("wrap")
+    .WithChecked(() => wrapped);
+
+var menuRunner = new CommandRunner(new CommandCatalog([wrap]));
+using var surface = new CommandSurface(menuRunner);
+
+SurfaceCommand item = (SurfaceCommand)((SurfaceMenu)surface.Menus[0].Entries[0]).Entries[0];
+
+Console.WriteLine($"{item.HeaderText} {item.IsChecked}"); // _Word wrap False
+
+wrapped = true;
+menuRunner.NotifyStateChanged("view.wordWrap");
+
+Console.WriteLine(item.IsChecked); // True
+```
+
+- **Placement names a menu path or a toolbar.** `WithMenuPlacement("View/Text")` lists the command in the `Text` submenu
+  of the `View` menu, and `beginsGroup` puts a separator before it unless it is the first entry. Menus, submenus and
+  toolbars appear in the order the catalog first names them, and a command with no placement is in none of them.
+- **A command that needs arguments cannot be placed.** A menu item sends none, so `WithMenuPlacement` and
+  `WithToolbarPlacement` refuse it; a preset of it is placed instead.
+- **The title stays plain text.** `WithAccessKey` names one letter or digit of it, and the surface marks its first
+  occurrence with an underscore in `HeaderText`, which a WPF or an Avalonia header displays as an access key. A title
+  that lacks the character carries no mark.
+- **The icon is a key.** `WithIcon` stores the host's key, and the icon factory that the host gives the emitter turns it
+  into an image, so the library reads no resource.
+- **The checked state and the availability are polled.** `WithChecked` and `WithAvailability` are functions of the host,
+  so nothing tells a menu that they changed. The host calls `CommandRunner.NotifyStateChanged` with the id of the command,
+  or without one when any may have changed; `StateChanged` is raised on the dispatcher thread when the runner has one.
+  The WPF and Avalonia emitters also refresh the surface when a menu opens.
+- **The shortcut and the translated title are hooks.** `CommandSurfaceHooks.GetShortcutText` takes the display text of the
+  host's key bindings, as the palette does, so `Commands` and `KeyBindings` still reference neither the other. The host
+  calls `CommandSurface.Refresh` when a binding or the language changes, and `Rebuild` for the menu headers.
+- **A catalog that changes implements `INotifyingCommandCatalog`.** The surface rebuilds and raises `Rebuilt` after the
+  catalog raises `Changed`, and an emitter writes its controls again.
+
+`Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia` write the model as controls from
+one shared source: `CommandSurfaceEmitter.CreateMenu(surface)` returns the menu bar and
+`CreateToolbar(surface, "Main")` a toolbar. A menu item binds to the `ICommand` of its command, which starts the
+command on the runner and follows its availability. A checked item shows the state of the command and does not toggle
+by itself, so the check mark follows the host.
+
 ## Arguments and the schema
 
 The arguments arrive as JSON and bind to the record with one set of rules, which the schema describes:
@@ -722,4 +780,4 @@ of the samples does, and take an optional version so an edit fails when the docu
   [quick pick guide](QuickPickGuide.md#the-command-palette) describes it.
 - A catalog is immutable. A host whose commands change while it runs implements `ICommandCatalog` and synchronizes it
   itself, because the runner reads it on the thread of its caller and the bridge on pool threads. The runner looks the
-  command up once per run.
+  command up once per run. A catalog that a menu follows implements `INotifyingCommandCatalog` too.

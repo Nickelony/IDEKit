@@ -1,0 +1,300 @@
+namespace Nickelony.Toolkit.Commands.Surface.Tests;
+
+[TestClass]
+public sealed class CommandSurfaceTests
+{
+	private static string[] Describe(IReadOnlyList<SurfaceEntry> entries)
+	{
+		return
+		[
+			.. entries.Select(entry =>
+				entry switch
+				{
+					SurfaceCommand command => command.CommandId,
+					SurfaceMenu menu => $"{menu.Path}>",
+					_ => "-",
+				}
+			),
+		];
+	}
+
+	[TestMethod]
+	public void Menus_ListTheCommandsByPlacement_WithASeparatorAndASubmenu()
+	{
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([]));
+		using var surface = new CommandSurface(runner);
+
+		Assert.AreSequenceEqual(["File", "Edit"], surface.Menus.Select(menu => menu.Title));
+		Assert.AreSequenceEqual(["file.new", "File/Recent>", "-", "file.save"], Describe(surface.Menus[0].Entries));
+		Assert.IsInstanceOfType<SurfaceSeparator>(surface.Menus[0].Entries[2]);
+		Assert.AreSequenceEqual(["edit.undo", "view.wordWrap"], Describe(surface.Menus[1].Entries));
+
+		var recent = (SurfaceMenu)surface.Menus[0].Entries[1];
+
+		Assert.AreEqual("Recent", recent.Title);
+		Assert.AreSequenceEqual(["file.openRecent"], Describe(recent.Entries));
+	}
+
+	[TestMethod]
+	public void Menus_LeaveOutACommandWithNoPlacement_AndNeverStartTheSeparatorAMenu()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("Only", beginsGroup: true),
+			TestSurfaceCatalogs.Action("b", "B"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["a"], Describe(surface.Menus.Single().Entries));
+	}
+
+	[TestMethod]
+	public void Toolbars_ListTheCommandsOfTheNamedToolbar_WithTheIconAndTheSeparator()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+
+		SurfaceToolbar toolbar = surface.Toolbars.Single();
+
+		Assert.AreEqual("Main", toolbar.Name);
+		Assert.AreSequenceEqual(["file.new", "file.save", "-", "edit.undo"], Describe(toolbar.Entries));
+		Assert.AreEqual("new", ((SurfaceCommand)toolbar.Entries[0]).IconId);
+	}
+
+	[TestMethod]
+	public void HeaderText_MarksTheAccessKeyInThePlainTitle_AndDoublesAnUnderscore()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "Save as").WithAccessKey('A').WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("b", "read_me").WithAccessKey('M').WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("c", "Close").WithAccessKey('Z').WithMenuPlacement("File"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		SurfaceCommand[] commands = [.. surface.Menus.Single().Entries.OfType<SurfaceCommand>()];
+
+		Assert.AreEqual("S_ave as", commands[0].HeaderText);
+		Assert.AreEqual("Save as", commands[0].Title);
+		Assert.AreEqual("read___me", commands[1].HeaderText);
+		Assert.AreEqual("Close", commands[2].HeaderText);
+	}
+
+	[TestMethod]
+	public void IsEnabled_FollowsTheAvailabilityWhenTheHostNotifiesTheRunner()
+	{
+		string? reason = null;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+		using var surface = new CommandSurface(runner);
+
+		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
+
+		int changes = 0;
+		int canExecuteChanges = 0;
+
+		save.Changed += (_, _) => changes++;
+		save.Command.CanExecuteChanged += (_, _) => canExecuteChanges++;
+
+		Assert.IsTrue(save.IsEnabled);
+		Assert.IsTrue(save.Command.CanExecute(null));
+
+		reason = "Nothing to save.";
+		runner.NotifyStateChanged("file.save");
+
+		Assert.IsFalse(save.IsEnabled);
+		Assert.AreEqual("Nothing to save.", save.DisabledReason);
+		Assert.IsFalse(save.Command.CanExecute(null));
+		Assert.AreEqual(1, canExecuteChanges);
+		Assert.AreEqual(1, changes);
+
+		reason = null;
+		runner.NotifyStateChanged();
+
+		Assert.IsTrue(save.IsEnabled);
+		Assert.IsNull(save.DisabledReason);
+		Assert.AreEqual(2, canExecuteChanges);
+	}
+
+	[TestMethod]
+	public void StateChanged_ForAnotherCommand_LeavesTheItemAlone()
+	{
+		string? reason = null;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+		using var surface = new CommandSurface(runner);
+		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
+
+		reason = "Nothing to save.";
+		runner.NotifyStateChanged("edit.undo");
+
+		Assert.IsTrue(save.IsEnabled);
+
+		surface.Refresh();
+
+		Assert.IsFalse(save.IsEnabled);
+	}
+
+	[TestMethod]
+	public void IsChecked_FollowsTheCheckedStateOfTheCommand()
+	{
+		bool wrapped = false;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], wordWrap: () => wrapped));
+		using var surface = new CommandSurface(runner);
+		var wrap = (SurfaceCommand)surface.Menus[1].Entries[^1];
+
+		Assert.IsTrue(wrap.IsCheckable);
+		Assert.IsFalse(wrap.IsChecked);
+
+		wrapped = true;
+		runner.NotifyStateChanged("view.wordWrap");
+
+		Assert.IsTrue(wrap.IsChecked);
+
+		var undo = (SurfaceCommand)surface.Menus[1].Entries[0];
+
+		Assert.IsFalse(undo.IsCheckable);
+		Assert.IsFalse(undo.IsChecked);
+	}
+
+	[TestMethod]
+	public void ShortcutText_ComesFromTheHook_AndFollowsARefresh()
+	{
+		Dictionary<string, string> shortcuts = new() { ["file.save"] = "Ctrl+S" };
+
+		using var surface = new CommandSurface(
+			new CommandRunner(TestSurfaceCatalogs.Create([])),
+			new CommandSurfaceHooks { GetShortcutText = descriptor => shortcuts.GetValueOrDefault(descriptor.Id) }
+		);
+
+		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
+		var undo = (SurfaceCommand)surface.Menus[1].Entries[0];
+
+		Assert.AreEqual("Ctrl+S", save.ShortcutText);
+		Assert.AreEqual(string.Empty, undo.ShortcutText);
+
+		shortcuts["file.save"] = "Ctrl+Shift+S";
+		surface.Refresh();
+
+		Assert.AreEqual("Ctrl+Shift+S", save.ShortcutText);
+	}
+
+	[TestMethod]
+	public void Hooks_TranslateTheTitleOfACommand_AndTheHeaderOfAMenuOnARebuild()
+	{
+		string language = "en";
+
+		using var surface = new CommandSurface(
+			new CommandRunner(TestSurfaceCatalogs.Create([])),
+
+			new CommandSurfaceHooks
+			{
+				GetTitle = descriptor => language == "de" && descriptor.Id == "file.save" ? "Speichern" : null,
+				GetMenuTitle = path => language == "de" && path == "File" ? "Datei" : null,
+				GetMenuAccessKey = path => path != "File" ? null : language == "de" ? 'D' : 'F',
+			}
+		);
+
+		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
+
+		Assert.AreEqual("Save", save.Title);
+		Assert.AreEqual("_File", surface.Menus[0].HeaderText);
+
+		language = "de";
+		surface.Refresh();
+
+		Assert.AreEqual("Speichern", save.Title);
+		Assert.AreEqual("File", surface.Menus[0].Title);
+
+		surface.Rebuild();
+
+		Assert.AreEqual("Datei", surface.Menus[0].Title);
+		Assert.AreEqual("_Datei", surface.Menus[0].HeaderText);
+	}
+
+	[TestMethod]
+	public void Command_Execute_StartsTheCommandOnTheRunner()
+	{
+		List<string> runs = [];
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create(runs)));
+
+		((SurfaceCommand)surface.Menus[0].Entries[0]).Command.Execute(null);
+
+		Assert.AreSequenceEqual(["file.new"], runs);
+	}
+
+	[TestMethod]
+	public void Rebuilt_FollowsAChangeOfANotifyingCatalog()
+	{
+		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		Assert.AreSequenceEqual(["One"], surface.Menus.Select(menu => menu.Title));
+
+		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"), TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two")]);
+
+		Assert.AreEqual(1, rebuilt);
+		Assert.AreSequenceEqual(["One", "Two"], surface.Menus.Select(menu => menu.Title));
+	}
+
+	[TestMethod]
+	public void Dispose_StopsFollowingTheRunnerAndTheCatalog()
+	{
+		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);
+		var surface = new CommandSurface(new CommandRunner(catalog));
+
+		int rebuilt = 0;
+
+		surface.Rebuilt += (_, _) => rebuilt++;
+
+		surface.Dispose();
+		surface.Dispose();
+
+		catalog.Replace([]);
+
+		Assert.AreEqual(0, rebuilt);
+	}
+
+	[TestMethod]
+	public void Constructor_ANullRunner_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new CommandSurface(null!));
+
+	[TestMethod]
+	public void IsEnabled_OfACommandWhoseCheckThrows_CountsAsEnabledAndUnchecked()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs
+				.Action("a", "A")
+				.WithMenuPlacement("One")
+				.WithAvailability(() => throw new InvalidOperationException("boom"))
+				.WithChecked(() => throw new InvalidOperationException("boom")),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		var item = (SurfaceCommand)surface.Menus.Single().Entries.Single();
+
+		Assert.IsTrue(item.IsEnabled);
+		Assert.IsNull(item.DisabledReason);
+		Assert.IsFalse(item.IsChecked);
+	}
+
+	[TestMethod]
+	public void Changed_IsNotRaisedWhenARefreshFindsNothingNew()
+	{
+		string? reason = null;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+		using var surface = new CommandSurface(runner);
+		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
+
+		int changes = 0;
+
+		save.Changed += (_, _) => changes++;
+
+		surface.Refresh();
+
+		Assert.AreEqual(0, changes);
+	}
+}

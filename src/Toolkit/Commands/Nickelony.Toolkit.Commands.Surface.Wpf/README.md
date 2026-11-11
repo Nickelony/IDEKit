@@ -1,0 +1,38 @@
+# Nickelony.Toolkit.Commands.Surface.Wpf
+
+**The WPF adapter for command menus and toolbars:** it writes the model of [`Nickelony.Toolkit.Commands.Surface`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface/README.md) as a `Menu` and `ToolBar` controls that follow the commands.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Commands.Surface.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Commands.Surface.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+It depends on `Nickelony.Toolkit.Commands.Surface` and WPF and targets `net8.0-windows`.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Commands.Surface.Wpf --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.Commands.Surface;
+using Nickelony.Toolkit.Commands.Surface.Wpf;
+
+var surface = new CommandSurface(runner, new CommandSurfaceHooks { GetShortcutText = descriptor => shortcuts.GetValueOrDefault(descriptor.Id) });
+
+Menu menu = CommandSurfaceEmitter.CreateMenu(surface, createIcon: key => new Image { Source = icons[key] });
+ToolBar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main", createIcon: key => new Image { Source = icons[key] });
+```
+
+## Remarks
+
+- **An item binds to the `ICommand` of its command**, and the emitter copies the text, the shortcut, the check mark and the enabled state onto it each time the command raises a change.
+- **A checked item shows the state of the command**, not a toggle of its own, so the check mark follows the host.
+- **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
+- **The shortcut shows as the `InputGestureText`** of the item, which is the display text of the host's key bindings.
+
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#menus-and-toolbars) owns the rest.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

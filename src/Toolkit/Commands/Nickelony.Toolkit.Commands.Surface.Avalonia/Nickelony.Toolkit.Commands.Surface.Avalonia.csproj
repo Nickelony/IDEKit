@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>Avalonia adapter for Nickelony.Toolkit.Commands.Surface: a menu bar and toolbars written from the menu model of a command catalog, with the shortcut text, access keys, check marks and the availability of each command.</Description>
+		<PackageTags>avalonia;menu;toolbar;commands;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Avalonia</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Commands.Surface\Nickelony.Toolkit.Commands.Surface.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared with the WPF package; the AVALONIACOMMANDS define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\Commands\**\*.cs" LinkBase="." />
+	</ItemGroup>
+</Project>

@@ -2,6 +2,7 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Commands.Surface;
 using Nickelony.Toolkit.Settings.KeyBindings;
 
 namespace Nickelony.Samples;
@@ -83,7 +84,7 @@ internal sealed partial class SampleCommands : IDisposable
 		_agentBridge = agentBridge;
 
 		CommandDescriptor openFile = CreateOpenFileCommand();
-		MenuCommands = CreateMenuCommands(openFile);
+		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
 
 		Catalog = new CommandCatalog([
 			.. MenuCommands.Select(command => command.Descriptor),
@@ -99,6 +100,20 @@ internal sealed partial class SampleCommands : IDisposable
 
 		KeyBindings = CreateKeyBindings(files);
 		ThrowForUnknownCommands();
+
+		// The menus list the catalog by the placement of each command, with the shortcut the key bindings give it now.
+		Surface = new CommandSurface(
+			Runner,
+
+			new CommandSurfaceHooks
+			{
+				GetShortcutText = descriptor => KeyBindings.GetDisplayText(descriptor.Id),
+				GetMenuAccessKey = FindMenuAccessKey,
+			}
+		);
+
+		KeyBindings.BindingsChanged += (_, _) => Surface.Refresh();
+		_tabs.ThemeChanged += (_, _) => Runner.NotifyStateChanged(SampleCommandIds.ToggleTheme);
 
 		// No window listens yet, so the notice waits in the status bar.
 		if (KeyBindings.RejectionNotice is { } rejection)
@@ -134,6 +149,9 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 		];
 
+	/// <summary>The menus of the window, which the placement of each menu command gives their entries.</summary>
+	internal CommandSurface Surface { get; }
+
 	/// <summary>The key bindings that run the commands.</summary>
 	internal SampleKeyBindings KeyBindings { get; }
 
@@ -159,9 +177,37 @@ internal sealed partial class SampleCommands : IDisposable
 	internal Task RenameSymbolAsync(string newName) =>
 		Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.RenameTo, new RenameToArguments(newName)));
 
-	public void Dispose() => QuickPick.Dispose();
+	public void Dispose()
+	{
+		Surface.Dispose();
+		QuickPick.Dispose();
+	}
 
 	private static string PlainText(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
+
+	// The access key of a caption is the character after its underscore.
+	private static char? FindAccessKey(string caption)
+	{
+		int mark = caption.IndexOf('_', StringComparison.Ordinal);
+		return mark >= 0 && mark + 1 < caption.Length ? caption[mark + 1] : null;
+	}
+
+	private char? FindMenuAccessKey(string path)
+	{
+		string? caption = MenuCommands.Select(command => command.Menu).FirstOrDefault(menu => PlainText(menu) == path);
+		return caption is null ? null : FindAccessKey(caption);
+	}
+
+	// A menu entry takes its menu, its separator and its access key from the caption, the menu name and the group flag of the command.
+	private static SampleCommand PlaceInMenu(SampleCommand command)
+	{
+		CommandDescriptor descriptor = command.Descriptor.WithMenuPlacement(PlainText(command.Menu), command.BeginsGroup);
+
+		if (FindAccessKey(command.Caption) is { } accessKey)
+			descriptor = descriptor.WithAccessKey(accessKey);
+
+		return command with { Descriptor = descriptor };
+	}
 
 	// A keybindings.json that the store cannot read or that the service rejects, such as one of another schema version or with two commands on one
 	// chord, leaves the catalog defaults in force. The store then refuses every save, so the file stays as the user wrote it.
@@ -393,6 +439,15 @@ internal sealed partial class SampleCommands : IDisposable
 			description,
 			availability
 		);
+	}
+
+	// The menu shows the command with a check mark while the check holds.
+	private static SampleCommand WithChecked(SampleCommand command, Func<bool> isChecked)
+	{
+		return command with
+		{
+			Descriptor = command.Descriptor.WithChecked(isChecked),
+		};
 	}
 
 	// A command that opens a window or a popup waits for a person, so it is Interactive. Every other command is an Action. Each reads the
@@ -708,14 +763,18 @@ internal sealed partial class SampleCommands : IDisposable
 				availability: _tabs.FindNoDocumentReason
 			),
 
-			Command(
-				id: SampleCommandIds.ToggleTheme,
-				caption: "Toggle _theme",
-				menu: "_View",
-				run: _tabs.ToggleTheme,
-				beginsGroup: true,
-				runsAnywhere: true,
-				description: "Switches the editors and the previews between the light and the dark theme."
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleTheme,
+					caption: "Toggle _theme",
+					menu: "_View",
+					run: _tabs.ToggleTheme,
+					beginsGroup: true,
+					runsAnywhere: true,
+					description: "Switches the editors and the previews between the light and the dark theme."
+				),
+
+				() => _tabs.Theme.IsDark
 			),
 
 			Command(

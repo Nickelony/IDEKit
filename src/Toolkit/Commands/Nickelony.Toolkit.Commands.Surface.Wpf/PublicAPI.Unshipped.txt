@@ -1,0 +1,4 @@
+#nullable enable
+Nickelony.Toolkit.Commands.Surface.Wpf.CommandSurfaceEmitter
+static Nickelony.Toolkit.Commands.Surface.Wpf.CommandSurfaceEmitter.CreateMenu(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, System.Func<string!, object?>? createIcon = null) -> System.Windows.Controls.Menu!
+static Nickelony.Toolkit.Commands.Surface.Wpf.CommandSurfaceEmitter.CreateToolbar(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, string! name, System.Func<string!, object?>? createIcon = null) -> System.Windows.Controls.ToolBar!

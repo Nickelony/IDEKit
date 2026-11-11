@@ -38,6 +38,8 @@
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Commands\Nickelony.Toolkit.QuickPick.Commands.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Mcp\Nickelony.Toolkit.Commands.Mcp.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Surface\Nickelony.Toolkit.Commands.Surface.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Surface.Avalonia\Nickelony.Toolkit.Commands.Surface.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Lua\Nickelony.Lsp.Lua.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Roslyn\Nickelony.Lsp.Roslyn.csproj" />

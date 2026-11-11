@@ -20,6 +20,9 @@ internal enum SharedHomeKind
 	/// <summary>A localization adapter namespace, chosen by the AVALONIALOCALIZATION symbol.</summary>
 	Localization,
 
+	/// <summary>A command-surface adapter namespace, chosen by the AVALONIACOMMANDS symbol.</summary>
+	Commands,
+
 	/// <summary>A sample-head namespace, chosen by the AVALONIAEDIT symbol.</summary>
 	Sample,
 

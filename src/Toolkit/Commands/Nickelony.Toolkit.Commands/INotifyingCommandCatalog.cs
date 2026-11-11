@@ -1,0 +1,13 @@
+namespace Nickelony.Toolkit.Commands;
+
+/// <summary>A catalog that tells its subscribers when the commands it lists change.</summary>
+/// <remarks>
+/// A surface that lists the commands rebuilds when <see cref="Changed"/> is raised. The catalog raises
+/// it after <see cref="ICommandCatalog.Descriptors"/> holds the new list, on the thread that changed the list, so a host whose surface lives on a UI
+/// thread changes its catalog there or marshals the call.
+/// </remarks>
+public interface INotifyingCommandCatalog : ICommandCatalog
+{
+	/// <summary>Raised after a command joined the catalog, left it or was replaced.</summary>
+	event EventHandler? Changed;
+}

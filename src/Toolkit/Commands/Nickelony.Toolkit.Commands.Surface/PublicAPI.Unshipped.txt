@@ -1,0 +1,43 @@
+#nullable enable
+Nickelony.Toolkit.Commands.Surface.CommandSurface
+Nickelony.Toolkit.Commands.Surface.CommandSurface.CommandSurface(Nickelony.Toolkit.Commands.CommandRunner! runner, Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks? hooks = null) -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurface.Dispose() -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurface.Menus.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceMenu!>!
+Nickelony.Toolkit.Commands.Surface.CommandSurface.Rebuild() -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurface.Rebuilt -> System.EventHandler?
+Nickelony.Toolkit.Commands.Surface.CommandSurface.Refresh() -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurface.Toolbars.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceToolbar!>!
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.CommandSurfaceHooks() -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetMenuAccessKey.get -> System.Func<string!, char?>?
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetMenuAccessKey.init -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetMenuTitle.get -> System.Func<string!, string?>?
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetMenuTitle.init -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetShortcutText.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, string?>?
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetShortcutText.init -> void
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetTitle.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, string?>?
+Nickelony.Toolkit.Commands.Surface.CommandSurfaceHooks.GetTitle.init -> void
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.AccessKey.get -> char?
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Changed -> System.EventHandler?
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Command.get -> System.Windows.Input.ICommand!
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.CommandId.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.DisabledReason.get -> string?
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.HeaderText.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IconId.get -> string?
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsCheckable.get -> bool
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsChecked.get -> bool
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsEnabled.get -> bool
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.ShortcutText.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Title.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceEntry
+Nickelony.Toolkit.Commands.Surface.SurfaceMenu
+Nickelony.Toolkit.Commands.Surface.SurfaceMenu.AccessKey.get -> char?
+Nickelony.Toolkit.Commands.Surface.SurfaceMenu.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceEntry!>!
+Nickelony.Toolkit.Commands.Surface.SurfaceMenu.HeaderText.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceMenu.Path.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceMenu.Title.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceSeparator
+Nickelony.Toolkit.Commands.Surface.SurfaceToolbar
+Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceEntry!>!
+Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.Name.get -> string!

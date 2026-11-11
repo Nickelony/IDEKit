@@ -49,6 +49,14 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The editor term for the changes a rename shows before the edit applies, which no suffix of the table names.", "Preview"),
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
+			.. Nouns(
+				"The menus and toolbars of a command catalog, named for what a person sees: a surface, a menu, a toolbar and the separator between two groups.",
+				"Menu",
+				"Separator",
+				"Surface",
+				"Toolbar"
+			),
+
 			.. Nouns("A defect, a check and the report of a check, which the localization package names for what it finds.", "Check", "Problem", "Report"),
 
 			.. Nouns(

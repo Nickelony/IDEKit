@@ -1763,21 +1763,6 @@ Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the 
 
 ## New Toolkit packages
 
-### MENU-1 - A command surface for menus and toolbars
-**P3 · feature**
-
-`CommandDescriptor` has an id, a kind, a title, a category, a description and a polled availability callback,
-and nothing a menu or a toolbar needs: a placement, separators, an icon, a checked state, and a signal when
-availability changes. A host builds its menus by hand once and never updates them. Add the members to
-`CommandDescriptor` as new `With*` copies, an availability-changed event on `CommandRunner`, and a sibling
-interface of `ICommandCatalog` for a catalog that changes. Add `Nickelony.Toolkit.Commands.Surface` with a
-menu model, and `.Wpf` and `.Avalonia` emitters that bind to `ICommand` and show the shortcut text from
-`KeyBindings`, while `Commands` and `KeyBindings` still reference neither the other. The title stays plain
-text, so a mnemonic arrives as its own member. Additive.
-
-Done when a test builds a menu with a separator and a checked item from a catalog, updates it when
-availability changes, shows the bound shortcut, and a live drive of both sample heads shows the same menu.
-
 ### MSGBOX-1 - Bring the message box libraries into Toolkit
 **P3 · feature**
 

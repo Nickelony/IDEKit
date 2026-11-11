@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Commands.Surface;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.QuickPick;
 #if AVALONIAEDIT
@@ -67,6 +68,49 @@ public sealed class SampleCommandTests
 
 				Assert.IsTrue(ran.All(e => e.Result.Outcome == CommandRunOutcome.Completed));
 				Assert.AreNotEqual(theme, workbench.Tabs.Theme.Name);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task TheMenus_ListTheCatalogWithSeparatorsAccessKeysShortcutsAndTheThemeCheck()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				CommandSurface surface = workbench.Commands.Surface;
+
+				string[] titles = [.. surface.Menus.Select(menu => menu.Title)];
+
+				Assert.AreEqual("File", titles[0]);
+				Assert.Contains("View", titles);
+				Assert.IsTrue(surface.Menus.All(menu => menu.AccessKey is not null));
+
+				SurfaceMenu file = surface.Menus[0];
+				SurfaceCommand save = file.Entries.OfType<SurfaceCommand>().Single(command => command.CommandId == SampleCommandIds.Save);
+
+				Assert.IsTrue(file.Entries.OfType<SurfaceSeparator>().Any());
+				Assert.AreEqual("_Save", save.HeaderText);
+				Assert.AreEqual(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save), save.ShortcutText);
+
+				SurfaceCommand theme = surface.Menus
+					.SelectMany(menu => menu.Entries.OfType<SurfaceCommand>())
+					.Single(command => command.CommandId == SampleCommandIds.ToggleTheme);
+
+				bool wasDark = workbench.Tabs.Theme.IsDark;
+
+				Assert.IsTrue(theme.IsCheckable);
+				Assert.AreEqual(wasDark, theme.IsChecked);
+
+				workbench.Tabs.ToggleTheme();
+
+				Assert.AreEqual(!wasDark, theme.IsChecked);
+
+				await Task.CompletedTask;
 			}
 		);
 	}

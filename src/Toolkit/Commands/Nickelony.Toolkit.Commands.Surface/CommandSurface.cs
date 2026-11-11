@@ -1,0 +1,209 @@
+namespace Nickelony.Toolkit.Commands.Surface;
+
+/// <summary>Builds the menus and the toolbars of a command catalog from the placements of its commands and keeps their state current.</summary>
+/// <remarks>
+/// <para>
+/// The surface is a model with no UI framework: the WPF and Avalonia emitters turn it into controls. It reads the catalog of the runner, so a menu
+/// lists exactly what the runner runs. A command is listed in the order the catalog names it, and a menu or a toolbar takes its place in the order
+/// the catalog first names it.
+/// </para>
+/// <para>
+/// The surface refreshes the state of its commands when the runner raises <see cref="CommandRunner.StateChanged"/>,
+/// and rebuilds itself when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.Changed"/>. It works on the thread
+/// that raised the event, so a runner with a dispatcher keeps a UI-bound surface on its thread.
+/// </para>
+/// </remarks>
+public sealed class CommandSurface : IDisposable
+{
+	private readonly CommandRunner _runner;
+	private readonly CommandSurfaceHooks _hooks;
+	private readonly Dictionary<string, List<SurfaceCommand>> _commandsById = new(StringComparer.Ordinal);
+
+	private IReadOnlyList<SurfaceMenu> _menus = [];
+	private IReadOnlyList<SurfaceToolbar> _toolbars = [];
+	private bool _isDisposed;
+
+	/// <param name="runner">The runner whose catalog the surface lists and whose state notices it follows.</param>
+	/// <param name="hooks">The host's translation and shortcut hooks, or <see langword="null"/> for none.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="runner"/> is <see langword="null"/>.</exception>
+	public CommandSurface(CommandRunner runner, CommandSurfaceHooks? hooks = null)
+	{
+		ArgumentNullException.ThrowIfNull(runner);
+
+		_runner = runner;
+		_hooks = hooks ?? new CommandSurfaceHooks();
+
+		Build();
+
+		_runner.StateChanged += HandleStateChanged;
+
+		if (_runner.Catalog is INotifyingCommandCatalog catalog)
+			catalog.Changed += HandleCatalogChanged;
+	}
+
+	/// <summary>Raised after <see cref="Rebuild"/> or a change of the catalog replaced <see cref="Menus"/> and <see cref="Toolbars"/>.</summary>
+	/// <remarks>
+	/// An emitter that built controls from the previous lists builds them again.
+	/// </remarks>
+	public event EventHandler? Rebuilt;
+
+	/// <summary>The top-level menus, in the order the catalog first names them.</summary>
+	public IReadOnlyList<SurfaceMenu> Menus => _menus;
+
+	/// <summary>The toolbars, in the order the catalog first names them.</summary>
+	public IReadOnlyList<SurfaceToolbar> Toolbars => _toolbars;
+
+	/// <summary>Reads the title, the shortcut, the availability and the checked state of every command again.</summary>
+	/// <remarks>
+	/// The host calls it when a rebound key or a language switch changes the text. A menu that is about to open
+	/// calls it too, because the availability checks are polled and a host can change state without a notice.
+	/// </remarks>
+	public void Refresh()
+	{
+		foreach (List<SurfaceCommand> commands in _commandsById.Values)
+		{
+			foreach (SurfaceCommand command in commands)
+				command.Refresh(_hooks);
+		}
+	}
+
+	/// <summary>Builds the menus and the toolbars again from the catalog, which also reads the menu headers through the hooks again.</summary>
+	public void Rebuild()
+	{
+		Build();
+		Rebuilt?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>Stops following the runner and the catalog.</summary>
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+		_runner.StateChanged -= HandleStateChanged;
+
+		if (_runner.Catalog is INotifyingCommandCatalog catalog)
+			catalog.Changed -= HandleCatalogChanged;
+	}
+
+	private void HandleStateChanged(object? sender, StateChangedEventArgs e)
+	{
+		if (e.CommandId is null)
+		{
+			Refresh();
+			return;
+		}
+
+		if (_commandsById.TryGetValue(e.CommandId, out List<SurfaceCommand>? commands))
+		{
+			foreach (SurfaceCommand command in commands)
+				command.Refresh(_hooks);
+		}
+	}
+
+	private void HandleCatalogChanged(object? sender, EventArgs e) => Rebuild();
+
+	private void Build()
+	{
+		_commandsById.Clear();
+
+		var menus = new MenuNode(path: string.Empty, name: string.Empty);
+		var toolbars = new Dictionary<string, MenuNode>(StringComparer.Ordinal);
+
+		List<MenuNode> toolbarOrder = [];
+
+		foreach (CommandDescriptor descriptor in _runner.Catalog.Descriptors)
+		{
+			CommandPlacement? menuPlacement = descriptor.MenuPlacement;
+
+			if (menuPlacement is not null)
+			{
+				MenuNode node = menus;
+				string path = string.Empty;
+
+				foreach (string name in menuPlacement.Container.Split('/'))
+				{
+					path = path.Length == 0 ? name : $"{path}/{name}";
+					node = node.GetOrAddSubmenu(path, name);
+				}
+
+				node.Add(menuPlacement.BeginsGroup, Create(descriptor));
+			}
+
+			CommandPlacement? toolbarPlacement = descriptor.ToolbarPlacement;
+
+			if (toolbarPlacement is not null)
+			{
+				if (!toolbars.TryGetValue(toolbarPlacement.Container, out MenuNode? toolbar))
+				{
+					toolbar = new MenuNode(toolbarPlacement.Container, toolbarPlacement.Container);
+					toolbars[toolbarPlacement.Container] = toolbar;
+					toolbarOrder.Add(toolbar);
+				}
+
+				toolbar.Add(toolbarPlacement.BeginsGroup, Create(descriptor));
+			}
+		}
+
+		_menus = [.. menus.ToEntries(_hooks).OfType<SurfaceMenu>()];
+		_toolbars = [.. toolbarOrder.Select(toolbar => new SurfaceToolbar(toolbar.Name, toolbar.ToEntries(_hooks)))];
+	}
+
+	private SurfaceCommand Create(CommandDescriptor descriptor)
+	{
+		var command = new SurfaceCommand(_runner, descriptor);
+
+		if (!_commandsById.TryGetValue(descriptor.Id, out List<SurfaceCommand>? commands))
+		{
+			commands = [];
+			_commandsById[descriptor.Id] = commands;
+		}
+
+		commands.Add(command);
+		command.Refresh(_hooks);
+
+		return command;
+	}
+
+	// A menu is collected as a tree of nodes while the catalog is read, and turned into the immutable entries once the tree is complete.
+	private sealed class MenuNode(string path, string name)
+	{
+		private readonly Dictionary<string, MenuNode> _submenus = new(StringComparer.Ordinal);
+
+		// The items are entries, or nodes that become submenus.
+		private readonly List<object> _items = [];
+
+		internal string Name { get; } = name;
+
+		internal MenuNode GetOrAddSubmenu(string submenuPath, string submenuName)
+		{
+			if (_submenus.TryGetValue(submenuPath, out MenuNode? existing))
+				return existing;
+
+			var node = new MenuNode(submenuPath, submenuName);
+
+			_submenus[submenuPath] = node;
+			_items.Add(node);
+
+			return node;
+		}
+
+		internal void Add(bool beginsGroup, SurfaceEntry entry)
+		{
+			if (beginsGroup && _items.Count > 0)
+				_items.Add(new SurfaceSeparator());
+
+			_items.Add(entry);
+		}
+
+		internal List<SurfaceEntry> ToEntries(CommandSurfaceHooks hooks) =>
+			[.. _items.Select(item => item is MenuNode node ? node.ToMenu(hooks) : (SurfaceEntry)item)];
+
+		private SurfaceMenu ToMenu(CommandSurfaceHooks hooks)
+		{
+			string title = hooks.GetMenuTitle?.Invoke(path) is { Length: > 0 } translated ? translated : Name;
+			return new SurfaceMenu(path, title, accessKey: hooks.GetMenuAccessKey?.Invoke(path), entries: ToEntries(hooks));
+		}
+	}
+}

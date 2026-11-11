@@ -1,0 +1,238 @@
+#if AVALONIACOMMANDS
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Threading;
+using Toolbar = Avalonia.Controls.StackPanel;
+
+namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
+
+#else
+using System.Windows.Controls;
+using System.Windows.Threading;
+using Toolbar = System.Windows.Controls.ToolBar;
+
+namespace Nickelony.Toolkit.Commands.Surface.Wpf.Tests;
+
+#endif // AVALONIACOMMANDS
+
+/// <summary>
+/// Verifies the controls the emitter writes from a surface: the menus, the separators, the submenus, the access keys, the shortcut text,
+/// the check marks and the toolbars, and that they follow the surface when it refreshes or rebuilds.
+/// </summary>
+[STATestClass]
+public sealed class CommandSurfaceEmitterTests
+{
+	private static string ShortcutOf(MenuItem item)
+	{
+#if AVALONIACOMMANDS
+		var header = (DockPanel)item.Header!;
+		return header.Children.OfType<TextBlock>().Single(child => child is not AccessText).Text ?? string.Empty;
+#else
+		return item.InputGestureText;
+#endif
+	}
+
+	private static string HeaderOf(MenuItem item)
+	{
+#if AVALONIACOMMANDS
+		return item.Header is DockPanel header ? header.Children.OfType<AccessText>().Single().Text! : (string)item.Header!;
+#else
+		return (string)item.Header;
+#endif
+	}
+
+	// A command that reports a change tells its control through the dispatcher, so the test lets the queued work run first.
+	private static void Flush()
+	{
+#if AVALONIACOMMANDS
+		Dispatcher.UIThread.RunJobs();
+#else
+		Dispatcher.CurrentDispatcher.Invoke(static () => { }, DispatcherPriority.ContextIdle);
+#endif // AVALONIACOMMANDS
+	}
+
+	private static bool IsActive(Control control)
+	{
+		Flush();
+
+#if AVALONIACOMMANDS
+		return control.IsEffectivelyEnabled;
+#else
+		return control.IsEnabled;
+#endif
+	}
+
+	private static IEnumerable<object?> ChildrenOf(MenuItem item) => item.Items.Cast<object?>();
+
+	private static IReadOnlyList<object> ControlsOf(Toolbar toolbar)
+	{
+#if AVALONIACOMMANDS
+		return [.. toolbar.Children];
+#else
+		return [.. toolbar.Items.Cast<object>()];
+#endif
+	}
+
+	[TestMethod]
+	public void CreateMenu_WritesTheMenusTheSeparatorsTheSubmenusAndTheShortcutText()
+	{
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([]));
+
+		using var surface = new CommandSurface(
+			runner,
+			new CommandSurfaceHooks { GetShortcutText = descriptor => descriptor.Id == "file.save" ? "Ctrl+S" : null }
+		);
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+
+		var file = (MenuItem)menu.Items[0]!;
+		var edit = (MenuItem)menu.Items[1]!;
+
+		object?[] fileChildren = [.. ChildrenOf(file)];
+
+		Assert.HasCount(2, menu.Items);
+		Assert.AreEqual("File", HeaderOf(file));
+		Assert.AreEqual("Edit", HeaderOf(edit));
+
+		Assert.HasCount(4, fileChildren);
+		Assert.AreEqual("_New", HeaderOf((MenuItem)fileChildren[0]!));
+		Assert.AreEqual("Recent", HeaderOf((MenuItem)fileChildren[1]!));
+		Assert.IsInstanceOfType<Separator>(fileChildren[2]);
+		Assert.AreEqual("_Save", HeaderOf((MenuItem)fileChildren[3]!));
+		Assert.AreEqual("Ctrl+S", ShortcutOf((MenuItem)fileChildren[3]!));
+		Assert.AreEqual(string.Empty, ShortcutOf((MenuItem)fileChildren[0]!));
+	}
+
+	[TestMethod]
+	public void CreateMenu_AnItemBindsToTheCommandOfTheSurface()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+		var item = (MenuItem)ChildrenOf((MenuItem)menu.Items[0]!).First()!;
+
+		Assert.AreSame(((SurfaceCommand)surface.Menus[0].Entries[0]).Command, item.Command);
+	}
+
+	[TestMethod]
+	public void CreateMenu_AnItemFollowsTheAvailabilityOfItsCommand()
+	{
+		string? reason = null;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+		using var surface = new CommandSurface(runner);
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+		var save = (MenuItem)ChildrenOf((MenuItem)menu.Items[0]!).Last()!;
+
+		Assert.IsTrue(IsActive(save));
+
+		reason = "Nothing to save.";
+		runner.NotifyStateChanged("file.save");
+
+		Assert.IsFalse(IsActive(save));
+
+		reason = null;
+		runner.NotifyStateChanged();
+
+		Assert.IsTrue(IsActive(save));
+	}
+
+	[TestMethod]
+	public void CreateMenu_ACheckedItemShowsTheStateOfItsCommand()
+	{
+		bool wrapped = false;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], wordWrap: () => wrapped));
+		using var surface = new CommandSurface(runner);
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+		var wrap = (MenuItem)ChildrenOf((MenuItem)menu.Items[1]!).Last()!;
+
+		Assert.IsFalse(wrap.IsChecked);
+
+		wrapped = true;
+		runner.NotifyStateChanged("view.wordWrap");
+
+		Assert.IsTrue(wrap.IsChecked);
+	}
+
+	[TestMethod]
+	public void CreateMenu_AShortcutFollowsARefresh()
+	{
+		string shortcut = "Ctrl+S";
+
+		using var surface = new CommandSurface(
+			new CommandRunner(TestSurfaceCatalogs.Create([])),
+			new CommandSurfaceHooks { GetShortcutText = descriptor => descriptor.Id == "file.save" ? shortcut : null }
+		);
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+		var save = (MenuItem)ChildrenOf((MenuItem)menu.Items[0]!).Last()!;
+
+		shortcut = "Ctrl+Alt+S";
+		surface.Refresh();
+
+		Assert.AreEqual("Ctrl+Alt+S", ShortcutOf(save));
+	}
+
+	[TestMethod]
+	public void CreateMenu_AnIconComesFromTheFactory()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface, createIcon: key => $"icon:{key}");
+		var item = (MenuItem)ChildrenOf((MenuItem)menu.Items[0]!).First()!;
+
+		Assert.AreEqual("icon:new", item.Icon);
+	}
+
+	[TestMethod]
+	public void CreateMenu_WritesTheMenusAgainWhenTheSurfaceIsRebuilt()
+	{
+		var catalog = new FakeNotifyingCatalog([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One")]);
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+
+		Assert.HasCount(1, menu.Items);
+
+		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"), TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two")]);
+
+		Assert.HasCount(2, menu.Items);
+		Assert.AreEqual("Two", HeaderOf((MenuItem)menu.Items[1]!));
+	}
+
+	[TestMethod]
+	public void CreateToolbar_WritesTheButtonsAndTheSeparatorOfTheNamedToolbar()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+
+		Toolbar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main", createIcon: key => $"icon:{key}");
+		IReadOnlyList<object> controls = ControlsOf(toolbar);
+
+		Assert.HasCount(4, controls);
+		Assert.AreEqual("icon:new", ((Button)controls[0]).Content);
+		Assert.AreEqual("Save", ((Button)controls[1]).Content);
+		Assert.IsNotInstanceOfType<Button>(controls[2]);
+		Assert.AreEqual("Undo", ((Button)controls[3]).Content);
+		Assert.AreSame(((SurfaceCommand)surface.Toolbars[0].Entries[0]).Command, ((Button)controls[0]).Command);
+	}
+
+	[TestMethod]
+	public void CreateToolbar_ANameThatNoCommandUses_IsEmpty()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+		Assert.IsEmpty(ControlsOf(CommandSurfaceEmitter.CreateToolbar(surface, "Missing")));
+	}
+
+	[TestMethod]
+	public void TheEmitter_RejectsNullArguments()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandSurfaceEmitter.CreateMenu(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandSurfaceEmitter.CreateToolbar(null!, "Main"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandSurfaceEmitter.CreateToolbar(surface, null!));
+	}
+}

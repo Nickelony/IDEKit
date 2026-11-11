@@ -75,6 +75,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests
+          dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Text.Tests
           dotnet build tests/CodeKit/Nickelony.CodeKit.Editor.Tests
@@ -158,6 +159,10 @@ jobs:
       - name: Test Commands.Mcp
         if: success() || failure()
         run: dotnet test tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Commands.Surface
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Tests --no-build --filter "$TEST_FILTER"
 
       # The file-link tests of this suite skip where the process may not create a link, which a Linux runner may.
       - name: Test Documents
