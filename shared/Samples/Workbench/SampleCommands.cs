@@ -1060,6 +1060,19 @@ internal sealed partial class SampleCommands : IDisposable
 				() => _tabs.DocumentColorsEnabled
 			),
 
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleLinkedEditing,
+					caption: "Toggle linked _editing",
+					menu: "_View",
+					run: _tabs.ToggleLinkedEditing,
+					runsAnywhere: true,
+					description: "Turns on or off the linked editing of every editor: while it is on, an edit of a name is written into every other occurrence of the name that the language links to it, as it is typed, and a click or a key that moves the caret out of the name ends the link. Off by default."
+				),
+
+				() => _tabs.LinkedEditingEnabled
+			),
+
 			Command(
 				id: SampleCommandIds.CommandPalette,
 				caption: "Command _palette...",

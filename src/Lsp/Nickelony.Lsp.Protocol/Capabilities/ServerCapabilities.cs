@@ -51,6 +51,10 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("colorProvider")]
 	public SupportedCapability? ColorProvider { get; init; }
 
+	/// <summary>Whether the server supports <c>textDocument/linkedEditingRange</c>.</summary>
+	[JsonPropertyName("linkedEditingRangeProvider")]
+	public SupportedCapability? LinkedEditingRangeProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

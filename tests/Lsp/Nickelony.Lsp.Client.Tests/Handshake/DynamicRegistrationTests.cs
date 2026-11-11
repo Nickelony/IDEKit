@@ -149,6 +149,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_LinkedEditingRange_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsLinkedEditing);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/linkedEditingRange")]));
+		Assert.IsTrue(state.Capabilities.SupportsLinkedEditing);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsLinkedEditing);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

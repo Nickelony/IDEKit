@@ -2647,3 +2647,19 @@ static Nickelony.Lsp.Protocol.DocumentColorParams.operator ==(Nickelony.Lsp.Prot
 ~override Nickelony.Lsp.Protocol.ColorPresentationParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DocumentColorParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentColorParams.ToString() -> string
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.<Clone>$() -> Nickelony.Lsp.Protocol.LinkedEditingRangesPayload!
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Equals(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? other) -> bool
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.LinkedEditingRangesPayload() -> void
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Ranges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>?
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Ranges.init -> void
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.WordPattern.get -> string?
+Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.WordPattern.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.LinkedEditingRangeProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.LinkedEditingRangeProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.LinkedEditingRange = "textDocument/linkedEditingRange" -> string!
+override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.ToString() -> string!
+static Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.operator !=(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? left, Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? right) -> bool
+static Nickelony.Lsp.Protocol.LinkedEditingRangesPayload.operator ==(Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? left, Nickelony.Lsp.Protocol.LinkedEditingRangesPayload? right) -> bool

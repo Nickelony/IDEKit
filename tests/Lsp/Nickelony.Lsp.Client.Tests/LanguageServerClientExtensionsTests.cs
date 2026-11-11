@@ -167,6 +167,13 @@ public sealed class LanguageServerClientExtensionsTests
 			),
 
 			(
+				"linked editing ranges",
+				LspMethodNames.LinkedEditingRange,
+				s_positionParams,
+				(c, t) => c.RequestLinkedEditingRangesAsync(s_positionParams, t)
+			),
+
+			(
 				"prepare call hierarchy",
 				LspMethodNames.PrepareCallHierarchy,
 				s_positionParams,

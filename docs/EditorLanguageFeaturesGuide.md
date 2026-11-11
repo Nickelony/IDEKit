@@ -1095,6 +1095,38 @@ generator!.ColorActivated += async (_, e) =>
 - A host with its own editor drives `DocumentColorController` directly: it supplies the text, the display and the write
   through `DocumentColorControllerHooks` and reports each edit.
 
+## Linked editing
+
+`LinkedEditingControllerFactory.Create` keeps the ranges of a text editor that change together equal while the user types in
+one of them, as the name of a closing tag follows the name of its opening tag. It asks an `ILinkedEditingRangeProvider` for
+the ranges at the caret once the caret rests, shades them, and writes each edit of one range into the others. A language
+server's provider answers from `textDocument/linkedEditingRange`.
+
+```csharp
+using LinkedEditingController linked = LinkedEditingControllerFactory.Create(editor, documentUri, provider);
+
+// A command turns the linking off and on without losing the controller.
+linked.IsEnabled = !linked.IsEnabled;
+```
+
+- The controller holds the ranges while the caret stays in one of them or on its boundary, and asks again once the caret
+  rests elsewhere. An answer that arrives after a move or an edit is dropped.
+- An edit inside one range gives it new content, and the controller replaces the content of every other range with it, as
+  the smallest change for each range. The edit of the user and these edits are one undo step. An edit between the ranges
+  moves the ranges behind it.
+- The content of the edited range has to match the word pattern, which the provider answers or `DefaultWordPattern` of the
+  options gives. An edit that leaves other content, an edit that overlaps a range partly, and a change that the host cannot
+  describe end the linking, and the document keeps what the user typed. Typing the name again after it was emptied works
+  with the default pattern, which allows an empty name.
+- `LinkedRanges` lists the ranges that an edit is written into now, and the factory shades them with a
+  `DocumentHighlightRenderer`, which `configureRenderer` styles.
+- When the editor replaces its document, the controller ends the linking and writes nothing more, so a host recreates it, as
+  the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `LinkedEditingController` directly: it supplies the text, the caret and the write through
+  `LinkedEditingControllerHooks`, and reports each edit with `HandleTextChanged(TextIncrementalEdit)` and each move of the
+  caret with `HandleCaretMoved`. The edits that the write causes reach `HandleTextChanged` before the hook returns, and the
+  controller ignores them.
+
 ## Call and type hierarchy
 
 `HierarchyTree` is the engine-free model that a view of a call hierarchy or a type hierarchy binds to. The package draws

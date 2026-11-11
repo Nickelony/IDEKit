@@ -67,6 +67,13 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseLinkedEditingRanges()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("linkedEditingRange").GetProperty("dynamicRegistration").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheSharedBaselineOnly()
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);

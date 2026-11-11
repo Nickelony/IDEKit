@@ -32,6 +32,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsCodeLenses);
 		Assert.IsFalse(none.SupportsCodeLensResolve);
 		Assert.IsFalse(none.SupportsDocumentColors);
+		Assert.IsFalse(none.SupportsLinkedEditing);
 		Assert.IsFalse(none.SupportsCallHierarchy);
 		Assert.IsFalse(none.SupportsTypeHierarchy);
 		Assert.IsFalse(none.SupportsRename);
@@ -91,6 +92,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsCodeLenses = true,
 			SupportsCodeLensResolve = true,
 			SupportsDocumentColors = true,
+			SupportsLinkedEditing = true,
 			SupportsCallHierarchy = true,
 			SupportsTypeHierarchy = true,
 			SupportsRename = true,
@@ -279,6 +281,11 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsDocumentColors = false,
+			},
+
+			baseline with
+			{
+				SupportsLinkedEditing = false,
 			},
 
 			baseline with

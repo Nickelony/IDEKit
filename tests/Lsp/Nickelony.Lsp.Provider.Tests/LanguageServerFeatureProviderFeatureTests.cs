@@ -9,6 +9,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
@@ -47,6 +48,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsInlineCompletion = true,
 			SupportsCodeLenses = true,
 			SupportsDocumentColors = true,
+			SupportsLinkedEditing = true,
 			SupportsCallHierarchy = true,
 			SupportsTypeHierarchy = true,
 			SupportsRename = true,
@@ -251,6 +253,13 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	}
 
 	[TestMethod]
+	public async Task GetLinkedEditingRangesAsync_SendsALinkedEditingRangeRequest()
+	{
+		var request = new LinkedEditingRangeRequest(TestDocumentUris.Of(s_filePath), Content, caretOffset: 6);
+		await AssertReachesTheServerAsync(provider => provider.GetLinkedEditingRangesAsync(request), LspMethodNames.LinkedEditingRange);
+	}
+
+	[TestMethod]
 	public void FeatureRefreshRequested_ForwardsTheRefreshOfTheClientToTheHostNamingTheFeature()
 	{
 		using var client = new FakeLanguageServerClient();
@@ -403,6 +412,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((ICodeLensResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentColorsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetColorPresentationsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetLinkedEditingRangesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareCallHierarchyAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetIncomingCallsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetOutgoingCallsAsync(null!));

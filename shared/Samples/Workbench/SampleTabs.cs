@@ -341,6 +341,20 @@ internal sealed class SampleTabs
 		_statusBar.Report(DocumentColorsEnabled ? "Color swatches on" : "Color swatches off");
 	}
 
+	/// <summary>Whether the editors write an edit of a name into its linked occurrences.</summary>
+	internal bool LinkedEditingEnabled { get; private set; }
+
+	/// <summary>Turns the linked editing of every editor on or off, and of the editors that open later.</summary>
+	internal void ToggleLinkedEditing()
+	{
+		LinkedEditingEnabled = !LinkedEditingEnabled;
+
+		foreach (SamplePane pane in Panes)
+			pane.Session.LinkedEditingEnabled = LinkedEditingEnabled;
+
+		_statusBar.Report(LinkedEditingEnabled ? "Linked editing on" : "Linked editing off");
+	}
+
 	/// <summary>Switches to the other theme of the catalog.</summary>
 	internal void ToggleTheme()
 	{
@@ -537,6 +551,7 @@ internal sealed class SampleTabs
 		session.InlayHintsEnabled = InlayHintsEnabled;
 		session.InlineCompletionsEnabled = InlineCompletionsEnabled;
 		session.DocumentColorsEnabled = DocumentColorsEnabled;
+		session.LinkedEditingEnabled = LinkedEditingEnabled;
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);

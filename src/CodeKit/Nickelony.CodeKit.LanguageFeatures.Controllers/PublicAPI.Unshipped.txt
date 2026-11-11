@@ -1331,3 +1331,47 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentCol
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? right) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.HandleCaretMoved() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.HandleTextChanged(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit change) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.IsEnabled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.IsEnabled.set -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.LinkedEditingController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.LinkedEditing.ILinkedEditingRangeProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingController.LinkedRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.ApplyEdits.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.ApplyEdits.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Func<int>! GetCaretOffset, out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!>! ApplyEdits, out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!>? ShowRanges, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.GetCaretOffset.get -> System.Func<int>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.GetCaretOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.LinkedEditingControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.LinkedEditingControllerHooks(System.Func<string!>! GetText, System.Func<int>! GetCaretOffset, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!>! ApplyEdits, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!>? ShowRanges = null, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.ShowRanges.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.ShowRanges.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.DefaultWordPattern.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.DefaultWordPattern.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.LinkedEditingControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.SettleDelay.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerOptions? right) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing.LinkedEditingControllerHooks.ToString() -> string

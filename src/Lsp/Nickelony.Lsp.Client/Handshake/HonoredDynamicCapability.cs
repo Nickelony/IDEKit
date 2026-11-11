@@ -122,6 +122,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.LinkedEditingRange,
+			ClientGroup: "textDocument",
+			ClientCapability: "linkedEditingRange",
+			ServerProperty: "linkedEditingRangeProvider",
+			Overlay: static (target, overlay) => target with { LinkedEditingRangeProvider = overlay.LinkedEditingRangeProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",

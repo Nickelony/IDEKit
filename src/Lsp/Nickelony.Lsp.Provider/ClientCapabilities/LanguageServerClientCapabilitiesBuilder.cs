@@ -186,6 +186,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["selectionRange"] = new JsonObject { ["dynamicRegistration"] = false },
 			["codeLens"] = new JsonObject { ["dynamicRegistration"] = false },
 			["colorProvider"] = new JsonObject { ["dynamicRegistration"] = false },
+			["linkedEditingRange"] = new JsonObject { ["dynamicRegistration"] = false },
 			["callHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
 			["typeHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
 			["documentLink"] = new JsonObject { ["dynamicRegistration"] = false, ["tooltipSupport"] = true },

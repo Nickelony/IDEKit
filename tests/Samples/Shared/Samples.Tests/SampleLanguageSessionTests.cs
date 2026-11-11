@@ -364,6 +364,56 @@ public sealed class SampleLanguageSessionTests
 	}
 
 	[TestMethod]
+	public void FromServer_TakesTheLinkedEditingFromTheServerProvider_AsASiblingContract()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).LinkedEditing);
+		Assert.IsInstanceOfType<IdentifierLinkedEditingProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).LinkedEditing);
+		Assert.IsNull(SampleLanguageFeatures.None.LinkedEditing);
+	}
+
+	[TestMethod]
+	public async Task LinkedEditing_OfASession_RenamesTheOtherOccurrencesWhileTheUserTypes_WhenTurnedOn()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "local total = 0\ntotal = total + 1" };
+
+			using var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.None with { LinkedEditing = new IdentifierLinkedEditingProvider() },
+				documentId: TempFile("linked.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			SampleLinkedEditing linked = session.Linked ?? throw new InvalidOperationException("The session links nothing.");
+
+			linked.IsEnabled = true;
+			editor.CaretOffset = "local total".Length;
+
+			await SampleTestHost.WaitUntilAsync(() => linked.Current.Count == 3, "The ranges of the name did not arrive.");
+
+			editor.TextArea.PerformTextInput("s");
+
+			Assert.AreEqual("local totals = 0\ntotals = totals + 1", editor.Text);
+
+			linked.IsEnabled = false;
+			Assert.IsEmpty(linked.Current);
+
+			editor.TextArea.PerformTextInput("x");
+			Assert.AreEqual("local totalsx = 0\ntotals = totals + 1", editor.Text);
+		});
+	}
+
+	[TestMethod]
 	public void FromServer_TakesTheInlayHintsFromTheServerProvider_AsASiblingContract()
 	{
 		using var server = new LanguageServerFeatureProvider(

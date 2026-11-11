@@ -69,6 +69,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises document colors.</summary>
 	public bool SupportsDocumentColors { get; init; }
 
+	/// <summary>Indicates whether the server advertises linked editing ranges.</summary>
+	public bool SupportsLinkedEditing { get; init; }
+
 	/// <summary>Indicates whether the server advertises the call hierarchy.</summary>
 	public bool SupportsCallHierarchy { get; init; }
 
@@ -151,6 +154,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsInlineCompletion == other.SupportsInlineCompletion
 			&& SupportsCodeLenses == other.SupportsCodeLenses
 			&& SupportsDocumentColors == other.SupportsDocumentColors
+			&& SupportsLinkedEditing == other.SupportsLinkedEditing
 			&& SupportsCallHierarchy == other.SupportsCallHierarchy
 			&& SupportsTypeHierarchy == other.SupportsTypeHierarchy
 			&& SupportsRename == other.SupportsRename
@@ -189,6 +193,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsInlineCompletion);
 		hash.Add(SupportsCodeLenses);
 		hash.Add(SupportsDocumentColors);
+		hash.Add(SupportsLinkedEditing);
 		hash.Add(SupportsCallHierarchy);
 		hash.Add(SupportsTypeHierarchy);
 		hash.Add(SupportsRename);

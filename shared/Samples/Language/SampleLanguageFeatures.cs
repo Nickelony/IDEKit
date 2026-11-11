@@ -12,6 +12,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
@@ -47,6 +48,7 @@ namespace Nickelony.Samples;
 /// <param name="InlineCompletions">Answers inline completion requests, which draw a suggestion as faded text after the caret.</param>
 /// <param name="CodeLenses">Answers code lens requests, which draw lines of text above the declarations.</param>
 /// <param name="DocumentColors">Answers document color requests, which draw a swatch in front of the text of each color.</param>
+/// <param name="LinkedEditing">Answers linked editing requests, which keep the ranges that change together equal while the user types.</param>
 /// <param name="CallHierarchy">Answers call hierarchy requests, which list the callers and the callees of a function level by level.</param>
 /// <param name="TypeHierarchy">Answers type hierarchy requests, which list the supertypes and the subtypes of a type level by level.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
@@ -75,6 +77,7 @@ internal sealed record SampleLanguageFeatures(
 	IInlineCompletionProvider? InlineCompletions = null,
 	ICodeLensProvider? CodeLenses = null,
 	IDocumentColorProvider? DocumentColors = null,
+	ILinkedEditingRangeProvider? LinkedEditing = null,
 	ICallHierarchyProvider? CallHierarchy = null,
 	ITypeHierarchyProvider? TypeHierarchy = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
@@ -105,6 +108,7 @@ internal sealed record SampleLanguageFeatures(
 			InlineCompletions: new TemplateInlineCompletionProvider(),
 			CodeLenses: new FunctionReferenceLensProvider(),
 			DocumentColors: new HexColorProvider(),
+			LinkedEditing: new IdentifierLinkedEditingProvider(),
 			CallHierarchy: new FunctionCallHierarchyProvider(),
 			DocumentSymbols: new DeclarationDocumentSymbolProvider()
 		);
@@ -145,6 +149,7 @@ internal sealed record SampleLanguageFeatures(
 			InlineCompletions: server as IInlineCompletionProvider,
 			CodeLenses: server as ICodeLensProvider,
 			DocumentColors: server as IDocumentColorProvider,
+			LinkedEditing: server as ILinkedEditingRangeProvider,
 			CallHierarchy: server as ICallHierarchyProvider,
 			TypeHierarchy: server as ITypeHierarchyProvider,
 			DocumentSymbols: server,

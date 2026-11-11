@@ -32,6 +32,7 @@ internal sealed class SampleEditorSession : IDisposable
 	private bool _inlayHintsEnabled = true;
 	private bool _inlineCompletionsEnabled = true;
 	private bool _documentColorsEnabled = true;
+	private bool _linkedEditingEnabled;
 
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="documentId">The identity of the document: its local file path, whose extension selects the highlighting.</param>
@@ -126,6 +127,19 @@ internal sealed class SampleEditorSession : IDisposable
 
 			if (Language.Colors is { } colors)
 				colors.IsEnabled = value;
+		}
+	}
+
+	/// <summary>Whether an edit of a name goes into its linked occurrences, which the next language session of the editor keeps.</summary>
+	internal bool LinkedEditingEnabled
+	{
+		get => _linkedEditingEnabled;
+		set
+		{
+			_linkedEditingEnabled = value;
+
+			if (Language.Linked is { } linked)
+				linked.IsEnabled = value;
 		}
 	}
 
@@ -264,6 +278,9 @@ internal sealed class SampleEditorSession : IDisposable
 			completions.IsEnabled = _inlineCompletionsEnabled;
 		if (language.Colors is { } colors)
 			colors.IsEnabled = _documentColorsEnabled;
+
+		if (language.Linked is { } linked)
+			linked.IsEnabled = _linkedEditingEnabled;
 
 		return language;
 	}

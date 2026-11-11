@@ -459,6 +459,21 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [color controller](EditorLanguageFeaturesGuide.md#document-colors) draws a swatch in front of each color and writes the
   presentation the user chose.
 
+### Linked editing
+
+- `ILinkedEditingRangeProvider` lists the ranges of the document that change together with the one at the caret, such as
+  the two names of a pair of tags or the occurrences of a local name, as a `LinkedEditingRanges` value. `null` says that
+  the caret rests in no range that links, or that the provider has no answer.
+- `LinkedEditingRanges` holds `TextRange` values of the request text and an optional `WordPattern`, a regular expression
+  that the whole content of an edited range has to match to stay linked. A host that gets no pattern uses its own default.
+- The language-server provider asks only a server that advertises `linkedEditingRangeProvider`, and answers `null` for an
+  answer with fewer than two ranges or with a range it cannot place, because a set with one such range would edit the wrong
+  text.
+- `LanguageServerFeatureProvider` implements the provider beside `ILanguageServerFeatureProvider`, so a host reads it with
+  `provider as ILinkedEditingRangeProvider`. The capability snapshot has `SupportsLinkedEditing`.
+- The [linked editing controller](EditorLanguageFeaturesGuide.md#linked-editing) writes an edit of one range into the others
+  as it is typed.
+
 ### Call and type hierarchy
 
 - `ICallHierarchyProvider` and `ITypeHierarchyProvider` answer a tree that expands one level per request. `Prepare...Async`

@@ -42,6 +42,7 @@ public sealed class VocabularyGuardTests
 				"Presentation",
 				"Progress",
 				"Range",
+				"Ranges",
 				"Severity",
 				"Symbol",
 				"Tag",

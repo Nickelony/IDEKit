@@ -467,6 +467,22 @@ public static class LanguageServerClientExtensions
 			.ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/linkedEditingRange</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to list the linked ranges of.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The linked ranges, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<LinkedEditingRangesPayload?> RequestLinkedEditingRangesAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<LinkedEditingRangesPayload?>(LspMethodNames.LinkedEditingRange, parameters, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

@@ -92,6 +92,7 @@ public static class LspMethodNames
 	public const string InlineCompletion = "textDocument/inlineCompletion";
 	public const string DocumentColor = "textDocument/documentColor";
 	public const string ColorPresentation = "textDocument/colorPresentation";
+	public const string LinkedEditingRange = "textDocument/linkedEditingRange";
 	public const string CodeLens = "textDocument/codeLens";
 	public const string CodeLensResolve = "codeLens/resolve";
 	public const string PrepareCallHierarchy = "textDocument/prepareCallHierarchy";

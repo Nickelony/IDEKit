@@ -222,6 +222,41 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task ToggleLinkedEditing_StartsOff_AndSwitchesEveryEditor_AndTheEditorsThatOpenLater()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SampleLinkedEditing linked = workbench.LuaPane().Session.Language.Linked ?? throw new InvalidOperationException("The Lua pane links nothing.");
+
+				Assert.IsFalse(workbench.Tabs.LinkedEditingEnabled);
+				Assert.IsFalse(linked.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleLinkedEditing);
+
+				Assert.IsTrue(workbench.Tabs.LinkedEditingEnabled);
+				Assert.IsTrue(linked.IsEnabled);
+
+				// A server swap gives the editor a new language session, which keeps the choice.
+				workbench.LuaPane().Session.ReplaceLanguage(workbench.LuaPane().Session.Features);
+
+				Assert.IsTrue(workbench.LuaPane().Session.Language.Linked!.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleLinkedEditing);
+
+				Assert.IsFalse(workbench.Tabs.LinkedEditingEnabled);
+				Assert.IsFalse(workbench.LuaPane().Session.Language.Linked!.IsEnabled);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task Ran_ArrivesOnTheThreadOfTheDispatcher_AndTheOutputPanelLogsTheRunWithoutComingToTheFront()
 	{
 		using var directory = new TemporaryDirectory("sample-");

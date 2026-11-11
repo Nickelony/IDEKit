@@ -1149,3 +1149,21 @@ static Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.operator ==(N
 ~override Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.ILinkedEditingRangeProvider
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.ILinkedEditingRangeProvider.GetLinkedEditingRangesAsync(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRanges?>!
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest!
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.CaretOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.Equals(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.LinkedEditingRangeRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRanges
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRanges.LinkedEditingRanges(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>! ranges, string? wordPattern = null) -> void
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRanges.Ranges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!
+Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRanges.WordPattern.get -> string?
+override Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.LinkedEditing.LinkedEditingRangeRequest? right) -> bool

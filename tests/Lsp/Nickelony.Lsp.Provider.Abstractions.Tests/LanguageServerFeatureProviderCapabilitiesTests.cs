@@ -19,6 +19,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsInlineCompletion = true,
 		SupportsCodeLenses = true,
 		SupportsDocumentColors = true,
+		SupportsLinkedEditing = true,
 		SupportsCallHierarchy = true,
 		SupportsTypeHierarchy = true,
 		SupportsRename = true,
@@ -53,6 +54,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsInlineCompletion);
 		Assert.IsFalse(none.SupportsCodeLenses);
 		Assert.IsFalse(none.SupportsDocumentColors);
+		Assert.IsFalse(none.SupportsLinkedEditing);
 		Assert.IsFalse(none.SupportsCallHierarchy);
 		Assert.IsFalse(none.SupportsTypeHierarchy);
 		Assert.IsFalse(none.SupportsRename);
@@ -108,6 +110,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsInlineCompletion = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCodeLenses = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentColors = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsLinkedEditing = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCallHierarchy = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsTypeHierarchy = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsRename = false });
@@ -170,6 +173,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsInlineCompletion = true,
 			SupportsCodeLenses = true,
 			SupportsDocumentColors = true,
+			SupportsLinkedEditing = true,
 			SupportsCallHierarchy = true,
 			SupportsTypeHierarchy = true,
 			SupportsRename = true,

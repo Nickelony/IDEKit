@@ -8,6 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
@@ -495,6 +496,65 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.AreSequenceEqual(["#ff8000cc", "rgba(255, 128, 0, 0.80)"], translucent.Select(presentation => presentation.Label));
+	}
+
+	[TestMethod]
+	public async Task LinkedNames_AreTheWholeNameOccurrencesOutsideCommentsAndStrings()
+	{
+		const string script = "local total = 0\n-- total here\nprint(\"total\")\ntotal = total + 1\nlocal totals = total";
+
+		IReadOnlyList<TextRange> ranges = await LinkedAsync(script, script.IndexOf("total", StringComparison.Ordinal) + 2);
+
+		Assert.AreSequenceEqual(
+			[
+				script.IndexOf("total", StringComparison.Ordinal),
+				script.IndexOf("total = total", StringComparison.Ordinal),
+				script.IndexOf("total + 1", StringComparison.Ordinal),
+				script.LastIndexOf("total", StringComparison.Ordinal),
+			],
+
+			ranges.Select(range => range.Offset)
+		);
+
+		Assert.IsTrue(ranges.All(range => range.GetText(script) == "total"));
+	}
+
+	[TestMethod]
+	public async Task LinkedNames_AMemberLinksOnlyWithTheMembersOfThatName()
+	{
+		const string script = "local text = 1\nutil.text(text)\nother.text()";
+
+		IReadOnlyList<TextRange> member = await LinkedAsync(script, script.IndexOf(".text", StringComparison.Ordinal) + 3);
+
+		Assert.AreSequenceEqual(
+			[script.IndexOf(".text", StringComparison.Ordinal) + 1, script.LastIndexOf(".text", StringComparison.Ordinal) + 1],
+			member.Select(range => range.Offset)
+		);
+
+		IReadOnlyList<TextRange> local = await LinkedAsync(script, script.IndexOf("text", StringComparison.Ordinal) + 1);
+
+		Assert.HasCount(2, local, "The local name and its use as an argument link, and the members do not.");
+	}
+
+	[TestMethod]
+	public async Task LinkedNames_LinkNothingForAKeywordAStrayCaretOrANameThatStandsAlone()
+	{
+		const string script = "local alone = 1\nif alone then end\n-- comment";
+
+		Assert.IsEmpty(await LinkedAsync(script, script.IndexOf("if", StringComparison.Ordinal) + 1));
+		Assert.IsEmpty(await LinkedAsync(script, script.IndexOf("= 1", StringComparison.Ordinal)));
+		Assert.IsEmpty(await LinkedAsync(script, script.IndexOf("comment", StringComparison.Ordinal) + 2));
+		Assert.IsEmpty(await LinkedAsync("local lone = 1", 8));
+	}
+
+	private async Task<IReadOnlyList<TextRange>> LinkedAsync(string script, int caret)
+	{
+		LinkedEditingRanges? answer = await new IdentifierLinkedEditingProvider().GetLinkedEditingRangesAsync(
+			new LinkedEditingRangeRequest(TestDocumentUris.Of("linked.lua"), script, caret),
+			TestContext.CancellationToken
+		);
+
+		return answer?.Ranges ?? [];
 	}
 
 	public TestContext TestContext { get; set; } = null!;

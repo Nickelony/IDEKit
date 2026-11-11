@@ -66,6 +66,7 @@ internal static class SampleCommandIds
 	internal const string ToggleInlineCompletions = "view.toggleInlineCompletions";
 	internal const string TriggerInlineCompletion = "edit.triggerInlineCompletion";
 	internal const string ToggleDocumentColors = "view.toggleDocumentColors";
+	internal const string ToggleLinkedEditing = "view.toggleLinkedEditing";
 	internal const string CommandPalette = "view.commandPalette";
 	internal const string KeyBindings = "view.keyBindings";
 	internal const string StartLuaServer = "language.startLuaServer";

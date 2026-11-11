@@ -78,7 +78,7 @@ Scheduling, Session
 Lifecycle, Watching/Changes
 Mirroring, Watching
 Pipeline
-CodeLenses, Completion, Diagnostics, DocumentColors, DocumentHighlights, DocumentLinks, DocumentSymbols, FileOperations, Folding, Formatting, Hover, InlayHints, InlineCompletions, Navigation, Rename, SelectionRanges, SemanticTokens, SignatureHelp, Synchronization
+CodeLenses, Completion, Diagnostics, DocumentColors, DocumentHighlights, DocumentLinks, DocumentSymbols, FileOperations, Folding, Formatting, Hover, InlayHints, InlineCompletions, LinkedEditing, Navigation, Rename, SelectionRanges, SemanticTokens, SignatureHelp, Synchronization
 CodeActions, Hierarchy, WorkspaceSymbols
 (composition)
 ```

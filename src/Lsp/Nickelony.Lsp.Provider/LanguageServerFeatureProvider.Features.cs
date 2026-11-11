@@ -9,6 +9,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
@@ -35,6 +36,7 @@ public sealed partial class LanguageServerFeatureProvider
 		ICodeLensResolver,
 		IDocumentColorProvider,
 		IColorPresentationProvider,
+		ILinkedEditingRangeProvider,
 		ICallHierarchyProvider,
 		ITypeHierarchyProvider,
 		IFeatureRefreshSource,
@@ -282,6 +284,17 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.DocumentColors.GetColorPresentationsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>linkedEditingRangeProvider</c>, at the caret offset of the request. An answer with fewer
+	/// than two ranges, or with a range it cannot place, links nothing and answers <see langword="null"/>.
+	/// </remarks>
+	public Task<LinkedEditingRanges?> GetLinkedEditingRangesAsync(LinkedEditingRangeRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.LinkedEditing.GetLinkedEditingRangesAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>
