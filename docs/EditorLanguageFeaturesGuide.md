@@ -154,10 +154,10 @@ after the final tabstop's text when the snippet carries one.
 The adapter applies no protocol sort text, so a host that styles its items differently or maps more protocol fields
 supplies its own `ICompletionData` through `CompletionPresenterHooks.CompletionItemFactory`.
 
-An item with `LabelDetails` renders as VS Code does: the muted detail right after the label, as sent, and the muted
-description at the right edge of the row. The description sits at the edge only where the list stretches the row, and
-otherwise follows the detail after a gap. The language-server provider fills `LabelDetails` from the server's
-`labelDetails` and advertises `labelDetailsSupport`.
+An item with `LabelDetails` renders a row: the muted detail right after the label, as sent, and the muted description
+after the detail with a gap. The description moves to the right edge of the row only where the engine's list stretches
+its rows, which the lists of the two samples do not. The language-server provider fills `LabelDetails` from the
+server's `labelDetails` and advertises `labelDetailsSupport`.
 
 A deprecated item's label renders struck through without changing selection or committing. On WPF the adapter implements
 `INotifyPropertyChanged` and never raises it, because without the interface the list's binding keeps an item whose

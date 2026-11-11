@@ -227,7 +227,7 @@ binding surface and a sample.
 ### Phase 4 - The editing experience
 
 - [ ] **4.1 (EDITOR-19)** Carry semantic tokens through edits and redraw only what changed (the carry half).
-- [ ] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands.
+- [ ] **4.2 (EDITOR-147)** Keep the TextMate colors of an edited line until the new pass lands. Status: not started.
 - [x] **4.3 new** Bracket-pair colors and the matching-bracket highlight. Status: `6b48de7e7`.
 - [x] **4.4 new** Indent guides, with the active scope's guide marked. Status: `d2b55bdd9` (the renderer existed;
   this adds the active scope's guide).
@@ -251,7 +251,8 @@ binding surface and a sample.
 - [ ] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
   tags; symbols while a server loads.
 - [ ] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
-  enter. Status: EDITOR-24 landed as `76157356b`; EDITOR-139 is open (the pointer-over-popup drive of both heads first).
+  enter. Status: EDITOR-24 landed as `76157356b`; EDITOR-139 is open, because the drive of the pointer over the
+  popup in both sample heads comes first.
 - [ ] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory.
 - [x] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
   terminator; `IdentifierSpanMode.Nearest`. Status: `ca9e6db9e` (EDITOR-131), `18b1ebabb` (EDITOR-132), `e7d286cb1`
