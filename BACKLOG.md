@@ -736,8 +736,15 @@ per document of a directory delete and a directory rename. Capture once per oper
 ### WS-29 - Async-capable view contract
 **P3 · feature**
 
-Add a `Task`-returning member set, or an `IDocumentViewAsync` sibling interface, so a host whose editor applies snapshots
-asynchronously need not block inside a dispatched action. Additive.
+`IDocumentView`, `IDocumentPublishingView` and `IDocumentDeleteLeaseView` return tasks from the members the coordinator
+calls - `Open`, `Refresh`, `AcknowledgeIdentity`, `AcknowledgeApply`, `Close`, `PublishPendingEdits`, `EnterDeleteLease` and
+`ReleaseDeleteLease` - so a host whose editor applies snapshots asynchronously need not block inside a dispatched action.
+The contract changes in place; no sibling interface carries it, because two contracts would make every coordinator path
+choose between them. The coordinator starts each call inside the dispatched action and awaits the task, so a section stays
+atomic for a view that completes synchronously, as `DocumentTextViewBase` does. For a view that yields, the check-then-act
+windows of an attach, a release and a lease reopen, and the guide states which of them remain closed. The change reaches the
+call sites of `ViewSynchronizer`, `ViewAttacher`, `DeleteLeaseCoordinator`, `PublicationRunner` and `CoordinatorTeardown`,
+`DocumentTextViewBase`, the two views of the samples, and the view doubles and calls of the test projects.
 
 ### WS-30 - Cheaper file stamps
 **P3 · perf**
