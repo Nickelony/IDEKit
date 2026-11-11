@@ -295,8 +295,10 @@ binding surface and a sample.
   them). WS-24 is left open: every collaborator of the coordinator runs the views of one document in a single
   dispatched action, so a dispatcher per view needs each of those sections partitioned by dispatcher and a
   per-view serialization rule across about a dozen collaborators, which is a change of its own to the coordinator.
-- [ ] **5.6 (WS-49, WS-66)** Commit the unattached documents an apply changed; connect a file-change batch to
-  the reload coordinator.
+- [x] **5.6 (WS-49, WS-66)** Commit the unattached documents an apply changed; connect a file-change batch to
+  the reload coordinator. Status: `2094171da` (`WorkspaceEditApplierOptions.CommitsUnattachedDocuments` with
+  `CommittedDocuments` and `FailedCommits` on the result; `FileReloadCoordinatorExtensions` in `Nickelony.CodeKit.Documents`,
+  which now references `Toolkit.FileWatching`; the sample uses both).
 - [x] **5.7 (WS-51, WS-52, WS-53, WS-54)** Quick open honors `.gitignore`, takes a host's editor history and a
   logger, and runs over `IDocumentFileSystem`. Status: `48656d5d9` (the `.gitignore` reader and the file seam
   live in `Toolkit.FileEnumeration`).
