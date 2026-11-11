@@ -109,12 +109,67 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	}
 
 	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_FocusLeavesTheScope_ForgetsTheConsumedPressSoItsRepeatReachesTheControl()
+	{
+		using var rig = new ChordRig();
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+
+		rig.Outside.Focus();
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_WindowIsDeactivated_ForgetsTheConsumedPress()
+	{
+		using var rig = new ChordRig();
+
+		TestWindowActivation.Deactivate(rig.Window);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_FocusMovesWithinTheScope_StillConsumesTheRepeatOfThePress()
+	{
+		using var rig = new ChordRig();
+
+		rig.AlsoInside.Focus();
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void CancelPendingChordOnFocusLoss_OnAChain_ForgetsTheConsumedPressOfTheChain()
+	{
+		using var rig = new ChordRig(asChain: true);
+
+		rig.Outside.Focus();
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, rig.Chain!.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+	}
+
+	[TestMethod]
 	public void CancelPendingChordOnFocusLoss_NullArgument_Throws()
 	{
 		(KeyBindingDispatcher dispatcher, List<string> _, List<string> _) = CreateDispatcher();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.CancelPendingChordOnFocusLoss(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((IKeyBindingDispatcher)null!).CancelPendingChordOnFocusLoss(new Grid()));
+	}
+
+	private static KeyEventArgs CreateRepeat(Key key, params Key[] downModifierKeys)
+	{
+		KeyEventArgs args = TestKeyEvents.CreateKeyDown(key, downModifierKeys);
+
+		WpfInternalsTestHelpers.MarkRepeat(args);
+
+		return args;
 	}
 
 	private sealed class ChordRig : IDisposable

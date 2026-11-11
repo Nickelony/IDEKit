@@ -523,6 +523,10 @@ repeat. `ConsumeRepeatOfConsumedPress` (on by default) prevents it:
 - **A repeat whose stroke differs from the press**, such as one after a modifier changed, reports `NotHandled`.
 - **`IgnoreAutoRepeat = false`** dispatches the repeats as presses, and **a call without a `KeyRepeatGate`** on
   Avalonia dispatches them as well, so the option has no effect there.
+- **A focus loss forgets the press.** WPF raises no key-up event, so the adapter keeps the consumed press of a
+  dispatcher until the next press that reaches it. A key held across a window switch would then deliver a repeat that
+  reports the stale outcome. `CancelPendingChordOnFocusLoss(scope)` also forgets the press when the focus leaves
+  `scope` or its window is deactivated, as the Avalonia `KeyRepeatGate` resets, so the repeat reaches the control.
 
 Set `ConsumeRepeatOfConsumedPress = false` to receive `NotHandled` for every ignored repeat.
 
@@ -653,8 +657,8 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   `CancelPendingChord` leaves the chord armed until the next stroke.
 - A host calls `CancelPendingChord` on Escape, and may add an idle timer of its own. The host owns the timing policy
   because it belongs to the toolkit that raises the key events.
-- `CancelPendingChordOnFocusLoss(scope)` of each adapter cancels the pending chord when the focus leaves `scope` or its
-  window is deactivated, so a chord never completes in a place the user did not start it. Focus that moves between two
+- `CancelPendingChordOnFocusLoss(scope)` of each adapter cancels the pending chord, and on WPF forgets the consumed
+  press of the dispatcher, when the focus leaves `scope` or its window is deactivated, so a chord never completes in a place the user did not start it. Focus that moves between two
   elements inside the scope keeps the chord, and the scope leaving the visual tree cancels it. Each adapter also
   counts a popup of the scope as inside, such as a context menu or a flyout whose placement target is in the scope. It
   returns an `IDisposable` that detaches the handlers, and it runs on the UI thread.

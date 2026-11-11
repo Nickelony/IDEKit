@@ -1887,20 +1887,6 @@ KEYS-12, whose alias set the overload can share. Additive: the existing overload
 Done when every stroke that a preset renders parses back to the same stroke through that preset, covered by a
 round-trip test over all `KeyCode` members for each preset.
 
-### KEYS-34 - Forget the consumed press of the WPF adapter when focus moves
-**P4 · feature**
-
-`HandleKeyDown` of the WPF adapter remembers the last press that it consumed for each dispatcher, so that it
-can report the repeat of that press as consumed. WPF raises no key-up event to it, so the memory ends only at
-the next press that reaches the dispatcher. A key that is held across a window switch can then deliver a
-repeat with no press before it, and the repeat reports the outcome of the stale press and is swallowed. Clear
-the memory when focus leaves the element that routes the keys, or add a static member to the adapter that
-forgets the press of a dispatcher, which the host calls on focus loss, as the Avalonia `KeyRepeatGate` resets
-when focus leaves its scope or its window is deactivated. Additive.
-
-Done when a test moves focus between a consumed press and a repeat of the same key and sees the repeat reach
-the control, and a repeat that follows a press in the same window is still consumed.
-
 ## Nickelony.Toolkit.Subprocess
 
 ### PROC-1 - Descendant lifetime binding on POSIX

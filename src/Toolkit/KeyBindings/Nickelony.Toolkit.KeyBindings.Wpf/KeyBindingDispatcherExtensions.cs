@@ -75,20 +75,38 @@ public static class KeyBindingDispatcherExtensions
 		return outcome;
 	}
 
-	/// <summary>Cancels the pending chord of the dispatcher when the focus leaves <paramref name="scope"/> or its window is deactivated.</summary>
-	/// <param name="dispatcher">The dispatcher or chain whose pending chord is discarded.</param>
+	/// <summary>
+	/// Cancels the pending chord of the dispatcher and forgets its consumed press when the focus leaves <paramref name="scope"/> or its window
+	/// is deactivated.
+	/// </summary>
+	/// <param name="dispatcher">The dispatcher or chain whose pending chord and consumed press are discarded.</param>
 	/// <param name="scope">The element whose focus loss and window deactivation end a chord, such as the window that routes every key press.</param>
 	/// <returns>A subscription that stops the cancellation when disposed.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss.Remarks']/*"/>
+	/// </para>
+	/// <para>
+	/// <see cref="HandleKeyDown"/> remembers the last press that it consumed so that it can report the repeat of that press as consumed.
+	/// WPF raises no key-up event, so a key held across a window switch would otherwise deliver a repeat that reports the outcome of the stale
+	/// press. The same focus loss forgets that press, and the repeat reaches the focused control.
+	/// </para>
 	/// </remarks>
 	public static IDisposable CancelPendingChordOnFocusLoss(this IKeyBindingDispatcher dispatcher, FrameworkElement scope)
 	{
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(scope);
 
-		return new ScopeFocusSubscription(scope, dispatcher.CancelPendingChord);
+		return new ScopeFocusSubscription(
+			scope,
+
+			() =>
+			{
+				dispatcher.CancelPendingChord();
+				s_consumedPresses.Remove(dispatcher);
+			}
+		);
 	}
 
 	private static KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
