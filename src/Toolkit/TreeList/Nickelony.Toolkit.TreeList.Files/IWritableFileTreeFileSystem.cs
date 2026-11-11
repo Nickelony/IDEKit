@@ -42,6 +42,9 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// <param name="sourcePath">The file or folder.</param>
 	/// <param name="destinationPath">The new path.</param>
 	/// <param name="overwrite">Whether an existing file or folder at the new path is replaced.</param>
+	/// <remarks>
+	/// A move that fails leaves the item that <paramref name="overwrite"/> would have replaced as it was.
+	/// </remarks>
 	void Move(string sourcePath, string destinationPath, bool overwrite);
 
 	/// <summary>Copies a file or a folder with its content.</summary>

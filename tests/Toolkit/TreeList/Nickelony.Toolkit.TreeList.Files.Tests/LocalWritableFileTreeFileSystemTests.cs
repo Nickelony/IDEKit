@@ -52,6 +52,120 @@ public sealed class LocalWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public void Move_OfAFolderOverAnotherFolder_ReplacesItAndLeavesNothingBehind()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+		_ = Directory.CreateDirectory(target);
+
+		File.WriteAllText(Path.Combine(source, "new.txt"), "new");
+		File.WriteAllText(Path.Combine(target, "old.txt"), "old");
+
+		_fileSystem.Move(source, target, overwrite: true);
+
+		CollectionAssert.AreEqual(new[] { "new.txt" }, Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
+		CollectionAssert.AreEqual(new[] { "target" }, Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderOverAnotherFolderThatFails_KeepsTheFolderThatWasToBeReplaced()
+	{
+		using TemporaryDirectory directory = new("localfs-");
+
+		string target = Path.Combine(directory.Path, "target");
+		string inner = Path.Combine(target, "inner");
+
+		_ = Directory.CreateDirectory(inner);
+		File.WriteAllText(Path.Combine(target, "old.txt"), "old");
+
+		// The source lies inside the folder it would replace, so it is gone once that folder is set aside and the move fails.
+		Assert.ThrowsExactly<DirectoryNotFoundException>(() => _fileSystem.Move(inner, target, overwrite: true));
+
+		Assert.AreEqual("old", File.ReadAllText(Path.Combine(target, "old.txt")));
+		Assert.IsTrue(Directory.Exists(inner));
+
+		CollectionAssert.AreEqual(new[] { "target" }, Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderToAnotherVolume_CopiesItAndDeletesTheOriginal()
+	{
+		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
+
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(Path.Combine(source, "inner"));
+
+		File.WriteAllText(Path.Combine(source, "inner", "a.txt"), "x");
+
+		crossVolume.Move(source, target, overwrite: false);
+
+		Assert.IsFalse(Directory.Exists(source));
+		Assert.AreEqual("x", File.ReadAllText(Path.Combine(target, "inner", "a.txt")));
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderToAnotherVolumeOverAFolder_ReplacesItAndLeavesNothingBehind()
+	{
+		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
+
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+		_ = Directory.CreateDirectory(target);
+
+		File.WriteAllText(Path.Combine(source, "new.txt"), "new");
+		File.WriteAllText(Path.Combine(target, "old.txt"), "old");
+
+		crossVolume.Move(source, target, overwrite: true);
+
+		CollectionAssert.AreEqual(new[] { "new.txt" }, Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
+		CollectionAssert.AreEqual(new[] { "target" }, Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
+	}
+
+	[TestMethod]
+	public void Move_OfAFolderToAnotherVolumeWhoseCopyFails_KeepsTheOriginalAndLeavesNoPartialCopy()
+	{
+		LocalWritableFileTreeFileSystem crossVolume = new((_, _) => true);
+
+		using TemporaryDirectory directory = new("localfs-");
+
+		string source = Path.Combine(directory.Path, "src");
+		string target = Path.Combine(directory.Path, "target");
+
+		_ = Directory.CreateDirectory(source);
+
+		File.WriteAllText(Path.Combine(source, "a.txt"), "x");
+		File.WriteAllText(target, "a file holds the name");
+
+		Assert.ThrowsExactly<IOException>(() => crossVolume.Move(source, target, overwrite: false));
+
+		Assert.AreEqual("x", File.ReadAllText(Path.Combine(source, "a.txt")));
+		Assert.AreEqual("a file holds the name", File.ReadAllText(target));
+	}
+
+	[TestMethod]
+	public void AreOnDifferentVolumes_TellsTwoPathsApartByTheirRoot()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Roots such as drive letters exist on Windows only.");
+
+		Assert.IsTrue(LocalWritableFileTreeFileSystem.AreOnDifferentVolumes(@"C:\a\b", @"D:\a\b"));
+		Assert.IsFalse(LocalWritableFileTreeFileSystem.AreOnDifferentVolumes(@"C:\a\b", @"c:\x\y"));
+		Assert.IsTrue(LocalWritableFileTreeFileSystem.AreOnDifferentVolumes(@"C:\a", @"\\server\share\a"));
+	}
+
+	[TestMethod]
 	public void Copy_CopiesAFolderRecursivelyAndKeepsTheSource()
 	{
 		using TemporaryDirectory directory = new("localfs-");

@@ -1,9 +1,21 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>Reads and changes the local disk through <see cref="System.IO"/>.</summary>
+/// <remarks>
+/// A move of a folder to another volume copies it and then deletes the original. The volumes are told apart by the root of their paths,
+/// such as the drive letter, so a mount point inside one tree on Unix counts as the same volume.
+/// </remarks>
 public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSystem
 {
 	private readonly LocalFileTreeFileSystem _reader = LocalFileTreeFileSystem.Instance;
+	private readonly Func<string, string, bool> _areOnDifferentVolumes;
+
+	/// <summary>Creates a file system on the local disk.</summary>
+	public LocalWritableFileTreeFileSystem()
+		: this(AreOnDifferentVolumes)
+	{ }
+
+	internal LocalWritableFileTreeFileSystem(Func<string, string, bool> areOnDifferentVolumes) => _areOnDifferentVolumes = areOnDifferentVolumes;
 
 	/// <summary>The one instance, which holds no state.</summary>
 	public static LocalWritableFileTreeFileSystem Instance { get; } = new();
@@ -44,16 +56,16 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	/// <inheritdoc/>
 	public void Move(string sourcePath, string destinationPath, bool overwrite)
 	{
-		if (Directory.Exists(sourcePath))
+		if (!Directory.Exists(sourcePath))
 		{
-			if (overwrite && Directory.Exists(destinationPath))
-				Directory.Delete(destinationPath, recursive: true);
-
-			Directory.Move(sourcePath, destinationPath);
+			File.Move(sourcePath, destinationPath, overwrite);
 			return;
 		}
 
-		File.Move(sourcePath, destinationPath, overwrite);
+		if (overwrite && Directory.Exists(destinationPath))
+			MoveFolderOverFolder(sourcePath, destinationPath);
+		else
+			MoveFolder(sourcePath, destinationPath);
 	}
 
 	/// <inheritdoc/>
@@ -90,5 +102,98 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			throw new IOException($"The file \"{path}\" is not empty.");
 
 		File.Delete(path);
+	}
+
+	// Whether two paths start at different roots, such as two drives; a folder cannot be renamed from one to the other.
+	internal static bool AreOnDifferentVolumes(string firstPath, string secondPath)
+	{
+		StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+		return !string.Equals(Path.GetPathRoot(Path.GetFullPath(firstPath)), Path.GetPathRoot(Path.GetFullPath(secondPath)), comparison);
+	}
+
+	// A folder that is replaced is set aside under a temporary name first and deleted only after the move succeeded, so a failed move loses nothing.
+	private void MoveFolderOverFolder(string sourcePath, string destinationPath)
+	{
+		string aside = Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(destinationPath)) ?? destinationPath, $".{Guid.NewGuid():N}.replaced");
+
+		Directory.Move(destinationPath, aside);
+
+		try
+		{
+			MoveFolder(sourcePath, destinationPath);
+		}
+		catch (Exception failure)
+		{
+			Restore(aside, destinationPath, failure);
+			throw;
+		}
+
+		try
+		{
+			Directory.Delete(aside, recursive: true);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The move succeeded, so a leftover that is locked is only garbage under a hidden name, and reporting a failure would be wrong.
+		}
+	}
+
+	private static void Restore(string aside, string destinationPath, Exception failure)
+	{
+		bool restored = false;
+
+		try
+		{
+			if (!Directory.Exists(destinationPath))
+			{
+				Directory.Move(aside, destinationPath);
+				restored = true;
+			}
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// Reported below, together with where the content stayed.
+		}
+
+		if (!restored)
+			throw new IOException($"The folder \"{destinationPath}\" could not be put back; its content is in \"{aside}\".", failure);
+	}
+
+	private void MoveFolder(string sourcePath, string destinationPath)
+	{
+		if (!_areOnDifferentVolumes(sourcePath, destinationPath))
+		{
+			Directory.Move(sourcePath, destinationPath);
+			return;
+		}
+
+		if (Directory.Exists(destinationPath) || File.Exists(destinationPath))
+			throw new IOException($"\"{destinationPath}\" already exists.");
+
+		try
+		{
+			Copy(sourcePath, destinationPath, overwrite: false);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// Only the copy that this call started is removed, because the destination did not exist before it.
+			TryDelete(destinationPath);
+			throw;
+		}
+
+		Directory.Delete(sourcePath, recursive: true);
+	}
+
+	private static void TryDelete(string folderPath)
+	{
+		try
+		{
+			if (Directory.Exists(folderPath))
+				Directory.Delete(folderPath, recursive: true);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The failure of the move is the one to report.
+		}
 	}
 }
