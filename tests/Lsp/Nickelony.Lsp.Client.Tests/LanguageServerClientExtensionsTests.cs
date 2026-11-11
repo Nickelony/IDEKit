@@ -12,6 +12,8 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly DocumentLinkParams s_documentLinkParams = new(s_document);
 	private static readonly InlayHintParams s_inlayHintParams = new(s_document, s_range);
 	private static readonly CodeLensParams s_codeLensParams = new(s_document);
+	private static readonly TextDocumentPositionParams s_positionParams = new(s_document, s_position);
+	private static readonly HierarchyItemParams s_hierarchyItemParams = new(new HierarchyItemPayload { Name = "f" });
 
 	private static readonly CodeActionParams s_codeActionParams = new(s_document, s_range, new CodeActionContextPayload([]));
 
@@ -145,6 +147,48 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.CodeLensResolve,
 				new CodeLensPayload { Range = s_range },
 				(c, t) => c.ResolveCodeLensAsync(new CodeLensPayload { Range = s_range }, t)
+			),
+
+			(
+				"prepare call hierarchy",
+				LspMethodNames.PrepareCallHierarchy,
+				s_positionParams,
+				(c, t) => c.RequestPrepareCallHierarchyAsync(s_positionParams, t)
+			),
+
+			(
+				"incoming calls",
+				LspMethodNames.IncomingCalls,
+				s_hierarchyItemParams,
+				(c, t) => c.RequestIncomingCallsAsync(s_hierarchyItemParams, t)
+			),
+
+			(
+				"outgoing calls",
+				LspMethodNames.OutgoingCalls,
+				s_hierarchyItemParams,
+				(c, t) => c.RequestOutgoingCallsAsync(s_hierarchyItemParams, t)
+			),
+
+			(
+				"prepare type hierarchy",
+				LspMethodNames.PrepareTypeHierarchy,
+				s_positionParams,
+				(c, t) => c.RequestPrepareTypeHierarchyAsync(s_positionParams, t)
+			),
+
+			(
+				"supertypes",
+				LspMethodNames.Supertypes,
+				s_hierarchyItemParams,
+				(c, t) => c.RequestSupertypesAsync(s_hierarchyItemParams, t)
+			),
+
+			(
+				"subtypes",
+				LspMethodNames.Subtypes,
+				s_hierarchyItemParams,
+				(c, t) => c.RequestSubtypesAsync(s_hierarchyItemParams, t)
 			),
 
 			(

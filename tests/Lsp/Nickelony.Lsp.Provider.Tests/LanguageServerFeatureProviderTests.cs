@@ -825,6 +825,8 @@ public sealed class LanguageServerFeatureProviderTests
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
 			SupportsCodeLenses = true,
+			SupportsCallHierarchy = true,
+			SupportsTypeHierarchy = true,
 			SupportsHover = true,
 		};
 
@@ -859,6 +861,8 @@ public sealed class LanguageServerFeatureProviderTests
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
 			SupportsCodeLenses = true,
+			SupportsCallHierarchy = true,
+			SupportsTypeHierarchy = true,
 			SupportsRename = true,
 			SupportsHover = true,
 			SupportsDefinition = true,
@@ -896,6 +900,8 @@ public sealed class LanguageServerFeatureProviderTests
 				SupportsDocumentLinks = true,
 				SupportsInlayHints = true,
 				SupportsCodeLenses = true,
+				SupportsCallHierarchy = true,
+				SupportsTypeHierarchy = true,
 				SupportsRename = true,
 			},
 

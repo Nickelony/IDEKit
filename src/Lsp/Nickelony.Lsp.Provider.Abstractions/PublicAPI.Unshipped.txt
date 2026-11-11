@@ -149,3 +149,7 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlayHints.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCodeLenses.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCodeLenses.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCallHierarchy.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCallHierarchy.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsTypeHierarchy.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsTypeHierarchy.init -> void

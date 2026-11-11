@@ -185,6 +185,12 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/definition</c>.</summary>
 	public bool SupportsDefinition { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand its items.</summary>
+	public bool SupportsCallHierarchy { get; init; }
+
+	/// <summary>Indicates whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand its items.</summary>
+	public bool SupportsTypeHierarchy { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/typeDefinition</c>.</summary>
 	public bool SupportsTypeDefinition { get; init; }
 
@@ -293,6 +299,8 @@ public sealed record NegotiatedServerCapabilities
 			&& OnTypeFormattingTriggerCharacters.SequenceEqual(other.OnTypeFormattingTriggerCharacters)
 			&& SupportsHover == other.SupportsHover
 			&& SupportsDefinition == other.SupportsDefinition
+			&& SupportsCallHierarchy == other.SupportsCallHierarchy
+			&& SupportsTypeHierarchy == other.SupportsTypeHierarchy
 			&& SupportsTypeDefinition == other.SupportsTypeDefinition
 			&& SupportsDeclaration == other.SupportsDeclaration
 			&& SupportsImplementation == other.SupportsImplementation
@@ -359,6 +367,8 @@ public sealed record NegotiatedServerCapabilities
 
 		hash.Add(SupportsHover);
 		hash.Add(SupportsDefinition);
+		hash.Add(SupportsCallHierarchy);
+		hash.Add(SupportsTypeHierarchy);
 		hash.Add(SupportsTypeDefinition);
 		hash.Add(SupportsDeclaration);
 		hash.Add(SupportsImplementation);

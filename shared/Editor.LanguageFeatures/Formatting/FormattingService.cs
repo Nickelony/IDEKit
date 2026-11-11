@@ -86,6 +86,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 				editor,
 				documentUri,
 				editTarget,
+				changeTracker,
 				askAsync: (text, token) => provider.GetFormattingEditsAsync(new FormattingRequest(documentUri, text, options), token),
 				cancellationToken
 			)
@@ -113,8 +114,8 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
-	/// The staleness and cancellation rules are those of <see cref="FormatDocumentAsync"/>. The provider may answer edits outside the range,
-	/// and they are applied as answered.
+	/// The staleness and cancellation rules are those of <see cref="FormatDocumentAsync"/> without a change tracker, so any change to the
+	/// document while the provider worked is stale. The provider may answer edits outside the range, and they are applied as answered.
 	/// </remarks>
 	public async Task<FormattingOutcome> FormatRangeAsync(
 		TextEditor editor,
@@ -136,6 +137,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 				editor,
 				documentUri,
 				editTarget,
+				changeTracker: null,
 				askAsync: (text, token) => provider.GetRangeFormattingEditsAsync(new RangeFormattingRequest(documentUri, documentText: text, range, options), token),
 				cancellationToken
 			)
@@ -189,6 +191,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 				editor,
 				documentUri,
 				editTarget,
+				changeTracker: null,
 
 				askAsync: (text, token) =>
 					provider.GetOnTypeFormattingEditsAsync(new OnTypeFormattingRequest(documentUri, documentText: text, caretOffset, triggerCharacter, options), token),
@@ -238,11 +241,12 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	}
 
 	// The shared body of every request: the text is captured before the provider is asked, a canceled or stale answer applies nothing, and the
-	// planner validates the rest as one batch.
+	// planner validates the rest as one batch. With a tracker, typing since the request moves the edits instead of making the answer stale.
 	private async Task<FormattingOutcome> ApplyAnswerAsync(
 		TextEditor editor,
 		DocumentUri documentUri,
 		ITextEditTarget? editTarget,
+		TextEditorChangeTracker? changeTracker,
 		Func<string, CancellationToken, Task<WorkspaceEdit?>> askAsync,
 		CancellationToken cancellationToken
 	)

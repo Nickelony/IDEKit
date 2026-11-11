@@ -1004,3 +1004,50 @@ override Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.GetHashCo
 override Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.ToString() -> string!
 static Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? left, Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? left, Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? right) -> bool
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.CallRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextPositionRange>!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.CallRanges.init -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem! Item, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextPositionRange>! CallRanges) -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.Equals(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.HierarchyCall(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem! Item, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextPositionRange>! CallRanges) -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.Item.get -> Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.Item.init -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Data.get -> object?
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Data.init -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Detail.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Detail.init -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.HierarchyItem(string! name, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.TextPositionRange selectionRange) -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.IsDeprecated.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.IsDeprecated.init -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem.SelectionRange.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.HierarchyRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int symbolOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.SymbolOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ICallHierarchyProvider
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ICallHierarchyProvider.GetIncomingCallsAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem! item, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall!>?>!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ICallHierarchyProvider.GetOutgoingCallsAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem! item, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall!>?>!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ICallHierarchyProvider.PrepareCallHierarchyAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!>!>!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ITypeHierarchyProvider
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ITypeHierarchyProvider.GetSubtypesAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem! item, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!>?>!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ITypeHierarchyProvider.GetSupertypesAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem! item, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!>?>!
+Nickelony.CodeKit.LanguageFeatures.Hierarchy.ITypeHierarchyProvider.PrepareTypeHierarchyAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!>!>!
+override Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.operator !=(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.operator ==(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? right) -> bool

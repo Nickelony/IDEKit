@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.IO;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.FileSearch;
@@ -31,6 +33,8 @@ internal sealed class SamplePanels
 
 	private TimeSpan _lastSearchPublish;
 
+	private HierarchyTree? _hierarchyTree;
+	private Func<string, string?>? _hierarchyReadText;
 	private SamplePane? _active;
 	private string _outlineFilter = string.Empty;
 
@@ -46,6 +50,9 @@ internal sealed class SamplePanels
 	/// <summary>Raised after <see cref="References"/> changed.</summary>
 	internal event EventHandler? ReferencesChanged;
 
+	/// <summary>Raised after <see cref="Hierarchy"/> changed.</summary>
+	internal event EventHandler? HierarchyChanged;
+
 	/// <summary>Raised after <see cref="SearchResults"/> changed.</summary>
 	internal event EventHandler? SearchResultsChanged;
 
@@ -57,6 +64,18 @@ internal sealed class SamplePanels
 
 	/// <summary>The references the last search found, in open tabs and in files on disk.</summary>
 	internal IReadOnlyList<SampleLocation> References { get; private set; } = [];
+
+	/// <summary>The rows of the hierarchy the last hierarchy command opened, each child below its parent.</summary>
+	internal IReadOnlyList<SampleLocation> Hierarchy { get; private set; } = [];
+
+	/// <summary>The nodes behind the rows of <see cref="Hierarchy"/>, in the same order.</summary>
+	internal IReadOnlyList<HierarchyNode> HierarchyNodes { get; private set; } = [];
+
+	/// <summary>The rows of <see cref="Hierarchy"/> as a command reports them.</summary>
+	internal HierarchyReading HierarchyReading { get; private set; } = new(0, []);
+
+	/// <summary>The hierarchy the rows show, or <see langword="null"/> before a hierarchy command opened one.</summary>
+	internal HierarchyTree? HierarchyTree => _hierarchyTree;
 
 	/// <summary>The matches the last find-all or find-in-files search found, one row for each match.</summary>
 	internal IReadOnlyList<SampleLocation> SearchResults { get; private set; } = [];
@@ -245,6 +264,107 @@ internal sealed class SamplePanels
 		_lastSearchPublish = _searchPublishClock.Elapsed;
 
 		SearchResultsChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>Shows a hierarchy and keeps the rows in step with it as its nodes load, expand and collapse.</summary>
+	/// <param name="tree">The hierarchy to show, which replaces the one shown before.</param>
+	/// <param name="readText">
+	/// Returns the text of a document: the editor text of an open tab, the file on disk otherwise, or <see langword="null"/>.
+	/// </param>
+	/// <returns>The number of rows the panel shows.</returns>
+	internal int ShowHierarchy(HierarchyTree tree, Func<string, string?> readText)
+	{
+		if (_hierarchyTree is { } previous)
+			previous.Changed -= OnHierarchyChanged;
+
+		_hierarchyTree = tree;
+		_hierarchyReadText = readText;
+		tree.Changed += OnHierarchyChanged;
+
+		RefreshHierarchy();
+
+		return Hierarchy.Count;
+	}
+
+	private void OnHierarchyChanged(object? sender, EventArgs e) => RefreshHierarchy();
+
+	private void RefreshHierarchy()
+	{
+		if (_hierarchyTree is not { } tree || _hierarchyReadText is not { } readText)
+			return;
+
+		List<SampleLocation> rows = [];
+		List<HierarchyNode> nodes = [];
+		List<HierarchyRowReading> readings = [];
+		Dictionary<string, TextLineMap> lines = new(SampleDocuments.PathComparer);
+
+		foreach (HierarchyNode node in tree.VisibleNodes)
+		{
+			(DocumentUri uri, TextPositionRange position) = HierarchyTarget(tree, node);
+			string path = uri.LocalPath ?? uri.ToString();
+
+			if (!lines.ContainsKey(path) && readText(path) is { } text)
+				lines[path] = TextLineMap.Build(text);
+
+			TextRange range = default;
+
+			if (lines.TryGetValue(path, out TextLineMap? lineMap))
+				lineMap.TryGetOffsets(position, out range);
+
+			string state = HierarchyState(node);
+			string? detail = node.Item.Detail is { Length: > 0 } detailText && !detailText.Contains(node.Item.Name, StringComparison.Ordinal) ? detailText : null;
+			string mark = state switch { "expanded" => "[-]", "collapsed" => "[+]", "loading" => "[~]", _ => "[ ]" };
+
+			rows.Add(
+				new SampleLocation(
+					$"{new string(' ', node.Depth * 3)}{mark} {node.Item.Name}{(detail is null ? string.Empty : $" {detail}")}  {DisplayName(path)}:{position.Start.Line + 1}",
+					path,
+					range
+				)
+			);
+
+			nodes.Add(node);
+
+			readings.Add(
+				new HierarchyRowReading(
+					Index: readings.Count,
+					Depth: node.Depth,
+					Name: node.Item.Name,
+					detail,
+					state,
+					path,
+					Start: new SamplePosition(position.Start.Line, position.Start.Character)
+				)
+			);
+		}
+
+		Hierarchy = rows;
+		HierarchyNodes = nodes;
+		HierarchyReading = new HierarchyReading(rows.Count, readings);
+
+		HierarchyChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	// A call opens at its first call site, which lies in the document of the caller, and a node without a call opens at its name.
+	private static (DocumentUri Document, TextPositionRange Range) HierarchyTarget(HierarchyTree tree, HierarchyNode node)
+	{
+		if (node.CallRanges.Count == 0)
+			return (node.Item.DocumentUri, node.Item.SelectionRange);
+
+		DocumentUri caller = tree.Kind == HierarchyKind.OutgoingCalls && node.Parent is { } parent ? parent.Item.DocumentUri : node.Item.DocumentUri;
+
+		return (caller, node.CallRanges[0]);
+	}
+
+	private static string HierarchyState(HierarchyNode node)
+	{
+		if (node.IsLoading)
+			return "loading";
+
+		if (node.Children is null)
+			return "collapsed";
+
+		return node.Children.Count == 0 ? "leaf" : node.IsExpanded ? "expanded" : "collapsed";
 	}
 
 	// A row that points into a line shows where it lies and the text of that line, the way a references list does.

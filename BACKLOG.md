@@ -737,16 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-51 - Call and type hierarchy
-**P3 · feature**
-
-`textDocument/prepareCallHierarchy` with `callHierarchy/incomingCalls` and `callHierarchy/outgoingCalls`, and
-`textDocument/prepareTypeHierarchy` with `typeHierarchy/supertypes` and `typeHierarchy/subtypes`, answer a tree that
-expands one level per request. The tree view is the host's, so the package offers the contracts and a lazily expanding
-model a view binds to, and the sample shows a panel. Additive.
-
-Done when the sample expands the incoming calls of a method through a server that offers them, one level per request.
-
 ### INTEL-52 - The remaining language features of LSP 3.17
 **P4 · feature · trigger-gated**
 

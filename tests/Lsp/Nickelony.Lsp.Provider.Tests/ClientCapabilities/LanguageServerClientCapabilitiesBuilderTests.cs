@@ -37,6 +37,15 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseTheCallAndTypeHierarchyWithoutDynamicRegistration()
+	{
+		JsonElement textDocument = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument");
+
+		Assert.IsFalse(textDocument.GetProperty("callHierarchy").GetProperty("dynamicRegistration").GetBoolean());
+		Assert.IsFalse(textDocument.GetProperty("typeHierarchy").GetProperty("dynamicRegistration").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheSharedBaselineOnly()
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);

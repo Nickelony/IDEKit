@@ -177,6 +177,7 @@ internal sealed class ProviderComposition
 		DocumentLinks = new DocumentLinkProvider(RequestPipeline, Context, RequestRunner);
 		InlayHints = new InlayHintProvider(RequestPipeline, Context, RequestRunner);
 		CodeLenses = new CodeLensProvider(RequestPipeline, Context, RequestRunner);
+		Hierarchy = new HierarchyProvider(RequestPipeline, Context, RequestRunner);
 		Rename = new RenameProvider(RequestPipeline, Context);
 		Formatting = new FormattingProvider(RequestPipeline);
 		WillSave = new WillSaveProvider(RequestPipeline, Context);
@@ -294,6 +295,9 @@ internal sealed class ProviderComposition
 
 	/// <summary>The provider of the code lens requests.</summary>
 	internal CodeLensProvider CodeLenses { get; }
+
+	/// <summary>The provider of the call-hierarchy and type-hierarchy requests.</summary>
+	internal HierarchyProvider Hierarchy { get; }
 
 	internal RenameProvider Rename { get; }
 

@@ -134,6 +134,8 @@ internal sealed class SampleLanguageSession : IDisposable
 		);
 
 		References = new SampleReferenceSearch(editor, features.References, _documentUri);
+
+		Hierarchy = new SampleHierarchy(editor, calls: features.CallHierarchy, types: features.TypeHierarchy, documentUri: _documentUri);
 		Outline = new SampleOutline(editor, features.DocumentSymbols, _documentUri);
 
 		// The breadcrumbs and the sticky scroll read the same symbols, so one controller asks for them.
@@ -176,6 +178,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	internal SampleDefinitionNavigation Definitions { get; }
 
 	internal SampleReferenceSearch References { get; }
+
+	/// <summary>Opens the call hierarchy and the type hierarchy of the symbol at the caret.</summary>
+	internal SampleHierarchy Hierarchy { get; }
 
 	internal SampleOutline Outline { get; }
 

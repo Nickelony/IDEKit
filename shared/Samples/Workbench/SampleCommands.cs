@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.LineEditing;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
@@ -99,6 +100,7 @@ internal sealed partial class SampleCommands : IDisposable
 			.. MenuCommands.Select(command => command.Descriptor),
 			openFile,
 			CreateRenameToCommand(),
+			CreateToggleHierarchyRowCommand(),
 			operations.CreateSaveAsToCommand(),
 			.. edits.CreateCommands(),
 			.. queries.CreateCommands(),
@@ -344,6 +346,24 @@ internal sealed partial class SampleCommands : IDisposable
 			.WithDescription(
 				"Shows a file in a tab and makes it the active document. Call it to read or edit a file that is not open yet. The path is absolute or relative to "
 					+ "the open folder, and a file that does not exist is unavailable."
+			);
+	}
+
+	// The command that a window runs on a double click of a row of the hierarchy panel. It takes the index of the row, so no menu lists it.
+	private CommandDescriptor CreateToggleHierarchyRowCommand()
+	{
+		return CommandDescriptor
+			.Create<ToggleHierarchyArguments, HierarchyReading>(
+				SampleCommandIds.ToggleHierarchyRow,
+				CommandKind.Action,
+				(arguments, _, _) => _navigation.ToggleHierarchyAsync(arguments)
+			)
+			.WithTitle("Expand or collapse hierarchy row")
+			.WithCategory("Navigate")
+			.WithDescription(
+				"Expands a collapsed row of the hierarchy panel, which asks the language provider for the next level once, or collapses an expanded row, "
+					+ "and answers the rows of the panel. A double click on a row does the same. No open hierarchy, a row that does not exist, and a provider "
+					+ "with no answer are unavailable."
 			);
 	}
 
@@ -886,6 +906,22 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Navigate",
 				run: _navigation.OpenLinkAsync,
 				description: "Opens the target of the link that holds the caret of a document in a tab, and answers the selection where the caret is now, which is in the tab of the target. A Ctrl+click on a link does the same. A caret outside a link, a link with no target the language resolves, and a document with no link provider are unavailable."
+			),
+
+			Command<DocumentArguments, HierarchyReading>(
+				id: SampleCommandIds.IncomingCalls,
+				caption: "Show _incoming calls",
+				menu: "_Navigate",
+				run: arguments => _navigation.ShowCallHierarchyAsync(arguments, HierarchyKind.IncomingCalls),
+				description: "Opens the call hierarchy of the function at the caret of a document in the hierarchy panel, with the functions that call it listed below it, and answers the rows of the panel. Toggle a row with navigate.toggleHierarchyRow to list the callers of that function, one level per request. A caret outside a function, and a document with no call hierarchy, are unavailable."
+			),
+
+			Command<DocumentArguments, HierarchyReading>(
+				id: SampleCommandIds.OutgoingCalls,
+				caption: "Show _outgoing calls",
+				menu: "_Navigate",
+				run: arguments => _navigation.ShowCallHierarchyAsync(arguments, HierarchyKind.OutgoingCalls),
+				description: "Opens the call hierarchy of the function at the caret of a document in the hierarchy panel, with the functions it calls listed below it, and answers the rows of the panel. Toggle a row with navigate.toggleHierarchyRow to list the calls of that function, one level per request. A caret outside a function, and a document with no call hierarchy, are unavailable."
 			),
 
 			Command<DocumentArguments, SelectionReading>(

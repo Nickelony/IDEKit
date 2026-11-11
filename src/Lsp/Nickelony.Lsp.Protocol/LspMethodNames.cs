@@ -91,6 +91,12 @@ public static class LspMethodNames
 	public const string InlayHintResolve = "inlayHint/resolve";
 	public const string CodeLens = "textDocument/codeLens";
 	public const string CodeLensResolve = "codeLens/resolve";
+	public const string PrepareCallHierarchy = "textDocument/prepareCallHierarchy";
+	public const string IncomingCalls = "callHierarchy/incomingCalls";
+	public const string OutgoingCalls = "callHierarchy/outgoingCalls";
+	public const string PrepareTypeHierarchy = "textDocument/prepareTypeHierarchy";
+	public const string Supertypes = "typeHierarchy/supertypes";
+	public const string Subtypes = "typeHierarchy/subtypes";
 	public const string PrepareRename = "textDocument/prepareRename";
 	public const string Rename = "textDocument/rename";
 	public const string SignatureHelp = "textDocument/signatureHelp";

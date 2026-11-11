@@ -35,6 +35,14 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("codeLensProvider")]
 	public CodeLensProviderCapability? CodeLensProvider { get; init; }
 
+	/// <summary>Whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand an item of the hierarchy.</summary>
+	[JsonPropertyName("callHierarchyProvider")]
+	public SupportedCapability? CallHierarchyProvider { get; init; }
+
+	/// <summary>Whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand an item of the hierarchy.</summary>
+	[JsonPropertyName("typeHierarchyProvider")]
+	public SupportedCapability? TypeHierarchyProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

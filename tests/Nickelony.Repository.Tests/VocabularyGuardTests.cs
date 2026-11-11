@@ -51,6 +51,8 @@ public sealed class VocabularyGuardTests
 				"Value"
 			),
 
+			.. Nouns("The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call.", "Call"),
+			.. Nouns("The structure a view of a hierarchy binds to, which loads the levels of the call or type hierarchy one at a time.", "Tree"),
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 
 			.. Nouns(

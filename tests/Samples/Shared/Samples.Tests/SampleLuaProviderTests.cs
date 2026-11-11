@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
@@ -318,6 +319,101 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.AreEqual("1 reference", Assert.ContainsSingle(lenses!).Title);
+	}
+
+	private const string CallScript = "local function leaf() end\nlocal function mid()\n  leaf()\n  leaf()\nend\nlocal function top()\n  mid() -- leaf()\n  print(\"leaf()\")\nend\ntop()";
+
+	private static async Task<HierarchyItem> PreparedAsync(FunctionCallHierarchyProvider provider, string at, CancellationToken cancellationToken, string text = CallScript)
+	{
+		IReadOnlyList<HierarchyItem> items = await provider.PrepareCallHierarchyAsync(
+			new HierarchyRequest(TestDocumentUris.Of("calls.lua"), text, text.IndexOf(at, StringComparison.Ordinal)),
+			cancellationToken
+		);
+
+		return Assert.ContainsSingle(items);
+	}
+
+	[TestMethod]
+	public async Task CallHierarchy_PreparesTheFunctionAtANameOrInsideItsBody_ButNotTheMainChunk()
+	{
+		var provider = new FunctionCallHierarchyProvider();
+
+		HierarchyItem declared = await PreparedAsync(provider, "leaf", TestContext.CancellationToken);
+		HierarchyItem called = await PreparedAsync(provider, "mid() --", TestContext.CancellationToken);
+		HierarchyItem inside = await PreparedAsync(provider, "print", TestContext.CancellationToken);
+
+		Assert.AreEqual("leaf", declared.Name);
+		Assert.AreEqual("leaf()", declared.Detail);
+		Assert.AreEqual(new TextPosition(0, 15), declared.SelectionRange.Start);
+		Assert.AreEqual("mid", called.Name);
+		Assert.AreEqual("top", inside.Name);
+
+		IReadOnlyList<HierarchyItem> outside = await provider.PrepareCallHierarchyAsync(
+			new HierarchyRequest(TestDocumentUris.Of("calls.lua"), CallScript, CallScript.Length),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsEmpty(outside, "The end of the text lies in the top-level code, which no hierarchy is prepared for.");
+	}
+
+	[TestMethod]
+	public async Task CallHierarchy_IncomingCallsGroupTheCallSitesByCaller_AndIgnoreCommentsAndStrings()
+	{
+		var provider = new FunctionCallHierarchyProvider();
+		HierarchyItem leaf = await PreparedAsync(provider, "leaf", TestContext.CancellationToken);
+
+		IReadOnlyList<HierarchyCall> callers = (await provider.GetIncomingCallsAsync(leaf, TestContext.CancellationToken))!;
+
+		HierarchyCall mid = Assert.ContainsSingle(callers);
+
+		Assert.AreEqual("mid", mid.Item.Name);
+		CollectionAssert.AreEqual(new[] { 2, 3 }, mid.CallRanges.Select(range => range.Start.Line).ToArray());
+
+		// The one level below: who calls mid is top, and the main chunk calls top.
+		IReadOnlyList<HierarchyCall> callersOfMid = (await provider.GetIncomingCallsAsync(mid.Item, TestContext.CancellationToken))!;
+		HierarchyCall top = Assert.ContainsSingle(callersOfMid);
+
+		IReadOnlyList<HierarchyCall> callersOfTop = (await provider.GetIncomingCallsAsync(top.Item, TestContext.CancellationToken))!;
+		HierarchyCall chunk = Assert.ContainsSingle(callersOfTop);
+
+		Assert.AreEqual(FunctionCallGraph.ChunkName, chunk.Item.Name);
+		Assert.AreEqual(9, Assert.ContainsSingle(chunk.CallRanges).Start.Line);
+		Assert.IsEmpty((await provider.GetIncomingCallsAsync(chunk.Item, TestContext.CancellationToken))!);
+	}
+
+	[TestMethod]
+	public async Task CallHierarchy_OutgoingCallsListTheDeclaredFunctionsABodyCalls_AndARecursiveFunctionCallsItself()
+	{
+		var provider = new FunctionCallHierarchyProvider();
+		HierarchyItem top = await PreparedAsync(provider, "top", TestContext.CancellationToken);
+
+		HierarchyCall mid = Assert.ContainsSingle((await provider.GetOutgoingCallsAsync(top, TestContext.CancellationToken))!);
+
+		Assert.AreEqual("mid", mid.Item.Name);
+		Assert.AreEqual(6, Assert.ContainsSingle(mid.CallRanges).Start.Line);
+
+		const string recursive = "local function loop(n)\n  if n > 0 then\n    loop(n - 1)\n  end\nend";
+		HierarchyItem loop = await PreparedAsync(provider, at: "loop", cancellationToken: TestContext.CancellationToken, text: recursive);
+
+		Assert.AreEqual("loop", Assert.ContainsSingle((await provider.GetOutgoingCallsAsync(loop, TestContext.CancellationToken))!).Item.Name);
+		Assert.AreEqual("loop", Assert.ContainsSingle((await provider.GetIncomingCallsAsync(loop, TestContext.CancellationToken))!).Item.Name);
+	}
+
+	[TestMethod]
+	public async Task CallHierarchy_AnItemOfAnotherProvider_GetsNoAnswer()
+	{
+		var provider = new FunctionCallHierarchyProvider();
+
+		var foreign = new HierarchyItem(
+			name: "x",
+			kind: Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind.Function,
+			documentUri: TestDocumentUris.Of("calls.lua"),
+			range: default,
+			selectionRange: default
+		);
+
+		Assert.IsNull(await provider.GetIncomingCallsAsync(foreign, TestContext.CancellationToken));
+		Assert.IsNull(await provider.GetOutgoingCallsAsync(foreign, TestContext.CancellationToken));
 	}
 
 	public TestContext TestContext { get; set; } = null!;

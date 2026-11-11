@@ -2426,3 +2426,78 @@ static Nickelony.Lsp.Protocol.CodeLensProviderCapability.operator ==(Nickelony.L
 ~override Nickelony.Lsp.Protocol.CodeLensParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CodeLensProviderCapability.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.CodeLensProviderCapability.ToString() -> string
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.<Clone>$() -> Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload!
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.CallHierarchyIncomingCallPayload(Nickelony.Lsp.Protocol.HierarchyItemPayload? From, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>? FromRanges) -> void
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.Deconstruct(out Nickelony.Lsp.Protocol.HierarchyItemPayload? From, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>? FromRanges) -> void
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.Equals(Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload? other) -> bool
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.From.get -> Nickelony.Lsp.Protocol.HierarchyItemPayload?
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.From.init -> void
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.FromRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>?
+Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.FromRanges.init -> void
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.<Clone>$() -> Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload!
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.CallHierarchyOutgoingCallPayload(Nickelony.Lsp.Protocol.HierarchyItemPayload? To, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>? FromRanges) -> void
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.Deconstruct(out Nickelony.Lsp.Protocol.HierarchyItemPayload? To, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>? FromRanges) -> void
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.Equals(Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload? other) -> bool
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.FromRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.RangePayload>?
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.FromRanges.init -> void
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.To.get -> Nickelony.Lsp.Protocol.HierarchyItemPayload?
+Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.To.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemParams
+Nickelony.Lsp.Protocol.HierarchyItemParams.Deconstruct(out Nickelony.Lsp.Protocol.HierarchyItemPayload! Item) -> void
+Nickelony.Lsp.Protocol.HierarchyItemParams.Equals(Nickelony.Lsp.Protocol.HierarchyItemParams other) -> bool
+Nickelony.Lsp.Protocol.HierarchyItemParams.HierarchyItemParams() -> void
+Nickelony.Lsp.Protocol.HierarchyItemParams.HierarchyItemParams(Nickelony.Lsp.Protocol.HierarchyItemPayload! Item) -> void
+Nickelony.Lsp.Protocol.HierarchyItemParams.Item.get -> Nickelony.Lsp.Protocol.HierarchyItemPayload!
+Nickelony.Lsp.Protocol.HierarchyItemParams.Item.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload
+Nickelony.Lsp.Protocol.HierarchyItemPayload.<Clone>$() -> Nickelony.Lsp.Protocol.HierarchyItemPayload!
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Data.get -> System.Text.Json.JsonElement?
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Data.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Detail.get -> string?
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Detail.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Equals(Nickelony.Lsp.Protocol.HierarchyItemPayload? other) -> bool
+Nickelony.Lsp.Protocol.HierarchyItemPayload.HierarchyItemPayload() -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Kind.get -> Nickelony.Lsp.Protocol.SymbolKind
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Kind.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Name.get -> string?
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Name.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Range.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.SelectionRange.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.HierarchyItemPayload.SelectionRange.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Tags.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.SymbolTag>?
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Tags.init -> void
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Uri.get -> string?
+Nickelony.Lsp.Protocol.HierarchyItemPayload.Uri.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.CallHierarchyProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.CallHierarchyProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.TypeHierarchyProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.TypeHierarchyProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.IncomingCalls = "callHierarchy/incomingCalls" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.OutgoingCalls = "callHierarchy/outgoingCalls" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.PrepareCallHierarchy = "textDocument/prepareCallHierarchy" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.PrepareTypeHierarchy = "textDocument/prepareTypeHierarchy" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.Subtypes = "typeHierarchy/subtypes" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.Supertypes = "typeHierarchy/supertypes" -> string!
+override Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.HierarchyItemParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.HierarchyItemPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.HierarchyItemPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.HierarchyItemPayload.ToString() -> string!
+static Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.operator !=(Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload? left, Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload? right) -> bool
+static Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.operator ==(Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload? left, Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload? right) -> bool
+static Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.operator !=(Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload? left, Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload? right) -> bool
+static Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload.operator ==(Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload? left, Nickelony.Lsp.Protocol.CallHierarchyOutgoingCallPayload? right) -> bool
+static Nickelony.Lsp.Protocol.HierarchyItemParams.operator !=(Nickelony.Lsp.Protocol.HierarchyItemParams left, Nickelony.Lsp.Protocol.HierarchyItemParams right) -> bool
+static Nickelony.Lsp.Protocol.HierarchyItemParams.operator ==(Nickelony.Lsp.Protocol.HierarchyItemParams left, Nickelony.Lsp.Protocol.HierarchyItemParams right) -> bool
+static Nickelony.Lsp.Protocol.HierarchyItemPayload.operator !=(Nickelony.Lsp.Protocol.HierarchyItemPayload? left, Nickelony.Lsp.Protocol.HierarchyItemPayload? right) -> bool
+static Nickelony.Lsp.Protocol.HierarchyItemPayload.operator ==(Nickelony.Lsp.Protocol.HierarchyItemPayload? left, Nickelony.Lsp.Protocol.HierarchyItemPayload? right) -> bool
+~override Nickelony.Lsp.Protocol.HierarchyItemParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.HierarchyItemParams.ToString() -> string

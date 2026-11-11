@@ -63,6 +63,12 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises code lenses.</summary>
 	public bool SupportsCodeLenses { get; init; }
 
+	/// <summary>Indicates whether the server advertises the call hierarchy.</summary>
+	public bool SupportsCallHierarchy { get; init; }
+
+	/// <summary>Indicates whether the server advertises the type hierarchy.</summary>
+	public bool SupportsTypeHierarchy { get; init; }
+
 	/// <summary>Indicates whether the server advertises rename.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -137,6 +143,8 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsDocumentLinks == other.SupportsDocumentLinks
 			&& SupportsInlayHints == other.SupportsInlayHints
 			&& SupportsCodeLenses == other.SupportsCodeLenses
+			&& SupportsCallHierarchy == other.SupportsCallHierarchy
+			&& SupportsTypeHierarchy == other.SupportsTypeHierarchy
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsCompletion == other.SupportsCompletion
@@ -171,6 +179,8 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsDocumentLinks);
 		hash.Add(SupportsInlayHints);
 		hash.Add(SupportsCodeLenses);
+		hash.Add(SupportsCallHierarchy);
+		hash.Add(SupportsTypeHierarchy);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsCompletion);

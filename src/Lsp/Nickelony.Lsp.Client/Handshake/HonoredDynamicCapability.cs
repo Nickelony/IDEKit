@@ -122,6 +122,22 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.PrepareCallHierarchy,
+			ClientGroup: "textDocument",
+			ClientCapability: "callHierarchy",
+			ServerProperty: "callHierarchyProvider",
+			Overlay: static (target, overlay) => target with { CallHierarchyProvider = overlay.CallHierarchyProvider }
+		),
+
+		new(
+			Method: LspMethodNames.PrepareTypeHierarchy,
+			ClientGroup: "textDocument",
+			ClientCapability: "typeHierarchy",
+			ServerProperty: "typeHierarchyProvider",
+			Overlay: static (target, overlay) => target with { TypeHierarchyProvider = overlay.TypeHierarchyProvider }
+		),
+
+		new(
 			Method: LspMethodNames.TypeDefinition,
 			ClientGroup: "textDocument",
 			ClientCapability: "typeDefinition",

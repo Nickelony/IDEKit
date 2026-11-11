@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
+using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
@@ -27,6 +28,8 @@ public sealed partial class LanguageServerFeatureProvider
 		IInlayHintResolver,
 		ICodeLensProvider,
 		ICodeLensResolver,
+		ICallHierarchyProvider,
+		ITypeHierarchyProvider,
 		IFeatureRefreshSource,
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
@@ -235,6 +238,69 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(lens);
 		return Composition.CodeLenses.ResolveAsync(lens, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>callHierarchyProvider</c>. An item without a usable name, kind, URI or range is left out.
+	/// </remarks>
+	public Task<IReadOnlyList<HierarchyItem>> PrepareCallHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.Hierarchy.PrepareCallHierarchyAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider sends <c>callHierarchy/incomingCalls</c> with the item as the server listed it. An item that this provider
+	/// did not list and an item that an earlier connection listed get <see langword="null"/> and send no request, because the data of an item means
+	/// something only to the connection that listed it. A request that fails or times out gets <see langword="null"/> too.
+	/// </remarks>
+	public Task<IReadOnlyList<HierarchyCall>?> GetIncomingCallsAsync(HierarchyItem item, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return Composition.Hierarchy.GetIncomingCallsAsync(item, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider sends <c>callHierarchy/outgoingCalls</c> under the rules of <see cref="GetIncomingCallsAsync"/>. The call ranges of an answer lie
+	/// in the document of the item that was expanded.
+	/// </remarks>
+	public Task<IReadOnlyList<HierarchyCall>?> GetOutgoingCallsAsync(HierarchyItem item, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return Composition.Hierarchy.GetOutgoingCallsAsync(item, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>typeHierarchyProvider</c>. An item without a usable name, kind, URI or range is left out.
+	/// </remarks>
+	public Task<IReadOnlyList<HierarchyItem>> PrepareTypeHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.Hierarchy.PrepareTypeHierarchyAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider sends <c>typeHierarchy/supertypes</c> under the rules of <see cref="GetIncomingCallsAsync"/>.
+	/// </remarks>
+	public Task<IReadOnlyList<HierarchyItem>?> GetSupertypesAsync(HierarchyItem item, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return Composition.Hierarchy.GetSupertypesAsync(item, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider sends <c>typeHierarchy/subtypes</c> under the rules of <see cref="GetIncomingCallsAsync"/>.
+	/// </remarks>
+	public Task<IReadOnlyList<HierarchyItem>?> GetSubtypesAsync(HierarchyItem item, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(item);
+		return Composition.Hierarchy.GetSubtypesAsync(item, cancellationToken);
 	}
 
 	/// <inheritdoc/>

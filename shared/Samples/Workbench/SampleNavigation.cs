@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
@@ -42,6 +43,69 @@ internal sealed class SampleNavigation
 	{
 		if (pane is not null)
 			await ShowReferencesAsync(pane);
+	}
+
+	/// <summary>Opens the call hierarchy of the function at the caret of a document in <see cref="SamplePanels.Hierarchy"/>, with its first level listed.</summary>
+	/// <exception cref="CommandUnavailableException">The language has no call hierarchy, or the caret names no function.</exception>
+	internal async Task<HierarchyReading> ShowCallHierarchyAsync(DocumentArguments arguments, HierarchyKind kind)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+		SampleHierarchy hierarchy = pane.Session.Language.Hierarchy;
+
+		if (!hierarchy.HasCalls)
+			throw new CommandUnavailableException($"No language provider answers a call hierarchy for {pane.Title}.");
+
+		HierarchyTree tree = await hierarchy.OpenCallsAsync(kind);
+
+		if (tree.Roots.Count == 0)
+			throw new CommandUnavailableException($"No function was found at the caret of {pane.Title}.");
+
+		_panels.ShowHierarchy(tree, _tabs.Panes.ReadText);
+
+		// The root opens at once, so the panel lists the callers or the callees of the function that was asked about; a root with no answer stays closed.
+		await tree.ExpandAsync(tree.Roots[0]);
+
+		int count = tree.Roots[0].Children?.Count ?? 0;
+		string side = kind == HierarchyKind.IncomingCalls ? "Incoming" : "Outgoing";
+
+		_statusBar.Report($"{side} calls of {tree.Roots[0].Item.Name}: {count}");
+
+		return _panels.HierarchyReading;
+	}
+
+	/// <summary>Expands or collapses one row of <see cref="SamplePanels.Hierarchy"/>; an expansion asks the language provider for the next level once.</summary>
+	/// <exception cref="CommandUnavailableException">No hierarchy is open, the row does not exist, or the provider has no answer.</exception>
+	internal async Task<HierarchyReading> ToggleHierarchyAsync(ToggleHierarchyArguments arguments)
+	{
+		if (_panels.HierarchyTree is not { } tree)
+			throw new CommandUnavailableException("No hierarchy is open. Show the incoming or the outgoing calls of a function first.");
+
+		IReadOnlyList<HierarchyNode> nodes = _panels.HierarchyNodes;
+
+		if (arguments.Index < 0 || arguments.Index >= nodes.Count)
+			throw new CommandUnavailableException($"The hierarchy panel has {nodes.Count} row(s), so it has no row {arguments.Index}.");
+
+		HierarchyNode node = nodes[arguments.Index];
+
+		if (node.IsExpanded)
+			tree.Collapse(node);
+		else if (!await tree.ExpandAsync(node))
+			throw new CommandUnavailableException($"The language provider has no answer for {node.Item.Name}.");
+
+		return _panels.HierarchyReading;
+	}
+
+	/// <summary>Toggles a row for a pointer or a key of the window; a row the provider has no answer for reports it in the status bar.</summary>
+	internal async Task ToggleHierarchyRowAsync(int index)
+	{
+		try
+		{
+			await ToggleHierarchyAsync(new ToggleHierarchyArguments(index));
+		}
+		catch (CommandUnavailableException exception)
+		{
+			_statusBar.Report(exception.Message);
+		}
 	}
 
 	/// <summary>Selects the first problem of the active pane after the caret, wrapping to the first one.</summary>

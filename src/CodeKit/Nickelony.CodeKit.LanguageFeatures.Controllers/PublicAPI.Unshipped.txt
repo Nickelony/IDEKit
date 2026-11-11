@@ -1170,3 +1170,25 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControl
 static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? right) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind.IncomingCalls = 1 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind.OutgoingCalls = 2 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind.Subtypes = 4 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind.Supertypes = 3 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode.CallRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextPositionRange>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode.Depth.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode.IsExpanded.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode.IsLoading.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode.Item.get -> Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode.Parent.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.Changed -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.Collapse(Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode! node) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.ExpandAsync(Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode! node, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.Roots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.VisibleNodes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode!>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.OpenCallsAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.ICallHierarchyProvider! provider, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree!>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.OpenTypesAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.ITypeHierarchyProvider! provider, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree!>!

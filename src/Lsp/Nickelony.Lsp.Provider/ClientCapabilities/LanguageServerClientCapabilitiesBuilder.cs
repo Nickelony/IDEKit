@@ -183,6 +183,8 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["documentHighlight"] = new JsonObject { ["dynamicRegistration"] = false },
 			["selectionRange"] = new JsonObject { ["dynamicRegistration"] = false },
 			["codeLens"] = new JsonObject { ["dynamicRegistration"] = false },
+			["callHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
+			["typeHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
 			["documentLink"] = new JsonObject { ["dynamicRegistration"] = false, ["tooltipSupport"] = true },
 
 			// A server that computes the tooltip of a hint on demand lists the hint with `data` alone, and the provider sends `inlayHint/resolve`

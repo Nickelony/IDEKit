@@ -425,6 +425,23 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [lens controller](EditorLanguageFeaturesGuide.md#code-lenses) draws the lenses above their lines, and the
   capability snapshot has `SupportsCodeLenses`, so a host can hide what depends on a lens.
 
+### Call and type hierarchy
+
+- `ICallHierarchyProvider` and `ITypeHierarchyProvider` answer a tree that expands one level per request. `Prepare...Async`
+  returns the `HierarchyItem` values at a symbol offset, and an empty list says that the offset is on no function or type.
+  `GetIncomingCallsAsync` and `GetOutgoingCallsAsync`, or `GetSupertypesAsync` and `GetSubtypesAsync`, list the level
+  below one item.
+- A `HierarchyItem` carries its own `DocumentUri` and its ranges as `TextPositionRange` values, because an item lies in a
+  document the host may not have open. `HierarchyCall.CallRanges` always address the text of the caller.
+- An expansion answers `null` when the provider has no answer, such as a server that did not respond, and an empty list
+  when nothing lies below the item. A host that asks again after `null` loses nothing.
+- The language-server provider sends the expansion requests with the item as the server listed it. An item that another
+  provider listed, or that an earlier connection listed, gets `null` and sends no request, because the `data` of an item
+  means something only to the connection that listed it.
+- `LanguageServerFeatureProvider` implements the providers beside `ILanguageServerFeatureProvider`, so a host reads one with
+  `provider as ICallHierarchyProvider`. The capability snapshot has `SupportsCallHierarchy` and `SupportsTypeHierarchy`.
+- The [hierarchy tree](EditorLanguageFeaturesGuide.md#call-and-type-hierarchy) loads the levels for a view.
+
 ### Workspace symbols
 
 - `IWorkspaceSymbolProvider` answers a query with the symbols of a whole workspace. The provider owns the matching

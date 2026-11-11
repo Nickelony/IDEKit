@@ -458,6 +458,91 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task CallHierarchy_ListsOneLevelPerRequest_FromTheFirstCallersDownToTheMainChunk()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				workbench.Tabs.ActivePane = pane;
+				pane.Editor.Text = "local function leaf() end\nlocal function mid()\n  leaf()\nend\nlocal function top()\n  mid()\nend\ntop()";
+				pane.Editor.CaretOffset = pane.Editor.Text.IndexOf("leaf", StringComparison.Ordinal);
+
+				HierarchyReading opened = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.IncomingCalls, new DocumentArguments(pane.FilePath)));
+
+				// The root opens with the callers of the function, and nothing below them is asked for yet.
+				CollectionAssert.AreEqual(new[] { "leaf", "mid" }, opened.Rows.Select(row => row.Name).ToArray());
+				CollectionAssert.AreEqual(new[] { "expanded", "collapsed" }, opened.Rows.Select(row => row.State).ToArray());
+
+				Assert.AreEqual(2, opened.Rows[1].Start.LineIndex, "A caller opens at its first call.");
+				Assert.AreEqual(2, workbench.Panels.Hierarchy.Count);
+				Assert.StartsWith("   [+] mid", workbench.Panels.Hierarchy[1].Text);
+
+				HierarchyReading second = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(1)));
+
+				CollectionAssert.AreEqual(new[] { "leaf", "mid", "top" }, second.Rows.Select(row => row.Name).ToArray());
+				CollectionAssert.AreEqual(new[] { 0, 1, 2 }, second.Rows.Select(row => row.Depth).ToArray());
+
+				HierarchyReading third = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(2)));
+
+				Assert.AreEqual("(main chunk)", third.Rows[3].Name);
+				Assert.AreEqual("collapsed", third.Rows[3].State, "The main chunk is listed, and its own callers are asked for only when a person expands it.");
+
+				HierarchyReading collapsed = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(1)));
+
+				CollectionAssert.AreEqual(new[] { "leaf", "mid" }, collapsed.Rows.Select(row => row.Name).ToArray());
+				CollectionAssert.AreEqual(new[] { "expanded", "collapsed" }, collapsed.Rows.Select(row => row.State).ToArray());
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task OutgoingCalls_ListTheCalleesOfTheFunction_AndRefuseACaretOutsideAFunctionAndARowThatDoesNotExist()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				workbench.Tabs.ActivePane = pane;
+				pane.Editor.Text = "local function leaf() end\nlocal function mid()\n  leaf()\nend\nprint(1)";
+
+				pane.Editor.CaretOffset = pane.Editor.Text.Length;
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.OutgoingCalls, new DocumentArguments(pane.FilePath)), "No function was found");
+
+				pane.Editor.CaretOffset = pane.Editor.Text.IndexOf("mid", StringComparison.Ordinal);
+
+				HierarchyReading opened = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.OutgoingCalls, new DocumentArguments(pane.FilePath)));
+
+				CollectionAssert.AreEqual(new[] { "mid", "leaf" }, opened.Rows.Select(row => row.Name).ToArray());
+				Assert.AreEqual(2, opened.Rows[1].Start.LineIndex);
+
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(9)), "no row 9");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ToggleHierarchyRow_WithoutAnOpenHierarchy_IsUnavailable()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+			async workbench => AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(0)), "No hierarchy is open")
+		);
+	}
+
+	[TestMethod]
 	public async Task ExpandSelection_GrowsAlongTheRangesOfTheProvider_ShrinkGoesBack_AndWithoutAProviderBothAreUnavailable()
 	{
 		using var directory = new TemporaryDirectory("sample-");

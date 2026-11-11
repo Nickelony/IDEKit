@@ -107,6 +107,22 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_CallAndTypeHierarchy_ReachTheirFlags()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsCallHierarchy);
+		Assert.IsFalse(state.Capabilities.SupportsTypeHierarchy);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/prepareCallHierarchy"), Registration("2", "textDocument/prepareTypeHierarchy")]));
+		Assert.IsTrue(state.Capabilities.SupportsCallHierarchy);
+		Assert.IsTrue(state.Capabilities.SupportsTypeHierarchy);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsCallHierarchy);
+		Assert.IsTrue(state.Capabilities.SupportsTypeHierarchy);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

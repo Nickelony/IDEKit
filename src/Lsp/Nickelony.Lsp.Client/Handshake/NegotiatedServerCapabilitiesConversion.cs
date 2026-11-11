@@ -173,6 +173,8 @@ internal static class NegotiatedServerCapabilitiesConversion
 			OnTypeFormattingTriggerCharacters = ReadOnTypeFormattingTriggerCharacters(capabilities.DocumentOnTypeFormattingProvider),
 			SupportsHover = capabilities.HoverProvider?.IsSupported == true,
 			SupportsDefinition = capabilities.DefinitionProvider?.IsSupported == true,
+			SupportsCallHierarchy = capabilities.CallHierarchyProvider?.IsSupported == true,
+			SupportsTypeHierarchy = capabilities.TypeHierarchyProvider?.IsSupported == true,
 			SupportsTypeDefinition = capabilities.TypeDefinitionProvider?.IsSupported == true,
 			SupportsDeclaration = capabilities.DeclarationProvider?.IsSupported == true,
 			SupportsImplementation = capabilities.ImplementationProvider?.IsSupported == true,

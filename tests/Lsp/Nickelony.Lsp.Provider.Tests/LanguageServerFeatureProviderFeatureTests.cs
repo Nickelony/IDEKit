@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -42,6 +43,8 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
 			SupportsCodeLenses = true,
+			SupportsCallHierarchy = true,
+			SupportsTypeHierarchy = true,
 			SupportsRename = true,
 			SupportsFormatting = true,
 			SupportsRangeFormatting = true,
@@ -179,6 +182,41 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 
 		Assert.AreSame(foreign, answered);
 		Assert.DoesNotContain(LspMethodNames.CodeLensResolve, client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task PrepareCallHierarchyAsync_SendsAPrepareRequest()
+	{
+		var request = new HierarchyRequest(TestDocumentUris.Of(s_filePath), Content, 0);
+		await AssertReachesTheServerAsync(provider => provider.PrepareCallHierarchyAsync(request), LspMethodNames.PrepareCallHierarchy);
+	}
+
+	[TestMethod]
+	public async Task PrepareTypeHierarchyAsync_SendsAPrepareRequest()
+	{
+		var request = new HierarchyRequest(TestDocumentUris.Of(s_filePath), Content, 0);
+		await AssertReachesTheServerAsync(provider => provider.PrepareTypeHierarchyAsync(request), LspMethodNames.PrepareTypeHierarchy);
+	}
+
+	[TestMethod]
+	public async Task GetIncomingCallsAsync_AnItemTheProviderDidNotListGetsNoAnswerAndSendsNothing()
+	{
+		using var client = new FakeLanguageServerClient { SupportsCallHierarchy = true, SupportsTypeHierarchy = true };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var foreign = new HierarchyItem(
+			name: "f",
+			kind: DocumentSymbolKind.Function,
+			documentUri: TestDocumentUris.Of(s_filePath),
+			range: default,
+			selectionRange: default
+		);
+
+		Assert.IsNull(await provider.GetIncomingCallsAsync(foreign));
+		Assert.IsNull(await provider.GetOutgoingCallsAsync(foreign));
+		Assert.IsNull(await provider.GetSupertypesAsync(foreign));
+		Assert.IsNull(await provider.GetSubtypesAsync(foreign));
+		Assert.AreEqual(0, client.SendRequestCount);
 	}
 
 	[TestMethod]
@@ -331,6 +369,12 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IInlayHintResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetCodeLensesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((ICodeLensResolver)provider).ResolveAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareCallHierarchyAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetIncomingCallsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetOutgoingCallsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareTypeHierarchyAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetSupertypesAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetSubtypesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));

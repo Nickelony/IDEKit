@@ -17,6 +17,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsDocumentLinks = true,
 		SupportsInlayHints = true,
 		SupportsCodeLenses = true,
+		SupportsCallHierarchy = true,
+		SupportsTypeHierarchy = true,
 		SupportsRename = true,
 		SupportsPrepareRename = true,
 		SupportsCompletion = true,
@@ -47,6 +49,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsDocumentLinks);
 		Assert.IsFalse(none.SupportsInlayHints);
 		Assert.IsFalse(none.SupportsCodeLenses);
+		Assert.IsFalse(none.SupportsCallHierarchy);
+		Assert.IsFalse(none.SupportsTypeHierarchy);
 		Assert.IsFalse(none.SupportsRename);
 		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsCompletion);
@@ -98,6 +102,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentLinks = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsInlayHints = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCodeLenses = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsCallHierarchy = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsTypeHierarchy = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsRename = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsPrepareRename = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCompletion = false });
@@ -156,6 +162,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
 			SupportsCodeLenses = true,
+			SupportsCallHierarchy = true,
+			SupportsTypeHierarchy = true,
 			SupportsRename = true,
 			SupportsPrepareRename = true,
 			SupportsCompletion = true,

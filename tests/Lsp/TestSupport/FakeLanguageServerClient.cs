@@ -202,6 +202,10 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsCodeLensResolve { get; set; }
 
+	public bool SupportsCallHierarchy { get; set; }
+
+	public bool SupportsTypeHierarchy { get; set; }
+
 	public bool SupportsRename { get; set; }
 
 	public bool SupportsPrepareRename { get; set; }
@@ -281,6 +285,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsInlayHintResolve = SupportsInlayHintResolve,
 			SupportsCodeLenses = SupportsCodeLenses,
 			SupportsCodeLensResolve = SupportsCodeLensResolve,
+			SupportsCallHierarchy = SupportsCallHierarchy,
+			SupportsTypeHierarchy = SupportsTypeHierarchy,
 			SupportsRename = SupportsRename,
 			SupportsPrepareRename = SupportsPrepareRename,
 			SupportsFormatting = SupportsFormatting,
@@ -539,6 +545,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsInlayHintResolve = false;
 		SupportsCodeLenses = false;
 		SupportsCodeLensResolve = false;
+		SupportsCallHierarchy = false;
+		SupportsTypeHierarchy = false;
 		SupportsRename = false;
 		SupportsPrepareRename = false;
 		SupportsFormatting = false;

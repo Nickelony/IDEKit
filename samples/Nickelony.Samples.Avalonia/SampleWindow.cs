@@ -53,6 +53,7 @@ internal sealed class SampleWindow : Window
 	private readonly ListBox _outline = CreateList();
 	private readonly ListBox _problems = CreateList();
 	private readonly ListBox _references = CreateList();
+	private readonly ListBox _hierarchy = CreateList();
 	private readonly ListBox _searchResults = CreateList();
 
 	private readonly TextBox _output = new() { IsReadOnly = true, FontFamily = new("Consolas, Menlo, monospace") };
@@ -111,6 +112,7 @@ internal sealed class SampleWindow : Window
 
 		_lists.Items.Add(new TabItem { Header = "Problems", Content = _problems });
 		_lists.Items.Add(new TabItem { Header = "References", Content = _references });
+		_lists.Items.Add(new TabItem { Header = "Hierarchy", Content = _hierarchy });
 		_lists.Items.Add(new TabItem { Header = "Search results", Content = _searchResults });
 		_lists.Items.Add(new TabItem { Header = "Output", Content = _output });
 		_lists.Items.Add(new TabItem { Header = "Chat", Content = _chat });
@@ -259,10 +261,19 @@ internal sealed class SampleWindow : Window
 		panels.ReferencesChanged += (_, _) => Show(_references, () => _references.ItemsSource = panels.References);
 		panels.SearchResultsChanged += (_, _) => Show(_searchResults, () => _searchResults.ItemsSource = panels.SearchRows);
 
+		panels.HierarchyChanged += (_, _) =>
+		{
+			// Setting the rows clears the selection, and a toggle keeps the person on the row they toggled.
+			int selected = _hierarchy.SelectedIndex;
+
+			Show(_hierarchy, () => _hierarchy.ItemsSource = panels.Hierarchy);
+			_hierarchy.SelectedIndex = Math.Min(selected, panels.Hierarchy.Count - 1);
+		};
+
 		_outline.ItemsSource = panels.Outline;
 		_problems.ItemsSource = panels.Problems;
 
-		foreach (ListBox list in new[] { _outline, _problems, _references, _searchResults })
+		foreach (ListBox list in new[] { _outline, _problems, _references, _hierarchy, _searchResults })
 		{
 			// A tap on a row navigates even when the row is already selected, which a selection change would miss.
 			list.Tapped += (_, _) => NavigateToSelection(list);
@@ -273,6 +284,15 @@ internal sealed class SampleWindow : Window
 					NavigateToSelection(list);
 			};
 		}
+
+		// A double click, or an arrow key, opens or closes the row: opening asks the language provider for the next level of the hierarchy.
+		_hierarchy.DoubleTapped += (_, _) => ToggleHierarchyRow();
+
+		_hierarchy.KeyDown += (_, e) =>
+		{
+			if (e.Key is Key.Right or Key.Left)
+				ToggleHierarchyRow();
+		};
 
 		foreach (TabControl group in new[] { _tabs, _tabsBeside })
 		{
@@ -309,6 +329,12 @@ internal sealed class SampleWindow : Window
 	{
 		update();
 		_lists.SelectedIndex = _lists.Items.Cast<TabItem>().ToList().FindIndex(tab => tab.Content == list);
+	}
+
+	private void ToggleHierarchyRow()
+	{
+		if (_hierarchy.SelectedIndex >= 0)
+			_ = Workbench.Navigation.ToggleHierarchyRowAsync(_hierarchy.SelectedIndex);
 	}
 
 	private void NavigateToSelection(ListBox list)

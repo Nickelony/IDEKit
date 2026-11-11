@@ -30,6 +30,8 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsInlayHintResolve);
 		Assert.IsFalse(none.SupportsCodeLenses);
 		Assert.IsFalse(none.SupportsCodeLensResolve);
+		Assert.IsFalse(none.SupportsCallHierarchy);
+		Assert.IsFalse(none.SupportsTypeHierarchy);
 		Assert.IsFalse(none.SupportsRename);
 		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsFormatting);
@@ -85,6 +87,8 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsInlayHintResolve = true,
 			SupportsCodeLenses = true,
 			SupportsCodeLensResolve = true,
+			SupportsCallHierarchy = true,
+			SupportsTypeHierarchy = true,
 			SupportsRename = true,
 			SupportsPrepareRename = true,
 			SupportsFormatting = true,
@@ -261,6 +265,16 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsCodeLensResolve = false,
+			},
+
+			baseline with
+			{
+				SupportsCallHierarchy = false,
+			},
+
+			baseline with
+			{
+				SupportsTypeHierarchy = false,
 			},
 
 			baseline with

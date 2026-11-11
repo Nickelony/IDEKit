@@ -305,6 +305,114 @@ public static class LanguageServerClientExtensions
 		return client.SendRequestAsync<CodeLensPayload?>(LspMethodNames.CodeLensResolve, lens, cancellationToken);
 	}
 
+	/// <summary>Sends <c>textDocument/prepareCallHierarchy</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to prepare the hierarchy at.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The items at the position, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestPrepareCallHierarchyAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.PrepareCallHierarchy, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>callHierarchy/incomingCalls</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The item to list the callers of, as the server listed it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The callers of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<CallHierarchyIncomingCallPayload>?> RequestIncomingCallsAsync(
+		this ILanguageServerClient client,
+		HierarchyItemParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<CallHierarchyIncomingCallPayload[]?>(LspMethodNames.IncomingCalls, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>callHierarchy/outgoingCalls</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The item to list the callees of, as the server listed it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The callees of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<CallHierarchyOutgoingCallPayload>?> RequestOutgoingCallsAsync(
+		this ILanguageServerClient client,
+		HierarchyItemParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<CallHierarchyOutgoingCallPayload[]?>(LspMethodNames.OutgoingCalls, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>textDocument/prepareTypeHierarchy</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to prepare the hierarchy at.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The items at the position, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestPrepareTypeHierarchyAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.PrepareTypeHierarchy, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>typeHierarchy/supertypes</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The item to list the supertypes of, as the server listed it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The supertypes of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestSupertypesAsync(
+		this ILanguageServerClient client,
+		HierarchyItemParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return await client.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.Supertypes, parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>typeHierarchy/subtypes</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The item to list the subtypes of, as the server listed it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The subtypes of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestSubtypesAsync(
+		this ILanguageServerClient client,
+		HierarchyItemParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return await client.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.Subtypes, parameters, cancellationToken).ConfigureAwait(false);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

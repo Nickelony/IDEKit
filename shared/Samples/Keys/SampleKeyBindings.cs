@@ -244,6 +244,8 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.GoToDeclaration, primary.Stroke(KeyCode.F12, KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.GoToImplementation, primary.Stroke(KeyCode.F12)),
 			Descriptor(SampleCommandIds.OpenLink, primary.Stroke(KeyCode.Enter, KeyModifiers.Alt)),
+			Descriptor(SampleCommandIds.IncomingCalls, new KeyStroke(KeyCode.H, KeyModifiers.Shift | KeyModifiers.Alt)),
+			Descriptor(SampleCommandIds.OutgoingCalls),
 			Descriptor(SampleCommandIds.NextProblem, new KeyStroke(KeyCode.F8, KeyModifiers.None)),
 			Descriptor(SampleCommandIds.Split, primary.Stroke(KeyCode.Backslash)),
 			Descriptor(SampleCommandIds.Preview, new KeyChord(primary.Stroke(KeyCode.K), new KeyStroke(KeyCode.V, KeyModifiers.None))),

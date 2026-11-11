@@ -999,6 +999,37 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
 - A host with its own editor drives `CodeLensController` directly: it supplies the text, the display and the command run
   through `CodeLensControllerHooks` and reports each edit.
 
+## Call and type hierarchy
+
+`HierarchyTree` is the engine-free model that a view of a call hierarchy or a type hierarchy binds to. The package draws
+no tree: a host shows `VisibleNodes` in its own tree, list or panel.
+
+```csharp
+HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+    provider,
+    new HierarchyRequest(documentUri, editor.Text, editor.CaretOffset),
+    HierarchyKind.IncomingCalls
+);
+
+tree.Changed += (_, _) => ShowRows(tree.VisibleNodes);
+
+// Each expansion asks the provider for one level.
+await tree.ExpandAsync(tree.Roots[0]);
+await tree.ExpandAsync(tree.Roots[0].Children![0]);
+```
+
+- The roots are the items the provider prepared at the symbol. A node holds no children until the first expansion, so a
+  recursive call chain stays finite, and collapsing and expanding a node again sends no request.
+- `ExpandAsync` answers `false` when the provider had no answer. The node stays collapsed, and the next call asks again.
+  A node that is loading joins the request in flight instead of sending another.
+- `HierarchyNode.CallRanges` hold the places where the call between a node and its parent is made. They lie in the
+  document of the caller, which is the node itself for incoming calls and its parent for outgoing calls, so a host opens
+  the first range to show the call.
+- A tree belongs to one thread, such as the UI thread. `Changed` is raised on it after the roots, the loading state or
+  the expansion of a node changed.
+- The sample lists the rows in its **Hierarchy** tab, an indented row for each visible node, and a double click or an
+  arrow key opens or closes a row.
+
 ## Document links
 
 `DocumentLinkControllerFactory.Create` underlines the links of a text editor and opens one on a modifier click. It asks
