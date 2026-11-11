@@ -80,6 +80,10 @@ internal sealed class StartupFailureReporter
 		{
 			_events.RaiseStartupFailed(
 				new StartupFailure(code: ProviderFailureCodes.StartFailed, message, isPersistent: isPersistentFailure, exception)
+				{
+					ProviderDisplayName = _providerDisplayName,
+					ConsecutiveFailures = consecutiveStartupFailures,
+				}
 			);
 		}
 	}
@@ -100,6 +104,13 @@ internal sealed class StartupFailureReporter
 		);
 
 		if (!string.IsNullOrWhiteSpace(_missingClientFailureMessage))
-			_events.RaiseStartupFailed(new StartupFailure(ProviderFailureCodes.ClientUnavailable, _missingClientFailureMessage, isPersistent: true));
+		{
+			_events.RaiseStartupFailed(
+				new StartupFailure(ProviderFailureCodes.ClientUnavailable, _missingClientFailureMessage, isPersistent: true)
+				{
+					ProviderDisplayName = _providerDisplayName,
+				}
+			);
+		}
 	}
 }

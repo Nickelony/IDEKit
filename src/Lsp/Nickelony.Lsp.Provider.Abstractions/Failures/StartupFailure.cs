@@ -3,6 +3,8 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <summary>Describes a failure to start the language server.</summary>
 public sealed record StartupFailure
 {
+	private readonly int _consecutiveFailures;
+
 	/// <param name="code">One of the <see cref="ProviderFailureCodes"/> values, which a host branches on.</param>
 	/// <param name="message">The human-readable description of the failure for display or logging.</param>
 	/// <param name="isPersistent">
@@ -30,6 +32,25 @@ public sealed record StartupFailure
 
 	/// <summary>Whether the provider considers this failure terminal for the current instance and stops attempting automatic starts.</summary>
 	public bool IsPersistent { get; }
+
+	/// <summary>The name of the language server as its profile displays it, or <see langword="null"/> when the failure states none.</summary>
+	/// <remarks>
+	/// With <see cref="Code"/>, <see cref="IsPersistent"/> and <see cref="ConsecutiveFailures"/>, a host words the failure in its own language
+	/// instead of showing <see cref="Message"/>.
+	/// </remarks>
+	public string? ProviderDisplayName { get; init; }
+
+	/// <summary>The number of consecutive failed start attempts, this one included; zero when no attempt ran.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	public int ConsecutiveFailures
+	{
+		get => _consecutiveFailures;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfNegative(value);
+			_consecutiveFailures = value;
+		}
+	}
 
 	/// <summary>The exception the failed start attempt raised, or <see langword="null"/> when the failure came without one.</summary>
 	/// <remarks>

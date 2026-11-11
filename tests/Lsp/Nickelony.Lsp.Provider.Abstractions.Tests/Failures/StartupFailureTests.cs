@@ -48,6 +48,37 @@ public sealed class StartupFailureTests
 		Assert.ThrowsExactly<ArgumentException>(() => new StartupFailure(ProviderFailureCodes.StartFailed, message, isPersistent: false));
 
 	[TestMethod]
+	public void StructuredMembers_DefaultToNoNameAndNoAttempts()
+	{
+		var failure = new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: false);
+
+		Assert.IsNull(failure.ProviderDisplayName);
+		Assert.AreEqual(0, failure.ConsecutiveFailures);
+	}
+
+	[TestMethod]
+	public void StructuredMembers_AreStoredAndTakePartInEquality()
+	{
+		var failure = new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: false)
+		{
+			ProviderDisplayName = "Lua",
+			ConsecutiveFailures = 2,
+		};
+
+		Assert.AreEqual("Lua", failure.ProviderDisplayName);
+		Assert.AreEqual(2, failure.ConsecutiveFailures);
+		Assert.AreNotEqual(new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: false), failure);
+	}
+
+	[TestMethod]
+	public void ConsecutiveFailures_Negative_ThrowsArgumentOutOfRangeException()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: false) { ConsecutiveFailures = -1 }
+		);
+	}
+
+	[TestMethod]
 	public void Equals_SameValues_AreEqual()
 	{
 		var first = new StartupFailure(ProviderFailureCodes.StartFailed, "message", isPersistent: true);

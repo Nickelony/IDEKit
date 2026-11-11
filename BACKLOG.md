@@ -378,15 +378,6 @@ dropped.
 Done when a rename whose server edit creates, renames or deletes a file returns that operation to a host that
 opts in, and is still dropped for one that does not, covered by a Lua test.
 
-### LUA-2 - Library-authored UI copy
-**P3 · feature · trigger-gated**
-
-The default startup-failure messages of the provider and the `Unknown Lua diagnostic.` fallback are
-English strings authored by the library and surfaced through its events and diagnostics. A host already supplies its
-own copy through the startup-failure message properties of the profile and `DiagnosticMappingPolicy.UnknownMessage`.
-What is missing is structured failure data: `StartupFailure` carries a code and one message. Add it as init-only members
-when a host needs to localize or restyle the text.
-
 ## Nickelony.Lsp.Roslyn
 
 ### ROSLYN-1 - Interpret the client-side code-action commands

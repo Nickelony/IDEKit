@@ -160,7 +160,8 @@ persistent when the failure threshold is reached. `StartupFailure.Message` is pr
 `IsPersistent` is `true` when the host must intervene, for example by recreating the provider with a valid path.
 Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and not on the message: a failed start is
 `StartFailed` and a provider with no client is `ClientUnavailable`. `Exception` holds the exception that the failed
-attempt raised, when there was one. `WorkspaceFileWatchFailure` carries a code and an exception the same way.
+attempt raised, when there was one. A host that words the failure itself reads `ProviderDisplayName`, `IsPersistent`
+and `ConsecutiveFailures` instead of showing the message. `WorkspaceFileWatchFailure` carries a code and an exception the same way.
 
 ```csharp
 var provider = new LanguageServerFeatureProvider(

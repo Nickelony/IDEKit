@@ -49,10 +49,14 @@ Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs.StartupFailedEventArg
 Nickelony.Lsp.Provider.Abstractions.StartupFailure
 Nickelony.Lsp.Provider.Abstractions.StartupFailure.<Clone>$() -> Nickelony.Lsp.Provider.Abstractions.StartupFailure!
 Nickelony.Lsp.Provider.Abstractions.StartupFailure.Code.get -> string!
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.ConsecutiveFailures.get -> int
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.ConsecutiveFailures.init -> void
 Nickelony.Lsp.Provider.Abstractions.StartupFailure.Equals(Nickelony.Lsp.Provider.Abstractions.StartupFailure? other) -> bool
 Nickelony.Lsp.Provider.Abstractions.StartupFailure.Exception.get -> System.Exception?
 Nickelony.Lsp.Provider.Abstractions.StartupFailure.IsPersistent.get -> bool
 Nickelony.Lsp.Provider.Abstractions.StartupFailure.Message.get -> string!
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.ProviderDisplayName.get -> string?
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.ProviderDisplayName.init -> void
 Nickelony.Lsp.Provider.Abstractions.StartupFailure.StartupFailure(string! code, string! message, bool isPersistent, System.Exception? exception = null) -> void
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs.Failure.get -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure!

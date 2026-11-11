@@ -91,6 +91,18 @@ public sealed class StartupFailureReporterTests
 	}
 
 	[TestMethod]
+	public void ReportStartupFailure_RaisesTheNameOfTheProviderAndTheCountOfConsecutiveFailures()
+	{
+		using var fixture = new TestHost(hardStartupFailureThreshold: 2);
+
+		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: false);
+		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 2, isPersistentFailure: true);
+
+		Assert.AreSequenceEqual([1, 2], fixture.Failures.Select(static failure => failure.ConsecutiveFailures));
+		Assert.IsTrue(fixture.Failures.All(static failure => failure.ProviderDisplayName == "Test"));
+	}
+
+	[TestMethod]
 	public void ReportStartupFailure_WithAnException_RaisesTheFailureWithThatException()
 	{
 		using var fixture = new TestHost(hardStartupFailureThreshold: 3);
@@ -235,6 +247,8 @@ public sealed class StartupFailureReporterTests
 		Assert.AreEqual("no client", failure.Message);
 		Assert.AreEqual(ProviderFailureCodes.ClientUnavailable, failure.Code);
 		Assert.IsTrue(failure.IsPersistent);
+		Assert.AreEqual("Test", failure.ProviderDisplayName);
+		Assert.AreEqual(0, failure.ConsecutiveFailures);
 	}
 
 	[TestMethod]
