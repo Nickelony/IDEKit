@@ -235,7 +235,17 @@ public sealed class LanguageServerClientUnresponsiveRestartTests
 
 	private static string NewLogFile() => Path.Combine(Path.GetTempPath(), $"fake-server-log-{Guid.NewGuid():N}.txt");
 
-	private static string[] ReadLog(string logFile) => File.Exists(logFile) ? File.ReadAllLines(logFile) : [];
+	// A server that is still ending appends to the file, so the read shares it.
+	private static string[] ReadLog(string logFile)
+	{
+		if (!File.Exists(logFile))
+			return [];
+
+		using var stream = new FileStream(path: logFile, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.ReadWrite);
+		using var reader = new StreamReader(stream);
+
+		return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+	}
 
 	private static LanguageServerClient CreateClient(
 		string logFile,
