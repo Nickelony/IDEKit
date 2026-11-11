@@ -261,6 +261,8 @@ public sealed class CommandRunner
 					message: $"The dispatcher refused the work, so the command did not start: {exception.Message}"
 				);
 
+				EndOperation(operation, refused);
+
 				return await EndAsync(request, refused, viaDispatcher: false).ConfigureAwait(false);
 			}
 
@@ -268,14 +270,16 @@ public sealed class CommandRunner
 		}
 		catch (Exception exception)
 		{
-			// The run contains every fault, so a key press that started it has nothing to catch.
-			return run?.Result
-				?? await EndAsync(
-						request,
-						new CommandRunResult(CommandRunOutcome.Failed, message: exception.Message, exception: exception),
-						viaDispatcher: false
-					)
-					.ConfigureAwait(false);
+			if (run?.Result is { } finished)
+				return finished;
+
+			// The run contains every fault, so a key press that started it has nothing to catch. A run that never started ends its operation
+			// with the fault, because the disposal would otherwise end it as one that was cut short.
+			var failed = new CommandRunResult(CommandRunOutcome.Failed, message: exception.Message, exception: exception);
+
+			EndOperation(operation, failed);
+
+			return await EndAsync(request, failed, viaDispatcher: false).ConfigureAwait(false);
 		}
 		finally
 		{

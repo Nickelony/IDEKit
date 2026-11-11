@@ -284,6 +284,31 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RunAsync_ADispatcherThatRefusesTheWork_EndsTheOperationWithTheRefusal()
+	{
+		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
+
+		var tracker = new OperationTracker();
+		List<OperationSnapshot> changes = [];
+
+		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, Operations = tracker },
+			TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1))
+		);
+
+		CommandRunResult result = await Task.Run(() => runner.RunAsync(TestCommands.Request("view.reset")));
+
+		OperationSnapshot ended = changes[^1];
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+		Assert.AreEqual(OperationState.Failed, ended.State);
+		Assert.AreEqual(result.Message, ended.Message);
+		Assert.IsEmpty(tracker.CaptureRunning());
+	}
+
+	[TestMethod]
 	public async Task RunAsync_ADispatcherThatRefusesTheClosingVisit_ReportsTheResultAndStillClosesTheUndoStep()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
