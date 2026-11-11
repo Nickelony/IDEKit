@@ -139,6 +139,8 @@ writer produces every size from the 1024 pixel image and the tables below tell w
   `UpscaledSizes`.
 - **One failure stops one target.** A binary property list, an executable with no resource section, an unwritable
   folder or a source image with damaged data is the outcome of its target, and the other targets are still written.
+- **A bad request writes nothing.** The writer checks the paths and the icon name of every target before it writes the
+  first, so the `ArgumentException` for a blank path or an invalid icon name leaves every target as it was.
 - **Every file is written atomically.** A reader sees the old file or the complete new one.
 - **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature.
 

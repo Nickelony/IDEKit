@@ -20,14 +20,16 @@ public static class ApplicationIconWriter
 	/// A token that can cancel the write; the targets after the cancellation report <see cref="IconTargetOutcome.Canceled"/>.
 	/// </param>
 	/// <returns>One result for each target, in the order the remarks give.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request names no target, or names <c>ThemeRootPath</c> without <c>ThemeIconName</c>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> or its <c>Source</c> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The request names no target, a path of the request is blank, or <c>ThemeRootPath</c> has no <c>ThemeIconName</c> or one that is no icon name.
+	/// No target is written in any of these cases.
+	/// </exception>
 	public static async Task<ApplicationIconResult> WriteAsync(ApplicationIconRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		if (request.ThemeRootPath is not null && string.IsNullOrWhiteSpace(request.ThemeIconName))
-			throw new ArgumentException("A Linux tree needs the name of the icon.", nameof(request));
+		Validate(request);
 
 		List<Func<CancellationToken, Task<IconTargetResult>>> targets = [];
 
@@ -46,15 +48,42 @@ public static class ApplicationIconWriter
 		if (request.ThemeRootPath is { } root && request.ThemeIconName is { } name)
 			targets.Add(token => IconThemeWriter.WriteAsync(rootPath: root, iconName: name, source: request.Source, options: ThemeOptionsOf(request), cancellationToken: token));
 
-		if (targets.Count == 0)
-			throw new ArgumentException("The request names no target.", nameof(request));
-
 		List<IconTargetResult> results = [];
 
 		foreach (Func<CancellationToken, Task<IconTargetResult>> target in targets)
 			results.Add(await target(cancellationToken).ConfigureAwait(false));
 
 		return new ApplicationIconResult { Targets = results };
+	}
+
+	/// <summary>Checks the arguments of every target before the first write, so a bad one cannot leave the targets before it changed.</summary>
+	private static void Validate(ApplicationIconRequest request)
+	{
+		ArgumentNullException.ThrowIfNull(request.Source, nameof(request.Source));
+
+		(string? Path, string Name)[] paths =
+		[
+			(request.ExecutablePath, nameof(request.ExecutablePath)),
+			(request.IcoFilePath, nameof(request.IcoFilePath)),
+			(request.BundlePath, nameof(request.BundlePath)),
+			(request.IcnsFilePath, nameof(request.IcnsFilePath)),
+			(request.ThemeRootPath, nameof(request.ThemeRootPath)),
+		];
+
+		if (paths.All(entry => entry.Path is null))
+			throw new ArgumentException("The request names no target.", nameof(request));
+
+		foreach ((string? path, string name) in paths)
+		{
+			if (path is not null && string.IsNullOrWhiteSpace(path))
+				throw new ArgumentException($"{name} is blank.", nameof(request));
+		}
+
+		if (request.ThemeRootPath is not null && string.IsNullOrWhiteSpace(request.ThemeIconName))
+			throw new ArgumentException("A Linux tree needs the name of the icon.", nameof(request));
+
+		if (request.ThemeRootPath is not null && request.ThemeIconName is { } iconName && !IconThemeWriter.IsIconName(iconName))
+			throw new ArgumentException(IconThemeWriter.IconNameRule, nameof(request));
 	}
 
 	private static AppBundleIconOptions BundleOptionsOf(ApplicationIconRequest request)

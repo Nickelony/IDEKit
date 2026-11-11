@@ -91,9 +91,18 @@ public static class IconThemeWriter
 		};
 	}
 
+	/// <summary>
+	/// Tells whether a name can be the name of an icon file, which is how <see cref="WriteAsync"/> and the one-call writer check it.
+	/// </summary>
+	internal static bool IsIconName(string iconName) =>
+		iconName.Length is not (0 or > 128) && !iconName.StartsWith('.') && iconName.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '+');
+
+	/// <summary>The rule that <see cref="IsIconName"/> checks, as the message of the exception for a name that breaks it.</summary>
+	internal static string IconNameRule => "An icon name is from 1 to 128 letters, digits, '-', '_', '.' or '+', and does not start with a dot.";
+
 	private static void ValidateIconName(string iconName)
 	{
-		if (iconName.Length is 0 or > 128 || iconName.StartsWith('.') || !iconName.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '+'))
-			throw new ArgumentException("An icon name is from 1 to 128 letters, digits, '-', '_', '.' or '+', and does not start with a dot.", nameof(iconName));
+		if (!IsIconName(iconName))
+			throw new ArgumentException(IconNameRule, nameof(iconName));
 	}
 }

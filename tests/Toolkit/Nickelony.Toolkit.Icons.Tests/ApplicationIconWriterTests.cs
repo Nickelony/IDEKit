@@ -307,6 +307,51 @@ public sealed class ApplicationIconWriterTests
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => ApplicationIconWriter.WriteAsync(new ApplicationIconRequest { Source = Source(16), ThemeRootPath = "root" }, TestContext.CancellationToken));
 
 	[TestMethod]
+	[DataRow("ThemeIconName", "bad/name")]
+	[DataRow("ThemeIconName", ".hidden")]
+	[DataRow("BundlePath", " ")]
+	[DataRow("ThemeRootPath", " ")]
+	[DataRow("IcnsFilePath", "")]
+	public async Task WriteAsync_AnArgumentOfALaterTargetThatIsInvalid_ThrowsBeforeAnyTargetIsWritten(string property, string value)
+	{
+		using var directory = new TemporaryDirectory("icons-all-");
+
+		string executable = directory.GetFilePath("PLAY.exe");
+		byte[] original = PeFile();
+
+		await File.WriteAllBytesAsync(executable, original, TestContext.CancellationToken);
+
+		ApplicationIconRequest request = EveryTarget(directory, Source(1024), executable);
+
+		request = property switch
+		{
+			"ThemeIconName" => request with { ThemeIconName = value },
+			"BundlePath" => request with { BundlePath = value },
+			"ThemeRootPath" => request with { ThemeRootPath = value },
+			_ => request with { IcnsFilePath = value },
+		};
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => ApplicationIconWriter.WriteAsync(request, TestContext.CancellationToken));
+
+		Assert.AreSequenceEqual(original, await File.ReadAllBytesAsync(executable, TestContext.CancellationToken));
+		Assert.IsFalse(File.Exists(directory.GetFilePath("app.ico")));
+		Assert.IsFalse(Directory.Exists(Path.Combine(path1: directory.Path, path2: "Test.app", path3: "Contents", path4: "Resources")));
+		Assert.IsFalse(Directory.Exists(directory.GetFilePath("staging")));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ARequestWhoseSourceIsNull_ThrowsArgumentNullBeforeAnyTargetIsWritten()
+	{
+		using var directory = new TemporaryDirectory("icons-all-");
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			ApplicationIconWriter.WriteAsync(new ApplicationIconRequest { Source = null!, IcoFilePath = directory.GetFilePath("app.ico") }, TestContext.CancellationToken)
+		);
+
+		Assert.IsFalse(File.Exists(directory.GetFilePath("app.ico")));
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_ANullRequest_ThrowsArgumentNull() =>
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => ApplicationIconWriter.WriteAsync(null!, TestContext.CancellationToken));
 
