@@ -17,14 +17,15 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <summary>Defines the language-neutral provider contract a text editor uses to obtain language features from a language server.</summary>
 /// <remarks>
 /// <para>
-/// The provider implements each language-feature
-/// contract listed here, so a consumer of one feature depends on that feature's interface and mocks it alone: <see cref="ICompletionProvider"/>,
-/// <see cref="IHoverProvider"/>, <see cref="IDefinitionProvider"/>, <see cref="ITypeDefinitionProvider"/>, <see cref="IDeclarationProvider"/>,
-/// <see cref="IImplementationProvider"/>, <see cref="ISignatureHelpProvider"/>, <see cref="ICodeActionProvider"/>,
-/// <see cref="IDocumentSymbolProvider"/>, <see cref="IWorkspaceSymbolProvider"/>, <see cref="IReferenceProvider"/>, <see cref="IRenameProvider"/>,
-/// <see cref="IFormattingProvider"/> and <see cref="IFoldingRangeProvider"/>. Diagnostics and semantic tokens are sources, because the server
-/// pushes them (<see cref="IDiagnosticsSource"/>, <see cref="ISemanticTokensSource"/>), and <see cref="ILanguageServerCapabilitiesSource"/> publishes
-/// the advertised capabilities. The documents a host mirrors to the server arrive through <see cref="IDocumentSynchronizationTarget"/>.
+/// The provider implements each language-feature contract listed here, so a consumer of one feature depends on that feature's
+/// interface and mocks it alone: <see cref="ICompletionProvider"/>, <see cref="IHoverProvider"/>, <see cref="IDefinitionProvider"/>,
+/// <see cref="ITypeDefinitionProvider"/>, <see cref="IDeclarationProvider"/>, <see cref="IImplementationProvider"/>,
+/// <see cref="ISignatureHelpProvider"/>, <see cref="ICodeActionProvider"/>, <see cref="IDocumentSymbolProvider"/>,
+/// <see cref="IWorkspaceSymbolProvider"/>, <see cref="IReferenceProvider"/>, <see cref="IRenameProvider"/>, <see cref="IFormattingProvider"/>,
+/// <see cref="IRangeFormattingProvider"/>, <see cref="IOnTypeFormattingProvider"/> and <see cref="IFoldingRangeProvider"/>. Diagnostics and semantic
+/// tokens are sources, because the server pushes them (<see cref="IDiagnosticsSource"/>, <see cref="ISemanticTokensSource"/>),
+/// and <see cref="ILanguageServerCapabilitiesSource"/> publishes the advertised capabilities. The documents a host mirrors to the server arrive
+/// through <see cref="IDocumentSynchronizationTarget"/>.
 /// </para>
 /// <para>
 /// This list does not grow after publication, because a new base interface would add abstract members to every implementer.
@@ -54,6 +55,8 @@ public interface ILanguageServerFeatureProvider
 		IReferenceProvider,
 		IRenameProvider,
 		IFormattingProvider,
+		IRangeFormattingProvider,
+		IOnTypeFormattingProvider,
 		IFoldingRangeProvider,
 		IDiagnosticsSource,
 		ISemanticTokensSource,

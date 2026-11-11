@@ -133,7 +133,7 @@ internal sealed class SampleLanguageSession : IDisposable
 
 		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, theme, logger);
 
-		Formatting = new SampleFormatting(editor, features.Formatting, _documentUri);
+		Formatting = new SampleFormatting(editor, provider: features.Formatting, rangeProvider: features.RangeFormatting, onTypeProvider: features.OnTypeFormatting, documentUri: _documentUri);
 		Rename = new SampleRename(editor, features.Rename, _documentUri);
 	}
 
@@ -230,6 +230,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Folding?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
+		Formatting.Dispose();
 		SemanticTokens?.Dispose();
 		CodeActions?.Dispose();
 		SignatureHelp.Dispose();

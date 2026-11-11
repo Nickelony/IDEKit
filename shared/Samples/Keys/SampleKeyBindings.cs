@@ -218,6 +218,7 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.JoinLines, primary.Stroke(KeyCode.J)),
 			Descriptor(SampleCommandIds.DeleteLines, primary.Stroke(KeyCode.K, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.Format, primary.Stroke(KeyCode.F, KeyModifiers.Shift)),
+			Descriptor(SampleCommandIds.FormatSelection, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.F))),
 			Descriptor(SampleCommandIds.ConvertIndentationToSpaces),
 			Descriptor(SampleCommandIds.ConvertIndentationToTabs),
 			Descriptor(SampleCommandIds.ReindentSpaces),

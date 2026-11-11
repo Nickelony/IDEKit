@@ -10,6 +10,7 @@ namespace Nickelony.Lsp.Provider;
 
 public sealed partial class LanguageServerFeatureProvider
 	: ICompletionTriggerCharacters,
+		IOnTypeFormattingTriggerCharacters,
 		ISignatureHelpTriggerCharacters,
 		ICodeActionResolver,
 		ICodeActionCommandRunner,
@@ -130,6 +131,35 @@ public sealed partial class LanguageServerFeatureProvider
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetFormattingEditsAsync(request, cancellationToken);
 	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>documentRangeFormattingProvider</c>. The range converts to the server's line and character
+	/// positions with the line terminators the server counts.
+	/// </remarks>
+	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.Formatting.GetRangeFormattingEditsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>documentOnTypeFormattingProvider</c>. The caret offset converts to the position
+	/// the server expects, after the typed character.
+	/// </remarks>
+	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.Formatting.GetOnTypeFormattingEditsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The list is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.OnTypeFormattingTriggerCharacters"/>, so it is empty
+	/// while the provider is not available.
+	/// </remarks>
+	IReadOnlyList<string> IOnTypeFormattingTriggerCharacters.TriggerCharacters => Capabilities.OnTypeFormattingTriggerCharacters;
 
 	/// <inheritdoc/>
 	public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default)

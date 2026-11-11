@@ -25,6 +25,9 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsRename);
 		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsFormatting);
+		Assert.IsFalse(none.SupportsRangeFormatting);
+		Assert.IsFalse(none.SupportsOnTypeFormatting);
+		Assert.IsEmpty(none.OnTypeFormattingTriggerCharacters);
 		Assert.IsFalse(none.SupportsHover);
 		Assert.IsFalse(none.SupportsDefinition);
 		Assert.IsFalse(none.SupportsTypeDefinition);
@@ -69,6 +72,9 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsRename = true,
 			SupportsPrepareRename = true,
 			SupportsFormatting = true,
+			SupportsRangeFormatting = true,
+			SupportsOnTypeFormatting = true,
+			OnTypeFormattingTriggerCharacters = ["}", ";"],
 			SupportsHover = true,
 			SupportsDefinition = true,
 			SupportsTypeDefinition = true,
@@ -214,6 +220,21 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsFormatting = false,
+			},
+
+			baseline with
+			{
+				SupportsRangeFormatting = false,
+			},
+
+			baseline with
+			{
+				SupportsOnTypeFormatting = false,
+			},
+
+			baseline with
+			{
+				OnTypeFormattingTriggerCharacters = ["}"],
 			},
 
 			baseline with

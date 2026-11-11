@@ -50,6 +50,12 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("documentFormattingProvider")]
 	public SupportedCapability? DocumentFormattingProvider { get; init; }
 
+	[JsonPropertyName("documentRangeFormattingProvider")]
+	public SupportedCapability? DocumentRangeFormattingProvider { get; init; }
+
+	[JsonPropertyName("documentOnTypeFormattingProvider")]
+	public DocumentOnTypeFormattingProviderCapability? DocumentOnTypeFormattingProvider { get; init; }
+
 	[JsonPropertyName("signatureHelpProvider")]
 	public SignatureHelpProviderCapability? SignatureHelpProvider { get; init; }
 

@@ -593,6 +593,14 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
+				id: SampleCommandIds.FormatSelection,
+				caption: "Format _selection",
+				menu: "_Edit",
+				run: _edits.FormatSelectionAsync,
+				description: "Formats the selected text of a document with the range formatting of the language server, and answers the document after the change. A language server also formats the line around the caret as a trigger character is typed, such as a closing brace. A document with no language server, and an empty selection, are unavailable."
+			),
+
+			Command<DocumentArguments, ChangedDocument>(
 				id: SampleCommandIds.DuplicateLinesUp,
 				caption: "Duplicate lines _up",
 				menu: "_Edit",

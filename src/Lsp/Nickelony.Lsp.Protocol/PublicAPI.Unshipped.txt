@@ -2144,3 +2144,55 @@ const Nickelony.Lsp.Protocol.LspMethodNames.TypeDefinition = "textDocument/typeD
 
 
 
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Character.get -> string!
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Character.init -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.PositionPayload Position, out string! Character, out Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.DocumentOnTypeFormattingParams() -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.DocumentOnTypeFormattingParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position, string! Character, Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Equals(Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams other) -> bool
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Options.get -> Nickelony.Lsp.Protocol.FormattingOptionsPayload
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Options.init -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Position.get -> Nickelony.Lsp.Protocol.PositionPayload
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Position.init -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.DocumentOnTypeFormattingProviderCapability() -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.Equals(Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability other) -> bool
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.FirstTriggerCharacter.get -> string?
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.FirstTriggerCharacter.init -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.MoreTriggerCharacter.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.MoreTriggerCharacter.init -> void
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.RangePayload Range, out Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.DocumentRangeFormattingParams() -> void
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.DocumentRangeFormattingParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.RangePayload Range, Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Equals(Nickelony.Lsp.Protocol.DocumentRangeFormattingParams other) -> bool
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Options.get -> Nickelony.Lsp.Protocol.FormattingOptionsPayload
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Options.init -> void
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Range.get -> Nickelony.Lsp.Protocol.RangePayload
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Range.init -> void
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.DocumentOnTypeFormattingProvider.get -> Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.DocumentOnTypeFormattingProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.DocumentRangeFormattingProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.DocumentRangeFormattingProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.OnTypeFormatting = "textDocument/onTypeFormatting" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.RangeFormatting = "textDocument/rangeFormatting" -> string!
+override Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.GetHashCode() -> int
+static Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.operator !=(Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams left, Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams right) -> bool
+static Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.operator ==(Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams left, Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams right) -> bool
+static Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.operator !=(Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability left, Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.operator ==(Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability left, Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.operator !=(Nickelony.Lsp.Protocol.DocumentRangeFormattingParams left, Nickelony.Lsp.Protocol.DocumentRangeFormattingParams right) -> bool
+static Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.operator ==(Nickelony.Lsp.Protocol.DocumentRangeFormattingParams left, Nickelony.Lsp.Protocol.DocumentRangeFormattingParams right) -> bool
+~override Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DocumentOnTypeFormattingProviderCapability.ToString() -> string
+~override Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.ToString() -> string

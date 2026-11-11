@@ -64,6 +64,40 @@ public sealed class RequestPayloadSerializationTests
 	}
 
 	[TestMethod]
+	public void Serialize_DocumentRangeFormattingParams_UsesSpecPropertyNames()
+	{
+		JsonElement element = JsonSerializer.SerializeToElement(
+			new DocumentRangeFormattingParams(
+				new TextDocumentIdentifier("file:///workspace/test.ext"),
+				new RangePayload(new PositionPayload(1, 2), new PositionPayload(3, 4)),
+				new FormattingOptionsPayload(TabSize: 2, InsertSpaces: false)
+			)
+		);
+
+		Assert.AreEqual("file:///workspace/test.ext", element.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.AreEqual(1, element.GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+		Assert.AreEqual(4, element.GetProperty("range").GetProperty("end").GetProperty("character").GetInt32());
+		Assert.AreEqual(2, element.GetProperty("options").GetProperty("tabSize").GetInt32());
+	}
+
+	[TestMethod]
+	public void Serialize_DocumentOnTypeFormattingParams_NamesTheTypedCharacterCh()
+	{
+		JsonElement element = JsonSerializer.SerializeToElement(
+			new DocumentOnTypeFormattingParams(
+				TextDocument: new TextDocumentIdentifier("file:///workspace/test.ext"),
+				Position: new PositionPayload(5, 6),
+				Character: "}",
+				Options: new FormattingOptionsPayload(TabSize: 4, InsertSpaces: true)
+			)
+		);
+
+		Assert.AreEqual("}", element.GetProperty("ch").GetString());
+		Assert.AreEqual(6, element.GetProperty("position").GetProperty("character").GetInt32());
+		Assert.IsFalse(element.TryGetProperty("character", out _));
+	}
+
+	[TestMethod]
 	public void Serialize_FormattingOptionsPayload_LeavesTheOptionalOptionsOutWhenTheyAreNull()
 	{
 		JsonElement options = JsonSerializer.SerializeToElement(new FormattingOptionsPayload(TabSize: 4, InsertSpaces: true));

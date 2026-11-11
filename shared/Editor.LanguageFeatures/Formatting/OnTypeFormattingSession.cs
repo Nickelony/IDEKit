@@ -1,0 +1,127 @@
+using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.Toolkit.LocalPaths;
+#if AVALONIAEDIT
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
+#else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
+#endif
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
+
+#else
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
+
+#endif
+
+/// <summary>Asks an on-type formatting provider for edits whenever one of its trigger characters is typed, from attachment until disposal.</summary>
+/// <remarks>
+/// <para>
+/// A typed character reaches the session after its input applied, so the request carries the text with the character in it. One request is in flight
+/// at a time: a later trigger cancels the earlier one, and disposal cancels the one in flight. An answer to a request whose text the document left
+/// behind is dropped by <see cref="FormattingService.FormatOnTypeAsync"/>, and the answer that applies lands as one undo step.
+/// </para>
+/// <para>
+/// The session follows the document the text area showed when it was created, and a typed character after a replacement
+/// of the document asks nothing. Every member runs on the editor's thread.
+/// </para>
+/// </remarks>
+internal sealed class OnTypeFormattingSession : IDisposable
+{
+	private readonly FormattingService _service;
+	private readonly TextEditor _editor;
+	private readonly IOnTypeFormattingProvider _provider;
+	private readonly DocumentUri _documentUri;
+	private readonly Func<FormattingOptions> _optionsFactory;
+	private readonly Action<Exception>? _reportFault;
+	private readonly TextDocument? _document;
+	private readonly TypedTextSubscription _typedText;
+
+	// The request in flight, or null when none is; a later trigger and the disposal cancel it, and the request disposes its own source when it ends.
+	private CancellationTokenSource? _inFlight;
+	private bool _isDisposed;
+
+	/// <param name="service">The service that asks the provider and applies the answer.</param>
+	/// <param name="editor">The editor whose typed characters trigger the formatting.</param>
+	/// <param name="provider">The provider that answers the requests and, when it implements the interface, names the trigger characters.</param>
+	/// <param name="documentUri">The URI of the document that the provider's edits address.</param>
+	/// <param name="optionsFactory">Reads the formatting options each time a request is made.</param>
+	/// <param name="reportFault">Receives a fault the session contains, or <see langword="null"/> to drop it.</param>
+	internal OnTypeFormattingSession(
+		FormattingService service,
+		TextEditor editor,
+		IOnTypeFormattingProvider provider,
+		DocumentUri documentUri,
+		Func<FormattingOptions> optionsFactory,
+		Action<Exception>? reportFault
+	)
+	{
+		_service = service;
+		_editor = editor;
+		_provider = provider;
+		_documentUri = documentUri;
+		_optionsFactory = optionsFactory;
+		_reportFault = reportFault;
+		_document = editor.Document;
+		_typedText = new TypedTextSubscription(editor.TextArea, HandleCharacterTyped);
+	}
+
+	/// <summary>Detaches the editor and cancels the request in flight.</summary>
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+
+		_typedText.Dispose();
+		Interlocked.Exchange(ref _inFlight, null)?.Cancel();
+	}
+
+	private void HandleCharacterTyped(char character, int caretOffset)
+	{
+		if (_isDisposed || !ReferenceEquals(_editor.Document, _document))
+			return;
+
+		string typed = character.ToString();
+
+		if (_provider is not IOnTypeFormattingTriggerCharacters named || !named.TriggerCharacters.Contains(typed, StringComparer.Ordinal))
+			return;
+
+		var source = new CancellationTokenSource();
+
+		Interlocked.Exchange(ref _inFlight, source)?.Cancel();
+
+		_ = FormatAsync(typed, source);
+	}
+
+	// No caller awaits a request that a keystroke started, so a fault of the provider or of the apply step goes to the host's fault callback.
+	private async Task FormatAsync(string triggerCharacter, CancellationTokenSource source)
+	{
+		try
+		{
+			await _service
+				.FormatOnTypeAsync(editor: _editor, provider: _provider, documentUri: _documentUri, triggerCharacter, options: _optionsFactory(), cancellationToken: source.Token)
+				.ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (source.IsCancellationRequested)
+		{
+			// A later trigger or the disposal canceled the request.
+		}
+		catch (Exception exception)
+		{
+			_reportFault?.Invoke(exception);
+		}
+		finally
+		{
+			Interlocked.CompareExchange(ref _inFlight, null, source);
+			source.Dispose();
+		}
+	}
+}

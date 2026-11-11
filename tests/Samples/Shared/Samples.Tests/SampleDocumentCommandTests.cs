@@ -1,6 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
 #if AVALONIAEDIT
@@ -418,6 +419,45 @@ public sealed class SampleDocumentCommandTests
 
 				Assert.AreEqual("print(1)\nprint(2)", pane.Editor.Text);
 				Assert.AreEqual(pane.Editor.Text.Length, changed.TextLength);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task FormatSelection_WithAProviderAndASelection_FormatsOnlyTheSelectedLines()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				// Without a language server the command is unavailable.
+				pane.Editor.Text = "print(1)   \nprint(2)  \nprint(3)   ";
+				pane.Editor.Select(0, 3);
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.FormatSelection, new DocumentArguments(pane.FilePath)), "No language server formats a range");
+
+				var provider = new FakePartialFormattingProvider();
+
+				pane.Session.ReplaceLanguage(SampleLanguageFeatures.CreateLua(openDocuments: () => []) with { RangeFormatting = provider });
+
+				// Nothing selected is unavailable too.
+				pane.Editor.Select(5, 0);
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.FormatSelection, new DocumentArguments(pane.FilePath)), "Select the text");
+
+				// The selection spans the second line only.
+				pane.Editor.Select(12, 5);
+
+				ChangedDocument changed = Read<ChangedDocument>(
+					await RunAsync(workbench, SampleCommandIds.FormatSelection, new DocumentArguments(pane.FilePath))
+				);
+
+				Assert.AreEqual("print(1)   \nprint(2)\nprint(3)   ", pane.Editor.Text);
+				Assert.AreEqual(pane.Editor.Text.Length, changed.TextLength);
+				Assert.AreEqual(new TextRange(12, 5), provider.LastRangeRequest?.Range);
 			}
 		);
 	}

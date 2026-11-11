@@ -144,7 +144,7 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 - **Folding**: `IFoldingRangeProvider`.
 - **Workspace symbols**: `IWorkspaceSymbolProvider` and `IWorkspaceSymbolResolver`.
 - **Semantic tokens**: `ISemanticTokensSource` with the `SemanticToken` payload.
-- **Rename and formatting**: `IRenameProvider` and `IFormattingProvider`.
+- **Rename and formatting**: `IRenameProvider`, `IFormattingProvider`, `IRangeFormattingProvider` and `IOnTypeFormattingProvider`.
 
 ### `Nickelony.CodeKit.LanguageFeatures.Controllers` (Text + Editor + LanguageFeatures + Toolkit packages + logging)
 

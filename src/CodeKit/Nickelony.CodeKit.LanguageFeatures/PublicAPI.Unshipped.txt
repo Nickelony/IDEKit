@@ -295,6 +295,29 @@ Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.FormattingReques
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.Options.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
 Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider
 Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider.GetFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider
+Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider.GetOnTypeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters
+Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IRangeFormattingProvider
+Nickelony.CodeKit.LanguageFeatures.Formatting.IRangeFormattingProvider.GetRangeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest!
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.CaretOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.OnTypeFormattingRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset, string! triggerCharacter, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options) -> void
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.Options.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.TriggerCharacter.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest!
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.Options.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.RangeFormattingRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Text.TextRange range, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options) -> void
 Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation
 Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation!
 Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation.Content.get -> Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent!
@@ -627,6 +650,12 @@ override Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.ToStrin
 override Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation.ToString() -> string!
@@ -780,6 +809,10 @@ static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.operator 
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation.operator !=(Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation? left, Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation.operator ==(Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation? left, Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Hover.HoverRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Hover.HoverRequest? left, Nickelony.CodeKit.LanguageFeatures.Hover.HoverRequest? right) -> bool

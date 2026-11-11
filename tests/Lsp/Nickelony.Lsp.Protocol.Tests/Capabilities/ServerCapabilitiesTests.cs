@@ -16,6 +16,8 @@ public sealed class ServerCapabilitiesTests
 			  "completionProvider": { "resolveProvider": true, "triggerCharacters": ["."] },
 			  "hoverProvider": true,
 			  "definitionProvider": { "workDoneProgress": true },
+			  "documentRangeFormattingProvider": true,
+			  "documentOnTypeFormattingProvider": { "firstTriggerCharacter": "}", "moreTriggerCharacter": [";", "\n"] },
 			  "typeDefinitionProvider": true,
 			  "declarationProvider": { "workDoneProgress": true },
 			  "implementationProvider": { "documentSelector": null },
@@ -37,6 +39,9 @@ public sealed class ServerCapabilitiesTests
 		Assert.IsTrue(capabilities.CompletionProvider?.ResolveProvider);
 		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
 		Assert.IsTrue(capabilities.DefinitionProvider?.IsSupported);
+		Assert.IsTrue(capabilities.DocumentRangeFormattingProvider?.IsSupported);
+		Assert.AreEqual("}", capabilities.DocumentOnTypeFormattingProvider?.FirstTriggerCharacter);
+		Assert.AreSequenceEqual([";", "\n"], capabilities.DocumentOnTypeFormattingProvider?.MoreTriggerCharacter);
 		Assert.IsTrue(capabilities.TypeDefinitionProvider?.IsSupported);
 		Assert.IsTrue(capabilities.DeclarationProvider?.IsSupported);
 		Assert.IsTrue(capabilities.ImplementationProvider?.IsSupported);
@@ -51,6 +56,18 @@ public sealed class ServerCapabilitiesTests
 		Assert.AreSequenceEqual(["function"], capabilities.SemanticTokensProvider?.Legend?.TokenTypes);
 		Assert.AreSequenceEqual(["declaration"], capabilities.SemanticTokensProvider?.Legend?.TokenModifiers);
 		Assert.IsTrue(capabilities.DiagnosticProvider?.IsSupported);
+	}
+
+	[TestMethod]
+	public void Deserialize_AnOnTypeFormattingProvider_SkipsAMalformedFurtherTriggerCharacter()
+	{
+		DocumentOnTypeFormattingProviderCapability capability = WireJsonTestHelpers.Deserialize<DocumentOnTypeFormattingProviderCapability>(
+			"""{ "firstTriggerCharacter": "}", "moreTriggerCharacter": [";", 7, null, "\n"] }"""
+		);
+
+		Assert.AreEqual("}", capability.FirstTriggerCharacter);
+		Assert.AreSequenceEqual([";", "\n"], capability.MoreTriggerCharacter);
+		Assert.IsNull(WireJsonTestHelpers.Deserialize<DocumentOnTypeFormattingProviderCapability>("""{ "firstTriggerCharacter": "}" }""").MoreTriggerCharacter);
 	}
 
 	[TestMethod]

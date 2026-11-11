@@ -72,6 +72,8 @@ public static class LspMethodNames
 	public const string WorkspaceSymbol = "workspace/symbol";
 	public const string WorkspaceSymbolResolve = "workspaceSymbol/resolve";
 	public const string Formatting = "textDocument/formatting";
+	public const string RangeFormatting = "textDocument/rangeFormatting";
+	public const string OnTypeFormatting = "textDocument/onTypeFormatting";
 	public const string Hover = "textDocument/hover";
 	public const string Definition = "textDocument/definition";
 	public const string TypeDefinition = "textDocument/typeDefinition";

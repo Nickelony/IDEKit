@@ -66,6 +66,22 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.RangeFormatting,
+			ClientGroup: "textDocument",
+			ClientCapability: "rangeFormatting",
+			ServerProperty: "documentRangeFormattingProvider",
+			Overlay: static (target, overlay) => target with { DocumentRangeFormattingProvider = overlay.DocumentRangeFormattingProvider }
+		),
+
+		new(
+			Method: LspMethodNames.OnTypeFormatting,
+			ClientGroup: "textDocument",
+			ClientCapability: "onTypeFormatting",
+			ServerProperty: "documentOnTypeFormattingProvider",
+			Overlay: static (target, overlay) => target with { DocumentOnTypeFormattingProvider = overlay.DocumentOnTypeFormattingProvider }
+		),
+
+		new(
 			Method: LspMethodNames.TypeDefinition,
 			ClientGroup: "textDocument",
 			ClientCapability: "typeDefinition",

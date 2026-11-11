@@ -146,6 +146,20 @@ them as one batch, and hands the batch to `IDocumentFormatterService.ApplyEdits`
 `FormattingOutcome` instead of throwing, and an edit the user makes while the provider works makes the
 outcome `Stale`, so the answer never overwrites it. A token canceled before the edits are applied makes it `Canceled`.
 
+The same service formats a part of the document. `FormatRangeAsync` asks an `IRangeFormattingProvider` to format a
+`TextRange`, and `FormatOnTypeAsync` asks an `IOnTypeFormattingProvider` to format around the caret after a character
+was typed. Both apply the answer with the rules above, so the answer to an earlier keystroke is dropped as `Stale`
+once the document moved on.
+
+`AttachOnTypeFormatting` requests the on-type formatting for the editor until the returned subscription is disposed:
+
+- The characters come from a provider that implements `IOnTypeFormattingTriggerCharacters`, and a provider without it
+  triggers on nothing. `LanguageServerFeatureProvider` implements it from the negotiated `documentOnTypeFormattingProvider`
+  capability, which is the first trigger character followed by the further ones.
+- A later trigger cancels the request of the earlier one, and disposal cancels the one in flight.
+- A fault of the provider goes to the optional `reportFault` callback, because no caller awaits a request that a
+  keystroke started.
+
 A line handle passed to the line operations is resolved against the editor's document first, so a
 deleted line or a line from another document fails fast instead of editing an unrelated range.
 

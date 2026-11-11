@@ -247,9 +247,12 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				SupportsDocumentSymbols = negotiated.SupportsDocumentSymbols,
 				SupportsWorkspaceSymbols = negotiated.SupportsWorkspaceSymbols,
 				SupportsFormatting = negotiated.SupportsFormatting,
+				SupportsRangeFormatting = negotiated.SupportsRangeFormatting,
+				SupportsOnTypeFormatting = negotiated.SupportsOnTypeFormatting,
 				SupportsFoldingRanges = negotiated.SupportsFoldingRanges,
 				SupportsSemanticTokens = negotiated.SupportsSemanticTokensFull,
 				CompletionTriggerCharacters = negotiated.CompletionTriggerCharacters,
+				OnTypeFormattingTriggerCharacters = negotiated.OnTypeFormattingTriggerCharacters,
 				SignatureHelpTriggerCharacters = negotiated.SignatureHelpTriggerCharacters,
 				SignatureHelpRetriggerCharacters = negotiated.SignatureHelpRetriggerCharacters,
 			};

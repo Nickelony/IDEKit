@@ -43,6 +43,8 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Co
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Equals(Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? other) -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.LanguageServerFeatureProviderCapabilities() -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.OnTypeFormattingTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.OnTypeFormattingTriggerCharacters.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SignatureHelpTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -65,8 +67,12 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsHover.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsImplementation.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsImplementation.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsOnTypeFormatting.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsOnTypeFormatting.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsPrepareRename.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsPrepareRename.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsRangeFormatting.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsRangeFormatting.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsReferences.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsReferences.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsRename.get -> bool

@@ -24,6 +24,8 @@ namespace Nickelony.Samples;
 /// <param name="DiagnosticsSource">Publishes diagnostics, or <see langword="null"/> when the implementation answers requests instead.</param>
 /// <param name="SemanticTokens">Publishes semantic tokens.</param>
 /// <param name="Formatting">Answers formatting requests.</param>
+/// <param name="RangeFormatting">Answers range formatting requests.</param>
+/// <param name="OnTypeFormatting">Answers on-type formatting requests, and names the characters that trigger them when it can.</param>
 /// <param name="Rename">Answers rename requests.</param>
 /// <param name="Definitions">Answers definition requests.</param>
 /// <param name="TypeDefinitions">Answers type definition requests.</param>
@@ -41,6 +43,8 @@ internal sealed record SampleLanguageFeatures(
 	IDiagnosticsSource? DiagnosticsSource = null,
 	ISemanticTokensSource? SemanticTokens = null,
 	IFormattingProvider? Formatting = null,
+	IRangeFormattingProvider? RangeFormatting = null,
+	IOnTypeFormattingProvider? OnTypeFormatting = null,
 	IRenameProvider? Rename = null,
 	IDefinitionProvider? Definitions = null,
 	ITypeDefinitionProvider? TypeDefinitions = null,
@@ -93,6 +97,8 @@ internal sealed record SampleLanguageFeatures(
 			DiagnosticsSource: server,
 			SemanticTokens: server,
 			Formatting: server,
+			RangeFormatting: server,
+			OnTypeFormatting: server,
 			Rename: server,
 			Definitions: server,
 			TypeDefinitions: server,

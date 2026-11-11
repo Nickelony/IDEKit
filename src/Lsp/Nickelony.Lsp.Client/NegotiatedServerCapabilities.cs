@@ -132,6 +132,17 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/formatting</c>.</summary>
 	public bool SupportsFormatting { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/rangeFormatting</c>.</summary>
+	public bool SupportsRangeFormatting { get; init; }
+
+	/// <summary>Indicates whether the server supports <c>textDocument/onTypeFormatting</c>.</summary>
+	public bool SupportsOnTypeFormatting { get; init; }
+
+	/// <summary>
+	/// The characters that trigger <c>textDocument/onTypeFormatting</c> when they are typed, or an empty list when the server names none.
+	/// </summary>
+	public IReadOnlyList<string> OnTypeFormattingTriggerCharacters { get; init; } = [];
+
 	/// <summary>Indicates whether the server supports <c>textDocument/hover</c>.</summary>
 	public bool SupportsHover { get; init; }
 
@@ -233,6 +244,9 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
+			&& SupportsRangeFormatting == other.SupportsRangeFormatting
+			&& SupportsOnTypeFormatting == other.SupportsOnTypeFormatting
+			&& OnTypeFormattingTriggerCharacters.SequenceEqual(other.OnTypeFormattingTriggerCharacters)
 			&& SupportsHover == other.SupportsHover
 			&& SupportsDefinition == other.SupportsDefinition
 			&& SupportsTypeDefinition == other.SupportsTypeDefinition
@@ -286,6 +300,11 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);
+		hash.Add(SupportsRangeFormatting);
+		hash.Add(SupportsOnTypeFormatting);
+
+		AddItems(ref hash, OnTypeFormattingTriggerCharacters);
+
 		hash.Add(SupportsHover);
 		hash.Add(SupportsDefinition);
 		hash.Add(SupportsTypeDefinition);

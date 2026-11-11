@@ -192,6 +192,12 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsFormatting { get; set; }
 
+	public bool SupportsRangeFormatting { get; set; }
+
+	public bool SupportsOnTypeFormatting { get; set; }
+
+	public IReadOnlyList<string> OnTypeFormattingTriggerCharacters { get; set; } = [];
+
 	public bool SupportsHover { get; set; }
 
 	public bool SupportsDefinition { get; set; }
@@ -250,6 +256,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsRename = SupportsRename,
 			SupportsPrepareRename = SupportsPrepareRename,
 			SupportsFormatting = SupportsFormatting,
+			SupportsRangeFormatting = SupportsRangeFormatting,
+			SupportsOnTypeFormatting = SupportsOnTypeFormatting,
+			OnTypeFormattingTriggerCharacters = OnTypeFormattingTriggerCharacters,
 			SupportsHover = SupportsHover,
 			SupportsDefinition = SupportsDefinition,
 			SupportsTypeDefinition = SupportsTypeDefinition,
@@ -480,6 +489,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsRename = false;
 		SupportsPrepareRename = false;
 		SupportsFormatting = false;
+		SupportsRangeFormatting = false;
+		SupportsOnTypeFormatting = false;
+		OnTypeFormattingTriggerCharacters = [];
 		SupportsHover = false;
 		SupportsDefinition = false;
 		SupportsTypeDefinition = false;

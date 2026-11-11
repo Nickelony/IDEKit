@@ -73,6 +73,17 @@ internal static class NegotiatedServerCapabilitiesConversion
 		return negotiated;
 	}
 
+	// The first trigger character comes first, then the further ones; an empty or repeated entry is left out.
+	private static IReadOnlyList<string> ReadOnTypeFormattingTriggerCharacters(DocumentOnTypeFormattingProviderCapability? capability)
+	{
+		if (capability is not { } provider || string.IsNullOrEmpty(provider.FirstTriggerCharacter))
+			return s_emptyCapabilityList;
+
+		IEnumerable<string> characters = new[] { provider.FirstTriggerCharacter }.Concat(provider.MoreTriggerCharacter ?? []);
+
+		return Array.AsReadOnly(characters.Where(static character => !string.IsNullOrEmpty(character)).Distinct(StringComparer.Ordinal).ToArray());
+	}
+
 	/// <summary>Reads the filters of each file operation the server stated.</summary>
 	/// <param name="fileOperations">The file operations of the server, or <see langword="null"/> when it stated none.</param>
 	/// <returns>The filters, with an empty list for an operation the server did not state or stated without a filter.</returns>
@@ -149,6 +160,9 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsRename = capabilities.RenameProvider?.IsSupported == true,
 			SupportsPrepareRename = capabilities.RenameProvider is { IsSupported: true, PrepareProvider: true },
 			SupportsFormatting = capabilities.DocumentFormattingProvider?.IsSupported == true,
+			SupportsRangeFormatting = capabilities.DocumentRangeFormattingProvider?.IsSupported == true,
+			SupportsOnTypeFormatting = capabilities.DocumentOnTypeFormattingProvider is { FirstTriggerCharacter.Length: > 0 },
+			OnTypeFormattingTriggerCharacters = ReadOnTypeFormattingTriggerCharacters(capabilities.DocumentOnTypeFormattingProvider),
 			SupportsHover = capabilities.HoverProvider?.IsSupported == true,
 			SupportsDefinition = capabilities.DefinitionProvider?.IsSupported == true,
 			SupportsTypeDefinition = capabilities.TypeDefinitionProvider?.IsSupported == true,

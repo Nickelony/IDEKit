@@ -170,6 +170,44 @@ public static class LanguageServerClientExtensions
 			.ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the range and the formatting options.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edits that format the range, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<TextEditPayload>?> RequestRangeFormattingAsync(
+		this ILanguageServerClient client,
+		DocumentRangeFormattingParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<TextEditPayload[]?>(LspMethodNames.RangeFormatting, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>textDocument/onTypeFormatting</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the caret position, the typed character and the formatting options.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edits that format around the caret, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<TextEditPayload>?> RequestOnTypeFormattingAsync(
+		this ILanguageServerClient client,
+		DocumentOnTypeFormattingParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<TextEditPayload[]?>(LspMethodNames.OnTypeFormatting, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
 	/// <summary>Sends <c>textDocument/willSaveWaitUntil</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document that is about to be saved and the reason.</param>

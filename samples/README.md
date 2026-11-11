@@ -68,6 +68,7 @@ Each folder below is under [`shared/Samples`](https://github.com/Nickelony/Toolk
 | Folding the sections of a Markdown file from a provider of the sample's own | Open `README.md`, rest the pointer on the margin and click the chevron beside a heading | [`Folding/MarkdownHeadingFoldingProvider`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Folding/MarkdownHeadingFoldingProvider.cs) | `IFoldingRangeProvider`, `FoldingRange` |
 | Rename across documents, open or not | Open `lib/util.lua`, put the caret on `shout` of `function util.shout`, and choose **Edit > Rename symbol**; the call in `sample.lua` follows and the qualifier stays | `Rename`, `Documents` | `IRenameProvider`, `WorkspaceEditApplier` |
 | Formatting through a provider | Choose **Edit > Format document** with the Lua server running | `Formatting` | `FormattingService` |
+| Formatting a selection, and the line around the caret as a trigger character is typed | With the Lua server running, select two lines and choose **Edit > Format selection** (Ctrl+K Ctrl+F); type a character the server names, such as a newline, and read the status line | `Formatting` | `FormattingService.FormatRangeAsync`, `FormattingService.AttachOnTypeFormatting`, `IOnTypeFormattingTriggerCharacters` |
 
 A language server answers the same features through one provider; see
 [`SampleLanguageFeatures.FromServer`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguageFeatures.cs).

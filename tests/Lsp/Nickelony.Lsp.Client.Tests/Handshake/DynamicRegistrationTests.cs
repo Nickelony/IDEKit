@@ -55,6 +55,34 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_PartialFormatting_ReachesItsFlagsAndTriggerCharacters()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsTrue(
+			state.TryRegisterCapabilities(
+				1,
+
+				[
+					Registration("1", "textDocument/rangeFormatting"),
+					Registration("2", "textDocument/onTypeFormatting", """{ "firstTriggerCharacter": "}", "moreTriggerCharacter": [";"] }"""),
+				]
+			)
+		);
+
+		Assert.IsTrue(state.Capabilities.SupportsRangeFormatting);
+		Assert.IsTrue(state.Capabilities.SupportsOnTypeFormatting);
+		Assert.AreSequenceEqual(["}", ";"], [.. state.Capabilities.OnTypeFormattingTriggerCharacters]);
+		Assert.IsFalse(state.Capabilities.SupportsFormatting);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1", "2"]));
+
+		Assert.IsFalse(state.Capabilities.SupportsRangeFormatting);
+		Assert.IsFalse(state.Capabilities.SupportsOnTypeFormatting);
+		Assert.IsEmpty(state.Capabilities.OnTypeFormattingTriggerCharacters);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_AFlagCapability_ReachesTheNegotiatedCapabilities()
 	{
 		ConnectionState state = ReadyState();

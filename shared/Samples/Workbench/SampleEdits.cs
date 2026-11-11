@@ -164,6 +164,36 @@ internal sealed class SampleEdits
 		return refusal is null ? await PublishChangeAsync(pane) : throw new CommandUnavailableException(refusal);
 	}
 
+	/// <summary>Formats the selection of a document with the range formatting provider of its language.</summary>
+	/// <exception cref="CommandUnavailableException">
+	/// The language has no range formatting provider, nothing is selected, or the formatting applied no edit because something went wrong.
+	/// </exception>
+	internal async Task<ChangedDocument> FormatSelectionAsync(DocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+		SampleFormatting formatting = pane.Session.Language.Formatting;
+
+		if (!formatting.CanFormatSelection)
+			throw new CommandUnavailableException($"No language server formats a range of {pane.Title}.");
+
+		if (pane.Editor.SelectionLength == 0)
+			throw new CommandUnavailableException($"Select the text of {pane.Title} to format first.");
+
+		FormattingOutcome outcome = await formatting.FormatSelectionAsync();
+
+		_statusBar.Report($"Format selection: {outcome}");
+
+		string? refusal = outcome switch
+		{
+			FormattingOutcome.Applied or FormattingOutcome.NothingToApply => null,
+			FormattingOutcome.Stale => $"{pane.Title} changed while it was formatted, so no edit was applied. Run the command again.",
+			FormattingOutcome.Rejected => $"The edits of the formatter for {pane.Title} cannot be applied together, so none was applied.",
+			_ => $"The formatting of {pane.Title} ended as {outcome}, so no edit was applied.",
+		};
+
+		return refusal is null ? await PublishChangeAsync(pane) : throw new CommandUnavailableException(refusal);
+	}
+
 	internal async Task<ChangedDocument> ChangeIndentationAsync(
 		DocumentArguments arguments,
 		Func<SampleEditingFeatures, bool> change,

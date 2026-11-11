@@ -855,6 +855,9 @@ public sealed class LanguageServerFeatureProviderTests
 			SupportsTypeDefinition = true,
 			SupportsDeclaration = true,
 			SupportsImplementation = true,
+			SupportsRangeFormatting = true,
+			SupportsOnTypeFormatting = true,
+			OnTypeFormattingTriggerCharacters = ["}", "\n"],
 			SupportsSignatureHelp = true,
 		};
 
@@ -873,6 +876,9 @@ public sealed class LanguageServerFeatureProviderTests
 				SupportsTypeDefinition = true,
 				SupportsDeclaration = true,
 				SupportsImplementation = true,
+				SupportsRangeFormatting = true,
+				SupportsOnTypeFormatting = true,
+				OnTypeFormattingTriggerCharacters = ["}", "\n"],
 				SupportsSignatureHelp = true,
 				SupportsReferences = true,
 				SupportsRename = true,

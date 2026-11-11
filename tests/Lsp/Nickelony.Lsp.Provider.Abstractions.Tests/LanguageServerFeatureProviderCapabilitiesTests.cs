@@ -19,6 +19,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsDocumentSymbols = true,
 		SupportsWorkspaceSymbols = true,
 		SupportsFormatting = true,
+		SupportsRangeFormatting = true,
+		SupportsOnTypeFormatting = true,
 		SupportsFoldingRanges = true,
 		SupportsSemanticTokens = true,
 	};
@@ -42,6 +44,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsDocumentSymbols);
 		Assert.IsFalse(none.SupportsWorkspaceSymbols);
 		Assert.IsFalse(none.SupportsFormatting);
+		Assert.IsFalse(none.SupportsRangeFormatting);
+		Assert.IsFalse(none.SupportsOnTypeFormatting);
+		Assert.IsEmpty(none.OnTypeFormattingTriggerCharacters);
 		Assert.IsFalse(none.SupportsFoldingRanges);
 		Assert.IsFalse(none.SupportsSemanticTokens);
 	}
@@ -85,6 +90,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentSymbols = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsWorkspaceSymbols = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsFormatting = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsRangeFormatting = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsOnTypeFormatting = false });
+		Assert.AreNotEqual(s_everything, s_everything with { OnTypeFormattingTriggerCharacters = ["}"] });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsFoldingRanges = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsSemanticTokens = false });
 		Assert.AreNotEqual(s_everything, LanguageServerFeatureProviderCapabilities.None);
@@ -135,6 +143,8 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsDocumentSymbols = true,
 			SupportsWorkspaceSymbols = true,
 			SupportsFormatting = true,
+			SupportsRangeFormatting = true,
+			SupportsOnTypeFormatting = true,
 			SupportsFoldingRanges = true,
 			SupportsSemanticTokens = true,
 			CompletionTriggerCharacters = [".", ":"],

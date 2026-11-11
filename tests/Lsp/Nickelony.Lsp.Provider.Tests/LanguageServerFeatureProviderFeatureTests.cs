@@ -1,9 +1,11 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -31,6 +33,8 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsReferences = true,
 			SupportsRename = true,
 			SupportsFormatting = true,
+			SupportsRangeFormatting = true,
+			SupportsOnTypeFormatting = true,
 			SupportsDocumentSymbols = true,
 			SupportsCodeActions = true,
 		};
@@ -148,6 +152,34 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	}
 
 	[TestMethod]
+	public async Task GetRangeFormattingEditsAsync_SendsARangeFormattingRequest()
+	{
+		var request = new RangeFormattingRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, range: new TextRange(0, 5), options: FormattingOptions.Default);
+		await AssertReachesTheServerAsync(provider => provider.GetRangeFormattingEditsAsync(request), LspMethodNames.RangeFormatting);
+	}
+
+	[TestMethod]
+	public async Task GetOnTypeFormattingEditsAsync_SendsAnOnTypeFormattingRequest()
+	{
+		var request = new OnTypeFormattingRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, caretOffset: 5, triggerCharacter: "}", options: FormattingOptions.Default);
+		await AssertReachesTheServerAsync(provider => provider.GetOnTypeFormattingEditsAsync(request), LspMethodNames.OnTypeFormatting);
+	}
+
+	[TestMethod]
+	public async Task TheOnTypeTriggerCharacters_AreTheNegotiatedOnesWhileTheProviderIsAvailable()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = ["}", "\n"] };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		Assert.IsEmpty(((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters);
+
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TimeSpan.FromSeconds(10)));
+
+		Assert.AreSequenceEqual(["}", "\n"], [.. ((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters]);
+	}
+
+	[TestMethod]
 	public async Task GetFormattingEditsAsync_SendsAFormattingRequest()
 	{
 		var request = new FormattingRequest(TestDocumentUris.Of(s_filePath), Content, new FormattingOptions { TabSize = 4, InsertSpaces = true });
@@ -192,6 +224,8 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRangeFormattingEditsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetOnTypeFormattingEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetSignatureHelpAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentSymbolsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetCodeActionsAsync(null!));

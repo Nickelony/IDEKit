@@ -27,6 +27,7 @@ internal static class SampleCommandIds
 	internal const string JoinLines = "edit.joinLines";
 	internal const string DeleteLines = "edit.deleteLines";
 	internal const string Format = "edit.format";
+	internal const string FormatSelection = "edit.formatSelection";
 	internal const string ConvertIndentationToSpaces = "edit.convertIndentationToSpaces";
 	internal const string ConvertIndentationToTabs = "edit.convertIndentationToTabs";
 	internal const string ReindentSpaces = "edit.reindentSpaces";

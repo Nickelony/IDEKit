@@ -34,6 +34,8 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(IReferenceProvider)],
 			[typeof(IRenameProvider)],
 			[typeof(IFormattingProvider)],
+			[typeof(IRangeFormattingProvider)],
+			[typeof(IOnTypeFormattingProvider)],
 			[typeof(IFoldingRangeProvider)],
 			[typeof(IDiagnosticsSource)],
 			[typeof(ISemanticTokensSource)],
@@ -76,6 +78,8 @@ public sealed class LanguageServerFeatureProviderContractTests
 		IReferenceProvider references = provider;
 		IRenameProvider rename = provider;
 		IFormattingProvider formatting = provider;
+		IRangeFormattingProvider rangeFormatting = provider;
+		IOnTypeFormattingProvider onTypeFormatting = provider;
 		IFoldingRangeProvider folding = provider;
 		IDiagnosticsSource diagnostics = provider;
 		ISemanticTokensSource semanticTokens = provider;
@@ -95,6 +99,8 @@ public sealed class LanguageServerFeatureProviderContractTests
 			references,
 			rename,
 			formatting,
+			rangeFormatting,
+			onTypeFormatting,
 			folding,
 			diagnostics,
 			semanticTokens,

@@ -737,18 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-44 - Range and on-type formatting
-**P2 · feature**
-
-The provider formats whole documents only. `textDocument/rangeFormatting` formats a selection, and
-`textDocument/onTypeFormatting` answers a trigger character the server names, such as `}` or a newline, with edits around
-the caret. Both return text edits that the whole-document path already applies. On-type formatting runs on a keystroke,
-so its edits must land as one undo step after the character and be dropped when the document moved on. Additive: new
-members of the formatting contract or a sibling interface, and an init-only capability flag.
-
-Done when a host formats a selection, and a test shows an on-type answer applied after its trigger and a stale one
-dropped.
-
 ### INTEL-45 - Document highlights
 **P2 · feature**
 

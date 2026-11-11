@@ -73,6 +73,12 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises document formatting.</summary>
 	public bool SupportsFormatting { get; init; }
 
+	/// <summary>Indicates whether the server advertises formatting of a range.</summary>
+	public bool SupportsRangeFormatting { get; init; }
+
+	/// <summary>Indicates whether the server advertises formatting as a character is typed.</summary>
+	public bool SupportsOnTypeFormatting { get; init; }
+
 	/// <summary>Indicates whether the server advertises folding ranges.</summary>
 	public bool SupportsFoldingRanges { get; init; }
 
@@ -81,6 +87,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 
 	/// <summary>The characters that the server opens completion on when they are typed.</summary>
 	public IReadOnlyList<string> CompletionTriggerCharacters { get; init; } = [];
+
+	/// <summary>The characters that the server formats on when they are typed.</summary>
+	public IReadOnlyList<string> OnTypeFormattingTriggerCharacters { get; init; } = [];
 
 	/// <summary>The characters that the server opens signature help on when they are typed.</summary>
 	public IReadOnlyList<string> SignatureHelpTriggerCharacters { get; init; } = [];
@@ -115,9 +124,12 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsDocumentSymbols == other.SupportsDocumentSymbols
 			&& SupportsWorkspaceSymbols == other.SupportsWorkspaceSymbols
 			&& SupportsFormatting == other.SupportsFormatting
+			&& SupportsRangeFormatting == other.SupportsRangeFormatting
+			&& SupportsOnTypeFormatting == other.SupportsOnTypeFormatting
 			&& SupportsFoldingRanges == other.SupportsFoldingRanges
 			&& SupportsSemanticTokens == other.SupportsSemanticTokens
 			&& CompletionTriggerCharacters.SequenceEqual(other.CompletionTriggerCharacters)
+			&& OnTypeFormattingTriggerCharacters.SequenceEqual(other.OnTypeFormattingTriggerCharacters)
 			&& SignatureHelpTriggerCharacters.SequenceEqual(other.SignatureHelpTriggerCharacters)
 			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters);
 	}
@@ -141,10 +153,13 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsDocumentSymbols);
 		hash.Add(SupportsWorkspaceSymbols);
 		hash.Add(SupportsFormatting);
+		hash.Add(SupportsRangeFormatting);
+		hash.Add(SupportsOnTypeFormatting);
 		hash.Add(SupportsFoldingRanges);
 		hash.Add(SupportsSemanticTokens);
 
 		AddItems(ref hash, CompletionTriggerCharacters);
+		AddItems(ref hash, OnTypeFormattingTriggerCharacters);
 		AddItems(ref hash, SignatureHelpTriggerCharacters);
 		AddItems(ref hash, SignatureHelpRetriggerCharacters);
 

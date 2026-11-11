@@ -246,6 +246,8 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 				  "textDocumentSync": 2,
 				  "hoverProvider": true,
 				  "definitionProvider": true,
+				  "documentRangeFormattingProvider": true,
+				  "documentOnTypeFormattingProvider": { "firstTriggerCharacter": "}", "moreTriggerCharacter": [";", "}", ""] },
 				  "typeDefinitionProvider": true,
 				  "declarationProvider": true,
 				  "implementationProvider": true,
@@ -269,6 +271,9 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsFoldingRanges);
 		Assert.IsTrue(negotiated.SupportsHover);
 		Assert.IsTrue(negotiated.SupportsDefinition);
+		Assert.IsTrue(negotiated.SupportsRangeFormatting);
+		Assert.IsTrue(negotiated.SupportsOnTypeFormatting);
+		Assert.AreSequenceEqual(["}", ";"], [.. negotiated.OnTypeFormattingTriggerCharacters]);
 		Assert.IsTrue(negotiated.SupportsTypeDefinition);
 		Assert.IsTrue(negotiated.SupportsDeclaration);
 		Assert.IsTrue(negotiated.SupportsImplementation);

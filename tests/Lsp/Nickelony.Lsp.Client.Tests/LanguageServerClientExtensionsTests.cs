@@ -72,6 +72,22 @@ public sealed class LanguageServerClientExtensionsTests
 			),
 
 			(
+				"range formatting",
+				LspMethodNames.RangeFormatting,
+				new DocumentRangeFormattingParams(s_document, s_range, new FormattingOptionsPayload(4, true)),
+				(c, t) => c.RequestRangeFormattingAsync(new DocumentRangeFormattingParams(s_document, s_range, new FormattingOptionsPayload(4, true)), t)
+			),
+
+			(
+				"on-type formatting",
+				LspMethodNames.OnTypeFormatting,
+				new DocumentOnTypeFormattingParams(TextDocument: s_document, Position: s_position, Character: "}", Options: new FormattingOptionsPayload(4, true)),
+
+				(c, t) =>
+					c.RequestOnTypeFormattingAsync(new DocumentOnTypeFormattingParams(TextDocument: s_document, Position: s_position, Character: "}", Options: new FormattingOptionsPayload(4, true)), t)
+			),
+
+			(
 				"hover",
 				LspMethodNames.Hover,
 				new TextDocumentPositionParams(s_document, s_position),
@@ -83,6 +99,27 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.Definition,
 				new TextDocumentPositionParams(s_document, s_position),
 				(c, t) => c.RequestDefinitionAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"type definition",
+				LspMethodNames.TypeDefinition,
+				new TextDocumentPositionParams(s_document, s_position),
+				(c, t) => c.RequestTypeDefinitionAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"declaration",
+				LspMethodNames.Declaration,
+				new TextDocumentPositionParams(s_document, s_position),
+				(c, t) => c.RequestDeclarationAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"implementation",
+				LspMethodNames.Implementation,
+				new TextDocumentPositionParams(s_document, s_position),
+				(c, t) => c.RequestImplementationAsync(new TextDocumentPositionParams(s_document, s_position), t)
 			),
 
 			(
