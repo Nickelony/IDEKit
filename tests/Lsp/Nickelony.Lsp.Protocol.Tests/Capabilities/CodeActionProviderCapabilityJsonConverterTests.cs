@@ -24,6 +24,35 @@ public sealed class CodeActionProviderCapabilityJsonConverterTests
 	}
 
 	[TestMethod]
+	public void Read_ReportsTheCodeActionKindsInTheirOrder()
+	{
+		CodeActionProviderCapability capability = WireJsonTestHelpers.Deserialize<CodeActionProviderCapability>(
+			"""{ "resolveProvider": true, "codeActionKinds": ["quickfix", "refactor.extract"] }"""
+		);
+
+		Assert.IsNotNull(capability.CodeActionKinds);
+		Assert.AreSequenceEqual(["quickfix", "refactor.extract"], capability.CodeActionKinds);
+	}
+
+	[TestMethod]
+	public void Read_SkipsAKindThatIsNotAString()
+	{
+		CodeActionProviderCapability capability = WireJsonTestHelpers.Deserialize<CodeActionProviderCapability>(
+			"""{ "codeActionKinds": ["quickfix", 5, null, "source"] }"""
+		);
+
+		Assert.IsNotNull(capability.CodeActionKinds);
+		Assert.AreSequenceEqual(["quickfix", "source"], capability.CodeActionKinds);
+	}
+
+	[TestMethod]
+	[DataRow("true")]
+	[DataRow("{}")]
+	[DataRow("""{ "codeActionKinds": "quickfix" }""")]
+	public void Read_WithoutAKindArray_ReportsNoKinds(string json) =>
+		Assert.IsNull(WireJsonTestHelpers.Deserialize<CodeActionProviderCapability>(json).CodeActionKinds);
+
+	[TestMethod]
 	[DataRow(true, "true")]
 	[DataRow(false, "false")]
 	public void Write_NormalizesTheCapabilityToABoolean(bool isSupported, string expectedJson) =>
@@ -36,7 +65,9 @@ public sealed class CodeActionProviderCapabilityJsonConverterTests
 			"""{ "codeActionProvider": { "resolveProvider": true, "codeActionKinds": ["refactor"] }, "hoverProvider": true }"""
 		);
 
-		Assert.AreEqual(new CodeActionProviderCapability(IsSupported: true, ResolveProvider: true), capabilities.CodeActionProvider);
+		Assert.AreEqual(true, capabilities.CodeActionProvider?.IsSupported);
+		Assert.AreEqual(true, capabilities.CodeActionProvider?.ResolveProvider);
+		Assert.AreSequenceEqual(["refactor"], capabilities.CodeActionProvider?.CodeActionKinds ?? []);
 		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
 	}
 }

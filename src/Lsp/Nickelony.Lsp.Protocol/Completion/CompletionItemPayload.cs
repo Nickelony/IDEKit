@@ -11,6 +11,11 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Label { get; init; }
 
+	/// <summary>The additional label details the server sent, or <see langword="null"/> when it sent none.</summary>
+	[JsonPropertyName("labelDetails")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public CompletionItemLabelDetailsPayload? LabelDetails { get; init; }
+
 	/// <summary>The typed protocol completion-item kind, or <see langword="null"/> when the server sent none.</summary>
 	/// <remarks>
 	/// An unknown protocol value stays representable as an unnamed <see cref="CompletionItemKind"/> value.

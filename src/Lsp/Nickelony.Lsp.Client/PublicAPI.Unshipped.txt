@@ -116,6 +116,8 @@ Nickelony.Lsp.Client.LanguageServerStartupResult.Exception.get -> System.Excepti
 Nickelony.Lsp.Client.LanguageServerStartupResult.Succeeded.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.CodeActionKinds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.CodeActionKinds.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.CompletionTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.CompletionTriggerCharacters.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.DidSaveIncludesText.get -> bool

@@ -217,7 +217,9 @@ names no structure for the shape:
 | `SymbolLocationPayload` | the `location` of `SymbolInformation` | the specification names no structure for it |
 | `WorkspaceSymbolLocationPayload` | the `location` of `WorkspaceSymbol`, a `Location` or a bare `{ uri }` | the specification names no structure for it |
 | `WorkspaceSymbolPayload`, `WorkspaceSymbolResponse` | `SymbolInformation` and `WorkspaceSymbol`, and the array of either | one record reads both entry shapes, and the response root reads both arrays |
-| `WorkspaceDocumentChangePayload` | `TextDocumentEdit`, `CreateFile`, `RenameFile`, `DeleteFile` | one union record for the entries of `documentChanges` |
+| `WorkspaceDocumentChangePayload` | `TextDocumentEdit`, `CreateFile`, `RenameFile`, `DeleteFile` | one flat record reads the entries of `documentChanges`, and `ToTypedChange` converts an entry to the typed case |
+| `WorkspaceChangePayload` | the union of `TextDocumentEdit`, `CreateFile`, `RenameFile` and `DeleteFile` | the specification names no structure for the union, which `TextDocumentEditPayload`, `CreateFilePayload`, `RenameFilePayload` and `DeleteFilePayload` close |
+| `ClientInfoPayload` | the `clientInfo` of `InitializeParams` | the specification names no structure for it |
 | `WorkspaceResourceOperationOptionsPayload` | `CreateFileOptions`, `RenameFileOptions`, `DeleteFileOptions` | one record for the options of the three operations |
 | `WorkspaceEditChangeAnnotationPayload` | `ChangeAnnotation` | the slice prefix |
 | `SignatureHelpParameterLabelPayload` | the `label` of `ParameterInformation` | the specification names no structure for the string or offsets union |

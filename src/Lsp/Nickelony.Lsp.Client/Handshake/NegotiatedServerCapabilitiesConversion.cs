@@ -92,6 +92,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsWorkspaceSymbolResolve = capabilities.WorkspaceSymbolProvider?.ResolveProvider == true,
 			SupportsCodeActions = capabilities.CodeActionProvider?.IsSupported == true,
 			SupportsCodeActionResolve = capabilities.CodeActionProvider?.ResolveProvider == true,
+			CodeActionKinds = Array.AsReadOnly(capabilities.CodeActionProvider?.CodeActionKinds?.ToArray() ?? []),
 			ExecuteCommands = Array.AsReadOnly(capabilities.ExecuteCommandProvider?.Commands?.ToArray() ?? []),
 			SupportsReferences = capabilities.ReferencesProvider?.IsSupported == true,
 			SupportsRename = capabilities.RenameProvider?.IsSupported == true,

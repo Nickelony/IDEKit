@@ -159,15 +159,10 @@ client test.
 ### CLIENT-4 - Protocol optional-member retention
 **P2 · feature**
 
-Not modeled yet: completion `labelDetails`; a typed `codeAction/resolve` request (the provider
-sends it through the untyped send, and the client reads only the `resolveProvider` flag),
-`codeActionProvider.codeActionKinds` and `CodeActionContext.triggerKind`; and a typed document-change
-union. Each lands as a new init-only property or a new type on top of the existing tolerant readers, never as a positional
-parameter of a payload record: the union is a set of new types beside `WorkspaceDocumentChangePayload`, which keeps its members. Decide model-versus-document per
-field when a consumer needs it (LuaLS and the Roslyn language server are the supported servers today).
+Not modeled yet: a typed `codeAction/resolve` request. The provider sends it through the untyped send, and it
+lands as a method of the typed request facade (CLIENT-27) over `CodeActionPayload`.
 
-Done when each field above is modeled as a new member or type, or is listed as unmodeled in the limitation
-list of `docs/ClientGuide.md`.
+Done when the facade sends `codeAction/resolve` with a `CodeActionPayload` and returns one.
 
 ### CLIENT-12 - Remaining host-flavored knobs
 **P3 · feature · trigger-gated**

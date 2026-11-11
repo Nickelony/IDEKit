@@ -24,4 +24,13 @@ public readonly record struct CodeActionParams(
 public readonly record struct CodeActionContextPayload(
 	[property: JsonPropertyName("diagnostics")] IReadOnlyList<DiagnosticPayload> Diagnostics,
 	[property: JsonPropertyName("only")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Only = null
-);
+)
+{
+	/// <summary>Why the client requested code actions, or <see langword="null"/> to send no trigger kind.</summary>
+	/// <remarks>
+	/// A server that distinguishes an explicit request from an automatic one returns fewer actions for <see cref="CodeActionTriggerKind.Automatic"/>.
+	/// </remarks>
+	[JsonPropertyName("triggerKind")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public CodeActionTriggerKind? TriggerKind { get; init; }
+}

@@ -95,6 +95,12 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public bool SupportsCodeActionResolve { get; init; }
 
+	/// <summary>The code-action kinds the server may return, or an empty list when it names none.</summary>
+	/// <remarks>
+	/// An empty list does not mean that the server returns no action: a server that names no kinds may return any kind.
+	/// </remarks>
+	public IReadOnlyList<string> CodeActionKinds { get; init; } = [];
+
 	/// <summary>The commands the server executes through <c>workspace/executeCommand</c>, or an empty list when it advertises none.</summary>
 	/// <remarks>
 	/// A command that the server does not list here is not a server command: the server may name it in a code action for the client to interpret,
@@ -170,6 +176,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsWorkspaceSymbolResolve == other.SupportsWorkspaceSymbolResolve
 			&& SupportsCodeActions == other.SupportsCodeActions
 			&& SupportsCodeActionResolve == other.SupportsCodeActionResolve
+			&& CodeActionKinds.SequenceEqual(other.CodeActionKinds)
 			&& ExecuteCommands.SequenceEqual(other.ExecuteCommands)
 			&& SupportsReferences == other.SupportsReferences
 			&& SupportsRename == other.SupportsRename
@@ -208,6 +215,8 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsWorkspaceSymbolResolve);
 		hash.Add(SupportsCodeActions);
 		hash.Add(SupportsCodeActionResolve);
+
+		AddItems(ref hash, CodeActionKinds);
 
 		AddItems(ref hash, ExecuteCommands);
 

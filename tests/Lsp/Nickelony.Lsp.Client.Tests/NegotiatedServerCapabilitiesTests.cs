@@ -19,6 +19,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsWorkspaceSymbolResolve);
 		Assert.IsFalse(none.SupportsCodeActions);
 		Assert.IsFalse(none.SupportsCodeActionResolve);
+		Assert.IsEmpty(none.CodeActionKinds);
 		Assert.IsEmpty(none.ExecuteCommands);
 		Assert.IsFalse(none.SupportsReferences);
 		Assert.IsFalse(none.SupportsRename);
@@ -59,6 +60,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsWorkspaceSymbolResolve = true,
 			SupportsCodeActions = true,
 			SupportsCodeActionResolve = true,
+			CodeActionKinds = ["quickfix"],
 			ExecuteCommands = ["lua.run"],
 			SupportsReferences = true,
 			SupportsRename = true,
@@ -85,6 +87,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SemanticTokenTypes = ["variable", "function"],
 			SemanticTokenModifiers = ["declaration"],
 			CompletionTriggerCharacters = [".", ":"],
+			CodeActionKinds = ["quickfix"],
 			ExecuteCommands = ["lua.run"],
 			SignatureHelpTriggerCharacters = ["("],
 			SignatureHelpRetriggerCharacters = [","],
@@ -114,6 +117,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		NegotiatedServerCapabilities baseline = Everything();
 
 		Assert.AreNotEqual(baseline, baseline with { CompletionTriggerCharacters = ["."] });
+		Assert.AreNotEqual(baseline, baseline with { CodeActionKinds = [] });
 		Assert.AreNotEqual(baseline, baseline with { ExecuteCommands = [] });
 		Assert.AreNotEqual(baseline, baseline with { SignatureHelpTriggerCharacters = ["[", "("] });
 		Assert.AreNotEqual(baseline, baseline with { SignatureHelpRetriggerCharacters = [";"] });

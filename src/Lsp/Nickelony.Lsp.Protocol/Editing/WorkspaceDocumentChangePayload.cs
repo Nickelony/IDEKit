@@ -83,6 +83,27 @@ public sealed record WorkspaceDocumentChangePayload
 	/// </remarks>
 	[JsonIgnore]
 	public bool IsResourceOperation => Kind is "create" or "rename" or "delete";
+
+	/// <summary>Converts the flat entry to the case of <see cref="WorkspaceChangePayload"/> that it describes.</summary>
+	/// <returns>
+	/// The text-document edit, or the create, rename or delete operation; <see langword="null"/> when the entry names an unknown <see cref="Kind"/>
+	/// or lacks a member its shape requires.
+	/// </returns>
+	/// <remarks>
+	/// A text-document edit needs <see cref="TextDocument"/> and <see cref="Edits"/>, create and delete need <see cref="Uri"/>, and rename needs
+	/// <see cref="OldUri"/> and <see cref="NewUri"/>.
+	/// </remarks>
+	public WorkspaceChangePayload? ToTypedChange()
+	{
+		return Kind switch
+		{
+			null when TextDocument is { } textDocument && Edits is { } edits => new TextDocumentEditPayload(textDocument, edits),
+			"create" when Uri is { } createUri => new CreateFilePayload(createUri, Options),
+			"rename" when OldUri is { } oldUri && NewUri is { } newUri => new RenameFilePayload(oldUri, newUri, Options),
+			"delete" when Uri is { } deleteUri => new DeleteFilePayload(deleteUri, Options),
+			_ => null,
+		};
+	}
 }
 
 /// <summary>Represents the resource-operation options of a structured document change (create, rename, or delete).</summary>

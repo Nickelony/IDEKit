@@ -210,6 +210,29 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	public void FromInitializeResponse_CodeActionProviderWithKinds_ReportsTheKinds()
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response("""{ "textDocumentSync": 2, "codeActionProvider": { "codeActionKinds": ["quickfix", "refactor"] } }"""),
+			requireTextDocumentSynchronization: true
+		);
+
+		Assert.IsTrue(negotiated.SupportsCodeActions);
+		Assert.AreSequenceEqual(["quickfix", "refactor"], negotiated.CodeActionKinds);
+	}
+
+	[TestMethod]
+	public void FromInitializeResponse_CodeActionProviderWithoutKinds_ReportsNone()
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response("""{ "textDocumentSync": 2, "codeActionProvider": true }"""),
+			requireTextDocumentSynchronization: true
+		);
+
+		Assert.IsEmpty(negotiated.CodeActionKinds);
+	}
+
+	[TestMethod]
 	[DataRow("""{ "textDocumentSync": 2 }""", false, false, DisplayName = "Not advertised")]
 	[DataRow("""{ "textDocumentSync": 2, "workspaceSymbolProvider": false }""", false, false, DisplayName = "Declined")]
 	[DataRow("""{ "textDocumentSync": 2, "workspaceSymbolProvider": true }""", true, false, DisplayName = "Advertised as a boolean")]

@@ -53,7 +53,7 @@ internal sealed class InitializeParamsBuilder
 	/// <remarks>
 	/// The initialization options are serialized with the protocol serializer options, which apply the lower-camel naming policy, so a host
 	/// DTO with PascalCase members does not ship mixed casing next to the normalized client capabilities. The host's parameters factory runs last,
-	/// and capabilities it replaces are normalized, so the factory cannot switch off a capability rule the client enforces.
+	/// and capabilities it replaces are normalized, so the factory cannot disable a capability rule the client enforces.
 	/// </remarks>
 	internal InitializeParams Build()
 	{

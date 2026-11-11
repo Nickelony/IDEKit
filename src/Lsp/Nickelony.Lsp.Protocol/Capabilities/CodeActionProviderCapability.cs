@@ -10,4 +10,11 @@ namespace Nickelony.Lsp.Protocol;
 /// Whether the server supports <c>codeAction/resolve</c>, or <see langword="null"/> when the server did not advertise the flag.
 /// </param>
 [JsonConverter(typeof(CodeActionProviderCapabilityJsonConverter))]
-public readonly record struct CodeActionProviderCapability(bool IsSupported, bool? ResolveProvider);
+public readonly record struct CodeActionProviderCapability(bool IsSupported, bool? ResolveProvider)
+{
+	/// <summary>The code-action kinds the server may return, or <see langword="null"/> when the server named none.</summary>
+	/// <remarks>
+	/// A server that names none may still return any kind. Record equality compares the list by reference.
+	/// </remarks>
+	public IReadOnlyList<string>? CodeActionKinds { get; init; }
+}

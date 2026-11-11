@@ -67,6 +67,8 @@ Nickelony.Lsp.Protocol.CodeActionContextPayload.Diagnostics.init -> void
 Nickelony.Lsp.Protocol.CodeActionContextPayload.Equals(Nickelony.Lsp.Protocol.CodeActionContextPayload other) -> bool
 Nickelony.Lsp.Protocol.CodeActionContextPayload.Only.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Nickelony.Lsp.Protocol.CodeActionContextPayload.Only.init -> void
+Nickelony.Lsp.Protocol.CodeActionContextPayload.TriggerKind.get -> Nickelony.Lsp.Protocol.CodeActionTriggerKind?
+Nickelony.Lsp.Protocol.CodeActionContextPayload.TriggerKind.init -> void
 Nickelony.Lsp.Protocol.CodeActionDisabledPayload
 Nickelony.Lsp.Protocol.CodeActionDisabledPayload.CodeActionDisabledPayload() -> void
 Nickelony.Lsp.Protocol.CodeActionDisabledPayload.CodeActionDisabledPayload(string? Reason) -> void
@@ -106,6 +108,8 @@ Nickelony.Lsp.Protocol.CodeActionPayload.Kind.init -> void
 Nickelony.Lsp.Protocol.CodeActionPayload.Title.get -> string?
 Nickelony.Lsp.Protocol.CodeActionPayload.Title.init -> void
 Nickelony.Lsp.Protocol.CodeActionProviderCapability
+Nickelony.Lsp.Protocol.CodeActionProviderCapability.CodeActionKinds.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.Lsp.Protocol.CodeActionProviderCapability.CodeActionKinds.init -> void
 Nickelony.Lsp.Protocol.CodeActionProviderCapability.CodeActionProviderCapability() -> void
 Nickelony.Lsp.Protocol.CodeActionProviderCapability.CodeActionProviderCapability(bool IsSupported, bool? ResolveProvider) -> void
 Nickelony.Lsp.Protocol.CodeActionProviderCapability.Deconstruct(out bool IsSupported, out bool? ResolveProvider) -> void
@@ -117,6 +121,9 @@ Nickelony.Lsp.Protocol.CodeActionProviderCapability.ResolveProvider.init -> void
 Nickelony.Lsp.Protocol.CodeActionResponse
 Nickelony.Lsp.Protocol.CodeActionResponse.CodeActionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>? codeActions) -> void
 Nickelony.Lsp.Protocol.CodeActionResponse.CodeActions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>!
+Nickelony.Lsp.Protocol.CodeActionTriggerKind
+Nickelony.Lsp.Protocol.CodeActionTriggerKind.Automatic = 2 -> Nickelony.Lsp.Protocol.CodeActionTriggerKind
+Nickelony.Lsp.Protocol.CodeActionTriggerKind.Invoked = 1 -> Nickelony.Lsp.Protocol.CodeActionTriggerKind
 Nickelony.Lsp.Protocol.CodeDescriptionPayload
 Nickelony.Lsp.Protocol.CodeDescriptionPayload.CodeDescriptionPayload() -> void
 Nickelony.Lsp.Protocol.CodeDescriptionPayload.CodeDescriptionPayload(string? Href) -> void
@@ -177,6 +184,15 @@ Nickelony.Lsp.Protocol.CompletionItemKind.TypeParameter = 25 -> Nickelony.Lsp.Pr
 Nickelony.Lsp.Protocol.CompletionItemKind.Unit = 11 -> Nickelony.Lsp.Protocol.CompletionItemKind
 Nickelony.Lsp.Protocol.CompletionItemKind.Value = 12 -> Nickelony.Lsp.Protocol.CompletionItemKind
 Nickelony.Lsp.Protocol.CompletionItemKind.Variable = 6 -> Nickelony.Lsp.Protocol.CompletionItemKind
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.CompletionItemLabelDetailsPayload() -> void
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.CompletionItemLabelDetailsPayload(string? Detail = null, string? Description = null) -> void
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.Deconstruct(out string? Detail, out string? Description) -> void
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.Description.get -> string?
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.Description.init -> void
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.Detail.get -> string?
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.Detail.init -> void
+Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.Equals(Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload other) -> bool
 Nickelony.Lsp.Protocol.CompletionItemPayload
 Nickelony.Lsp.Protocol.CompletionItemPayload.<Clone>$() -> Nickelony.Lsp.Protocol.CompletionItemPayload!
 Nickelony.Lsp.Protocol.CompletionItemPayload.AdditionalTextEdits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>?
@@ -204,6 +220,8 @@ Nickelony.Lsp.Protocol.CompletionItemPayload.Kind.get -> Nickelony.Lsp.Protocol.
 Nickelony.Lsp.Protocol.CompletionItemPayload.Kind.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.Label.get -> string?
 Nickelony.Lsp.Protocol.CompletionItemPayload.Label.init -> void
+Nickelony.Lsp.Protocol.CompletionItemPayload.LabelDetails.get -> Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload?
+Nickelony.Lsp.Protocol.CompletionItemPayload.LabelDetails.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.Preselect.get -> bool?
 Nickelony.Lsp.Protocol.CompletionItemPayload.Preselect.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.SortText.get -> string?
@@ -250,6 +268,14 @@ Nickelony.Lsp.Protocol.CompletionTriggerKind
 Nickelony.Lsp.Protocol.CompletionTriggerKind.Invoked = 1 -> Nickelony.Lsp.Protocol.CompletionTriggerKind
 Nickelony.Lsp.Protocol.CompletionTriggerKind.TriggerCharacter = 2 -> Nickelony.Lsp.Protocol.CompletionTriggerKind
 Nickelony.Lsp.Protocol.CompletionTriggerKind.TriggerForIncompleteCompletions = 3 -> Nickelony.Lsp.Protocol.CompletionTriggerKind
+Nickelony.Lsp.Protocol.CreateFilePayload
+Nickelony.Lsp.Protocol.CreateFilePayload.CreateFilePayload(string! Uri, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.CreateFilePayload.Deconstruct(out string! Uri, out Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.CreateFilePayload.Equals(Nickelony.Lsp.Protocol.CreateFilePayload? other) -> bool
+Nickelony.Lsp.Protocol.CreateFilePayload.Options.get -> Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload?
+Nickelony.Lsp.Protocol.CreateFilePayload.Options.init -> void
+Nickelony.Lsp.Protocol.CreateFilePayload.Uri.get -> string!
+Nickelony.Lsp.Protocol.CreateFilePayload.Uri.init -> void
 Nickelony.Lsp.Protocol.DefinitionResponse
 Nickelony.Lsp.Protocol.DefinitionResponse.DefinitionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DefinitionTargetPayload!>? targets) -> void
 Nickelony.Lsp.Protocol.DefinitionResponse.Targets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DefinitionTargetPayload!>!
@@ -266,6 +292,14 @@ Nickelony.Lsp.Protocol.DefinitionTargetPayload.TargetRange.get -> Nickelony.Lsp.
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.TargetRange.init -> void
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.Uri.get -> string!
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.Uri.init -> void
+Nickelony.Lsp.Protocol.DeleteFilePayload
+Nickelony.Lsp.Protocol.DeleteFilePayload.Deconstruct(out string! Uri, out Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.DeleteFilePayload.DeleteFilePayload(string! Uri, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.DeleteFilePayload.Equals(Nickelony.Lsp.Protocol.DeleteFilePayload? other) -> bool
+Nickelony.Lsp.Protocol.DeleteFilePayload.Options.get -> Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload?
+Nickelony.Lsp.Protocol.DeleteFilePayload.Options.init -> void
+Nickelony.Lsp.Protocol.DeleteFilePayload.Uri.get -> string!
+Nickelony.Lsp.Protocol.DeleteFilePayload.Uri.init -> void
 Nickelony.Lsp.Protocol.DiagnosticPayload
 Nickelony.Lsp.Protocol.DiagnosticPayload.<Clone>$() -> Nickelony.Lsp.Protocol.DiagnosticPayload!
 Nickelony.Lsp.Protocol.DiagnosticPayload.Code.get -> System.Text.Json.JsonElement?
@@ -647,6 +681,16 @@ Nickelony.Lsp.Protocol.ReferenceParams.ReferenceParams() -> void
 Nickelony.Lsp.Protocol.ReferenceParams.ReferenceParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position, Nickelony.Lsp.Protocol.ReferenceContextPayload Context) -> void
 Nickelony.Lsp.Protocol.ReferenceParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
 Nickelony.Lsp.Protocol.ReferenceParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.RenameFilePayload
+Nickelony.Lsp.Protocol.RenameFilePayload.Deconstruct(out string! OldUri, out string! NewUri, out Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.RenameFilePayload.Equals(Nickelony.Lsp.Protocol.RenameFilePayload? other) -> bool
+Nickelony.Lsp.Protocol.RenameFilePayload.NewUri.get -> string!
+Nickelony.Lsp.Protocol.RenameFilePayload.NewUri.init -> void
+Nickelony.Lsp.Protocol.RenameFilePayload.OldUri.get -> string!
+Nickelony.Lsp.Protocol.RenameFilePayload.OldUri.init -> void
+Nickelony.Lsp.Protocol.RenameFilePayload.Options.get -> Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload?
+Nickelony.Lsp.Protocol.RenameFilePayload.Options.init -> void
+Nickelony.Lsp.Protocol.RenameFilePayload.RenameFilePayload(string! OldUri, string! NewUri, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? Options) -> void
 Nickelony.Lsp.Protocol.RenameParams
 Nickelony.Lsp.Protocol.RenameParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.PositionPayload Position, out string! NewName) -> void
 Nickelony.Lsp.Protocol.RenameParams.Equals(Nickelony.Lsp.Protocol.RenameParams other) -> bool
@@ -879,6 +923,14 @@ Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload.Text.get -> string!
 Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload.Text.init -> void
 Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload.TextDocumentContentChangeEventPayload() -> void
 Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload.TextDocumentContentChangeEventPayload(string! Text, Nickelony.Lsp.Protocol.RangePayload? Range = null) -> void
+Nickelony.Lsp.Protocol.TextDocumentEditPayload
+Nickelony.Lsp.Protocol.TextDocumentEditPayload.Deconstruct(out Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier TextDocument, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>! Edits) -> void
+Nickelony.Lsp.Protocol.TextDocumentEditPayload.Edits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>!
+Nickelony.Lsp.Protocol.TextDocumentEditPayload.Edits.init -> void
+Nickelony.Lsp.Protocol.TextDocumentEditPayload.Equals(Nickelony.Lsp.Protocol.TextDocumentEditPayload? other) -> bool
+Nickelony.Lsp.Protocol.TextDocumentEditPayload.TextDocument.get -> Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier
+Nickelony.Lsp.Protocol.TextDocumentEditPayload.TextDocument.init -> void
+Nickelony.Lsp.Protocol.TextDocumentEditPayload.TextDocumentEditPayload(Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier TextDocument, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>! Edits) -> void
 Nickelony.Lsp.Protocol.TextDocumentIdentifier
 Nickelony.Lsp.Protocol.TextDocumentIdentifier.Deconstruct(out string! Uri) -> void
 Nickelony.Lsp.Protocol.TextDocumentIdentifier.Equals(Nickelony.Lsp.Protocol.TextDocumentIdentifier other) -> bool
@@ -965,6 +1017,9 @@ Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Percentage.init -> void
 Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Title.get -> string?
 Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Title.init -> void
 Nickelony.Lsp.Protocol.WorkDoneProgressPayload.WorkDoneProgressPayload(string! Kind, string? Title, string? Message, int? Percentage) -> void
+Nickelony.Lsp.Protocol.WorkspaceChangePayload
+Nickelony.Lsp.Protocol.WorkspaceChangePayload.WorkspaceChangePayload() -> void
+Nickelony.Lsp.Protocol.WorkspaceChangePayload.WorkspaceChangePayload(Nickelony.Lsp.Protocol.WorkspaceChangePayload! original) -> void
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.Deconstruct(out string? Section, out bool IsMalformed) -> void
 Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.Equals(Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload other) -> bool
@@ -991,6 +1046,7 @@ Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.NewUri.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.OldUri.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.Options.get -> Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.TextDocument.get -> Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier?
+Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.ToTypedChange() -> Nickelony.Lsp.Protocol.WorkspaceChangePayload?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.Uri.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.WorkspaceDocumentChangePayload(Nickelony.Lsp.Protocol.OptionalVersionedTextDocumentIdentifier? textDocument, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>? edits, string? kind, string? uri, string? oldUri, string? newUri, Nickelony.Lsp.Protocol.WorkspaceResourceOperationOptionsPayload? options = null) -> void
 Nickelony.Lsp.Protocol.WorkspaceEditChangeAnnotationPayload
@@ -1078,6 +1134,7 @@ Nickelony.Lsp.Protocol.WorkspaceSymbolResponse
 Nickelony.Lsp.Protocol.WorkspaceSymbolResponse.Symbols.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceSymbolPayload!>!
 Nickelony.Lsp.Protocol.WorkspaceSymbolResponse.WorkspaceSymbolResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.WorkspaceSymbolPayload!>? symbols) -> void
 abstract Nickelony.Lsp.Protocol.CompletionTextEditPayload.<Clone>$() -> Nickelony.Lsp.Protocol.CompletionTextEditPayload!
+abstract Nickelony.Lsp.Protocol.WorkspaceChangePayload.<Clone>$() -> Nickelony.Lsp.Protocol.WorkspaceChangePayload!
 const Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.FullKind = "full" -> string!
 const Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.UnchangedKind = "unchanged" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.ApplyEdit = "workspace/applyEdit" -> string!
@@ -1144,6 +1201,7 @@ override Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload.<Clone>$(
 override Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CompletionItemPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.CompletionItemPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CompletionItemPayload.ToString() -> string!
@@ -1156,9 +1214,17 @@ override Nickelony.Lsp.Protocol.CompletionRangeTextEditPayload.ToString() -> str
 override Nickelony.Lsp.Protocol.CompletionTextEditPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.CompletionTextEditPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CompletionTextEditPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.CreateFilePayload.<Clone>$() -> Nickelony.Lsp.Protocol.CreateFilePayload!
+override Nickelony.Lsp.Protocol.CreateFilePayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.CreateFilePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.CreateFilePayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.DefinitionTargetPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.DefinitionTargetPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DefinitionTargetPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.DeleteFilePayload.<Clone>$() -> Nickelony.Lsp.Protocol.DeleteFilePayload!
+override Nickelony.Lsp.Protocol.DeleteFilePayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.DeleteFilePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DeleteFilePayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.DiagnosticPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.DiagnosticPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DiagnosticPayload.ToString() -> string!
@@ -1213,6 +1279,10 @@ override Nickelony.Lsp.Protocol.PublishDiagnosticsParams.ToString() -> string!
 override Nickelony.Lsp.Protocol.RangePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ReferenceContextPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ReferenceParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.RenameFilePayload.<Clone>$() -> Nickelony.Lsp.Protocol.RenameFilePayload!
+override Nickelony.Lsp.Protocol.RenameFilePayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.RenameFilePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.RenameFilePayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.RenameParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameProviderCapability.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SaveOptionsPayload.GetHashCode() -> int
@@ -1238,6 +1308,10 @@ override Nickelony.Lsp.Protocol.SymbolLocationPayload.Equals(object? obj) -> boo
 override Nickelony.Lsp.Protocol.SymbolLocationPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SymbolLocationPayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.TextDocumentEditPayload.<Clone>$() -> Nickelony.Lsp.Protocol.TextDocumentEditPayload!
+override Nickelony.Lsp.Protocol.TextDocumentEditPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.TextDocumentEditPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.TextDocumentEditPayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.TextDocumentIdentifier.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.TextDocumentItemPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.TextDocumentPositionParams.GetHashCode() -> int
@@ -1248,6 +1322,9 @@ override Nickelony.Lsp.Protocol.WindowMessageParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.WorkspaceChangePayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.WorkspaceChangePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WorkspaceChangePayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceConfigurationParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.Equals(object? obj) -> bool
@@ -1265,6 +1342,10 @@ override Nickelony.Lsp.Protocol.WorkspaceSymbolPayload.ToString() -> string!
 override Nickelony.Lsp.Protocol.WorkspaceSymbolProviderCapability.GetHashCode() -> int
 override sealed Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload.Equals(Nickelony.Lsp.Protocol.CompletionTextEditPayload? other) -> bool
 override sealed Nickelony.Lsp.Protocol.CompletionRangeTextEditPayload.Equals(Nickelony.Lsp.Protocol.CompletionTextEditPayload? other) -> bool
+override sealed Nickelony.Lsp.Protocol.CreateFilePayload.Equals(Nickelony.Lsp.Protocol.WorkspaceChangePayload? other) -> bool
+override sealed Nickelony.Lsp.Protocol.DeleteFilePayload.Equals(Nickelony.Lsp.Protocol.WorkspaceChangePayload? other) -> bool
+override sealed Nickelony.Lsp.Protocol.RenameFilePayload.Equals(Nickelony.Lsp.Protocol.WorkspaceChangePayload? other) -> bool
+override sealed Nickelony.Lsp.Protocol.TextDocumentEditPayload.Equals(Nickelony.Lsp.Protocol.WorkspaceChangePayload? other) -> bool
 static Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams.operator !=(Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams left, Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams right) -> bool
 static Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams.operator ==(Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams left, Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams right) -> bool
 static Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse.operator !=(Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse left, Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse right) -> bool
@@ -1297,6 +1378,8 @@ static Nickelony.Lsp.Protocol.CompletionContextPayload.operator !=(Nickelony.Lsp
 static Nickelony.Lsp.Protocol.CompletionContextPayload.operator ==(Nickelony.Lsp.Protocol.CompletionContextPayload left, Nickelony.Lsp.Protocol.CompletionContextPayload right) -> bool
 static Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload.operator !=(Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload? left, Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload? right) -> bool
 static Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload.operator ==(Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload? left, Nickelony.Lsp.Protocol.CompletionInsertReplaceTextEditPayload? right) -> bool
+static Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.operator !=(Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload left, Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload right) -> bool
+static Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.operator ==(Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload left, Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload right) -> bool
 static Nickelony.Lsp.Protocol.CompletionItemPayload.operator !=(Nickelony.Lsp.Protocol.CompletionItemPayload? left, Nickelony.Lsp.Protocol.CompletionItemPayload? right) -> bool
 static Nickelony.Lsp.Protocol.CompletionItemPayload.operator ==(Nickelony.Lsp.Protocol.CompletionItemPayload? left, Nickelony.Lsp.Protocol.CompletionItemPayload? right) -> bool
 static Nickelony.Lsp.Protocol.CompletionParams.operator !=(Nickelony.Lsp.Protocol.CompletionParams left, Nickelony.Lsp.Protocol.CompletionParams right) -> bool
@@ -1307,8 +1390,12 @@ static Nickelony.Lsp.Protocol.CompletionRangeTextEditPayload.operator !=(Nickelo
 static Nickelony.Lsp.Protocol.CompletionRangeTextEditPayload.operator ==(Nickelony.Lsp.Protocol.CompletionRangeTextEditPayload? left, Nickelony.Lsp.Protocol.CompletionRangeTextEditPayload? right) -> bool
 static Nickelony.Lsp.Protocol.CompletionTextEditPayload.operator !=(Nickelony.Lsp.Protocol.CompletionTextEditPayload? left, Nickelony.Lsp.Protocol.CompletionTextEditPayload? right) -> bool
 static Nickelony.Lsp.Protocol.CompletionTextEditPayload.operator ==(Nickelony.Lsp.Protocol.CompletionTextEditPayload? left, Nickelony.Lsp.Protocol.CompletionTextEditPayload? right) -> bool
+static Nickelony.Lsp.Protocol.CreateFilePayload.operator !=(Nickelony.Lsp.Protocol.CreateFilePayload? left, Nickelony.Lsp.Protocol.CreateFilePayload? right) -> bool
+static Nickelony.Lsp.Protocol.CreateFilePayload.operator ==(Nickelony.Lsp.Protocol.CreateFilePayload? left, Nickelony.Lsp.Protocol.CreateFilePayload? right) -> bool
 static Nickelony.Lsp.Protocol.DefinitionTargetPayload.operator !=(Nickelony.Lsp.Protocol.DefinitionTargetPayload? left, Nickelony.Lsp.Protocol.DefinitionTargetPayload? right) -> bool
 static Nickelony.Lsp.Protocol.DefinitionTargetPayload.operator ==(Nickelony.Lsp.Protocol.DefinitionTargetPayload? left, Nickelony.Lsp.Protocol.DefinitionTargetPayload? right) -> bool
+static Nickelony.Lsp.Protocol.DeleteFilePayload.operator !=(Nickelony.Lsp.Protocol.DeleteFilePayload? left, Nickelony.Lsp.Protocol.DeleteFilePayload? right) -> bool
+static Nickelony.Lsp.Protocol.DeleteFilePayload.operator ==(Nickelony.Lsp.Protocol.DeleteFilePayload? left, Nickelony.Lsp.Protocol.DeleteFilePayload? right) -> bool
 static Nickelony.Lsp.Protocol.DiagnosticPayload.operator !=(Nickelony.Lsp.Protocol.DiagnosticPayload? left, Nickelony.Lsp.Protocol.DiagnosticPayload? right) -> bool
 static Nickelony.Lsp.Protocol.DiagnosticPayload.operator ==(Nickelony.Lsp.Protocol.DiagnosticPayload? left, Nickelony.Lsp.Protocol.DiagnosticPayload? right) -> bool
 static Nickelony.Lsp.Protocol.DiagnosticRelatedInformationPayload.operator !=(Nickelony.Lsp.Protocol.DiagnosticRelatedInformationPayload left, Nickelony.Lsp.Protocol.DiagnosticRelatedInformationPayload right) -> bool
@@ -1385,6 +1472,8 @@ static Nickelony.Lsp.Protocol.ReferenceContextPayload.operator !=(Nickelony.Lsp.
 static Nickelony.Lsp.Protocol.ReferenceContextPayload.operator ==(Nickelony.Lsp.Protocol.ReferenceContextPayload left, Nickelony.Lsp.Protocol.ReferenceContextPayload right) -> bool
 static Nickelony.Lsp.Protocol.ReferenceParams.operator !=(Nickelony.Lsp.Protocol.ReferenceParams left, Nickelony.Lsp.Protocol.ReferenceParams right) -> bool
 static Nickelony.Lsp.Protocol.ReferenceParams.operator ==(Nickelony.Lsp.Protocol.ReferenceParams left, Nickelony.Lsp.Protocol.ReferenceParams right) -> bool
+static Nickelony.Lsp.Protocol.RenameFilePayload.operator !=(Nickelony.Lsp.Protocol.RenameFilePayload? left, Nickelony.Lsp.Protocol.RenameFilePayload? right) -> bool
+static Nickelony.Lsp.Protocol.RenameFilePayload.operator ==(Nickelony.Lsp.Protocol.RenameFilePayload? left, Nickelony.Lsp.Protocol.RenameFilePayload? right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator !=(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator ==(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameProviderCapability.operator !=(Nickelony.Lsp.Protocol.RenameProviderCapability left, Nickelony.Lsp.Protocol.RenameProviderCapability right) -> bool
@@ -1428,6 +1517,8 @@ static Nickelony.Lsp.Protocol.SymbolLocationPayload.operator !=(Nickelony.Lsp.Pr
 static Nickelony.Lsp.Protocol.SymbolLocationPayload.operator ==(Nickelony.Lsp.Protocol.SymbolLocationPayload? left, Nickelony.Lsp.Protocol.SymbolLocationPayload? right) -> bool
 static Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload.operator !=(Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload left, Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload right) -> bool
 static Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload.operator ==(Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload left, Nickelony.Lsp.Protocol.TextDocumentContentChangeEventPayload right) -> bool
+static Nickelony.Lsp.Protocol.TextDocumentEditPayload.operator !=(Nickelony.Lsp.Protocol.TextDocumentEditPayload? left, Nickelony.Lsp.Protocol.TextDocumentEditPayload? right) -> bool
+static Nickelony.Lsp.Protocol.TextDocumentEditPayload.operator ==(Nickelony.Lsp.Protocol.TextDocumentEditPayload? left, Nickelony.Lsp.Protocol.TextDocumentEditPayload? right) -> bool
 static Nickelony.Lsp.Protocol.TextDocumentIdentifier.operator !=(Nickelony.Lsp.Protocol.TextDocumentIdentifier left, Nickelony.Lsp.Protocol.TextDocumentIdentifier right) -> bool
 static Nickelony.Lsp.Protocol.TextDocumentIdentifier.operator ==(Nickelony.Lsp.Protocol.TextDocumentIdentifier left, Nickelony.Lsp.Protocol.TextDocumentIdentifier right) -> bool
 static Nickelony.Lsp.Protocol.TextDocumentItemPayload.operator !=(Nickelony.Lsp.Protocol.TextDocumentItemPayload left, Nickelony.Lsp.Protocol.TextDocumentItemPayload right) -> bool
@@ -1444,6 +1535,8 @@ static Nickelony.Lsp.Protocol.WindowMessageParams.operator !=(Nickelony.Lsp.Prot
 static Nickelony.Lsp.Protocol.WindowMessageParams.operator ==(Nickelony.Lsp.Protocol.WindowMessageParams left, Nickelony.Lsp.Protocol.WindowMessageParams right) -> bool
 static Nickelony.Lsp.Protocol.WorkDoneProgressPayload.operator !=(Nickelony.Lsp.Protocol.WorkDoneProgressPayload? left, Nickelony.Lsp.Protocol.WorkDoneProgressPayload? right) -> bool
 static Nickelony.Lsp.Protocol.WorkDoneProgressPayload.operator ==(Nickelony.Lsp.Protocol.WorkDoneProgressPayload? left, Nickelony.Lsp.Protocol.WorkDoneProgressPayload? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceChangePayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceChangePayload? left, Nickelony.Lsp.Protocol.WorkspaceChangePayload? right) -> bool
+static Nickelony.Lsp.Protocol.WorkspaceChangePayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceChangePayload? left, Nickelony.Lsp.Protocol.WorkspaceChangePayload? right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.operator !=(Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload left, Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.operator ==(Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload left, Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload right) -> bool
 static Nickelony.Lsp.Protocol.WorkspaceConfigurationParams.operator !=(Nickelony.Lsp.Protocol.WorkspaceConfigurationParams left, Nickelony.Lsp.Protocol.WorkspaceConfigurationParams right) -> bool
@@ -1469,6 +1562,9 @@ static Nickelony.Lsp.Protocol.WorkspaceSymbolProviderCapability.operator ==(Nick
 virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.EqualityContract.get -> System.Type!
 virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.Equals(Nickelony.Lsp.Protocol.CompletionTextEditPayload? other) -> bool
 virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.EqualityContract.get -> System.Type!
+virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.Equals(Nickelony.Lsp.Protocol.WorkspaceChangePayload? other) -> bool
+virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse.Equals(object obj) -> bool
@@ -1497,6 +1593,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.CommandPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CompletionContextPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.CompletionContextPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.CompletionItemLabelDetailsPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CompletionParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.CompletionParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.CompletionProviderCapability.Equals(object obj) -> bool
