@@ -8,8 +8,9 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// The text placed after the indentation of the new line, such as a comment prefix, or <see langword="null"/> for none.
 /// </param>
 /// <remarks>
-/// The default value keeps the indentation of the line above and appends nothing. The indentation is relative to the line above, so a policy
-/// that needs another column returns <see cref="EnterActionKind.None"/> and leaves the line to the host.
+/// The default value keeps the indentation of the line above and appends nothing. Every kind but <see cref="EnterActionKind.Keep"/>
+/// is relative to the line above, so a line whose text must stay as it is, such as a line inside a multi-line literal, takes <see cref="Keep"/>:
+/// the strategy makes no edit to it, on a line break and in a range re-indent alike, and ignores <see cref="AppendText"/>.
 /// </remarks>
 public readonly record struct EnterAction(EnterActionKind Kind, string? AppendText = null)
 {
@@ -21,6 +22,9 @@ public readonly record struct EnterAction(EnterActionKind Kind, string? AppendTe
 
 	/// <summary>An action that indents the new line one unit shallower than the line above.</summary>
 	public static EnterAction Outdent => new(EnterActionKind.Outdent);
+
+	/// <summary>An action that leaves the line as it is, without an indentation edit.</summary>
+	public static EnterAction Keep => new(EnterActionKind.Keep);
 
 	/// <summary>
 	/// An action that indents the new line and moves the text after the caret to a further line at the indentation of the line above.

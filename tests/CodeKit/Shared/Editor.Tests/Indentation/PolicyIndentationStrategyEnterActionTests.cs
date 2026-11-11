@@ -127,4 +127,47 @@ public sealed class PolicyIndentationStrategyEnterActionTests
 
 		Assert.AreEqual("a\r\n    b\r\n        c", document.Text);
 	}
+
+	[TestMethod]
+	public void IndentLine_Keep_LeavesTheTextOfTheNewLineAsItIs()
+	{
+		PolicyIndentationStrategy strategy = CreateStrategy(new EnterAction(EnterActionKind.Keep, " * "));
+		var document = new TextDocument("  [[\r\n\t rest");
+
+		strategy.IndentLine(document, document.GetLineByNumber(2));
+
+		Assert.AreEqual("  [[\r\n\t rest", document.Text);
+	}
+
+	[TestMethod]
+	public void IndentLines_Keep_LeavesTheLinesAsTheyAre()
+	{
+		PolicyIndentationStrategy strategy = CreateStrategy(EnterAction.Keep);
+		var document = new TextDocument("a\r\n  [[\r\n\t  text\r\n   ]]\r\nb");
+
+		strategy.IndentLines(document, 1, 5);
+
+		Assert.AreEqual("a\r\n  [[\r\n\t  text\r\n   ]]\r\nb", document.Text);
+	}
+
+	[TestMethod]
+	public void IndentLines_PolicyThatKeepsOneLine_IndentsTheOthers()
+	{
+		var strategy = new PolicyIndentationStrategy(
+			new TextEditorOptions { ConvertTabsToSpaces = true, IndentationSize = 4 },
+			new KeepLineContainingPolicy("literal")
+		);
+
+		var document = new TextDocument("a\r\n    open literal\r\n  inside literal\r\nb");
+
+		strategy.IndentLines(document, 1, 4);
+
+		Assert.AreEqual("a\r\n    open literal\r\n  inside literal\r\n  b", document.Text);
+	}
+
+	private sealed class KeepLineContainingPolicy(string marker) : IIndentationPolicy
+	{
+		public EnterAction GetEnterAction(in IndentationRequest request) =>
+			request.CurrentLineText.Contains(marker, StringComparison.Ordinal) ? EnterAction.Keep : EnterAction.None;
+	}
 }

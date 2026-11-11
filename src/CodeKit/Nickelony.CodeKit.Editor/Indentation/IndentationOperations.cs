@@ -86,7 +86,9 @@ public static class IndentationOperations
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="previousLineIndentation"/> or <paramref name="indentationUnit"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined value.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="kind"/> is <see cref="EnterActionKind.Keep"/>, which has no indentation relative to the line above, or is not a defined value.
+	/// </exception>
 	/// <remarks>
 	/// An outdent truncates by the unit length, as <see cref="TruncateIndentationByUnitLength"/> does.
 	/// </remarks>
@@ -100,7 +102,7 @@ public static class IndentationOperations
 			EnterActionKind.None => previousLineIndentation,
 			EnterActionKind.Indent or EnterActionKind.IndentOutdent => previousLineIndentation + indentationUnit,
 			EnterActionKind.Outdent => TruncateIndentationByUnitLength(previousLineIndentation, indentationUnit),
-			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The enter action kind is not defined."),
+			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The enter action kind is not defined, or Keep, which has no indentation relative to the line above."),
 		};
 	}
 

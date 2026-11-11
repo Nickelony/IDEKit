@@ -168,8 +168,10 @@ indentation, as the [editor conventions](#editor-conventions) state.
 
 - **A policy returns an `EnterAction`, relative to the line above.** `Indent` and `Outdent` move the new line one
   unit from the indentation of the line above, `None` keeps it, and the strategy replaces the leading whitespace
-  of the line with the result. With `IndentationRequest.UseSmartIndent` set to `false`, a policy returns
-  `EnterAction.None` instead of applying language rules.
+  of the line with the result. `Keep` leaves the line untouched, whether a line break created it or a range is
+  re-indented, so a policy returns it for a line inside a multi-line literal. With
+  `IndentationRequest.UseSmartIndent` set to `false`, a policy returns `EnterAction.None` instead of applying
+  language rules.
 - **`AppendText` and `IndentOutdent` apply only to a line that a line break created.** `AppendText` goes
   after the indentation of the new line, and `IndentOutdent` moves the text after the caret to a further line at
   the indentation of the line above, as between `{` and `}`. A range that is re-indented applies the

@@ -289,6 +289,7 @@ Nickelony.CodeKit.Editor.Indentation.EnterAction.Kind.init -> void
 Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.EnterActionKind.Indent = 1 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.EnterActionKind.IndentOutdent = 2 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
+Nickelony.CodeKit.Editor.Indentation.EnterActionKind.Keep = 4 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.EnterActionKind.None = 0 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.EnterActionKind.Outdent = 3 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy
@@ -597,6 +598,7 @@ static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator !=(
 static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator ==(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.Indent.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.IndentOutdent.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
+static Nickelony.CodeKit.Editor.Indentation.EnterAction.Keep.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.None.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.Outdent.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.operator !=(Nickelony.CodeKit.Editor.Indentation.EnterAction left, Nickelony.CodeKit.Editor.Indentation.EnterAction right) -> bool

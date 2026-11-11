@@ -44,7 +44,8 @@ public sealed class EnumValueStabilityTests
 			(EnterActionKind.None, 0),
 			(EnterActionKind.Indent, 1),
 			(EnterActionKind.IndentOutdent, 2),
-			(EnterActionKind.Outdent, 3)
+			(EnterActionKind.Outdent, 3),
+			(EnterActionKind.Keep, 4)
 		);
 
 		AssertPinnedValues((IndentationCaretMode.Anchored, 0), (IndentationCaretMode.VisualColumn, 1));
