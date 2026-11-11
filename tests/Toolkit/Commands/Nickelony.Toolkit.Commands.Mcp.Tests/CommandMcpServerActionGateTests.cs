@@ -151,6 +151,6 @@ public sealed class CommandMcpServerActionGateTests
 			cancellationToken: CancellationToken.None
 		);
 
-		return await tools.CallToolAsync(request, approvals, clientName: string.Empty, cancellationToken);
+		return await tools.CallToolAsync(request, approvals, clientName: string.Empty, progress: null, cancellationToken);
 	}
 }

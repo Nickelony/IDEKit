@@ -140,12 +140,14 @@ internal sealed class CommandMcpToolSet(
 	/// <param name="request">The call.</param>
 	/// <param name="approvals">The approvals of the session that sent the call.</param>
 	/// <param name="clientName">The name the client of that session gave itself, or an empty string.</param>
+	/// <param name="progress">Receives the progress of the call when the client sent a progress token, or <see langword="null"/>.</param>
 	/// <param name="cancellationToken">A token that is canceled when the call, the session or the server ends.</param>
 	/// <exception cref="McpProtocolException"><paramref name="request"/> names a tool that does not exist.</exception>
 	internal async ValueTask<CallToolResult> CallToolAsync(
 		CallToolRequestParams request,
 		CommandMcpApprovalGate approvals,
 		string clientName,
+		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken
 	)
 	{
@@ -157,8 +159,8 @@ internal sealed class CommandMcpToolSet(
 			{
 				ListCommandsName => ListCommands(arguments),
 				DescribeCommandName => DescribeCommand(arguments),
-				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: false, cancellationToken).ConfigureAwait(false),
-				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, cancellationToken).ConfigureAwait(false),
+				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: false, progress, cancellationToken).ConfigureAwait(false),
+				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, progress, cancellationToken).ConfigureAwait(false),
 				_ => throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams),
 			};
 		}
@@ -265,6 +267,7 @@ internal sealed class CommandMcpToolSet(
 		CommandMcpApprovalGate approvals,
 		string clientName,
 		bool queriesOnly,
+		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken
 	)
 	{
@@ -294,14 +297,14 @@ internal sealed class CommandMcpToolSet(
 		var request = new CommandRunRequest(descriptor.Id, commandArguments);
 
 		// The person is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
-		if (approvals.IsEnabled && await AskAsync(descriptor, commandArguments, approvals, clientName, cancellationToken).ConfigureAwait(false) is { } refusal)
+		if (approvals.IsEnabled && await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false) is { } refusal)
 			return refusal;
 
 		// A query changes nothing, so it needs no turn.
 		if (descriptor.Kind == CommandKind.Query)
 		{
 			return CommandMcpToolResultFactory.CreateFromRun(
-				result: await runner.RunAsync(request, cancellationToken).ConfigureAwait(false),
+				result: await RunAsync(request, progress, cancellationToken).ConfigureAwait(false),
 				maxAttachmentBytes: options.MaxAttachmentBytes,
 				descriptor,
 				arguments: commandArguments
@@ -323,7 +326,7 @@ internal sealed class CommandMcpToolSet(
 		try
 		{
 			return CommandMcpToolResultFactory.CreateFromRun(
-				result: await runner.RunAsync(request, cancellationToken).ConfigureAwait(false),
+				result: await RunAsync(request, progress, cancellationToken).ConfigureAwait(false),
 				maxAttachmentBytes: options.MaxAttachmentBytes,
 				descriptor,
 				arguments: commandArguments
@@ -335,12 +338,16 @@ internal sealed class CommandMcpToolSet(
 		}
 	}
 
+	private Task<CommandRunResult> RunAsync(CommandRunRequest request, IProgress<CommandProgress>? progress, CancellationToken cancellationToken) =>
+		progress is null ? runner.RunAsync(request, cancellationToken) : runner.RunWithProgressAsync(request, progress, cancellationToken);
+
 	// Returns the answer that ends the call when the host did not allow the command, and null when it did.
 	private async ValueTask<CallToolResult?> AskAsync(
 		CommandDescriptor descriptor,
 		JsonElement? commandArguments,
 		CommandMcpApprovalGate approvals,
 		string clientName,
+		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken
 	)
 	{
@@ -348,7 +355,7 @@ internal sealed class CommandMcpToolSet(
 
 		try
 		{
-			outcome = await approvals.RequestAsync(command: descriptor, arguments: commandArguments, clientName, cancellationToken).ConfigureAwait(false);
+			outcome = await approvals.RequestAsync(command: descriptor, arguments: commandArguments, clientName, progress, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -501,7 +508,7 @@ internal sealed class CommandMcpToolSet(
 		return $"{cell.ToString(0, length).TrimEnd()}...";
 	}
 
-	private static string Duration(TimeSpan timeout)
+	internal static string Duration(TimeSpan timeout)
 	{
 		double seconds = Math.Ceiling(timeout.TotalSeconds);
 		return seconds == 1 ? "1 second" : $"{seconds.ToString("0", CultureInfo.InvariantCulture)} seconds";

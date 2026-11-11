@@ -38,7 +38,10 @@ internal enum CommandMcpApprovalOutcome
 internal sealed class CommandMcpApprovalGate
 {
 	private readonly Func<CommandMcpApprovalRequest, CancellationToken, Task<bool>> _approveAsync;
+
 	private readonly TimeSpan _timeout;
+	private readonly TimeSpan _noticeInterval;
+
 	private readonly CancellationToken _cancellationToken;
 	private readonly ILogger _logger;
 	private readonly object _sync = new();
@@ -47,7 +50,15 @@ internal sealed class CommandMcpApprovalGate
 	/// <param name="options">The options of the server, which carry the callback and the bound.</param>
 	/// <param name="logger">The logger that records a fault of the callback.</param>
 	/// <param name="cancellationToken">A token that cancels every question when the session ends.</param>
-	internal CommandMcpApprovalGate(CommandMcpServerOptions options, ILogger logger, CancellationToken cancellationToken)
+	/// <param name="noticeInterval">
+	/// How often a call that waits repeats its notice, or <see langword="null"/> for <see cref="DefaultNoticeInterval"/>.
+	/// </param>
+	internal CommandMcpApprovalGate(
+		CommandMcpServerOptions options,
+		ILogger logger,
+		CancellationToken cancellationToken,
+		TimeSpan? noticeInterval = null
+	)
 	{
 		IsEnabled = options.ApproveAsync is not null;
 
@@ -55,7 +66,11 @@ internal sealed class CommandMcpApprovalGate
 		_timeout = options.ApprovalTimeout;
 		_cancellationToken = cancellationToken;
 		_logger = logger;
+		_noticeInterval = noticeInterval ?? DefaultNoticeInterval;
 	}
+
+	/// <summary>How often a call that waits for the person repeats its progress notice, so a client that gives up on silence keeps waiting.</summary>
+	internal static TimeSpan DefaultNoticeInterval { get; } = TimeSpan.FromSeconds(10);
 
 	/// <summary>Indicates whether the host asked to approve runs.</summary>
 	internal bool IsEnabled { get; }
@@ -67,6 +82,10 @@ internal sealed class CommandMcpApprovalGate
 	/// <param name="command">The command the agent asked to run.</param>
 	/// <param name="arguments">The arguments of the call, or <see langword="null"/> when it sent none.</param>
 	/// <param name="clientName">The name the client gave itself.</param>
+	/// <param name="progress">
+	/// Receives a notice at once, and again at each interval, while this call waits for an answer, or <see langword="null"/> when the client asked
+	/// for no progress. A command that is already allowed gets no notice.
+	/// </param>
 	/// <param name="cancellationToken">A token that ends the wait of this call, and the question when no other call waits for it.</param>
 	/// <returns>How the question ended.</returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
@@ -74,6 +93,7 @@ internal sealed class CommandMcpApprovalGate
 		CommandDescriptor command,
 		JsonElement? arguments,
 		string clientName,
+		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken
 	)
 	{
@@ -96,13 +116,42 @@ internal sealed class CommandMcpApprovalGate
 		if (isNew)
 			_ = RunAskAsync(ask, new CommandMcpApprovalRequest(command, arguments?.Clone(), clientName));
 
+		using var stopNotices = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+		Task notices = progress is not null && !ask.Answer.Task.IsCompleted
+			? NoticeAsync(progress, command.Id, stopNotices.Token)
+			: Task.CompletedTask;
+
 		try
 		{
 			return await ask.Answer.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{
+			await stopNotices.CancelAsync().ConfigureAwait(false);
+			await notices.ConfigureAwait(false);
+
 			Leave(command.Id, ask);
+		}
+	}
+
+	// A client that sent a progress token waits for a sign of life, and the person may take the whole bound to answer.
+	private async Task NoticeAsync(IProgress<CommandProgress> progress, string commandId, CancellationToken cancellationToken)
+	{
+		string message =
+			$"Waiting for the person at the application to approve the command '{commandId}', for up to {CommandMcpToolSet.Duration(_timeout)}.";
+
+		try
+		{
+			while (!cancellationToken.IsCancellationRequested)
+			{
+				progress.Report(new CommandProgress(null, message));
+				await Task.Delay(_noticeInterval, cancellationToken).ConfigureAwait(false);
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			// The answer arrived, or the call was canceled, which is how the notices end.
 		}
 	}
 

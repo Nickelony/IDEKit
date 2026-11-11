@@ -11,7 +11,8 @@ Nickelony.Toolkit.Commands.CommandCatalog.TryGetDescriptor(string! id, out Nicke
 Nickelony.Toolkit.Commands.CommandContext
 Nickelony.Toolkit.Commands.CommandContext.Attach(string! name, string! mediaType, System.ReadOnlyMemory<byte> data) -> void
 Nickelony.Toolkit.Commands.CommandContext.Attachments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandAttachment!>!
-Nickelony.Toolkit.Commands.CommandContext.CommandContext() -> void
+Nickelony.Toolkit.Commands.CommandContext.CommandContext(System.IProgress<Nickelony.Toolkit.Commands.CommandProgress!>? progress = null) -> void
+Nickelony.Toolkit.Commands.CommandContext.Report(double? fraction, string? message = null) -> void
 Nickelony.Toolkit.Commands.CommandDescriptor
 Nickelony.Toolkit.Commands.CommandDescriptor.AccessKey.get -> char?
 Nickelony.Toolkit.Commands.CommandDescriptor.Category.get -> string?
@@ -48,6 +49,15 @@ Nickelony.Toolkit.Commands.CommandKind.Query = 1 -> Nickelony.Toolkit.Commands.C
 Nickelony.Toolkit.Commands.CommandPlacement
 Nickelony.Toolkit.Commands.CommandPlacement.BeginsGroup.get -> bool
 Nickelony.Toolkit.Commands.CommandPlacement.Container.get -> string!
+Nickelony.Toolkit.Commands.CommandProgress
+Nickelony.Toolkit.Commands.CommandProgress.<Clone>$() -> Nickelony.Toolkit.Commands.CommandProgress!
+Nickelony.Toolkit.Commands.CommandProgress.CommandProgress(double? Fraction, string? Message = null) -> void
+Nickelony.Toolkit.Commands.CommandProgress.Deconstruct(out double? Fraction, out string? Message) -> void
+Nickelony.Toolkit.Commands.CommandProgress.Equals(Nickelony.Toolkit.Commands.CommandProgress? other) -> bool
+Nickelony.Toolkit.Commands.CommandProgress.Fraction.get -> double?
+Nickelony.Toolkit.Commands.CommandProgress.Fraction.init -> void
+Nickelony.Toolkit.Commands.CommandProgress.Message.get -> string?
+Nickelony.Toolkit.Commands.CommandProgress.Message.init -> void
 Nickelony.Toolkit.Commands.CommandRunOutcome
 Nickelony.Toolkit.Commands.CommandRunOutcome.Canceled = 2 -> Nickelony.Toolkit.Commands.CommandRunOutcome
 Nickelony.Toolkit.Commands.CommandRunOutcome.Completed = 1 -> Nickelony.Toolkit.Commands.CommandRunOutcome
@@ -77,6 +87,7 @@ Nickelony.Toolkit.Commands.CommandRunner.Catalog.get -> Nickelony.Toolkit.Comman
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunnerOptions? options = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.NotifyStateChanged(string? commandId = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.Ran -> System.EventHandler<Nickelony.Toolkit.Commands.RanEventArgs!>?
+Nickelony.Toolkit.Commands.CommandRunner.RunWithProgressAsync(Nickelony.Toolkit.Commands.CommandRunRequest! request, System.IProgress<Nickelony.Toolkit.Commands.CommandProgress!>! progress, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.CommandRunResult!>!
 Nickelony.Toolkit.Commands.CommandRunner.RunAsync(Nickelony.Toolkit.Commands.CommandRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.CommandRunResult!>!
 Nickelony.Toolkit.Commands.CommandRunner.Start(Nickelony.Toolkit.Commands.CommandRunRequest! request) -> void
 Nickelony.Toolkit.Commands.CommandRunner.Started -> System.EventHandler<Nickelony.Toolkit.Commands.StartedEventArgs!>?
@@ -112,6 +123,9 @@ Nickelony.Toolkit.Commands.StartedEventArgs.StartedEventArgs(Nickelony.Toolkit.C
 Nickelony.Toolkit.Commands.StateChangedEventArgs
 Nickelony.Toolkit.Commands.StateChangedEventArgs.CommandId.get -> string?
 Nickelony.Toolkit.Commands.StateChangedEventArgs.StateChangedEventArgs(string? commandId = null) -> void
+override Nickelony.Toolkit.Commands.CommandProgress.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Commands.CommandProgress.GetHashCode() -> int
+override Nickelony.Toolkit.Commands.CommandProgress.ToString() -> string!
 override Nickelony.Toolkit.Commands.CommandRunRequest.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.CommandRunRequest.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandRunRequest.ToString() -> string!
@@ -124,6 +138,8 @@ static Nickelony.Toolkit.Commands.CommandDescriptor.CreateWithoutResult(string! 
 static Nickelony.Toolkit.Commands.CommandDescriptor.IsValidId(string? id) -> bool
 static Nickelony.Toolkit.Commands.CommandDescriptor.MaxIdLength.get -> int
 static Nickelony.Toolkit.Commands.CommandDescriptor.Preset<TArguments>(string! id, Nickelony.Toolkit.Commands.CommandDescriptor! target, TArguments arguments) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+static Nickelony.Toolkit.Commands.CommandProgress.operator !=(Nickelony.Toolkit.Commands.CommandProgress? left, Nickelony.Toolkit.Commands.CommandProgress? right) -> bool
+static Nickelony.Toolkit.Commands.CommandProgress.operator ==(Nickelony.Toolkit.Commands.CommandProgress? left, Nickelony.Toolkit.Commands.CommandProgress? right) -> bool
 static Nickelony.Toolkit.Commands.CommandRunRequest.Create<TArguments>(string! commandId, TArguments arguments) -> Nickelony.Toolkit.Commands.CommandRunRequest!
 static Nickelony.Toolkit.Commands.CommandRunRequest.TryParse(string? text, out Nickelony.Toolkit.Commands.CommandRunRequest? request, out string? error) -> bool
 static Nickelony.Toolkit.Commands.CommandRunRequest.operator !=(Nickelony.Toolkit.Commands.CommandRunRequest? left, Nickelony.Toolkit.Commands.CommandRunRequest? right) -> bool

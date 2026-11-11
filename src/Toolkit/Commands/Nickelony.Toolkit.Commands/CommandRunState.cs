@@ -14,11 +14,12 @@ internal sealed class CommandRunState(
 	object? arguments,
 	bool sendsArguments,
 	CommandRunnerOptions options,
+	IProgress<CommandProgress>? progress,
 	Action<CommandRunResult> onFinished,
 	CancellationToken cancellationToken
 )
 {
-	private readonly CommandContext _context = new();
+	private readonly CommandContext _context = new(progress);
 
 	private IDisposable? _scope;
 	private Task<object?>? _handler;

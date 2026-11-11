@@ -38,7 +38,8 @@ public sealed class CommandRunner
 	public event EventHandler<StartedEventArgs>? Started;
 
 	/// <summary>
-	/// Raised once for every run of <see cref="Start"/> and <see cref="RunAsync"/>, after its result is final, whatever the outcome.
+	/// Raised once for every run of <see cref="Start"/> and <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>, after its result is final,
+	/// whatever the outcome.
 	/// </summary>
 	/// <remarks>
 	/// With a dispatcher the event
@@ -133,26 +134,48 @@ public sealed class CommandRunner
 	public Task<CommandRunResult> RunAsync(CommandRunRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		return RunCoreAsync(request, cancellationToken);
+		return RunCoreAsync(request, progress: null, cancellationToken);
+	}
+
+	/// <summary>Runs a command, reports how the run ended and passes on what the handler reports along the way.</summary>
+	/// <param name="request">The command id and its arguments.</param>
+	/// <param name="progress">
+	/// Receives each <see cref="CommandContext.Report"/> of the handler, in the order the handler made them, on the thread
+	/// that made them. The tracked operation of the run, when <see cref="CommandRunnerOptions.Operations"/> is set, receives the same reports.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the run.</param>
+	/// <returns>The result of the run, as <see cref="RunAsync(CommandRunRequest, CancellationToken)"/> returns it.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> or <paramref name="progress"/> is <see langword="null"/>.</exception>
+	public Task<CommandRunResult> RunWithProgressAsync(CommandRunRequest request, IProgress<CommandProgress> progress, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(progress);
+
+		return RunCoreAsync(request, progress, cancellationToken);
 	}
 
 	/// <summary>Starts a command and returns without waiting for it, for a key or a menu that cannot await.</summary>
 	/// <param name="request">The command id and its arguments.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A failure of the command never reaches the caller, whether the handler throws at once or after an await.
-	/// <see cref="Start"/> is fire-and-forget by contract: <see cref="Ran"/> is the one channel that reports the result, and the run
-	/// takes no token, so a caller that needs to cancel awaits <see cref="RunAsync"/> with a token it owns. On the dispatcher thread, or on a runner
-	/// without a dispatcher, a handler that completes without awaiting has finished, and <see cref="Ran"/> has been raised, when the method returns.
-	/// From another thread the handler starts later on the dispatcher thread, so code that needs the effect awaits <see cref="RunAsync"/>.
+	/// A failure of the command never reaches the caller, whether the handler throws
+	/// at once or after an await. <see cref="Start"/> is fire-and-forget by contract: <see cref="Ran"/> is the one channel that reports the result,
+	/// and the run takes no token, so a caller that needs to cancel awaits <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>
+	/// with a token it owns. On the dispatcher thread, or on a runner without a dispatcher, a handler that completes without awaiting has finished,
+	/// and <see cref="Ran"/> has been raised, when the method returns. From another thread the handler starts later on the dispatcher thread,
+	/// so code that needs the effect awaits <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>.
 	/// </remarks>
 	public void Start(CommandRunRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		_ = RunCoreAsync(request, CancellationToken.None);
+		_ = RunCoreAsync(request, progress: null, CancellationToken.None);
 	}
 
-	private async Task<CommandRunResult> RunCoreAsync(CommandRunRequest request, CancellationToken cancellationToken)
+	private async Task<CommandRunResult> RunCoreAsync(
+		CommandRunRequest request,
+		IProgress<CommandProgress>? progress,
+		CancellationToken cancellationToken
+	)
 	{
 		CommandRunState? run = null;
 		OperationHandle? operation = null;
@@ -204,6 +227,7 @@ public sealed class CommandRunner
 					RaiseRan(request, result);
 				},
 
+				progress: CommandRunProgress.Create(operation, progress),
 				cancellationToken: linked?.Token ?? cancellationToken
 			);
 

@@ -48,6 +48,48 @@ public sealed class CommandContextTests
 		Assert.ThrowsExactly<ArgumentException>(() => new CommandContext().Attach(name, mediaType, new byte[] { 1 }));
 
 	[TestMethod]
+	public void Report_WithAListener_PassesTheFractionAndTheMessageOn()
+	{
+		var progress = new RecordingCommandProgress();
+		var context = new CommandContext(progress);
+
+		context.Report(0.4, "Halfway.");
+		context.Report(null, "Working.");
+
+		Assert.AreSequenceEqual([new CommandProgress(0.4, "Halfway."), new CommandProgress(null, "Working.")], progress.Reports);
+	}
+
+	[TestMethod]
+	[DataRow(-3.0, 0.0)]
+	[DataRow(7.0, 1.0)]
+	[DataRow(0.0, 0.0)]
+	[DataRow(1.0, 1.0)]
+	public void Report_AFractionOutsideTheRange_IsClamped(double given, double expected)
+	{
+		var progress = new RecordingCommandProgress();
+
+		new CommandContext(progress).Report(given);
+
+		Assert.AreEqual(expected, progress.Reports.Single().Fraction);
+	}
+
+	[TestMethod]
+	public void Report_ANotANumber_IsAnUnknownAmountOfWork()
+	{
+		var progress = new RecordingCommandProgress();
+
+		new CommandContext(progress).Report(double.NaN, "Working.");
+
+		Assert.IsNull(progress.Reports.Single().Fraction);
+	}
+
+	[TestMethod]
+	public void Report_WithoutAListener_DoesNothing() => new CommandContext().Report(0.5, "Nobody listens.");
+
+	[TestMethod]
+	public void Report_AListenerThatThrows_NeverReachesTheHandler() => new CommandContext(new ThrowingCommandProgress()).Report(0.5);
+
+	[TestMethod]
 	public void Attach_ANullNameOrMediaType_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandContext().Attach(null!, "image/png", new byte[] { 1 }));

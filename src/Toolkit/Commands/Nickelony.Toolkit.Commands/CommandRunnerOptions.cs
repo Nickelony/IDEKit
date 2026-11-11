@@ -26,7 +26,8 @@ public sealed record CommandRunnerOptions
 	/// <remarks>
 	/// The runner begins a cancelable operation titled with the command title, or its id when it has none, when a command
 	/// is found and its arguments bind. A cancel request of the tracker cancels the token of the run, and the operation ends with the run: completed,
-	/// canceled or failed with the message of the result.
+	/// canceled or failed with the message of the result. Each <see cref="CommandContext.Report"/> of the handler updates the progress and the status
+	/// line of the operation.
 	/// </remarks>
 	public OperationTracker? Operations { get; init; }
 

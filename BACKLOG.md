@@ -1662,21 +1662,6 @@ source-generated context. Additive.
 Done when a test creates and runs a command through a source-generated context, and its schema equals the one that the
 reflection overload produces for the same type.
 
-### AGENT-14 - Progress of a long-running command
-**P3 · feature**
-
-A command that runs long, such as the compile of a large level in Tomb Editor, answers only when it ends. The agent
-and the person who watches see no sign that it works, and an MCP client may give up on a call that stays silent.
-Let a handler report progress through `CommandContext`, and send it to the client as an MCP progress notification
-when the request carries a progress token. Additive.
-
-While a call waits for the person's approval (`CommandMcpServerOptions.ApproveAsync`), send a progress notification at
-once with a message that names the wait and its bound, as Passenger does every 10 s (`AgentCall`), so a client that
-gives up on silence keeps waiting.
-
-Done when a test runs a handler that reports three steps through the relay and reads three notifications before the
-answer.
-
 ### AGENT-15 - Shutdown grace of the bridge
 **P4 · feature**
 

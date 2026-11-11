@@ -77,7 +77,20 @@ internal sealed class CommandMcpSession(
 					using var linked = CancellationTokenSource.CreateLinkedTokenSource(requestToken, cancellationToken);
 					string clientName = CommandMcpToolSet.SanitizeClientName(context.Server.ClientInfo?.Name);
 
-					return await tools.CallToolAsync(request: context.Params!, approvals, clientName, cancellationToken: linked.Token).ConfigureAwait(false);
+					// A client that sent a progress token gets the progress of the call, and the answer follows the last notification.
+					CommandMcpProgressSender? progress = context.Params?.ProgressToken is { } token
+						? new CommandMcpProgressSender(server: context.Server, token, logger, cancellationToken: linked.Token)
+						: null;
+
+					try
+					{
+						return await tools.CallToolAsync(request: context.Params!, approvals, clientName, progress, cancellationToken: linked.Token).ConfigureAwait(false);
+					}
+					finally
+					{
+						if (progress is not null)
+							await progress.DrainAsync().ConfigureAwait(false);
+					}
 				},
 			},
 		};

@@ -496,6 +496,31 @@ such run, titled with the command title or its id, and `StartedEventArgs.Operati
 the tracker cancels the token of the run, and the operation ends with the run: completed, canceled, or failed with the
 message of the result. The [operations guide](OperationsGuide.md) owns the tracker.
 
+### Report progress
+
+A handler that runs long reports how far it is through its `CommandContext`:
+
+```csharp
+CommandDescriptor.Create<CompileResult>("level.compile", CommandKind.Action, async (context, cancellationToken) =>
+{
+    context.Report(0.25, "Compiling the rooms.");
+    // ...
+    context.Report(1, "Writing the level.");
+
+    return result;
+});
+```
+
+The fraction runs from 0 to 1 and is clamped, and `null` means that the amount of work is unknown. A message of `null` keeps
+the previous status line. Each report goes to two places:
+
+- **The operation of the tracker.** With `CommandRunnerOptions.Operations`, a report sets the progress and the status line of
+  the operation, so a progress bar of the host follows the run.
+- **The caller of the run.** `CommandRunner.RunWithProgressAsync` takes an `IProgress<CommandProgress>` that receives each
+  report on the thread that made it. The agent bridge passes the progress of the call it serves.
+
+A listener that throws never reaches the handler. A report with no listener costs nothing.
+
 ## The text form and replay
 
 A request prints with `ToString()` and parses back with `CommandRunRequest.TryParse`. The text is the id alone, or
@@ -654,6 +679,20 @@ carry one.
 
 An agent chooses by what it reads and obeys it, so the description of a command whose misuse does harm says so. The
 sample's `edit.replaceText` calls itself the safe way to edit, and `edit.replaceRange` points at it.
+
+### Progress of a call
+
+A client that sends a progress token with a `run_command` or `query_command` call receives MCP progress notifications
+before the answer, so it knows that the command works and a client that gives up on silence keeps waiting:
+
+- **The reports of the handler.** Each `CommandContext.Report` goes out as a notification with the message. A fraction is a
+  percentage of 100 (the `Total` of the notification), and a report without one leaves the `Total` out until a report gives
+  one. The protocol wants each value to rise, so a report that does not rise goes out as the next value above the last.
+- **The wait for the person.** While a call waits for `ApproveAsync`, a notice that names the command and the bound of
+  `ApprovalTimeout` goes out at once and again every 10 seconds. A command that is already allowed sends none.
+- **The order.** Every notification leaves before the answer of the call.
+
+A client that sends no progress token gets no notification.
 
 ### One action at a time
 
