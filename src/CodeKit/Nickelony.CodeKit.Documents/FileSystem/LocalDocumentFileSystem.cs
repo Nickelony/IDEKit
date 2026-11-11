@@ -106,6 +106,16 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run off the calling thread.
+	/// </remarks>
+	public Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		return DirectoryCreator.CreateAsync(path, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
 	/// The returned task may complete synchronously: a move whose first attempt succeeds or fails for good can finish
 	/// before the call returns, and a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
 	/// before the move starts and during the delay before a retry. A case-only move on a case-insensitive volume uses a temporary intermediate path

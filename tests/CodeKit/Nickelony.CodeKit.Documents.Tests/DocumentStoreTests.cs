@@ -461,6 +461,9 @@ public sealed partial class DocumentStoreTests
 		public virtual Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken) =>
 			throw new NotSupportedException("This double does not script deletes.");
 
+		public virtual Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken) =>
+			throw new NotSupportedException("This double does not script directory creation.");
+
 		public virtual Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken) =>
 			throw new NotSupportedException("This double does not script directory deletes.");
 	}

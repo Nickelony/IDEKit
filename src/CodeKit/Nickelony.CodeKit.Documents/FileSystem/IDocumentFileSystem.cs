@@ -84,6 +84,21 @@ public interface IDocumentFileSystem
 		CancellationToken cancellationToken = default
 	);
 
+	/// <summary>Creates a directory and every missing directory above it.</summary>
+	/// <param name="path">The directory path to create.</param>
+	/// <param name="cancellationToken">A token that can cancel the creation.</param>
+	/// <returns>
+	/// <see cref="FileDirectoryCreationOutcome.Created"/>, or <see cref="FileDirectoryCreationOutcome.AlreadyExists"/> when the directory is present;
+	/// a path that exists as a file reports <see cref="FileDirectoryCreationOutcome.CreateFailed"/>
+	/// with <see cref="DocumentOperationFailureCodes.NotDirectory"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The store never calls it: a commit or a save-as into a missing directory fails with the write failure, so a host provisions the directory
+	/// through this member first when its file system is not the local disk.
+	/// </remarks>
+	Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default);
+
 	/// <summary>Moves a directory without a source-stamp precondition.</summary>
 	/// <param name="sourcePath">The directory path to move.</param>
 	/// <param name="destinationPath">The destination directory path.</param>

@@ -455,6 +455,59 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
+	public async Task LocalDocumentFileSystem_CreateDirectoryAsync_CreatesTheMissingDirectoriesAboveThePath()
+	{
+		using var temp = new TemporaryDirectory();
+		var fileSystem = new LocalDocumentFileSystem();
+
+		string directoryPath = Path.Combine(temp.Path, "one", "two");
+
+		FileDirectoryCreationResult created = await fileSystem.CreateDirectoryAsync(directoryPath, CancellationToken.None);
+		FileDirectoryCreationResult again = await fileSystem.CreateDirectoryAsync(directoryPath, CancellationToken.None);
+
+		Assert.AreEqual(FileDirectoryCreationOutcome.Created, created.Outcome);
+		Assert.AreEqual(FileDirectoryCreationOutcome.AlreadyExists, again.Outcome);
+		Assert.IsTrue(Directory.Exists(directoryPath));
+	}
+
+	[TestMethod]
+	public async Task LocalDocumentFileSystem_CreateDirectoryAsync_File_ReportsNotDirectoryFailure()
+	{
+		using var temp = new TemporaryDirectory();
+		var fileSystem = new LocalDocumentFileSystem();
+
+		string filePath = Path.Combine(temp.Path, "file.txt");
+		File.WriteAllText(filePath, "content");
+
+		FileDirectoryCreationResult result = await fileSystem.CreateDirectoryAsync(filePath, CancellationToken.None);
+
+		Assert.AreEqual(FileDirectoryCreationOutcome.CreateFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.NotDirectory, result.Failure?.Code);
+		Assert.IsTrue(File.Exists(filePath));
+	}
+
+	[TestMethod]
+	public async Task LocalDocumentFileSystem_CreateDirectoryAsync_CanceledBeforeTheCall_CreatesNothing()
+	{
+		using var temp = new TemporaryDirectory();
+		var fileSystem = new LocalDocumentFileSystem();
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		string directoryPath = Path.Combine(temp.Path, "canceled");
+
+		FileDirectoryCreationResult result = await fileSystem.CreateDirectoryAsync(directoryPath, cancellation.Token);
+
+		Assert.AreEqual(FileDirectoryCreationOutcome.Canceled, result.Outcome);
+		Assert.IsFalse(Directory.Exists(directoryPath));
+	}
+
+	[TestMethod]
+	public void LocalDocumentFileSystem_CreateDirectoryAsync_NullPath_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new LocalDocumentFileSystem().CreateDirectoryAsync(null!));
+
+	[TestMethod]
 	public async Task LocalDocumentFileSystem_DeleteDirectoryAsync_File_ReportsNotDirectoryFailure()
 	{
 		using var temp = new TemporaryDirectory();

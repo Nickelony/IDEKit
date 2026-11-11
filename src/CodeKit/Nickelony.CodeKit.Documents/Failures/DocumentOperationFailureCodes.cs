@@ -43,6 +43,9 @@ public static class DocumentOperationFailureCodes
 
 	public const string DeleteFailed = "DeleteFailed";
 
+	/// <summary>A directory could not be created for a reason other than a permission failure or a file at the path.</summary>
+	public const string CreateDirectoryFailed = "CreateDirectoryFailed";
+
 	/// <summary>
 	/// A file or directory could not be accessed because of a permission failure, reported by the read, write, move, and delete paths in place
 	/// of the generic failure code.

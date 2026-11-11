@@ -320,6 +320,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents: FileDirectoryCreationOutcome",
+			"scenario: A host that provisions the destination of a commit through its file system branches on the outcome (DocumentStoreGuide)."
+		),
+
+		(
+			"CodeKit.Documents: FileDirectoryCreationResult",
+			"scenario: A host that provisions the destination of a commit through its file system reads the result, and a file system that is not the local disk returns it (DocumentStoreGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
 			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsGuide)."
 		),

@@ -24,11 +24,12 @@ using Nickelony.CodeKit.Documents.FileSystem;
 string documentDirectory = Path.Combine(Path.GetTempPath(), "document-store", "documents");
 string documentPath = Path.Combine(documentDirectory, "notes.txt");
 
+IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();
+
 // A commit writes a temporary file next to the target before replacing it, so the destination
 // directory must exist before the first write.
-Directory.CreateDirectory(documentDirectory);
+await fileSystem.CreateDirectoryAsync(documentDirectory);
 
-IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();
 await using var store = new DocumentStore(fileSystem);
 
 DocumentOpenResult opened = await store.OpenAsync(documentPath, DocumentOpenOptions.Default);

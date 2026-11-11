@@ -744,14 +744,6 @@ caller's thread inside the same members, and the seam keeps its signatures and r
 `MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
 a plain change of those members with no option.
 
-### WS-17 - `IDocumentFileSystem.CreateDirectoryAsync` seam
-**P3 · feature · trigger-gated**
-
-The commit path requires the destination directory to exist (host responsibility, documented). A
-create-directory member would let a headless non-local file system provision roots through the seam; add when
-the first such consumer appears. The member takes a default implementation on `IDocumentFileSystem`, or goes
-on a sibling interface a file system opts into, so an existing implementer compiles unchanged.
-
 ### WS-24 - Per-view dispatch affinity
 **P3 · feature**
 

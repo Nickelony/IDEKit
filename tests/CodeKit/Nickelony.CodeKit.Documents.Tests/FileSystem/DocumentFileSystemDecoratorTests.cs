@@ -34,6 +34,7 @@ public sealed class DocumentFileSystemDecoratorTests
 		FileMoveResult directoryMoved = await decorator.MoveDirectoryAsync("source", "destination", CancellationToken.None);
 
 		FileDeleteResult directoryDeleted = await decorator.DeleteDirectoryAsync("folder", CancellationToken.None);
+		FileDirectoryCreationResult directoryCreated = await decorator.CreateDirectoryAsync("folder", CancellationToken.None);
 
 		// Every member the decorator does not override forwards to the inner file system.
 		Assert.AreEqual("content", read.Content);
@@ -42,6 +43,8 @@ public sealed class DocumentFileSystemDecoratorTests
 		Assert.AreEqual(FileMoveOutcome.Moved, moved.Outcome);
 		Assert.AreEqual(FileMoveOutcome.Moved, directoryMoved.Outcome);
 		Assert.AreEqual(FileDeleteOutcome.Deleted, directoryDeleted.Outcome);
+		Assert.AreEqual(FileDirectoryCreationOutcome.Created, directoryCreated.Outcome);
+		Assert.AreEqual(1, inner.CreateDirectoryCount);
 		Assert.AreEqual(1, inner.ReadCount);
 		Assert.AreEqual(1, inner.CaptureCount);
 		Assert.AreEqual(1, inner.WriteCount);
@@ -138,6 +141,8 @@ public sealed class DocumentFileSystemDecoratorTests
 
 		public int DeleteDirectoryCount { get; private set; }
 
+		public int CreateDirectoryCount { get; private set; }
+
 		public Task<FileReadResult> ReadAsync(string path, CancellationToken cancellationToken)
 		{
 			ReadCount++;
@@ -182,6 +187,12 @@ public sealed class DocumentFileSystemDecoratorTests
 		{
 			DeleteCount++;
 			return Task.FromResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
+		}
+
+		public Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken)
+		{
+			CreateDirectoryCount++;
+			return Task.FromResult(new FileDirectoryCreationResult(FileDirectoryCreationOutcome.Created));
 		}
 
 		public Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken)

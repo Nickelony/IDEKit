@@ -120,6 +120,12 @@ Documents are file-identified. A missing path opens as a new empty document that
 default; set `CreateIfMissing` to `false` in the open options to report
 `DocumentOpenOutcome.NotFound` instead.
 
+A commit or a save-as into a directory that does not exist fails with the write failure, because the store never
+creates directories. A host provisions the destination first with `IDocumentFileSystem.CreateDirectoryAsync`, which
+creates the missing directories above the path. Its `FileDirectoryCreationResult` carries a
+`FileDirectoryCreationOutcome` of `Created`, or `AlreadyExists` when nothing changed. A file system that is not the
+local disk implements it over its own storage.
+
 Saving as onto the document's own file saves in place and reports `SavedAs` instead of a destination
 collision. A save-as that meets several failures reports the first of these: a source whose stamp differs
 from the request's (`ExternalFileConflict`), a second path that already exists (`DestinationExists`), and content

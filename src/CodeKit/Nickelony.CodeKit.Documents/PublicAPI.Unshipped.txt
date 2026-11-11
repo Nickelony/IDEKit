@@ -495,6 +495,21 @@ Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.ObservedOnDiskStamp.get 
 Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.ObservedOnDiskStamp.init -> void
 Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.Outcome.get -> Nickelony.CodeKit.Documents.FileSystem.FileDeleteOutcome
 Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome.AlreadyExists = 2 -> Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome.Canceled = 4 -> Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome.CreateFailed = 3 -> Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome.Created = 1 -> Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.<Clone>$() -> Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult!
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.Deconstruct(out Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.Equals(Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult? other) -> bool
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.Failure.init -> void
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.FileDirectoryCreationResult(Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome Outcome, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.Outcome.get -> Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationOutcome
+Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.FileSystem.FileMoveOutcome
 Nickelony.CodeKit.Documents.FileSystem.FileMoveOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.FileSystem.FileMoveOutcome
 Nickelony.CodeKit.Documents.FileSystem.FileMoveOutcome.DestinationExists = 2 -> Nickelony.CodeKit.Documents.FileSystem.FileMoveOutcome
@@ -557,6 +572,7 @@ Nickelony.CodeKit.Documents.FileSystem.FileStamp.Length.get -> long?
 Nickelony.CodeKit.Documents.FileSystem.FileStamp.Length.init -> void
 Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem
 Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem.CaptureStampAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileStamp>!
+Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem.CreateDirectoryAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult!>!
 Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem.DeleteAsync(string! path, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult!>!
 Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem.DeleteDirectoryAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult!>!
 Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem.MoveAsync(string! sourcePath, string! destinationPath, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedSourceStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileMoveResult!>!
@@ -565,6 +581,7 @@ Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem.ReadAsync(string! pat
 Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem.WriteFileAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileReplacementResult!>!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.CaptureStampAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileStamp>!
+Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.CreateDirectoryAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult!>!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.DeleteAsync(string! path, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult!>!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.DeleteDirectoryAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult!>!
 Nickelony.CodeKit.Documents.FileSystem.LocalDocumentFileSystem.LocalDocumentFileSystem(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? documentIdentity = null) -> void
@@ -701,6 +718,7 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.Prepared
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.PreparedOperationCount.init -> void
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.AccessDenied = "AccessDenied" -> string!
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.Canceled = "Canceled" -> string!
+const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.CreateDirectoryFailed = "CreateDirectoryFailed" -> string!
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.DeleteFailed = "DeleteFailed" -> string!
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.DestinationExists = "DestinationExists" -> string!
 const Nickelony.CodeKit.Documents.Failures.DocumentOperationFailureCodes.EncodingNotApplicable = "EncodingNotApplicable" -> string!
@@ -802,6 +820,9 @@ override Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.ToString(
 override Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.ToString() -> string!
 override Nickelony.CodeKit.Documents.FileSystem.FileMoveResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.FileSystem.FileMoveResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.FileSystem.FileMoveResult.ToString() -> string!
@@ -882,6 +903,8 @@ static Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.operator !=
 static Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.operator ==(Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? left, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? left, Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult.operator ==(Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? left, Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult? right) -> bool
+static Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult? left, Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult? right) -> bool
+static Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult.operator ==(Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult? left, Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileMoveResult.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileMoveResult? left, Nickelony.CodeKit.Documents.FileSystem.FileMoveResult? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileMoveResult.operator ==(Nickelony.CodeKit.Documents.FileSystem.FileMoveResult? left, Nickelony.CodeKit.Documents.FileSystem.FileMoveResult? right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileReadResult.Directory.get -> Nickelony.CodeKit.Documents.FileSystem.FileReadResult!
@@ -912,6 +935,7 @@ static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.operato
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.operator !=(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult? right) -> bool
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.operator ==(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult? right) -> bool
 virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.CaptureStampAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileStamp>!
+virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.CreateDirectoryAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDirectoryCreationResult!>!
 virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.DeleteAsync(string! path, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult!>!
 virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.DeleteDirectoryAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileDeleteResult!>!
 virtual Nickelony.CodeKit.Documents.FileSystem.DocumentFileSystemDecorator.MoveAsync(string! sourcePath, string! destinationPath, Nickelony.CodeKit.Documents.FileSystem.FileStamp expectedSourceStamp, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.FileSystem.FileMoveResult!>!

@@ -39,6 +39,9 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 	public Func<string, FileStamp, CancellationToken, Task<FileDeleteResult>> OnDelete { get; set; } =
 		static (_, _, _) => Task.FromResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 
+	public Func<string, CancellationToken, Task<FileDirectoryCreationResult>> OnCreateDirectory { get; set; } =
+		static (_, _) => Task.FromResult(new FileDirectoryCreationResult(FileDirectoryCreationOutcome.Created));
+
 	public Func<string, CancellationToken, Task<FileDeleteResult>> OnDeleteDirectory { get; set; } =
 		static (_, _) => Task.FromResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 
@@ -86,6 +89,12 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 	{
 		Record("Delete", path);
 		return OnDelete(path, expectedStamp, cancellationToken);
+	}
+
+	public Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default)
+	{
+		Record("CreateDirectory", path);
+		return OnCreateDirectory(path, cancellationToken);
 	}
 
 	public Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken = default)

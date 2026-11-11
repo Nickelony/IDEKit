@@ -53,6 +53,10 @@ public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 	}
 
 	/// <inheritdoc/>
+	public virtual Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default) =>
+		Inner.CreateDirectoryAsync(path, cancellationToken);
+
+	/// <inheritdoc/>
 	public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken = default)
 	{
 		return Inner.MoveDirectoryAsync(sourcePath, destinationPath, cancellationToken);
