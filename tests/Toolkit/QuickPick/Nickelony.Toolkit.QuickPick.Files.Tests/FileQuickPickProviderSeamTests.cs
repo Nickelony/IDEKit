@@ -172,7 +172,7 @@ public sealed class FileQuickPickProviderSeamTests
 		string path = host.Write("a.txt");
 
 		using FileQuickPickProvider provider = host.CreateProvider(
-			listOpenTabs: () => [new OpenTabDescriptor("a.txt", path, false)],
+			listOpenTabs: () => [new OpenTabDescriptor("a.txt", DocumentUri.FromLocalPath(path), false)],
 			options: new FileQuickPickOptions { GetHistoryPaths = () => [path] }
 		);
 
