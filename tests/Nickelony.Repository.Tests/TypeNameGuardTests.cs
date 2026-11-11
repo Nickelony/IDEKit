@@ -292,6 +292,7 @@ public sealed class TypeNameGuardTests
 		("JobObjectInformationClass", "The Win32 name of the P/Invoke enumeration."),
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),
+		("OperationState", "A State word of the table: where one operation stands, which is its condition and not the classification of a finished call."),
 		("MarkdownColumnAlignment", "Names the property the value sets: the alignment of a table column."),
 		("MarkdownFlowDirection", "Names the property the value sets: the flow direction of the rendered text."),
 		("RoslynLanguage", "Names the property the value sets: the language a Roslyn profile serves."),

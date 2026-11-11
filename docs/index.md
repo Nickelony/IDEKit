@@ -50,6 +50,8 @@ command and a runnable example.
 - To rank a list of names by a typed query, read the [fuzzy matching guide](FuzzyMatchingGuide.md).
 - To localize the strings of an application, with fallback languages, plural forms and a check that every key resolves,
   read the [localization guide](LocalizationGuide.md).
+- To show the progress and the cancel request of the long operations an application runs, read the
+  [operations guide](OperationsGuide.md).
 - To keep the settings of an application in a JSON file that is never overwritten when it cannot be read, read the
   [settings guide](SettingsGuide.md).
 - To track documents and their files without an editor, read the [document store guide](DocumentStoreGuide.md) and the

@@ -40,6 +40,8 @@
       href: FuzzyMatchingGuide.md
     - name: Localization
       href: LocalizationGuide.md
+    - name: Operations and progress
+      href: OperationsGuide.md
     - name: Settings
       href: SettingsGuide.md
     - name: Editor usage

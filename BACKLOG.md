@@ -1845,19 +1845,6 @@ text, so a mnemonic arrives as its own member. Additive.
 Done when a test builds a menu with a separator and a checked item from a catalog, updates it when
 availability changes, shows the bound shortcut, and a live drive of both sample heads shows the same menu.
 
-### OPS-1 - Progress of the operations a host runs
-**P4 · feature · trigger-gated**
-
-A long operation shows a title, a progress value and a cancel button, and every host builds that state itself.
-`IProgress<T>` covers one value and nothing more. Add `Nickelony.Toolkit.Operations`: a tracker with
-`Begin(title, cancelable)`, a scope with `Report`, `Complete` and `Fail`, a snapshot of the running
-operations, and a `Changed` event marshaled through `IUiDispatcher`. Let `CommandRunner` start an operation
-per run and raise a started event. AGENT-14 sends the same reports to an MCP client. Trigger: a second host
-that shows operation progress. Additive.
-
-Done when a test runs two operations, reports progress, cancels one, and observes each change on the
-dispatcher.
-
 ### INST-1 - A single-instance guard with a message to the first instance
 **P4 · feature · trigger-gated**
 

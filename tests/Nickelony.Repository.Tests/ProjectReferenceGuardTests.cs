@@ -55,7 +55,8 @@ public sealed class ProjectReferenceGuardTests
 
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
 		("Toolkit.Subprocess.Windows", []),
-		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
+		("Toolkit.Commands", ["Toolkit.AsyncCoordination", "Toolkit.Operations"]),
+		("Toolkit.Operations", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
 		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),

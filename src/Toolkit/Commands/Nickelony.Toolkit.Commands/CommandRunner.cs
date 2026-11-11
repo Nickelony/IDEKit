@@ -29,6 +29,14 @@ public sealed class CommandRunner
 	/// <summary>The commands the runner can run, so a surface that lists them lists exactly what runs.</summary>
 	public ICommandCatalog Catalog { get; }
 
+	/// <summary>Raised once for every run whose command was found and whose arguments bound, immediately before its handler starts.</summary>
+	/// <remarks>
+	/// With a dispatcher the event is raised on its thread, in the same visit that starts the handler. A run that ends before its handler starts,
+	/// such as a canceled token or an unknown command, raises only <see cref="Ran"/>. A subscriber that throws changes no run, and its exception goes
+	/// to <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// </remarks>
+	public event EventHandler<StartedEventArgs>? Started;
+
 	/// <summary>
 	/// Raised once for every run of <see cref="Start"/> and <see cref="RunAsync"/>, after its result is final, whatever the outcome.
 	/// </summary>
@@ -108,6 +116,8 @@ public sealed class CommandRunner
 	private async Task<CommandRunResult> RunCoreAsync(CommandRunRequest request, CancellationToken cancellationToken)
 	{
 		CommandRunState? run = null;
+		OperationHandle? operation = null;
+		CancellationTokenSource? linked = null;
 
 		try
 		{
@@ -140,21 +150,44 @@ public sealed class CommandRunner
 			// A request without arguments is the one a key, a menu or the palette sends, so the availability check applies to it alone.
 			bool sendsArguments = request.Arguments is { ValueKind: not JsonValueKind.Null };
 
+			operation = _options.Operations?.Begin(descriptor.Title ?? descriptor.Id, isCancelable: true);
+			linked = operation is null ? null : CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, operation.Token);
+
 			run = new CommandRunState(
 				descriptor,
 				arguments,
 				sendsArguments,
 				options: _options,
-				onFinished: result => RaiseRan(request, result),
-				cancellationToken
+
+				onFinished: result =>
+				{
+					EndOperation(operation, result);
+					RaiseRan(request, result);
+				},
+
+				cancellationToken: linked?.Token ?? cancellationToken
 			);
+
+			CommandRunState started = run;
+			OperationHandle? startedOperation = operation;
 
 			try
 			{
 				if (_options.Dispatcher is { } dispatcher)
-					await dispatcher.InvokeAsync(run.Start).ConfigureAwait(false);
+				{
+					await dispatcher
+						.InvokeAsync(() =>
+						{
+							RaiseStarted(request, startedOperation);
+							started.Start();
+						})
+						.ConfigureAwait(false);
+				}
 				else
+				{
+					RaiseStarted(request, startedOperation);
 					run.Start();
+				}
 			}
 			catch (Exception exception) when (!run.HasStarted)
 			{
@@ -180,6 +213,45 @@ public sealed class CommandRunner
 						viaDispatcher: false
 					)
 					.ConfigureAwait(false);
+		}
+		finally
+		{
+			linked?.Dispose();
+			operation?.Dispose();
+		}
+	}
+
+	// A run that ends before its handler started ends the operation too, so the surface never keeps an operation that nothing runs.
+	private static void EndOperation(OperationHandle? operation, CommandRunResult result)
+	{
+		switch (result.Outcome)
+		{
+			case CommandRunOutcome.Completed:
+				operation?.Complete();
+				break;
+
+			case CommandRunOutcome.Canceled:
+				operation?.Cancel();
+				break;
+
+			default:
+				operation?.Fail(result.Message ?? result.Outcome.ToString());
+				break;
+		}
+	}
+
+	// Each subscriber is contained on its own, so one that throws neither changes the run nor hides it from the next subscriber.
+	private void RaiseStarted(CommandRunRequest request, OperationHandle? operation)
+	{
+		if (Started is not { } subscribers)
+			return;
+
+		var args = new StartedEventArgs(request, operation?.Id);
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<StartedEventArgs>)subscriber;
+			CallbackContainment.TryRun(() => handler(this, args), ReportSubscriberFault);
 		}
 	}
 

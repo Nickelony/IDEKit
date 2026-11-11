@@ -22,6 +22,14 @@ public sealed record CommandRunnerOptions
 	/// </remarks>
 	public Func<CommandDescriptor, IDisposable?>? UndoScopeFactory { get; init; }
 
+	/// <summary>The tracker that shows each run as an operation with a cancel request, or <see langword="null"/> to track none.</summary>
+	/// <remarks>
+	/// The runner begins a cancelable operation titled with the command title, or its id when it has none, when a command
+	/// is found and its arguments bind. A cancel request of the tracker cancels the token of the run, and the operation ends with the run: completed,
+	/// canceled or failed with the message of the result.
+	/// </remarks>
+	public OperationTracker? Operations { get; init; }
+
 	/// <summary>
 	/// Receives the exception of a <see cref="CommandRunner.Ran"/> subscriber that threw, or <see langword="null"/> to report it nowhere.
 	/// </summary>

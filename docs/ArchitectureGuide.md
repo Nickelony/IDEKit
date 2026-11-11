@@ -344,6 +344,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `AtomicFiles`. The stores that keep the key-binding overrides and the quick-pick recent items in such a file are the
   packages `Nickelony.Toolkit.Settings.KeyBindings` and `Nickelony.Toolkit.Settings.QuickPick`, because `KeyBindings`
   and `QuickPick` reference no settings package and a host takes the store only when it keeps the document in a file.
+- The state of the long operations an application runs, with their progress and cancel requests, is in
+  `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per run, and a
+  host that shows progress for work of its own takes the package alone.
 - The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
   `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`). The quick-open file list walks with
   it, and a host that scans a folder for another job takes the package alone.

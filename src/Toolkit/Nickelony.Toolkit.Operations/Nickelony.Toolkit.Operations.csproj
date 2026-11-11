@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Progress of the operations an application runs: a tracker that hands out an operation handle with a title, a progress value and a cancel request, a snapshot of the running operations, and a change event marshaled to the UI thread.</Description>
+		<PackageTags>progress;operations;cancellation;status;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Operations.Tests" />
+	</ItemGroup>
+</Project>

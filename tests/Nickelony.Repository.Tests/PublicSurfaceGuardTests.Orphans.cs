@@ -8,6 +8,26 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"Toolkit.Operations: OperationState",
+			"scenario: A progress surface of a host tells a running operation from one that completed, failed or was canceled (OperationsGuide)."
+		),
+
+		(
+			"Toolkit.Operations: OperationSnapshot",
+			"scenario: A progress surface of a host shows the title, the progress and the state of each running operation from its snapshot (OperationsGuide)."
+		),
+
+		(
+			"Toolkit.Operations: ChangedEventArgs",
+			"scenario: A host handler of the Changed event of an operation tracker reads the snapshot of the operation that changed (OperationsGuide)."
+		),
+
+		(
+			"Toolkit.Commands: StartedEventArgs",
+			"scenario: A host handler of the Started event of the command runner reads the request and the operation id of a run that is about to start (CommandsGuide)."
+		),
+
+		(
 			"Toolkit.Settings: ChangedEventArgs",
 			"scenario: A host handler of the Changed event of a settings store reads the load that replaced the document from it (SettingsGuide)."
 		),

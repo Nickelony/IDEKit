@@ -64,12 +64,15 @@ Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Command
 Nickelony.Toolkit.Commands.CommandRunner.Ran -> System.EventHandler<Nickelony.Toolkit.Commands.RanEventArgs!>?
 Nickelony.Toolkit.Commands.CommandRunner.RunAsync(Nickelony.Toolkit.Commands.CommandRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.CommandRunResult!>!
 Nickelony.Toolkit.Commands.CommandRunner.Start(Nickelony.Toolkit.Commands.CommandRunRequest! request) -> void
+Nickelony.Toolkit.Commands.CommandRunner.Started -> System.EventHandler<Nickelony.Toolkit.Commands.StartedEventArgs!>?
 Nickelony.Toolkit.Commands.CommandRunnerOptions
 Nickelony.Toolkit.Commands.CommandRunnerOptions.<Clone>$() -> Nickelony.Toolkit.Commands.CommandRunnerOptions!
 Nickelony.Toolkit.Commands.CommandRunnerOptions.CommandRunnerOptions() -> void
 Nickelony.Toolkit.Commands.CommandRunnerOptions.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
 Nickelony.Toolkit.Commands.CommandRunnerOptions.Dispatcher.init -> void
 Nickelony.Toolkit.Commands.CommandRunnerOptions.Equals(Nickelony.Toolkit.Commands.CommandRunnerOptions? other) -> bool
+Nickelony.Toolkit.Commands.CommandRunnerOptions.Operations.get -> Nickelony.Toolkit.Operations.OperationTracker?
+Nickelony.Toolkit.Commands.CommandRunnerOptions.Operations.init -> void
 Nickelony.Toolkit.Commands.CommandRunnerOptions.ReportFault.get -> System.Action<System.Exception!>?
 Nickelony.Toolkit.Commands.CommandRunnerOptions.ReportFault.init -> void
 Nickelony.Toolkit.Commands.CommandRunnerOptions.UndoScopeFactory.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, System.IDisposable?>?
@@ -84,17 +87,21 @@ Nickelony.Toolkit.Commands.RanEventArgs
 Nickelony.Toolkit.Commands.RanEventArgs.RanEventArgs(Nickelony.Toolkit.Commands.CommandRunRequest! request, Nickelony.Toolkit.Commands.CommandRunResult! result) -> void
 Nickelony.Toolkit.Commands.RanEventArgs.Request.get -> Nickelony.Toolkit.Commands.CommandRunRequest!
 Nickelony.Toolkit.Commands.RanEventArgs.Result.get -> Nickelony.Toolkit.Commands.CommandRunResult!
+Nickelony.Toolkit.Commands.StartedEventArgs
+Nickelony.Toolkit.Commands.StartedEventArgs.OperationId.get -> long?
+Nickelony.Toolkit.Commands.StartedEventArgs.Request.get -> Nickelony.Toolkit.Commands.CommandRunRequest!
+Nickelony.Toolkit.Commands.StartedEventArgs.StartedEventArgs(Nickelony.Toolkit.Commands.CommandRunRequest! request, long? operationId) -> void
 override Nickelony.Toolkit.Commands.CommandRunRequest.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.CommandRunRequest.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandRunRequest.ToString() -> string!
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.ToString() -> string!
-static Nickelony.Toolkit.Commands.CommandDescriptor.IsValidId(string? id) -> bool
-static Nickelony.Toolkit.Commands.CommandDescriptor.MaxIdLength.get -> int
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TArguments, TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<TArguments, Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandDescriptor.CreateWithoutResult(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+static Nickelony.Toolkit.Commands.CommandDescriptor.IsValidId(string? id) -> bool
+static Nickelony.Toolkit.Commands.CommandDescriptor.MaxIdLength.get -> int
 static Nickelony.Toolkit.Commands.CommandDescriptor.Preset<TArguments>(string! id, Nickelony.Toolkit.Commands.CommandDescriptor! target, TArguments arguments) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandRunRequest.Create<TArguments>(string! commandId, TArguments arguments) -> Nickelony.Toolkit.Commands.CommandRunRequest!
 static Nickelony.Toolkit.Commands.CommandRunRequest.TryParse(string? text, out Nickelony.Toolkit.Commands.CommandRunRequest? request, out string? error) -> bool

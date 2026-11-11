@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 
-namespace Nickelony.Toolkit.Settings.Tests;
+namespace Nickelony.Toolkit.Testing;
 
 /// <summary>A dispatcher that counts the callbacks posted to it and runs each of them inline.</summary>
 internal sealed class RecordingUiDispatcher : IUiDispatcher

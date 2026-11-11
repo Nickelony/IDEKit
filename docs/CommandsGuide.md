@@ -6,8 +6,8 @@ its answer, and a runner reports how each run ended instead of throwing. This gu
 when it writes commands, and what breaks when it ignores one.
 
 These are not WPF or Avalonia commands. A UI command object can wrap a run, but the operation lives in the catalog,
-where every surface finds it. The package references one other package of this repository,
-`Nickelony.Toolkit.AsyncCoordination`, for the dispatcher contract, so a host with no editor takes it as it is.
+where every surface finds it. The package references `Nickelony.Toolkit.AsyncCoordination` for the dispatcher contract
+and `Nickelony.Toolkit.Operations` for the progress of a run, so a host with no editor takes it as it is.
 
 ## Example
 
@@ -426,6 +426,17 @@ only place where a key press can see a failure, because `Start` returns nothing.
 - A subscriber that throws changes no result and reaches no caller. The runner contains the exception, hands it to
   `CommandRunnerOptions.ReportFault` when the host set one, and goes on to the next subscriber.
 - Subscribers can run on several threads at once when there is no dispatcher, because runs overlap.
+
+## Started and operations
+
+`CommandRunner.Started` is raised once for every run whose command was found and whose arguments bound, immediately before
+its handler starts, and a run that ends earlier raises `Ran` alone. With a dispatcher it is raised in the same visit
+that starts the handler. A subscriber that throws is contained as for `Ran`.
+
+`CommandRunnerOptions.Operations` takes an `OperationTracker`. The runner then begins a cancelable operation for each
+such run, titled with the command title or its id, and `StartedEventArgs.OperationId` names it. A cancel request of
+the tracker cancels the token of the run, and the operation ends with the run: completed, canceled, or failed with the
+message of the result. The [operations guide](OperationsGuide.md) owns the tracker.
 
 ## The text form and replay
 
