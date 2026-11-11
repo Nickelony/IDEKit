@@ -33,6 +33,7 @@ public sealed partial class AwaitContextGuardTests
 		("Nickelony.CodeKit.LanguageFeatures.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
 		("Nickelony.CodeKit.Markdown.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
 		("Nickelony.CodeKit.TextMate.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.Editor.Commands", "The handlers show a document and move its editor after the await of the host, so they resume on the thread of the editors."),
 		("Nickelony.Toolkit.KeyBindings.Avalonia", "The adapter handles input on the thread of the Avalonia element."),
 		("Nickelony.Toolkit.KeyBindings.Wpf", "The adapter handles input on the thread of the WPF element."),
 		("Nickelony.Toolkit.QuickPick.Avalonia", "The window touches Avalonia elements after an await."),

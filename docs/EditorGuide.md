@@ -348,6 +348,37 @@ if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sid
 }
 ```
 
+## Editor context
+
+`EditorContextService` reads what an agent or a tool may know of the editor: the active document with its
+caret, its selection and the lines on screen, and the open documents with their unsaved state and diagnostics.
+The result is an `EditorContextSnapshot` of plain records, so it carries no transport and no agent type.
+
+```csharp
+var context = new EditorContextService(dispatcher, diagnostics);
+
+context.SetDocuments([new TextEditorContextDocument(editor, uri, isActive: () => true, languageId: "lua")]);
+
+EditorContextSnapshot snapshot = context.Capture();
+```
+
+- **The host hands over the documents.** `SetDocuments` replaces the set whenever a tab opens, closes or takes
+  the focus. `TextEditorContextDocument` of the binding reads one `TextEditor`, and a host with a document
+  that has no editor implements `IEditorContextDocument` itself.
+- **The host decides what is exposed.** `EditorContextOptions` drops the selected text, the open documents or
+  the diagnostics, bounds the selected text and the diagnostics of a document, and hides a document with
+  `IsDocumentExposed`. A hidden document appears nowhere and is never the active one.
+- **Positions are zero-based.** Lines and characters count UTF-16 code units, the end of a range is exclusive,
+  and the visible lines are `null` until the editor has been laid out.
+- **The diagnostics are the ones the editor shows.** `DiagnosticsContextSource` of
+  `Nickelony.CodeKit.LanguageFeatures.Controllers` reads the controller of each document, so a diagnostic sits
+  where an edit moved its text and one whose text an edit removed is left out.
+- **The change notice fires once.** `Changed` runs on the dispatcher thread after a caret, selection, scroll,
+  text, diagnostics or document-set change has been quiet for `EditorContextOptions.ChangeDelay`.
+
+The commands that serve a snapshot to an agent are in `Nickelony.CodeKit.Editor.Commands`, which the
+[commands guide](CommandsGuide.md#the-editor-commands) describes.
+
 ## Diff view
 
 `DiffPanel` of `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` shows two texts and the

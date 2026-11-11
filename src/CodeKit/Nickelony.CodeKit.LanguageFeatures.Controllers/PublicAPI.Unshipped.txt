@@ -995,3 +995,10 @@ virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.Snipp
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll.StickyScrollControllerHooks.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.Attach(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController! controller) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.Changed -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.Detach(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.DiagnosticsContextSource(System.Collections.Generic.IEqualityComparer<Nickelony.Toolkit.LocalPaths.DocumentUri!>? documentUriComparer = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsContextSource.GetDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextLineMap! lines) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>!

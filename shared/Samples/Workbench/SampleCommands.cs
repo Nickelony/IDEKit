@@ -55,6 +55,7 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="agentBridge">Starts and stops the bridge that serves the commands to an agent.</param>
 	/// <param name="queries">Reads the state that a caller with no screen cannot see.</param>
 	/// <param name="reviews">Offers the command that proposes a change for the person to review.</param>
+	/// <param name="editorContext">Offers the commands that read the editor context and move around the open documents.</param>
 	internal SampleCommands(
 		SampleFiles files,
 		ILogger logger,
@@ -70,7 +71,8 @@ internal sealed partial class SampleCommands : IDisposable
 		SampleEntries entries,
 		SampleAgentBridge agentBridge,
 		SampleQueries queries,
-		SampleReviews reviews
+		SampleReviews reviews,
+		SampleEditorContext editorContext
 	)
 	{
 		_files = files;
@@ -97,9 +99,11 @@ internal sealed partial class SampleCommands : IDisposable
 			.. edits.CreateCommands(),
 			.. queries.CreateCommands(),
 			.. reviews.CreateCommands(),
+			.. editorContext.CreateCommands(),
 		]);
 
 		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+		editorContext.Runner = Runner;
 		Runner.Ran += (_, e) => HandleCommandRan(e);
 
 		KeyBindings = CreateKeyBindings(files);

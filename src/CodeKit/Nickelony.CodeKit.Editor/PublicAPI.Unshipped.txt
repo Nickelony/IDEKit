@@ -1033,3 +1033,153 @@ Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.Handled.get -> bool
 Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.Handled.set -> void
 Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.Hunk.get -> Nickelony.Toolkit.TextDiff.DiffHunk!
 Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.HunkActionRequestedEventArgs(Nickelony.Toolkit.TextDiff.DiffHunk! hunk, Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind action) -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.<Clone>$() -> Nickelony.CodeKit.Editor.Context.ActiveEditorContext!
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.ActiveEditorContext(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string? LanguageId, bool IsDirty, int LineCount, int CaretOffset, Nickelony.CodeKit.Text.TextPosition Caret, Nickelony.CodeKit.Text.TextRange Selection, Nickelony.CodeKit.Text.TextPositionRange SelectionRange, string! SelectedText, bool SelectedTextTruncated, int? FirstVisibleLine, int? LastVisibleLine) -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Caret.get -> Nickelony.CodeKit.Text.TextPosition
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Caret.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.CaretOffset.get -> int
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.CaretOffset.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string? LanguageId, out bool IsDirty, out int LineCount, out int CaretOffset, out Nickelony.CodeKit.Text.TextPosition Caret, out Nickelony.CodeKit.Text.TextRange Selection, out Nickelony.CodeKit.Text.TextPositionRange SelectionRange, out string! SelectedText, out bool SelectedTextTruncated, out int? FirstVisibleLine, out int? LastVisibleLine) -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.DocumentUri.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Equals(Nickelony.CodeKit.Editor.Context.ActiveEditorContext? other) -> bool
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.FirstVisibleLine.get -> int?
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.FirstVisibleLine.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.IsDirty.get -> bool
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.IsDirty.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.LanguageId.get -> string?
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.LanguageId.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.LastVisibleLine.get -> int?
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.LastVisibleLine.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.LineCount.get -> int
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.LineCount.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.SelectedText.get -> string!
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.SelectedText.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.SelectedTextTruncated.get -> bool
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.SelectedTextTruncated.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Selection.init -> void
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.SelectionRange.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.Editor.Context.ActiveEditorContext.SelectionRange.init -> void
+Nickelony.CodeKit.Editor.Context.DiagnosticContext
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.<Clone>$() -> Nickelony.CodeKit.Editor.Context.DiagnosticContext!
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Code.get -> string?
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Code.init -> void
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Deconstruct(out Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, out string! Message, out string? Code, out string? Source, out Nickelony.CodeKit.Text.TextPositionRange Range) -> void
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.DiagnosticContext(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, string! Message, string? Code, string? Source, Nickelony.CodeKit.Text.TextPositionRange Range) -> void
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Equals(Nickelony.CodeKit.Editor.Context.DiagnosticContext? other) -> bool
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Message.get -> string!
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Message.init -> void
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Range.init -> void
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Severity.init -> void
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Source.get -> string?
+Nickelony.CodeKit.Editor.Context.DiagnosticContext.Source.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Context.EditorContextOptions!
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.ChangeDelay.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.ChangeDelay.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.EditorContextOptions() -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.Equals(Nickelony.CodeKit.Editor.Context.EditorContextOptions? other) -> bool
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IncludeDiagnostics.get -> bool
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IncludeDiagnostics.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IncludeOpenDocuments.get -> bool
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IncludeOpenDocuments.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IncludeSelectedText.get -> bool
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IncludeSelectedText.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IsDocumentExposed.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, bool>?
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.IsDocumentExposed.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.MaxDiagnosticsPerDocument.get -> int
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.MaxDiagnosticsPerDocument.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.MaxSelectedTextLength.get -> int
+Nickelony.CodeKit.Editor.Context.EditorContextOptions.MaxSelectedTextLength.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextService
+Nickelony.CodeKit.Editor.Context.EditorContextService.Capture() -> Nickelony.CodeKit.Editor.Context.EditorContextSnapshot!
+Nickelony.CodeKit.Editor.Context.EditorContextService.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.Context.EditorContextService.Dispose() -> void
+Nickelony.CodeKit.Editor.Context.EditorContextService.EditorContextService(Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Editor.Context.IContextDiagnosticsSource? diagnostics = null, Nickelony.CodeKit.Editor.Context.EditorContextOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Context.EditorContextService.NotifyChanged() -> void
+Nickelony.CodeKit.Editor.Context.EditorContextService.SetDocuments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.IEditorContextDocument!>! documents) -> void
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.<Clone>$() -> Nickelony.CodeKit.Editor.Context.EditorContextSnapshot!
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.Active.get -> Nickelony.CodeKit.Editor.Context.ActiveEditorContext?
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.Active.init -> void
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.Deconstruct(out Nickelony.CodeKit.Editor.Context.ActiveEditorContext? Active, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.OpenDocumentContext!>! OpenDocuments) -> void
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.EditorContextSnapshot(Nickelony.CodeKit.Editor.Context.ActiveEditorContext? Active, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.OpenDocumentContext!>! OpenDocuments) -> void
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.Equals(Nickelony.CodeKit.Editor.Context.EditorContextSnapshot? other) -> bool
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.OpenDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.OpenDocumentContext!>!
+Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.OpenDocuments.init -> void
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.<Clone>$() -> Nickelony.CodeKit.Editor.Context.EditorViewSnapshot!
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.CaretOffset.get -> int
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.CaretOffset.init -> void
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.Deconstruct(out string! Text, out int CaretOffset, out Nickelony.CodeKit.Text.TextRange Selection, out int? FirstVisibleLine, out int? LastVisibleLine) -> void
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.EditorViewSnapshot(string! Text, int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection, int? FirstVisibleLine, int? LastVisibleLine) -> void
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.Equals(Nickelony.CodeKit.Editor.Context.EditorViewSnapshot? other) -> bool
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.FirstVisibleLine.get -> int?
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.FirstVisibleLine.init -> void
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.LastVisibleLine.get -> int?
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.LastVisibleLine.init -> void
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.Selection.init -> void
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.Text.get -> string!
+Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.Text.init -> void
+Nickelony.CodeKit.Editor.Context.IContextDiagnosticsSource
+Nickelony.CodeKit.Editor.Context.IContextDiagnosticsSource.GetDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextLineMap! lines) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>!
+Nickelony.CodeKit.Editor.Context.IEditorContextDocument
+Nickelony.CodeKit.Editor.Context.IEditorContextDocument.CaptureView() -> Nickelony.CodeKit.Editor.Context.EditorViewSnapshot!
+Nickelony.CodeKit.Editor.Context.IEditorContextDocument.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Context.IEditorContextDocument.IsActive.get -> bool
+Nickelony.CodeKit.Editor.Context.IEditorContextDocument.IsDirty.get -> bool
+Nickelony.CodeKit.Editor.Context.IEditorContextDocument.LanguageId.get -> string?
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.<Clone>$() -> Nickelony.CodeKit.Editor.Context.OpenDocumentContext!
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string? LanguageId, out bool IsActive, out bool IsDirty, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>! Diagnostics, out int DiagnosticCount) -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.DiagnosticCount.get -> int
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.DiagnosticCount.init -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>!
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Diagnostics.init -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.DocumentUri.init -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Equals(Nickelony.CodeKit.Editor.Context.OpenDocumentContext? other) -> bool
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.IsActive.get -> bool
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.IsActive.init -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.IsDirty.get -> bool
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.IsDirty.init -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.LanguageId.get -> string?
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.LanguageId.init -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.OpenDocumentContext(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string? LanguageId, bool IsActive, bool IsDirty, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>! Diagnostics, int DiagnosticCount) -> void
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.RevealLine(int lineNumber) -> void
+override Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Context.ActiveEditorContext.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Context.ActiveEditorContext.ToString() -> string!
+override Nickelony.CodeKit.Editor.Context.DiagnosticContext.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Context.DiagnosticContext.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Context.DiagnosticContext.ToString() -> string!
+override Nickelony.CodeKit.Editor.Context.EditorContextOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Context.EditorContextOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Context.EditorContextOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.ToString() -> string!
+override Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.ToString() -> string!
+override Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Context.OpenDocumentContext.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Context.OpenDocumentContext.ToString() -> string!
+static Nickelony.CodeKit.Editor.Context.ActiveEditorContext.operator !=(Nickelony.CodeKit.Editor.Context.ActiveEditorContext? left, Nickelony.CodeKit.Editor.Context.ActiveEditorContext? right) -> bool
+static Nickelony.CodeKit.Editor.Context.ActiveEditorContext.operator ==(Nickelony.CodeKit.Editor.Context.ActiveEditorContext? left, Nickelony.CodeKit.Editor.Context.ActiveEditorContext? right) -> bool
+static Nickelony.CodeKit.Editor.Context.DiagnosticContext.operator !=(Nickelony.CodeKit.Editor.Context.DiagnosticContext? left, Nickelony.CodeKit.Editor.Context.DiagnosticContext? right) -> bool
+static Nickelony.CodeKit.Editor.Context.DiagnosticContext.operator ==(Nickelony.CodeKit.Editor.Context.DiagnosticContext? left, Nickelony.CodeKit.Editor.Context.DiagnosticContext? right) -> bool
+static Nickelony.CodeKit.Editor.Context.EditorContextOptions.Default.get -> Nickelony.CodeKit.Editor.Context.EditorContextOptions!
+static Nickelony.CodeKit.Editor.Context.EditorContextOptions.operator !=(Nickelony.CodeKit.Editor.Context.EditorContextOptions? left, Nickelony.CodeKit.Editor.Context.EditorContextOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Context.EditorContextOptions.operator ==(Nickelony.CodeKit.Editor.Context.EditorContextOptions? left, Nickelony.CodeKit.Editor.Context.EditorContextOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.operator !=(Nickelony.CodeKit.Editor.Context.EditorContextSnapshot? left, Nickelony.CodeKit.Editor.Context.EditorContextSnapshot? right) -> bool
+static Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.operator ==(Nickelony.CodeKit.Editor.Context.EditorContextSnapshot? left, Nickelony.CodeKit.Editor.Context.EditorContextSnapshot? right) -> bool
+static Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.operator !=(Nickelony.CodeKit.Editor.Context.EditorViewSnapshot? left, Nickelony.CodeKit.Editor.Context.EditorViewSnapshot? right) -> bool
+static Nickelony.CodeKit.Editor.Context.EditorViewSnapshot.operator ==(Nickelony.CodeKit.Editor.Context.EditorViewSnapshot? left, Nickelony.CodeKit.Editor.Context.EditorViewSnapshot? right) -> bool
+static Nickelony.CodeKit.Editor.Context.OpenDocumentContext.operator !=(Nickelony.CodeKit.Editor.Context.OpenDocumentContext? left, Nickelony.CodeKit.Editor.Context.OpenDocumentContext? right) -> bool
+static Nickelony.CodeKit.Editor.Context.OpenDocumentContext.operator ==(Nickelony.CodeKit.Editor.Context.OpenDocumentContext? left, Nickelony.CodeKit.Editor.Context.OpenDocumentContext? right) -> bool

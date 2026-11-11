@@ -44,6 +44,10 @@ public interface IEditorNavigationTarget
 	/// </param>
 	void SelectRange(TextPositionRange range);
 
+	/// <summary>Scrolls a line into view, without moving the caret or the selection and without taking the keyboard focus.</summary>
+	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
+	void RevealLine(int lineNumber);
+
 	/// <summary>Remembers the caret, the selection and the scroll position for a later <see cref="RestoreView"/>.</summary>
 	void SaveView();
 

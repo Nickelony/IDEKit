@@ -99,6 +99,15 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 	}
 
 	/// <inheritdoc/>
+	public void RevealLine(int lineNumber)
+	{
+		if (_editor.Document is not { } document)
+			return;
+
+		_editor.ScrollToLine(Math.Clamp(lineNumber, 1, document.LineCount));
+	}
+
+	/// <inheritdoc/>
 	public void SaveView()
 	{
 		_saved = _editor.Document is null

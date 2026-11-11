@@ -151,6 +151,47 @@ public sealed class TextEditorNavigationTargetTests
 	}
 
 	[TestMethod]
+	public void RevealLine_ALineFarBelow_ScrollsItIntoViewAndLeavesTheCaretAndTheSelection()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
+		using HostWindow _ = hostWindow;
+		var target = new TextEditorNavigationTarget(editor);
+
+		editor.Select(0, 4);
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		Assert.IsFalse(IsLineVisible(editor, 250));
+
+		target.RevealLine(250);
+
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		Assert.IsTrue(IsLineVisible(editor, 250));
+		Assert.AreEqual(0, editor.SelectionStart);
+		Assert.AreEqual(4, editor.SelectionLength);
+	}
+
+	[TestMethod]
+	public void RevealLine_ALineOutsideTheDocument_ScrollsToTheNearestLine()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(LongText(300));
+		using HostWindow _ = hostWindow;
+		var target = new TextEditorNavigationTarget(editor);
+
+		target.RevealLine(9999);
+
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		Assert.IsTrue(IsLineVisible(editor, 300));
+
+		target.RevealLine(-5);
+
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		Assert.IsTrue(IsLineVisible(editor, 1));
+	}
+
+	[TestMethod]
 	public void SelectRange_SelectsTheRangeWithTheCaretAtItsEnd()
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
@@ -328,6 +369,7 @@ public sealed class TextEditorNavigationTargetTests
 
 		target.SaveView();
 		target.MoveCaret(1, 1);
+		target.RevealLine(1);
 		target.SelectRange(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)));
 		target.RestoreView();
 	}

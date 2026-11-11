@@ -1,0 +1,21 @@
+#nullable enable
+Nickelony.CodeKit.Editor.Commands.EditorCommandFactory
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.EditorCommandHooks() -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.OpenDocumentAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget?>!>!
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.OpenDocumentAsync.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunEditorCommandAsync.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunEditorCommandAsync.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Commands.EditorCommandOptions!
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.EditorCommandOptions() -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.Equals(Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? other) -> bool
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceRoots.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceRoots.init -> void
+override Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.ToString() -> string!
+static Nickelony.CodeKit.Editor.Commands.EditorCommandFactory.CreateCommands(Nickelony.CodeKit.Editor.Context.EditorContextService! context, Nickelony.CodeKit.Editor.Commands.EditorCommandHooks! hooks, Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
+static Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.Default.get -> Nickelony.CodeKit.Editor.Commands.EditorCommandOptions!
+static Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.operator !=(Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? left, Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.operator ==(Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? left, Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? right) -> bool

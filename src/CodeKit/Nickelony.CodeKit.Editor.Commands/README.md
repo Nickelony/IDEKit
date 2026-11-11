@@ -1,0 +1,43 @@
+# Nickelony.CodeKit.Editor.Commands
+
+**The commands of a code editor for a command runner and its agent bridge**: read what the person sees, open a document, go to a position, select a range, reveal a line and run an editor command by id.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Editor.Commands.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Editor.Commands)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package references `Nickelony.CodeKit.Editor` and `Nickelony.Toolkit.Commands`, and no UI-framework or language-server package. The commands read the editor context of `EditorContextService` and move the editors through the `IEditorNavigationTarget` that the host gives for a document.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.CodeKit.Editor.Commands --prerelease
+```
+
+```csharp
+using Nickelony.CodeKit.Editor.Commands;
+using Nickelony.CodeKit.Editor.Context;
+using Nickelony.Toolkit.Commands;
+
+var context = new EditorContextService(dispatcher);
+var hooks = new EditorCommandHooks { OpenDocumentAsync = async (uri, cancellationToken) => await tabs.ShowAsync(uri) };
+var options = new EditorCommandOptions { WorkspaceRoots = [projectFolder] };
+
+var catalog = new CommandCatalog(EditorCommandFactory.CreateCommands(context, hooks, options));
+var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+
+// An agent bridge serves the runner: CommandMcpServer.Start("my-app", runner, command => true).
+```
+
+## Remarks
+
+- **Positions are zero-based.** A line and a character count from 0, a character counts UTF-16 code units, and the end of a range is exclusive. A position outside the document is an `InvalidArguments` error that names the bounds.
+- **A path outside the workspace folders is refused** before the host sees it. A relative path starts at the first folder.
+- **The host decides what an editor command id means.** `editor.runCommand` exists only when the host gives `RunEditorCommandAsync`, and an id that callback does not know is an error.
+- **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
+
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-editor-commands) owns the commands, and the [editor guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#editor-context) owns the editor context they read.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

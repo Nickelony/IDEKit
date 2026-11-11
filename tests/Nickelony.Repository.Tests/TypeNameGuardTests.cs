@@ -61,6 +61,7 @@ public sealed class TypeNameGuardTests
 	// A library type whose name ends in a suffix that the vocabulary restricts to one meaning, keyed by the type name.
 	private static readonly AllowList s_roleTypes = new(
 		"role-suffix types",
+		("EditorContextService", "The host-facing facade of the editor context: it captures the snapshot of the open documents and announces when it changed."),
 		("AutoClosingService", "Applies the auto-closing operation of the Editor package to an engine editor."),
 
 		(

@@ -128,13 +128,19 @@ reads: snapshots, ranges, positions, line maps, the edit kernel, identifier boun
 numeric argument checks. The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the
 inventory.
 
-`Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit` leaves that its bookmark stores build on: the
-atomic write of a file, the local-path rules and the [workspace state](WorkspaceStateGuide.md). Its types group by their
+`Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit` leaves that its bookmark stores and
+its editor context build on: the atomic write of a file, the local-path rules, the
+[workspace state](WorkspaceStateGuide.md) and the debouncer of the async coordination. Its types group by their
 reader. The [editor guide](EditorGuide.md) owns the rules of each area, and the namespaces are the inventory:
 
 - The host-facing engines that bindings and hosts call, such as comment scanning and planning, auto-closing,
   formatting and indentation, find and replace, highlighting rules, bookmarks, line status and navigation.
 - The engine-free primitives that several editor packages share, such as color and change notifications.
+
+`Nickelony.CodeKit.Editor.Commands` holds the commands that serve the editor context and the navigation of the
+open documents to a command runner and its agent bridge. It is a package of its own because the commands need
+`Nickelony.Toolkit.Commands`, which brings `System.Text.Json`, and a host that reads the editor context with
+no command runner takes neither.
 
 The quick pick is not an editor feature: its controller needs the synchronization context of the thread that
 creates it and nothing else, and its window is drawn against any element of a host. It sits in `Toolkit`, so a

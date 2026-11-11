@@ -4,6 +4,7 @@
 	<Folder Name="/src/CodeKit/">
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents.Views/Nickelony.CodeKit.Documents.Views.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents/Nickelony.CodeKit.Documents.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Editor.Commands/Nickelony.CodeKit.Editor.Commands.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.Editor/Nickelony.CodeKit.Editor.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
 		<Project Path="src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.csproj" />
@@ -127,6 +128,7 @@
 	<Folder Name="/tests/CodeKit/">
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Tests/Nickelony.CodeKit.Documents.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests/Nickelony.CodeKit.Documents.Views.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Editor.Commands.Tests/Nickelony.CodeKit.Editor.Commands.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.Editor.Tests/Nickelony.CodeKit.Editor.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests.csproj" />
 		<Project Path="tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests/Nickelony.CodeKit.LanguageFeatures.Tests.csproj" />

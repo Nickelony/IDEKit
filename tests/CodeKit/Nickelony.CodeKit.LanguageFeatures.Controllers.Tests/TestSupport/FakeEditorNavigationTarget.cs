@@ -43,6 +43,8 @@ internal sealed class FakeEditorNavigationTarget(params int[] lineLengths) : IEd
 		CaretColumn = range.End.Character + 1;
 	}
 
+	public void RevealLine(int lineNumber) => Log.Add($"reveal:{lineNumber}");
+
 	public void SaveView()
 	{
 		Log.Add("save");

@@ -1,0 +1,347 @@
+using System.Text.Json;
+using Nickelony.CodeKit.Editor.Context;
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.Editor.Commands.Tests;
+
+/// <summary>
+/// Covers the editor commands through a command runner: the context a query reads, the commands that open a document and move the caret, the
+/// selection and the scroll position, the bounds they refuse, the workspace folders, and the command that runs an editor command by id.
+/// </summary>
+[TestClass]
+public sealed class EditorCommandFactoryTests
+{
+	private static readonly string s_firstPath = TestPaths.Script("first.lua");
+	private static readonly string s_secondPath = TestPaths.Script("second.lua");
+
+	private static readonly DocumentUri s_first = TestDocumentUris.Of(s_firstPath);
+	private static readonly DocumentUri s_second = TestDocumentUris.Of(s_secondPath);
+
+	[TestMethod]
+	public void CreateCommands_NullArguments_Throw()
+	{
+		using var service = new EditorContextService(new FakeUiDispatcher());
+		var hooks = new EditorCommandHooks { OpenDocumentAsync = (_, _) => Task.FromResult<Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget?>(null) };
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(null!, hooks));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorCommandFactory.CreateCommands(service, null!));
+	}
+
+	[TestMethod]
+	public void CreateCommands_RootsThatAreRelativeOrDuplicate_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = ["relative"] }));
+
+		Assert.ThrowsExactly<ArgumentException>(
+			() => new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root, TestPaths.Root] })
+		);
+	}
+
+	[TestMethod]
+	public void CreateCommands_ListsTheEditorCommandsAndTheRunCommandOnlyWhenTheHostGivesOne()
+	{
+		using var without = new EditorCommandTestHost();
+		using var with = new EditorCommandTestHost(withRunCommand: true);
+
+		string[] expected = ["editor.getContext", "editor.goTo", "editor.openDocument", "editor.revealLine", "editor.select"];
+
+		Assert.AreSequenceEqual(expected, [.. without.Descriptors.Select(command => command.Id).Order(StringComparer.Ordinal)]);
+		Assert.AreSequenceEqual([.. expected.Append("editor.runCommand").Order(StringComparer.Ordinal)], [.. with.Descriptors.Select(command => command.Id).Order(StringComparer.Ordinal)]);
+		Assert.AreEqual(CommandKind.Query, without.Descriptors.Single(command => command.Id == "editor.getContext").Kind);
+		Assert.IsTrue(without.Descriptors.Where(command => command.Id != "editor.getContext").All(command => command.Kind == CommandKind.Action));
+		Assert.IsTrue(with.Descriptors.All(command => !string.IsNullOrWhiteSpace(command.Description)));
+	}
+
+	[TestMethod]
+	public async Task GetContext_ReadsTheActiveDocumentAndTheOpenDocumentsWithDiagnostics()
+	{
+		var first = new FakeContextDocument(s_first, "alpha\r\nbeta\r\ngamma")
+		{
+			IsActive = true,
+			LanguageId = "lua",
+			CaretOffset = 13,
+			Selection = new Nickelony.CodeKit.Text.TextRange(3, 10),
+			Warnings = [new Nickelony.CodeKit.Text.TextRange(7, 4)],
+		};
+
+		var second = new FakeContextDocument(s_second, "other") { IsDirty = true };
+
+		using var host = new EditorCommandTestHost(documents: [first, second], diagnostics: first);
+
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext"));
+		JsonElement active = value.GetProperty("active");
+
+		Assert.AreEqual(s_firstPath, active.GetProperty("path").GetString());
+		Assert.AreEqual("lua", active.GetProperty("language").GetString());
+		Assert.AreEqual(3, active.GetProperty("lineCount").GetInt32());
+		Assert.AreEqual(13, active.GetProperty("caretOffset").GetInt32());
+		Assert.AreEqual(2, active.GetProperty("caret").GetProperty("line").GetInt32());
+		Assert.AreEqual(3, active.GetProperty("selectionOffset").GetInt32());
+		Assert.AreEqual(10, active.GetProperty("selectionLength").GetInt32());
+		Assert.AreEqual("ha\r\nbeta\r\n", active.GetProperty("selectedText").GetString());
+		Assert.AreEqual(2, active.GetProperty("selection").GetProperty("end").GetProperty("line").GetInt32());
+		Assert.AreEqual(0, active.GetProperty("firstVisibleLine").GetInt32());
+
+		JsonElement open = value.GetProperty("openDocuments");
+
+		Assert.AreEqual(2, open.GetArrayLength());
+		Assert.IsTrue(open[0].GetProperty("isActive").GetBoolean());
+		Assert.IsFalse(open[0].GetProperty("isDirty").GetBoolean());
+		Assert.AreEqual(1, open[0].GetProperty("diagnosticCount").GetInt32());
+		Assert.AreEqual("warning", open[0].GetProperty("diagnostics")[0].GetProperty("severity").GetString(), ignoreCase: true);
+		Assert.AreEqual("W1", open[0].GetProperty("diagnostics")[0].GetProperty("code").GetString());
+		Assert.AreEqual(1, open[0].GetProperty("diagnostics")[0].GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+		Assert.AreEqual(s_secondPath, open[1].GetProperty("path").GetString());
+		Assert.IsTrue(open[1].GetProperty("isDirty").GetBoolean());
+	}
+
+	[TestMethod]
+	public async Task GetContext_WithNoDocuments_HasNoActiveDocument()
+	{
+		using var host = new EditorCommandTestHost();
+
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext"));
+
+		Assert.AreEqual(JsonValueKind.Null, value.GetProperty("active").ValueKind);
+		Assert.AreEqual(0, value.GetProperty("openDocuments").GetArrayLength());
+	}
+
+	[TestMethod]
+	public async Task OpenDocument_ShowsTheDocumentAndAnswersWithItsCaret()
+	{
+		using var host = new EditorCommandTestHost();
+		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 10, 10);
+
+		editor.MoveCaret(2, 4);
+		editor.Log.Clear();
+
+		var request = $"editor.openDocument {JsonSerializer.Serialize(new { path = s_secondPath })}";
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync(request));
+
+		Assert.AreEqual(s_second.ToString(), host.Opened.Single().ToString(), "the document the hook was asked to show");
+		Assert.AreEqual(s_secondPath, value.GetProperty("path").GetString());
+		Assert.AreEqual(1, value.GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+		Assert.AreEqual(3, value.GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
+		Assert.IsEmpty(editor.Log);
+	}
+
+	[TestMethod]
+	public async Task OpenDocument_ADocumentTheHostCannotShow_IsUnavailable()
+	{
+		using var host = new EditorCommandTestHost();
+
+		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = s_secondPath })}");
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+		StringAssert.Contains(result.Message, s_secondPath);
+	}
+
+	[TestMethod]
+	public async Task GoTo_MovesTheCaretOfTheNamedDocumentByZeroBasedPosition()
+	{
+		using var host = new EditorCommandTestHost();
+		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+
+		string arguments = JsonSerializer.Serialize(new { line = 1, character = 2, path = s_secondPath });
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.goTo {arguments}"));
+
+		Assert.AreSequenceEqual(["move:2:3"], [.. editor.Log]);
+		Assert.AreEqual(1, value.GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+		Assert.AreEqual(2, value.GetProperty("range").GetProperty("end").GetProperty("character").GetInt32());
+	}
+
+	[TestMethod]
+	public async Task GoTo_WithoutAPath_MovesTheActiveDocument()
+	{
+		var first = new FakeContextDocument(s_first, "one\r\ntwo") { IsActive = true };
+
+		using var host = new EditorCommandTestHost(documents: [first]);
+		FakeEditorNavigationTarget editor = host.AddEditor(s_first, 3, 3);
+
+		EditorCommandTestHost.ValueOf(await host.RunAsync("editor.goTo {\"line\":1}"));
+
+		Assert.AreSequenceEqual(["move:2:1"], [.. editor.Log]);
+		Assert.AreEqual(s_first.ToString(), host.Opened.Single().ToString());
+	}
+
+	[TestMethod]
+	public async Task GoTo_WithoutAPathAndNoActiveDocument_IsUnavailable()
+	{
+		using var host = new EditorCommandTestHost();
+
+		CommandRunResult result = await host.RunAsync("editor.goTo {\"line\":0}");
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+		StringAssert.Contains(result.Message, "Open a document first");
+		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
+	[DataRow(3, 0, "line of the position is 3, but the document has lines 0 to 2")]
+	[DataRow(-1, 0, "line of the position is -1")]
+	[DataRow(1, 9, "character of the position is 9, but line 1 has characters 0 to 8")]
+	[DataRow(1, -1, "character of the position is -1")]
+	public async Task GoTo_APositionOutsideTheDocument_IsRefusedWithTheBounds(int line, int character, string expectedMessage)
+	{
+		using var host = new EditorCommandTestHost();
+		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+
+		string arguments = JsonSerializer.Serialize(new { line, character, path = s_secondPath });
+		CommandRunResult result = await host.RunAsync($"editor.goTo {arguments}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
+		StringAssert.Contains(result.Message, expectedMessage);
+		Assert.IsEmpty(editor.Log);
+	}
+
+	[TestMethod]
+	public async Task Select_SelectsTheRangeAndAnswersWithIt()
+	{
+		using var host = new EditorCommandTestHost();
+		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+
+		string arguments = JsonSerializer.Serialize(new { startLine = 0, startCharacter = 2, endLine = 1, endCharacter = 4, path = s_secondPath });
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.select {arguments}"));
+
+		Assert.AreSequenceEqual(["select:0:2-1:4"], [.. editor.Log]);
+		Assert.AreEqual(4, value.GetProperty("range").GetProperty("end").GetProperty("character").GetInt32());
+	}
+
+	[TestMethod]
+	public async Task Select_ARangeThatEndsBeforeItStartsOrLeavesTheDocument_IsRefused()
+	{
+		using var host = new EditorCommandTestHost();
+		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+
+		string reversed = JsonSerializer.Serialize(new { startLine = 1, startCharacter = 4, endLine = 0, endCharacter = 2, path = s_secondPath });
+		CommandRunResult reversedResult = await host.RunAsync($"editor.select {reversed}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, reversedResult.Outcome);
+		StringAssert.Contains(reversedResult.Message, "ends before it starts");
+
+		string beyond = JsonSerializer.Serialize(new { startLine = 0, startCharacter = 0, endLine = 2, endCharacter = 4, path = s_secondPath });
+		CommandRunResult beyondResult = await host.RunAsync($"editor.select {beyond}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, beyondResult.Outcome);
+		StringAssert.Contains(beyondResult.Message, "end of the range");
+		Assert.IsEmpty(editor.Log);
+	}
+
+	[TestMethod]
+	public async Task RevealLine_ScrollsTheLineWithoutMovingTheCaret()
+	{
+		using var host = new EditorCommandTestHost();
+		FakeEditorNavigationTarget editor = host.AddEditor(s_second, 5, 8, 3);
+
+		string arguments = JsonSerializer.Serialize(new { line = 2, path = s_secondPath });
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.revealLine {arguments}"));
+
+		Assert.AreSequenceEqual(["reveal:3"], [.. editor.Log]);
+		Assert.AreEqual(2, value.GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+
+		CommandRunResult beyond = await host.RunAsync($"editor.revealLine {JsonSerializer.Serialize(new { line = 3, path = s_secondPath })}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, beyond.Outcome);
+		Assert.HasCount(1, editor.Log);
+	}
+
+	[TestMethod]
+	public async Task APathOutsideTheWorkspaceFolders_IsRefusedBeforeTheHostSeesIt()
+	{
+		string outside = Path.Combine(TestPaths.SecondaryRoot, "other.lua");
+
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+
+		host.AddEditor(TestDocumentUris.Of(outside), 5);
+
+		(string Id, string Arguments)[] requests =
+		[
+			("editor.openDocument", JsonSerializer.Serialize(new { path = outside })),
+			("editor.goTo", JsonSerializer.Serialize(new { line = 0, path = outside })),
+			("editor.revealLine", JsonSerializer.Serialize(new { line = 0, path = outside })),
+		];
+
+		foreach ((string id, string arguments) in requests)
+		{
+			CommandRunResult result = await host.RunAsync($"{id} {arguments}");
+
+			Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, id);
+			StringAssert.Contains(result.Message, "outside the workspace folders");
+		}
+
+		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
+	public async Task APathInsideTheWorkspaceFolders_IsAcceptedAndARelativePathStartsAtTheFirstFolder()
+	{
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root, TestPaths.SecondaryRoot] });
+
+		host.AddEditor(s_first, 5);
+
+		EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = s_firstPath })}"));
+		EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = Path.Combine("Scripts", "first.lua") })}"));
+
+		Assert.HasCount(2, host.Opened);
+		Assert.AreEqual(s_first.ToString(), host.Opened[0].ToString());
+		Assert.AreEqual(s_firstPath, host.Opened[1].LocalPath);
+	}
+
+	[TestMethod]
+	public async Task ASiblingFolderThatSharesANamePrefixWithARoot_IsOutside()
+	{
+		string sibling = Path.Combine(TestPaths.Root + "Backup", "first.lua");
+
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+
+		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = sibling })}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
+	}
+
+	[TestMethod]
+	public async Task ARelativePathWithoutWorkspaceFolders_IsRefused()
+	{
+		using var host = new EditorCommandTestHost();
+
+		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = "first.lua" })}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
+		StringAssert.Contains(result.Message, "full path");
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatIsNoFile_GoesToTheHostWithoutAFolderTest()
+	{
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		FakeEditorNavigationTarget editor = host.AddEditor(TestDocumentUris.NonFile, 4);
+
+		string arguments = JsonSerializer.Serialize(new { line = 0, character = 1, path = TestDocumentUris.NonFile.ToString() });
+		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.goTo {arguments}"));
+
+		Assert.AreSequenceEqual(["move:1:2"], [.. editor.Log]);
+		Assert.AreEqual(TestDocumentUris.NonFile.ToString(), value.GetProperty("path").GetString());
+	}
+
+	[TestMethod]
+	public async Task RunCommand_RunsTheIdThroughTheHostAndRefusesAnUnknownOne()
+	{
+		using var host = new EditorCommandTestHost(withRunCommand: true);
+
+		JsonElement ran = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.runCommand {\"id\":\"format\"}"));
+
+		Assert.AreEqual("format", ran.GetProperty("id").GetString());
+		Assert.AreSequenceEqual(["format"], [.. host.RunEditorCommands]);
+
+		CommandRunResult unknown = await host.RunAsync("editor.runCommand {\"id\":\"unknown\"}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, unknown.Outcome);
+		StringAssert.Contains(unknown.Message, "No editor command has the id 'unknown'");
+
+		CommandRunResult blank = await host.RunAsync("editor.runCommand {\"id\":\" \"}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, blank.Outcome);
+		Assert.HasCount(2, host.RunEditorCommands);
+	}
+}

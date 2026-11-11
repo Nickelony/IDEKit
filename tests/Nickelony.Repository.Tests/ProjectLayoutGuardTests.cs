@@ -160,7 +160,7 @@ public sealed class ProjectLayoutGuardTests
 	{
 		string? candidate = id[1] switch
 		{
-			"CodeKit" => id.Last(segment => segment != "Tests"),
+			"CodeKit" => id.Last(segment => segment != "Tests") is "Wpf" or "Avalonia" ? id.Last(segment => segment != "Tests") : null,
 			"Toolkit" => id[2],
 			_ => null,
 		};

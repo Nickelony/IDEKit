@@ -498,3 +498,13 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SyntaxHighlighting.get -> Aval
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SyntaxHighlighting.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.UnresolvedCount.get -> int
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.HunkActionRequested -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs!>?
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.CaptureView() -> Nickelony.CodeKit.Editor.Context.EditorViewSnapshot!
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.IsActive.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.IsDirty.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.LanguageId.get -> string?
+Nickelony.CodeKit.Editor.Avalonia.Context.TextEditorContextDocument.TextEditorContextDocument(AvaloniaEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Func<bool>! isActive, string? languageId = null, System.Func<bool>? isDirty = null) -> void
+Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.RevealLine(int lineNumber) -> void

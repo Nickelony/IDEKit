@@ -1118,21 +1118,6 @@ Done when a symbol tree folds a chain of namespaces with no code of its own, and
 An agent brings its own file, search and shell tools, so these entries add only what the IDE alone can supply. Each
 entry builds on the entries with lower numbers.
 
-### AGENT-1 - Editor context snapshot
-**P3 · feature**
-
-An agent needs what the user is looking at, and a host assembles it by hand from each editor and the view
-coordinator. Add an engine-free snapshot of the IDE context: the active document's path, version and unsaved state,
-its selections with their text and positions, the visible line range, the open documents with their unsaved state,
-and the diagnostics of the active document.
-
-A call per binding captures it from a `TextEditor` on the dispatcher
-thread, and a debounced change event fires when the active document, the selection or the set of open documents
-changes. It is data only, with no transport and no agent types.
-
-Done when a test captures the snapshot in both bindings (a selection across lines, two open documents with one
-unsaved, diagnostics present) and the change event fires once per settled change.
-
 ### AGENT-2 - Review an external write and show a review inline
 **P3 Â· feature**
 
@@ -1147,23 +1132,21 @@ of the review are open:
 
 Done when an external write to an open saved document shows as a reviewable change in both sample heads, and a live drive
 reviews it inline.
-### AGENT-3 - Code editor commands for the agent bridge
+### AGENT-3 - More code editor commands for the agent bridge
 **P3 · feature**
 
-Depends on AGENT-1 and AGENT-2. `Nickelony.Toolkit.Commands.Mcp` serves the commands of a runner, and nothing supplies the commands
-of a code editor, so each host writes its own, as the samples do. Add a `CodeKit` command set: the context of
-AGENT-1, the diagnostics of a file or of the workspace, opening a file at a range, the document and workspace symbols,
-and proposing a change for review through AGENT-2 (the call returns when the user keeps or undoes it). A handler
-refuses a path outside the workspace roots.
+Depends on AGENT-2. `Nickelony.CodeKit.Editor.Commands` serves the editor context and moves the editors: it reads the context, opens a
+document, goes to a position, selects a range, reveals a line and runs an editor command by id. Three commands are still
+missing: the diagnostics of a file that is not open, or of the workspace, the document and workspace symbols, and proposing
+a change for review through AGENT-2 (the call returns when the user keeps or undoes it).
 
 An edit names its target by a text that must occur once, as `edit.replaceText` of the samples does, because an agent
-miscounts offsets and an offset that is wrong but in range damages the file with no error. A diagnostics answer names
-the document version it was computed for, because an empty list otherwise reads the same before and after the analysis
-of an edit has finished.
+miscounts offsets and an offset that is wrong but in range damages the file with no error. A diagnostics answer names the
+document version it was computed for, because an empty list otherwise reads the same before and after the analysis of an
+edit has finished.
 
-Done when an MCP client test lists the commands, reads the context and the diagnostics, opens a file, and proposes a
-change that a fake review accepts; a path outside the roots is refused; and a live drive connects an MCP-capable agent
-CLI to both sample heads.
+Done when an MCP client test lists the commands, reads the diagnostics of a file that is not open, and proposes a change
+that a fake review accepts; and a live drive connects an MCP-capable agent CLI to both sample heads.
 
 ### AGENT-4 - Streaming chat transcript
 **P3 · feature**

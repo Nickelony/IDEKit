@@ -771,6 +771,36 @@ The callback runs on a bridge thread, so a host that shows a dialog marshals to 
 `ClientName` as the claim of the client and never as proof of who asks: the client chooses it, and the bridge only cuts
 it to one short line.
 
+### The editor commands
+
+`Nickelony.CodeKit.Editor.Commands` creates the commands of a code editor for the catalog of a runner, so an
+agent reads what the person sees and moves around the open documents:
+
+```csharp
+var hooks = new EditorCommandHooks { OpenDocumentAsync = ShowDocumentAsync };
+
+var options = new EditorCommandOptions { WorkspaceRoots = [folder] };
+
+IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCommands(context, hooks, options);
+```
+
+| Command | Kind | What it does |
+| --- | --- | --- |
+| `editor.getContext` | `Query` | Reads the [editor context](EditorGuide.md#editor-context): the active document, its selection and the lines on screen, and the open documents with their diagnostics. |
+| `editor.openDocument` | `Action` | Shows a document and makes it the active one; the answer is its caret. |
+| `editor.goTo` | `Action` | Moves the caret to a line and a character and scrolls it into view. |
+| `editor.select` | `Action` | Selects a range, with the caret at its end, and scrolls it into view. |
+| `editor.revealLine` | `Action` | Scrolls a line into view and leaves the caret and the selection. |
+| `editor.runCommand` | `Action` | Runs an editor command by its id; it exists only when the host gives `RunEditorCommandAsync`, which decides the ids. |
+
+- **Positions are zero-based**, characters count UTF-16 code units and the end of a range is exclusive. A
+  position outside the document is an `InvalidArguments` error that names the bounds, because a miscounted
+  line would otherwise act on the wrong text.
+- **A path outside the workspace folders is refused** before the host sees it, and a relative path starts at
+  the first folder. A document that is no file, such as an untitled one, is the host's to accept in
+  `OpenDocumentAsync`.
+- **The handlers touch the editors**, so the runner needs a dispatcher of the thread that owns them.
+
 ### Add a tool
 
 `CommandMcpServerOptions.ExtraTools` takes `CommandMcpToolDescriptor` values: a name, a description and an input schema

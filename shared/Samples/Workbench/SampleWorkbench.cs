@@ -87,6 +87,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
 		Reviews = new SampleReviews(Tabs, documents, StatusBar);
+		EditorContext = new SampleEditorContext(Tabs, root: files.Root, dispatcher);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
 
 		Commands = new SampleCommands(
@@ -104,7 +105,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			Entries,
 			AgentBridge,
 			Queries,
-			Reviews
+			Reviews,
+			EditorContext
 		);
 
 		documents.DocumentChanged += (_, _) => StatusBar.NotifyFormatChanged();
@@ -163,6 +165,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>Reviews a proposed change to documents hunk by hunk, whether an agent proposed it or the person picked a file.</summary>
 	internal SampleReviews Reviews { get; }
+
+	/// <summary>Reads what the person sees in the editor and moves around the open documents, for an agent.</summary>
+	internal SampleEditorContext EditorContext { get; }
 
 	/// <summary>Serves the commands of the window to an agent.</summary>
 	internal SampleAgentBridge AgentBridge { get; }
@@ -269,6 +274,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		// The project check and the palette stop on the UI thread, which this call runs on until its first await.
 		_projectDiagnostics.Dispose();
+		EditorContext.Dispose();
 		Commands.Dispose();
 
 		// The bridge stops before the documents, so no command of an agent reaches a closed store.
