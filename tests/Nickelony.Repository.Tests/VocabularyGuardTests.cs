@@ -65,10 +65,9 @@ public sealed class VocabularyGuardTests
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
 
 			.. Nouns(
-				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, the keys a button answers, and the vector glyphs an Avalonia window draws.",
+				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, and the keys a button answers.",
 				"Button",
 				"Buttons",
-				"Glyphs",
 				"Icon",
 				"Labels",
 				"Roles",

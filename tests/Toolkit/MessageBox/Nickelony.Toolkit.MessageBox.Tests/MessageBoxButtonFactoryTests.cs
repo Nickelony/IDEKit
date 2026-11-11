@@ -96,18 +96,44 @@ public sealed class MessageBoxButtonFactoryTests
 	}
 
 	[TestMethod]
-	public void Labels_ANullText_Throws()
+	public void Labels_ANullText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxLabels.Default with { OK = null! });
+
+	[TestMethod]
+	public void Labels_DefaultIsEnglish()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxLabels.Default with { OK = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindowOptions.Default with { Labels = null! });
+		Assert.AreEqual("OK", MessageBoxLabels.Default.OK);
+		Assert.AreEqual("Yes", MessageBoxLabels.Default.Yes);
+		Assert.AreEqual("No", MessageBoxLabels.Default.No);
+		Assert.AreEqual("Abort", MessageBoxLabels.Default.Abort);
+		Assert.AreEqual("Retry", MessageBoxLabels.Default.Retry);
+		Assert.AreEqual("Ignore", MessageBoxLabels.Default.Ignore);
+		Assert.AreEqual("Cancel", MessageBoxLabels.Default.Cancel);
+		Assert.AreEqual("Try Again", MessageBoxLabels.Default.TryAgain);
+		Assert.AreEqual("Continue", MessageBoxLabels.Default.Continue);
 	}
 
 	[TestMethod]
-	public void Options_DefaultPlaysTheSoundAndUsesTheEnglishLabels()
+	public void Create_TheDefaultButtonStyleKey_GoesToTheDefaultButtonOnly()
 	{
-		Assert.IsTrue(MessageBoxWindowOptions.Default.PlaysSound);
-		Assert.AreSame(MessageBoxLabels.Default, MessageBoxWindowOptions.Default.Labels);
-		Assert.AreEqual("Try Again", MessageBoxLabels.Default.TryAgain);
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
+			MessageBoxButtons.YesNoCancel,
+			MessageBoxDefaultButton.Button2,
+			defaultButtonStyleKey: "accent"
+		);
+
+		Assert.AreSequenceEqual([null, "accent", null], buttons.Select(button => button.StyleKey));
+	}
+
+	[TestMethod]
+	public void Create_TheDefaultButtonStyleKey_WithoutADefaultButton_GoesToNoButton()
+	{
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
+			MessageBoxButtons.YesNo,
+			MessageBoxDefaultButton.None,
+			defaultButtonStyleKey: "accent"
+		);
+
+		Assert.IsTrue(buttons.All(button => button.StyleKey is null));
 	}
 
 	[TestMethod]

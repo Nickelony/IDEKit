@@ -1,14 +1,10 @@
 #if AVALONIAMESSAGEBOX
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Threading;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 
 #else
-using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
@@ -28,71 +24,19 @@ public sealed class MessageBoxWindowTests
 		Discard = 2,
 	}
 
-	private static MessageBoxWindow Open(
-		MessageBoxButtons buttons,
-		MessageBoxDefaultButton defaultButton,
-		out Task<MessageBoxOutcome> outcome,
-		MessageBoxWindowOptions? options = null,
-		MessageBoxIcon icon = MessageBoxIcon.Question
-	)
-	{
-		options = (options ?? MessageBoxWindowOptions.Default) with { PlaysSound = false };
-
-		MessageBoxWindow window = MessageBoxWindow.Create(message: "Save the changes?", caption: "Unsaved changes", icon, options);
-
-		outcome = PresentAsync(window, MessageBoxButtonFactory.Create(buttons, defaultButton, options.Labels));
-
-		return window;
-	}
-
-	private static Task<TOutcome> PresentAsync<TOutcome>(MessageBoxWindow window, IReadOnlyList<MessageBoxButton<TOutcome>> buttons)
-		where TOutcome : struct
-	{
-#if AVALONIAMESSAGEBOX
-		return window.PresentAsync(owner: null, buttons, isModal: false);
-#else
-		try
-		{
-			return window.PresentAsync(owner: null, buttons, isModal: false);
-		}
-		catch (Win32Exception exception)
-		{
-			// A session without an interactive window station cannot show any window, which is the environment and not the code.
-			Assert.Inconclusive($"The WPF window test requires an interactive window station: {exception.Message}");
-			throw;
-		}
-#endif // AVALONIAMESSAGEBOX
-	}
-
-	private static void Click(Button button)
-	{
-#if AVALONIAMESSAGEBOX
-		button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-#else
-		button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-#endif // AVALONIAMESSAGEBOX
-	}
-
-	private static T Await<T>(Task<T> task)
-	{
-#if AVALONIAMESSAGEBOX
-		Dispatcher.UIThread.RunJobs();
-#endif // AVALONIAMESSAGEBOX
-		Assert.IsTrue(task.Wait(TimeSpan.FromSeconds(5.0)), "The window did not answer.");
-
-		return task.Result;
-	}
-
-	private static string CaptionOf(Button button) => (string)button.Content!;
-
 	[TestMethod]
 	public void Buttons_OfAPresetSet_ShowTheCaptionsOfTheSetAndTheKeysTheyAnswer()
 	{
-		MessageBoxWindow window = Open(MessageBoxButtons.YesNoCancel, MessageBoxDefaultButton.Button2, out _);
+		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
+			options: MessageBoxWindowOptions.Default,
+			buttons: MessageBoxButtons.YesNoCancel,
+			outcome: out _,
+			defaultButton: MessageBoxDefaultButton.Button2
+		);
 
 		try
 		{
-			Assert.AreSequenceEqual(["Yes", "No", "Cancel"], window.Buttons.Select(CaptionOf));
+			Assert.AreSequenceEqual(["Yes", "No", "Cancel"], window.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf));
 			Assert.AreSequenceEqual([false, true, false], window.Buttons.Select(button => button.IsDefault));
 			Assert.AreSequenceEqual([false, false, true], window.Buttons.Select(button => button.IsCancel));
 			Assert.AreEqual("Unsaved changes", window.Title);
@@ -109,11 +53,15 @@ public sealed class MessageBoxWindowTests
 	[DataRow(2, MessageBoxOutcome.Cancel)]
 	public void Click_OnAButton_AnswersItsOutcomeAndClosesTheWindow(int position, MessageBoxOutcome expected)
 	{
-		MessageBoxWindow window = Open(MessageBoxButtons.YesNoCancel, MessageBoxDefaultButton.None, out Task<MessageBoxOutcome> outcome);
+		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
+			MessageBoxWindowOptions.Default,
+			MessageBoxButtons.YesNoCancel,
+			out Task<MessageBoxOutcome> outcome
+		);
 
-		Click(window.Buttons[position]);
+		MessageBoxWindowTestHelpers.Click(window.Buttons[position]);
 
-		Assert.AreEqual(expected, Await(outcome));
+		Assert.AreEqual(expected, MessageBoxWindowTestHelpers.Await(outcome));
 	}
 
 	[TestMethod]
@@ -126,27 +74,59 @@ public sealed class MessageBoxWindowTests
 	[DataRow(MessageBoxButtons.AbortRetryIgnore, MessageBoxOutcome.None)]
 	public void Close_WithoutAChoice_AnswersTheCancelButtonOfTheSet_OrNoneWhenTheSetHasNone(MessageBoxButtons set, MessageBoxOutcome expected)
 	{
-		MessageBoxWindow window = Open(set, MessageBoxDefaultButton.Button1, out Task<MessageBoxOutcome> outcome);
+		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
+			options: MessageBoxWindowOptions.Default,
+			buttons: set,
+			out Task<MessageBoxOutcome> outcome,
+			defaultButton: MessageBoxDefaultButton.Button1
+		);
 
 		window.Close();
 
-		Assert.AreEqual(expected, Await(outcome));
+		Assert.AreEqual(expected, MessageBoxWindowTestHelpers.Await(outcome));
 	}
 
 	[TestMethod]
 	public void Labels_OfTheOptions_ReplaceTheCaptionsOfThePresetButtons()
 	{
-		var options = MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = "_Ja", No = "_Nein" } };
-
-		MessageBoxWindow window = Open(buttons: MessageBoxButtons.YesNo, defaultButton: MessageBoxDefaultButton.None, outcome: out _, options);
-
-		try
+		var labels = new MessageBoxLabels
 		{
-			Assert.AreSequenceEqual(["_Ja", "_Nein"], window.Buttons.Select(CaptionOf));
-		}
-		finally
+			OK = "a",
+			Yes = "b",
+			No = "c",
+			Abort = "d",
+			Retry = "e",
+			Ignore = "f",
+			Cancel = "g",
+			TryAgain = "h",
+			Continue = "i",
+		};
+
+		MessageBoxWindowOptions options = MessageBoxWindowOptions.Default with { Labels = labels };
+
+		(MessageBoxButtons Set, string[] Captions)[] sets =
+		[
+			(MessageBoxButtons.OK, ["a"]),
+			(MessageBoxButtons.OKCancel, ["a", "g"]),
+			(MessageBoxButtons.AbortRetryIgnore, ["d", "e", "f"]),
+			(MessageBoxButtons.YesNoCancel, ["b", "c", "g"]),
+			(MessageBoxButtons.YesNo, ["b", "c"]),
+			(MessageBoxButtons.RetryCancel, ["e", "g"]),
+			(MessageBoxButtons.CancelTryContinue, ["g", "h", "i"]),
+		];
+
+		foreach ((MessageBoxButtons set, string[] captions) in sets)
 		{
-			window.Close();
+			MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(options, set);
+
+			try
+			{
+				Assert.AreSequenceEqual(captions, window.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf));
+			}
+			finally
+			{
+				window.Close();
+			}
 		}
 	}
 
@@ -159,19 +139,21 @@ public sealed class MessageBoxWindowTests
 			new("Discard", SaveKind.Discard),
 		];
 
-		MessageBoxWindow clicked = MessageBoxWindow.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options: MessageBoxWindowOptions.Default with { PlaysSound = false });
-		Task<SaveKind> clickedOutcome = PresentAsync(clicked, buttons);
+		MessageBoxWindowOptions options = MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default);
 
-		Click(clicked.Buttons[1]);
+		MessageBoxWindow clicked = MessageBoxWindow.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
+		Task<SaveKind> clickedOutcome = MessageBoxWindowTestHelpers.PresentAsync(clicked, buttons);
 
-		Assert.AreEqual(SaveKind.Discard, Await(clickedOutcome));
+		MessageBoxWindowTestHelpers.Click(clicked.Buttons[1]);
 
-		MessageBoxWindow closed = MessageBoxWindow.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options: MessageBoxWindowOptions.Default with { PlaysSound = false });
-		Task<SaveKind> closedOutcome = PresentAsync(closed, buttons);
+		Assert.AreEqual(SaveKind.Discard, MessageBoxWindowTestHelpers.Await(clickedOutcome));
+
+		MessageBoxWindow closed = MessageBoxWindow.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.None, options);
+		Task<SaveKind> closedOutcome = MessageBoxWindowTestHelpers.PresentAsync(closed, buttons);
 
 		closed.Close();
 
-		Assert.AreEqual(SaveKind.None, Await(closedOutcome));
+		Assert.AreEqual(SaveKind.None, MessageBoxWindowTestHelpers.Await(closedOutcome));
 	}
 
 	[TestMethod]
@@ -183,12 +165,18 @@ public sealed class MessageBoxWindowTests
 			new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel),
 		];
 
-		MessageBoxWindow window = MessageBoxWindow.Create(message: "Keep it?", caption: null, icon: MessageBoxIcon.Warning, options: MessageBoxWindowOptions.Default with { PlaysSound = false });
-		Task<SaveKind> outcome = PresentAsync(window, buttons);
+		MessageBoxWindow window = MessageBoxWindow.Create(
+			message: "Keep it?",
+			caption: null,
+			icon: MessageBoxIcon.Warning,
+			options: MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default)
+		);
+
+		Task<SaveKind> outcome = MessageBoxWindowTestHelpers.PresentAsync(window, buttons);
 
 		window.Close();
 
-		Assert.AreEqual(SaveKind.Discard, Await(outcome));
+		Assert.AreEqual(SaveKind.Discard, MessageBoxWindowTestHelpers.Await(outcome));
 	}
 
 	[TestMethod]
@@ -224,8 +212,19 @@ public sealed class MessageBoxWindowTests
 	public void TheStatics_RejectANullMessageAndUndefinedValues()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindow.ShowAsync(owner: null, message: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindow.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: MessageBoxIcon.None, buttons: null!, options: null));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			MessageBoxWindow.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: MessageBoxIcon.None, buttons: null!, options: null)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			MessageBoxWindow.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: MessageBoxIcon.None, buttons: null!)
+		);
+
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => MessageBoxWindow.ShowAsync(null, "text", buttons: (MessageBoxButtons)99));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => MessageBoxWindow.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: (MessageBoxIcon)99, buttons: [], options: null));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			MessageBoxWindow.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: (MessageBoxIcon)99, buttons: [], options: null)
+		);
 	}
 }

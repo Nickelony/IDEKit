@@ -1,6 +1,105 @@
 #nullable enable
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ButtonSpacing.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ButtonSpacing.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ButtonStyleOverrideKey.get -> string?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ButtonStyleOverrideKey.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ButtonsPanelOrientation.get -> Avalonia.Layout.Orientation
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ButtonsPanelOrientation.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.CustomIcon.get -> Avalonia.Media.IImage?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.CustomIcon.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.DefaultButtonStyleKey.get -> string?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.DefaultButtonStyleKey.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.DialogContentOrientation.get -> Avalonia.Layout.Orientation
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.DialogContentOrientation.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Equals(Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? other) -> bool
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ErrorIconOverride.get -> Avalonia.Media.IImage?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ErrorIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ErrorPathIconBrush.get -> Avalonia.Media.IBrush!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ErrorPathIconBrush.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ErrorPathIconGeometry.get -> Avalonia.Media.Geometry!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ErrorPathIconGeometry.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalButtonContentAlignment.get -> Avalonia.Layout.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalButtonContentAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalButtonsPanelAlignment.get -> Avalonia.Layout.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalButtonsPanelAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalIconAlignment.get -> Avalonia.Layout.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalIconAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalMessageAlignment.get -> Avalonia.Layout.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalMessageAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalMessagePanelAlignment.get -> Avalonia.Layout.HorizontalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.HorizontalMessagePanelAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.IconToMessageSpacing.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.IconToMessageSpacing.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationIconOverride.get -> Avalonia.Media.IImage?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationPathIconBrush.get -> Avalonia.Media.IBrush!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationPathIconBrush.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationPathIconGeometry.get -> Avalonia.Media.Geometry!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.InformationPathIconGeometry.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Labels.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Labels.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MaxIconHeight.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MaxIconHeight.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MaxIconWidth.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MaxIconWidth.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MaxTextWidth.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MaxTextWidth.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MessageBoxWindowOptions() -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MessagePanelOrientation.get -> Avalonia.Layout.Orientation
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MessagePanelOrientation.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MessagePanelToButtonsPanelSpacing.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MessagePanelToButtonsPanelSpacing.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MinButtonHeight.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MinButtonHeight.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MinButtonWidth.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.MinButtonWidth.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionIconOverride.get -> Avalonia.Media.IImage?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionPathIconBrush.get -> Avalonia.Media.IBrush!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionPathIconBrush.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionPathIconGeometry.get -> Avalonia.Media.Geometry!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.QuestionPathIconGeometry.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowInTaskbar.get -> bool
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowInTaskbar.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowTitleBarIcon.get -> bool
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ShowTitleBarIcon.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Topmost.get -> bool
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Topmost.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalButtonContentAlignment.get -> Avalonia.Layout.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalButtonContentAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalButtonsPanelAlignment.get -> Avalonia.Layout.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalButtonsPanelAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalIconAlignment.get -> Avalonia.Layout.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalIconAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalMessageAlignment.get -> Avalonia.Layout.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalMessageAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalMessagePanelAlignment.get -> Avalonia.Layout.VerticalAlignment
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.VerticalMessagePanelAlignment.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningIconOverride.get -> Avalonia.Media.IImage?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningPathIconBrush.get -> Avalonia.Media.IBrush!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningPathIconBrush.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningPathIconGeometry.get -> Avalonia.Media.Geometry!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WarningPathIconGeometry.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowPadding.get -> Avalonia.Thickness
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowPadding.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStartupLocation.get -> Avalonia.Controls.WindowStartupLocation
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStartupLocation.init -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStyleOverrideKey.get -> string?
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.WindowStyleOverrideKey.init -> void
+override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.GetHashCode() -> int
+override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ToString() -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ButtonStyleKey.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync(Avalonia.Controls.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync<TOutcome>(Avalonia.Controls.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.MessageBoxWindowOptions? options) -> System.Threading.Tasks.Task<TOutcome>!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.set -> void
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync(Avalonia.Controls.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync<TOutcome>(Avalonia.Controls.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons) -> System.Threading.Tasks.Task<TOutcome>!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync<TOutcome>(Avalonia.Controls.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? options) -> System.Threading.Tasks.Task<TOutcome>!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.WindowStyleKey.get -> string!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Default.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.operator !=(Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? right) -> bool
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.operator ==(Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? right) -> bool

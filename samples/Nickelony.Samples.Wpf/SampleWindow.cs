@@ -935,6 +935,8 @@ internal sealed class SampleWindow : Window
 
 	private async Task<SampleSaveDecision> AskToSaveAsync(string question, string saveCaption)
 	{
+		MessageBoxWindowOptions defaults = MessageBoxWindow.DefaultOptions;
+
 		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 			owner: this,
 			message: question,
@@ -942,7 +944,7 @@ internal sealed class SampleWindow : Window
 			buttons: MessageBoxButtons.YesNoCancel,
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button1,
-			options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = saveCaption, No = "_Don't save" } }
+			options: defaults with { Labels = defaults.Labels with { Yes = saveCaption, No = "_Don't save" } }
 		);
 
 		return answer switch
@@ -1090,7 +1092,7 @@ internal sealed class SampleWindow : Window
 						caption: "Delete",
 						buttons: MessageBoxButtons.OKCancel,
 						icon: MessageBoxIcon.Warning,
-						options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { OK = "_Delete" } }
+						options: MessageBoxWindow.DefaultOptions with { Labels = MessageBoxWindow.DefaultOptions.Labels with { OK = "_Delete" } }
 					) == MessageBoxOutcome.OK
 				)
 				{

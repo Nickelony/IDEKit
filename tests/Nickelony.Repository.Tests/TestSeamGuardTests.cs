@@ -45,6 +45,16 @@ public sealed class TestSeamGuardTests
 		(
 			"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/FuzzyMatcher.cs: FuzzyMatcher.s_positions",
 			"A thread-static list buffer that a score clears before it fills it, which no test sets."
+		),
+
+		(
+			"shared/MessageBox/MessageBoxWindow.Common.cs: MessageBoxWindow.DefaultOptions",
+			"The look a host sets once at startup for every message box, which a box reads once when it is created."
+		),
+
+		(
+			"shared/MessageBox/MessageBoxWindow.Common.cs: MessageBoxWindow.s_defaultOptions",
+			"The backing field of DefaultOptions, which holds the host's default and is read and written through volatile accesses."
 		)
 	);
 

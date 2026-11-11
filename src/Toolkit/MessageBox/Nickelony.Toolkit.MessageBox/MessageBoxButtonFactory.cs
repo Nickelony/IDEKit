@@ -7,6 +7,9 @@ public static class MessageBoxButtonFactory
 	/// <param name="buttons">The preset set.</param>
 	/// <param name="defaultButton">Which button answers Enter.</param>
 	/// <param name="labels">The texts of the buttons, or <see langword="null"/> for <see cref="MessageBoxLabels.Default"/>.</param>
+	/// <param name="defaultButtonStyleKey">
+	/// The style key of the button that answers Enter, or <see langword="null"/> for the look of the other buttons.
+	/// </param>
 	/// <returns>The buttons, left to right.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="buttons"/> or <paramref name="defaultButton"/> is not a defined value.
@@ -20,7 +23,8 @@ public static class MessageBoxButtonFactory
 	public static IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> Create(
 		MessageBoxButtons buttons,
 		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None,
-		MessageBoxLabels? labels = null
+		MessageBoxLabels? labels = null,
+		string? defaultButtonStyleKey = null
 	)
 	{
 		if (!Enum.IsDefined(buttons))
@@ -67,12 +71,18 @@ public static class MessageBoxButtonFactory
 		{
 			(string text, MessageBoxOutcome outcome) = entries[index];
 
-			MessageBoxButtonRoles roles = index == (int)defaultButton ? MessageBoxButtonRoles.Default : MessageBoxButtonRoles.None;
+			bool isDefault = index == (int)defaultButton;
+			MessageBoxButtonRoles roles = isDefault ? MessageBoxButtonRoles.Default : MessageBoxButtonRoles.None;
 
 			if (outcome == MessageBoxOutcome.Cancel || buttons == MessageBoxButtons.OK)
 				roles |= MessageBoxButtonRoles.Cancel;
 
-			created[index] = new MessageBoxButton<MessageBoxOutcome>(text, outcome, roles);
+			created[index] = new MessageBoxButton<MessageBoxOutcome>(
+				Content: text,
+				outcome,
+				roles,
+				StyleKey: isDefault ? defaultButtonStyleKey : null
+			);
 		}
 
 		return created;

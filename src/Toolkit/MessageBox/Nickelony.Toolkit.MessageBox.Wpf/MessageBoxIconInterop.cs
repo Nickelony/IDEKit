@@ -20,10 +20,10 @@ internal static class MessageBoxIconInterop
 	private delegate int LoadIconWithScaleDown(IntPtr instance, int name, int width, int height, out IntPtr icon);
 
 	/// <summary>Loads the system icon of a message box at the given size, scaled down by the common controls where they can.</summary>
-	internal static ImageSource LoadSystemIcon(MessageBoxIcon icon, int size)
+	internal static ImageSource LoadSystemIcon(MessageBoxIcon icon, int width, int height)
 	{
 		int name = GetSystemIconName(icon);
-		IntPtr handle = LoadScaled(name, size);
+		IntPtr handle = LoadScaled(name, Math.Max(width, 1), Math.Max(height, 1));
 
 		if (handle == IntPtr.Zero)
 			handle = LoadIcon(IntPtr.Zero, new IntPtr(name));
@@ -75,7 +75,7 @@ internal static class MessageBoxIconInterop
 	}
 
 	// Version 6 of the common controls scales the icon to the size, and an earlier version has no such call.
-	private static IntPtr LoadScaled(int name, int size)
+	private static IntPtr LoadScaled(int name, int width, int height)
 	{
 		IntPtr library = LoadLibrary("comctl32.dll");
 
@@ -91,7 +91,7 @@ internal static class MessageBoxIconInterop
 
 			LoadIconWithScaleDown load = Marshal.GetDelegateForFunctionPointer<LoadIconWithScaleDown>(address);
 
-			return load(IntPtr.Zero, name, size, size, out IntPtr icon) == 0 ? icon : IntPtr.Zero;
+			return load(IntPtr.Zero, name, width, height, out IntPtr icon) == 0 ? icon : IntPtr.Zero;
 		}
 		finally
 		{
