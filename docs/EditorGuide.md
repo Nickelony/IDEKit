@@ -348,6 +348,40 @@ if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sid
 }
 ```
 
+## Diff view
+
+`DiffPanel` of `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` shows two texts and the
+difference that [`Nickelony.Toolkit.TextDiff`](TextDiffGuide.md) computes, side by side or inline:
+
+```csharp
+var panel = new DiffPanel { OriginalText = savedText };
+panel.ModifiedText = editedText; // the right editor, which the user edits
+
+panel.GoToNextChange();
+panel.Layout = DiffLayoutMode.Inline;
+```
+
+- **Two editors, one diff.** The original editor is read-only and the modified editor is editable unless
+  `IsModifiedReadOnly` is set. A change to either text computes the diff again after a short pause and raises
+  `DiffUpdated`, and `Refresh` computes it at once.
+- **Lines and words are tinted.** `DiffHighlightRenderer` fills the changed lines of its text view and the changed
+  words inside them. It paints a `DiffHighlightMap`, which the engine-free `Nickelony.CodeKit.Editor.Diff` namespace
+  reads from a diff, and `DiffTheme` holds the brushes.
+- **A gutter offers one icon per hunk.** The `DiffHunkMargin` beside the modified editor reverts the hunk to the
+  original lines, and the one beside the original editor stages it, which copies the modified lines into the original
+  text. `RevertHunk` and `StageHunk` do the same from code. Each is one change of the document, so one undo step
+  undoes it, and a call during the pause after an edit only computes the diff, because its hunk may describe older text.
+- **The editors scroll together.** A scroll of one editor moves the other to the line that faces its first visible
+  line, by the line mapping of the diff, so lines that one side added do not push the other side out of step.
+- **Inline layout is read-only.** `InlineDiffDocumentBuilder` builds the unified text, with the removed lines of each
+  hunk above the added lines, and `InlineDiffLine` says which line of which text each row shows. The user edits in the
+  side-by-side layout.
+- **The panel configures its editors for the diff only.** The host sets syntax highlighting, fonts and other options on
+  `OriginalEditor`, `ModifiedEditor` and `InlineEditor`.
+
+The change markers of an ordinary editor are not part of the panel: `UnsavedChangesTracker` marks the lines that differ
+from the saved text with the same line diff, and `ChangeMarkerMargin` draws them.
+
 ## Deliberate trade-offs
 
 - **Tab columns are UTF-16 based.** `WhitespaceOperations` computes a tab stop from UTF-16 code units, so text

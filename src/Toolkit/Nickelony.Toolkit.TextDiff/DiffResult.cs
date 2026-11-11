@@ -56,6 +56,12 @@ public sealed class DiffResult
 	/// </summary>
 	public bool HasChanges => Hunks.Count > 0;
 
+	/// <summary>The lines of the original text as they were compared, with the terminators the caller left on them.</summary>
+	public IReadOnlyList<string> OriginalLines => _originalLines;
+
+	/// <summary>The lines of the modified text as they were compared, with the terminators the caller left on them.</summary>
+	public IReadOnlyList<string> ModifiedLines => _modifiedLines;
+
 	/// <summary>The number of lines of the original text.</summary>
 	public int OriginalLineCount => _originalLines.Length;
 

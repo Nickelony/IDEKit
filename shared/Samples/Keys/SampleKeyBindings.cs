@@ -204,6 +204,7 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.SaveAs, primary.Stroke(KeyCode.S, KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.SaveAll, primary.Stroke(KeyCode.S, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.Revert),
+			Descriptor(SampleCommandIds.CompareWithSaved),
 			Descriptor(SampleCommandIds.CloseTab, primary.Stroke(KeyCode.W)),
 			Descriptor(SampleCommandIds.Complete, primary.Stroke(KeyCode.Space)),
 			Descriptor(SampleCommandIds.CodeActions, primary.Stroke(KeyCode.Period)),

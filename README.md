@@ -309,7 +309,7 @@ prefix; any other name is a NuGet package, and `Logging` stands for
 ```
 CodeKit packages:
   CodeKit.Text                          -> Toolkit.TextDiff
-  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AtomicFiles, Toolkit.LocalPaths, Toolkit.WorkspaceState (UI-framework-neutral)
+  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AtomicFiles, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.WorkspaceState (UI-framework-neutral)
   CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.LocalPaths
   CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   CodeKit.Markdown                      -> CodeKit.Text, CodeKit.Editor, Markdig, Logging

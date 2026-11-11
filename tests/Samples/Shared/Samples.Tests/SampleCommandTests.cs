@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
 using Nickelony.Toolkit.KeyBindings;
@@ -177,6 +178,7 @@ public sealed class SampleCommandTests
 						SampleCommandIds.CommandPalette,
 						SampleCommandIds.QuickOpen,
 						SampleCommandIds.GoToLine,
+						SampleCommandIds.CompareWithSaved,
 						SampleCommandIds.CodeActions,
 					}
 				)
@@ -240,6 +242,39 @@ public sealed class SampleCommandTests
 				);
 
 				Assert.AreEqual("""{"documents":1}""", ran[1].Result.Value?.GetRawText());
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task TheCompareWithSavedCommand_AsksTheWindowForTheComparison_AndKeepsTheSavedTextOfTheView()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				List<SampleDialogKind> dialogs = [];
+				SamplePane pane = workbench.LuaPane();
+
+				workbench.Commands.DialogRequested += (_, e) => dialogs.Add(e.Dialog);
+
+				string saved = pane.Editor.Text;
+				pane.Editor.Text = saved + "\n-- edited";
+
+				workbench.Commands.RunCommand(SampleCommandIds.CompareWithSaved);
+
+				Assert.AreSequenceEqual([SampleDialogKind.CompareWithSaved], dialogs);
+
+				// The window compares the saved text of the view with the text of the editor.
+				ITextSnapshot comparedWith = pane.View.SavedText ?? throw new AssertFailedException("The opened file has a saved text.");
+
+				Assert.AreEqual(saved, comparedWith.GetText(0, comparedWith.TextLength));
+				Assert.AreNotEqual(saved, pane.Editor.Text);
+
+				return Task.CompletedTask;
 			}
 		);
 	}

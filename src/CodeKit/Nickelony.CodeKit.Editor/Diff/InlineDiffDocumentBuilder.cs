@@ -1,0 +1,111 @@
+using System.Text;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextDiff;
+
+namespace Nickelony.CodeKit.Editor.Diff;
+
+/// <summary>Builds the unified text of an inline diff view from a diff.</summary>
+/// <remarks>
+/// The document shows the modified text in order. A hunk shows its removed lines first and its added lines after them, and the changed
+/// words inside both are in the highlights. A line that ends the text without a terminator gets an LF when another line follows, so every line
+/// of the document is one line of the editor that shows it.
+/// </remarks>
+public static class InlineDiffDocumentBuilder
+{
+	/// <summary>Builds the document of <paramref name="result"/>.</summary>
+	/// <param name="result">The diff.</param>
+	/// <returns>The unified text, the origin of its lines and the runs to paint.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
+	public static InlineDiffDocument Build(DiffResult result)
+	{
+		ArgumentNullException.ThrowIfNull(result);
+
+		var writer = new DocumentWriter();
+
+		int original = 0;
+		int modified = 0;
+
+		foreach (DiffHunk hunk in result.Hunks)
+		{
+			for (; modified < hunk.Modified.Start; modified++, original++)
+				writer.Append(result.ModifiedLines[modified], new InlineDiffLine(InlineDiffLineKind.Unchanged, original, modified), null);
+
+			int removedStart = writer.Length;
+
+			for (int line = hunk.Original.Start; line < hunk.Original.End; line++)
+				writer.Append(result.OriginalLines[line], new InlineDiffLine(InlineDiffLineKind.Removed, line, -1), DiffHighlightKind.Removed);
+
+			int addedStart = writer.Length;
+
+			for (int line = hunk.Modified.Start; line < hunk.Modified.End; line++)
+				writer.Append(result.ModifiedLines[line], new InlineDiffLine(InlineDiffLineKind.Added, -1, line), DiffHighlightKind.Added);
+
+			AddWords(writer, result, hunk, removedStart, addedStart);
+
+			original = hunk.Original.End;
+			modified = hunk.Modified.End;
+		}
+
+		for (; modified < result.ModifiedLineCount; modified++, original++)
+			writer.Append(result.ModifiedLines[modified], new InlineDiffLine(InlineDiffLineKind.Unchanged, original, modified), null);
+
+		return writer.ToDocument();
+	}
+
+	// An inline change holds offsets into the whole text of its side, so the offset inside the hunk moves to where the hunk's lines start in the
+	// unified text.
+	private static void AddWords(DocumentWriter writer, DiffResult result, DiffHunk hunk, int removedStart, int addedStart)
+	{
+		int originalBase = result.GetOriginalSpan(hunk.Original).Start;
+		int modifiedBase = result.GetModifiedSpan(hunk.Modified).Start;
+
+		foreach (InlineChange change in hunk.InlineChanges)
+		{
+			if (!change.Original.IsEmpty)
+				writer.AddWord(removedStart + change.Original.Start - originalBase, change.Original.Length, DiffHighlightKind.Removed);
+
+			if (!change.Modified.IsEmpty)
+				writer.AddWord(addedStart + change.Modified.Start - modifiedBase, change.Modified.Length, DiffHighlightKind.Added);
+		}
+	}
+
+	private sealed class DocumentWriter
+	{
+		private readonly StringBuilder _text = new();
+		private readonly List<InlineDiffLine> _lines = [];
+		private readonly List<DiffLineSpan> _lineSpans = [];
+		private readonly List<DiffWordSpan> _wordSpans = [];
+
+		private bool _lastLineIsOpen;
+
+		internal int Length => _text.Length + (_lastLineIsOpen ? 1 : 0);
+
+		internal void Append(string line, InlineDiffLine origin, DiffHighlightKind? kind)
+		{
+			if (_lastLineIsOpen)
+				_text.Append('\n');
+
+			_text.Append(line);
+			_lastLineIsOpen = line.Length > 0 && line[^1] is not '\n' and not '\r';
+
+			if (kind is { } highlight)
+				AddLine(_lines.Count, highlight);
+
+			_lines.Add(origin);
+		}
+
+		internal void AddWord(int offset, int length, DiffHighlightKind kind) =>
+			_wordSpans.Add(new DiffWordSpan(new TextRange(offset, length), kind));
+
+		internal InlineDiffDocument ToDocument() => new(_text.ToString(), [.. _lines], DiffHighlightMap.Create(_lineSpans, _wordSpans));
+
+		// A run of the same kind on neighboring lines is one span.
+		private void AddLine(int line, DiffHighlightKind kind)
+		{
+			if (_lineSpans.Count > 0 && _lineSpans[^1] is { Kind: var previousKind, Lines: var previous } && previousKind == kind && previous.End == line)
+				_lineSpans[^1] = new DiffLineSpan(new LineSpan(previous.Start, previous.Count + 1), kind);
+			else
+				_lineSpans.Add(new DiffLineSpan(new LineSpan(line, 1), kind));
+		}
+	}
+}

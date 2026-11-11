@@ -1,0 +1,99 @@
+using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.Toolkit.TextDiff;
+#if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Media;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+#else
+using System.Windows;
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+#endif
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
+
+#else
+
+namespace Nickelony.CodeKit.Editor.Wpf.Diff;
+
+#endif
+
+/// <summary>A gutter that shows one action icon at the first line of each hunk of a diff and runs the action when the icon is clicked.</summary>
+/// <remarks>
+/// A hunk with no line on the side of this gutter marks the line it precedes, or the last line when it follows every line. The host assigns the hunks
+/// when the diff changes, and the gutter repaints.
+/// </remarks>
+public sealed class DiffHunkMargin : LineStatusIconMarginBase
+{
+	private readonly Func<DiffHunk, LineSpan> _lines;
+	private readonly Action<DiffHunk> _activate;
+
+	private IReadOnlyList<DiffHunk> _hunks = [];
+
+	/// <param name="icon">The icon that marks a hunk.</param>
+	/// <param name="lines">Selects the lines of a hunk on the side of the editor that shows this gutter.</param>
+	/// <param name="activate">Runs the action of a hunk when its icon is clicked.</param>
+	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	public DiffHunkMargin(Geometry icon, Func<DiffHunk, LineSpan> lines, Action<DiffHunk> activate)
+	{
+		ArgumentNullException.ThrowIfNull(icon);
+		ArgumentNullException.ThrowIfNull(lines);
+		ArgumentNullException.ThrowIfNull(activate);
+
+		_lines = lines;
+		_activate = activate;
+
+		IconGeometry = icon;
+		HoverPreviewOpacity = 0.0;
+	}
+
+	/// <summary>Assigns the hunks to mark and repaints the gutter.</summary>
+	/// <param name="hunks">The hunks of the current diff.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="hunks"/> is <see langword="null"/>.</exception>
+	public void SetHunks(IReadOnlyList<DiffHunk> hunks)
+	{
+		ArgumentNullException.ThrowIfNull(hunks);
+
+		_hunks = hunks;
+		InvalidateVisual();
+	}
+
+	/// <inheritdoc/>
+	protected override IReadOnlyList<int> GetMarkedLineNumbers()
+	{
+		int lineCount = TextView?.Document?.LineCount ?? 0;
+		var lines = new List<int>(_hunks.Count);
+
+		foreach (DiffHunk hunk in _hunks)
+		{
+			int line = Math.Min(_lines(hunk).Start + 1, lineCount);
+
+			if (line >= 1 && (lines.Count == 0 || lines[^1] != line))
+				lines.Add(line);
+		}
+
+		return lines;
+	}
+
+	/// <inheritdoc/>
+	protected override bool OnIconClicked(VisualLine visualLine, Point position)
+	{
+		int lineCount = TextView?.Document?.LineCount ?? 0;
+		int line = visualLine.FirstDocumentLine.LineNumber;
+
+		foreach (DiffHunk hunk in _hunks)
+		{
+			if (Math.Min(_lines(hunk).Start + 1, lineCount) != line)
+				continue;
+
+			_activate(hunk);
+			return true;
+		}
+
+		return false;
+	}
+}

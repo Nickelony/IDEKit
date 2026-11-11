@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Editor.Diagnostics;
+using Nickelony.CodeKit.Editor.Diff;
 using static Nickelony.CodeKit.Editor.Tests.EnumValueTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Tests;
@@ -23,6 +24,13 @@ public sealed class EnumValueStabilityTests
 		);
 
 		AssertPinnedValues((LineCommentActionKind.Comment, 0), (LineCommentActionKind.Uncomment, 1), (LineCommentActionKind.Toggle, 2));
+	}
+
+	[TestMethod]
+	public void DiffVocabularyValues_AreStable()
+	{
+		AssertPinnedValues((DiffHighlightKind.Removed, 0), (DiffHighlightKind.Added, 1));
+		AssertPinnedValues((InlineDiffLineKind.Unchanged, 0), (InlineDiffLineKind.Removed, 1), (InlineDiffLineKind.Added, 2));
 	}
 
 	[TestMethod]

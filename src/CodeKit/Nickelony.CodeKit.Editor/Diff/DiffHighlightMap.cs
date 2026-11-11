@@ -1,0 +1,86 @@
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.TextDiff;
+
+namespace Nickelony.CodeKit.Editor.Diff;
+
+/// <summary>The lines and words of one editor's document that a diff view paints, read from a diff.</summary>
+/// <remarks>
+/// A changed run on the original side is <see cref="DiffHighlightKind.Removed"/>, and one on the modified
+/// side is <see cref="DiffHighlightKind.Added"/>. A hunk that has no lines on this side becomes an empty line span of the opposite kind,
+/// which marks where the other side has lines this side lacks.
+/// </remarks>
+public sealed class DiffHighlightMap
+{
+	private DiffHighlightMap(IReadOnlyList<DiffLineSpan> lineSpans, IReadOnlyList<DiffWordSpan> wordSpans)
+	{
+		LineSpans = lineSpans;
+		WordSpans = wordSpans;
+	}
+
+	/// <summary>A map that paints nothing.</summary>
+	public static DiffHighlightMap Empty { get; } = new([], []);
+
+	/// <summary>The line runs in document order.</summary>
+	public IReadOnlyList<DiffLineSpan> LineSpans { get; }
+
+	/// <summary>The word runs in document order.</summary>
+	public IReadOnlyList<DiffWordSpan> WordSpans { get; }
+
+	/// <summary>Reads the runs of the original text.</summary>
+	/// <param name="result">The diff.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
+	public static DiffHighlightMap ForOriginal(DiffResult result)
+	{
+		ArgumentNullException.ThrowIfNull(result);
+		return Create(result, lines: hunk => hunk.Original, characters: change => change.Original, kind: DiffHighlightKind.Removed, markerKind: DiffHighlightKind.Added);
+	}
+
+	/// <summary>Reads the runs of the modified text.</summary>
+	/// <param name="result">The diff.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
+	public static DiffHighlightMap ForModified(DiffResult result)
+	{
+		ArgumentNullException.ThrowIfNull(result);
+		return Create(result, lines: hunk => hunk.Modified, characters: change => change.Modified, kind: DiffHighlightKind.Added, markerKind: DiffHighlightKind.Removed);
+	}
+
+	/// <summary>Creates a map from runs that a caller computed, such as those of an <see cref="InlineDiffDocument"/>.</summary>
+	/// <param name="lineSpans">The line runs in document order.</param>
+	/// <param name="wordSpans">The word runs in document order.</param>
+	/// <exception cref="ArgumentNullException">A list is <see langword="null"/>.</exception>
+	public static DiffHighlightMap Create(IReadOnlyList<DiffLineSpan> lineSpans, IReadOnlyList<DiffWordSpan> wordSpans)
+	{
+		ArgumentNullException.ThrowIfNull(lineSpans);
+		ArgumentNullException.ThrowIfNull(wordSpans);
+
+		return new DiffHighlightMap([.. lineSpans], [.. wordSpans]);
+	}
+
+	private static DiffHighlightMap Create(
+		DiffResult result,
+		Func<DiffHunk, LineSpan> lines,
+		Func<InlineChange, CharacterSpan> characters,
+		DiffHighlightKind kind,
+		DiffHighlightKind markerKind
+	)
+	{
+		var lineSpans = new List<DiffLineSpan>(result.Hunks.Count);
+		var wordSpans = new List<DiffWordSpan>();
+
+		foreach (DiffHunk hunk in result.Hunks)
+		{
+			LineSpan span = lines(hunk);
+			lineSpans.Add(new DiffLineSpan(span, span.IsEmpty ? markerKind : kind));
+
+			foreach (InlineChange change in hunk.InlineChanges)
+			{
+				CharacterSpan run = characters(change);
+
+				if (!run.IsEmpty)
+					wordSpans.Add(new DiffWordSpan(new TextRange(run.Start, run.Length), kind));
+			}
+		}
+
+		return new DiffHighlightMap(lineSpans, wordSpans);
+	}
+}

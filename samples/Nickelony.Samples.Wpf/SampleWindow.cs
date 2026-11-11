@@ -766,11 +766,44 @@ internal sealed class SampleWindow : Window
 		menu.Items.Add(new Separator());
 		menu.Items.Add(CreateMenuItem("_Undo", () => _ = UndoExplorerAsync(redo: false)));
 		menu.Items.Add(CreateMenuItem("Re_do", () => _ = UndoExplorerAsync(redo: true)));
+		menu.Items.Add(new Separator());
+		menu.Items.Add(CreateMenuItem("Select for compar_e", SelectForCompare));
+		menu.Items.Add(CreateMenuItem("Compare with se_lected", CompareWithSelected));
 
 		return menu;
 	}
 
 	private string? SelectedEntry() => Workbench.Explorer.SelectedPath;
+
+	private string? _compareAnchor;
+
+	private void SelectForCompare()
+	{
+		if (SelectedEntry() is { } path && File.Exists(path))
+		{
+			_compareAnchor = path;
+			Workbench.StatusBar.Report($"Selected {Path.GetFileName(path)} for compare.");
+		}
+	}
+
+	private void CompareWithSelected()
+	{
+		if (_compareAnchor is not { } left || SelectedEntry() is not { } right || !File.Exists(right))
+		{
+			Workbench.StatusBar.Report("Select a file for compare first, then choose another file.");
+			return;
+		}
+
+		ShowDiff(
+			title: $"{Path.GetFileName(left)} and {Path.GetFileName(right)}",
+			original: File.ReadAllText(left),
+			modified: File.ReadAllText(right),
+			apply: null
+		);
+	}
+
+	private void ShowDiff(string title, string original, string modified, Action<string>? apply) =>
+		new SampleDiffWindow(title, originalText: original, modifiedText: modified, apply) { Owner = this }.Show();
 
 	private void HandleExplorerActivated(object? sender, ItemsActivatedEventArgs<string> e) => OpenFiles(e.Keys);
 
@@ -1068,6 +1101,23 @@ internal sealed class SampleWindow : Window
 				)
 				{
 					await Workbench.Commands.RenameSymbolAsync(newName);
+				}
+
+				break;
+
+			case SampleDialogKind.CompareWithSaved when Workbench.Tabs.ActivePane is { } comparing:
+				if (comparing.View.SavedText is { } saved)
+				{
+					ShowDiff(
+						title: $"{comparing.Title} - saved text and editor",
+						original: saved.GetText(0, saved.TextLength),
+						modified: comparing.Editor.Text,
+						apply: text => comparing.Editor.Document.Replace(0, comparing.Editor.Document.TextLength, text)
+					);
+				}
+				else
+				{
+					Workbench.StatusBar.Report($"{comparing.Title} has no saved text to compare with.");
 				}
 
 				break;

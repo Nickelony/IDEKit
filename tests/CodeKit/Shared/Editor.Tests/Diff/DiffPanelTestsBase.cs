@@ -1,0 +1,251 @@
+using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.Toolkit.TextDiff;
+#if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Threading;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Diff;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Threading;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Diff;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>The <see cref="DiffPanel"/> scenarios that run identically across the editor bindings.</summary>
+public abstract class DiffPanelTestsBase
+{
+	private const string Original = "one\ntwo\nthree\nfour\nfive\n";
+	private const string Modified = "one\nTWO\nthree\nfour\nFIVE\n";
+
+	private static DiffPanel CreatePanel(string original = Original, string modified = Modified)
+	{
+		var panel = new DiffPanel { OriginalText = original };
+		panel.ModifiedText = modified;
+
+		return panel;
+	}
+
+	[TestMethod]
+	public void Texts_Assigned_ComputeTheDiffAndRaiseDiffUpdated()
+	{
+		var panel = new DiffPanel();
+		int updates = 0;
+
+		panel.DiffUpdated += (_, e) =>
+		{
+			updates++;
+			Assert.AreSame(panel.Result, e.Result);
+		};
+
+		panel.OriginalText = Original;
+		panel.ModifiedText = Modified;
+
+		Assert.AreEqual(2, updates);
+		Assert.HasCount(2, panel.Result.Hunks);
+		Assert.AreEqual(Original, panel.OriginalText);
+		Assert.AreEqual(Modified, panel.ModifiedText);
+	}
+
+	[TestMethod]
+	public void RevertHunk_RestoresTheOriginalLines_AndOneUndoBringsTheChangeBack()
+	{
+		DiffPanel panel = CreatePanel();
+
+		panel.RevertHunk(panel.Result.Hunks[0]);
+
+		Assert.AreEqual("one\ntwo\nthree\nfour\nFIVE\n", panel.ModifiedText);
+		Assert.HasCount(1, panel.Result.Hunks);
+
+		panel.ModifiedEditor.Document.UndoStack.Undo();
+
+		Assert.AreEqual(Modified, panel.ModifiedText);
+	}
+
+	[TestMethod]
+	public void StageHunk_CopiesTheModifiedLinesIntoTheOriginalAndRaisesOriginalTextChanged()
+	{
+		DiffPanel panel = CreatePanel();
+		int changes = 0;
+
+		panel.OriginalTextChanged += (_, _) => changes++;
+
+		panel.StageHunk(panel.Result.Hunks[1]);
+
+		Assert.AreEqual("one\ntwo\nthree\nfour\nFIVE\n", panel.OriginalText);
+		Assert.AreEqual(Modified, panel.ModifiedText);
+		Assert.IsGreaterThan(0, changes);
+		Assert.HasCount(1, panel.Result.Hunks);
+	}
+
+	[TestMethod]
+	public void RevertHunk_DuringThePauseAfterAnEdit_OnlyComputesTheDiff()
+	{
+		DiffPanel panel = CreatePanel();
+		DiffHunk stale = panel.Result.Hunks[0];
+
+		panel.ModifiedEditor.Document.Insert(0, "added\n");
+		panel.RevertHunk(stale);
+
+		Assert.AreEqual("added\n" + Modified, panel.ModifiedText);
+		Assert.AreEqual(3, panel.Result.Hunks.Count);
+	}
+
+	[TestMethod]
+	public void GoToNextChangeAndPreviousChange_MoveTheCaretBetweenTheHunks()
+	{
+		DiffPanel panel = CreatePanel();
+
+		Assert.IsTrue(panel.GoToNextChange());
+		Assert.AreEqual(2, panel.ModifiedEditor.TextArea.Caret.Line);
+
+		Assert.IsTrue(panel.GoToNextChange());
+		Assert.AreEqual(5, panel.ModifiedEditor.TextArea.Caret.Line);
+
+		Assert.IsFalse(panel.GoToNextChange());
+		Assert.AreEqual(5, panel.ModifiedEditor.TextArea.Caret.Line);
+
+		Assert.IsTrue(panel.GoToPreviousChange());
+		Assert.AreEqual(2, panel.ModifiedEditor.TextArea.Caret.Line);
+
+		Assert.IsFalse(panel.GoToPreviousChange());
+	}
+
+	[TestMethod]
+	public void InlineLayout_ShowsTheUnifiedTextAndNavigatesItsChanges()
+	{
+		DiffPanel panel = CreatePanel();
+
+		panel.Layout = DiffLayoutMode.Inline;
+
+		InlineDiffDocument expected = InlineDiffDocumentBuilder.Build(panel.Result);
+
+		Assert.AreEqual(expected.Text, panel.InlineEditor.Document.Text);
+		Assert.AreEqual(DiffLayoutMode.Inline, panel.Layout);
+
+		Assert.IsTrue(panel.GoToNextChange());
+		Assert.AreEqual(2, panel.InlineEditor.TextArea.Caret.Line);
+
+		panel.ModifiedText = "one\ntwo\nthree\nfour\nfive\n";
+
+		Assert.AreEqual(Original, panel.InlineEditor.Document.Text);
+		Assert.IsFalse(panel.GoToNextChange());
+	}
+
+	[TestMethod]
+	public void Options_AnIgnoreWhitespaceMode_ComputesTheDiffAgain()
+	{
+		DiffPanel panel = CreatePanel("a\nb  \nc\n", "a\nb\nc\n");
+
+		Assert.HasCount(1, panel.Result.Hunks);
+
+		panel.Options = new DiffOptions { Comparison = LineComparisonMode.IgnoreTrailingWhitespace };
+
+		Assert.IsEmpty(panel.Result.Hunks);
+	}
+
+	[TestMethod]
+	public void IsModifiedReadOnly_FollowsTheModifiedEditor()
+	{
+		DiffPanel panel = CreatePanel();
+
+		Assert.IsFalse(panel.IsModifiedReadOnly);
+		Assert.IsTrue(panel.OriginalEditor.IsReadOnly);
+		Assert.IsTrue(panel.InlineEditor.IsReadOnly);
+
+		panel.IsModifiedReadOnly = true;
+
+		Assert.IsTrue(panel.ModifiedEditor.IsReadOnly);
+	}
+
+	[TestMethod]
+	public void Assignments_OfNull_AreRejected()
+	{
+		var panel = new DiffPanel();
+
+		Assert.Throws<ArgumentNullException>(() => panel.OriginalText = null!);
+		Assert.Throws<ArgumentNullException>(() => panel.ModifiedText = null!);
+		Assert.Throws<ArgumentNullException>(() => panel.Options = null!);
+		Assert.Throws<ArgumentNullException>(() => panel.DiffTheme = null!);
+		Assert.Throws<ArgumentNullException>(() => panel.RevertHunk(null!));
+		Assert.Throws<ArgumentNullException>(() => panel.StageHunk(null!));
+	}
+
+	[TestMethod]
+	public void DiffTheme_DefaultHasEveryBrush_AndRejectsNull()
+	{
+		DiffTheme theme = DiffTheme.Default;
+
+		Assert.IsNotNull(theme.AddedLineBrush);
+		Assert.IsNotNull(theme.AddedWordBrush);
+		Assert.IsNotNull(theme.RemovedLineBrush);
+		Assert.IsNotNull(theme.RemovedWordBrush);
+		Assert.IsNotNull(theme.ActionIconBrush);
+
+		Assert.Throws<ArgumentNullException>(() => theme with { AddedLineBrush = null! });
+		Assert.Throws<ArgumentNullException>(() => theme with { ActionIconBrush = null! });
+	}
+
+	[TestMethod]
+	public void DiffHighlightRendererAndHunkMargin_RejectMissingArguments()
+	{
+		var panel = new DiffPanel();
+
+		Assert.Throws<ArgumentNullException>(() => new DiffHighlightRenderer(null!));
+		Assert.Throws<ArgumentNullException>(() => new DiffHunkMargin(null!, hunk => hunk.Original, _ => { }));
+		Assert.Throws<ArgumentNullException>(() => new DiffHighlightRenderer(panel.OriginalEditor.TextArea.TextView).Highlights = null!);
+	}
+
+	[TestMethod]
+	public void HunkMargin_ClickOnTheLineOfAHunk_RevertsThatHunk()
+	{
+		DiffPanel panel = CreatePanel();
+
+		using HostWindow host = TestHost.ShowInHostWindow(panel);
+
+		TextView textView = panel.ModifiedEditor.TextArea.TextView;
+		Assert.IsNotEmpty(textView.VisualLines);
+
+		DiffHunkMargin margin = panel.ModifiedEditor.TextArea.LeftMargins.OfType<DiffHunkMargin>().Single();
+		VisualLine line = textView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+
+		Assert.IsTrue(margin.TryHandleClickAt(new Point(2.0, line.VisualTop - textView.VerticalOffset + 2.0)));
+		Assert.AreEqual("one\ntwo\nthree\nfour\nFIVE\n", panel.ModifiedText);
+	}
+
+	[TestMethod]
+	public void Scrolling_TheModifiedEditor_ScrollsTheOriginalToTheFacingLine()
+	{
+		string[] lines = [.. Enumerable.Range(0, 300).Select(index => $"line {index}")];
+
+		string original = string.Join('\n', lines);
+		string modified = string.Join('\n', Enumerable.Repeat("added", 25).Concat(lines));
+
+		DiffPanel panel = CreatePanel(original, modified);
+
+		using HostWindow host = TestHost.ShowInHostWindow(panel);
+
+		TextView modifiedView = panel.ModifiedEditor.TextArea.TextView;
+		TextView originalView = panel.OriginalEditor.TextArea.TextView;
+
+		Assert.IsNotEmpty(modifiedView.VisualLines);
+
+		ScrollOffsetRestorer.Restore(panel.ModifiedEditor, 0.0, modifiedView.GetVisualTopByDocumentLine(150));
+
+		TestHost.PumpDispatcher(host.Dispatcher, DispatcherPriority.Background);
+		TestHost.PumpDispatcher(host.Dispatcher, DispatcherPriority.Background);
+
+		// Modified line 150 faces original line 125, because 25 lines were added above.
+		int facing = originalView.GetDocumentLineByVisualTop(originalView.VerticalOffset).LineNumber;
+
+		Assert.IsTrue(Math.Abs(facing - 125) <= 1, $"the original editor shows line {facing}; modified offset {modifiedView.VerticalOffset}, original offset {originalView.VerticalOffset}, extent {originalView.DocumentHeight}");
+	}
+}

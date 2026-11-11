@@ -63,8 +63,10 @@ Nickelony.Toolkit.TextDiff.DiffResult.Hunks.get -> System.Collections.Generic.IR
 Nickelony.Toolkit.TextDiff.DiffResult.MapModifiedLineToOriginal(int modifiedLine) -> int
 Nickelony.Toolkit.TextDiff.DiffResult.MapOriginalLineToModified(int originalLine) -> int
 Nickelony.Toolkit.TextDiff.DiffResult.ModifiedLineCount.get -> int
+Nickelony.Toolkit.TextDiff.DiffResult.ModifiedLines.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TextDiff.DiffResult.MovedBlocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.MovedBlock>!
 Nickelony.Toolkit.TextDiff.DiffResult.OriginalLineCount.get -> int
+Nickelony.Toolkit.TextDiff.DiffResult.OriginalLines.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TextDiff.InlineChange
 Nickelony.Toolkit.TextDiff.InlineChange.Deconstruct(out Nickelony.Toolkit.TextDiff.CharacterSpan Original, out Nickelony.Toolkit.TextDiff.CharacterSpan Modified) -> void
 Nickelony.Toolkit.TextDiff.InlineChange.Equals(Nickelony.Toolkit.TextDiff.InlineChange other) -> bool
@@ -176,24 +178,24 @@ static Nickelony.Toolkit.TextDiff.DiffOptions.operator !=(Nickelony.Toolkit.Text
 static Nickelony.Toolkit.TextDiff.DiffOptions.operator ==(Nickelony.Toolkit.TextDiff.DiffOptions? left, Nickelony.Toolkit.TextDiff.DiffOptions? right) -> bool
 static Nickelony.Toolkit.TextDiff.InlineChange.operator !=(Nickelony.Toolkit.TextDiff.InlineChange left, Nickelony.Toolkit.TextDiff.InlineChange right) -> bool
 static Nickelony.Toolkit.TextDiff.InlineChange.operator ==(Nickelony.Toolkit.TextDiff.InlineChange left, Nickelony.Toolkit.TextDiff.InlineChange right) -> bool
-static Nickelony.Toolkit.TextDiff.LineDiffer.Compare(System.Collections.Generic.IReadOnlyList<string!>! originalLines, System.Collections.Generic.IReadOnlyList<string!>! modifiedLines) -> Nickelony.Toolkit.TextDiff.DiffResult!
-static Nickelony.Toolkit.TextDiff.LineDiffer.Compare(System.Collections.Generic.IReadOnlyList<string!>! originalLines, System.Collections.Generic.IReadOnlyList<string!>! modifiedLines, Nickelony.Toolkit.TextDiff.DiffOptions! options) -> Nickelony.Toolkit.TextDiff.DiffResult!
 static Nickelony.Toolkit.TextDiff.LineDiffer.Compare(string! original, string! modified) -> Nickelony.Toolkit.TextDiff.DiffResult!
 static Nickelony.Toolkit.TextDiff.LineDiffer.Compare(string! original, string! modified, Nickelony.Toolkit.TextDiff.DiffOptions! options) -> Nickelony.Toolkit.TextDiff.DiffResult!
+static Nickelony.Toolkit.TextDiff.LineDiffer.Compare(System.Collections.Generic.IReadOnlyList<string!>! originalLines, System.Collections.Generic.IReadOnlyList<string!>! modifiedLines) -> Nickelony.Toolkit.TextDiff.DiffResult!
+static Nickelony.Toolkit.TextDiff.LineDiffer.Compare(System.Collections.Generic.IReadOnlyList<string!>! originalLines, System.Collections.Generic.IReadOnlyList<string!>! modifiedLines, Nickelony.Toolkit.TextDiff.DiffOptions! options) -> Nickelony.Toolkit.TextDiff.DiffResult!
 static Nickelony.Toolkit.TextDiff.LineSpan.operator !=(Nickelony.Toolkit.TextDiff.LineSpan left, Nickelony.Toolkit.TextDiff.LineSpan right) -> bool
 static Nickelony.Toolkit.TextDiff.LineSpan.operator ==(Nickelony.Toolkit.TextDiff.LineSpan left, Nickelony.Toolkit.TextDiff.LineSpan right) -> bool
 static Nickelony.Toolkit.TextDiff.MergeDecision.Both.get -> Nickelony.Toolkit.TextDiff.MergeDecision!
 static Nickelony.Toolkit.TextDiff.MergeDecision.Edit(System.Collections.Generic.IReadOnlyList<string!>! lines) -> Nickelony.Toolkit.TextDiff.MergeDecision!
-static Nickelony.Toolkit.TextDiff.MergeDecision.Ours.get -> Nickelony.Toolkit.TextDiff.MergeDecision!
-static Nickelony.Toolkit.TextDiff.MergeDecision.Theirs.get -> Nickelony.Toolkit.TextDiff.MergeDecision!
 static Nickelony.Toolkit.TextDiff.MergeDecision.operator !=(Nickelony.Toolkit.TextDiff.MergeDecision? left, Nickelony.Toolkit.TextDiff.MergeDecision? right) -> bool
 static Nickelony.Toolkit.TextDiff.MergeDecision.operator ==(Nickelony.Toolkit.TextDiff.MergeDecision? left, Nickelony.Toolkit.TextDiff.MergeDecision? right) -> bool
+static Nickelony.Toolkit.TextDiff.MergeDecision.Ours.get -> Nickelony.Toolkit.TextDiff.MergeDecision!
+static Nickelony.Toolkit.TextDiff.MergeDecision.Theirs.get -> Nickelony.Toolkit.TextDiff.MergeDecision!
 static Nickelony.Toolkit.TextDiff.MergeSegment.operator !=(Nickelony.Toolkit.TextDiff.MergeSegment? left, Nickelony.Toolkit.TextDiff.MergeSegment? right) -> bool
 static Nickelony.Toolkit.TextDiff.MergeSegment.operator ==(Nickelony.Toolkit.TextDiff.MergeSegment? left, Nickelony.Toolkit.TextDiff.MergeSegment? right) -> bool
 static Nickelony.Toolkit.TextDiff.MovedBlock.operator !=(Nickelony.Toolkit.TextDiff.MovedBlock left, Nickelony.Toolkit.TextDiff.MovedBlock right) -> bool
 static Nickelony.Toolkit.TextDiff.MovedBlock.operator ==(Nickelony.Toolkit.TextDiff.MovedBlock left, Nickelony.Toolkit.TextDiff.MovedBlock right) -> bool
-static Nickelony.Toolkit.TextDiff.ThreeWayMerger.Merge(System.Collections.Generic.IReadOnlyList<string!>! baseLines, System.Collections.Generic.IReadOnlyList<string!>! ourLines, System.Collections.Generic.IReadOnlyList<string!>! theirLines) -> Nickelony.Toolkit.TextDiff.MergeResult!
 static Nickelony.Toolkit.TextDiff.ThreeWayMerger.Merge(string! baseText, string! ourText, string! theirText) -> Nickelony.Toolkit.TextDiff.MergeResult!
+static Nickelony.Toolkit.TextDiff.ThreeWayMerger.Merge(System.Collections.Generic.IReadOnlyList<string!>! baseLines, System.Collections.Generic.IReadOnlyList<string!>! ourLines, System.Collections.Generic.IReadOnlyList<string!>! theirLines) -> Nickelony.Toolkit.TextDiff.MergeResult!
 ~override Nickelony.Toolkit.TextDiff.CharacterSpan.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.TextDiff.CharacterSpan.ToString() -> string
 ~override Nickelony.Toolkit.TextDiff.DiffEdit.Equals(object obj) -> bool

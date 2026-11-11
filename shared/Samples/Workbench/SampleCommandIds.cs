@@ -13,6 +13,7 @@ internal static class SampleCommandIds
 	internal const string SaveAsTo = "file.saveAsTo";
 	internal const string SaveAll = "file.saveAll";
 	internal const string Revert = "file.revert";
+	internal const string CompareWithSaved = "file.compareWithSaved";
 	internal const string CloseTab = "file.closeTab";
 	internal const string Complete = "edit.complete";
 	internal const string CodeActions = "edit.codeActions";

@@ -1,4 +1,10 @@
 #nullable enable
+~override Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Diff.DiffLineSpan.ToString() -> string
+~override Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Diff.DiffWordSpan.ToString() -> string
+~override Nickelony.CodeKit.Editor.Diff.InlineDiffLine.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Diff.InlineDiffLine.ToString() -> string
 Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing
 Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing.Action.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction
 Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing.Action.init -> void
@@ -246,6 +252,63 @@ Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.UnderlineGeometryO
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind.Squiggle = 0 -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind.Straight = 1 -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
+Nickelony.CodeKit.Editor.Diff.DiffHighlightKind
+Nickelony.CodeKit.Editor.Diff.DiffHighlightKind.Added = 1 -> Nickelony.CodeKit.Editor.Diff.DiffHighlightKind
+Nickelony.CodeKit.Editor.Diff.DiffHighlightKind.Removed = 0 -> Nickelony.CodeKit.Editor.Diff.DiffHighlightKind
+Nickelony.CodeKit.Editor.Diff.DiffHighlightMap
+Nickelony.CodeKit.Editor.Diff.DiffHighlightMap.LineSpans.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.DiffLineSpan>!
+Nickelony.CodeKit.Editor.Diff.DiffHighlightMap.WordSpans.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.DiffWordSpan>!
+Nickelony.CodeKit.Editor.Diff.DiffLayoutMode
+Nickelony.CodeKit.Editor.Diff.DiffLayoutMode.Inline = 1 -> Nickelony.CodeKit.Editor.Diff.DiffLayoutMode
+Nickelony.CodeKit.Editor.Diff.DiffLayoutMode.SideBySide = 0 -> Nickelony.CodeKit.Editor.Diff.DiffLayoutMode
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Deconstruct(out Nickelony.Toolkit.TextDiff.LineSpan Lines, out Nickelony.CodeKit.Editor.Diff.DiffHighlightKind Kind) -> void
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.DiffLineSpan() -> void
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.DiffLineSpan(Nickelony.Toolkit.TextDiff.LineSpan Lines, Nickelony.CodeKit.Editor.Diff.DiffHighlightKind Kind) -> void
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Equals(Nickelony.CodeKit.Editor.Diff.DiffLineSpan other) -> bool
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Kind.get -> Nickelony.CodeKit.Editor.Diff.DiffHighlightKind
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Kind.init -> void
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Lines.get -> Nickelony.Toolkit.TextDiff.LineSpan
+Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Lines.init -> void
+Nickelony.CodeKit.Editor.Diff.DiffUpdatedEventArgs
+Nickelony.CodeKit.Editor.Diff.DiffUpdatedEventArgs.DiffUpdatedEventArgs(Nickelony.Toolkit.TextDiff.DiffResult! result) -> void
+Nickelony.CodeKit.Editor.Diff.DiffUpdatedEventArgs.Result.get -> Nickelony.Toolkit.TextDiff.DiffResult!
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Editor.Diff.DiffHighlightKind Kind) -> void
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.DiffWordSpan() -> void
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.DiffWordSpan(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Editor.Diff.DiffHighlightKind Kind) -> void
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Equals(Nickelony.CodeKit.Editor.Diff.DiffWordSpan other) -> bool
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Kind.get -> Nickelony.CodeKit.Editor.Diff.DiffHighlightKind
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Kind.init -> void
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Diff.DiffWordSpan.Range.init -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.<Clone>$() -> Nickelony.CodeKit.Editor.Diff.InlineDiffDocument!
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Deconstruct(out string! Text, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.InlineDiffLine>! Lines, out Nickelony.CodeKit.Editor.Diff.DiffHighlightMap! Highlights) -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Equals(Nickelony.CodeKit.Editor.Diff.InlineDiffDocument? other) -> bool
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Highlights.get -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Highlights.init -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.InlineDiffDocument(string! Text, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.InlineDiffLine>! Lines, Nickelony.CodeKit.Editor.Diff.DiffHighlightMap! Highlights) -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.InlineDiffLine>!
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Lines.init -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Text.get -> string!
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Text.init -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffDocumentBuilder
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.Deconstruct(out Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind Kind, out int OriginalLine, out int ModifiedLine) -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.Equals(Nickelony.CodeKit.Editor.Diff.InlineDiffLine other) -> bool
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.InlineDiffLine() -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.InlineDiffLine(Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind Kind, int OriginalLine, int ModifiedLine) -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.Kind.get -> Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.Kind.init -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.ModifiedLine.get -> int
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.ModifiedLine.init -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.OriginalLine.get -> int
+Nickelony.CodeKit.Editor.Diff.InlineDiffLine.OriginalLine.init -> void
+Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind
+Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind.Added = 2 -> Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind
+Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind.Removed = 1 -> Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind
+Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind.Unchanged = 0 -> Nickelony.CodeKit.Editor.Diff.InlineDiffLineKind
 Nickelony.CodeKit.Editor.FindReplace.FindController
 Nickelony.CodeKit.Editor.FindReplace.FindController.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.FindReplace.FindController.CurrentIndex.get -> int
@@ -586,6 +649,12 @@ override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.GetHashCode() -> i
 override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.Diff.DiffLineSpan.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Diff.DiffWordSpan.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.ToString() -> string!
+override Nickelony.CodeKit.Editor.Diff.InlineDiffLine.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.FindReplace.FindQuery.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Equals(object? obj) -> bool
@@ -664,6 +733,19 @@ static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Default.get
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.DefaultShapeOf(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity severity) -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator !=(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator ==(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Diff.DiffHighlightMap.Create(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.DiffLineSpan>! lineSpans, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.DiffWordSpan>! wordSpans) -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
+static Nickelony.CodeKit.Editor.Diff.DiffHighlightMap.Empty.get -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
+static Nickelony.CodeKit.Editor.Diff.DiffHighlightMap.ForModified(Nickelony.Toolkit.TextDiff.DiffResult! result) -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
+static Nickelony.CodeKit.Editor.Diff.DiffHighlightMap.ForOriginal(Nickelony.Toolkit.TextDiff.DiffResult! result) -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
+static Nickelony.CodeKit.Editor.Diff.DiffLineSpan.operator !=(Nickelony.CodeKit.Editor.Diff.DiffLineSpan left, Nickelony.CodeKit.Editor.Diff.DiffLineSpan right) -> bool
+static Nickelony.CodeKit.Editor.Diff.DiffLineSpan.operator ==(Nickelony.CodeKit.Editor.Diff.DiffLineSpan left, Nickelony.CodeKit.Editor.Diff.DiffLineSpan right) -> bool
+static Nickelony.CodeKit.Editor.Diff.DiffWordSpan.operator !=(Nickelony.CodeKit.Editor.Diff.DiffWordSpan left, Nickelony.CodeKit.Editor.Diff.DiffWordSpan right) -> bool
+static Nickelony.CodeKit.Editor.Diff.DiffWordSpan.operator ==(Nickelony.CodeKit.Editor.Diff.DiffWordSpan left, Nickelony.CodeKit.Editor.Diff.DiffWordSpan right) -> bool
+static Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.operator !=(Nickelony.CodeKit.Editor.Diff.InlineDiffDocument? left, Nickelony.CodeKit.Editor.Diff.InlineDiffDocument? right) -> bool
+static Nickelony.CodeKit.Editor.Diff.InlineDiffDocument.operator ==(Nickelony.CodeKit.Editor.Diff.InlineDiffDocument? left, Nickelony.CodeKit.Editor.Diff.InlineDiffDocument? right) -> bool
+static Nickelony.CodeKit.Editor.Diff.InlineDiffDocumentBuilder.Build(Nickelony.Toolkit.TextDiff.DiffResult! result) -> Nickelony.CodeKit.Editor.Diff.InlineDiffDocument!
+static Nickelony.CodeKit.Editor.Diff.InlineDiffLine.operator !=(Nickelony.CodeKit.Editor.Diff.InlineDiffLine left, Nickelony.CodeKit.Editor.Diff.InlineDiffLine right) -> bool
+static Nickelony.CodeKit.Editor.Diff.InlineDiffLine.operator ==(Nickelony.CodeKit.Editor.Diff.InlineDiffLine left, Nickelony.CodeKit.Editor.Diff.InlineDiffLine right) -> bool
 static Nickelony.CodeKit.Editor.FindReplace.FindController.MaxMatchCount.get -> int
 static Nickelony.CodeKit.Editor.FindReplace.FindQuery.Empty.get -> Nickelony.CodeKit.Editor.FindReplace.FindQuery
 static Nickelony.CodeKit.Editor.FindReplace.FindQuery.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindQuery left, Nickelony.CodeKit.Editor.FindReplace.FindQuery right) -> bool

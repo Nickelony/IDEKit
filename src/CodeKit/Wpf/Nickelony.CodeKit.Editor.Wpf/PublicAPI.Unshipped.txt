@@ -75,6 +75,57 @@ Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.TryFindSegmentAt(in
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.TryGetSegmentRange(int index, out Nickelony.CodeKit.Text.TextRange range) -> bool
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.WarningPen.get -> System.Windows.Media.Pen!
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.WarningPen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.DiffHighlightRenderer(ICSharpCode.AvalonEdit.Rendering.TextView! textView) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Draw(ICSharpCode.AvalonEdit.Rendering.TextView! textView, System.Windows.Media.DrawingContext! drawingContext) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Highlights.get -> Nickelony.CodeKit.Editor.Diff.DiffHighlightMap!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Highlights.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Theme.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHighlightRenderer.Theme.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHunkMargin
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHunkMargin.DiffHunkMargin(System.Windows.Media.Geometry! icon, System.Func<Nickelony.Toolkit.TextDiff.DiffHunk!, Nickelony.Toolkit.TextDiff.LineSpan>! lines, System.Action<Nickelony.Toolkit.TextDiff.DiffHunk!>! activate) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffHunkMargin.SetHunks(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.DiffHunk!>! hunks) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.DiffPanel() -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.DiffUpdated -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.DiffUpdatedEventArgs!>?
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.GoToNextChange() -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.GoToPreviousChange() -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.InlineEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.IsModifiedReadOnly.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.IsModifiedReadOnly.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Layout.get -> Nickelony.CodeKit.Editor.Diff.DiffLayoutMode
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Layout.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.ModifiedEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.ModifiedText.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.ModifiedText.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.ModifiedTextChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Options.get -> Nickelony.Toolkit.TextDiff.DiffOptions!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Options.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.OriginalEditor.get -> ICSharpCode.AvalonEdit.TextEditor!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.OriginalText.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.OriginalText.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.OriginalTextChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Refresh() -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Result.get -> Nickelony.Toolkit.TextDiff.DiffResult!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.DiffTheme.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.DiffTheme.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.<Clone>$() -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ActionIconBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ActionIconBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedLineBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedLineBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedWordBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.AddedWordBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.DiffTheme() -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Equals(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? other) -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedLineBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedLineBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedWordBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.RemovedWordBrush.init -> void
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker.TextEditorChangeTracker(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
@@ -238,6 +289,9 @@ Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.get -> System
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.init -> void
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
+override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ToString() -> string!
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.HitTestCore(System.Windows.Media.PointHitTestParameters! hitTestParameters) -> System.Windows.Media.HitTestResult!
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnMouseLeave(System.Windows.Input.MouseEventArgs! e) -> void
@@ -258,6 +312,9 @@ static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleErrorP
 static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleHintPen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleInformationPen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleWarningPen.get -> System.Windows.Media.Pen!
+static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Default.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme!
+static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.operator !=(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? right) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.operator ==(Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? left, Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme? right) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ApplyEdit(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.TextEditRequest request, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.InsertText(this ICSharpCode.AvalonEdit.TextEditor! textEditor, int insertOffset, string! newText, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ReplaceContent(this ICSharpCode.AvalonEdit.TextEditor! textEditor, string! newContent, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void

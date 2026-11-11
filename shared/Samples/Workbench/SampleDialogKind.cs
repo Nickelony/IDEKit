@@ -15,6 +15,9 @@ internal enum SampleDialogKind
 	/// <summary>The file picker for the Roslyn language server executable.</summary>
 	RoslynServer,
 
+	/// <summary>The comparison of the active document with its saved text, side by side or inline.</summary>
+	CompareWithSaved,
+
 	/// <summary>The prompt for the name of a new file in the folder the event names.</summary>
 	NewFile,
 

@@ -505,6 +505,16 @@ internal sealed partial class SampleCommands : IDisposable
 
 			new SampleCommand(Descriptor: _operations.CreateSaveAllCommand(), Caption: "Save _all", Menu: "_File", RunsAnywhere: true),
 
+			Command(
+				id: SampleCommandIds.CompareWithSaved,
+				caption: "Co_mpare with saved...",
+				menu: "_File",
+				run: () => RequestDialog(SampleDialogKind.CompareWithSaved),
+				kind: CommandKind.Interactive,
+				runsAnywhere: true,
+				availability: _tabs.FindNoDocumentReason
+			),
+
 			Command<DocumentArguments, ChangedDocument>(
 				id: SampleCommandIds.Revert,
 				caption: "_Revert",
