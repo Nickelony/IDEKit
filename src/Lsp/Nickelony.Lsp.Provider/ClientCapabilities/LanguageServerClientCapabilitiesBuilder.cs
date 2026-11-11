@@ -97,7 +97,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 				["insertTextMode"] = (int)InsertTextMode.AdjustIndentation,
 
 				// Every advertised completion-item capability is consumed by the completion parser: the
-				// deprecated tag, preselection, commit characters, insert/replace edits, the insert-text modes, and the resolve
+				// deprecated tag, preselection, commit characters, insert/replace edits, label details, the insert-text modes, and the resolve
 				// properties a resolved item merges.
 				["completionItem"] = new JsonObject
 				{
@@ -106,6 +106,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 					["documentationFormat"] = new JsonArray("markdown", "plaintext"),
 					["preselectSupport"] = true,
 					["insertReplaceSupport"] = true,
+					["labelDetailsSupport"] = true,
 
 					["insertTextModeSupport"] = new JsonObject
 					{

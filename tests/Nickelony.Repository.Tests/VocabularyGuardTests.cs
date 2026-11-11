@@ -25,6 +25,7 @@ public sealed class VocabularyGuardTests
 				"The specification's own name for the structure or value that the type models (N4).",
 				"Capabilities",
 				"Content",
+				"Details",
 				"Diagnostic",
 				"Edit",
 				"Folder",

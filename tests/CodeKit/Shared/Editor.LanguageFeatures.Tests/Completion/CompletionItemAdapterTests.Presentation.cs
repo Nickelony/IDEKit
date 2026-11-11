@@ -72,6 +72,56 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
+	public void Content_ItemWithLabelDetails_IsARowWithTheLabelTheDetailAndTheMutedDescription()
+	{
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print") { LabelDetails = new CompletionLabelDetails { Detail = "(a, b)", Description = "game.lua" } }
+		);
+
+		var row = (Grid)data.Content;
+		var labelAndDetail = (StackPanel)row.Children[0];
+		var label = (TextBlock)labelAndDetail.Children[0];
+		var detail = (TextBlock)labelAndDetail.Children[1];
+		var description = (TextBlock)row.Children[1];
+
+		Assert.AreEqual("print", label.Text);
+		Assert.AreEqual("(a, b)", detail.Text);
+		Assert.AreEqual("game.lua", description.Text);
+		Assert.AreEqual(2, Grid.GetColumn(description), "The description sits in the last column, after the stretching spacer.");
+		Assert.IsLessThan(1.0, detail.Opacity);
+		Assert.IsLessThan(detail.Opacity, description.Opacity);
+		Assert.AreEqual(1.0, label.Opacity);
+
+		// The same element is returned on every read, and the text used for filtering is unchanged.
+		Assert.AreSame(row, data.Content);
+		Assert.AreEqual("print", data.Text);
+	}
+
+	[TestMethod]
+	public void Content_ItemWithLabelDetailsAndTheDeprecatedTag_StrikesOnlyTheLabelThrough()
+	{
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print")
+			{
+				Tags = [CompletionItemTag.Deprecated],
+				LabelDetails = new CompletionLabelDetails { Detail = "(a)" },
+			}
+		);
+
+		var labelAndDetail = (StackPanel)((Grid)data.Content).Children[0];
+
+		Assert.AreSame(TextDecorations.Strikethrough, ((TextBlock)labelAndDetail.Children[0]).TextDecorations);
+		Assert.AreNotSame(TextDecorations.Strikethrough, ((TextBlock)labelAndDetail.Children[1]).TextDecorations);
+	}
+
+	[TestMethod]
+	public void Content_ItemWithoutLabelDetails_StaysThePlainLabel()
+	{
+		var data = new CompletionItemAdapter(new CompletionItem("print") { LabelDetails = new CompletionLabelDetails() });
+		Assert.AreEqual("print", data.Content);
+	}
+
+	[TestMethod]
 	public void Complete_DeprecatedItem_CommitsLikeAnyOtherItem()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");

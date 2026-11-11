@@ -23,6 +23,7 @@ public sealed class CompletionItem
 	internal CompletionItemKind? _kind;
 
 	internal string? _detail;
+	internal CompletionLabelDetails? _labelDetails;
 	internal string? _filterText;
 
 	internal Func<CancellationToken, Task<CompletionItem>>? _resolveAsync;
@@ -62,6 +63,7 @@ public sealed class CompletionItem
 		_sortText = source._sortText;
 		_kind = source._kind;
 		_detail = source._detail;
+		_labelDetails = source._labelDetails;
 		_filterText = source._filterText;
 		_resolveAsync = source._resolveAsync;
 		_textEdit = source._textEdit;
@@ -162,6 +164,17 @@ public sealed class CompletionItem
 	{
 		get => _detail;
 		init => _detail = OptionalTextNormalizer.Normalize(value);
+	}
+
+	/// <summary>The text shown beside the label, or <see langword="null"/> when the item has none.</summary>
+	/// <remarks>
+	/// An assignment that sets no part reads as <see langword="null"/>. The label details are separate from <see cref="Detail"/>: they sit in the row
+	/// of the list, and a resolve can supply either.
+	/// </remarks>
+	public CompletionLabelDetails? LabelDetails
+	{
+		get => _labelDetails;
+		init => _labelDetails = value is { IsEmpty: true } ? null : value;
 	}
 
 	/// <summary>The alternate text that matches the item.</summary>

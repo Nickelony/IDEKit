@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 #if AVALONIAEDIT
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
@@ -51,10 +52,17 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection, INotifyPropertyChanged
 #endif
 {
+	// The detail and the description are muted against the foreground of the list, whatever the theme.
+	private const double DetailOpacity = 0.75;
+	private const double DescriptionOpacity = 0.6;
+
+	// The least width between the label with its detail and the description.
+	private const double DescriptionGap = 16;
+
 	private readonly bool _isDeprecated;
 	private readonly CompletionItemAdapterHooks? _hooks;
 
-	private TextBlock? _deprecatedContent;
+	private object? _content;
 
 	/// <param name="item">The completion item to present.</param>
 	/// <param name="hooks">The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host needs none.</param>
@@ -85,22 +93,56 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <remarks>
 	/// A deprecated item (<see cref="CompletionItemTag.Deprecated"/> in the item's <see cref="CompletionItem.Tags"/>)
 	/// renders its label struck through: the content is a <see cref="TextBlock"/> with strikethrough text decorations, so the item
-	/// stays as selectable and committable as any other entry. Every other item keeps the plain label string. The <see cref="TextBlock"/> is created
-	/// on the first content read, on the owner thread that renders the completion list, rather than in the constructor. An adapter built
-	/// off the UI thread, for example by a host item factory after an asynchronous request, therefore never creates an object with UI-thread affinity
-	/// on a thread-pool thread.
+	/// stays as selectable and committable as any other entry. An item with <see cref="CompletionItem.LabelDetails"/> renders a row: the label,
+	/// the muted detail right after it, and the muted description at the right edge, as VS Code does. Every other item keeps the plain label string.
+	/// The element is created on the first content read, on the owner thread that renders the completion list, rather than in the constructor.
+	/// An adapter built off the UI thread, for example by a host item factory after an asynchronous request, therefore never creates an object
+	/// with UI-thread affinity on a thread-pool thread.
 	/// </remarks>
 	public object Content
 	{
 		get
 		{
-			if (!_isDeprecated)
+			if (!_isDeprecated && Item.LabelDetails is null)
 				return Item.Label;
 
 			// The element is created once and stored, so every content read returns the same instance,
 			// like the label string a plain item returns.
-			return _deprecatedContent ??= new TextBlock { Text = Item.Label, TextDecorations = TextDecorations.Strikethrough };
+			return _content ??= CreateContent();
 		}
+	}
+
+	private object CreateContent()
+	{
+		var label = new TextBlock { Text = Item.Label };
+
+		if (_isDeprecated)
+			label.TextDecorations = TextDecorations.Strikethrough;
+
+		if (Item.LabelDetails is not { } details)
+			return label;
+
+		// The detail follows the label, and the description sits at the right edge of the row when the list gives the row more width than the
+		// texts need. A spacer column keeps the two apart otherwise.
+		var detail = new TextBlock { Text = details.Detail, Opacity = DetailOpacity };
+		var description = new TextBlock { Text = details.Description, Opacity = DescriptionOpacity };
+		var labelAndDetail = new StackPanel { Orientation = Orientation.Horizontal };
+
+		labelAndDetail.Children.Add(label);
+		labelAndDetail.Children.Add(detail);
+
+		var row = new Grid { HorizontalAlignment = HorizontalAlignment.Stretch };
+
+		row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+		row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = DescriptionGap });
+		row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+		Grid.SetColumn(description, 2);
+
+		row.Children.Add(labelAndDetail);
+		row.Children.Add(description);
+
+		return row;
 	}
 
 	/// <inheritdoc/>

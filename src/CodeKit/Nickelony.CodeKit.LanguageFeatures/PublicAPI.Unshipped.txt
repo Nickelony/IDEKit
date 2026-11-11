@@ -69,6 +69,8 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.IsPreselected.init 
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Kind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Label.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.LabelDetails.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails?
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.LabelDetails.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Priority.get -> double
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Priority.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.RequestDocumentVersion.get -> long?
@@ -93,6 +95,14 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Equals(Nickelon
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Identifier.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemTag
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemTag.Deprecated = 1 -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemTag
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails!
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.CompletionLabelDetails() -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.Description.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.Description.init -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.Detail.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.Detail.init -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.Equals(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.CaretOffset.get -> int
@@ -565,6 +575,9 @@ override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext.ToStrin
 override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.ToString() -> string!
@@ -709,6 +722,8 @@ static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Value.ge
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.Variable.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.operator !=(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind.operator ==(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.operator !=(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails.operator ==(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionLabelDetails? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest? left, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.TryCreate(Nickelony.CodeKit.Text.TextRange insertRange, Nickelony.CodeKit.Text.TextRange? replaceRange, string? newText, out Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit edit) -> bool

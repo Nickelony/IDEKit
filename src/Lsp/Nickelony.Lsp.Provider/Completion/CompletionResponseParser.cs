@@ -94,6 +94,7 @@ internal static class CompletionResponseParser
 			IsPreselected = itemPayload.Preselect == true,
 			Kind = completionKind,
 			Detail = detail,
+			LabelDetails = BuildLabelDetails(itemPayload.LabelDetails),
 			FilterText = itemPayload.FilterText,
 			ResolveCallback = resolveAsync,
 			TextEdit = textEdit,
@@ -246,6 +247,9 @@ internal static class CompletionResponseParser
 	}
 
 	private static string? BuildDetail(Protocol.CompletionItemPayload itemPayload) => OptionalTextNormalizer.Normalize(itemPayload.Detail);
+
+	private static CompletionLabelDetails? BuildLabelDetails(Protocol.CompletionItemLabelDetailsPayload? payload) =>
+		payload is { } details ? new CompletionLabelDetails { Detail = details.Detail, Description = details.Description } : null;
 
 	private static MarkupContent? BuildDescription(Protocol.CompletionItemPayload itemPayload) =>
 		MarkupContentParser.Parse(itemPayload.Documentation);

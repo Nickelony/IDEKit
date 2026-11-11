@@ -84,6 +84,7 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 		Assert.IsTrue(completionItem.GetProperty("commitCharactersSupport").GetBoolean());
 		Assert.IsTrue(completionItem.GetProperty("preselectSupport").GetBoolean());
 		Assert.IsTrue(completionItem.GetProperty("insertReplaceSupport").GetBoolean());
+		Assert.IsTrue(completionItem.GetProperty("labelDetailsSupport").GetBoolean());
 
 		int[] tags = [.. completionItem.GetProperty("tagSupport").GetProperty("valueSet").EnumerateArray().Select(tag => tag.GetInt32())];
 

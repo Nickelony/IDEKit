@@ -128,7 +128,7 @@ A language-server-backed provider attaches `CompletionItem.ResolveCallback`; a h
 in the host: `CompletionController` neither resolves nor merges an item. The table below is the normative
 per-field rule set.
 
-The resolved item's value wins for the display and metadata fields (`Detail`, `Documentation` with its
+The resolved item's value wins for the display and metadata fields (`Detail`, `LabelDetails`, `Documentation` with its
 kind, and `Kind`) whenever it supplies one, and so do the format and the mode of the commit text
 (`InsertTextFormat` and `InsertTextMode`), because a server that names one in its answer means it for that text. The
 commit and edit fields keep the current item's value and fall back to the resolved item only when the current item left
@@ -137,6 +137,7 @@ them unset; a never-assigned value counts as unset. `Tags` is the union of both:
 | Field | Merge rule |
 | --- | --- |
 | `Detail` | resolved when non-blank |
+| `LabelDetails` | resolved when the resolved item has one |
 | `Documentation` (text and kind) | resolved when the resolved documentation is non-blank |
 | `Kind` | resolved when the resolved item explicitly set one |
 | `TextEdit`, `SortText` | adopted only when the current item lacks them |

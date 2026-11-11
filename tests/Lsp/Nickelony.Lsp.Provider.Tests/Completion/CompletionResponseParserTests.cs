@@ -22,6 +22,36 @@ public sealed partial class CompletionResponseParserTests
 	}
 
 	[TestMethod]
+	public void ParseItem_LabelDetails_ReachTheItemWithTheDetailAsSent()
+	{
+		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(
+			new
+			{
+				label = "spawn",
+				kind = 3,
+				labelDetails = new { detail = " (room, x)", description = "  game.lua  " },
+			}
+		);
+
+		CompletionItem? item = CompletionParserTestHelpers.ParseItem(payload, 0, "spa");
+
+		Assert.IsNotNull(item);
+		Assert.IsNotNull(item.LabelDetails);
+		Assert.AreEqual(" (room, x)", item.LabelDetails.Detail);
+		Assert.AreEqual("game.lua", item.LabelDetails.Description);
+	}
+
+	[TestMethod]
+	public void ParseItem_LabelDetailsWithoutText_LeaveTheItemWithoutThem()
+	{
+		Protocol.CompletionItemPayload withBlankParts = DeserializeCompletionItemPayload(new { label = "spawn", labelDetails = new { detail = " ", description = "" } });
+		Protocol.CompletionItemPayload withoutDetails = DeserializeCompletionItemPayload(new { label = "spawn" });
+
+		Assert.IsNull(CompletionParserTestHelpers.ParseItem(withBlankParts, 0, "spa")!.LabelDetails);
+		Assert.IsNull(CompletionParserTestHelpers.ParseItem(withoutDetails, 0, "spa")!.LabelDetails);
+	}
+
+	[TestMethod]
 	public void ParseItem_OutOfRangeKind_UsesGenericFallback()
 	{
 		Protocol.CompletionItemPayload itemElement = CreateCompletionItem(label: "unknown", kind: 999, detail: null, documentation: null);

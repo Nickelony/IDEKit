@@ -13,6 +13,7 @@ internal static class CompletionItemMerge
 	internal static CompletionItem Apply(CompletionItem item, CompletionItem resolvedItem)
 	{
 		string? detail = string.IsNullOrWhiteSpace(resolvedItem.Detail) ? item.Detail : resolvedItem.Detail;
+		CompletionLabelDetails? labelDetails = resolvedItem._labelDetails ?? item._labelDetails;
 		MarkupContent? documentation = resolvedItem.Documentation ?? item.Documentation;
 
 		CompletionItemKind kind = resolvedItem._kind ?? item.Kind;
@@ -31,6 +32,7 @@ internal static class CompletionItemMerge
 
 		bool sameDisplay =
 			string.Equals(detail, item.Detail, StringComparison.Ordinal)
+			&& Equals(labelDetails, item._labelDetails)
 			&& Equals(documentation, item.Documentation)
 			&& kind == item.Kind
 			&& ReferenceEquals(tags, item._tags);
@@ -54,6 +56,7 @@ internal static class CompletionItemMerge
 			_documentation = documentation,
 			_kind = kind,
 			_detail = detail,
+			_labelDetails = labelDetails,
 			_filterText = filterText,
 			_textEdit = textEdit,
 			_insertTextFormat = insertTextFormat,

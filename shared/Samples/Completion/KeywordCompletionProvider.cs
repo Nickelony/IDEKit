@@ -22,7 +22,7 @@ internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompleti
 		List<CompletionItem> items = [.. s_snippets];
 
 		foreach (string keyword in SampleKeywords.Keywords)
-			items.Add(new CompletionItem(keyword) { Kind = CompletionItemKind.Keyword, Detail = "keyword" });
+			items.Add(new CompletionItem(keyword) { Kind = CompletionItemKind.Keyword, Detail = "keyword", LabelDetails = new CompletionLabelDetails { Description = "keyword" } });
 
 		foreach (SampleFunction function in SampleKeywords.Functions.Values)
 		{
@@ -31,6 +31,7 @@ internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompleti
 				{
 					Kind = CompletionItemKind.Function,
 					Detail = "function",
+					LabelDetails = new CompletionLabelDetails { Detail = "(...)", Description = "sample function" },
 
 					Documentation = SampleKeywords.Describe(function.Name) is { } description
 						? new MarkupContent(description, MarkupKind.Markdown)
