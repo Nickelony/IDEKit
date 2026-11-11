@@ -262,7 +262,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
 
 		Assert.HasCount(1, fixture.ReopenCalls);
-		Assert.AreEqual(document.FilePath, fixture.ReopenCalls[0].Single().FilePath);
+		Assert.AreEqual(document.DocumentUri.LocalPath, fixture.ReopenCalls[0].Single().DocumentUri.LocalPath);
 		Assert.IsNull(fixture.Coordinator.PendingReopenDocuments);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, fixture.StartupState.State);
 	}

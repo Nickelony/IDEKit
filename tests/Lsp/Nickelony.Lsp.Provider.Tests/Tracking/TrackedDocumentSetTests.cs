@@ -8,7 +8,8 @@ public sealed class TrackedDocumentSetTests
 	{
 		private readonly object _syncRoot = new();
 
-		internal TrackedDocumentSet Create() => new(_syncRoot, pathComparison ?? LocalPathComparisonPolicy.CaseSensitive);
+		internal TrackedDocumentSet Create() =>
+			new(_syncRoot, new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive });
 
 		internal T Locked<T>(Func<T> action)
 		{
@@ -36,8 +37,7 @@ public sealed class TrackedDocumentSetTests
 
 		return new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: path,
-				Uri: new Uri(path).AbsoluteUri,
+				DocumentUri: DocumentUri.FromLocalPath(path),
 				content,
 				Version: 1,
 				isOpen,
@@ -75,16 +75,16 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(state.FilePath, state);
+			set.Set(state.DocumentUri, state);
 			return 0;
 		});
 
 		TrackedDocumentState? found = null;
 
-		Assert.IsTrue(fixture.Locked(() => set.TryGet(state.FilePath, out found)));
+		Assert.IsTrue(fixture.Locked(() => set.TryGet(state.DocumentUri, out found)));
 		Assert.AreSame(state, found);
-		Assert.IsTrue(fixture.Locked(() => set.Contains(state.FilePath)));
-		Assert.IsFalse(fixture.Locked(() => set.Contains(TestPaths.Script("missing.test"))));
+		Assert.IsTrue(fixture.Locked(() => set.Contains(state.DocumentUri)));
+		Assert.IsFalse(fixture.Locked(() => set.Contains(DocumentUri.FromLocalPath(TestPaths.Script("missing.test")))));
 	}
 
 	[TestMethod]
@@ -97,15 +97,15 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(original.FilePath, original);
-			set.Set(replacement.FilePath, replacement);
+			set.Set(original.DocumentUri, original);
+			set.Set(replacement.DocumentUri, replacement);
 
 			return 0;
 		});
 
 		TrackedDocumentState? found = null;
 
-		Assert.IsTrue(fixture.Locked(() => set.TryGet(original.FilePath, out found)));
+		Assert.IsTrue(fixture.Locked(() => set.TryGet(original.DocumentUri, out found)));
 		Assert.AreSame(replacement, found);
 	}
 
@@ -117,33 +117,33 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(state.FilePath, state);
+			set.Set(state.DocumentUri, state);
 			return 0;
 		});
 
-		Assert.IsTrue(fixture.Locked(() => set.Remove(state.FilePath)));
-		Assert.IsFalse(fixture.Locked(() => set.Remove(state.FilePath)));
-		Assert.IsFalse(fixture.Locked(() => set.Contains(state.FilePath)));
+		Assert.IsTrue(fixture.Locked(() => set.Remove(state.DocumentUri)));
+		Assert.IsFalse(fixture.Locked(() => set.Remove(state.DocumentUri)));
+		Assert.IsFalse(fixture.Locked(() => set.Contains(state.DocumentUri)));
 	}
 
 	[TestMethod]
-	public void Lookup_FollowsThePathComparison()
+	public void Lookup_FollowsTheDocumentIdentity()
 	{
 		(TestHost insensitiveTestHost, TrackedDocumentSet insensitive) = CreateSet(LocalPathComparisonPolicy.CaseInsensitive);
 		(TestHost sensitiveTestHost, TrackedDocumentSet sensitive) = CreateSet(LocalPathComparisonPolicy.CaseSensitive);
 
 		TrackedDocumentState lower = NewState("case.test");
-		string upperPath = TestPaths.Script("CASE.test");
+		DocumentUri upperPath = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
 
 		insensitiveTestHost.Locked(() =>
 		{
-			insensitive.Set(lower.FilePath, lower);
+			insensitive.Set(lower.DocumentUri, lower);
 			return 0;
 		});
 
 		sensitiveTestHost.Locked(() =>
 		{
-			sensitive.Set(lower.FilePath, lower);
+			sensitive.Set(lower.DocumentUri, lower);
 			return 0;
 		});
 
@@ -162,16 +162,16 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(b.FilePath, b);
-			set.Set(closed.FilePath, closed);
-			set.Set(a.FilePath, a);
+			set.Set(b.DocumentUri, b);
+			set.Set(closed.DocumentUri, closed);
+			set.Set(a.DocumentUri, a);
 
 			return 0;
 		});
 
 		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Locked(set.GetOpenSnapshots);
 
-		Assert.AreSequenceEqual([a.FilePath, b.FilePath], [.. snapshots.Select(static snapshot => snapshot.FilePath)]);
+		Assert.AreSequenceEqual([a.DocumentUri, b.DocumentUri], [.. snapshots.Select(static snapshot => snapshot.DocumentUri)]);
 	}
 
 	[TestMethod]
@@ -185,19 +185,19 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(oldestOpen.FilePath, oldestOpen);
-			set.Set(middleClosed.FilePath, middleClosed);
-			set.Set(newest.FilePath, newest);
+			set.Set(oldestOpen.DocumentUri, oldestOpen);
+			set.Set(middleClosed.DocumentUri, middleClosed);
+			set.Set(newest.DocumentUri, newest);
 
 			return 0;
 		});
 
 		IReadOnlyList<MirroredDocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(maxCount: 1));
 
-		Assert.AreEqual(oldestOpen.FilePath, Assert.ContainsSingle(evicted).FilePath);
-		Assert.IsFalse(fixture.Locked(() => set.Contains(oldestOpen.FilePath)));
-		Assert.IsFalse(fixture.Locked(() => set.Contains(middleClosed.FilePath)));
-		Assert.IsTrue(fixture.Locked(() => set.Contains(newest.FilePath)));
+		Assert.AreSame(oldestOpen.DocumentUri, Assert.ContainsSingle(evicted).DocumentUri);
+		Assert.IsFalse(fixture.Locked(() => set.Contains(oldestOpen.DocumentUri)));
+		Assert.IsFalse(fixture.Locked(() => set.Contains(middleClosed.DocumentUri)));
+		Assert.IsTrue(fixture.Locked(() => set.Contains(newest.DocumentUri)));
 	}
 
 	[TestMethod]
@@ -211,18 +211,18 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(opened.FilePath, opened);
-			set.Set(requested.FilePath, requested);
-			set.Set(idle.FilePath, idle);
+			set.Set(opened.DocumentUri, opened);
+			set.Set(requested.DocumentUri, requested);
+			set.Set(idle.DocumentUri, idle);
 
 			return 0;
 		});
 
 		IReadOnlyList<MirroredDocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(maxCount: 0));
 
-		Assert.AreEqual(idle.FilePath, Assert.ContainsSingle(evicted).FilePath);
-		Assert.IsTrue(fixture.Locked(() => set.Contains(opened.FilePath)));
-		Assert.IsTrue(fixture.Locked(() => set.Contains(requested.FilePath)));
+		Assert.AreSame(idle.DocumentUri, Assert.ContainsSingle(evicted).DocumentUri);
+		Assert.IsTrue(fixture.Locked(() => set.Contains(opened.DocumentUri)));
+		Assert.IsTrue(fixture.Locked(() => set.Contains(requested.DocumentUri)));
 	}
 
 	[TestMethod]
@@ -235,15 +235,15 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(first.FilePath, first);
-			set.Set(second.FilePath, second);
+			set.Set(first.DocumentUri, first);
+			set.Set(second.DocumentUri, second);
 
 			return 0;
 		});
 
 		Assert.IsEmpty(fixture.Locked(() => set.TrimIdle(maxCount: 2)));
-		Assert.IsTrue(fixture.Locked(() => set.Contains(first.FilePath)));
-		Assert.IsTrue(fixture.Locked(() => set.Contains(second.FilePath)));
+		Assert.IsTrue(fixture.Locked(() => set.Contains(first.DocumentUri)));
+		Assert.IsTrue(fixture.Locked(() => set.Contains(second.DocumentUri)));
 	}
 
 	[TestMethod]
@@ -256,15 +256,15 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(leased.FilePath, leased);
-			set.Set(idle.FilePath, idle);
+			set.Set(leased.DocumentUri, leased);
+			set.Set(idle.DocumentUri, idle);
 
 			return 0;
 		});
 
 		// Two records exceed the limit of one, but only one of them is idle, so the idle count is already within it.
 		Assert.IsEmpty(fixture.Locked(() => set.TrimIdle(maxCount: 1)));
-		Assert.IsTrue(fixture.Locked(() => set.Contains(idle.FilePath)));
+		Assert.IsTrue(fixture.Locked(() => set.Contains(idle.DocumentUri)));
 	}
 
 	[TestMethod]
@@ -278,9 +278,9 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(idle.FilePath, idle);
-			set.Set(opened.FilePath, opened);
-			set.Set(requested.FilePath, requested);
+			set.Set(idle.DocumentUri, idle);
+			set.Set(opened.DocumentUri, opened);
+			set.Set(requested.DocumentUri, requested);
 		});
 
 		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
@@ -292,7 +292,7 @@ public sealed class TrackedDocumentSetTests
 		(TestHost fixture, TrackedDocumentSet set) = CreateSet();
 		TrackedDocumentState state = NewState("a.test");
 
-		fixture.Locked(() => set.Set(state.FilePath, state));
+		fixture.Locked(() => set.Set(state.DocumentUri, state));
 
 		fixture.Locked(() => set.AcquireOpenLease(state));
 		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
@@ -321,19 +321,19 @@ public sealed class TrackedDocumentSetTests
 		TrackedDocumentState idle = NewState("a.test");
 		TrackedDocumentState leased = NewState("a.test", openLeases: 1);
 
-		fixture.Locked(() => set.Set(idle.FilePath, idle));
+		fixture.Locked(() => set.Set(idle.DocumentUri, idle));
 		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
 
-		fixture.Locked(() => set.Set(leased.FilePath, leased));
+		fixture.Locked(() => set.Set(leased.DocumentUri, leased));
 		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
 
-		fixture.Locked(() => set.Set(idle.FilePath, idle));
+		fixture.Locked(() => set.Set(idle.DocumentUri, idle));
 		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
 
-		Assert.IsFalse(fixture.Locked(() => set.Remove(TestPaths.Script("missing.test"))));
+		Assert.IsFalse(fixture.Locked(() => set.Remove(DocumentUri.FromLocalPath(TestPaths.Script("missing.test")))));
 		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
 
-		Assert.IsTrue(fixture.Locked(() => set.Remove(idle.FilePath)));
+		Assert.IsTrue(fixture.Locked(() => set.Remove(idle.DocumentUri)));
 		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
 	}
 
@@ -348,9 +348,9 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(oldest.FilePath, oldest);
-			set.Set(middle.FilePath, middle);
-			set.Set(newest.FilePath, newest);
+			set.Set(oldest.DocumentUri, oldest);
+			set.Set(middle.DocumentUri, middle);
+			set.Set(newest.DocumentUri, newest);
 
 			set.AcquireRequestLease(oldest);
 		});
@@ -358,14 +358,14 @@ public sealed class TrackedDocumentSetTests
 		// The oldest record is busy, so only the two newer ones count against the limit of one.
 		IReadOnlyList<MirroredDocumentSnapshot> firstTrim = fixture.Locked(() => set.TrimIdle(maxCount: 1));
 
-		Assert.AreEqual(middle.FilePath, Assert.ContainsSingle(firstTrim).FilePath);
-		Assert.IsTrue(fixture.Locked(() => set.Contains(oldest.FilePath)));
+		Assert.AreSame(middle.DocumentUri, Assert.ContainsSingle(firstTrim).DocumentUri);
+		Assert.IsTrue(fixture.Locked(() => set.Contains(oldest.DocumentUri)));
 
 		fixture.Locked(() => set.ReleaseRequestLease(oldest));
 
 		IReadOnlyList<MirroredDocumentSnapshot> secondTrim = fixture.Locked(() => set.TrimIdle(maxCount: 1));
 
-		Assert.AreEqual(oldest.FilePath, Assert.ContainsSingle(secondTrim).FilePath);
+		Assert.AreSame(oldest.DocumentUri, Assert.ContainsSingle(secondTrim).DocumentUri);
 		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
 	}
 
@@ -394,12 +394,12 @@ public sealed class TrackedDocumentSetTests
 						requestLeases: random.Next(2)
 					);
 
-					fixture.Locked(() => set.Set(created.FilePath, created));
+					fixture.Locked(() => set.Set(created.DocumentUri, created));
 					model[path] = created;
 					break;
 
 				case 1:
-					fixture.Locked(() => set.Remove(path));
+					fixture.Locked(() => set.Remove(DocumentUri.FromLocalPath(path)));
 					model.Remove(path);
 					break;
 
@@ -427,7 +427,7 @@ public sealed class TrackedDocumentSetTests
 						.. model
 							.Values.Where(static state => state.Leases.IsIdle)
 							.OrderBy(static state => state.LastAccessStamp)
-							.Select(static state => state.FilePath),
+							.Select(static state => state.DocumentUri.LocalPath!),
 					];
 
 					// The trim evicts the oldest idle records until the limit remains.
@@ -436,7 +436,7 @@ public sealed class TrackedDocumentSetTests
 					IReadOnlyList<MirroredDocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(limit));
 
 					// A snapshot exists only for an evicted record that is open, and every record here is open.
-					Assert.AreSequenceEqual(expected, [.. evicted.Select(static snapshot => snapshot.FilePath)]);
+					Assert.AreSequenceEqual(expected, [.. evicted.Select(static snapshot => snapshot.DocumentUri.LocalPath!)]);
 
 					foreach (string evictedPath in expected)
 						model.Remove(evictedPath);
@@ -459,9 +459,9 @@ public sealed class TrackedDocumentSetTests
 
 		fixture.Locked(() =>
 		{
-			set.Set(hostOpen.FilePath, hostOpen);
-			set.Set(requestOnly.FilePath, requestOnly);
-			set.Set(idle.FilePath, idle);
+			set.Set(hostOpen.DocumentUri, hostOpen);
+			set.Set(requestOnly.DocumentUri, requestOnly);
+			set.Set(idle.DocumentUri, idle);
 
 			return 0;
 		});
@@ -469,8 +469,8 @@ public sealed class TrackedDocumentSetTests
 		IReadOnlyList<MirroredDocumentSnapshot> toReopen = fixture.Locked(set.MarkAllClosedForRestart);
 
 		Assert.AreSequenceEqual(
-			[hostOpen.FilePath, requestOnly.FilePath],
-			toReopen.Select(static snapshot => snapshot.FilePath),
+			[hostOpen.DocumentUri, requestOnly.DocumentUri],
+			toReopen.Select(static snapshot => snapshot.DocumentUri),
 			SequenceOrder.InAnyOrder
 		);
 

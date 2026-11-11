@@ -11,8 +11,8 @@ internal static class DocumentSymbolResponseParser
 	internal static IReadOnlyList<DocumentSymbol> Parse(
 		DocumentSymbolResponse? response,
 		TextLineMap lineMap,
-		string normalizedFilePath,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentUri requestDocumentUri,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger = null,
 		int? maxLoggedTextCharacters = null
 	)
@@ -26,7 +26,7 @@ internal static class DocumentSymbolResponseParser
 
 		for (int i = 0; i < symbols.Count; i++)
 		{
-			DocumentSymbol? symbol = ParseSymbol(payload: symbols[i], lineMap, normalizedFilePath, pathComparison, logger, maxLoggedTextCharacters);
+			DocumentSymbol? symbol = ParseSymbol(payload: symbols[i], lineMap, requestDocumentUri, documentIdentity, logger, maxLoggedTextCharacters);
 
 			if (symbol is not null)
 				result.Add(symbol);
@@ -38,16 +38,16 @@ internal static class DocumentSymbolResponseParser
 	/// <summary>Parses one document-symbol entry.</summary>
 	/// <param name="payload">The symbol payload to parse.</param>
 	/// <param name="lineMap">The line map of the document content.</param>
-	/// <param name="normalizedFilePath">The normalized local path of the requested document.</param>
-	/// <param name="pathComparison">The comparison that decides whether a flat symbol entry targets the requested document.</param>
+	/// <param name="requestDocumentUri">The URI of the requested document.</param>
+	/// <param name="documentIdentity">The identity that decides whether a flat symbol entry targets the requested document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
 	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>The parsed symbol, or <see langword="null"/> when the entry is not usable.</returns>
 	private static DocumentSymbol? ParseSymbol(
 		DocumentSymbolPayload payload,
 		TextLineMap lineMap,
-		string normalizedFilePath,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentUri requestDocumentUri,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger,
 		int? maxLoggedTextCharacters
 	)
@@ -68,10 +68,10 @@ internal static class DocumentSymbolResponseParser
 		// do not belong in this document's outline and are skipped.
 		if (payload.Location is { } location)
 		{
-			// The path is only compared with the outlined document and is never opened.
+			// The URI is only compared with the outlined document and is never opened.
 			if (
-				!FileUriConversion.TryGetPath(location.Uri, FileUriAuthorityPolicy.AllowRemote, out string locationFilePath)
-				|| !pathComparison.Comparer.Equals(locationFilePath, normalizedFilePath)
+				!ServerDocumentUri.TryGetFile(location.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? locationDocumentUri)
+				|| !documentIdentity.Comparer.Equals(locationDocumentUri, requestDocumentUri)
 			)
 			{
 				return null;
@@ -106,23 +106,23 @@ internal static class DocumentSymbolResponseParser
 		)
 		{
 			Detail = payload.Detail,
-			Children = ParseChildSymbols(children: payload.Children, lineMap, normalizedFilePath, pathComparison, logger, maxLoggedTextCharacters),
+			Children = ParseChildSymbols(children: payload.Children, lineMap, requestDocumentUri, documentIdentity, logger, maxLoggedTextCharacters),
 		};
 	}
 
 	/// <summary>Parses the nested children of a hierarchical symbol entry.</summary>
 	/// <param name="children">The child payloads, or <see langword="null"/> when none are present.</param>
 	/// <param name="lineMap">The line map of the document content.</param>
-	/// <param name="normalizedFilePath">The normalized local path of the requested document.</param>
-	/// <param name="pathComparison">The comparison that decides whether a flat symbol entry targets the requested document.</param>
+	/// <param name="requestDocumentUri">The URI of the requested document.</param>
+	/// <param name="documentIdentity">The identity that decides whether a flat symbol entry targets the requested document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
 	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>The parsed children in response order, or an empty list when none are usable.</returns>
 	private static List<DocumentSymbol> ParseChildSymbols(
 		IReadOnlyList<DocumentSymbolPayload>? children,
 		TextLineMap lineMap,
-		string normalizedFilePath,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentUri requestDocumentUri,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger,
 		int? maxLoggedTextCharacters
 	)
@@ -134,7 +134,7 @@ internal static class DocumentSymbolResponseParser
 
 		for (int i = 0; i < children.Count; i++)
 		{
-			DocumentSymbol? child = ParseSymbol(payload: children[i], lineMap, normalizedFilePath, pathComparison, logger, maxLoggedTextCharacters);
+			DocumentSymbol? child = ParseSymbol(payload: children[i], lineMap, requestDocumentUri, documentIdentity, logger, maxLoggedTextCharacters);
 
 			if (child is not null)
 				result.Add(child);

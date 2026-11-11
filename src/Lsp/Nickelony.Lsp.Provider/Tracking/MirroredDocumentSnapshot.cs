@@ -3,30 +3,28 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Captures the current synchronized state of a tracked document.</summary>
 internal sealed class MirroredDocumentSnapshot
 {
-	/// <param name="filePath">The normalized local file path.</param>
-	/// <param name="uri">The corresponding file URI sent to the language server.</param>
+	/// <param name="documentUri">The URI the document is tracked and mirrored under, which is the text the language server sees.</param>
 	/// <param name="content">The current document text.</param>
 	/// <param name="version">The local synchronization version.</param>
-	/// <param name="documentUri">
-	/// The URI the host supplied for the document, or <see langword="null"/> when the document is named by <paramref name="filePath"/>.
+	/// <param name="hostDocumentUri">
+	/// The URI the host last opened or renamed the document with, or <see langword="null"/> when it is <paramref name="documentUri"/>.
 	/// </param>
-	internal MirroredDocumentSnapshot(string filePath, string uri, string content, int version, DocumentUri? documentUri = null)
+	internal MirroredDocumentSnapshot(DocumentUri documentUri, string content, int version, DocumentUri? hostDocumentUri = null)
 	{
-		FilePath = filePath;
-		Uri = uri;
+		DocumentUri = documentUri;
+		HostDocumentUri = hostDocumentUri ?? documentUri;
 		Content = content;
 		Version = version;
-		DocumentUri = documentUri ?? DocumentUri.FromLocalPath(filePath);
 	}
 
-	/// <summary>The normalized local file path.</summary>
-	internal string FilePath { get; }
-
-	/// <summary>The URI the host supplied for the document, which the provider's document-scoped events carry.</summary>
+	/// <summary>The URI the document is tracked under, whose text is the URI sent to the language server.</summary>
+	/// <remarks>
+	/// It is the first spelling the provider saw for the document, or the spelling of its last rename, so the server sees one URI for the document.
+	/// </remarks>
 	internal DocumentUri DocumentUri { get; }
 
-	/// <summary>The file URI sent to the language server for this document.</summary>
-	internal string Uri { get; }
+	/// <summary>The URI the host last opened or renamed the document with, which the provider's document-scoped events carry.</summary>
+	internal DocumentUri HostDocumentUri { get; }
 
 	internal string Content { get; }
 

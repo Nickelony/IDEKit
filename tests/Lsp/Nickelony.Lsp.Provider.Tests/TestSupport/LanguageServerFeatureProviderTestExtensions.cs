@@ -8,7 +8,7 @@ internal static class LanguageServerFeatureProviderTestExtensions
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <returns>The tracked snapshot, or <see langword="null"/> when the document is not tracked.</returns>
 	internal static MirroredDocumentSnapshot? GetTrackedSnapshot(this LanguageServerFeatureProvider provider, string filePath) =>
-		provider.Composition.Documents.GetDocumentSnapshot(filePath);
+		provider.Composition.Documents.GetDocumentSnapshot(DocumentUri.FromLocalPath(filePath));
 
 	/// <summary>
 	/// Waits until every background task the provider observes has finished, which is the point from which a test can assert that a background effect

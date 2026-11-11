@@ -1,8 +1,8 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Serializes per-document operations, coalesces pending latest-only updates, runs exclusive operations on one or two document paths,
-/// and keeps the order of the calls that wait for the connection before they join a lane.
+/// Serializes per-document operations, coalesces pending latest-only updates, runs exclusive operations on one or two documents, and keeps the order
+/// of the calls that wait for the connection before they join a lane.
 /// </summary>
 /// <remarks>
 /// The scheduler queues each operation on the lanes of an <see cref="OperationLaneTracker"/>, keeps the registrations of the latest-only
@@ -15,73 +15,62 @@ internal sealed class DocumentOperationScheduler
 	// The lanes, the latest-update registrations and the call reservations are guarded by _syncRoot, which the trackers share.
 	private readonly object _syncRoot = new();
 
-	private readonly LocalPathComparisonPolicy _pathComparison;
+	private readonly DocumentUriComparer _comparer;
 	private readonly OperationLaneTracker _lanes;
 	private readonly LatestUpdateTracker _latestUpdates;
 	private readonly CallOrderTracker _callOrder;
 	private readonly OperationReentrancyGate _reentrancy = new();
 
 	/// <param name="options">
-	/// The provider options whose path comparison decides which paths share a lane, or <see langword="null"/> for the defaults.
+	/// The provider options whose document identity decides which spellings of a URI share a lane, or <see langword="null"/> for the defaults.
 	/// </param>
 	internal DocumentOperationScheduler(LanguageServerFeatureProviderOptions? options = null)
 	{
-		_pathComparison = LanguageServerFeatureProviderOptions.PathComparisonOf(options);
-		_lanes = new OperationLaneTracker(_syncRoot, _pathComparison);
-		_latestUpdates = new LatestUpdateTracker(_syncRoot, _pathComparison);
-		_callOrder = new CallOrderTracker(_syncRoot, _pathComparison);
+		DocumentIdentityPolicy identity = LanguageServerFeatureProviderOptions.DocumentIdentityOf(options);
+
+		_comparer = identity.Comparer;
+		_lanes = new OperationLaneTracker(_syncRoot, identity);
+		_latestUpdates = new LatestUpdateTracker(_syncRoot, identity);
+		_callOrder = new CallOrderTracker(_syncRoot, identity);
 	}
 
-	/// <summary>The number of document paths that hold a reservation not yet complete.</summary>
+	/// <summary>The number of documents that hold a reservation not yet complete.</summary>
 	/// <remarks>
 	/// A test reads it to see that a finished call leaves nothing behind; production code never branches on it.
 	/// </remarks>
-	internal int ReservedCallPathCount => _callOrder.ReservedPathCount;
+	internal int ReservedCallDocumentCount => _callOrder.ReservedDocumentCount;
 
-	/// <summary>Reserves the next place among the calls on a document path, in the order the host made them.</summary>
+	/// <summary>Reserves the next place among the calls on a document, in the order the host made them.</summary>
 	/// <returns>The reservation, which the call completes on every exit path.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	/// <remarks>
 	/// The call reserves before it waits for the connection and joins a lane only after the reservations before it are complete, so a call
 	/// that reaches its lane late never lands behind a call the host made after it.
 	/// </remarks>
-	internal CallOrderTracker.CallReservation ReserveCall(string filePath)
+	internal CallOrderTracker.CallReservation ReserveCall(DocumentUri documentUri)
 	{
-		string normalizedFilePath = LocalPath.Normalize(filePath);
-
 		lock (_syncRoot)
-			return _callOrder.Reserve([normalizedFilePath]);
+			return _callOrder.Reserve([documentUri]);
 	}
 
-	/// <summary>Reserves the next place among the calls on two document paths, in the order the host made them.</summary>
-	/// <returns>The reservation, which waits behind the calls on both paths and holds both until it completes.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="firstFilePath"/> or <paramref name="secondFilePath"/> is <see langword="null"/>.
-	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="firstFilePath"/> or <paramref name="secondFilePath"/> is empty or whitespace-only, or a path is invalid
-	/// on the current platform.
-	/// </exception>
-	internal CallOrderTracker.CallReservation ReserveCall(string firstFilePath, string secondFilePath)
+	/// <summary>Reserves the next place among the calls on two documents, in the order the host made them.</summary>
+	/// <returns>The reservation, which waits behind the calls on both documents and holds both until it completes.</returns>
+	internal CallOrderTracker.CallReservation ReserveCall(DocumentUri firstDocumentUri, DocumentUri secondDocumentUri)
 	{
-		string[] normalizedFilePaths = OrderAffectedPaths(LocalPath.Normalize(firstFilePath), LocalPath.Normalize(secondFilePath));
+		DocumentUri[] documentUris = OrderAffectedDocuments(firstDocumentUri, secondDocumentUri);
 
 		lock (_syncRoot)
-			return _callOrder.Reserve(normalizedFilePaths);
+			return _callOrder.Reserve(documentUris);
 	}
 
 	/// <summary>Registers one operation node on the lanes the operation joins and returns the caller-facing task.</summary>
 	/// <remarks>
-	/// The node joins the lane of each path in <paramref name="normalizedFilePaths"/>, which are distinct and in a deterministic order, and the lane
+	/// The node joins the lane of each document in <paramref name="documentUris"/>, which are distinct and in a deterministic order, and the lane
 	/// every exclusive operation shares when <paramref name="joinsExclusiveLane"/> is set. It waits for the tails the lanes held at registration
 	/// time and then becomes their new tail, so later work on those lanes observes it as its predecessor. The node only starts once this call
 	/// released <see cref="_syncRoot"/>.
 	/// </remarks>
 	private Task<TResult> EnqueueOperationAsync<TResult>(
-		string[] normalizedFilePaths,
+		DocumentUri[] documentUris,
 		bool joinsExclusiveLane,
 		Func<CancellationToken, Task<TResult>> operation,
 		CancellationToken cancellationToken
@@ -94,7 +83,7 @@ internal sealed class DocumentOperationScheduler
 		{
 			lock (_syncRoot)
 			{
-				OperationLaneTracker.OperationLane[] lanes = _lanes.Capture(normalizedFilePaths, joinsExclusiveLane);
+				OperationLaneTracker.OperationLane[] lanes = _lanes.Capture(documentUris, joinsExclusiveLane);
 				var predecessors = new Task[lanes.Length];
 
 				for (int i = 0; i < lanes.Length; i++)
@@ -103,7 +92,7 @@ internal sealed class DocumentOperationScheduler
 				node._completion = RunOperationNodeAsync(
 					node,
 					predecessors,
-					activeContext: new OperationReentrancyGate.ActiveDocumentContext(normalizedFilePaths),
+					activeContext: new OperationReentrancyGate.ActiveDocumentContext(documentUris),
 					operation,
 					completionSource,
 					cancellationToken,
@@ -190,91 +179,72 @@ internal sealed class DocumentOperationScheduler
 		}
 	}
 
-	/// <summary>Enqueues an operation behind the current lane for the specified document path.</summary>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
+	/// <summary>Enqueues an operation behind the current lane for the specified document.</summary>
 	/// <exception cref="InvalidOperationException">
 	/// The caller executes inside a queued scheduler operation and must queue the operation after awaiting it instead.
 	/// </exception>
 	internal Task<TResult> EnqueuePerDocumentAsync<TResult>(
-		string filePath,
+		DocumentUri documentUri,
 		Func<CancellationToken, Task<TResult>> operation,
 		CancellationToken cancellationToken
 	)
 	{
-		string normalizedFilePath = LocalPath.Normalize(filePath);
 		_reentrancy.EnsureNotInside(nameof(EnqueuePerDocumentAsync));
-
-		return EnqueueOperationAsync(normalizedFilePaths: [normalizedFilePath], joinsExclusiveLane: false, operation, cancellationToken);
+		return EnqueueOperationAsync(documentUris: [documentUri], joinsExclusiveLane: false, operation, cancellationToken);
 	}
 
 	/// <summary>
-	/// Enqueues an exclusive operation for one or two document paths so later work on those paths cannot run until the exclusive operation
+	/// Enqueues an exclusive operation for one or two documents so later work on those documents cannot run until the exclusive operation
 	/// has finished.
 	/// </summary>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="firstFilePath"/> or <paramref name="secondFilePath"/> is <see langword="null"/>.
-	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="firstFilePath"/> or <paramref name="secondFilePath"/> is empty or whitespace-only, or a path is invalid
-	/// on the current platform.
-	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller executes inside a queued scheduler operation and must queue the exclusive operation after awaiting it instead.
 	/// </exception>
 	/// <remarks>
 	/// The exclusive operation joins the lane that every exclusive operation shares, so exclusive operations run one at a time
-	/// in the order they were queued while per-document work on unaffected paths stays ungated. Repeated spellings of the same document collapse
-	/// into one affected path, and the affected paths are claimed in a deterministic order.
+	/// in the order they were queued while per-document work on unaffected documents stays ungated. Repeated spellings of the same document collapse
+	/// into one affected document, and the affected documents are claimed in a deterministic order.
 	/// </remarks>
 	internal Task<TResult> EnqueueExclusivePerDocumentAsync<TResult>(
-		string firstFilePath,
-		string secondFilePath,
+		DocumentUri firstDocumentUri,
+		DocumentUri secondDocumentUri,
 		Func<CancellationToken, Task<TResult>> operation,
 		CancellationToken cancellationToken
 	)
 	{
-		string normalizedFirstFilePath = LocalPath.Normalize(firstFilePath);
-		string normalizedSecondFilePath = LocalPath.Normalize(secondFilePath);
-
 		_reentrancy.EnsureNotInside(nameof(EnqueueExclusivePerDocumentAsync));
 
 		return EnqueueOperationAsync(
-			normalizedFilePaths: OrderAffectedPaths(normalizedFirstFilePath, normalizedSecondFilePath),
+			documentUris: OrderAffectedDocuments(firstDocumentUri, secondDocumentUri),
 			joinsExclusiveLane: true,
 			operation,
 			cancellationToken
 		);
 	}
 
-	/// <summary>Drops a repeated affected path and orders the remaining normalized paths deterministically.</summary>
+	/// <summary>Drops a repeated affected document and orders the remaining documents deterministically.</summary>
 	/// <remarks>
-	/// Two spellings of the same document (a canonical path and an aliased one, for example) collapse into one path, so an operation
-	/// that names the same document twice claims - and waits for - a single lane. Ordering the paths makes an operation claim overlapping lanes
-	/// in the same sequence on every platform, whatever order the caller passed them in.
+	/// Two spellings of the same document (a canonical path and an aliased one, for example) collapse into one document, so an operation
+	/// that names the same document twice claims - and waits for - a single lane. Ordering the documents by the comparer that keys the lanes makes
+	/// an operation claim overlapping lanes in the same sequence whatever order the caller passed them in, because equality, hash code and order read
+	/// one comparison key.
 	/// </remarks>
-	private string[] OrderAffectedPaths(string normalizedFirstFilePath, string normalizedSecondFilePath)
+	private DocumentUri[] OrderAffectedDocuments(DocumentUri first, DocumentUri second)
 	{
-		if (_pathComparison.Comparer.Equals(normalizedFirstFilePath, normalizedSecondFilePath))
-			return [normalizedFirstFilePath];
+		if (_comparer.Equals(first, second))
+			return [first];
 
-		string[] affectedPaths = [normalizedFirstFilePath, normalizedSecondFilePath];
-		Array.Sort(affectedPaths, _pathComparison.Comparer);
+		DocumentUri[] affectedDocuments = [first, second];
+		Array.Sort(affectedDocuments, _comparer);
 
-		return affectedPaths;
+		return affectedDocuments;
 	}
 
-	/// <summary>Replaces any pending latest-only update for the specified document path so only the newest one remains active.</summary>
+	/// <summary>Replaces any pending latest-only update for the specified document so only the newest one remains active.</summary>
 	/// <returns>
 	/// A task that represents the latest update. A superseded update completes successfully without running its delegate;
 	/// delegate faults and cancellation propagate to the caller.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller executes inside a queued scheduler operation and must queue the update after awaiting it instead.
 	/// </exception>
@@ -286,12 +256,11 @@ internal sealed class DocumentOperationScheduler
 	/// unless a cancellation superseded the reservation after it was made.
 	/// </remarks>
 	internal Task EnqueueLatestUpdateAsync(
-		string filePath,
+		DocumentUri documentUri,
 		Func<CancellationToken, Task> operation,
 		CallOrderTracker.CallReservation? reservation = null
 	)
 	{
-		string normalizedFilePath = LocalPath.Normalize(filePath);
 		_reentrancy.EnsureNotInside(nameof(EnqueueLatestUpdateAsync));
 
 		var completionSource = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -306,11 +275,11 @@ internal sealed class DocumentOperationScheduler
 				if (reservation is not null && _callOrder.IsSuperseded(reservation))
 					return Task.CompletedTask;
 
-				OperationLaneTracker.OperationLane lane = _lanes.GetOrCreate(normalizedFilePath);
-				LatestUpdateTracker.UpdateHandle registration = _latestUpdates.Register(normalizedFilePath);
+				OperationLaneTracker.OperationLane lane = _lanes.GetOrCreate(documentUri);
+				LatestUpdateTracker.UpdateHandle registration = _latestUpdates.Register(documentUri);
 
 				node._completion = RunLatestUpdateNodeAsync(
-					normalizedFilePath,
+					documentUri,
 					lane,
 					node,
 					predecessor: lane.TailTask,
@@ -330,24 +299,18 @@ internal sealed class DocumentOperationScheduler
 		return completionSource.Task;
 	}
 
-	/// <summary>Cancels the current latest-only update for the specified document path, including one that is already running.</summary>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
+	/// <summary>Cancels the current latest-only update for the specified document, including one that is already running.</summary>
 	/// <remarks>
 	/// A pending update is skipped and completes without running its delegate. The running update is canceled even when a newer
 	/// update superseded it, so an enqueue cannot hide it from this call. An update that reserved its place and still waits for the connection
 	/// is skipped as well, because the cancellation supersedes its reservation before it cancels the registrations.
 	/// </remarks>
-	internal void CancelLatestUpdate(string filePath)
+	internal void CancelLatestUpdate(DocumentUri documentUri)
 	{
-		string normalizedFilePath = LocalPath.Normalize(filePath);
-
 		lock (_syncRoot)
-			_callOrder.Supersede(normalizedFilePath);
+			_callOrder.Supersede(documentUri);
 
-		_latestUpdates.Cancel(normalizedFilePath);
+		_latestUpdates.Cancel(documentUri);
 	}
 
 	/// <summary>Cancels every active latest-only update, whether queued, running, or waiting for the connection.</summary>
@@ -359,12 +322,12 @@ internal sealed class DocumentOperationScheduler
 		_latestUpdates.CancelAll();
 	}
 
-	/// <summary>Executes a latest-only update once its predecessor settled and it is still the latest update for its document path.</summary>
+	/// <summary>Executes a latest-only update once its predecessor settled and it is still the latest update for its document.</summary>
 	/// <remarks>
 	/// The completion source's task completes, cancels, or faults with the update while the node task itself never faults.
 	/// </remarks>
 	private async Task RunLatestUpdateNodeAsync(
-		string normalizedFilePath,
+		DocumentUri documentUri,
 		OperationLaneTracker.OperationLane lane,
 		OperationLaneTracker.LaneNode node,
 		Task predecessor,
@@ -380,7 +343,7 @@ internal sealed class DocumentOperationScheduler
 			CancellationTokenSource? source;
 
 			lock (_syncRoot)
-				source = _latestUpdates.Start(normalizedFilePath, registration);
+				source = _latestUpdates.Start(documentUri, registration);
 
 			if (source is null)
 			{
@@ -390,7 +353,7 @@ internal sealed class DocumentOperationScheduler
 
 			await _reentrancy
 				.RunAsync(
-					new OperationReentrancyGate.ActiveDocumentContext([normalizedFilePath]),
+					new OperationReentrancyGate.ActiveDocumentContext([documentUri]),
 
 					async () =>
 					{
@@ -414,7 +377,7 @@ internal sealed class DocumentOperationScheduler
 		}
 		finally
 		{
-			CompleteLatestUpdateNode(normalizedFilePath, lane, node, registration);
+			CompleteLatestUpdateNode(documentUri, lane, node, registration);
 		}
 	}
 
@@ -422,12 +385,12 @@ internal sealed class DocumentOperationScheduler
 	/// Clears the update registrations and the lane tail once the settled node still owns them, removes the lane once it drained,
 	/// and releases the registration's cancellation source.
 	/// </summary>
-	/// <param name="normalizedFilePath">The normalized document path associated with the update.</param>
-	/// <param name="lane">The lane that owns the document path.</param>
+	/// <param name="documentUri">The document associated with the update.</param>
+	/// <param name="lane">The lane that owns the document.</param>
 	/// <param name="node">The node that settled.</param>
 	/// <param name="registration">The registration of the completed update.</param>
 	private void CompleteLatestUpdateNode(
-		string normalizedFilePath,
+		DocumentUri documentUri,
 		OperationLaneTracker.OperationLane lane,
 		OperationLaneTracker.LaneNode node,
 		LatestUpdateTracker.UpdateHandle registration
@@ -435,7 +398,7 @@ internal sealed class DocumentOperationScheduler
 	{
 		lock (_syncRoot)
 		{
-			_latestUpdates.Complete(normalizedFilePath, registration);
+			_latestUpdates.Complete(documentUri, registration);
 			_lanes.Complete(lane, node);
 		}
 

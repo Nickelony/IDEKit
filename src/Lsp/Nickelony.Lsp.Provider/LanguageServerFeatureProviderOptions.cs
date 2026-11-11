@@ -17,6 +17,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
+	private DocumentIdentityPolicy _documentIdentity = new();
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
 
@@ -155,18 +156,24 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The comparison that decides whether two local paths identify one document;
-	/// defaults to <see cref="LocalPathComparisonPolicy.ForCurrentPlatform"/>.
+	/// The policy that decides which spellings of a document URI identify one document; defaults to a policy with the case rule of the current
+	/// platform and no declared volume.
 	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Every collection the provider keys by path compares paths through this one value: the tracked documents,
-	/// their lanes and their request keys, the pending closes, and the workspace change buffers and snapshots. A host with a case-sensitive
-	/// store sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/>, and two paths that differ only by case stay two documents.
-	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this value to the client
+	/// Every collection the provider keys by document compares URIs through this one value:
+	/// the tracked documents, their lanes and their request keys, the pending closes and the held refreshes. The workspace change
+	/// buffers and snapshots compare paths under its <see cref="DocumentIdentityPolicy.FileDefault"/>. A host with a case-sensitive store
+	/// sets <c>FileDefault</c> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>, and two paths that differ only by case stay two documents.
+	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this instance to the client
 	/// it creates from a server executable path, which compares its workspace roots and coalesces its diagnostics under it. A client that the host
-	/// built itself takes its own <c>LanguageServerClientOptions.DocumentIdentity</c>, whose <c>FileDefault</c> the host sets to the same value.
+	/// built itself takes its own <c>LanguageServerClientOptions.DocumentIdentity</c>, which the host sets to the same instance.
 	/// </remarks>
-	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+	public DocumentIdentityPolicy DocumentIdentity
+	{
+		get => _documentIdentity;
+		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+	}
 
 	/// <summary>
 	/// What a file URI with a remote authority in a server answer becomes; defaults to <see cref="FileUriAuthorityPolicy.LocalOnly"/>.
@@ -205,8 +212,8 @@ public sealed record LanguageServerFeatureProviderOptions
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
 	}
 
-	/// <summary>Resolves the path comparison of a collaborator that takes the options as an optional argument.</summary>
+	/// <summary>Resolves the document identity of a collaborator that takes the options as an optional argument.</summary>
 	/// <param name="options">The provider options, or <see langword="null"/> for <see cref="Default"/>.</param>
-	/// <returns>The path comparison of <paramref name="options"/>, or of <see cref="Default"/> when it is <see langword="null"/>.</returns>
-	internal static LocalPathComparisonPolicy PathComparisonOf(LanguageServerFeatureProviderOptions? options) => (options ?? Default).PathComparison;
+	/// <returns>The document identity of <paramref name="options"/>, or of <see cref="Default"/> when it is <see langword="null"/>.</returns>
+	internal static DocumentIdentityPolicy DocumentIdentityOf(LanguageServerFeatureProviderOptions? options) => (options ?? Default).DocumentIdentity;
 }

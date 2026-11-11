@@ -55,11 +55,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Lsp.Provider: LanguageServerFeatureProviderOptions",
-			"scenario: A host passes it to the LanguageServerFeatureProvider constructor to tune the framework (ProviderGuide)."
-		),
-
-		(
 			"CodeKit.LanguageFeatures.Controllers: GoToLineQuickPickOptions",
 			"scenario: A host that localizes the texts of the go to line mode passes it to GoToLineQuickPickProvider (QuickPickGuide)."
 		),

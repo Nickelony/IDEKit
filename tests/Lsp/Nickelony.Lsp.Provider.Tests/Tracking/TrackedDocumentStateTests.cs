@@ -4,18 +4,15 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class TrackedDocumentStateTests
 {
 	// The concurrent-move test reads these in a tight loop, so each is built once.
-	private static readonly string s_pathA = TestPaths.Script("a.ext");
-	private static readonly string s_uriA = FileUri("a.ext");
-	private static readonly string s_pathB = TestPaths.Script("b.ext");
-	private static readonly string s_uriB = FileUri("b.ext");
+	private static readonly DocumentUri s_documentA = DocumentUri.FromLocalPath(TestPaths.Script("a.ext"));
+	private static readonly DocumentUri s_documentB = DocumentUri.FromLocalPath(TestPaths.Script("b.ext"));
 
 	[TestMethod]
 	public void CreateSnapshot_CapturesCurrentDocumentState()
 	{
 		var state = new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: TestPaths.Script("start.ext"),
-				Uri: FileUri("start.ext"),
+				DocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("start.ext")),
 				Content: "return 1",
 				Version: 4,
 				IsOpen: true,
@@ -27,19 +24,19 @@ public sealed class TrackedDocumentStateTests
 
 		MirroredDocumentSnapshot initialSnapshot = state.CreateSnapshot();
 
-		state.RenameDocument(TestPaths.Script("renamed.ext"), FileUri("renamed.ext"));
+		state.RenameDocument(DocumentUri.FromLocalPath(TestPaths.Script("renamed.ext")));
 		string previousContent = state.ReplaceContent("return 2");
 		state.MarkDocumentClosed();
 
 		MirroredDocumentSnapshot updatedSnapshot = state.CreateSnapshot();
 
-		Assert.AreEqual(TestPaths.Script("start.ext"), initialSnapshot.FilePath);
-		Assert.AreEqual(FileUri("start.ext"), initialSnapshot.Uri);
+		Assert.AreEqual(TestPaths.Script("start.ext"), initialSnapshot.DocumentUri.LocalPath);
+		Assert.AreEqual(FileUri("start.ext"), initialSnapshot.DocumentUri.ToString());
 		Assert.AreEqual("return 1", initialSnapshot.Content);
 		Assert.AreEqual(4, initialSnapshot.Version);
 		Assert.AreEqual("return 1", previousContent);
-		Assert.AreEqual(TestPaths.Script("renamed.ext"), updatedSnapshot.FilePath);
-		Assert.AreEqual(FileUri("renamed.ext"), updatedSnapshot.Uri);
+		Assert.AreEqual(TestPaths.Script("renamed.ext"), updatedSnapshot.DocumentUri.LocalPath);
+		Assert.AreEqual(FileUri("renamed.ext"), updatedSnapshot.DocumentUri.ToString());
 		Assert.AreEqual("return 2", updatedSnapshot.Content);
 		Assert.AreEqual(5, updatedSnapshot.Version);
 		Assert.IsFalse(state.IsOpen);
@@ -60,7 +57,7 @@ public sealed class TrackedDocumentStateTests
 		Assert.IsFalse(state.IsServerContentUnknown);
 
 		state.MarkServerContentUnknown();
-		state.RenameDocument(s_pathB, s_uriB);
+		state.RenameDocument(s_documentB);
 
 		Assert.IsFalse(state.IsServerContentUnknown);
 		Assert.IsTrue(state.IsOpen);
@@ -101,8 +98,7 @@ public sealed class TrackedDocumentStateTests
 	{
 		var state = new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: TestPaths.Script("history.ext"),
-				Uri: FileUri("history.ext"),
+				DocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("history.ext")),
 				Content: "return 1",
 				Version: 1,
 				IsOpen: true,
@@ -123,12 +119,11 @@ public sealed class TrackedDocumentStateTests
 	}
 
 	[TestMethod]
-	public async Task CreateSnapshot_DoesNotMixPathAndUriDuringConcurrentMove()
+	public async Task CreateSnapshot_DoesNotMixTheTwoUrisDuringConcurrentMove()
 	{
 		var state = new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: s_pathA,
-				Uri: s_uriA,
+				DocumentUri: s_documentA,
 				Content: "return 'a'",
 				Version: 1,
 				IsOpen: true,
@@ -147,9 +142,9 @@ public sealed class TrackedDocumentStateTests
 			{
 				for (int i = 0; i < 10_000; i++)
 				{
-					state.RenameDocument(s_pathA, s_uriA);
+					state.RenameDocument(s_documentA);
 					state.ReplaceContent("return 'a'");
-					state.RenameDocument(s_pathB, s_uriB);
+					state.RenameDocument(s_documentB);
 					state.ReplaceContent("return 'b'");
 				}
 
@@ -173,23 +168,21 @@ public sealed class TrackedDocumentStateTests
 
 		await Task.WhenAll(writerTask, readerTask).ConfigureAwait(false);
 
-		Assert.IsEmpty(mismatchMessages, "Snapshots should keep each file path paired with its URI: " + string.Join(", ", mismatchMessages));
+		Assert.IsEmpty(mismatchMessages, "Snapshots should keep the tracked URI paired with the host URI: " + string.Join(", ", mismatchMessages));
 	}
 
 	private static void CheckSnapshotPairing(TrackedDocumentState state, List<string> mismatchMessages)
 	{
 		MirroredDocumentSnapshot snapshot = state.CreateSnapshot();
 
-		bool isA =
-			string.Equals(snapshot.FilePath, s_pathA, StringComparison.Ordinal) && string.Equals(snapshot.Uri, s_uriA, StringComparison.Ordinal);
-
-		bool isB =
-			string.Equals(snapshot.FilePath, s_pathB, StringComparison.Ordinal) && string.Equals(snapshot.Uri, s_uriB, StringComparison.Ordinal);
+		// A rename sets both URIs, so a snapshot that read them apart would show one of each document.
+		bool isA = ReferenceEquals(snapshot.DocumentUri, s_documentA) && ReferenceEquals(snapshot.HostDocumentUri, s_documentA);
+		bool isB = ReferenceEquals(snapshot.DocumentUri, s_documentB) && ReferenceEquals(snapshot.HostDocumentUri, s_documentB);
 
 		if (!isA && !isB)
 		{
 			lock (mismatchMessages)
-				mismatchMessages.Add(snapshot.FilePath + " | " + snapshot.Uri);
+				mismatchMessages.Add(snapshot.DocumentUri.LocalPath + " | " + snapshot.HostDocumentUri.LocalPath);
 		}
 	}
 
@@ -199,8 +192,7 @@ public sealed class TrackedDocumentStateTests
 	{
 		return new(
 			new TrackedDocumentDescriptor(
-				FilePath: s_pathA,
-				Uri: s_uriA,
+				DocumentUri: s_documentA,
 				Content: "return 1",
 				Version: 1,
 				IsOpen: true,

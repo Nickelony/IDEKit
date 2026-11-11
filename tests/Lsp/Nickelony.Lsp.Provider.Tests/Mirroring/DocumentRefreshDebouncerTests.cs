@@ -211,7 +211,7 @@ public sealed class DocumentRefreshDebouncerTests
 		MirroredDocumentSnapshot document = host.Synchronize("a.lua", "one");
 
 		host.Debouncer.Refresh(document, DocumentSynchronizationKind.Change);
-		host.Debouncer.Cancel(document.FilePath);
+		host.Debouncer.Cancel(document.DocumentUri);
 
 		Assert.AreEqual(0, host.Debouncer.HeldCount);
 		Assert.AreEqual(0, host.Time.ArmedTimerCount);
@@ -232,7 +232,7 @@ public sealed class DocumentRefreshDebouncerTests
 		host.Debouncer.Refresh(canceled, DocumentSynchronizationKind.Change);
 		host.Debouncer.Refresh(kept, DocumentSynchronizationKind.Change);
 
-		host.Debouncer.Cancel(canceled.FilePath);
+		host.Debouncer.Cancel(canceled.DocumentUri);
 
 		host.Time.Advance(s_delay);
 
@@ -246,7 +246,7 @@ public sealed class DocumentRefreshDebouncerTests
 
 		MirroredDocumentSnapshot first = host.Synchronize("a.lua", "one");
 		host.Debouncer.Refresh(first, DocumentSynchronizationKind.Change);
-		host.Debouncer.Cancel(first.FilePath);
+		host.Debouncer.Cancel(first.DocumentUri);
 
 		MirroredDocumentSnapshot second = host.Synchronize("a.lua", "two");
 		host.Debouncer.Refresh(second, DocumentSynchronizationKind.Change);
@@ -308,7 +308,7 @@ public sealed class DocumentRefreshDebouncerTests
 		MirroredDocumentSnapshot document = host.Synchronize("a.lua", "one");
 
 		host.Debouncer.Refresh(document, DocumentSynchronizationKind.Change);
-		host.Documents.Close(document.FilePath);
+		host.Documents.Close(document.DocumentUri);
 
 		host.Time.Advance(s_delay);
 
@@ -384,10 +384,10 @@ public sealed class DocumentRefreshDebouncerTests
 			LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
 			{
 				RefreshDebounceDelay = delay ?? s_delay,
-				PathComparison = pathComparison ?? LanguageServerFeatureProviderOptions.Default.PathComparison,
+				DocumentIdentity = pathComparison is { } comparison ? new DocumentIdentityPolicy { FileDefault = comparison } : LanguageServerFeatureProviderOptions.Default.DocumentIdentity,
 			};
 
-			Documents = new MirroredDocumentTracker(options);
+			Documents = new MirroredDocumentTracker(options.DocumentIdentity);
 			Time = new FakeTimeProvider();
 
 			var context = new ProviderContext(

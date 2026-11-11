@@ -7,8 +7,7 @@ public sealed class DocumentRequestLeaseTests
 	{
 		return new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: TestPaths.Script(fileName),
-				Uri: "file:///" + fileName,
+				DocumentUri: DocumentUri.FromLocalPath(TestPaths.Script(fileName)),
 				Content: "content",
 				Version: 1,
 				IsOpen: true,
@@ -25,7 +24,7 @@ public sealed class DocumentRequestLeaseTests
 		var lease = new DocumentRequestLease();
 
 		Assert.IsFalse(lease.IsAcquired);
-		Assert.IsNull(lease.CurrentFilePath);
+		Assert.IsNull(lease.CurrentDocumentUri?.LocalPath);
 		Assert.IsTrue(lease.CanBind);
 	}
 
@@ -38,7 +37,7 @@ public sealed class DocumentRequestLeaseTests
 
 		Assert.IsTrue(lease.IsAcquired);
 		Assert.IsFalse(lease.CanBind);
-		Assert.AreEqual(TestPaths.Script("a.test"), lease.CurrentFilePath);
+		Assert.AreEqual(TestPaths.Script("a.test"), lease.CurrentDocumentUri?.LocalPath);
 	}
 
 	[TestMethod]
@@ -50,7 +49,7 @@ public sealed class DocumentRequestLeaseTests
 		lease.Bind(first);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => lease.Bind(CreateState("b.test")));
-		Assert.AreEqual(TestPaths.Script("a.test"), lease.CurrentFilePath);
+		Assert.AreEqual(TestPaths.Script("a.test"), lease.CurrentDocumentUri?.LocalPath);
 	}
 
 	[TestMethod]
@@ -100,16 +99,16 @@ public sealed class DocumentRequestLeaseTests
 		TrackedDocumentState state = CreateState("a.test");
 
 		lease.Bind(state);
-		state.RenameDocument(TestPaths.Script("b.test"), "file:///b.test");
+		state.RenameDocument(DocumentUri.FromLocalPath(TestPaths.Script("b.test")));
 
-		Assert.AreEqual(TestPaths.Script("b.test"), lease.CurrentFilePath);
+		Assert.AreEqual(TestPaths.Script("b.test"), lease.CurrentDocumentUri?.LocalPath);
 
 		bool claimed = lease.TryClaimRelease(out _);
 
-		state.RenameDocument(TestPaths.Script("c.test"), "file:///c.test");
+		state.RenameDocument(DocumentUri.FromLocalPath(TestPaths.Script("c.test")));
 
 		Assert.IsTrue(claimed);
-		Assert.AreEqual(TestPaths.Script("c.test"), lease.CurrentFilePath);
+		Assert.AreEqual(TestPaths.Script("c.test"), lease.CurrentDocumentUri?.LocalPath);
 		Assert.IsTrue(lease.IsAcquired);
 	}
 

@@ -65,7 +65,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		_logForwardingFailure = context.LogForwardingFailure;
 		_reportOverflow = context.ReportOverflow;
 		_maxBufferedPaths = context.MaxBufferedPaths;
-		_bufferedChanges = new FileChangeBuffer(context.Options?.PathComparison);
+		_bufferedChanges = new FileChangeBuffer(context.Options?.DocumentIdentity.FileDefault);
 	}
 
 	/// <summary>The number of times the forwarding gate was disposed, which a test reads and production code never branches on.</summary>

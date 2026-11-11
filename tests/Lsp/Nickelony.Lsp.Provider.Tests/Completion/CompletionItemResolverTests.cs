@@ -13,6 +13,7 @@ public sealed class CompletionItemResolverTests
 	private const string RequestedText = "spa";
 
 	private static readonly string s_filePath = TestPaths.Script("resolver.test");
+	private static readonly DocumentUri s_document = DocumentUri.FromLocalPath(s_filePath);
 
 	private static readonly CompletionItemPayload s_listed = DeserializeCompletionItemPayload(
 		new
@@ -56,7 +57,7 @@ public sealed class CompletionItemResolverTests
 	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(SynchronizerTestHost host)
 	{
 		CompletionResolveFactory factory =
-			CreateResolver(host).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText))
+			CreateResolver(host).CreateFactory(s_document, RequestedText, TextLineMap.Build(RequestedText))
 			?? throw new InvalidOperationException("No factory.");
 
 		CompletionItem item =
@@ -69,14 +70,14 @@ public sealed class CompletionItemResolverTests
 	public void CreateFactory_WithoutAClient_ReturnsNull()
 	{
 		(ProviderContext context, RequestRunner runner) = TestProviderContext.CreateWithRunner(client: null);
-		Assert.IsNull(new CompletionItemResolver(context, runner).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText)));
+		Assert.IsNull(new CompletionItemResolver(context, runner).CreateFactory(s_document, RequestedText, TextLineMap.Build(RequestedText)));
 	}
 
 	[TestMethod]
 	public void CreateFactory_ForAServerThatCannotResolve_ReturnsNull()
 	{
 		using SynchronizerTestHost host = CreateHost(client => client.SupportsCompletionResolve = false);
-		Assert.IsNull(CreateResolver(host).CreateFactory(s_filePath, RequestedText, TextLineMap.Build(RequestedText)));
+		Assert.IsNull(CreateResolver(host).CreateFactory(s_document, RequestedText, TextLineMap.Build(RequestedText)));
 	}
 
 	[TestMethod]

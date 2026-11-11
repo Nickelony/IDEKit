@@ -72,7 +72,7 @@ public sealed class DocumentRestartReplayRunnerTests
 		Assert.IsNull(await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None));
 
 		Assert.AreEqual(1, CountSent(fixture.Client, "textDocument/didOpen"));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 		Assert.AreSequenceEqual(["synchronized:a.lua:v1"], fixture.Signals);
 	}
 
@@ -137,8 +137,8 @@ public sealed class DocumentRestartReplayRunnerTests
 		Assert.IsNotNull(unfinished);
 
 		Assert.AreSequenceEqual(
-			snapshots.Skip(1).Select(static snapshot => snapshot.FilePath),
-			unfinished.Select(static snapshot => snapshot.FilePath)
+			snapshots.Skip(1).Select(static snapshot => snapshot.DocumentUri.LocalPath),
+			unfinished.Select(static snapshot => snapshot.DocumentUri.LocalPath)
 		);
 
 		Assert.HasCount(2, fixture.Client.GetAttemptedNotificationMethodNames());

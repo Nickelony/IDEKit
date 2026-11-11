@@ -6,25 +6,25 @@ public sealed class CallOrderTrackerTests
 {
 	private static readonly TimeSpan s_waitTimeout = TimeSpan.FromSeconds(5);
 
-	private static readonly string s_first = TestPaths.Script("first.test");
-	private static readonly string s_second = TestPaths.Script("second.test");
+	private static readonly DocumentUri s_first = DocumentUri.FromLocalPath(TestPaths.Script("first.test"));
+	private static readonly DocumentUri s_second = DocumentUri.FromLocalPath(TestPaths.Script("second.test"));
 
 	private sealed class TestHost
 	{
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null) =>
-			Tracker = new CallOrderTracker(SyncRoot, pathComparison ?? LocalPathComparisonPolicy.CaseSensitive);
+			Tracker = new CallOrderTracker(SyncRoot, new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive });
 
 		internal object SyncRoot { get; } = new();
 
 		internal CallOrderTracker Tracker { get; }
 
-		internal CallOrderTracker.CallReservation Reserve(params string[] paths)
+		internal CallOrderTracker.CallReservation Reserve(params DocumentUri[] paths)
 		{
 			lock (SyncRoot)
 				return Tracker.Reserve(paths);
 		}
 
-		internal void Supersede(string path)
+		internal void Supersede(DocumentUri path)
 		{
 			lock (SyncRoot)
 				Tracker.Supersede(path);
@@ -101,11 +101,11 @@ public sealed class CallOrderTrackerTests
 		first.Complete();
 
 		// The repeat did not release the second reservation's place: the path stays in the table until the second one completes too.
-		Assert.AreEqual(1, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(1, fixture.Tracker.ReservedDocumentCount);
 
 		second.Complete();
 
-		Assert.AreEqual(0, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(0, fixture.Tracker.ReservedDocumentCount);
 		Assert.IsTrue(IsReady(fixture.Reserve(s_first)));
 	}
 
@@ -117,13 +117,13 @@ public sealed class CallOrderTrackerTests
 		CallOrderTracker.CallReservation single = fixture.Reserve(s_first);
 		CallOrderTracker.CallReservation both = fixture.Reserve(s_first, s_second);
 
-		Assert.AreEqual(2, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(2, fixture.Tracker.ReservedDocumentCount);
 
 		single.Complete();
-		Assert.AreEqual(2, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(2, fixture.Tracker.ReservedDocumentCount);
 
 		both.Complete();
-		Assert.AreEqual(0, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(0, fixture.Tracker.ReservedDocumentCount);
 	}
 
 	[TestMethod]
@@ -142,8 +142,8 @@ public sealed class CallOrderTrackerTests
 		var insensitive = new TestHost(LocalPathComparisonPolicy.CaseInsensitive);
 		var sensitive = new TestHost(LocalPathComparisonPolicy.CaseSensitive);
 
-		string lower = TestPaths.Script("case.test");
-		string upper = TestPaths.Script("CASE.test");
+		DocumentUri lower = DocumentUri.FromLocalPath(TestPaths.Script("case.test"));
+		DocumentUri upper = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
 
 		_ = insensitive.Reserve(lower);
 		_ = sensitive.Reserve(lower);
@@ -202,10 +202,10 @@ public sealed class CallOrderTrackerTests
 		first.Complete();
 
 		await WaitUntilReadyAsync(third);
-		Assert.AreEqual(1, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(1, fixture.Tracker.ReservedDocumentCount);
 
 		third.Complete();
-		Assert.AreEqual(0, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(0, fixture.Tracker.ReservedDocumentCount);
 	}
 
 	[TestMethod]
@@ -234,7 +234,7 @@ public sealed class CallOrderTrackerTests
 
 		fixture.Supersede(s_first);
 
-		Assert.AreEqual(0, fixture.Tracker.ReservedPathCount);
+		Assert.AreEqual(0, fixture.Tracker.ReservedDocumentCount);
 		Assert.IsFalse(fixture.IsSuperseded(fixture.Reserve(s_first)));
 	}
 

@@ -76,7 +76,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_CaseSensitivePathComparison_TracksPathsThatDifferOnlyByCaseSeparately()
 	{
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive.DocumentIdentity);
 
 		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
 		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
@@ -88,12 +88,30 @@ public sealed partial class MirroredDocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_CaseInsensitivePathComparison_TreatsPathsThatDifferOnlyByCaseAsOneDocument()
 	{
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
 
 		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
 		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
 
 		Assert.AreEqual("return 2", tracker.GetDocumentSnapshot(TestPaths.Script("case.ext"))?.Content);
+	}
+
+	[TestMethod]
+	public void Synchronize_AnOpenSpelledInAnotherCase_KeepsTheFirstSpellingForTheServerAndTheLatestForTheHost()
+	{
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
+
+		DocumentUri first = DocumentUri.FromLocalPath(TestPaths.Script("spelling.ext"));
+		DocumentUri second = DocumentUri.FromLocalPath(TestPaths.Script("SPELLING.EXT"));
+
+		tracker.Synchronize(documentUri: first, content: "return 1", leases: DocumentLeaseKinds.Open, includeChangeRange: true, requestLease: null);
+		tracker.Synchronize(documentUri: second, content: "return 1", leases: DocumentLeaseKinds.Open, includeChangeRange: true, requestLease: null);
+
+		MirroredDocumentSnapshot snapshot = tracker.GetDocumentSnapshot(second) ?? throw new AssertFailedException("The document should be tracked.");
+
+		Assert.AreSame(first, snapshot.DocumentUri);
+		Assert.AreSame(second, snapshot.HostDocumentUri);
+		Assert.AreSame(second, tracker.GetHostDocumentUri(first));
 	}
 
 	[TestMethod]
@@ -280,13 +298,13 @@ public sealed partial class MirroredDocumentTrackerTests
 		);
 
 		Assert.IsTrue(requestLease.IsAcquired);
-		Assert.AreEqual(LocalPath.Normalize(oldFilePath), requestLease.CurrentFilePath);
+		Assert.AreEqual(LocalPath.Normalize(oldFilePath), requestLease.CurrentDocumentUri?.LocalPath);
 
 		MirroredDocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
 
 		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.IsNotNull(result.Directive);
-		Assert.AreEqual(LocalPath.Normalize(newFilePath), requestLease.CurrentFilePath);
+		Assert.AreEqual(LocalPath.Normalize(newFilePath), requestLease.CurrentDocumentUri?.LocalPath);
 
 		// The identity-bound release drains the lease on the renamed record, so the record becomes closable.
 		tracker.ReleaseRequestByLease(requestLease);
@@ -399,7 +417,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		// The failed rename left the record reachable under its old path, so its lease still releases and its document still closes.
 		Assert.IsNotNull(tracker.GetDocumentSnapshot(oldFilePath));
-		Assert.AreEqual(LocalPath.Normalize(oldFilePath), requestLease.CurrentFilePath);
+		Assert.AreEqual(LocalPath.Normalize(oldFilePath), requestLease.CurrentDocumentUri?.LocalPath);
 
 		tracker.ReleaseRequestByLease(requestLease);
 
@@ -414,7 +432,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive.DocumentIdentity);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");
@@ -432,19 +450,19 @@ public sealed partial class MirroredDocumentTrackerTests
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 1");
 
-		Assert.AreEqual(MirroredDocumentRenameOutcome.PathsEquivalent, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DocumentsEquivalent, result.Outcome);
 		Assert.IsNull(result.Directive);
 		Assert.IsNotNull(tracker.GetDocumentSnapshot(originalFilePath));
 
 		MirroredDocumentSnapshot? aliasedDocument = tracker.GetDocumentSnapshot(renamedFilePath);
 
 		Assert.IsNotNull(aliasedDocument);
-		Assert.AreEqual(originalFilePath, aliasedDocument.FilePath);
+		Assert.AreEqual(originalFilePath, aliasedDocument.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -471,12 +489,12 @@ public sealed partial class MirroredDocumentTrackerTests
 		);
 
 		Assert.IsNotNull(synchronizationRequest);
-		Assert.AreEqual(LocalPath.Normalize(canonicalFilePath), synchronizationRequest.Value.Document.FilePath);
+		Assert.AreEqual(LocalPath.Normalize(canonicalFilePath), synchronizationRequest.Value.Document.DocumentUri.LocalPath);
 
 		MirroredDocumentSnapshot? snapshot = tracker.GetDocumentSnapshot(aliasedFilePath);
 
 		Assert.IsNotNull(snapshot);
-		Assert.AreEqual(LocalPath.Normalize(canonicalFilePath), snapshot.FilePath);
+		Assert.AreEqual(LocalPath.Normalize(canonicalFilePath), snapshot.DocumentUri.LocalPath);
 
 		DocumentCloseResult closedResult = tracker.Close(aliasedFilePath);
 
@@ -546,10 +564,10 @@ public sealed partial class MirroredDocumentTrackerTests
 		DocumentSynchronizationDirective? reopenRequest = tracker.Synchronize(filePath, "return 2", leases: DocumentLeaseKinds.Open);
 
 		Assert.HasCount(1, documentsToReopen);
-		Assert.AreEqual(filePath, documentsToReopen[0].FilePath);
+		Assert.AreEqual(filePath, documentsToReopen[0].DocumentUri.LocalPath);
 		Assert.IsNotNull(reopenRequest);
 		Assert.AreEqual(DocumentSynchronizationKind.Open, reopenRequest.Value.Kind);
-		Assert.AreEqual(filePath, reopenRequest.Value.Document.FilePath);
+		Assert.AreEqual(filePath, reopenRequest.Value.Document.DocumentUri.LocalPath);
 		Assert.AreEqual("return 2", reopenRequest.Value.Document.Content);
 		Assert.AreEqual(2, reopenRequest.Value.Document.Version);
 
@@ -587,7 +605,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.AreSequenceEqual(
 			[firstFilePath, secondFilePath],
-			[trimmedDocuments[0].FilePath, trimmedDocuments[1].FilePath],
+			[trimmedDocuments[0].DocumentUri.LocalPath, trimmedDocuments[1].DocumentUri.LocalPath],
 			SequenceOrder.InAnyOrder
 		);
 
@@ -659,7 +677,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		IReadOnlyList<MirroredDocumentSnapshot> trimmedDocuments = tracker.TrimIdleDocuments(0);
 
 		Assert.HasCount(1, trimmedDocuments);
-		Assert.AreEqual(firstFilePath, trimmedDocuments[0].FilePath);
+		Assert.AreEqual(firstFilePath, trimmedDocuments[0].DocumentUri.LocalPath);
 		Assert.IsNull(tracker.GetDocumentSnapshot(firstFilePath));
 		Assert.IsNull(tracker.GetDocumentSnapshot(secondFilePath));
 	}
@@ -694,12 +712,12 @@ public sealed partial class MirroredDocumentTrackerTests
 		tracker.ReleaseRequestByLease(firstLease);
 
 		// Two idle records exceed the limit, and the third was released first, so it is the older use.
-		Assert.AreEqual(thirdFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(1)).FilePath);
+		Assert.AreEqual(thirdFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(1)).DocumentUri.LocalPath);
 		Assert.IsEmpty(tracker.TrimIdleDocuments(1));
 
 		tracker.ReleaseRequestByLease(secondLease);
 
-		Assert.AreEqual(firstFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(1)).FilePath);
+		Assert.AreEqual(firstFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(1)).DocumentUri.LocalPath);
 		Assert.IsNotNull(tracker.GetDocumentSnapshot(secondFilePath));
 	}
 
@@ -717,7 +735,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		// The open lease makes the first record busy, so one idle record is within the limit.
 		Assert.IsEmpty(tracker.TrimIdleDocuments(1));
-		Assert.AreEqual(secondFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).FilePath);
+		Assert.AreEqual(secondFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).DocumentUri.LocalPath);
 		Assert.IsNotNull(tracker.GetDocumentSnapshot(firstFilePath));
 	}
 
@@ -739,11 +757,11 @@ public sealed partial class MirroredDocumentTrackerTests
 		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(busyFilePath, renamedBusyFilePath).Outcome);
 
 		// The renamed busy record still holds its lease, so only the renamed idle record is evictable.
-		Assert.AreEqual(renamedIdleFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).FilePath);
+		Assert.AreEqual(renamedIdleFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).DocumentUri.LocalPath);
 
 		tracker.ReleaseRequestByLease(requestLease);
 
-		Assert.AreEqual(renamedBusyFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).FilePath);
+		Assert.AreEqual(renamedBusyFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -753,14 +771,14 @@ public sealed partial class MirroredDocumentTrackerTests
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");
 
 		// A same-file rename mirrors nothing to the server, so the supplied content must not advance the tracked
 		// record: the tracked text stays equal to the text the server received.
-		Assert.AreEqual(MirroredDocumentRenameOutcome.PathsEquivalent, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DocumentsEquivalent, result.Outcome);
 		Assert.IsNull(result.Directive);
 
 		MirroredDocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(originalFilePath);
@@ -848,7 +866,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
 
 		// A record that only a request lease holds is replayed, because the request may retry on the new connection.
-		Assert.AreEqual(filePath, Assert.ContainsSingle(tracker.PrepareForRestart()).FilePath);
+		Assert.AreEqual(filePath, Assert.ContainsSingle(tracker.PrepareForRestart()).DocumentUri.LocalPath);
 
 		DocumentReopenDirective? reopen = tracker.ReopenAfterRestart(filePath);
 

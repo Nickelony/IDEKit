@@ -1,10 +1,10 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Renames the tracked record of a document to a new path and its server copy with it, through an exclusive operation on both paths.
+/// Renames the tracked record of a document to a new URI and its server copy with it, through an exclusive operation on both documents.
 /// </summary>
 /// <remarks>
-/// A rename cancels the update queued for the vacated path, announces both identities as invalidated, and renames a close deferred by a request lease
+/// A rename cancels the update queued for the vacated URI, announces both identities as invalidated, and renames a close deferred by a request lease
 /// with the document. A server copy that was open is closed under the old identity and opened under the new one when a server session is running.
 /// </remarks>
 internal sealed class DocumentRenameCoordinator
@@ -43,14 +43,13 @@ internal sealed class DocumentRenameCoordinator
 		_signals = signals;
 	}
 
-	/// <summary>Renames a tracked document to a new path, mirrors the rename to the server, and announces it to the features.</summary>
-	/// <returns><see langword="true"/> when the document's path is renamed; otherwise, <see langword="false"/>.</returns>
+	/// <summary>Renames a tracked document to a new URI, mirrors the rename to the server, and announces it to the features.</summary>
+	/// <returns><see langword="true"/> when the document is renamed; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> RenameAsync(
-		string oldFilePath,
-		string newFilePath,
+		DocumentUri oldDocumentUri,
+		DocumentUri newDocumentUri,
 		string content,
 		CancellationToken cancellationToken,
-		DocumentUri? newDocumentUri = null,
 		long? hostVersion = null
 	)
 	{
@@ -61,9 +60,9 @@ internal sealed class DocumentRenameCoordinator
 		{
 			DocumentRenameDirective? request = await _scheduler
 				.EnqueueExclusivePerDocumentAsync(
-					firstFilePath: oldFilePath,
-					secondFilePath: newFilePath,
-					operation: token => RenameCoreAsync(oldFilePath, newFilePath, content, newDocumentUri, hostVersion, cancellationToken: token),
+					firstDocumentUri: oldDocumentUri,
+					secondDocumentUri: newDocumentUri,
+					operation: token => RenameCoreAsync(oldDocumentUri, newDocumentUri, content, hostVersion, cancellationToken: token),
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -71,14 +70,13 @@ internal sealed class DocumentRenameCoordinator
 			if (request is not { } renameRequest)
 				return false;
 
-			string filePath = renameRequest.RenamedDocument.FilePath;
-			_signals.Renamed(filePath);
+			_signals.Renamed(renameRequest.RenamedDocument.DocumentUri);
 
-			// A path-only rename carried the cached semantic tokens and diagnostics to the new path, so the announced
+			// A rename that keeps the content carried the cached semantic tokens and diagnostics to the new URI, so the announced
 			// state is already current and no server round-trip is needed. A rename that changed the content of a
 			// server-open document behaves like an ordinary open: refresh the semantic tokens and pull diagnostics for
 			// the renamed document, after the renamed or cleared state has been announced. A record the server did not
-			// hold open sent no open, so a request for its new path would ask about a document the server lacks.
+			// hold open sent no open, so a request for its new URI would ask about a document the server lacks.
 			if (ContentChangedByRename(renameRequest))
 				_signals.Synchronized(renameRequest.RenamedDocument, DocumentSynchronizationKind.Open);
 
@@ -100,15 +98,14 @@ internal sealed class DocumentRenameCoordinator
 	/// <summary>
 	/// Renames the tracked record and its server copy: closes the previous identity and opens the renamed document when a server session is running.
 	/// </summary>
-	/// <returns>The rename request when the document's path is renamed; otherwise, <see langword="null"/>.</returns>
+	/// <returns>The rename request when the document is renamed; otherwise, <see langword="null"/>.</returns>
 	/// <remarks>
 	/// The caller must run inside the exclusive rename operation.
 	/// </remarks>
 	private async Task<DocumentRenameDirective?> RenameCoreAsync(
-		string oldFilePath,
-		string newFilePath,
+		DocumentUri oldDocumentUri,
+		DocumentUri newDocumentUri,
 		string content,
-		DocumentUri? newDocumentUri,
 		long? hostVersion,
 		CancellationToken cancellationToken
 	)
@@ -116,24 +113,24 @@ internal sealed class DocumentRenameCoordinator
 		if (_client is null)
 			return null;
 
-		MirroredDocumentRenameResult result = _documents.Rename(oldFilePath, newFilePath, content, newDocumentUri, hostVersion);
+		MirroredDocumentRenameResult result = _documents.Rename(oldDocumentUri, newDocumentUri, content, hostVersion);
 
 		if (result.Directive is not { } renameRequest)
 			return null;
 
 		// The rename vacated the old identity; cancel an update queued behind this exclusive rename operation for it so
-		// the update cannot recreate a tracked record under the old path. Destination updates are deliberately
+		// the update cannot recreate a tracked record under the old URI. Destination updates are deliberately
 		// left queued: they were requested after the rename call and carry newer content for the new identity.
-		_scheduler.CancelLatestUpdate(oldFilePath);
+		_scheduler.CancelLatestUpdate(oldDocumentUri);
 
 		// The rename vacated the old identity and the destination identity may already have had a refresh in
-		// flight; cancel each so neither can re-store tokens or raise an update for a path this rename changed.
-		_signals.Invalidated(oldFilePath);
-		_signals.Invalidated(newFilePath);
+		// flight; cancel each so neither can re-store tokens or raise an update for a URI this rename changed.
+		_signals.Invalidated(oldDocumentUri);
+		_signals.Invalidated(newDocumentUri);
 
-		// A close deferred while a request lease kept the old path tracked follows the renamed document, so the
+		// A close deferred while a request lease kept the old URI tracked follows the renamed document, so the
 		// eventual request release still completes it.
-		_pendingCloses.Rename(oldFilePath, newFilePath);
+		_pendingCloses.Rename(oldDocumentUri, newDocumentUri);
 
 		if (!renameRequest.ReopenServerDocument)
 			return renameRequest;
@@ -143,7 +140,7 @@ internal sealed class DocumentRenameCoordinator
 		// the rename must follow.
 		if (!_client.IsReady)
 		{
-			_documents.InvalidateServerSynchronization(newFilePath);
+			_documents.InvalidateServerSynchronization(newDocumentUri);
 			return renameRequest;
 		}
 
@@ -166,9 +163,9 @@ internal sealed class DocumentRenameCoordinator
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
 			// A connection boundary or a disposal race invalidates the renamed document's server copy before the failure
-			// propagates, so the next synchronization opens it again under the new path.
+			// propagates, so the next synchronization opens it again under the new URI.
 			if (!_context.Disposal.IsDisposed)
-				TrackedSynchronization.Invalidate(_documents, _signals, newFilePath);
+				TrackedSynchronization.Invalidate(_documents, _signals, newDocumentUri);
 
 			throw;
 		}
@@ -182,7 +179,7 @@ internal sealed class DocumentRenameCoordinator
 	/// </summary>
 	/// <returns>
 	/// <see langword="true"/> when the server held the document open and the rename changed its content; otherwise, <see langword="false"/>.
-	/// A path-only rename carries its cached payloads along unchanged. A record the server did not hold open sends no open,
+	/// A rename that keeps the content carries its cached payloads along unchanged. A record the server did not hold open sends no open,
 	/// so it has nothing to refresh until a later synchronization opens it.
 	/// </returns>
 	private static bool ContentChangedByRename(DocumentRenameDirective renameRequest)

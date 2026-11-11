@@ -27,8 +27,8 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 						DocumentSymbolResponseParser.Parse(
 							response,
 							lineMap: document.LineMap,
-							normalizedFilePath: document.NormalizedFilePath,
-							pathComparison: context.Options.PathComparison,
+							requestDocumentUri: document.DocumentUri,
+							documentIdentity: context.Options.DocumentIdentity,
 							logger: context.Logger,
 							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 						),

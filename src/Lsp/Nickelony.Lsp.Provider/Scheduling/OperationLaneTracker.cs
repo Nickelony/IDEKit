@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Holds the serialized operation lane of each normalized document path and the one lane that every exclusive operation joins.</summary>
+/// <summary>Holds the serialized operation lane of each document and the one lane that every exclusive operation joins.</summary>
 /// <remarks>
 /// <para>
 /// A document lane exists while it holds a queued or running node: the first node to join creates it and the last node
@@ -12,10 +12,10 @@ namespace Nickelony.Lsp.Provider;
 /// The members that change a lane or the table require the caller to hold the scheduler's lock, except <see cref="Release"/>, which takes it itself.
 /// </para>
 /// </remarks>
-internal sealed class OperationLaneTracker(object syncRoot, LocalPathComparisonPolicy pathComparison)
+internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPolicy identity)
 {
-	private readonly Dictionary<string, OperationLane> _documentLanes = new(pathComparison.Comparer);
-	private readonly OperationLane _exclusiveLane = new(normalizedFilePath: null);
+	private readonly Dictionary<DocumentUri, OperationLane> _documentLanes = new(identity.Comparer);
+	private readonly OperationLane _exclusiveLane = new(documentUri: null);
 
 	/// <summary>The number of document lanes that hold a queued or running node.</summary>
 	/// <remarks>
@@ -31,36 +31,36 @@ internal sealed class OperationLaneTracker(object syncRoot, LocalPathComparisonP
 	}
 
 	/// <summary>Captures the lanes one operation node joins, creating the document lanes that do not exist yet.</summary>
-	/// <param name="normalizedFilePaths">The distinct normalized document paths whose lanes the node joins.</param>
+	/// <param name="documentUris">The distinct documents whose lanes the node joins.</param>
 	/// <param name="joinsExclusiveLane">Whether the node also joins the lane that every exclusive operation shares.</param>
 	/// <returns>The lanes the node joins, with the exclusive lane first when it is joined.</returns>
-	internal OperationLane[] Capture(string[] normalizedFilePaths, bool joinsExclusiveLane)
+	internal OperationLane[] Capture(DocumentUri[] documentUris, bool joinsExclusiveLane)
 	{
 		AssertLockHeld();
 
-		var lanes = new OperationLane[(joinsExclusiveLane ? 1 : 0) + normalizedFilePaths.Length];
+		var lanes = new OperationLane[(joinsExclusiveLane ? 1 : 0) + documentUris.Length];
 		int index = 0;
 
 		if (joinsExclusiveLane)
 			lanes[index++] = _exclusiveLane;
 
-		for (int i = 0; i < normalizedFilePaths.Length; i++)
-			lanes[index++] = GetOrCreate(normalizedFilePaths[i]);
+		for (int i = 0; i < documentUris.Length; i++)
+			lanes[index++] = GetOrCreate(documentUris[i]);
 
 		return lanes;
 	}
 
-	/// <summary>Returns the operation lane for the supplied normalized document path, creating it on first use.</summary>
-	/// <param name="normalizedFilePath">The normalized document path.</param>
-	/// <returns>The lane that owns the document path.</returns>
-	internal OperationLane GetOrCreate(string normalizedFilePath)
+	/// <summary>Returns the operation lane for the supplied document, creating it on first use.</summary>
+	/// <param name="documentUri">The document.</param>
+	/// <returns>The lane that owns the document.</returns>
+	internal OperationLane GetOrCreate(DocumentUri documentUri)
 	{
 		AssertLockHeld();
 
-		if (!_documentLanes.TryGetValue(normalizedFilePath, out OperationLane? lane))
+		if (!_documentLanes.TryGetValue(documentUri, out OperationLane? lane))
 		{
-			lane = new OperationLane(normalizedFilePath);
-			_documentLanes[normalizedFilePath] = lane;
+			lane = new OperationLane(documentUri);
+			_documentLanes[documentUri] = lane;
 		}
 
 		return lane;
@@ -111,18 +111,18 @@ internal sealed class OperationLaneTracker(object syncRoot, LocalPathComparisonP
 		}
 	}
 
-	/// <summary>Removes a document lane once it has fully drained and is still the registered lane of its path.</summary>
+	/// <summary>Removes a document lane once it has fully drained and is still the registered lane of its document.</summary>
 	/// <param name="lane">The lane to remove once it is idle.</param>
 	private void Prune(OperationLane lane)
 	{
 		if (
 			lane.IsIdle
-			&& lane._normalizedFilePath is { } normalizedFilePath
-			&& _documentLanes.TryGetValue(normalizedFilePath, out OperationLane? currentLane)
+			&& lane._documentUri is { } documentUri
+			&& _documentLanes.TryGetValue(documentUri, out OperationLane? currentLane)
 			&& ReferenceEquals(currentLane, lane)
 		)
 		{
-			_documentLanes.Remove(normalizedFilePath);
+			_documentLanes.Remove(documentUri);
 		}
 	}
 
@@ -145,11 +145,11 @@ internal sealed class OperationLaneTracker(object syncRoot, LocalPathComparisonP
 	}
 
 	/// <summary>Tracks the serialized operation lane of one key.</summary>
-	/// <param name="normalizedFilePath">The normalized document path this lane serializes, or <see langword="null"/> for the exclusive lane.</param>
-	internal sealed class OperationLane(string? normalizedFilePath)
+	/// <param name="documentUri">The document this lane serializes, or <see langword="null"/> for the exclusive lane.</param>
+	internal sealed class OperationLane(DocumentUri? documentUri)
 	{
-		/// <summary>The normalized document path this lane serializes, or <see langword="null"/> for the exclusive lane.</summary>
-		internal readonly string? _normalizedFilePath = normalizedFilePath;
+		/// <summary>The document this lane serializes, or <see langword="null"/> for the exclusive lane.</summary>
+		internal readonly DocumentUri? _documentUri = documentUri;
 
 		/// <summary>The tail node of the serialized lane, or <see langword="null"/> when the lane is idle.</summary>
 		internal LaneNode? _tail;

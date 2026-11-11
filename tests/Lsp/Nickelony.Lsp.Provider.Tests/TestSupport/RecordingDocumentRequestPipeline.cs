@@ -37,10 +37,7 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 	{
 		string filePath = documentUri.LocalPath ?? documentUri.ToString();
 
-		var document = new RequestedDocument(
-			LocalPath.TryNormalize(filePath, out string normalizedFilePath) ? normalizedFilePath : filePath,
-			documentText
-		);
+		var document = new RequestedDocument(documentUri, documentText);
 
 		TextPosition position = request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default;
 

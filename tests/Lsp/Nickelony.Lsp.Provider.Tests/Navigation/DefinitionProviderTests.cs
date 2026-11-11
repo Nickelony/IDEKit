@@ -59,7 +59,7 @@ public sealed class DefinitionProviderTests
 
 		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
 		{
-			PathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		// The server spells the path in another case, as LuaLS writes the drive letter, which is still the requested document.

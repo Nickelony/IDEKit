@@ -59,7 +59,7 @@ public sealed class DiagnosticsSourceTests
 		Assert.IsTrue(
 			DiagnosticsParser.TryParse(
 				parameters: Publish(filePath).Parameters,
-				normalizedFilePath: document.FilePath,
+				documentUri: document.DocumentUri,
 				Content,
 				documentVersion: document.Version,
 				policy: DiagnosticMappingPolicy.Default,

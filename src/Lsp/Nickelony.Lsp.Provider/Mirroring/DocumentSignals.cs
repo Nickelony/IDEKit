@@ -11,12 +11,12 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="Invalidated">
 /// Reacts to a document whose provider-side state moved on from what the work in flight was issued for, so a feature cancels that work.
 /// </param>
-/// <param name="Renamed">Reacts to a document that is renamed to a new path, so a feature announces the state it renamed with the document.</param>
+/// <param name="Renamed">Reacts to a document that is renamed to a new URI, so a feature announces the state it renamed with the document.</param>
 /// <remarks>
 /// The provider that composes the features decides the order in which they react inside each signal.
 /// </remarks>
 internal sealed record DocumentSignals(
 	Action<MirroredDocumentSnapshot, DocumentSynchronizationKind> Synchronized,
-	Action<string> Invalidated,
-	Action<string> Renamed
+	Action<DocumentUri> Invalidated,
+	Action<DocumentUri> Renamed
 );

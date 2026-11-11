@@ -21,7 +21,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 		LanguageServerFeatureProviderOptions options = providerOptions ?? LanguageServerFeatureProviderOptions.Default;
 
 		// Every collaborator that compares paths reads the same options, as the provider composition builds them.
-		Documents = new MirroredDocumentTracker(options);
+		Documents = new MirroredDocumentTracker(options.DocumentIdentity);
 		Scheduler = new DocumentOperationScheduler(options);
 		PendingCloses = new PendingCloseTracker(options);
 
@@ -77,14 +77,14 @@ internal sealed class SynchronizerTestHost : IDisposable
 		var signals = new DocumentSignals(
 			Synchronized: (document, kind) =>
 			{
-				Record($"synchronized:{Path.GetFileName(document.FilePath)}:v{document.Version}");
+				Record($"synchronized:{Path.GetFileName(document.DocumentUri.LocalPath)}:v{document.Version}");
 
 				lock (_syncRoot)
 					_synchronizedKinds.Add(kind);
 			},
 
-			Invalidated: filePath => Record($"invalidated:{Path.GetFileName(filePath)}"),
-			Renamed: filePath => Record($"moved:{Path.GetFileName(filePath)}")
+			Invalidated: documentUri => Record($"invalidated:{Path.GetFileName(documentUri.LocalPath)}"),
+			Renamed: documentUri => Record($"moved:{Path.GetFileName(documentUri.LocalPath)}")
 		);
 
 		var notificationSender = new DocumentNotificationSender(Context, languageId: static () => "test");

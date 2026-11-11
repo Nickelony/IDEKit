@@ -9,7 +9,7 @@ public sealed class DiagnosticsParserTests
 {
 	// The parser carries the path through to ParsedDiagnostics without normalizing it, so a plain literal
 	// is sufficient here.
-	private const string FilePath = "test.lua";
+	private static readonly DocumentUri s_document = TestDocumentUris.Of(TestPaths.Script("test.lua"));
 
 	[TestMethod]
 	public void TryParse_PreservesZeroWidthDiagnosticOnEmptyLine()
@@ -18,7 +18,7 @@ public sealed class DiagnosticsParserTests
 
 		bool parsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 1, startCharacter: 0, endLine: 1, endCharacter: 0),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -42,7 +42,7 @@ public sealed class DiagnosticsParserTests
 
 		bool parsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 1, startCharacter: 0, endLine: 1, endCharacter: 0),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -63,7 +63,7 @@ public sealed class DiagnosticsParserTests
 
 		bool parsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 0, startCharacter: 21, endLine: 0, endCharacter: 21),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -111,7 +111,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -155,7 +155,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -191,7 +191,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -233,7 +233,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -273,7 +273,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -313,7 +313,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -367,7 +367,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -405,7 +405,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -450,7 +450,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -486,7 +486,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -526,7 +526,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -554,7 +554,7 @@ public sealed class DiagnosticsParserTests
 		// its start position instead.
 		bool parsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 1, startCharacter: 0, endLine: 0, endCharacter: 5),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -601,7 +601,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -654,7 +654,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -702,7 +702,7 @@ public sealed class DiagnosticsParserTests
 				]
 			),
 
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: customPolicy,
@@ -724,7 +724,7 @@ public sealed class DiagnosticsParserTests
 
 		bool parsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 0, startCharacter: 6, endLine: 0, endCharacter: 11, version: 2),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -739,7 +739,7 @@ public sealed class DiagnosticsParserTests
 		// An unversioned payload stays acceptable for the same document version.
 		bool unknownVersionParsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 0, startCharacter: 6, endLine: 0, endCharacter: 11, version: 0),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -760,7 +760,7 @@ public sealed class DiagnosticsParserTests
 
 		bool parsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 0, startCharacter: 2, endLine: 0, endCharacter: 7),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,
@@ -781,7 +781,7 @@ public sealed class DiagnosticsParserTests
 
 		bool parsed = DiagnosticsParser.TryParse(
 			parameters: CreateDiagnostics(line: 0, startCharacter: 0, endLine: 0, endCharacter: 0),
-			normalizedFilePath: FilePath,
+			documentUri: s_document,
 			content,
 			documentVersion: 1,
 			policy: DiagnosticMappingPolicy.Default,

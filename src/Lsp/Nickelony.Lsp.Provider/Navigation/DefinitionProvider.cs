@@ -24,8 +24,8 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Prov
 				parseResponse: (response, document) =>
 					RequestedDocumentUriReplacer.Replace(
 						DefinitionResponseParser.Parse(response, context.Options.FileUriAuthority),
-						document.NormalizedFilePath,
-						context.Options.PathComparison
+						document.DocumentUri,
+						context.Options.DocumentIdentity.Comparer
 					),
 
 				fallbackValue: null,

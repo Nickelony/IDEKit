@@ -24,9 +24,9 @@ internal static class CodeActionResponseParser
 		CodeActionRequest request,
 		long connectionGeneration,
 		NegotiatedServerCapabilities capabilities,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger = null,
-		Func<string, int, long?>? hostVersionOf = null,
+		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null
 	)
@@ -42,7 +42,7 @@ internal static class CodeActionResponseParser
 			var offer = new CodeActionOffer(payload, DocumentUri: request.DocumentUri, DocumentText: request.DocumentText, connectionGeneration);
 
 			if (
-				ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority, maxLoggedTextCharacters) is not { } action
+				ParseAction(payload, offer, capabilities, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters) is not { } action
 			)
 			{
 				continue;
@@ -68,9 +68,9 @@ internal static class CodeActionResponseParser
 		CodeActionPayload resolved,
 		CodeActionOffer offer,
 		NegotiatedServerCapabilities capabilities,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger = null,
-		Func<string, int, long?>? hostVersionOf = null,
+		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null
 	)
@@ -82,7 +82,7 @@ internal static class CodeActionResponseParser
 			IsPreferred = resolved.IsPreferred ?? offer.Payload.IsPreferred,
 		};
 
-		CodeAction? action = ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority, maxLoggedTextCharacters);
+		CodeAction? action = ParseAction(payload, offer, capabilities, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters);
 
 		return action is { Edit: not null } or { Command: not null } ? action : null;
 	}
@@ -91,9 +91,9 @@ internal static class CodeActionResponseParser
 		CodeActionPayload payload,
 		CodeActionOffer offer,
 		NegotiatedServerCapabilities capabilities,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger,
-		Func<string, int, long?>? hostVersionOf,
+		Func<DocumentUri, int, long?>? hostVersionOf,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters
 	)
@@ -105,7 +105,7 @@ internal static class CodeActionResponseParser
 
 		if (payload.Edit is { } editPayload)
 		{
-			edit = WorkspaceEditParser.Parse(response: editPayload, pathComparison, logger, hostVersionOf, authority, maxLoggedTextCharacters);
+			edit = WorkspaceEditParser.Parse(response: editPayload, documentIdentity, logger, hostVersionOf, authority, maxLoggedTextCharacters);
 
 			if (edit is null)
 			{

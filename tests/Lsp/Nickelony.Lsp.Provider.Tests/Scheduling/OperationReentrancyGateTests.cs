@@ -4,8 +4,8 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class OperationReentrancyGateTests
 {
-	private static readonly string s_first = TestPaths.Script("first.test");
-	private static readonly string s_second = TestPaths.Script("second.test");
+	private static readonly DocumentUri s_first = DocumentUri.FromLocalPath(TestPaths.Script("first.test"));
+	private static readonly DocumentUri s_second = DocumentUri.FromLocalPath(TestPaths.Script("second.test"));
 
 	[TestMethod]
 	public void EnsureNotInside_OutsideAnOperation_DoesNothing()
@@ -112,7 +112,7 @@ public sealed class OperationReentrancyGateTests
 			.ConfigureAwait(false);
 
 		Assert.Contains($" for '{s_first}'", exception.Message);
-		Assert.DoesNotContain(s_second, exception.Message);
+		Assert.DoesNotContain(s_second.ToString(), exception.Message);
 	}
 
 	[TestMethod]

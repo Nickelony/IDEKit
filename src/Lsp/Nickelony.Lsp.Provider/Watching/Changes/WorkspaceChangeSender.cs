@@ -69,7 +69,7 @@ internal sealed class WorkspaceChangeSender
 			if (!shouldRefreshConfiguration)
 				shouldRefreshConfiguration = RequiresConfigurationRefresh(change.FilePath);
 
-			payloads.Add(new FileEventPayload(FileUriConversion.FromPath(change.FilePath), ProtocolFileChangeConversion.ToProtocol(change.Kind)));
+			payloads.Add(new FileEventPayload(DocumentUri.FromLocalPath(change.FilePath).ToString(), ProtocolFileChangeConversion.ToProtocol(change.Kind)));
 		}
 
 		try

@@ -35,7 +35,7 @@ internal sealed class DocumentRequestPipeline(
 			return request.FallbackValue;
 		}
 
-		if (!context.TryGetDocumentEntryPath(documentUri, "Request", out string? normalizedFilePath))
+		if (!context.AcceptsDocument(documentUri, "Request"))
 			return request.FallbackValue;
 
 		// Tracks the temporary request lease this request acquired, so the release below never consumes a
@@ -58,11 +58,10 @@ internal sealed class DocumentRequestPipeline(
 			if (
 				!await synchronizer
 					.SynchronizeForRequestAsync(
-						filePath: normalizedFilePath,
+						documentUri,
 						content: documentText,
 						requestLease,
-						cancellationToken,
-						documentUri
+						cancellationToken
 					)
 					.ConfigureAwait(false)
 			)
@@ -70,11 +69,11 @@ internal sealed class DocumentRequestPipeline(
 				return request.FallbackValue;
 			}
 
-			// Dispatch the request against the normalized document URI and classify the outcome instead of the
+			// Dispatch the request against the document URI and classify the outcome instead of the
 			// response value: a non-nullable struct response never compares equal to null, so a null check would
 			// silently parse a default value instead of returning the fallback value.
-			var document = new RequestedDocument(normalizedFilePath, documentText);
-			var textDocument = new TextDocumentIdentifier(FileUriConversion.FromPath(normalizedFilePath));
+			var document = new RequestedDocument(documentUri, documentText);
+			var textDocument = new TextDocumentIdentifier(documentUri.ToString());
 
 			// A document-scoped request has no offset and sends the default position, which its parameter builder ignores.
 			TextPosition position = request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default;
@@ -97,8 +96,8 @@ internal sealed class DocumentRequestPipeline(
 		finally
 		{
 			// Release only the lease this request actually acquired, and release it by identity: releasing
-			// unconditionally can consume a concurrent request's lease, while a path-keyed release would miss
-			// the record when its path is renamed while the request was in flight.
+			// unconditionally can consume a concurrent request's lease, while a URI-keyed release would miss
+			// the record when it is renamed while the request was in flight.
 			if (requestLease.IsAcquired)
 				await releaseRunner.ReleaseAsync(requestLease, cancellationToken).ConfigureAwait(false);
 		}

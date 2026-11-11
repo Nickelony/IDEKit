@@ -30,7 +30,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 	}
 
 	private static Task WaitForFinishedCallsAsync(SynchronizerTestHost fixture) =>
-		TestPolling.UntilAsync(() => fixture.Scheduler.ReservedCallPathCount == 0, s_waitTimeout, "The calls did not finish.");
+		TestPolling.UntilAsync(() => fixture.Scheduler.ReservedCallDocumentCount == 0, s_waitTimeout, "The calls did not finish.");
 
 	// An operation queued behind everything the document's lane holds runs only after the earlier operations finished.
 	private static Task WaitForTheLaneAsync(SynchronizerTestHost fixture, string filePath) =>
@@ -53,7 +53,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 		await WaitForFinishedCallsAsync(fixture);
 
 		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didClose"], client.GetSentMethodNames());
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(s_filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(s_filePath));
 	}
 
 	[TestMethod]
@@ -75,7 +75,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 
 		// The close superseded the update that still waited for the connection, so the update cannot recreate the record the close removed.
 		Assert.IsEmpty(client.GetSentMethodNames());
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(s_filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(s_filePath));
 	}
 
 	[TestMethod]
@@ -138,8 +138,8 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 		await WaitForFinishedCallsAsync(fixture);
 
 		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didClose", "textDocument/didOpen"], client.GetSentMethodNames());
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(s_filePath));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newFilePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(s_filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(newFilePath));
 	}
 
 	[TestMethod]
@@ -169,8 +169,8 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 
 		// The rename follows the open of its destination, so it finds the destination tracked and leaves both documents as they are.
 		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didOpen"], client.GetSentMethodNames());
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(s_filePath));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newFilePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(s_filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(newFilePath));
 	}
 
 	[TestMethod]
@@ -241,7 +241,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 		// The open ends with the fault, and the close behind it still runs and ends.
 		await WaitForFinishedCallsAsync(fixture);
 
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(s_filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(s_filePath));
 	}
 
 	[TestMethod]
@@ -295,7 +295,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 		await WaitForFinishedCallsAsync(fixture);
 
 		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didClose"], client.GetSentMethodNames());
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(s_filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(s_filePath));
 	}
 
 	[TestMethod]
@@ -360,6 +360,6 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 		await WaitForFinishedCallsAsync(fixture);
 
 		Assert.DoesNotContain("invalidated:a.lua", fixture.Signals);
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(s_filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(s_filePath));
 	}
 }

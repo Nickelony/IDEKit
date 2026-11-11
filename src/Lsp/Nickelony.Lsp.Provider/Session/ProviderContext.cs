@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
@@ -6,7 +5,7 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Carries what a provider's features and collaborators share: the client, the tracked documents, the disposal and the logger.</summary>
 /// <remarks>
 /// The provider builds one context and hands it to every feature, so a feature reads no field of the provider
-/// that composes it. The context also holds the helpers that several collaborators need identically: the path check at the document entry points,
+/// that composes it. The context also holds the helpers that several collaborators need identically: the document check at the entry points,
 /// the background-task observation and the log of a best-effort failure.
 /// </remarks>
 internal sealed class ProviderContext(
@@ -59,22 +58,17 @@ internal sealed class ProviderContext(
 	/// </returns>
 	internal string? CutServerText(string? text) => TextTruncator.Truncate(text, Options.ServerOutput.MaxLoggedTextCharacters);
 
-	/// <summary>
-	/// Reads the local file path of a caller-supplied document URI for one entry point, logging the rejection when it names no file.
-	/// </summary>
+	/// <summary>Determines whether a caller-supplied document URI is one the provider serves, logging the rejection when it is not.</summary>
 	/// <param name="documentUri">The caller-supplied document URI.</param>
 	/// <param name="operation">The operation description used in log text.</param>
-	/// <param name="normalizedFilePath">Receives the normalized path when the URI is a <c>file</c> URI.</param>
 	/// <returns><see langword="true"/> when the URI names a file; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Every public entry point converts its document here, so the provider past this boundary works on a normalized path and ignores a document
+	/// Every public entry point checks its document here, so the provider past this boundary works on the URI as it is and ignores a document
 	/// that is no file.
 	/// </remarks>
-	internal bool TryGetDocumentEntryPath(DocumentUri documentUri, string operation, [NotNullWhen(true)] out string? normalizedFilePath)
+	internal bool AcceptsDocument(DocumentUri documentUri, string operation)
 	{
-		normalizedFilePath = documentUri.LocalPath;
-
-		if (normalizedFilePath is not null)
+		if (documentUri.IsFile)
 			return true;
 
 		Logger.LogDebug(
@@ -120,13 +114,13 @@ internal sealed class ProviderContext(
 
 	/// <summary>Logs a best-effort notification failure at the level that <see cref="BackgroundFailurePolicy"/> gives it.</summary>
 	/// <param name="operation">The operation description used in log text.</param>
-	/// <param name="filePath">The document path the failed operation targeted.</param>
+	/// <param name="documentUri">The document the failed operation targeted.</param>
 	/// <param name="exception">The failure to log.</param>
-	internal void LogBestEffortFailure(string operation, string filePath, Exception exception)
+	internal void LogBestEffortFailure(string operation, DocumentUri documentUri, Exception exception)
 	{
 		if (BackgroundFailurePolicy.LevelOf(exception, Disposal) is not { } level)
 			return;
 
-		Logger.Log(level, exception, "{DisplayName} best-effort {Operation} failed for '{FilePath}'.", ProviderDisplayName, operation, filePath);
+		Logger.Log(level, exception, "{DisplayName} best-effort {Operation} failed for '{DocumentUri}'.", ProviderDisplayName, operation, documentUri);
 	}
 }

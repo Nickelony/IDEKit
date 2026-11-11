@@ -14,7 +14,7 @@ public sealed class CodeActionResponseParserTests
 			request: new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("test.lua")), "local a = 1", new TextRange(0, 0)),
 			connectionGeneration: 1,
 			capabilities: capabilities ?? NegotiatedServerCapabilities.None,
-			pathComparison: TestPaths.PathComparison
+			documentIdentity: TestPaths.Identity
 		);
 	}
 
@@ -60,7 +60,7 @@ public sealed class CodeActionResponseParserTests
 			request: new CodeActionRequest(TestDocumentUris.Of(targetPath), "local a = 1", new TextRange(0, 0)),
 			connectionGeneration: 1,
 			capabilities: NegotiatedServerCapabilities.None,
-			pathComparison: TestPaths.PathComparison,
+			documentIdentity: TestPaths.Identity,
 			hostVersionOf: tracker.GetHostVersion
 		);
 
@@ -423,7 +423,7 @@ public sealed class CodeActionResponseParserTests
 			resolved,
 			offer,
 			capabilities: s_resolvingServer,
-			pathComparison: TestPaths.PathComparison
+			documentIdentity: TestPaths.Identity
 		);
 
 		Assert.IsNotNull(action);
@@ -463,7 +463,7 @@ public sealed class CodeActionResponseParserTests
 			resolved,
 			offer: new CodeActionOffer(Payload: offered, DocumentUri: TestDocumentUris.Of(targetPath), DocumentText: "text", ConnectionGeneration: 1),
 			capabilities: s_resolvingServer,
-			pathComparison: TestPaths.PathComparison
+			documentIdentity: TestPaths.Identity
 		);
 
 		Assert.AreEqual("Add using", action?.Title);
@@ -482,7 +482,7 @@ public sealed class CodeActionResponseParserTests
 				resolved: offered,
 				offer,
 				capabilities: s_resolvingServer,
-				pathComparison: TestPaths.PathComparison
+				documentIdentity: TestPaths.Identity
 			)
 		);
 
@@ -493,7 +493,7 @@ public sealed class CodeActionResponseParserTests
 				resolved: clientSide,
 				offer,
 				capabilities: s_resolvingServer,
-				pathComparison: TestPaths.PathComparison
+				documentIdentity: TestPaths.Identity
 			)
 		);
 	}

@@ -19,7 +19,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 	private readonly TimeProvider _timeProvider;
 	private readonly TimeSpan _delay;
 	private readonly object _syncRoot = new();
-	private readonly Dictionary<string, HeldRefresh> _held;
+	private readonly Dictionary<DocumentUri, HeldRefresh> _held;
 
 	private bool _isDisposed;
 
@@ -31,7 +31,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		_startRefresh = startRefresh;
 		_timeProvider = context.TimeProvider;
 		_delay = context.Options.RefreshDebounceDelay;
-		_held = new Dictionary<string, HeldRefresh>(context.Options.PathComparison.Comparer);
+		_held = new Dictionary<DocumentUri, HeldRefresh>(context.Options.DocumentIdentity.Comparer);
 	}
 
 	/// <summary>The number of documents whose refresh is held, for tests that observe a pending or a dropped refresh.</summary>
@@ -64,20 +64,20 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 			if (_isDisposed)
 				return;
 
-			if (_held.TryGetValue(document.FilePath, out HeldRefresh? held) && held.Document.Version <= document.Version)
+			if (_held.TryGetValue(document.DocumentUri, out HeldRefresh? held) && held.Document.Version <= document.Version)
 				Release(held);
 		}
 
 		_startRefresh(document);
 	}
 
-	/// <summary>Drops the refresh held for one document path, if any.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	internal void Cancel(string filePath)
+	/// <summary>Drops the refresh held for one document, if any.</summary>
+	/// <param name="documentUri">The document.</param>
+	internal void Cancel(DocumentUri documentUri)
 	{
 		lock (_syncRoot)
 		{
-			if (_held.TryGetValue(filePath, out HeldRefresh? held))
+			if (_held.TryGetValue(documentUri, out HeldRefresh? held))
 				Release(held);
 		}
 	}
@@ -110,7 +110,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 
 			// The timer of a held refresh re-arms itself for the rest of the delay when it fires, so a change inside the delay
 			// only moves the deadline, and no timer is created or changed per keystroke.
-			if (_held.TryGetValue(document.FilePath, out HeldRefresh? held))
+			if (_held.TryGetValue(document.DocumentUri, out HeldRefresh? held))
 			{
 				held.Document = document;
 				held.LastChangeTimestamp = now;
@@ -149,7 +149,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 			document = due.Document;
 		}
 
-		if (_context.Disposal.IsDisposed || !_context.Documents.IsTrackedNormalized(document.FilePath))
+		if (_context.Disposal.IsDisposed || !_context.Documents.IsTracked(document.DocumentUri))
 			return;
 
 		try
@@ -159,7 +159,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		catch (Exception exception)
 		{
 			// The timer callback is the top of its thread, so a fault must not escape it.
-			_context.LogBestEffortFailure("held refresh", document.FilePath, exception);
+			_context.LogBestEffortFailure("held refresh", document.DocumentUri, exception);
 		}
 	}
 
@@ -172,7 +172,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 
 	private sealed class HeldRefresh(MirroredDocumentSnapshot document, long lastChangeTimestamp)
 	{
-		internal string Key { get; } = document.FilePath;
+		internal DocumentUri Key { get; } = document.DocumentUri;
 
 		internal MirroredDocumentSnapshot Document { get; set; } = document;
 

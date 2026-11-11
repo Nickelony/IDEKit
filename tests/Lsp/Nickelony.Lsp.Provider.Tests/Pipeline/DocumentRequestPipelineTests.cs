@@ -158,7 +158,7 @@ public sealed class DocumentRequestPipelineTests
 		);
 
 		Assert.IsNotNull(handed);
-		Assert.AreEqual(LocalPath.Normalize(s_filePath), handed.NormalizedFilePath);
+		Assert.AreEqual(DocumentUri.FromLocalPath(s_filePath).ToString(), handed.DocumentUri.ToString());
 		Assert.AreEqual(text.Length, handed.LineMap.TextLength);
 		Assert.AreEqual(2, handed.LineMap.LineCount);
 

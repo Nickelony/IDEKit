@@ -34,7 +34,8 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				logger: logger
+				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity },
+				logger
 			),
 
 			reportFailure
@@ -71,7 +72,8 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				logger: logger
+				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity },
+				logger
 			),
 
 			reportFailure

@@ -3,11 +3,11 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Holds the tracked document records by normalized path, orders them by access, and evicts the idle ones oldest first.</summary>
+/// <summary>Holds the tracked document records by document URI, orders them by access, and evicts the idle ones oldest first.</summary>
 /// <remarks>
 /// <para>
 /// The set is not thread-safe by itself: every member requires the caller to hold the tracker's lock, and a debug
-/// build asserts it. The key of an entry equals the path of its record, so removing a record by its own path always finds it.
+/// build asserts it. The key of an entry names the same document as its record, so removing a record by its own URI always finds it.
 /// </para>
 /// <para>
 /// Each access takes the next stamp of one counter, so a larger stamp always means a more recent access.
@@ -17,9 +17,10 @@ namespace Nickelony.Lsp.Provider;
 /// members and the count stays exact. A trim that finds the count within its limit reads no record.
 /// </para>
 /// </remarks>
-internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPolicy pathComparison)
+internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy identity)
 {
-	private readonly Dictionary<string, TrackedDocumentState> _documents = new(pathComparison.Comparer);
+	private readonly Dictionary<DocumentUri, TrackedDocumentState> _documents = new(identity.Comparer);
+	private readonly DocumentUriComparer _comparer = identity.Comparer;
 
 	private long _nextAccessStamp;
 	private int _idleCount;
@@ -35,48 +36,48 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	}
 
 	/// <summary>Looks up the record of a document.</summary>
-	/// <param name="normalizedFilePath">The normalized local file path of the document.</param>
+	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="state">Receives the record when the document is tracked.</param>
 	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>
-	internal bool TryGet(string normalizedFilePath, [NotNullWhen(true)] out TrackedDocumentState? state)
+	internal bool TryGet(DocumentUri documentUri, [NotNullWhen(true)] out TrackedDocumentState? state)
 	{
 		AssertLockHeld();
-		return _documents.TryGetValue(normalizedFilePath, out state);
+		return _documents.TryGetValue(documentUri, out state);
 	}
 
 	/// <summary>Indicates whether a document is tracked.</summary>
-	/// <param name="normalizedFilePath">The normalized local file path of the document.</param>
+	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>
-	internal bool Contains(string normalizedFilePath)
+	internal bool Contains(DocumentUri documentUri)
 	{
 		AssertLockHeld();
-		return _documents.ContainsKey(normalizedFilePath);
+		return _documents.ContainsKey(documentUri);
 	}
 
-	/// <summary>Tracks a record under a path, replacing the record that the path held.</summary>
-	/// <param name="normalizedFilePath">The normalized local file path of the document, which equals the path of <paramref name="state"/>.</param>
+	/// <summary>Tracks a record under a URI, replacing the record that the URI held.</summary>
+	/// <param name="documentUri">The URI of the document, which names the same document as <paramref name="state"/>.</param>
 	/// <param name="state">The record to track.</param>
-	internal void Set(string normalizedFilePath, TrackedDocumentState state)
+	internal void Set(DocumentUri documentUri, TrackedDocumentState state)
 	{
 		AssertLockHeld();
 
-		if (_documents.TryGetValue(normalizedFilePath, out TrackedDocumentState? replaced) && replaced.Leases.IsIdle)
+		if (_documents.TryGetValue(documentUri, out TrackedDocumentState? replaced) && replaced.Leases.IsIdle)
 			_idleCount--;
 
-		_documents[normalizedFilePath] = state;
+		_documents[documentUri] = state;
 
 		if (state.Leases.IsIdle)
 			_idleCount++;
 	}
 
 	/// <summary>Stops tracking a document.</summary>
-	/// <param name="normalizedFilePath">The normalized local file path of the document.</param>
+	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns><see langword="true"/> when the document was tracked; otherwise, <see langword="false"/>.</returns>
-	internal bool Remove(string normalizedFilePath)
+	internal bool Remove(DocumentUri documentUri)
 	{
 		AssertLockHeld();
 
-		if (!_documents.Remove(normalizedFilePath, out TrackedDocumentState? removed))
+		if (!_documents.Remove(documentUri, out TrackedDocumentState? removed))
 			return false;
 
 		if (removed.Leases.IsIdle)
@@ -109,11 +110,11 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 		return ++_nextAccessStamp;
 	}
 
-	/// <summary>Returns snapshots of the records that are open on the server, ordered by file path.</summary>
-	/// <returns>The open-document snapshots in ascending ordinal file-path order.</returns>
+	/// <summary>Returns snapshots of the records that are open on the server, ordered by document.</summary>
+	/// <returns>The open-document snapshots in the order of the comparer of the document identity.</returns>
 	/// <remarks>
-	/// The result is a fresh list of freshly created snapshots, sorted by path for a deterministic fan-out order; a caller can neither observe
-	/// nor mutate the set through it.
+	/// The result is a fresh list of freshly created snapshots, sorted by the comparer of the document identity for a deterministic fan-out order;
+	/// a caller can neither observe nor mutate the set through it.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> GetOpenSnapshots()
 	{
@@ -127,7 +128,7 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 				documents.Add(state.CreateSnapshot());
 		}
 
-		documents.Sort(static (left, right) => string.CompareOrdinal(left.FilePath, right.FilePath));
+		documents.Sort((left, right) => _comparer.Compare(left.DocumentUri, right.DocumentUri));
 		return documents;
 	}
 
@@ -162,7 +163,7 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 		for (int i = 0; i < removeCount; i++)
 		{
 			TrackedDocumentState state = candidates[i];
-			Remove(state.FilePath);
+			Remove(state.DocumentUri);
 
 			if (state.IsOpen)
 				documentsToClose.Add(state.CreateSnapshot());

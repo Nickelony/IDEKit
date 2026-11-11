@@ -40,7 +40,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		Assert.AreSequenceEqual(["synchronized:a.lua:v1"], fixture.Signals);
 		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -211,7 +211,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didClose", 1, s_waitTimeout));
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "invalidated:a.lua"));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -228,7 +228,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 		Assert.IsEmpty(client.GetSentMethodNames());
 		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -265,7 +265,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "invalidated:a.lua"));
 		Assert.IsEmpty(client.GetSentMethodNames());
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -311,8 +311,8 @@ public sealed class MirroredDocumentSynchronizerTests
 		string[] afterOpen = [.. fixture.Signals.SkipWhile(signal => signal != "invalidated:old.lua")];
 
 		Assert.AreSequenceEqual(["invalidated:old.lua", "invalidated:new.lua", "moved:new.lua"], afterOpen);
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(oldPath));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newPath));
+		Assert.IsFalse(fixture.Documents.IsTracked(oldPath));
+		Assert.IsTrue(fixture.Documents.IsTracked(newPath));
 	}
 
 	[TestMethod]
@@ -327,7 +327,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		// The failed-start open commits the record locally; that is the barrier that proves the open ran.
 		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTrackedNormalized(filePath),
+			() => fixture.Documents.IsTracked(filePath),
 			s_waitTimeout,
 			"The failed-startup open was never recorded."
 		);
@@ -347,7 +347,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		fixture.Synchronizer.Open(filePath, "local a = 1");
 
 		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTrackedNormalized(filePath) && fixture.Context.PendingBackgroundTaskCount == 0,
+			() => fixture.Documents.IsTracked(filePath) && fixture.Context.PendingBackgroundTaskCount == 0,
 			s_waitTimeout,
 			"The failed-startup open never settled."
 		);
@@ -367,7 +367,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		fixture.Synchronizer.Open(filePath, "local a = 1");
 
 		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTrackedNormalized(filePath) && fixture.Context.PendingBackgroundTaskCount == 0,
+			() => fixture.Documents.IsTracked(filePath) && fixture.Context.PendingBackgroundTaskCount == 0,
 			s_waitTimeout,
 			"The failed-startup open never settled."
 		);
@@ -397,7 +397,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		fixture.Synchronizer.Open(filePath, "local a = 1");
 
 		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTrackedNormalized(filePath),
+			() => fixture.Documents.IsTracked(filePath),
 			s_waitTimeout,
 			"The failed-startup open was never recorded."
 		);
@@ -452,7 +452,7 @@ public sealed class MirroredDocumentSynchronizerTests
 			await retryAtTheLock.Task.WaitAsync(s_waitTimeout);
 
 			// The commit was skipped instead of waiting for the lock: no record exists and nothing was sent.
-			Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+			Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 			Assert.IsEmpty(client.GetSentMethodNames());
 		}
 		finally
@@ -517,7 +517,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		// The skipped open still records itself once the failed starts settle, so the next start replays it.
 		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTrackedNormalized(filePath),
+			() => fixture.Documents.IsTracked(filePath),
 			s_waitTimeout,
 			"The skipped open was dropped instead of recorded."
 		);
@@ -724,7 +724,7 @@ public sealed class MirroredDocumentSynchronizerTests
 			)
 		);
 
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 }

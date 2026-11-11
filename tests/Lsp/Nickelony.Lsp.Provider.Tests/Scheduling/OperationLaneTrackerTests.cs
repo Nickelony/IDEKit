@@ -4,19 +4,19 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class OperationLaneTrackerTests
 {
-	private static readonly string s_first = TestPaths.Script("first.test");
-	private static readonly string s_second = TestPaths.Script("second.test");
+	private static readonly DocumentUri s_first = DocumentUri.FromLocalPath(TestPaths.Script("first.test"));
+	private static readonly DocumentUri s_second = DocumentUri.FromLocalPath(TestPaths.Script("second.test"));
 
 	private sealed class TestHost
 	{
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null) =>
-			Tracker = new OperationLaneTracker(SyncRoot, pathComparison ?? LocalPathComparisonPolicy.CaseSensitive);
+			Tracker = new OperationLaneTracker(SyncRoot, new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive });
 
 		internal object SyncRoot { get; } = new();
 
 		internal OperationLaneTracker Tracker { get; }
 
-		internal OperationLaneTracker.OperationLane[] Capture(string[] paths, bool joinsExclusiveLane = false)
+		internal OperationLaneTracker.OperationLane[] Capture(DocumentUri[] paths, bool joinsExclusiveLane = false)
 		{
 			lock (SyncRoot)
 				return Tracker.Capture(paths, joinsExclusiveLane);
@@ -52,8 +52,8 @@ public sealed class OperationLaneTrackerTests
 		Assert.HasCount(2, firstCapture);
 		Assert.AreNotSame(firstCapture[0], firstCapture[1]);
 		Assert.AreSame(firstCapture[0], secondCapture[0]);
-		Assert.AreEqual(s_first, firstCapture[0]._normalizedFilePath);
-		Assert.AreEqual(s_second, firstCapture[1]._normalizedFilePath);
+		Assert.AreEqual(s_first, firstCapture[0]._documentUri);
+		Assert.AreEqual(s_second, firstCapture[1]._documentUri);
 		Assert.AreEqual(2, fixture.Tracker.DocumentLaneCount);
 	}
 
@@ -63,8 +63,8 @@ public sealed class OperationLaneTrackerTests
 		var insensitive = new TestHost(LocalPathComparisonPolicy.CaseInsensitive);
 		var sensitive = new TestHost(LocalPathComparisonPolicy.CaseSensitive);
 
-		string lower = TestPaths.Script("case.test");
-		string upper = TestPaths.Script("CASE.test");
+		DocumentUri lower = DocumentUri.FromLocalPath(TestPaths.Script("case.test"));
+		DocumentUri upper = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
 
 		Assert.AreSame(insensitive.Capture([lower])[0], insensitive.Capture([upper])[0]);
 		Assert.AreNotSame(sensitive.Capture([lower])[0], sensitive.Capture([upper])[0]);
@@ -80,10 +80,10 @@ public sealed class OperationLaneTrackerTests
 		OperationLaneTracker.OperationLane[] plain = fixture.Capture([s_first], joinsExclusiveLane: false);
 
 		Assert.HasCount(3, exclusive);
-		Assert.IsNull(exclusive[0]._normalizedFilePath);
+		Assert.IsNull(exclusive[0]._documentUri);
 		Assert.AreSame(exclusive[0], again[0]);
 		Assert.HasCount(1, plain);
-		Assert.AreEqual(s_first, plain[0]._normalizedFilePath);
+		Assert.AreEqual(s_first, plain[0]._documentUri);
 	}
 
 	[TestMethod]

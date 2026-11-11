@@ -60,8 +60,8 @@ public sealed class DocumentRenameCoordinatorTests
 			"The old identity closes before the new one opens."
 		);
 
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(oldPath));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newPath));
+		Assert.IsFalse(fixture.Documents.IsTracked(oldPath));
+		Assert.IsTrue(fixture.Documents.IsTracked(newPath));
 	}
 
 	[TestMethod]
@@ -86,8 +86,8 @@ public sealed class DocumentRenameCoordinatorTests
 		);
 
 		Assert.IsEmpty(client.GetSentMethodNames());
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(oldPath));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newPath));
+		Assert.IsFalse(fixture.Documents.IsTracked(oldPath));
+		Assert.IsTrue(fixture.Documents.IsTracked(newPath));
 	}
 
 	[TestMethod]
@@ -158,7 +158,7 @@ public sealed class DocumentRenameCoordinatorTests
 
 		Assert.AreEqual(0, fixture.Client.GetSentMethodNames().Count(name => name == "textDocument/didClose"));
 		Assert.ContainsSingle(name => name == "textDocument/didOpen", fixture.Client.GetSentMethodNames());
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newPath));
+		Assert.IsTrue(fixture.Documents.IsTracked(newPath));
 	}
 
 	[TestMethod]
@@ -186,7 +186,7 @@ public sealed class DocumentRenameCoordinatorTests
 			"The failed send invalidates the new identity once more."
 		);
 
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(TestPaths.Script("new.lua")));
+		Assert.IsTrue(fixture.Documents.IsTracked(TestPaths.Script("new.lua")));
 	}
 
 	[TestMethod]
@@ -224,7 +224,7 @@ public sealed class DocumentRenameCoordinatorTests
 		Assert.IsTrue(await renameTask.WaitAsync(s_waitTimeout, TestContext.CancellationToken));
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(oldPath), "A stale update must not recreate the vacated path.");
+		Assert.IsFalse(fixture.Documents.IsTracked(oldPath), "A stale update must not recreate the vacated path.");
 	}
 
 	[TestMethod]

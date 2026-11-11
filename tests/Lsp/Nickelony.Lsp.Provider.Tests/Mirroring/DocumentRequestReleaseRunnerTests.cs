@@ -68,7 +68,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		Assert.Contains("invalidated:a.lua", fixture.Signals);
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
 		Assert.IsFalse(fixture.PendingCloses.IsPending(filePath));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -88,13 +88,13 @@ public sealed class DocumentRequestReleaseRunnerTests
 		// The second request still uses the document, so the close stays pending and nothing reaches the server.
 		Assert.IsTrue(fixture.PendingCloses.IsPending(filePath));
 		Assert.AreEqual(0, CountSent(fixture.Client, DidClose));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(filePath));
 
 		await fixture.ReleaseRunner.ReleaseAsync(secondLease, CancellationToken.None);
 
 		Assert.IsFalse(fixture.PendingCloses.IsPending(filePath));
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -134,7 +134,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		await fixture.ReleaseRunner.ReleaseAsync(laterLease, CancellationToken.None);
 
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -161,7 +161,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		);
 
 		Assert.DoesNotContain(static log => log.Contains("request-document release", StringComparison.Ordinal), logger.Logs);
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -182,7 +182,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		);
 
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -202,7 +202,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		await fixture.ReleaseRunner.ReleaseAsync(requestLease, CancellationToken.None);
 
 		Assert.AreEqual(0, CountSent(fixture.Client, DidClose));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -229,7 +229,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		Assert.AreEqual(FileUriConversion.FromPath(newPath), lastClose.GetProperty("uri").GetString());
 		Assert.IsFalse(fixture.PendingCloses.IsPending(newPath));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(newPath));
+		Assert.IsFalse(fixture.Documents.IsTracked(newPath));
 	}
 
 	[TestMethod]
@@ -245,7 +245,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		// The host still holds the document open, so only a close the host asked for may complete at the release.
 		Assert.AreEqual(0, CountSent(fixture.Client, DidClose));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(filePath));
 		Assert.DoesNotContain("invalidated:a.lua", fixture.Signals);
 	}
 
@@ -278,7 +278,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		Assert.AreEqual(FileUriConversion.FromPath(newPath), lastClose.GetProperty("uri").GetString());
 		Assert.IsFalse(fixture.PendingCloses.IsPending(newPath));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(newPath));
+		Assert.IsFalse(fixture.Documents.IsTracked(newPath));
 	}
 
 	[TestMethod]
@@ -367,7 +367,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		// The record ended at the last path of the route, so a release that stopped following earlier leaves the marker and the record at the
 		// path where it stopped.
 		Assert.IsFalse(route.Any(fixture.PendingCloses.IsPending), "A close is still pending on a path the record moved through.");
-		Assert.IsFalse(route.Any(fixture.Documents.IsTrackedNormalized), "The record is still tracked on a path it moved through.");
+		Assert.IsFalse(route.Any(fixture.Documents.IsTracked), "The record is still tracked on a path it moved through.");
 		Assert.Contains($"invalidated:{Path.GetFileName(route[^1])}", fixture.Signals);
 	}
 
@@ -387,7 +387,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		Assert.AreEqual(0, CountSent(fixture.Client, DidClose));
 		Assert.Contains("invalidated:a.lua", fixture.Signals);
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -408,7 +408,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		// A canceled caller must not leave a request-only record pinned, so the release and the close it deferred still run.
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -427,7 +427,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 		fixture.Client.SendNotificationHandler = (method, _, _) =>
 		{
 			if (method == DidClose)
-				trackedWhenClosed = fixture.Documents.IsTrackedNormalized(filePath);
+				trackedWhenClosed = fixture.Documents.IsTracked(filePath);
 
 			return Task.CompletedTask;
 		};
@@ -463,7 +463,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
 		Assert.AreEqual(FileUriConversion.FromPath(olderPath), close.GetProperty("uri").GetString());
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(olderPath));
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newerPath));
+		Assert.IsFalse(fixture.Documents.IsTracked(olderPath));
+		Assert.IsTrue(fixture.Documents.IsTracked(newerPath));
 	}
 }

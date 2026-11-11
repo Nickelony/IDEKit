@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Tracks, for each normalized document path, the newest latest-only update and the update that is running, and cancels the running one on request.
+/// Tracks, for each document, the newest latest-only update and the update that is running, and cancels the running one on request.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,25 +17,25 @@ namespace Nickelony.Lsp.Provider;
 /// is locked.
 /// </para>
 /// </remarks>
-internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPolicy pathComparison)
+internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolicy identity)
 {
-	private readonly Dictionary<string, Entry> _entries = new(pathComparison.Comparer);
+	private readonly Dictionary<DocumentUri, Entry> _entries = new(identity.Comparer);
 
-	/// <summary>Registers a new newest update for a document path, which supersedes the one registered before it.</summary>
-	/// <param name="normalizedFilePath">The normalized document path.</param>
+	/// <summary>Registers a new newest update for a document, which supersedes the one registered before it.</summary>
+	/// <param name="documentUri">The document.</param>
 	/// <returns>The registration of the new update.</returns>
 	/// <remarks>
 	/// The caller must hold the scheduler's lock and queue the update's node on the document's lane in the same critical section, so a lane
 	/// never drains while one of its updates is registered.
 	/// </remarks>
-	internal UpdateHandle Register(string normalizedFilePath)
+	internal UpdateHandle Register(DocumentUri documentUri)
 	{
 		AssertLockHeld();
 
-		if (!_entries.TryGetValue(normalizedFilePath, out Entry? entry))
+		if (!_entries.TryGetValue(documentUri, out Entry? entry))
 		{
 			entry = new Entry();
-			_entries[normalizedFilePath] = entry;
+			_entries[documentUri] = entry;
 		}
 
 		var registration = new UpdateHandle();
@@ -44,35 +44,35 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 		return registration;
 	}
 
-	/// <summary>Marks an update as running when it is still the newest registration for its document path.</summary>
+	/// <summary>Marks an update as running when it is still the newest registration for its document.</summary>
 	/// <returns>The cancellation source of the running update, or <see langword="null"/> when the update may not run.</returns>
 	/// <remarks>
 	/// The caller must hold the scheduler's lock. A superseded registration must not run even when its pending start races
 	/// the enqueue that replaced it. The running registration stays tracked so a cancellation can reach an update that a superseding enqueue removed
 	/// from the newest registration while it kept running.
 	/// </remarks>
-	internal CancellationTokenSource? Start(string normalizedFilePath, UpdateHandle registration)
+	internal CancellationTokenSource? Start(DocumentUri documentUri, UpdateHandle registration)
 	{
 		AssertLockHeld();
 
-		if (!_entries.TryGetValue(normalizedFilePath, out Entry? entry) || !ReferenceEquals(entry.Newest, registration))
+		if (!_entries.TryGetValue(documentUri, out Entry? entry) || !ReferenceEquals(entry.Newest, registration))
 			return null;
 
 		entry.Running = registration;
 		return registration.Start();
 	}
 
-	/// <summary>Forgets a settled update, and the document path once no registration remains.</summary>
-	/// <param name="normalizedFilePath">The normalized document path.</param>
+	/// <summary>Forgets a settled update, and the document once no registration remains.</summary>
+	/// <param name="documentUri">The document.</param>
 	/// <param name="registration">The registration of the settled update.</param>
 	/// <remarks>
 	/// The caller must hold the scheduler's lock, clear the lane tail in the same critical section, and dispose the registration afterwards.
 	/// </remarks>
-	internal void Complete(string normalizedFilePath, UpdateHandle registration)
+	internal void Complete(DocumentUri documentUri, UpdateHandle registration)
 	{
 		AssertLockHeld();
 
-		if (!_entries.TryGetValue(normalizedFilePath, out Entry? entry))
+		if (!_entries.TryGetValue(documentUri, out Entry? entry))
 			return;
 
 		if (ReferenceEquals(entry.Newest, registration))
@@ -81,28 +81,28 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 		if (ReferenceEquals(entry.Running, registration))
 			entry.Running = null;
 
-		RemoveIfEmpty(normalizedFilePath, entry);
+		RemoveIfEmpty(documentUri, entry);
 	}
 
-	/// <summary>Cancels the running update of a document path and stops its pending update from starting.</summary>
-	/// <param name="normalizedFilePath">The normalized document path.</param>
+	/// <summary>Cancels the running update of a document and stops its pending update from starting.</summary>
+	/// <param name="documentUri">The document.</param>
 	/// <remarks>
 	/// A pending update is skipped and settles without running its delegate, because the cancellation clears the registration. The running update
 	/// is canceled even when a newer update superseded it, so an enqueue cannot hide it from this call.
 	/// </remarks>
-	internal void Cancel(string normalizedFilePath)
+	internal void Cancel(DocumentUri documentUri)
 	{
 		UpdateHandle? running;
 
 		lock (syncRoot)
 		{
-			if (!_entries.TryGetValue(normalizedFilePath, out Entry? entry))
+			if (!_entries.TryGetValue(documentUri, out Entry? entry))
 				return;
 
 			running = entry.Running;
 			entry.Newest = null;
 
-			RemoveIfEmpty(normalizedFilePath, entry);
+			RemoveIfEmpty(documentUri, entry);
 		}
 
 		running?.Cancel();
@@ -115,14 +115,14 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 
 		lock (syncRoot)
 		{
-			foreach ((string normalizedFilePath, Entry entry) in _entries)
+			foreach ((DocumentUri documentUri, Entry entry) in _entries)
 			{
 				if (entry.Running is { } registration)
 					running.Add(registration);
 
 				entry.Newest = null;
 
-				RemoveIfEmpty(normalizedFilePath, entry);
+				RemoveIfEmpty(documentUri, entry);
 			}
 		}
 
@@ -130,22 +130,22 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 			running[i].Cancel();
 	}
 
-	/// <summary>Removes the entry of a document path once it holds neither a newest nor a running registration.</summary>
-	/// <param name="normalizedFilePath">The normalized document path.</param>
-	/// <param name="entry">The entry of the path.</param>
+	/// <summary>Removes the entry of a document once it holds neither a newest nor a running registration.</summary>
+	/// <param name="documentUri">The document.</param>
+	/// <param name="entry">The entry of the document.</param>
 	/// <remarks>
 	/// The caller must hold the scheduler's lock.
 	/// </remarks>
-	private void RemoveIfEmpty(string normalizedFilePath, Entry entry)
+	private void RemoveIfEmpty(DocumentUri documentUri, Entry entry)
 	{
 		if (entry.Newest is null && entry.Running is null)
-			_entries.Remove(normalizedFilePath);
+			_entries.Remove(documentUri);
 	}
 
 	[Conditional("DEBUG")]
 	private void AssertLockHeld() => Debug.Assert(Monitor.IsEntered(syncRoot), "The scheduler lock must be held.");
 
-	/// <summary>The newest and the running update of one document path.</summary>
+	/// <summary>The newest and the running update of one document.</summary>
 	private sealed class Entry
 	{
 		/// <summary>The handle of the newest update, if any.</summary>

@@ -5,14 +5,19 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class RequestedDocumentUriReplacerTests
 {
-	private static readonly DocumentUri RequestDocumentUri = TestDocumentUris.Of("request-document-id");
-
 	private static readonly string s_requestPath = TestPaths.Script("requested.lua");
+
+	// A second instance of the document that the locations name, so a rewritten location is told from an untouched one by its instance.
+	private static readonly DocumentUri RequestDocumentUri = DocumentUri.FromLocalPath(s_requestPath);
+
 	private static readonly string s_otherPath = TestPaths.Script("other.lua");
 	private static readonly string s_requestPathInOtherCase = s_requestPath.ToUpperInvariant();
 
-	private static readonly LocalPathComparisonPolicy s_sensitive = LocalPathComparisonPolicy.CaseSensitive;
-	private static readonly LocalPathComparisonPolicy s_insensitive = LocalPathComparisonPolicy.CaseInsensitive;
+	private static readonly DocumentUriComparer s_sensitive = ComparerOf(LocalPathComparisonPolicy.CaseSensitive);
+	private static readonly DocumentUriComparer s_insensitive = ComparerOf(LocalPathComparisonPolicy.CaseInsensitive);
+
+	private static DocumentUriComparer ComparerOf(LocalPathComparisonPolicy comparison) =>
+		new DocumentIdentityPolicy { FileDefault = comparison }.Comparer;
 
 	private static TextPositionRange RangeOf(int line, int start, int end) => new(new TextPosition(line, start), new TextPosition(line, end));
 
@@ -21,13 +26,13 @@ public sealed class RequestedDocumentUriReplacerTests
 
 	[TestMethod]
 	public void Replace_ForANullDefinition_ReturnsNull() =>
-		Assert.IsNull(RequestedDocumentUriReplacer.Replace((DefinitionLocation?)null, s_requestPath, s_sensitive));
+		Assert.IsNull(RequestedDocumentUriReplacer.Replace((DefinitionLocation?)null, RequestDocumentUri, s_sensitive));
 
 	[TestMethod]
 	public void Replace_ForADefinitionWithoutADocument_ReturnsItUnchanged()
 	{
 		var location = new DefinitionLocation(RangeOf(2, 0, 5), documentUri: null, selectionRange: RangeOf(2, 1, 4));
-		Assert.AreSame(location, RequestedDocumentUriReplacer.Replace(location, s_requestPath, s_sensitive));
+		Assert.AreSame(location, RequestedDocumentUriReplacer.Replace(location, RequestDocumentUri, s_sensitive));
 	}
 
 	[TestMethod]
@@ -35,7 +40,7 @@ public sealed class RequestedDocumentUriReplacerTests
 	{
 		var location = new DefinitionLocation(RangeOf(2, 0, 5), TestDocumentUris.Of(s_requestPath), selectionRange: RangeOf(2, 1, 4));
 
-		DefinitionLocation? replaced = RequestedDocumentUriReplacer.Replace(location, s_requestPath, s_sensitive);
+		DefinitionLocation? replaced = RequestedDocumentUriReplacer.Replace(location, RequestDocumentUri, s_sensitive);
 
 		Assert.IsNotNull(replaced);
 		Assert.IsNull(replaced.DocumentUri);
@@ -47,17 +52,17 @@ public sealed class RequestedDocumentUriReplacerTests
 	public void Replace_ForADefinitionInAnotherDocument_ReturnsItUnchanged()
 	{
 		var location = new DefinitionLocation(RangeOf(2, 0, 5), TestDocumentUris.Of(s_otherPath));
-		Assert.AreSame(location, RequestedDocumentUriReplacer.Replace(location, s_requestPath, s_sensitive));
+		Assert.AreSame(location, RequestedDocumentUriReplacer.Replace(location, RequestDocumentUri, s_sensitive));
 	}
 
 	[TestMethod]
 	[DataRow(true, true)]
 	[DataRow(false, false)]
-	public void Replace_ForADefinitionThatDiffersOnlyByCase_FollowsThePathComparison(bool ignoreCase, bool expectedRequested)
+	public void Replace_ForADefinitionThatDiffersOnlyByCase_FollowsTheDocumentIdentity(bool ignoreCase, bool expectedRequested)
 	{
 		var location = new DefinitionLocation(RangeOf(2, 0, 5), TestDocumentUris.Of(s_requestPathInOtherCase));
 
-		DefinitionLocation? replaced = RequestedDocumentUriReplacer.Replace(location, s_requestPath, new LocalPathComparisonPolicy(ignoreCase));
+		DefinitionLocation? replaced = RequestedDocumentUriReplacer.Replace(location, RequestDocumentUri, ComparerOf(new LocalPathComparisonPolicy(ignoreCase)));
 
 		Assert.AreEqual(expectedRequested, replaced!.DocumentUri is null);
 	}
@@ -75,8 +80,7 @@ public sealed class RequestedDocumentUriReplacerTests
 		IReadOnlyList<ReferenceLocation> replaced = RequestedDocumentUriReplacer.Replace(
 			locations,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: s_sensitive
+			comparer: s_sensitive
 		);
 
 		Assert.HasCount(3, replaced);
@@ -91,22 +95,21 @@ public sealed class RequestedDocumentUriReplacerTests
 	public void Replace_ForNoReferences_ReturnsAnEmptyList()
 	{
 		Assert.IsEmpty(
-			RequestedDocumentUriReplacer.Replace(locations: [], RequestDocumentUri, requestFilePath: s_requestPath, pathComparison: s_sensitive)
+			RequestedDocumentUriReplacer.Replace(locations: [], RequestDocumentUri, comparer: s_sensitive)
 		);
 	}
 
 	[TestMethod]
 	[DataRow(true, true)]
 	[DataRow(false, false)]
-	public void Replace_ForAReferenceThatDiffersOnlyByCase_FollowsThePathComparison(bool ignoreCase, bool expectedRewritten)
+	public void Replace_ForAReferenceThatDiffersOnlyByCase_FollowsTheDocumentIdentity(bool ignoreCase, bool expectedRewritten)
 	{
 		ReferenceLocation[] locations = [new(TestDocumentUris.Of(s_requestPathInOtherCase), RangeOf(1, 0, 2))];
 
 		IReadOnlyList<ReferenceLocation> replaced = RequestedDocumentUriReplacer.Replace(
 			locations,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: new LocalPathComparisonPolicy(ignoreCase)
+			comparer: ComparerOf(new LocalPathComparisonPolicy(ignoreCase))
 		);
 
 		Assert.AreSame(expectedRewritten ? RequestDocumentUri : TestDocumentUris.Of(s_requestPathInOtherCase), replaced.Single().DocumentUri);
@@ -119,8 +122,7 @@ public sealed class RequestedDocumentUriReplacerTests
 			RequestedDocumentUriReplacer.Replace(
 				edit: (WorkspaceEdit?)null,
 				RequestDocumentUri,
-				requestFilePath: s_requestPath,
-				pathComparison: s_sensitive
+				comparer: s_sensitive
 			)
 		);
 	}
@@ -136,8 +138,7 @@ public sealed class RequestedDocumentUriReplacerTests
 		WorkspaceEdit? replaced = RequestedDocumentUriReplacer.Replace(
 			edit,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: s_sensitive
+			comparer: s_sensitive
 		);
 
 		Assert.IsNotNull(replaced);
@@ -156,30 +157,27 @@ public sealed class RequestedDocumentUriReplacerTests
 		WorkspaceEdit? replaced = RequestedDocumentUriReplacer.Replace(
 			edit,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: s_sensitive
+			comparer: s_sensitive
 		);
 
 		Assert.IsNull(replaced!.DocumentEdits.Single().Version);
 	}
 
 	[TestMethod]
-	public void Replace_ForAnEditOfADocumentThatDiffersOnlyByCase_FollowsThePathComparison()
+	public void Replace_ForAnEditOfADocumentThatDiffersOnlyByCase_FollowsTheDocumentIdentity()
 	{
 		var edit = new WorkspaceEdit([EditOf(TestDocumentUris.Of(s_requestPathInOtherCase))]);
 
 		WorkspaceEdit? caseInsensitive = RequestedDocumentUriReplacer.Replace(
 			edit,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: s_insensitive
+			comparer: s_insensitive
 		);
 
 		WorkspaceEdit? caseSensitive = RequestedDocumentUriReplacer.Replace(
 			edit,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: s_sensitive
+			comparer: s_sensitive
 		);
 
 		Assert.AreEqual(RequestDocumentUri, caseInsensitive!.DocumentEdits.Single().DocumentUri);
@@ -194,8 +192,7 @@ public sealed class RequestedDocumentUriReplacerTests
 		IReadOnlyList<CodeAction> replaced = RequestedDocumentUriReplacer.Replace(
 			actions,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: s_sensitive
+			comparer: s_sensitive
 		);
 
 		Assert.AreSame(actions[0], replaced.Single());
@@ -220,7 +217,7 @@ public sealed class RequestedDocumentUriReplacerTests
 		];
 
 		CodeAction replaced = RequestedDocumentUriReplacer
-			.Replace(actions, RequestDocumentUri, requestFilePath: s_requestPath, pathComparison: s_sensitive)
+			.Replace(actions, RequestDocumentUri, comparer: s_sensitive)
 			.Single();
 
 		Assert.AreEqual("Fix it", replaced.Title);
@@ -244,8 +241,7 @@ public sealed class RequestedDocumentUriReplacerTests
 		IReadOnlyList<CodeAction> replaced = RequestedDocumentUriReplacer.Replace(
 			actions,
 			RequestDocumentUri,
-			requestFilePath: s_requestPath,
-			pathComparison: s_sensitive
+			comparer: s_sensitive
 		);
 
 		Assert.AreSequenceEqual(["First", "Second", "Third"], [.. replaced.Select(action => action.Title)]);

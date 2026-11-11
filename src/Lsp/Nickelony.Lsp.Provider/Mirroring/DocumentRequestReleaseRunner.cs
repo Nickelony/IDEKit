@@ -4,9 +4,9 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// The release comes first: it makes the record the lease held eligible for the close it deferred and for the idle trim. The deferred close
-/// of the released path and the choice of the evicted records run in that path's lane, so no synchronization of the path interleaves.
+/// of the released document and the choice of the evicted records run in that document's lane, so no synchronization of the document interleaves.
 /// The server copies of the evicted records close after that operation, each in an operation of its own, because a queued operation
-/// cannot enqueue another, and a close that follows a moved record runs last, through the record's current path.
+/// cannot enqueue another, and a close that follows a moved record runs last, through the record's current URI.
 /// </para>
 /// <para>
 /// The release runs even when the caller cancels, because a skipped release would pin a request-only record indefinitely.
@@ -15,6 +15,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentRequestReleaseRunner
 {
 	private readonly ProviderContext _context;
+	private readonly DocumentUriComparer _comparer;
 	private readonly MirroredDocumentTracker _documents;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly PendingCloseTracker _pendingCloses;
@@ -35,6 +36,7 @@ internal sealed class DocumentRequestReleaseRunner
 	)
 	{
 		_context = context;
+		_comparer = context.Options.DocumentIdentity.Comparer;
 		_documents = context.Documents;
 		_scheduler = scheduler;
 		_pendingCloses = pendingCloses;
@@ -53,14 +55,14 @@ internal sealed class DocumentRequestReleaseRunner
 		// The tracker release runs unconditionally: it only mutates tracked state, and every close-send path it can
 		// reach gates the send on the client itself. A null client must therefore not skip the release and pin a
 		// request-only record indefinitely.
-		if (requestLease.CurrentFilePath is not { } releasePath)
+		if (requestLease.CurrentDocumentUri is not { } releaseUri)
 			return;
 
 		try
 		{
 			IReadOnlyList<MirroredDocumentSnapshot> documentsToClose = await _scheduler
 				.EnqueuePerDocumentAsync(
-					releasePath,
+					releaseUri,
 
 					async token =>
 					{
@@ -69,13 +71,13 @@ internal sealed class DocumentRequestReleaseRunner
 						_documents.ReleaseRequestByLease(requestLease);
 
 						// A rename that landed before this release ran carried any deferred close to the record's current
-						// path; completing it needs that path's own lane, so the follow-up loop handles it.
+						// URI; completing it needs that URI's own lane, so the follow-up loop handles it.
 						if (
-							requestLease.CurrentFilePath is { } currentPath
-							&& _context.Options.PathComparison.Comparer.Equals(currentPath, releasePath)
+							requestLease.CurrentDocumentUri is { } currentUri
+							&& _comparer.Equals(currentUri, releaseUri)
 						)
 						{
-							await _closer.CompletePendingDocumentCloseAsync(releasePath).ConfigureAwait(false);
+							await _closer.CompletePendingDocumentCloseAsync(releaseUri).ConfigureAwait(false);
 						}
 
 						return _documents.TrimIdleDocuments(_context.Options.MaxTrackedIdleDocuments);
@@ -88,48 +90,47 @@ internal sealed class DocumentRequestReleaseRunner
 			for (int i = 0; i < documentsToClose.Count; i++)
 				await _closer.CloseTrimmedDocumentAsync(documentsToClose[i]).ConfigureAwait(false);
 
-			await FollowRenamedDocumentCloseAsync(requestLease, releasePath).ConfigureAwait(false);
+			await FollowRenamedDocumentCloseAsync(requestLease, releaseUri).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || _context.Disposal.IsDisposed) { }
 		catch (Exception exception)
 		{
-			_context.LogBestEffortFailure("request-document release", releasePath, exception);
+			_context.LogBestEffortFailure("request-document release", releaseUri, exception);
 		}
 	}
 
 	/// <summary>
-	/// Follows a record whose path is renamed while its request lease was being released and completes its deferred close through the record's
-	/// current path.
+	/// Follows a record that is renamed while its request lease was being released and completes its deferred close through the record's current URI.
 	/// </summary>
 	/// <remarks>
 	/// The follow repeats for every rename that lands while it runs, so a record that is renamed often during one release still gets its close.
-	/// A hop needs a rename that landed after the previous hop read the path, so the follow ends once the record stops moving or no close is pending
-	/// at its path. A close that another request lease keeps pending stays marked for that lease's release.
+	/// A hop needs a rename that landed after the previous hop read the URI, so the follow ends once the record stops moving or no close is pending
+	/// at its URI. A close that another request lease keeps pending stays marked for that lease's release.
 	/// </remarks>
-	private async Task FollowRenamedDocumentCloseAsync(DocumentRequestLease requestLease, string releasePath)
+	private async Task FollowRenamedDocumentCloseAsync(DocumentRequestLease requestLease, DocumentUri releaseUri)
 	{
 		while (true)
 		{
 			if (
-				requestLease.CurrentFilePath is not { } currentPath
-				|| _context.Options.PathComparison.Comparer.Equals(currentPath, releasePath)
-				|| !_pendingCloses.IsPending(currentPath)
+				requestLease.CurrentDocumentUri is not { } currentUri
+				|| _comparer.Equals(currentUri, releaseUri)
+				|| !_pendingCloses.IsPending(currentUri)
 			)
 			{
 				return;
 			}
 
-			string closePath = currentPath;
+			DocumentUri closeUri = currentUri;
 
-			_testHooks.PendingCloseFollowObserver?.Invoke(closePath);
+			_testHooks.PendingCloseFollowObserver?.Invoke(closeUri);
 
 			await _scheduler
 				.EnqueuePerDocumentAsync(
-					closePath,
+					closeUri,
 
 					async _ =>
 					{
-						await _closer.CompletePendingDocumentCloseAsync(closePath).ConfigureAwait(false);
+						await _closer.CompletePendingDocumentCloseAsync(closeUri).ConfigureAwait(false);
 						return true;
 					},
 
@@ -137,7 +138,7 @@ internal sealed class DocumentRequestReleaseRunner
 				)
 				.ConfigureAwait(false);
 
-			releasePath = closePath;
+			releaseUri = closeUri;
 		}
 	}
 }

@@ -58,7 +58,7 @@ internal sealed class DocumentNotificationSender
 			await _client
 				.SendNotificationAsync(
 					LspMethodNames.DidClose,
-					new DidCloseTextDocumentParams(new TextDocumentIdentifier(request.Document.Uri)),
+					new DidCloseTextDocumentParams(new TextDocumentIdentifier(request.Document.DocumentUri.ToString())),
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -80,7 +80,7 @@ internal sealed class DocumentNotificationSender
 
 					new DidOpenTextDocumentParams(
 						new TextDocumentItemPayload(
-							Uri: request.Document.Uri,
+							Uri: request.Document.DocumentUri.ToString(),
 							LanguageId: _languageId(),
 							Version: request.Document.Version,
 							Text: request.Document.Content
@@ -106,7 +106,7 @@ internal sealed class DocumentNotificationSender
 					LspMethodNames.DidSave,
 
 					new DidSaveTextDocumentParams(
-						new TextDocumentIdentifier(request.Document.Uri),
+						new TextDocumentIdentifier(request.Document.DocumentUri.ToString()),
 						negotiated.DidSaveIncludesText ? request.Document.Content : null
 					),
 
@@ -133,17 +133,17 @@ internal sealed class DocumentNotificationSender
 			if (Interlocked.Exchange(ref _changeSkipWarningConnectionGeneration, connectionGeneration) != connectionGeneration)
 			{
 				_context.Logger.LogWarning(
-					"{DisplayName} skipped a document change for '{FilePath}' because the language server session negotiated no document synchronization mode.",
+					"{DisplayName} skipped a document change for '{DocumentUri}' because the language server session negotiated no document synchronization mode.",
 					_context.ProviderDisplayName,
-					request.Document.FilePath
+					request.Document.DocumentUri
 				);
 			}
 			else
 			{
 				_context.Logger.LogDebug(
-					"{DisplayName} skipped a document change for '{FilePath}' because the language server session negotiated no document synchronization mode.",
+					"{DisplayName} skipped a document change for '{DocumentUri}' because the language server session negotiated no document synchronization mode.",
 					_context.ProviderDisplayName,
-					request.Document.FilePath
+					request.Document.DocumentUri
 				);
 			}
 
@@ -164,7 +164,7 @@ internal sealed class DocumentNotificationSender
 		await _client
 			.SendNotificationAsync(
 				LspMethodNames.DidChange,
-				new DidChangeTextDocumentParams(new VersionedTextDocumentIdentifier(request.Document.Uri, request.Document.Version), [contentChange]),
+				new DidChangeTextDocumentParams(new VersionedTextDocumentIdentifier(request.Document.DocumentUri.ToString(), request.Document.Version), [contentChange]),
 				cancellationToken
 			)
 			.ConfigureAwait(false);

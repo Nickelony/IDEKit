@@ -11,7 +11,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 	/// <summary>Maps the members of <paramref name="profile"/> that the client consumes.</summary>
 	/// <param name="profile">The profile whose hooks, client capabilities and launch settings the client takes.</param>
 	/// <param name="providerOptions">
-	/// The provider tunables whose path comparison and bounds on server output the client takes, or <see langword="null"/> for the defaults.
+	/// The provider tunables whose document identity and bounds on server output the client takes, or <see langword="null"/> for the defaults.
 	/// </param>
 	/// <returns>The specification of the client.</returns>
 	internal static ClientSpecification From(LanguageServerProfile profile, LanguageServerFeatureProviderOptions? providerOptions)
@@ -23,7 +23,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			SettingsFactory = profile.Hooks.SettingsFactory,
 			ClientCapabilitiesFactory = _ => LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities),
 			InitializationOptionsFactory = _ => profile.Hooks.InitializationOptionsFactory(),
-			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = tunables.PathComparison },
+			DocumentIdentity = tunables.DocumentIdentity,
 			ServerOutput = tunables.ServerOutput,
 		};
 

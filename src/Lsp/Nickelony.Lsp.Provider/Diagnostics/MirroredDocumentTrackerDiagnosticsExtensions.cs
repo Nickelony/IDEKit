@@ -7,14 +7,14 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 {
 	private static readonly PayloadSlot<DiagnosticsPayloadCache> s_slot = new();
 
-	/// <summary>Returns the cached diagnostics for the specified file path.</summary>
+	/// <summary>Returns the cached diagnostics for the specified document.</summary>
 	/// <param name="documents">The tracker of the documents.</param>
-	/// <param name="filePath">The local file path of the document.</param>
+	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>The cached diagnostics, ordered by start offset and then by severity, or an empty list when none are stored.</returns>
-	internal static IReadOnlyList<Diagnostic> GetDiagnostics(this MirroredDocumentTracker documents, string filePath)
+	internal static IReadOnlyList<Diagnostic> GetDiagnostics(this MirroredDocumentTracker documents, DocumentUri documentUri)
 	{
 		return documents.ReadPayload<DiagnosticsPayloadCache, IReadOnlyList<Diagnostic>>(
-			filePath,
+			documentUri,
 			slot: s_slot,
 			read: static cache => cache.GetProjection(),
 			fallbackValue: []
@@ -23,7 +23,7 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 
 	/// <summary>Returns the cached diagnostics together with the content snapshot their offsets refer to.</summary>
 	/// <param name="documents">The tracker of the documents.</param>
-	/// <param name="filePath">The local file path of the document.</param>
+	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>
 	/// The cached diagnostic entries and the content snapshot the payload was parsed against; an empty list and <see langword="null"/>
 	/// when nothing is stored. Consumers that convert the offsets back to positions must use the returned snapshot, because it can differ
@@ -31,11 +31,11 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	/// </returns>
 	internal static (IReadOnlyList<DiagnosticEntry> Entries, string? SourceContent) GetDiagnosticsWithSourceContent(
 		this MirroredDocumentTracker documents,
-		string filePath
+		DocumentUri documentUri
 	)
 	{
 		return documents.ReadPayload<DiagnosticsPayloadCache, (IReadOnlyList<DiagnosticEntry> Entries, string? SourceContent)>(
-			filePath,
+			documentUri,
 			slot: s_slot,
 			read: static cache => (cache.Entries.Items, cache.Entries.SourceContent),
 			fallbackValue: ([], null)
@@ -56,7 +56,7 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	)
 	{
 		return documents.TryStorePayload(
-			filePath: publishedDiagnostics.FilePath,
+			documentUri: publishedDiagnostics.DocumentUri,
 			slot: s_slot,
 			expectedDocumentVersion,
 

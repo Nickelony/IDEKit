@@ -3,7 +3,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Describes the payload factories, lifecycle timeouts, path comparison and bounds on server output for a language-server client.</summary>
+/// <summary>
+/// Describes the payload factories, lifecycle timeouts, document identity and bounds on server output for a language-server client.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The payload factories may be invoked from background connection threads and should be thread-safe, non-blocking, and cheap to execute.
@@ -199,11 +201,10 @@ public sealed record LanguageServerClientOptions
 	/// of the current platform and no declared volume.
 	/// </summary>
 	/// <remarks>
-	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document
-	/// under this value, so a host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/> and two paths that differ
-	/// only by case on it stay two. A provider that creates its client hands it a policy whose <see cref="DocumentIdentityPolicy.FileDefault"/>
-	/// is the <c>PathComparison</c> of its own options. A host that builds the client itself gives the client and the provider the same case rule,
-	/// so the two agree on which paths are one document.
+	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document under this value,
+	/// so a host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/> and two paths that differ only by case
+	/// on it stay two. A provider that creates its client hands it the <c>DocumentIdentity</c> of its own options. A host that builds the client
+	/// itself gives the client and the provider the same policy instance, so the two agree on which paths are one document.
 	/// </remarks>
 	public DocumentIdentityPolicy DocumentIdentity { get; init; } = new();
 

@@ -12,13 +12,13 @@ internal static class ClientHooksFactory
 {
 	/// <summary>Creates the client hooks for the host hooks of a provider.</summary>
 	/// <param name="hooks">The host hooks.</param>
-	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
+	/// <param name="documentIdentity">The identity that decides whether two edited URIs are one document.</param>
 	/// <param name="logger">The logger that records an edit that the shared model cannot represent.</param>
 	/// <param name="authority">What an edit target URI with a remote authority becomes.</param>
 	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	internal static LanguageServerClientHooks Create(
 		LanguageServerFeatureProviderHooks hooks,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger logger,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null
@@ -39,7 +39,7 @@ internal static class ClientHooksFactory
 					ApplyWorkspaceEditAsync(
 						hook: applyWorkspaceEdit,
 						parameters,
-						pathComparison,
+						documentIdentity,
 						logger,
 						authority,
 						maxLoggedTextCharacters,
@@ -83,7 +83,7 @@ internal static class ClientHooksFactory
 	private static async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(
 		Func<WorkspaceEdit, CancellationToken, Task<bool>> hook,
 		ApplyWorkspaceEditParams parameters,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger logger,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters,
@@ -92,7 +92,7 @@ internal static class ClientHooksFactory
 	{
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
 			response: parameters.Edit,
-			pathComparison,
+			documentIdentity,
 			logger,
 			authority: authority,
 			maxLoggedTextCharacters: maxLoggedTextCharacters

@@ -25,8 +25,7 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 						RequestedDocumentUriReplacer.Replace(
 							locations: ReferenceResponseParser.Parse(response, context.Options.FileUriAuthority),
 							requestDocumentUri: request.DocumentUri,
-							requestFilePath: document.NormalizedFilePath,
-							pathComparison: context.Options.PathComparison
+							comparer: context.Options.DocumentIdentity.Comparer
 						),
 
 					fallbackValue: [],

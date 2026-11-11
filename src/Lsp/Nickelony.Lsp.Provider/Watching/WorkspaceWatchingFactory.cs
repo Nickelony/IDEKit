@@ -29,7 +29,7 @@ internal sealed class WorkspaceWatchingFactory(
 				dispatchAsync,
 				watchSpecifications,
 				onWatcherFailed,
-				pathComparison: options.PathComparison,
+				pathComparison: options.DocumentIdentity.FileDefault,
 				logger
 			);
 	}
@@ -47,7 +47,7 @@ internal sealed class WorkspaceWatchingFactory(
 			?? new FileSnapshotTracker(
 				rootFolderPath: workspaceRootDirectoryPath,
 				watchSpecifications: trackedSpecifications,
-				pathComparison: options.PathComparison,
+				pathComparison: options.DocumentIdentity.FileDefault,
 				logger
 			);
 	}

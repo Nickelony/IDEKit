@@ -437,13 +437,13 @@ disposed after the provider stopped listening to it.
 - Convert to protocol URIs with `FileUriConversion.FromPath(normalizedPath)` and back with
   `FileUriConversion.TryGetPath`, which rejects a remote authority unless the call passes
   `FileUriAuthorityPolicy.AllowRemote`.
-- The framework compares document paths through `LanguageServerFeatureProviderOptions.PathComparison`, which defaults
-  to `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive). A language package
-  compares the file-name parts it matches itself, such as extensions, with the platform policy (`Comparer` for
-  dictionary keys, `Comparison` for string operations).
-- A `file` document is identified by its normalized path end to end. There is no document-to-root routing
+- The framework compares documents through `LanguageServerFeatureProviderOptions.DocumentIdentity`, whose
+  `FileDefault` defaults to `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive).
+  A language package compares the file-name parts it matches itself, such as extensions, with the platform policy
+  (`Comparer` for dictionary keys, `Comparison` for string operations).
+- A `file` document is identified by its `DocumentUri` end to end. There is no document-to-root routing
   layer; roots only shape the initialize payload and the watch supervisors.
-- A case-only rename refers to the same document under a case-insensitive path comparison; the provider
+- A case-only rename refers to the same document under a case-insensitive document identity; the provider
   must treat it as a no-op instead of closing and reopening.
 
 ### Zero-based coordinates and UTF-16

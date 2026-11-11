@@ -14,11 +14,11 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class CompletionItemResolver(ProviderContext context, RequestRunner requestRunner)
 {
 	/// <summary>Creates the factory that gives each item of one completion answer its resolve callback.</summary>
-	/// <param name="filePath">The document the completion request was made for.</param>
+	/// <param name="documentUri">The document the completion request was made for.</param>
 	/// <param name="content">The text the request captured, which the offsets of a resolved edit address.</param>
 	/// <param name="lineMap">The line map of <paramref name="content"/>, which each resolve reuses to map the edits of its answer.</param>
 	/// <returns>The factory, or <see langword="null"/> when no client is configured or its server does not resolve completion items.</returns>
-	internal CompletionResolveFactory? CreateFactory(string filePath, string content, TextLineMap lineMap)
+	internal CompletionResolveFactory? CreateFactory(DocumentUri documentUri, string content, TextLineMap lineMap)
 	{
 		if (context.Client is not { } client)
 			return null;
@@ -37,7 +37,7 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 					unresolvedItem,
 					itemPayload,
 					priorityRank,
-					filePath,
+					documentUri,
 					content,
 					lineMap,
 					cancellationToken: resolveCancellationToken
@@ -50,7 +50,7 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 		CompletionItem unresolvedItem,
 		CompletionItemPayload itemPayload,
 		int priorityRank,
-		string filePath,
+		DocumentUri documentUri,
 		string content,
 		TextLineMap lineMap,
 		CancellationToken cancellationToken
@@ -75,7 +75,7 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 					// captured. If the tracked document has moved on since, those offsets do not describe the current
 					// text, so the edit fields are dropped before parsing and only the content fields are adopted, rather
 					// than committing text at stale offsets.
-					CompletionItemPayload payloadToParse = context.Documents.HoldsContent(filePath, content)
+					CompletionItemPayload payloadToParse = context.Documents.HoldsContent(documentUri, content)
 						? resolvedItem
 						: resolvedItem with
 						{

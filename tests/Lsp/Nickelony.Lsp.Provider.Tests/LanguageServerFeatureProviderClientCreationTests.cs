@@ -137,27 +137,29 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_HandsThePathComparisonOfTheProviderOptionsToTheClient()
+	public void Constructor_HandsTheDocumentIdentityOfTheProviderOptionsToTheClient()
 	{
+		var identity = new DocumentIdentityPolicy
+		{
+			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine(TestPaths.Root, "Insensitive")] = LocalPathComparisonPolicy.CaseInsensitive },
+		};
+
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
-
-			options: LanguageServerFeatureProviderOptions.Default with
-			{
-				PathComparison = LocalPathComparisonPolicy.CaseSensitive,
-			}
+			options: LanguageServerFeatureProviderOptions.Default with { DocumentIdentity = identity }
 		);
 
-		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, RequireSpecification(provider).Options.DocumentIdentity.FileDefault);
+		Assert.AreSame(identity, RequireSpecification(provider).Options.DocumentIdentity);
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutProviderOptions_HandsThePlatformPathComparisonToTheClient()
+	public void Constructor_WithoutProviderOptions_HandsThePlatformDocumentIdentityToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
-		Assert.AreEqual(LanguageServerFeatureProviderOptions.Default.PathComparison, RequireSpecification(provider).Options.DocumentIdentity.FileDefault);
+		Assert.AreSame(LanguageServerFeatureProviderOptions.Default.DocumentIdentity, RequireSpecification(provider).Options.DocumentIdentity);
 	}
 
 	[TestMethod]
@@ -170,7 +172,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 			options: LanguageServerFeatureProviderOptions.Default with
 			{
-				PathComparison = LocalPathComparisonPolicy.CaseSensitive,
+				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
 			}
 		);
 

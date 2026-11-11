@@ -31,7 +31,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 				Context,
 				requestRunner: runner,
 				scheduler: new DocumentOperationScheduler(),
-				mapAndStore: (_, _, _) => (mapped ?? (static () => []))(),
+				mapAndStore: (_, _) => (mapped ?? (static () => []))(),
 				raiseUpdated: (path, _) => Raised.Add(path)
 			);
 		}
@@ -92,11 +92,10 @@ public sealed class DiagnosticsPullCoordinatorTests
 		using var fixture = new TestHost();
 
 		var document = new MirroredDocumentSnapshot(
-			filePath: fixture.Document.FilePath,
-			uri: fixture.Document.Uri,
+			documentUri: fixture.Document.DocumentUri,
 			content: fixture.Document.Content,
 			version: fixture.Document.Version,
-			documentUri: TestDocumentUris.Of("host-id")
+			hostDocumentUri: TestDocumentUris.Of("host-id")
 		);
 
 		fixture.Coordinator.ApplyReportCore(document, FullReport("r1"));
@@ -145,7 +144,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
 		fixture.Coordinator.ApplyReportCore(other, FullReport("r-other"));
 
-		fixture.Coordinator.Cancel(fixture.Path);
+		fixture.Coordinator.Cancel(fixture.Document.DocumentUri);
 
 		Assert.IsFalse((await fixture.PullAsync(expectedRequestCount: 1)).TryGetProperty("previousResultId", out _));
 

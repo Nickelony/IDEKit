@@ -52,29 +52,31 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Opens a document: cancels its pending update, then ensures the connection and synchronizes the open in the background.</summary>
-	internal void Open(string filePath, string content, DocumentUri? documentUri = null, long? hostVersion = null)
+	internal void Open(DocumentUri documentUri, string content, long? hostVersion = null)
 	{
-		_scheduler.CancelLatestUpdate(filePath);
+		_scheduler.CancelLatestUpdate(documentUri);
 
-		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
+		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
 
-		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentUri, hostVersion, filePath, content), $"Document open '{filePath}'");
+		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentUri, hostVersion, content), $"Document open '{documentUri}'");
 	}
 
-	/// <summary>Synchronizes the latest content of a document in the background, coalescing it with the updates still pending for the path.</summary>
-	internal void Update(string filePath, string content, DocumentUri? documentUri = null, long? hostVersion = null)
+	/// <summary>
+	/// Synchronizes the latest content of a document in the background, coalescing it with the updates still pending for the document.
+	/// </summary>
+	internal void Update(DocumentUri documentUri, string content, long? hostVersion = null)
 	{
-		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
-		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentUri, hostVersion, filePath, content), $"Document change '{filePath}'");
+		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
+		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentUri, hostVersion, content), $"Document change '{documentUri}'");
 	}
 
 	/// <summary>Closes a document: cancels its pending update, then releases one open lease in the background.</summary>
-	internal void Close(string filePath)
+	internal void Close(DocumentUri documentUri)
 	{
-		_scheduler.CancelLatestUpdate(filePath);
+		_scheduler.CancelLatestUpdate(documentUri);
 
-		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
-		_context.ObserveBackgroundTask(CloseDocumentAsync(reservation, filePath), $"Document close '{filePath}'");
+		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
+		_context.ObserveBackgroundTask(CloseDocumentAsync(reservation, documentUri), $"Document close '{documentUri}'");
 	}
 
 	/// <summary>Tells the server in the background that the file of a tracked document was written.</summary>
@@ -82,37 +84,35 @@ internal sealed class MirroredDocumentSynchronizer
 	/// The save takes its place among the calls on the document when the host makes it, and it runs on the document's lane, so it reaches the server
 	/// after every change the host made before it. It never starts the connection and does not refresh the document, because it changes no text.
 	/// </remarks>
-	internal void Save(string filePath)
+	internal void Save(DocumentUri documentUri)
 	{
-		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
-		_context.ObserveBackgroundTask(SaveDocumentAsync(reservation, filePath), $"Document save '{filePath}'");
+		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
+		_context.ObserveBackgroundTask(SaveDocumentAsync(reservation, documentUri), $"Document save '{documentUri}'");
 	}
 
-	/// <summary>Renames a tracked document to a new path in the background.</summary>
-	internal void Rename(string oldFilePath, string newFilePath, string content, DocumentUri? newDocumentUri = null, long? hostVersion = null)
+	/// <summary>Renames a tracked document to a new URI in the background.</summary>
+	internal void Rename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, string content, long? hostVersion = null)
 	{
-		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(oldFilePath, newFilePath);
+		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(oldDocumentUri, newDocumentUri);
 
 		_context.ObserveBackgroundTask(
-			RenameDocumentAsync(reservation, oldFilePath, newFilePath, content, newDocumentUri, hostVersion),
-			$"Document rename '{oldFilePath}' to '{newFilePath}'"
+			RenameDocumentAsync(reservation, oldDocumentUri, newDocumentUri, content, hostVersion),
+			$"Document rename '{oldDocumentUri}' to '{newDocumentUri}'"
 		);
 	}
 
 	/// <summary>Synchronizes the document a request is about to ask the server for, acquiring the request's temporary lease.</summary>
 	/// <returns><see langword="true"/> when the tracked state is up to date for the request; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> SynchronizeForRequestAsync(
-		string filePath,
+		DocumentUri documentUri,
 		string content,
 		DocumentRequestLease requestLease,
-		CancellationToken cancellationToken,
-		DocumentUri? documentUri = null
+		CancellationToken cancellationToken
 	)
 	{
 		DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
 				documentUri,
 				hostVersion: null,
-				filePath,
 				content,
 				mode: DocumentSynchronizationMode.Request,
 				requestLease,
@@ -142,9 +142,8 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </remarks>
 	private async Task OpenDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
-		DocumentUri? documentUri,
+		DocumentUri documentUri,
 		long? hostVersion,
-		string filePath,
 		string content
 	)
 	{
@@ -158,7 +157,6 @@ internal sealed class MirroredDocumentSynchronizer
 			DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
 					documentUri,
 					hostVersion,
-					filePath,
 					content,
 					mode: DocumentSynchronizationMode.Open,
 					requestLease: null,
@@ -177,7 +175,6 @@ internal sealed class MirroredDocumentSynchronizer
 				result = await SynchronizeDocumentAsync(
 						documentUri,
 						hostVersion,
-						filePath,
 						content,
 						mode: DocumentSynchronizationMode.Open,
 						requestLease: null,
@@ -197,14 +194,13 @@ internal sealed class MirroredDocumentSynchronizer
 
 	/// <summary>Ensures the connection outside the document's lane and then synchronizes the latest update.</summary>
 	/// <remarks>
-	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri?, long?, string, string)"/> for why the connection is ensured
+	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri, long?, string)"/> for why the connection is ensured
 	/// outside the lane.
 	/// </remarks>
 	private async Task UpdateDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
-		DocumentUri? documentUri,
+		DocumentUri documentUri,
 		long? hostVersion,
-		string filePath,
 		string content
 	)
 	{
@@ -215,7 +211,7 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, filePath, content).ConfigureAwait(false);
+			await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -224,14 +220,14 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Closes the document once the calls the host made before the close have joined the scheduler.</summary>
-	private async Task CloseDocumentAsync(CallOrderTracker.CallReservation reservation, string filePath)
+	private async Task CloseDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri)
 	{
 		try
 		{
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			await _closer.CloseDocumentAsync(filePath, CancellationToken.None).ConfigureAwait(false);
+			await _closer.CloseDocumentAsync(documentUri, CancellationToken.None).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -246,7 +242,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// of the last change the operation sent. A send that fails with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks
 	/// the connection unavailable, as a failed open or change does; the tracked server copy stays as it is, because a save changes no text.
 	/// </remarks>
-	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, string filePath)
+	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri)
 	{
 		try
 		{
@@ -255,11 +251,11 @@ internal sealed class MirroredDocumentSynchronizer
 
 			await _scheduler
 				.EnqueuePerDocumentAsync(
-					filePath,
+					documentUri,
 
 					async token =>
 					{
-						if (_documents.GetOpenDocumentSnapshot(filePath) is not { } document)
+						if (_documents.GetOpenDocumentSnapshot(documentUri) is not { } document)
 							return false;
 
 						return await _notificationSender
@@ -288,10 +284,9 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <summary>Renames the document once the calls the host made before the rename have joined the scheduler.</summary>
 	private async Task RenameDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
-		string oldFilePath,
-		string newFilePath,
+		DocumentUri oldDocumentUri,
+		DocumentUri newDocumentUri,
 		string content,
-		DocumentUri? newDocumentUri,
 		long? hostVersion
 	)
 	{
@@ -301,7 +296,7 @@ internal sealed class MirroredDocumentSynchronizer
 				return;
 
 			await _renamer
-				.RenameAsync(oldFilePath, newFilePath, content, cancellationToken: CancellationToken.None, newDocumentUri, hostVersion)
+				.RenameAsync(oldDocumentUri, newDocumentUri, content, cancellationToken: CancellationToken.None, hostVersion)
 				.ConfigureAwait(false);
 		}
 		finally
@@ -342,9 +337,8 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </remarks>
 	private async Task<bool> SynchronizeLatestDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
-		DocumentUri? documentUri,
+		DocumentUri documentUri,
 		long? hostVersion,
-		string filePath,
 		string content
 	)
 	{
@@ -363,13 +357,12 @@ internal sealed class MirroredDocumentSynchronizer
 			// per-document operation from inside the delegate would deadlock the document's lane, so the in-operation
 			// synchronization must not enqueue again.
 			Task queued = _scheduler.EnqueueLatestUpdateAsync(
-				filePath,
+				documentUri,
 
 				token =>
 					SynchronizeDocumentInSlotAsync(
 						documentUri,
 						hostVersion,
-						filePath,
 						content,
 						mode: DocumentSynchronizationMode.Update,
 						requestLease: null,
@@ -406,9 +399,8 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentAsync(
-		DocumentUri? documentUri,
+		DocumentUri documentUri,
 		long? hostVersion,
-		string filePath,
 		string content,
 		DocumentSynchronizationMode mode,
 		DocumentRequestLease? requestLease,
@@ -430,8 +422,8 @@ internal sealed class MirroredDocumentSynchronizer
 		{
 			return await _scheduler
 				.EnqueuePerDocumentAsync(
-					filePath,
-					token => SynchronizeDocumentInSlotAsync(documentUri, hostVersion, filePath, content, mode, requestLease, cancellationToken: token),
+					documentUri,
+					token => SynchronizeDocumentInSlotAsync(documentUri, hostVersion, content, mode, requestLease, cancellationToken: token),
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -468,12 +460,11 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </summary>
 	/// <remarks>
 	/// The operation must not start or restart the connection; the entry points ensure it before the operation runs
-	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri?, long?, string, string)"/>).
+	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri, long?, string)"/>).
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentInSlotAsync(
-		DocumentUri? documentUri,
+		DocumentUri documentUri,
 		long? hostVersion,
-		string filePath,
 		string content,
 		DocumentSynchronizationMode mode,
 		DocumentRequestLease? requestLease,
@@ -484,7 +475,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		try
 		{
-			result = await SynchronizeDocumentCoreAsync(documentUri, hostVersion, filePath, content, mode, requestLease, cancellationToken)
+			result = await SynchronizeDocumentCoreAsync(documentUri, hostVersion, content, mode, requestLease, cancellationToken)
 				.ConfigureAwait(false);
 		}
 		finally
@@ -494,7 +485,7 @@ internal sealed class MirroredDocumentSynchronizer
 			// This runs even when the synchronization throws, because the host acquired the open lease by
 			// requesting the open regardless of whether the synchronization succeeded.
 			if (mode.AcquiresOpenLease)
-				_pendingCloses.Cancel(filePath);
+				_pendingCloses.Cancel(documentUri);
 		}
 
 		// A change the negotiated synchronization mode could not express does not advance the server's copy, so a
@@ -532,18 +523,15 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </para>
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentCoreAsync(
-		DocumentUri? documentUri,
+		DocumentUri documentUri,
 		long? hostVersion,
-		string filePath,
 		string content,
 		DocumentSynchronizationMode mode,
 		DocumentRequestLease? requestLease,
 		CancellationToken cancellationToken
 	)
 	{
-		// The path is already normalized (the provider normalizes it as it enters the request pipeline), so the
-		// tracker's normalized-key fast path avoids a redundant Path.GetFullPath and a throwaway snapshot.
-		bool shouldTrackLocallyWhileUnavailable = mode.AcquiresOpenLease || _documents.IsTrackedNormalized(filePath);
+		bool shouldTrackLocallyWhileUnavailable = mode.AcquiresOpenLease || _documents.IsTracked(documentUri);
 		bool includeChangeRange = _client?.NegotiatedCapabilities.TextDocumentSyncKind == TextDocumentSyncKind.Incremental;
 
 		// An operation never starts or restarts the connection: the entry points ensure it before the operation runs (see
@@ -558,13 +546,12 @@ internal sealed class MirroredDocumentSynchronizer
 			bool committedLocally =
 				shouldTrackLocallyWhileUnavailable
 				&& _lifecycle.TryCommitWhileUnavailable(() =>
-					_documents.SynchronizeNormalized(
-						normalizedFilePath: filePath,
+					_documents.Synchronize(
+						documentUri,
 						content,
 						leases: mode.Leases & DocumentLeaseKinds.Open,
 						includeChangeRange,
 						requestLease: null,
-						documentUri,
 						hostVersion
 					)
 				);
@@ -579,15 +566,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		// The tracker binds the lease while it holds its tracker lock, so the request pipeline releases it on every
 		// exit path, including a failed send.
-		DocumentSynchronizationCommitResult commit = _documents.SynchronizeNormalized(
-			normalizedFilePath: filePath,
-			content,
-			leases: mode.Leases,
-			includeChangeRange,
-			requestLease,
-			documentUri,
-			hostVersion
-		);
+		DocumentSynchronizationCommitResult commit = _documents.Synchronize(documentUri, content, leases: mode.Leases, includeChangeRange, requestLease, hostVersion);
 
 		// A null directive means the tracker already mirrors the document, so nothing is sent. The host's first open of such a document hands it to
 		// the features that refresh, because a request mirrored it and a request refreshes nothing.
@@ -609,7 +588,7 @@ internal sealed class MirroredDocumentSynchronizer
 			// A connection boundary or a disposal race invalidates the tracked server copy before the failure
 			// propagates, so the next synchronization reopens the document instead of trusting an unsent change.
 			if (!_context.Disposal.IsDisposed)
-				TrackedSynchronization.Invalidate(_documents, _signals, filePath);
+				TrackedSynchronization.Invalidate(_documents, _signals, documentUri);
 
 			throw;
 		}
@@ -623,7 +602,7 @@ internal sealed class MirroredDocumentSynchronizer
 			// notification arrived, and a close of the document still sends didClose. An open is sent without the token, so
 			// this catch never leaves a document that the server was not told about.
 			if (!_context.Disposal.IsDisposed)
-				TrackedSynchronization.MarkContentUnknown(_documents, _signals, filePath);
+				TrackedSynchronization.MarkContentUnknown(_documents, _signals, documentUri);
 
 			throw;
 		}

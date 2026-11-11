@@ -34,7 +34,7 @@ internal sealed class ProviderComposition
 		Disposal = new ProviderLifetime(logger);
 		Events = new ProviderEvents(owner, Disposal, logger);
 		Scheduler = new DocumentOperationScheduler(options);
-		Documents = new MirroredDocumentTracker(options);
+		Documents = new MirroredDocumentTracker(options.DocumentIdentity);
 		Context = new ProviderContext(client, Documents, Disposal, providerDisplayName, options, logger, timeProvider);
 
 		// An empty root list models a folderless provider, matching the folderless client session the shared
@@ -111,22 +111,22 @@ internal sealed class ProviderComposition
 				testHooks.DocumentSynchronizedObserver?.Invoke(document);
 			},
 
-			Invalidated: filePath =>
+			Invalidated: documentUri =>
 			{
-				Refreshes.Cancel(filePath);
+				Refreshes.Cancel(documentUri);
 
 				foreach (IServerPayloadRefresher source in refreshOrder)
-					source.Cancel(filePath);
+					source.Cancel(documentUri);
 
-				testHooks.DocumentInvalidatedObserver?.Invoke(filePath);
+				testHooks.DocumentInvalidatedObserver?.Invoke(documentUri);
 			},
 
-			Renamed: filePath =>
+			Renamed: documentUri =>
 			{
 				foreach (IServerPayloadRefresher source in announceOrder)
-					source.RaiseUpdatedForRename(filePath);
+					source.RaiseUpdatedForRename(documentUri);
 
-				testHooks.DocumentRenamedObserver?.Invoke(filePath);
+				testHooks.DocumentRenamedObserver?.Invoke(documentUri);
 			}
 		);
 

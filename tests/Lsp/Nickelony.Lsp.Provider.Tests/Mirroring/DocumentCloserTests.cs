@@ -53,7 +53,7 @@ public sealed class DocumentCloserTests
 
 		Assert.AreEqual(1, CountSent(fixture.Client, DidClose));
 		Assert.Contains("invalidated:a.lua", fixture.Signals);
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -85,7 +85,7 @@ public sealed class DocumentCloserTests
 		Assert.IsTrue(fixture.PendingCloses.IsPending(filePath));
 		Assert.AreEqual(0, CountSent(fixture.Client, DidClose));
 		Assert.DoesNotContain("invalidated:a.lua", fixture.Signals);
-		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsTrue(fixture.Documents.IsTracked(filePath));
 	}
 
 	[TestMethod]
@@ -102,7 +102,7 @@ public sealed class DocumentCloserTests
 		// A close never starts the connection, so the record closes locally and the server is told nothing.
 		Assert.AreEqual(0, CountSent(fixture.Client, DidClose));
 		Assert.Contains("invalidated:a.lua", fixture.Signals);
-		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+		Assert.IsFalse(fixture.Documents.IsTracked(filePath));
 		Assert.AreEqual(1, fixture.Client.StartCallCount);
 	}
 

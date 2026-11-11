@@ -14,23 +14,23 @@ internal static class TrackedSynchronization
 	/// it while the per-document lane is still held. That keeps the invalidation ordered before any operation queued behind a failed send,
 	/// which then observes the invalidated state and reopens the document instead of trusting a server copy that never received the change.
 	/// </remarks>
-	internal static void Invalidate(MirroredDocumentTracker documents, DocumentSignals signals, string filePath)
+	internal static void Invalidate(MirroredDocumentTracker documents, DocumentSignals signals, DocumentUri documentUri)
 	{
 		// Deliberately no cancellation of the latest update here: this runs while the update that failed still
-		// holds the document's lane, and any still-pending update is the newest one for the path.
+		// holds the document's lane, and any still-pending update is the newest one for the document.
 		// It waits for the failed update to complete, so it observes the invalidated state and reopens the
 		// document; canceling it would drop that recovery.
-		documents.InvalidateServerSynchronization(filePath);
-		signals.Invalidated(filePath);
+		documents.InvalidateServerSynchronization(documentUri);
+		signals.Invalidated(documentUri);
 	}
 
 	/// <summary>Marks the text the server holds for one document as unknown, and announces the invalidation.</summary>
 	/// <remarks>
 	/// The mark lands while the lane is held, as <see cref="Invalidate"/> does, so an operation queued behind the canceled send observes it.
 	/// </remarks>
-	internal static void MarkContentUnknown(MirroredDocumentTracker documents, DocumentSignals signals, string filePath)
+	internal static void MarkContentUnknown(MirroredDocumentTracker documents, DocumentSignals signals, DocumentUri documentUri)
 	{
-		documents.MarkServerContentUnknown(filePath);
-		signals.Invalidated(filePath);
+		documents.MarkServerContentUnknown(documentUri);
+		signals.Invalidated(documentUri);
 	}
 }

@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class ClientHooksFactoryTests
 {
 	private static LanguageServerClientHooks Create(LanguageServerFeatureProviderHooks hooks, ILogger? logger = null) =>
-		ClientHooksFactory.Create(hooks, TestPaths.PathComparison, logger ?? NullLogger.Instance);
+		ClientHooksFactory.Create(hooks, TestPaths.Identity, logger ?? NullLogger.Instance);
 
 	[TestMethod]
 	public void Create_LeavesEveryClientHookUnsetForAnUnsetHostHook()

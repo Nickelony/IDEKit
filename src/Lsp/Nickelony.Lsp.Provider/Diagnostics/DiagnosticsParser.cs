@@ -31,7 +31,7 @@ internal static class DiagnosticsParser
 	/// </remarks>
 	internal static bool TryParse(
 		Protocol.PublishDiagnosticsParams parameters,
-		string normalizedFilePath,
+		DocumentUri documentUri,
 		string content,
 		int documentVersion,
 		DiagnosticMappingPolicy policy,
@@ -49,7 +49,7 @@ internal static class DiagnosticsParser
 			? BuildEntries(content, parameters.Diagnostics, policy)
 			: [];
 
-		publishedDiagnostics = new ParsedDiagnostics(normalizedFilePath, diagnostics, diagnosticsVersion);
+		publishedDiagnostics = new ParsedDiagnostics(documentUri, diagnostics, diagnosticsVersion);
 		return true;
 	}
 

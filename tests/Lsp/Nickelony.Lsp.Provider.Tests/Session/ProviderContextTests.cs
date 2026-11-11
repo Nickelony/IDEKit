@@ -34,27 +34,26 @@ public sealed partial class ProviderContextTests
 	}
 
 	[TestMethod]
-	public void TryGetDocumentEntryPath_WithAFileUri_ReturnsTheNormalizedPathWithoutLogging()
+	public void AcceptsDocument_WithAFileUri_ReturnsTrueWithoutLogging()
 	{
 		using var logger = new RecordingLogger();
 		ProviderContext context = TestProviderContext.Create(client: null, logger);
 
-		bool usable = context.TryGetDocumentEntryPath(DocumentUri.FromLocalPath(UnnormalizedScriptPath), "open", out string? normalizedFilePath);
+		bool usable = context.AcceptsDocument(DocumentUri.FromLocalPath(UnnormalizedScriptPath), "open");
 
 		Assert.IsTrue(usable);
-		Assert.AreEqual(TestPaths.Script("a.test"), normalizedFilePath);
 		Assert.IsEmpty(logger.Entries);
 	}
 
 	[TestMethod]
 	[DataRow("untitled:Untitled-1")]
 	[DataRow("git:/repo/a.test?ref=main")]
-	public void TryGetDocumentEntryPath_WithAUriThatIsNoFile_ReturnsFalseAndLogsItWithTheOperationAtDebugLevel(string uri)
+	public void AcceptsDocument_WithAUriThatIsNoFile_ReturnsFalseAndLogsItWithTheOperationAtDebugLevel(string uri)
 	{
 		using var logger = new RecordingLogger();
 		ProviderContext context = TestProviderContext.Create(client: null, logger);
 
-		bool usable = context.TryGetDocumentEntryPath(TestDocumentUris.Of(uri), "open", out _);
+		bool usable = context.AcceptsDocument(TestDocumentUris.Of(uri), "open");
 
 		Assert.IsFalse(usable);
 

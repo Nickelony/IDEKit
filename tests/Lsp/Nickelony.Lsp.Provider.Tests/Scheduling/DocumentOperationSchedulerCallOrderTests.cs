@@ -18,11 +18,11 @@ public sealed class DocumentOperationSchedulerCallOrderTests
 
 		CallOrderTracker.CallReservation reservation = scheduler.ReserveCall(s_first, s_second);
 
-		Assert.AreEqual(2, scheduler.ReservedCallPathCount);
+		Assert.AreEqual(2, scheduler.ReservedCallDocumentCount);
 
 		reservation.Complete();
 
-		Assert.AreEqual(0, scheduler.ReservedCallPathCount);
+		Assert.AreEqual(0, scheduler.ReservedCallDocumentCount);
 	}
 
 	[TestMethod]
@@ -32,11 +32,11 @@ public sealed class DocumentOperationSchedulerCallOrderTests
 
 		CallOrderTracker.CallReservation reservation = scheduler.ReserveCall(TestPaths.Script("case.ext"), TestPaths.Script("CASE.ext"));
 
-		Assert.AreEqual(1, scheduler.ReservedCallPathCount);
+		Assert.AreEqual(1, scheduler.ReservedCallDocumentCount);
 
 		reservation.Complete();
 
-		Assert.AreEqual(0, scheduler.ReservedCallPathCount);
+		Assert.AreEqual(0, scheduler.ReservedCallDocumentCount);
 	}
 
 	[TestMethod]

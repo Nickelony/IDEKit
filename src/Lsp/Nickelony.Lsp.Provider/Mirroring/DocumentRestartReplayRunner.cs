@@ -54,14 +54,14 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 			{
 				await _scheduler
 					.EnqueuePerDocumentAsync(
-						document.FilePath,
+						document.DocumentUri,
 
 						async token =>
 						{
 							// The guarded reopen only mirrors documents that are still tracked with a lease, so a document
 							// that was closed or retracked while the restart was in flight, or whose request finished, is
 							// skipped instead of leaving a phantom server-open record behind.
-							DocumentReopenDirective? reopen = _documents.ReopenAfterRestart(document.FilePath);
+							DocumentReopenDirective? reopen = _documents.ReopenAfterRestart(document.DocumentUri);
 
 							if (reopen is not { } pendingReopen)
 								return false;
@@ -82,7 +82,7 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 								// The replay failed mid-flight: invalidate the tracked server copy so the document is
 								// reopened on the next synchronization instead of being treated as synchronized.
 								if (!_context.Disposal.IsDisposed)
-									TrackedSynchronization.Invalidate(_documents, _signals, document.FilePath);
+									TrackedSynchronization.Invalidate(_documents, _signals, document.DocumentUri);
 
 								throw;
 							}

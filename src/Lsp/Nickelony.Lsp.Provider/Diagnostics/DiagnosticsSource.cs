@@ -64,10 +64,10 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		if (_context.Disposal.IsDisposed)
 			return [];
 
-		if (!_context.TryGetDocumentEntryPath(documentUri, "Diagnostics read", out string? normalizedFilePath))
+		if (!_context.AcceptsDocument(documentUri, "Diagnostics read"))
 			return [];
 
-		return _context.Documents.GetDiagnostics(normalizedFilePath);
+		return _context.Documents.GetDiagnostics(documentUri);
 	}
 
 	/// <summary>Queues a pull-diagnostics request for a document that was synchronized or reopened.</summary>
@@ -79,14 +79,14 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	/// <param name="e">The event arguments.</param>
 	public void HandleRefreshRequested(object? sender, EventArgs e) => Pulls.RequestRefresh();
 
-	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new path.</summary>
-	/// <param name="filePath">The normalized path the document is renamed to.</param>
-	public void RaiseUpdatedForRename(string filePath) =>
-		_events.RaiseDiagnosticsUpdated(_context.Documents.GetDocumentUri(filePath), _context.Documents.GetDiagnostics(filePath));
+	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new URI.</summary>
+	/// <param name="documentUri">The URI the document is renamed to.</param>
+	public void RaiseUpdatedForRename(DocumentUri documentUri) =>
+		_events.RaiseDiagnosticsUpdated(_context.Documents.GetHostDocumentUri(documentUri), _context.Documents.GetDiagnostics(documentUri));
 
-	/// <summary>Cancels the in-flight pull for one document path and drops the result id threaded for it.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	public void Cancel(string filePath) => Pulls.Cancel(filePath);
+	/// <summary>Cancels the in-flight pull for one document and drops the result id threaded for it.</summary>
+	/// <param name="documentUri">The document.</param>
+	public void Cancel(DocumentUri documentUri) => Pulls.Cancel(documentUri);
 
 	/// <summary>Cancels every in-flight pull and drops every threaded result id.</summary>
 	public void CancelAll() => Pulls.CancelAll();
@@ -101,8 +101,8 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 
 		PublishDiagnosticsParams parameters = eventArgs.Parameters;
 
-		// The path only selects a tracked document and is never opened, so a document on a network share keeps its diagnostics.
-		if (!FileUriConversion.TryGetPath(parameters.Uri, FileUriAuthorityPolicy.AllowRemote, out string filePath))
+		// The URI only selects a tracked document and is never opened, so a document on a network share keeps its diagnostics.
+		if (!ServerDocumentUri.TryGetFile(parameters.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? documentUri))
 		{
 			_context.Logger.LogDebug(
 				"{DisplayName} diagnostics for URI '{Uri}' could not be matched to a local file path.",
@@ -113,7 +113,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 			return;
 		}
 
-		MirroredDocumentSnapshot? document = _context.Documents.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? document = _context.Documents.GetDocumentSnapshot(documentUri);
 
 		// Diagnostics for documents that are not tracked locally are ignored: without a tracked snapshot, there is no
 		// synchronized content to map them to document ranges, and reading the file from disk on the LSP read loop only to
@@ -121,12 +121,12 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		if (document is null)
 			return;
 
-		IReadOnlyList<Diagnostic>? diagnostics = HandlePayload(filePath, parameters, document);
+		IReadOnlyList<Diagnostic>? diagnostics = HandlePayload(parameters, document);
 
 		if (_context.Disposal.IsDisposed || diagnostics is null)
 			return;
 
-		_events.RaiseDiagnosticsUpdated(document.DocumentUri, diagnostics);
+		_events.RaiseDiagnosticsUpdated(document.HostDocumentUri, diagnostics);
 	}
 
 	/// <summary>Maps a payload for a tracked document with the provider's policy and stores it, containing a fault of that policy.</summary>
@@ -138,14 +138,10 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	/// <remarks>
 	/// The returned list is the owned immutable snapshot the tracker caches, so it stays valid after the call returns.
 	/// </remarks>
-	private IReadOnlyList<Diagnostic>? HandlePayload(
-		string normalizedFilePath,
-		PublishDiagnosticsParams parameters,
-		MirroredDocumentSnapshot document
-	)
+	private IReadOnlyList<Diagnostic>? HandlePayload(PublishDiagnosticsParams parameters, MirroredDocumentSnapshot document)
 	{
 		return CallbackContainment.Invoke<IReadOnlyList<Diagnostic>?>(
-			callback: () => MapAndStorePayload(normalizedFilePath, parameters, document),
+			callback: () => MapAndStorePayload(parameters, document),
 			fallbackValue: null,
 
 			reportFault: exception =>
@@ -157,11 +153,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		);
 	}
 
-	private ReadOnlyCollection<Diagnostic>? MapAndStorePayload(
-		string normalizedFilePath,
-		PublishDiagnosticsParams parameters,
-		MirroredDocumentSnapshot document
-	)
+	private ReadOnlyCollection<Diagnostic>? MapAndStorePayload(PublishDiagnosticsParams parameters, MirroredDocumentSnapshot document)
 	{
 		if (_diagnosticMappingPolicy is not { } policy)
 			return null;
@@ -169,7 +161,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		if (
 			!DiagnosticsParser.TryParse(
 				parameters,
-				normalizedFilePath,
+				documentUri: document.DocumentUri,
 				content: document.Content,
 				documentVersion: document.Version,
 				policy,
@@ -178,9 +170,9 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		)
 		{
 			_context.Logger.LogDebug(
-				"{DisplayName} diagnostics payload for '{FilePath}' was stale for the tracked document version and was dropped.",
+				"{DisplayName} diagnostics payload for '{DocumentUri}' was stale for the tracked document version and was dropped.",
 				_context.ProviderDisplayName,
-				normalizedFilePath
+				document.DocumentUri
 			);
 
 			return null;
@@ -192,9 +184,9 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		if (!_context.Documents.TryStoreDiagnostics(publishedDiagnostics, document.Version, document.Content))
 		{
 			_context.Logger.LogDebug(
-				"{DisplayName} diagnostics payload for '{FilePath}' was superseded before it could be stored and was dropped.",
+				"{DisplayName} diagnostics payload for '{DocumentUri}' was superseded before it could be stored and was dropped.",
 				_context.ProviderDisplayName,
-				normalizedFilePath
+				document.DocumentUri
 			);
 
 			return null;

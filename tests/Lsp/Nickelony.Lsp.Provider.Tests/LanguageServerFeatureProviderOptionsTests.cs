@@ -14,10 +14,14 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(3, options.HardStartupFailureThreshold);
 		Assert.AreEqual(16, options.MaxTrackedIdleDocuments);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(150), options.RefreshDebounceDelay);
-		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, options.PathComparison);
+		Assert.AreEqual(new DocumentIdentityPolicy(), options.DocumentIdentity);
 		Assert.AreEqual(FileUriAuthorityPolicy.LocalOnly, options.FileUriAuthority);
 		Assert.AreSame(LanguageServerOutputOptions.Default, options.ServerOutput);
 	}
+
+	[TestMethod]
+	public void DocumentIdentity_Null_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { DocumentIdentity = null! });
 
 	[TestMethod]
 	public void ServerOutput_Null_ThrowsArgumentNullException() =>

@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="documents">The set of tracked records.</param>
 /// <remarks>
 /// <para>
-/// The provider normalizes each document path once, as it enters the request pipeline, so the committer does not normalize again.
+/// The provider reads each document URI once, as it enters, so the committer takes the URI as it is.
 /// </para>
 /// <para>
 /// Content and version are committed when the directive is returned, before the caller sends the notification. A caller that fails
@@ -17,7 +17,7 @@ namespace Nickelony.Lsp.Provider;
 /// unknown when a cancellation aborted the send, so the next one emits a full-text change.
 /// </para>
 /// <para>
-/// The caller must serialize calls for the same document path, because each change range is computed against the content the previous call committed.
+/// The caller must serialize calls for the same document, because each change range is computed against the content the previous call committed.
 /// Out-of-order delivery or concurrent synchronization produces ranges for content the server never received; the returned version lets a caller
 /// detect reordering.
 /// </para>
@@ -25,7 +25,10 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedDocumentSet documents)
 {
 	/// <summary>Synchronizes the tracked state for a document and returns the LSP action required to mirror it to the server.</summary>
-	/// <param name="normalizedFilePath">The normalized local file path of the document.</param>
+	/// <param name="documentUri">
+	/// The URI of the document. A new record is tracked and mirrored under it, and an existing record takes it as its host URI
+	/// when the synchronization acquires an open lease.
+	/// </param>
 	/// <param name="content">The latest document content.</param>
 	/// <param name="leases">The leases the synchronization acquires for the document.</param>
 	/// <param name="includeChangeRange">
@@ -34,10 +37,6 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// <param name="requestLease">
 	/// The lease object that receives the acquired request lease;
 	/// pass a fresh instance when, and only when, <see cref="DocumentLeaseKinds.Request"/> is set in <paramref name="leases"/>.
-	/// </param>
-	/// <param name="documentUri">
-	/// The URI the host supplied, or <see langword="null"/> when the document is named by <paramref name="normalizedFilePath"/>.
-	/// A new record takes it, and an existing record takes it when the synchronization acquires an open lease.
 	/// </param>
 	/// <param name="hostVersion">
 	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none, as a request does. The record keeps
@@ -57,12 +56,11 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// or removed by trimming.
 	/// </remarks>
 	internal DocumentSynchronizationCommitResult Synchronize(
-		string normalizedFilePath,
+		DocumentUri documentUri,
 		string content,
 		DocumentLeaseKinds leases,
 		bool includeChangeRange,
 		DocumentRequestLease? requestLease,
-		DocumentUri? documentUri = null,
 		long? hostVersion = null
 	)
 	{
@@ -101,19 +99,17 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 				);
 			}
 
-			if (!documents.TryGet(normalizedFilePath, out TrackedDocumentState? state))
+			if (!documents.TryGet(documentUri, out TrackedDocumentState? state))
 			{
 				state = new TrackedDocumentState(
 					new TrackedDocumentDescriptor(
-						FilePath: normalizedFilePath,
-						Uri: FileUriConversion.FromPath(normalizedFilePath),
+						documentUri,
 						content,
 						Version: 1,
 						IsOpen: true,
 						OpenLeaseCount: acquireOpenLease ? 1 : 0,
 						RequestLeaseCount: acquireRequestLease ? 1 : 0,
 						LastAccessStamp: documents.NextAccessStamp(),
-						documentUri,
 						hostVersion
 					)
 				);
@@ -121,16 +117,14 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 				if (acquireRequestLease)
 					requestLease?.Bind(state);
 
-				documents.Set(normalizedFilePath, state);
+				documents.Set(documentUri, state);
 				return new(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, state.CreateSnapshot()));
 			}
 
 			if (acquireOpenLease)
 			{
 				documents.AcquireOpenLease(state);
-
-				if (documentUri is not null)
-					state.AdoptDocumentUri(documentUri);
+				state.AdoptHostDocumentUri(documentUri);
 			}
 
 			if (acquireRequestLease)

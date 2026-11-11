@@ -284,7 +284,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
 
 		Assert.HasCount(1, fixture.ReopenCalls);
-		Assert.AreEqual(document.FilePath, fixture.ReopenCalls[0].Single().FilePath);
+		Assert.AreEqual(document.DocumentUri.LocalPath, fixture.ReopenCalls[0].Single().DocumentUri.LocalPath);
 		Assert.IsNull(fixture.Coordinator.PendingReopenDocuments);
 	}
 
@@ -309,7 +309,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
 
 		Assert.HasCount(2, fixture.ReopenCalls);
-		Assert.AreSequenceEqual([first.FilePath, second.FilePath], fixture.ReopenCalls[1].Select(static document => document.FilePath).Order());
+		Assert.AreSequenceEqual([first.DocumentUri.LocalPath, second.DocumentUri.LocalPath], fixture.ReopenCalls[1].Select(static document => document.DocumentUri.LocalPath).Order());
 		Assert.IsNull(fixture.Coordinator.PendingReopenDocuments);
 	}
 
@@ -355,7 +355,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
 
 		Assert.HasCount(2, fixture.ReopenCalls);
-		Assert.AreEqual(remainder.FilePath, fixture.ReopenCalls[1].Single().FilePath);
+		Assert.AreEqual(remainder.DocumentUri.LocalPath, fixture.ReopenCalls[1].Single().DocumentUri.LocalPath);
 		Assert.IsNull(fixture.Coordinator.PendingReopenDocuments);
 	}
 

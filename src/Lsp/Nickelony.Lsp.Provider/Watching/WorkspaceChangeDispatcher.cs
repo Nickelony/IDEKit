@@ -38,7 +38,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	internal WorkspaceChangeDispatcher(WorkspaceChangeDispatcherContext context)
 	{
 		_logger = context.Logger;
-		_pathComparison = context.Options.PathComparison;
+		_pathComparison = context.Options.DocumentIdentity.FileDefault;
 
 		_providerDisplayName = context.ProviderDisplayName;
 		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;

@@ -5,6 +5,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class DocumentSynchronizationCommitterTests
 {
 	private static readonly string s_path = TestPaths.Script("committer.test");
+	private static readonly DocumentUri s_document = DocumentUri.FromLocalPath(s_path);
 
 	private sealed class TestHost
 	{
@@ -12,7 +13,7 @@ public sealed class DocumentSynchronizationCommitterTests
 
 		internal TestHost()
 		{
-			Set = new TrackedDocumentSet(_syncRoot, LocalPathComparisonPolicy.CaseSensitive);
+			Set = new TrackedDocumentSet(_syncRoot, new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
 			Committer = new DocumentSynchronizationCommitter(_syncRoot, Set);
 		}
 
@@ -27,7 +28,7 @@ public sealed class DocumentSynchronizationCommitterTests
 			DocumentRequestLease? requestLease = null
 		)
 		{
-			return Committer.Synchronize(normalizedFilePath: s_path, content, leases, includeChangeRange, requestLease).Directive;
+			return Committer.Synchronize(documentUri: s_document, content, leases, includeChangeRange, requestLease).Directive;
 		}
 
 		internal DocumentSynchronizationCommitResult Commit(
@@ -36,13 +37,13 @@ public sealed class DocumentSynchronizationCommitterTests
 			DocumentRequestLease? requestLease = null
 		)
 		{
-			return Committer.Synchronize(normalizedFilePath: s_path, content, leases, includeChangeRange: true, requestLease);
+			return Committer.Synchronize(documentUri: s_document, content, leases, includeChangeRange: true, requestLease);
 		}
 
 		internal TrackedDocumentState? Find()
 		{
 			lock (_syncRoot)
-				return Set.TryGet(s_path, out TrackedDocumentState? state) ? state : null;
+				return Set.TryGet(s_document, out TrackedDocumentState? state) ? state : null;
 		}
 
 		internal long NextAccessStamp()
@@ -63,7 +64,7 @@ public sealed class DocumentSynchronizationCommitterTests
 		Assert.AreEqual(DocumentSynchronizationKind.Open, directive.Value.Kind);
 		Assert.AreEqual(1, directive.Value.Document.Version);
 		Assert.AreEqual("local a = 1", directive.Value.Document.Content);
-		Assert.AreEqual(s_path, directive.Value.Document.FilePath);
+		Assert.AreEqual(s_path, directive.Value.Document.DocumentUri.LocalPath);
 		Assert.IsNull(directive.Value.ChangeEdit);
 
 		TrackedDocumentState state = fixture.Find() ?? throw new AssertFailedException("The record should be tracked.");
@@ -84,7 +85,7 @@ public sealed class DocumentSynchronizationCommitterTests
 		TrackedDocumentState state = fixture.Find() ?? throw new AssertFailedException("The record should be tracked.");
 
 		Assert.IsTrue(lease.IsAcquired);
-		Assert.AreEqual(s_path, lease.CurrentFilePath);
+		Assert.AreEqual(s_path, lease.CurrentDocumentUri?.LocalPath);
 		Assert.AreEqual(1, state.Leases.RequestLeaseCount);
 		Assert.AreEqual(0, state.Leases.OpenLeaseCount);
 	}
@@ -119,7 +120,7 @@ public sealed class DocumentSynchronizationCommitterTests
 
 		Assert.IsNull(commit.Directive);
 		Assert.AreEqual("local a = 1", commit.OpenedHeldDocument?.Content);
-		Assert.AreEqual(s_path, commit.OpenedHeldDocument?.FilePath);
+		Assert.AreEqual(s_path, commit.OpenedHeldDocument?.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]

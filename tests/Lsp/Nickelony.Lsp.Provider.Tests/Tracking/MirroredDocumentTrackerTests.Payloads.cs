@@ -26,7 +26,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsTrue(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, sourceEntries, version: trackedDocument.Version),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), sourceEntries, version: trackedDocument.Version),
 				expectedDocumentVersion: trackedDocument.Version,
 				sourceContent: "return 1"
 			)
@@ -61,7 +61,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		Assert.IsNotNull(staleDocument);
 
 		bool stored = tracker.TryStoreDiagnostics(
-			new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Stale")], version: staleDocument.Version),
+			new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Stale")], version: staleDocument.Version),
 			expectedDocumentVersion: staleDocument.Version,
 			sourceContent: "return 2"
 		);
@@ -87,7 +87,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsTrue(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Versioned")], version: document.Version),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Versioned")], version: document.Version),
 				expectedDocumentVersion: document.Version,
 				sourceContent: "return 2"
 			)
@@ -97,7 +97,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		// cached, so it is rejected instead of replacing it without advancing the cached version.
 		Assert.IsFalse(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Unversioned")], version: 0),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Unversioned")], version: 0),
 				expectedDocumentVersion: document.Version,
 				sourceContent: "return 2"
 			)
@@ -108,7 +108,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		// The versioned payload's stamp is preserved, so a payload for version 1 is still stale and rejected.
 		Assert.IsFalse(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Older")], version: 1),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Older")], version: 1),
 				expectedDocumentVersion: document.Version,
 				sourceContent: "return 2"
 			)
@@ -262,7 +262,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsTrue(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Cached")], version: document.Version),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Cached")], version: document.Version),
 				expectedDocumentVersion: document.Version,
 				sourceContent: "return 1"
 			)
@@ -295,7 +295,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsTrue(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Newest")], version: 2),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Newest")], version: 2),
 				expectedDocumentVersion: 2,
 				sourceContent: "return 2"
 			)
@@ -308,7 +308,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		// is unknown here, which leaves the cache fence as the deciding guard.
 		Assert.IsTrue(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Reopened")], version: 1),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Reopened")], version: 1),
 				expectedDocumentVersion: 0,
 				sourceContent: "return 2"
 			)
@@ -346,7 +346,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		MirroredDocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
 		Assert.IsNotNull(trackedDocument);
 
-		var published = new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Shared")], version: trackedDocument.Version);
+		var published = new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Shared")], version: trackedDocument.Version);
 
 		Assert.IsTrue(tracker.TryStoreDiagnostics(published, expectedDocumentVersion: trackedDocument.Version, sourceContent: "return 1"));
 
@@ -443,7 +443,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsTrue(
 			tracker.TryStoreDiagnostics(
-				new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Cached")], version: document.Version),
+				new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Cached")], version: document.Version),
 				expectedDocumentVersion: document.Version,
 				sourceContent: content
 			)

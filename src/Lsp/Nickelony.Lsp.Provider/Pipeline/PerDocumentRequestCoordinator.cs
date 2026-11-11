@@ -3,7 +3,7 @@ using Nickelony.Toolkit.AsyncCoordination.Requests;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Coordinates the background requests of a push-model feature per document: a newer request for a path supersedes the previous one.
+/// Coordinates the background requests of a push-model feature per document: a newer request for a document supersedes the previous one.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -38,7 +38,7 @@ internal sealed class PerDocumentRequestCoordinator
 	internal static IReadOnlyList<TimeSpan> RetryDelays { get; } =
 	[TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(900)];
 
-	private readonly KeyedLatestRequestGate<string> _gate;
+	private readonly KeyedLatestRequestGate<DocumentUri> _gate;
 
 	private readonly MirroredDocumentTracker _documents;
 
@@ -67,7 +67,7 @@ internal sealed class PerDocumentRequestCoordinator
 		ILogger logger
 	)
 	{
-		_gate = new KeyedLatestRequestGate<string>(LanguageServerFeatureProviderOptions.PathComparisonOf(options).Comparer);
+		_gate = new KeyedLatestRequestGate<DocumentUri>(LanguageServerFeatureProviderOptions.DocumentIdentityOf(options).Comparer);
 		_documents = documents;
 		_disposal = disposal;
 		_maxConcurrentRequests = maxConcurrentRequests;
@@ -101,7 +101,7 @@ internal sealed class PerDocumentRequestCoordinator
 		await Task.WhenAll(runs).ConfigureAwait(false);
 	}
 
-	/// <summary>Runs one document's request, superseding the previous request for the same path.</summary>
+	/// <summary>Runs one document's request, superseding the previous request for the same document.</summary>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
 	/// The <paramref name="requestAsync"/> delegate sends the request and applies its result, observing the token
@@ -115,7 +115,7 @@ internal sealed class PerDocumentRequestCoordinator
 		CancellationToken cancellationToken
 	)
 	{
-		using KeyedRequestLease<string> lease = _gate.Begin(document.FilePath, cancellationToken);
+		using KeyedRequestLease<DocumentUri> lease = _gate.Begin(document.DocumentUri, cancellationToken);
 
 		try
 		{
@@ -124,7 +124,7 @@ internal sealed class PerDocumentRequestCoordinator
 				await Task.Delay(RetryDelays[retry], _timeProvider, lease.CancellationToken).ConfigureAwait(false);
 
 				// A changed or closed document has its own request coming, which supersedes this one.
-				if (_documents.GetDocumentSnapshot(document.FilePath)?.Version != document.Version)
+				if (_documents.GetDocumentSnapshot(document.DocumentUri)?.Version != document.Version)
 					return;
 			}
 		}
@@ -141,13 +141,13 @@ internal sealed class PerDocumentRequestCoordinator
 		}
 		catch (Exception exception)
 		{
-			LogRoundTripFailure(exception, document.FilePath);
+			LogRoundTripFailure(exception, document.DocumentUri);
 		}
 	}
 
-	/// <summary>Cancels the in-flight request for one document path, if any.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	internal void Cancel(string filePath) => _gate.Cancel(filePath);
+	/// <summary>Cancels the in-flight request for one document, if any.</summary>
+	/// <param name="documentUri">The document.</param>
+	internal void Cancel(DocumentUri documentUri) => _gate.Cancel(documentUri);
 
 	/// <summary>Closes admission and cancels every in-flight request.</summary>
 	internal void CancelAll() => _gate.Close();
@@ -166,7 +166,7 @@ internal sealed class PerDocumentRequestCoordinator
 			// The fan-out snapshotted the open documents before acquiring the bound; a document that closed
 			// while this request waited must not be queried, and its result must not be stored for a path that
 			// is not tracked.
-			if (!_documents.IsTracked(document.FilePath))
+			if (!_documents.IsTracked(document.DocumentUri))
 				return;
 
 			await requestAsync(document, cancellationToken).ConfigureAwait(false);
@@ -184,7 +184,7 @@ internal sealed class PerDocumentRequestCoordinator
 	/// and it absorbs a torn-down client only while the provider is disposing, so a client disposed under a live provider is among the failures
 	/// that arrive here.
 	/// </remarks>
-	private void LogRoundTripFailure(Exception exception, string filePath)
+	private void LogRoundTripFailure(Exception exception, DocumentUri documentUri)
 	{
 		if (BackgroundFailurePolicy.LevelOf(exception, _disposal) is not { } level)
 			return;
@@ -192,10 +192,10 @@ internal sealed class PerDocumentRequestCoordinator
 		_logger.Log(
 			level,
 			exception,
-			"{DisplayName} {RequestKind} request failed for '{FilePath}'; keeping the previously cached {CachedNoun}.",
+			"{DisplayName} {RequestKind} request failed for '{DocumentUri}'; keeping the previously cached {CachedNoun}.",
 			_providerDisplayName,
 			_requestKind,
-			filePath,
+			documentUri,
 			_cachedNoun
 		);
 	}

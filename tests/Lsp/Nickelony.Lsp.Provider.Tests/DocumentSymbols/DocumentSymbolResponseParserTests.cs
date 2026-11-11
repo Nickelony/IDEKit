@@ -48,8 +48,8 @@ public sealed class DocumentSymbolResponseParserTests
 			),
 
 			lineMap: TextLineMap.Build(content),
-			normalizedFilePath: filePath,
-			pathComparison: TestPaths.PathComparison
+			requestDocumentUri: DocumentUri.FromLocalPath(filePath),
+			documentIdentity: TestPaths.Identity
 		);
 
 		Assert.HasCount(2, symbols);
@@ -102,8 +102,8 @@ public sealed class DocumentSymbolResponseParserTests
 			),
 
 			lineMap: TextLineMap.Build(content),
-			normalizedFilePath: TestPaths.Script("test.lua"),
-			pathComparison: TestPaths.PathComparison
+			requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("test.lua")),
+			documentIdentity: TestPaths.Identity
 		);
 
 		// The shared symbol-kind mapping falls back to the protocol's first kind for out-of-range
@@ -158,8 +158,8 @@ public sealed class DocumentSymbolResponseParserTests
 			),
 
 			lineMap: TextLineMap.Build(content),
-			normalizedFilePath: filePath,
-			pathComparison: TestPaths.PathComparison
+			requestDocumentUri: DocumentUri.FromLocalPath(filePath),
+			documentIdentity: TestPaths.Identity
 		);
 
 		// Flat SymbolInformation entries describe one location each; only entries for the requested
@@ -196,8 +196,8 @@ public sealed class DocumentSymbolResponseParserTests
 			),
 
 			lineMap: TextLineMap.Build("local value = 1"),
-			normalizedFilePath: TestPaths.Script("case.lua"),
-			pathComparison: ignoreCase ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive
+			requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("case.lua")),
+			documentIdentity: new DocumentIdentityPolicy { FileDefault = ignoreCase ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive }
 		);
 
 		Assert.HasCount(expectedCount, symbols);
@@ -264,8 +264,8 @@ public sealed class DocumentSymbolResponseParserTests
 		IReadOnlyList<DocumentSymbol> symbols = DocumentSymbolResponseParser.Parse(
 			response,
 			lineMap: TextLineMap.Build(content),
-			normalizedFilePath: TestPaths.Script("test.lua"),
-			pathComparison: TestPaths.PathComparison
+			requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("test.lua")),
+			documentIdentity: TestPaths.Identity
 		);
 
 		Assert.HasCount(4, symbols);
@@ -315,8 +315,8 @@ public sealed class DocumentSymbolResponseParserTests
 			),
 
 			lineMap: TextLineMap.Build(content),
-			normalizedFilePath: TestPaths.Script("test.lua"),
-			pathComparison: TestPaths.PathComparison
+			requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("test.lua")),
+			documentIdentity: TestPaths.Identity
 		);
 
 		// Character coordinates beyond the line length clamp to the line end, so a stale range cannot
@@ -344,8 +344,8 @@ public sealed class DocumentSymbolResponseParserTests
 			),
 
 			lineMap: TextLineMap.Build("local value = 1"),
-			normalizedFilePath: TestPaths.Script("test.lua"),
-			pathComparison: TestPaths.PathComparison
+			requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("test.lua")),
+			documentIdentity: TestPaths.Identity
 		);
 
 		// Negative coordinates are rejected per range (like the hover and workspace-edit parsers),
@@ -363,8 +363,8 @@ public sealed class DocumentSymbolResponseParserTests
 			DocumentSymbolResponseParser.Parse(
 				response: DeserializeDocumentSymbolResponse(Array.Empty<object>()),
 				lineMap: TextLineMap.Build("local value = 1"),
-				normalizedFilePath: TestPaths.Script("test.lua"),
-				pathComparison: TestPaths.PathComparison
+				requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("test.lua")),
+				documentIdentity: TestPaths.Identity
 			)
 		);
 
@@ -372,8 +372,8 @@ public sealed class DocumentSymbolResponseParserTests
 			DocumentSymbolResponseParser.Parse(
 				response: null,
 				lineMap: TextLineMap.Build("local value = 1"),
-				normalizedFilePath: TestPaths.Script("test.lua"),
-				pathComparison: TestPaths.PathComparison
+				requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("test.lua")),
+				documentIdentity: TestPaths.Identity
 			)
 		);
 	}

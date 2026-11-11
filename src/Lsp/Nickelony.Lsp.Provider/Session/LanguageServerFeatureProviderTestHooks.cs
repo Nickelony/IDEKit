@@ -31,14 +31,14 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 	internal Action? LocalCommitObserver { get; set; }
 
 	/// <summary>
-	/// The observer invoked with the path a request release follows a moved record to, immediately before it completes the record's
+	/// The observer invoked with the URI a request release follows a moved record to, immediately before it completes the record's
 	/// deferred close there, or <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// The completion joins the lane of that path as the observer returns, so an operation the observer queues for the same path
+	/// The completion joins the lane of that document as the observer returns, so an operation the observer queues for the same document
 	/// runs before it. A test uses that point to move the record once more, which no behavior-level oracle can time.
 	/// </remarks>
-	internal Action<string>? PendingCloseFollowObserver { get; set; }
+	internal Action<DocumentUri>? PendingCloseFollowObserver { get; set; }
 
 	/// <summary>
 	/// The observer invoked after the features reacted to a document the server now holds in its current state, or <see langword="null"/>.
@@ -52,13 +52,13 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 
 	/// <summary>The observer invoked after the features reacted to an invalidated document, or <see langword="null"/>.</summary>
 	/// <remarks>
-	/// The features learn of the same moment through the invalidated signal; the observer lets a test see which paths were announced.
+	/// The features learn of the same moment through the invalidated signal; the observer lets a test see which documents were announced.
 	/// </remarks>
-	internal Action<string>? DocumentInvalidatedObserver { get; set; }
+	internal Action<DocumentUri>? DocumentInvalidatedObserver { get; set; }
 
-	/// <summary>The observer invoked after the features reacted to a document renamed to a new path, or <see langword="null"/>.</summary>
+	/// <summary>The observer invoked after the features reacted to a document renamed to a new URI, or <see langword="null"/>.</summary>
 	/// <remarks>
-	/// The features learn of the same moment through the renamed signal; the observer lets a test see which paths were announced.
+	/// The features learn of the same moment through the renamed signal; the observer lets a test see which documents were announced.
 	/// </remarks>
-	internal Action<string>? DocumentRenamedObserver { get; set; }
+	internal Action<DocumentUri>? DocumentRenamedObserver { get; set; }
 }

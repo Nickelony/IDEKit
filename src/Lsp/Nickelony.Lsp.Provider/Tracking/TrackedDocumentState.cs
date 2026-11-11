@@ -1,11 +1,11 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Stores the mirrored state of one tracked language-server document: its path, content, version, leases and cached server payloads.
+/// Stores the mirrored state of one tracked language-server document: its URI, content, version, leases and cached server payloads.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Individual property reads and mutations are atomic, but a multi-field view (for example the path/URI pair during a rename) is only consistent
+/// Individual property reads and mutations are atomic, but a multi-field view (for example the two URIs during a rename) is only consistent
 /// through <see cref="CreateSnapshot"/>.
 /// </para>
 /// <para>
@@ -26,10 +26,9 @@ internal sealed class TrackedDocumentState
 
 	private readonly object _stateSyncRoot = new();
 
-	private string _filePath;
-	private string _uri;
-
 	private DocumentUri _documentUri;
+	private DocumentUri _hostDocumentUri;
+
 	private string _content;
 
 	private int _version;
@@ -58,9 +57,8 @@ internal sealed class TrackedDocumentState
 	/// <param name="initialState">The initial tracked-document state.</param>
 	internal TrackedDocumentState(TrackedDocumentDescriptor initialState)
 	{
-		_filePath = initialState.FilePath;
-		_uri = initialState.Uri;
-		_documentUri = initialState.DocumentUri ?? DocumentUri.FromLocalPath(initialState.FilePath);
+		_documentUri = initialState.DocumentUri;
+		_hostDocumentUri = initialState.DocumentUri;
 		_content = initialState.Content;
 		_version = initialState.Version;
 		_isOpen = initialState.IsOpen;
@@ -71,33 +69,27 @@ internal sealed class TrackedDocumentState
 		RecordHostVersion(initialState.HostVersion);
 	}
 
-	/// <summary>The normalized file path.</summary>
-	internal string FilePath
-	{
-		get
-		{
-			lock (_stateSyncRoot)
-				return _filePath;
-		}
-	}
-
-	/// <summary>The file URI mirrored to the server.</summary>
-	internal string Uri
-	{
-		get
-		{
-			lock (_stateSyncRoot)
-				return _uri;
-		}
-	}
-
-	/// <summary>The URI the host supplied when it created, last opened or renamed the record.</summary>
+	/// <summary>The URI the document is tracked under, whose text is the URI mirrored to the server.</summary>
+	/// <remarks>
+	/// It is the URI the record was created with or last renamed to, so the server sees one URI for the document while the host may spell
+	/// it differently.
+	/// </remarks>
 	internal DocumentUri DocumentUri
 	{
 		get
 		{
 			lock (_stateSyncRoot)
 				return _documentUri;
+		}
+	}
+
+	/// <summary>The URI the host supplied when it created, last opened or renamed the record.</summary>
+	internal DocumentUri HostDocumentUri
+	{
+		get
+		{
+			lock (_stateSyncRoot)
+				return _hostDocumentUri;
 		}
 	}
 
@@ -162,15 +154,18 @@ internal sealed class TrackedDocumentState
 	internal MirroredDocumentSnapshot CreateSnapshot()
 	{
 		lock (_stateSyncRoot)
-			return new(filePath: _filePath, uri: _uri, content: _content, version: _version, documentUri: _documentUri);
+			return new(documentUri: _documentUri, content: _content, version: _version, hostDocumentUri: _hostDocumentUri);
 	}
 
 	/// <summary>Takes the URI a host opened the document with, so the events raised for it from now on carry that URI.</summary>
-	/// <param name="documentUri">The URI the host supplied to the open.</param>
-	internal void AdoptDocumentUri(DocumentUri documentUri)
+	/// <param name="hostDocumentUri">The URI the host supplied to the open.</param>
+	/// <remarks>
+	/// The URI mirrored to the server stays, so the server sees the document under one URI.
+	/// </remarks>
+	internal void AdoptHostDocumentUri(DocumentUri hostDocumentUri)
 	{
 		lock (_stateSyncRoot)
-			_documentUri = documentUri;
+			_hostDocumentUri = hostDocumentUri;
 	}
 
 	/// <summary>Returns the payload cache a feature keeps in this document, creating it on first use.</summary>
@@ -329,22 +324,17 @@ internal sealed class TrackedDocumentState
 			_hostVersions.Remove(_hostVersionOrder.Dequeue());
 	}
 
-	/// <summary>Replaces the tracked path, URI and host URI after a rename.</summary>
-	/// <param name="filePath">The normalized replacement file path.</param>
-	/// <param name="uri">The replacement file URI.</param>
-	/// <param name="documentUri">
-	/// The URI the host renamed the document to, or <see langword="null"/> when the document is named by <paramref name="filePath"/>.
-	/// </param>
+	/// <summary>Replaces the tracked URI and the host URI after a rename.</summary>
+	/// <param name="documentUri">The URI the host renamed the document to, which is also the URI mirrored to the server from now on.</param>
 	/// <remarks>
 	/// The server copy under the new identity is opened with the tracked text, so the rename ends an unknown server content.
 	/// </remarks>
-	internal void RenameDocument(string filePath, string uri, DocumentUri? documentUri = null)
+	internal void RenameDocument(DocumentUri documentUri)
 	{
 		lock (_stateSyncRoot)
 		{
-			_filePath = filePath;
-			_uri = uri;
-			_documentUri = documentUri ?? DocumentUri.FromLocalPath(filePath);
+			_documentUri = documentUri;
+			_hostDocumentUri = documentUri;
 			_isServerContentUnknown = false;
 		}
 	}

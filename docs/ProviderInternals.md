@@ -71,11 +71,10 @@ that feature, its response parser and its converters, and `Markup/` and `Ranges/
 features share.
 
 ```text
-ClientCapabilities, Markup, Ranges
+ClientCapabilities, Markup, Ranges, Tracking
 Editing
 (root)
-Scheduling, Tracking
-Session
+Scheduling, Session
 Lifecycle, Watching/Changes
 Mirroring, Watching
 Pipeline
@@ -223,7 +222,7 @@ deadline. A zero delay turns the debouncer off, so every change refreshes at onc
 | --- | --- |
 | A later change | The deadline moves, and the refresh keeps the snapshot of the last change. |
 | An open, a restart replay or a rename | The new refresh starts at once and replaces the held one unless the held snapshot is newer. |
-| A close, a trim, a rename of its path or a failed send | The refresh is dropped with the in-flight work of the sources. |
+| A close, a trim, a rename of the document or a failed send | The refresh is dropped with the in-flight work of the sources. |
 | An update whose text the server already holds | Nothing is signaled, so the refresh stays held. |
 | A save | Nothing is signaled, so the refresh keeps its snapshot and its deadline. |
 | A refresh request from the server | Every open document refreshes at once, and the held refresh still starts, so the last change of a burst always gets its request. |
@@ -267,8 +266,9 @@ that boundary reads a `DocumentUri`.
 - **The comparer orders the lanes.** The scheduler takes the lanes of two documents in comparer order, so it
   never takes the same two in opposite orders. That holds because equality, hash and order read one comparison
   key.
-- **The tracker keeps the first spelling.** It keeps the URI a document was first seen with and reports that
-  spelling in every event.
+- **The tracker mirrors the first spelling and reports the latest.** The server sees the URI a document was first
+  seen with, or last renamed to, so it holds the document under one URI. An event carries the URI the host
+  last opened or renamed the document with.
 - **A workspace root and a configuration path stay local paths.** Both name something on disk, never a
   document.
 
@@ -314,16 +314,16 @@ a rename between them is a rename.
 ## `DocumentOperationScheduler`
 
 `DocumentOperationScheduler` serializes per-document operations, coalesces pending latest-only updates, runs
-exclusive operations that temporarily take ownership of one or two document paths, and keeps the order of the
+exclusive operations that temporarily take ownership of one or two documents, and keeps the order of the
 calls that wait for the connection. It queues each operation on the lanes of an `OperationLaneTracker`, which
-holds one ordered lane per normalized document path plus one lane that every exclusive operation joins, and it
+holds one ordered lane per document plus one lane that every exclusive operation joins, and it
 shares its lock with that tracker, with the `LatestUpdateTracker` and with the `CallOrderTracker`.
 
-- A **per-document** operation joins its path's lane.
-- An **exclusive** operation (a rename) joins the shared exclusive lane and its affected paths' lanes, so
+- A **per-document** operation joins its document's lane.
+- An **exclusive** operation (a rename) joins the shared exclusive lane and the lanes of its affected documents, so
   exclusive operations run one at a time.
 - A **latest-only** update appends a coalescable node that is skipped when it was superseded before it
-  started. `LatestUpdateTracker` keeps the newest and the running update of each path, so a cancellation
+  started. `LatestUpdateTracker` keeps the newest and the running update of each document, so a cancellation
   reaches a running update that a newer one superseded.
 
 Enqueuing captures the tails of the lanes the node joins, waits for them, and installs the node as their new
@@ -332,7 +332,7 @@ tail, so later work on a lane never overtakes it.
 A document call that has to wait for the connection reaches its lane late, and a call the host made after it
 must not overtake it. `MirroredDocumentSynchronizer` therefore reserves the call's place in the
 `CallOrderTracker` when the host makes the call, before the call waits for the connection, and the call joins
-its lane only after every reservation made before it on its paths is complete:
+its lane only after every reservation made before it on its documents is complete:
 
 - A call completes its reservation on every exit path. A reservation counts as complete for the calls behind
   it only when the reservations before it are complete too, so a call that fails early never lets a later call
@@ -344,7 +344,7 @@ its lane only after every reservation made before it on its paths is complete:
   cancels the queued and the running ones, so an open, a close or a completed rename drops them.
 - The check that skips a superseded update and the update's join of the lane are one critical section of the
   scheduler's lock.
-- A reservation blocks only the calls on its own paths, a rename holds both of its paths, and disposal ends
+- A reservation blocks only the calls on its own documents, a rename holds both of its documents, and disposal ends
   the wait of a call that waits for its turn.
 - A request does not reserve a place: it carries the content it needs and synchronizes it for itself.
 
@@ -363,15 +363,15 @@ inheriting their document operation).
 
 A newer request replaces an older one in several places, and the older one meets a different fate in each:
 
-- `DocumentOperationScheduler` keeps the latest update of a document path in its task queue. The older update
-  is not canceled: it stays in the path's lane and is skipped when its turn comes, so the work around it
+- `DocumentOperationScheduler` keeps the latest update of a document in its task queue. The older update
+  is not canceled: it stays in the document's lane and is skipped when its turn comes, so the work around it
   keeps its order.
 - `KeyedLatestRequestGate` in `Nickelony.Toolkit.AsyncCoordination.Requests` keeps one cancellation source per
-  key, and the provider keys it by document path through `PerDocumentRequestCoordinator`. A newer request
+  key, and the provider keys it by document through `PerDocumentRequestCoordinator`. A newer request
   cancels the older one while it runs.
 - `LatestRequestGate` in `Nickelony.Toolkit.AsyncCoordination.Requests` keeps one current request with no key.
-  A newer request cancels the older one, and only the newest request may publish. It has no per-path ordering,
-  path exclusivity or coalescing, so it is not a substitute for the scheduler.
+  A newer request cancels the older one, and only the newest request may publish. It has no per-document ordering,
+  document exclusivity or coalescing, so it is not a substitute for the scheduler.
 
 A task queue and a cancellation differ in what the older request does, so the scheduler stays apart from the
 two gates. The two gates share the cancel-the-older-request behavior and differ in whether a key picks the
@@ -480,8 +480,8 @@ tracked, and fences the payloads it caches for each record (diagnostics, semanti
 they were parsed for. `LanguageServerFeatureProvider` creates one per provider, so a language package declares
 no tracker.
 
-- `TrackedDocumentState` is the record of one document: its path, content, version, leases and payload caches.
-- `TrackedDocumentSet` holds the records by normalized path, hands out the access stamps that order them, and
+- `TrackedDocumentState` is the record of one document: its URI, content, version, leases and payload caches.
+- `TrackedDocumentSet` holds the records by document URI, hands out the access stamps that order them, and
   evicts the idle records oldest first.
 - `DocumentSynchronizationCommitter` commits the content and the leases of a synchronization to the records
   and returns the directive that mirrors it to the server.
@@ -495,11 +495,11 @@ no tracker.
 committer, which assert it in a debug build, and never blocks inside it on work that needs another thread to
 take that lock:
 
-- `SynchronizeNormalized` commits the content and version under the lock, but it computes the incremental
+- `Synchronize` commits the content and version under the lock, but it computes the incremental
   change range and its line mapping outside it.
 
-A rename runs under the same lock. It replaces the path and URI of a record, and when the content differs it
-also replaces the content and clears the payload caches, so no reader sees the new path beside the payloads of
+A rename runs under the same lock. It replaces the URIs of a record, and when the content differs it
+also replaces the content and clears the payload caches, so no reader sees the new URI beside the payloads of
 the old text.
 
 A record also keeps the version the host stated for each recent text, because a server names the version the
@@ -547,10 +547,10 @@ last open lease while a request lease remains. `DocumentCloser` then records the
 sends nothing. The close completes at the first request release that leaves the record idle, and
 `textDocument/didClose` is sent only while the client is ready.
 
-An open of the document cancels the pending close. A rename carries it to the new path, and the release
-follows the record through every rename that lands while it runs, so the close completes through the path
+An open of the document cancels the pending close. A rename carries it to the new URI, and the release
+follows the record through every rename that lands while it runs, so the close completes through the URI
 where the record stops. The follow has no hop limit, because a hop needs a rename that landed after the
-previous hop read the path.
+previous hop read the URI.
 
 A request's open of a document no host holds refreshes nothing. The host's first open lease on a record whose
 server copy is open and holds the same text sends no notification and starts the refresh, because the host
@@ -605,8 +605,8 @@ provider adds the part that talks to the server:
 - `WorkspaceChangeSender` sends a forwarded batch to the server as a `workspace/didChangeWatchedFiles`
   notification, preceded by a settings push through the client when the batch touched a configuration path.
   `ProtocolFileChangeConversion` maps each `FileChangeKind` to the protocol's `FileChangeType`.
-- `WorkspaceWatchingFactory` creates the default watcher and snapshot tracker of a root with the provider's
-  path comparison, unless a replacement factory was given.
+- `WorkspaceWatchingFactory` creates the default watcher and snapshot tracker of a root with the file case rule
+  of the provider's document identity, unless a replacement factory was given.
 
 `WorkspaceChangeForwarder` decides what happens to a change set that cannot be delivered right now, for every
 root:

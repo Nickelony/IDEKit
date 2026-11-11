@@ -35,7 +35,7 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Comp
 						return CompletionResponseParser.Parse(
 							itemPayloads,
 							document.LineMap,
-							resolver.CreateFactory(filePath: document.NormalizedFilePath, content: request.DocumentText, lineMap: document.LineMap)
+							resolver.CreateFactory(documentUri: document.DocumentUri, content: request.DocumentText, lineMap: document.LineMap)
 						);
 					},
 

@@ -77,18 +77,17 @@ internal sealed class OperationReentrancyGate
 			return;
 
 		throw new InvalidOperationException(
-			$"'{memberName}' was called from inside a queued scheduler operation{context.DescribePaths()}. "
+			$"'{memberName}' was called from inside a queued scheduler operation{context.DescribeDocuments()}. "
 				+ "Queued delegates must not enqueue or wait for scheduler work; await the operation from the caller and queue follow-up work afterwards, "
 				+ "or inline the nested work into the operation delegate instead."
 		);
 	}
 
 	/// <summary>
-	/// Tracks the document paths whose lane is currently executing an operation so that re-entrant scheduler calls can be rejected
-	/// instead of deadlocking.
+	/// Tracks the documents whose lane is currently executing an operation so that re-entrant scheduler calls can be rejected instead of deadlocking.
 	/// </summary>
-	/// <param name="normalizedFilePaths">The distinct normalized document paths whose operation is executing.</param>
-	internal sealed class ActiveDocumentContext(string[] normalizedFilePaths)
+	/// <param name="documentUris">The distinct documents whose operation is executing.</param>
+	internal sealed class ActiveDocumentContext(DocumentUri[] documentUris)
 	{
 		private int _isRunning = 1;
 
@@ -103,14 +102,14 @@ internal sealed class OperationReentrancyGate
 			set => Volatile.Write(ref _isRunning, value ? 1 : 0);
 		}
 
-		/// <summary>Describes the document paths whose operation is executing for error messages.</summary>
-		/// <returns>A suffix naming the affected paths.</returns>
-		internal string DescribePaths()
+		/// <summary>Describes the documents whose operation is executing for error messages.</summary>
+		/// <returns>A suffix naming the affected documents.</returns>
+		internal string DescribeDocuments()
 		{
-			return normalizedFilePaths.Length switch
+			return documentUris.Length switch
 			{
-				1 => $" for '{normalizedFilePaths[0]}'",
-				_ => $" for '{string.Join("' and '", normalizedFilePaths)}'",
+				1 => $" for '{documentUris[0]}'",
+				_ => $" for '{string.Join("' and '", documentUris.Select(static documentUri => documentUri.ToString()))}'",
 			};
 		}
 	}

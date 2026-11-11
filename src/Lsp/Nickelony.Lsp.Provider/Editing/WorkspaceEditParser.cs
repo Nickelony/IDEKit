@@ -33,16 +33,16 @@ internal static class WorkspaceEditParser
 	/// operation or an unresolvable URI.
 	/// </returns>
 	/// <remarks>
-	/// The <paramref name="hostVersionOf"/> delegate maps a document path and the version the server states for it to the host's
+	/// The <paramref name="hostVersionOf"/> delegate maps a document and the version the server states for it to the host's
 	/// version of that text, to <see cref="long.MinValue"/> when the host numbers the document but not that text, or to <see langword="null"/>
 	/// when the document has no host versions; a <see langword="null"/> delegate states no version. A document URI with a remote authority becomes
 	/// what <paramref name="authority"/> decides, and the edit fails closed when the URI is rejected.
 	/// </remarks>
 	internal static WorkspaceEdit? Parse(
 		WorkspaceEditPayload? response,
-		LocalPathComparisonPolicy pathComparison,
+		DocumentIdentityPolicy documentIdentity,
 		ILogger? logger = null,
-		Func<string, int, long?>? hostVersionOf = null,
+		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null
 	)
@@ -50,15 +50,15 @@ internal static class WorkspaceEditParser
 		if (response is null)
 			return null;
 
-		var editsByFile = new Dictionary<string, List<TextEdit>>(pathComparison.Comparer);
-		var statedVersions = new Dictionary<string, int>(pathComparison.Comparer);
+		var editsByDocument = new Dictionary<DocumentUri, List<TextEdit>>(documentIdentity.Comparer);
+		var statedVersions = new Dictionary<DocumentUri, int>(documentIdentity.Comparer);
 
 		// documentChanges takes precedence; it fails closed for resource operations and unresolvable URIs.
 		if (
 			response.Value.DocumentChanges is not null
 			&& !ParseDocumentChanges(
 				documentChanges: response.Value.DocumentChanges,
-				editsByFile,
+				editsByDocument,
 				statedVersions,
 				logger,
 				authority,
@@ -72,24 +72,24 @@ internal static class WorkspaceEditParser
 		// A documentChanges list that produced no usable edit - because it is absent, empty, or every
 		// edit was skipped - is treated as absent so it cannot silently discard a populated changes map.
 		if (
-			!HasUsableEdit(editsByFile)
+			!HasUsableEdit(editsByDocument)
 			&& (
-				!ParseChangeMap(changes: response.Value.Changes, editsByFile, logger, authority, maxLoggedTextCharacters)
-				|| !HasUsableEdit(editsByFile)
+				!ParseChangeMap(changes: response.Value.Changes, editsByDocument, logger, authority, maxLoggedTextCharacters)
+				|| !HasUsableEdit(editsByDocument)
 			)
 		)
 		{
 			return null;
 		}
 
-		var documentEdits = new List<TextDocumentEdit>(editsByFile.Count);
+		var documentEdits = new List<TextDocumentEdit>(editsByDocument.Count);
 
-		foreach ((string filePath, List<TextEdit> textEdits) in editsByFile)
+		foreach ((DocumentUri documentUri, List<TextEdit> textEdits) in editsByDocument)
 		{
 			if (textEdits.Count == 0)
 				continue;
 
-			documentEdits.Add(new TextDocumentEdit(DocumentUri.FromLocalPath(filePath), textEdits) { Version = GetHostVersion(hostVersionOf, filePath, statedVersions) });
+			documentEdits.Add(new TextDocumentEdit(documentUri, textEdits) { Version = GetHostVersion(hostVersionOf, documentUri, statedVersions) });
 		}
 
 		return documentEdits.Count == 0 ? null : new WorkspaceEdit(documentEdits);
@@ -121,9 +121,9 @@ internal static class WorkspaceEditParser
 		}
 	}
 
-	private static bool HasUsableEdit(Dictionary<string, List<TextEdit>> editsByFile)
+	private static bool HasUsableEdit(Dictionary<DocumentUri, List<TextEdit>> editsByDocument)
 	{
-		foreach (List<TextEdit> textEdits in editsByFile.Values)
+		foreach (List<TextEdit> textEdits in editsByDocument.Values)
 		{
 			if (textEdits.Count > 0)
 				return true;
@@ -134,7 +134,7 @@ internal static class WorkspaceEditParser
 
 	private static bool ParseChangeMap(
 		IReadOnlyDictionary<string, IReadOnlyList<TextEditPayload>?>? changes,
-		Dictionary<string, List<TextEdit>> editsByFile,
+		Dictionary<DocumentUri, List<TextEdit>> editsByDocument,
 		ILogger? logger,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters
@@ -146,7 +146,7 @@ internal static class WorkspaceEditParser
 
 		foreach ((string uri, IReadOnlyList<TextEditPayload>? edits) in changes)
 		{
-			if (!FileUriConversion.TryGetPath(uri, authority, out string filePath))
+			if (!ServerDocumentUri.TryGetFile(uri, authority, out DocumentUri? documentUri))
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a change-map URI could not be resolved to a local file path (uri: '{Uri}').",
@@ -156,7 +156,7 @@ internal static class WorkspaceEditParser
 				return false; // Fail closed so an unresolvable target cannot produce a partial edit.
 			}
 
-			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByFile, filePath);
+			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByDocument, documentUri);
 			AppendTextEdits(edits, textEdits);
 		}
 
@@ -165,8 +165,8 @@ internal static class WorkspaceEditParser
 
 	private static bool ParseDocumentChanges(
 		IReadOnlyList<WorkspaceDocumentChangePayload>? documentChanges,
-		Dictionary<string, List<TextEdit>> editsByFile,
-		Dictionary<string, int> statedVersions,
+		Dictionary<DocumentUri, List<TextEdit>> editsByDocument,
+		Dictionary<DocumentUri, int> statedVersions,
 		ILogger? logger,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters
@@ -192,7 +192,7 @@ internal static class WorkspaceEditParser
 				return false; // Resource operations cannot be represented by the shared edit model (see WorkspaceEdit), so fail closed.
 			}
 
-			if (!FileUriConversion.TryGetPath(documentChange.TextDocument?.Uri, authority, out string filePath))
+			if (!ServerDocumentUri.TryGetFile(documentChange.TextDocument?.Uri, authority, out DocumentUri? documentUri))
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a document-change URI could not be resolved to a local file path (uri: '{Uri}').",
@@ -202,12 +202,12 @@ internal static class WorkspaceEditParser
 				return false; // Fail closed so an unresolvable target cannot produce a partial edit.
 			}
 
-			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByFile, filePath);
+			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByDocument, documentUri);
 			AppendTextEdits(documentChange.Edits, textEdits);
 
 			if (documentChange.TextDocument?.Version is { } statedVersion)
 			{
-				statedVersions[filePath] = statedVersions.TryGetValue(filePath, out int earlierVersion)
+				statedVersions[documentUri] = statedVersions.TryGetValue(documentUri, out int earlierVersion)
 					? Math.Min(earlierVersion, statedVersion)
 					: statedVersion;
 			}
@@ -217,8 +217,8 @@ internal static class WorkspaceEditParser
 	}
 
 	// The server states a version in the numbering of the texts the provider sent it, and the host states its own for each of them.
-	private static long? GetHostVersion(Func<string, int, long?>? hostVersionOf, string filePath, Dictionary<string, int> statedVersions) =>
-		hostVersionOf is not null && statedVersions.TryGetValue(filePath, out int statedVersion) ? hostVersionOf(filePath, statedVersion) : null;
+	private static long? GetHostVersion(Func<DocumentUri, int, long?>? hostVersionOf, DocumentUri documentUri, Dictionary<DocumentUri, int> statedVersions) =>
+		hostVersionOf is not null && statedVersions.TryGetValue(documentUri, out int statedVersion) ? hostVersionOf(documentUri, statedVersion) : null;
 
 	/// <summary>Tries to convert a single protocol edit into a shared text edit.</summary>
 	/// <param name="edit">The protocol edit to convert.</param>
@@ -235,16 +235,16 @@ internal static class WorkspaceEditParser
 		return true;
 	}
 
-	/// <summary>Returns the edit bucket for <paramref name="filePath"/>, creating it when absent.</summary>
-	/// <param name="editsByFile">The per-file edit buckets.</param>
-	/// <param name="filePath">The normalized target file path.</param>
+	/// <summary>Returns the edit bucket for <paramref name="documentUri"/>, creating it when absent.</summary>
+	/// <param name="editsByDocument">The per-document edit buckets.</param>
+	/// <param name="documentUri">The target document.</param>
 	/// <returns>The bucket that receives the converted edits for the file.</returns>
-	private static List<TextEdit> GetOrCreateTextEditBucket(Dictionary<string, List<TextEdit>> editsByFile, string filePath)
+	private static List<TextEdit> GetOrCreateTextEditBucket(Dictionary<DocumentUri, List<TextEdit>> editsByDocument, DocumentUri documentUri)
 	{
-		if (!editsByFile.TryGetValue(filePath, out List<TextEdit>? textEdits))
+		if (!editsByDocument.TryGetValue(documentUri, out List<TextEdit>? textEdits))
 		{
 			textEdits = [];
-			editsByFile[filePath] = textEdits;
+			editsByDocument[documentUri] = textEdits;
 		}
 
 		return textEdits;

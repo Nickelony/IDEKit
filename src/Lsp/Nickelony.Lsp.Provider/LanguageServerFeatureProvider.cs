@@ -10,8 +10,8 @@ namespace Nickelony.Lsp.Provider;
 /// the client to push the settings. A profile that supplies a diagnostic-mapping policy exposes diagnostics, and a profile without one exposes none.
 /// </para>
 /// <para>
-/// A <see cref="DiagnosticsUpdated"/> or <see cref="SemanticTokensUpdated"/> event names its document by the URI the host last
-/// opened or renamed it with, matched under <see cref="LanguageServerFeatureProviderOptions.PathComparison"/>; a document tracked only for a request
+/// A <see cref="DiagnosticsUpdated"/> or <see cref="SemanticTokensUpdated"/> event names its document by the URI the host last opened
+/// or renamed it with, matched under <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>; a document tracked only for a request
 /// or an update keeps the URI that call carried. A host that compares URIs therefore finds its own document however the server spells the URI.
 /// </para>
 /// <para>
@@ -31,10 +31,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootDirectoryPaths">
-	/// The root directories of the current workspace; every entry is watched for external changes. Entries may be nested, but duplicates are rejected
-	/// by normalized-path identity under <see cref="LanguageServerFeatureProviderOptions.PathComparison"/>. Every entry must be a fully qualified
-	/// local directory path, and the first is the primary root of the session. An empty list models a folderless provider: no root is watched,
-	/// so external-change discovery is the host's responsibility.
+	/// The root directories
+	/// of the current workspace; every entry is watched for external changes. Entries may be nested, but duplicates are rejected by normalized-path
+	/// identity under the <see cref="DocumentIdentityPolicy.FileDefault"/> of <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>.
+	/// Every entry must be a fully qualified local directory path, and the first is the primary root of the session. An empty list models
+	/// a folderless provider: no root is watched, so external-change discovery is the host's responsibility.
 	/// </param>
 	/// <param name="serverExecutablePath">
 	/// The language server executable path. A <see langword="null"/> or whitespace-only path leaves the language features unavailable.
@@ -137,7 +138,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 			IReadOnlyList<string> normalizedWorkspaceRootDirectoryPaths = LocalPath.NormalizeRoots(
 				workspaceRootDirectoryPaths,
-				providerOptions.PathComparison
+				providerOptions.DocumentIdentity.FileDefault
 			);
 
 			// Validate the specification content here, not only in the tracker: the tracker is created lazily, so a
@@ -310,10 +311,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed)
 			return;
 
-		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document open", out string? normalizedFilePath))
+		if (!Composition.Context.AcceptsDocument(documentUri, "Document open"))
 			return;
 
-		Composition.Synchronizer.Open(filePath: normalizedFilePath, content: documentText, documentUri, hostVersion: documentVersion);
+		Composition.Synchronizer.Open(documentUri, content: documentText, hostVersion: documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -344,10 +345,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed)
 			return;
 
-		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document update", out string? normalizedFilePath))
+		if (!Composition.Context.AcceptsDocument(documentUri, "Document update"))
 			return;
 
-		Composition.Synchronizer.Update(filePath: normalizedFilePath, content: documentText, documentUri, hostVersion: documentVersion);
+		Composition.Synchronizer.Update(documentUri, content: documentText, hostVersion: documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -371,10 +372,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed || _client is null)
 			return;
 
-		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document close", out string? normalizedFilePath))
+		if (!Composition.Context.AcceptsDocument(documentUri, "Document close"))
 			return;
 
-		Composition.Synchronizer.Close(normalizedFilePath);
+		Composition.Synchronizer.Close(documentUri);
 	}
 
 	/// <inheritdoc/>
@@ -393,22 +394,22 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed || _client is null)
 			return;
 
-		if (!Composition.Context.TryGetDocumentEntryPath(documentUri, "Document save", out string? normalizedFilePath))
+		if (!Composition.Context.AcceptsDocument(documentUri, "Document save"))
 			return;
 
-		Composition.Synchronizer.Save(normalizedFilePath);
+		Composition.Synchronizer.Save(documentUri);
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// A case-only rename refers to the same document under this provider's path comparison (by default on Windows and macOS)
+	/// A case-only rename refers to the same document under this provider's document identity (by default on Windows and macOS)
 	/// and is therefore a deliberate no-op, so a directory rename that only changes casing cannot be expressed through this member.
 	/// </para>
 	/// <para>
 	/// The rename is evaluated asynchronously against the tracked state its exclusive operation observes: a rename whose source is not tracked,
-	/// or whose destination is already tracked, is a no-op that leaves every pending update in place. Only a completed rename cancels a stale update
-	/// queued for the vacated old path; updates for the destination path stay queued because they were requested after this call and carry newer
+	/// or whose destination is already tracked, is a no-op that leaves every pending update in place. Only a completed rename cancels a stale
+	/// update queued for the vacated old URI; updates for the destination URI stay queued because they were requested after this call and carry newer
 	/// content for the document's new identity. A completed rename keeps the open leases and the supplied content, and it keeps cached results valid
 	/// for unchanged content; a content change invalidates them.
 	/// </para>
@@ -429,24 +430,18 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed)
 			return;
 
-		if (!Composition.Context.TryGetDocumentEntryPath(oldDocumentUri, "Document rename", out string? normalizedOldFilePath))
+		if (!Composition.Context.AcceptsDocument(oldDocumentUri, "Document rename"))
 			return;
 
-		if (!Composition.Context.TryGetDocumentEntryPath(newDocumentUri, "Document rename", out string? normalizedNewFilePath))
+		if (!Composition.Context.AcceptsDocument(newDocumentUri, "Document rename"))
 			return;
 
 		// A case-only rename refers to the same document on case-insensitive file systems, so it stays a no-op
 		// before any pending update could be touched for it.
-		if (Composition.Context.Options.PathComparison.Comparer.Equals(normalizedOldFilePath, normalizedNewFilePath))
+		if (Composition.Context.Options.DocumentIdentity.Comparer.Equals(oldDocumentUri, newDocumentUri))
 			return;
 
-		Composition.Synchronizer.Rename(
-			oldFilePath: normalizedOldFilePath,
-			newFilePath: normalizedNewFilePath,
-			content: documentText,
-			newDocumentUri,
-			hostVersion: documentVersion
-		);
+		Composition.Synchronizer.Rename(oldDocumentUri, newDocumentUri, content: documentText, hostVersion: documentVersion);
 	}
 
 	// The lowest long stands for a text without a host version in an edit, so a host cannot number a text with it.
@@ -468,7 +463,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <param name="serverExecutablePath">The language server executable path. A blank path yields no client.</param>
 	/// <param name="hooks">The host hooks that the client's server-message hooks hand their messages to, or <see langword="null"/> for none.</param>
 	/// <param name="providerOptions">
-	/// The provider tunables, or <see langword="null"/> for the defaults; a duplicate root fails here under their path comparison.
+	/// The provider tunables, or <see langword="null"/> for the defaults; a duplicate root fails here under the file case rule
+	/// of their document identity.
 	/// </param>
 	/// <param name="logger">The logger for the client's connection and server-message diagnostics, or <see langword="null"/> for none.</param>
 	/// <returns>The unstarted client with its specification, or <see langword="null"/> for both when the executable path is blank.</returns>
@@ -492,7 +488,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		// folderless provider, matching a folderless client session.
 		IReadOnlyList<string> normalizedRoots = LocalPath.NormalizeRoots(
 			workspaceRootDirectoryPaths,
-			LanguageServerFeatureProviderOptions.PathComparisonOf(providerOptions)
+			LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions).FileDefault
 		);
 
 		if (string.IsNullOrWhiteSpace(serverExecutablePath))
@@ -504,7 +500,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			? null
 			: ClientHooksFactory.Create(
 				hooks,
-				pathComparison: LanguageServerFeatureProviderOptions.PathComparisonOf(providerOptions),
+				documentIdentity: LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions),
 				logger: logger ?? NullLogger.Instance,
 				authority: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
 				maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters

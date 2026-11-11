@@ -56,10 +56,10 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		if (_context.Disposal.IsDisposed)
 			return [];
 
-		if (!_context.TryGetDocumentEntryPath(documentUri, "Semantic-token read", out string? normalizedFilePath))
+		if (!_context.AcceptsDocument(documentUri, "Semantic-token read"))
 			return [];
 
-		return _context.Documents.GetSemanticTokens(normalizedFilePath);
+		return _context.Documents.GetSemanticTokens(documentUri);
 	}
 
 	/// <inheritdoc/>
@@ -80,14 +80,14 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	public void HandleRefreshRequested(object? sender, EventArgs e) =>
 		_context.ObserveBackgroundTask(RefreshTrackedAsync(CancellationToken.None), "Semantic tokens refresh");
 
-	/// <summary>Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new path.</summary>
-	/// <param name="filePath">The normalized path the document is renamed to.</param>
-	public void RaiseUpdatedForRename(string filePath) =>
-		_events.RaiseSemanticTokensUpdated(_context.Documents.GetDocumentUri(filePath), _context.Documents.GetSemanticTokens(filePath));
+	/// <summary>Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new URI.</summary>
+	/// <param name="documentUri">The URI the document is renamed to.</param>
+	public void RaiseUpdatedForRename(DocumentUri documentUri) =>
+		_events.RaiseSemanticTokensUpdated(_context.Documents.GetHostDocumentUri(documentUri), _context.Documents.GetSemanticTokens(documentUri));
 
-	/// <summary>Cancels the in-flight refresh for one document path.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	public void Cancel(string filePath) => Requests.Cancel(filePath);
+	/// <summary>Cancels the in-flight refresh for one document.</summary>
+	/// <param name="documentUri">The document.</param>
+	public void Cancel(DocumentUri documentUri) => Requests.Cancel(documentUri);
 
 	/// <summary>Cancels every in-flight refresh.</summary>
 	public void CancelAll() => Requests.CancelAll();
@@ -152,9 +152,9 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		if (response?.Data is not { } data)
 		{
 			_context.Logger.LogDebug(
-				"{DisplayName} semantic tokens response for '{FilePath}' did not contain a token stream; keeping the previously cached tokens.",
+				"{DisplayName} semantic tokens response for '{DocumentUri}' did not contain a token stream; keeping the previously cached tokens.",
 				_context.ProviderDisplayName,
-				document.FilePath
+				document.DocumentUri
 			);
 
 			return false;
@@ -169,14 +169,14 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 		// Store and announce only when the decoded tokens match the currently tracked document version;
 		// otherwise, the payload was decoded against a stale snapshot, and the newer version refreshes on its own.
-		if (!_context.Documents.TryStoreSemanticTokens(document.FilePath, document.Version, semanticTokens))
+		if (!_context.Documents.TryStoreSemanticTokens(document.DocumentUri, document.Version, semanticTokens))
 			return true;
 
 		// Deliberate divergence from the diagnostics path: the version-fenced cache snapshots what it stores, so
 		// the list raised here is the freshly decoded one rather than the stored instance, whereas the
 		// diagnostics source raises the very snapshot the tracker adopts. Each is a stable read-only view
 		// for a subscriber, and neither lets a later store mutate what was already raised.
-		_events.RaiseSemanticTokensUpdated(document.DocumentUri, semanticTokens);
+		_events.RaiseSemanticTokensUpdated(document.HostDocumentUri, semanticTokens);
 		return true;
 	}
 
@@ -188,7 +188,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	{
 		return _requestRunner.SendAsync<SemanticTokensResponse?>(
 			method: LspMethodNames.SemanticTokensFull,
-			parameters: new SemanticTokensParams(new TextDocumentIdentifier(document.Uri)),
+			parameters: new SemanticTokensParams(new TextDocumentIdentifier(document.DocumentUri.ToString())),
 			fallbackValue: null,
 			cancellationToken
 		);

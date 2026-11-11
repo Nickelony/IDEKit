@@ -57,7 +57,7 @@ public sealed class LatestUpdateTrackerTests
 
 		_ = Register(registry, s_path);
 
-		registry.Cancel(s_path);
+		registry.Cancel(DocumentUri.FromLocalPath(s_path));
 
 		UpdateHandle registration = Register(registry, s_path);
 
@@ -67,7 +67,7 @@ public sealed class LatestUpdateTrackerTests
 	[TestMethod]
 	public void Start_UnderACaseInsensitiveComparison_TreatsACaseVariantAsTheSamePath()
 	{
-		var registry = new LatestUpdateTracker(_syncRoot, LocalPathComparisonPolicy.CaseInsensitive);
+		var registry = new LatestUpdateTracker(_syncRoot, new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive });
 
 		UpdateHandle first = Register(registry, TestPaths.Script("Case.lua"));
 		UpdateHandle second = Register(registry, TestPaths.Script("CASE.lua"));
@@ -79,7 +79,7 @@ public sealed class LatestUpdateTrackerTests
 	[TestMethod]
 	public void Start_UnderACaseSensitiveComparison_KeepsCaseVariantsApart()
 	{
-		var registry = new LatestUpdateTracker(_syncRoot, LocalPathComparisonPolicy.CaseSensitive);
+		var registry = new LatestUpdateTracker(_syncRoot, new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
 
 		UpdateHandle first = Register(registry, TestPaths.Script("Case.lua"));
 		UpdateHandle second = Register(registry, TestPaths.Script("CASE.lua"));
@@ -94,7 +94,7 @@ public sealed class LatestUpdateTrackerTests
 		LatestUpdateTracker registry = CreateRegistry();
 		UpdateHandle registration = Register(registry, s_path);
 
-		registry.Cancel(s_path);
+		registry.Cancel(DocumentUri.FromLocalPath(s_path));
 
 		Assert.IsNull(TryStart(registry, s_path, registration));
 	}
@@ -117,7 +117,7 @@ public sealed class LatestUpdateTrackerTests
 		UpdateHandle registration = Register(registry, s_path);
 		CancellationTokenSource source = Start(registry, s_path, registration);
 
-		registry.Cancel(s_path);
+		registry.Cancel(DocumentUri.FromLocalPath(s_path));
 
 		Assert.IsTrue(source.IsCancellationRequested);
 	}
@@ -130,7 +130,7 @@ public sealed class LatestUpdateTrackerTests
 		CancellationTokenSource runningSource = Start(registry, s_path, running);
 		UpdateHandle pending = Register(registry, s_path);
 
-		registry.Cancel(s_path);
+		registry.Cancel(DocumentUri.FromLocalPath(s_path));
 
 		Assert.IsTrue(runningSource.IsCancellationRequested);
 		Assert.IsNull(TryStart(registry, s_path, pending));
@@ -147,7 +147,7 @@ public sealed class LatestUpdateTrackerTests
 		CancellationTokenSource source = Start(registry, s_path, registration);
 		CancellationTokenSource otherSource = Start(registry, s_otherPath, otherRegistration);
 
-		registry.Cancel(s_path);
+		registry.Cancel(DocumentUri.FromLocalPath(s_path));
 
 		Assert.IsTrue(source.IsCancellationRequested);
 		Assert.IsFalse(otherSource.IsCancellationRequested);
@@ -164,7 +164,7 @@ public sealed class LatestUpdateTrackerTests
 
 		source.Token.Register(() => lockHeldByCallback = Monitor.IsEntered(_syncRoot));
 
-		registry.Cancel(s_path);
+		registry.Cancel(DocumentUri.FromLocalPath(s_path));
 
 		Assert.IsFalse(lockHeldByCallback);
 	}
@@ -237,23 +237,23 @@ public sealed class LatestUpdateTrackerTests
 
 		Complete(registry, s_path, first);
 
-		registry.Cancel(s_path);
+		registry.Cancel(DocumentUri.FromLocalPath(s_path));
 
 		Assert.IsFalse(firstSource.IsCancellationRequested);
 	}
 
 	[TestMethod]
-	public void Complete_ReleasesTheSettledRegistrationAndItsPath()
+	public void Complete_ReleasesTheSettledRegistrationAndItsDocument()
 	{
 		LatestUpdateTracker registry = CreateRegistry();
-		(WeakReference registration, WeakReference path) = RunToCompletion(registry);
+		(WeakReference registration, WeakReference document) = RunToCompletion(registry);
 
 		GC.Collect();
 		GC.WaitForPendingFinalizers();
 		GC.Collect();
 
 		Assert.IsFalse(registration.IsAlive, "The registry must not retain a settled registration.");
-		Assert.IsFalse(path.IsAlive, "The registry must not retain the path of a settled update.");
+		Assert.IsFalse(document.IsAlive, "The registry must not retain the document of a settled update.");
 
 		// The registry stays reachable during the collection, so the assertions cannot pass because the whole registry was collected.
 		GC.KeepAlive(registry);
@@ -305,45 +305,51 @@ public sealed class LatestUpdateTrackerTests
 		Assert.ThrowsExactly<ObjectDisposedException>(() => _ = source.Token);
 	}
 
-	private LatestUpdateTracker CreateRegistry() => new(_syncRoot, TestPaths.PathComparison);
+	private LatestUpdateTracker CreateRegistry() => new(_syncRoot, TestPaths.Identity);
 
-	private UpdateHandle Register(LatestUpdateTracker registry, string normalizedFilePath)
+	private UpdateHandle Register(LatestUpdateTracker registry, string filePath)
 	{
 		lock (_syncRoot)
-			return registry.Register(normalizedFilePath);
+			return registry.Register(DocumentUri.FromLocalPath(filePath));
 	}
 
-	private CancellationTokenSource? TryStart(LatestUpdateTracker registry, string normalizedFilePath, UpdateHandle registration)
+	private CancellationTokenSource? TryStart(LatestUpdateTracker registry, string filePath, UpdateHandle registration)
 	{
 		lock (_syncRoot)
-			return registry.Start(normalizedFilePath, registration);
+			return registry.Start(DocumentUri.FromLocalPath(filePath), registration);
 	}
 
-	private CancellationTokenSource Start(LatestUpdateTracker registry, string normalizedFilePath, UpdateHandle registration)
+	private CancellationTokenSource Start(LatestUpdateTracker registry, string filePath, UpdateHandle registration)
 	{
-		CancellationTokenSource? source = TryStart(registry, normalizedFilePath, registration);
+		CancellationTokenSource? source = TryStart(registry, filePath, registration);
 		Assert.IsNotNull(source);
 
 		return source;
 	}
 
-	private void Complete(LatestUpdateTracker registry, string normalizedFilePath, UpdateHandle registration)
+	private void Complete(LatestUpdateTracker registry, string filePath, UpdateHandle registration)
 	{
 		lock (_syncRoot)
-			registry.Complete(normalizedFilePath, registration);
+			registry.Complete(DocumentUri.FromLocalPath(filePath), registration);
 	}
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	private (WeakReference UpdateHandle, WeakReference Path) RunToCompletion(LatestUpdateTracker registry)
+	private (WeakReference UpdateHandle, WeakReference Document) RunToCompletion(LatestUpdateTracker registry)
 	{
-		string path = TestPaths.Script("Settled.lua");
-		UpdateHandle registration = Register(registry, path);
+		DocumentUri document = DocumentUri.FromLocalPath(TestPaths.Script("Settled.lua"));
+		UpdateHandle registration;
 
-		_ = Start(registry, path, registration);
+		lock (_syncRoot)
+		{
+			registration = registry.Register(document);
 
-		Complete(registry, path, registration);
+			_ = registry.Start(document, registration);
+
+			registry.Complete(document, registration);
+		}
+
 		registration.Dispose();
 
-		return (new WeakReference(registration), new WeakReference(path));
+		return (new WeakReference(registration), new WeakReference(document));
 	}
 }

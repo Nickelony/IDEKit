@@ -81,7 +81,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		Assert.IsFalse(observed.IsCancellationRequested);
 
-		fixture.Runner.Cancel(document.FilePath);
+		fixture.Runner.Cancel(document.DocumentUri);
 
 		Assert.IsTrue(observed.IsCancellationRequested);
 
@@ -336,7 +336,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 			.UntilAsync(() => Volatile.Read(ref attempts) == 2, TestPolling.DefaultTimeout, "The retry must run after the delay.")
 			.ConfigureAwait(false);
 
-		fixture.Runner.Cancel(document.FilePath);
+		fixture.Runner.Cancel(document.DocumentUri);
 		await run.ConfigureAwait(false);
 	}
 
@@ -373,7 +373,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				Interlocked.Increment(ref attempts);
 
 				// The change advances the tracked version, so the request was for older text and the change brings its own request.
-				fixture.Documents.Synchronize(document.FilePath, "changed content", leases: DocumentLeaseKinds.None);
+				fixture.Documents.Synchronize(document.DocumentUri.LocalPath!, "changed content", leases: DocumentLeaseKinds.None);
 				return Task.FromResult(false);
 			},
 
@@ -403,7 +403,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				(document, _) =>
 				{
 					lock (visited)
-						visited.Add(Path.GetFileName(document.FilePath));
+						visited.Add(Path.GetFileName(document.DocumentUri.LocalPath!));
 
 					return Task.CompletedTask;
 				},
@@ -479,7 +479,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 			async (document, _) =>
 			{
 				lock (visited)
-					visited.Add(Path.GetFileName(document.FilePath));
+					visited.Add(Path.GetFileName(document.DocumentUri.LocalPath!));
 
 				firstStarted.TrySetResult();
 				await release.Task.ConfigureAwait(false);
@@ -544,7 +544,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				(document, _) =>
 				{
 					lock (visited)
-						visited.Add(Path.GetFileName(document.FilePath));
+						visited.Add(Path.GetFileName(document.DocumentUri.LocalPath!));
 
 					return Task.CompletedTask;
 				},
@@ -660,7 +660,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				fixture.Runner.RunForOpenDocumentsAsync(
 					(document, token) =>
 					{
-						string fileName = Path.GetFileName(document.FilePath);
+						string fileName = Path.GetFileName(document.DocumentUri.LocalPath!);
 
 						lock (visited)
 						{
@@ -706,7 +706,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 			{
 				Interlocked.Increment(ref started);
 
-				if (Path.GetFileName(document.FilePath) == "b.lua")
+				if (Path.GetFileName(document.DocumentUri.LocalPath!) == "b.lua")
 					throw new InvalidOperationException("b failed");
 
 				lock (runningTokens)
@@ -752,7 +752,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				fixture.Runner.RunForOpenDocumentsAsync(
 					(document, _) =>
 					{
-						string fileName = Path.GetFileName(document.FilePath);
+						string fileName = Path.GetFileName(document.DocumentUri.LocalPath!);
 
 						lock (visited)
 							visited.Add(fileName);
@@ -787,7 +787,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				fixture.Runner.RunForOpenDocumentsAsync(
 					(document, _) =>
 					{
-						if (Path.GetFileName(document.FilePath) == "a.lua")
+						if (Path.GetFileName(document.DocumentUri.LocalPath!) == "a.lua")
 							throw new OperationCanceledException();
 
 						throw new InvalidOperationException("b failed");
@@ -816,7 +816,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 				fixture.Runner.RunForOpenDocumentsAsync(
 					(document, _) =>
 					{
-						string fileName = Path.GetFileName(document.FilePath);
+						string fileName = Path.GetFileName(document.DocumentUri.LocalPath!);
 
 						lock (visited)
 							visited.Add(fileName);

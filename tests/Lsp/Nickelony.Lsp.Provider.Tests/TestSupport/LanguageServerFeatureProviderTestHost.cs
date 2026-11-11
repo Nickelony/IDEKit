@@ -42,8 +42,8 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 			testHooks: new LanguageServerFeatureProviderTestHooks
 			{
 				DocumentSynchronizedObserver = document => SynchronizedDocumentVersions.Enqueue(document.Version),
-				DocumentInvalidatedObserver = InvalidatedPaths.Enqueue,
-				DocumentRenamedObserver = RenamedPaths.Enqueue,
+				DocumentInvalidatedObserver = documentUri => InvalidatedPaths.Enqueue(documentUri.LocalPath ?? documentUri.ToString()),
+				DocumentRenamedObserver = documentUri => RenamedPaths.Enqueue(documentUri.LocalPath ?? documentUri.ToString()),
 			},
 
 			timeProvider

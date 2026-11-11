@@ -33,13 +33,14 @@ and its supported range. A host starts from `LanguageServerFeatureProviderOption
 a `with` expression; each property validates its value when it is assigned and throws
 `ArgumentOutOfRangeException` for one outside its supported range.
 
-`PathComparison` is the one comparison under which the provider decides that two paths are one document: the
-tracked documents, the per-document lanes and request keys, the pending closes, and the workspace
-change buffers all take it from the options. A host with a case-sensitive store sets
-`LocalPathComparisonPolicy.CaseSensitive`, because the platform default is an operating-system assumption, not
-a probe of the volume. The provider hands the value to the client it creates as the `FileDefault` of the client's
-`DocumentIdentity`, and the client rejects duplicate workspace roots and coalesces its diagnostics payloads under it.
-A host that builds the client itself sets `FileDefault` of `LanguageServerClientOptions.DocumentIdentity` to the same value.
+`DocumentIdentity` is the one `DocumentIdentityPolicy` under which the provider decides that two spellings of a
+document URI are one document: the tracked documents, the per-document lanes and request keys, the pending
+closes and the held refreshes all take its `Comparer`, and the workspace change buffers take its `FileDefault`.
+A host with a case-sensitive store sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`, or declares
+the volume in `Volumes`, because the platform default is an operating-system assumption, not a probe of the
+volume. The provider hands the same instance to the client it creates, and the client rejects duplicate workspace
+roots and coalesces its diagnostics payloads under it. A host that builds the client itself sets
+`LanguageServerClientOptions.DocumentIdentity` to that instance.
 
 `FileUriAuthority` decides what a server's `file://server/share/...` URI becomes. The default `LocalOnly` drops the
 definition, reference, workspace symbol or edit target that names it, so a host never receives a path on another

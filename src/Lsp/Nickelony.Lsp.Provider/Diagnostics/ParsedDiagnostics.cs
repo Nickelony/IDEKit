@@ -9,19 +9,19 @@ namespace Nickelony.Lsp.Provider;
 /// </summary>
 internal sealed class ParsedDiagnostics
 {
-	/// <param name="filePath">The normalized file path associated with the diagnostics.</param>
-	/// <param name="entries">The parsed diagnostic entries for that file, each paired with its raw protocol payload.</param>
+	/// <param name="documentUri">The document the diagnostics belong to.</param>
+	/// <param name="entries">The parsed diagnostic entries for that document, each paired with its raw protocol payload.</param>
 	/// <param name="version">The synchronized document version that produced the diagnostics.</param>
-	internal ParsedDiagnostics(string filePath, IReadOnlyList<DiagnosticEntry> entries, int version)
+	internal ParsedDiagnostics(DocumentUri documentUri, IReadOnlyList<DiagnosticEntry> entries, int version)
 	{
-		FilePath = filePath;
+		DocumentUri = documentUri;
 		Entries = entries;
 		Diagnostics = DiagnosticEntry.ProjectDiagnostics(entries);
 		Version = version;
 	}
 
-	/// <summary>The normalized file path.</summary>
-	internal string FilePath { get; }
+	/// <summary>The document the diagnostics belong to.</summary>
+	internal DocumentUri DocumentUri { get; }
 
 	/// <summary>
 	/// The parsed diagnostic entries, each pairing the shared diagnostic with its raw protocol payload (see <see cref="DiagnosticEntry"/>).

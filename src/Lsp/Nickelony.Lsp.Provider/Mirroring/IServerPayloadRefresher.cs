@@ -22,13 +22,13 @@ internal interface IServerPayloadRefresher
 	/// <param name="e">The event arguments.</param>
 	void HandleRefreshRequested(object? sender, EventArgs e);
 
-	/// <summary>Raises the update event with the payload cached for a document that is renamed to a new path.</summary>
-	/// <param name="filePath">The normalized path the document is renamed to.</param>
-	void RaiseUpdatedForRename(string filePath);
+	/// <summary>Raises the update event with the payload cached for a document that is renamed to a new URI.</summary>
+	/// <param name="documentUri">The URI the document is renamed to.</param>
+	void RaiseUpdatedForRename(DocumentUri documentUri);
 
-	/// <summary>Cancels the in-flight work for one document path.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	void Cancel(string filePath);
+	/// <summary>Cancels the in-flight work for one document.</summary>
+	/// <param name="documentUri">The document.</param>
+	void Cancel(DocumentUri documentUri);
 
 	/// <summary>Cancels every in-flight work item.</summary>
 	void CancelAll();

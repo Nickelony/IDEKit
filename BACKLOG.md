@@ -357,11 +357,12 @@ paths.
 ### PROVIDER-18 - Document-identity redesign
 **P3 · feature · trigger-gated**
 
-Document identity is the normalized absolute local path plus one case policy, `LanguageServerFeatureProviderOptions.PathComparison`,
-which defaults to the platform's. Virtual/untitled/remote documents and a mix of case-sensitive and case-insensitive volumes under
-one provider are unrepresentable. Trigger: the first host that needs one of those identities, or a case-policy incident. The work spans the `Lsp` packages (Client + Provider +
-language packages), and the new identities come as new members and types beside the local-path identity, so a
-document identified by its local path keeps that identity and its behavior.
+The provider keys every document by a `DocumentUri` under one `DocumentIdentityPolicy`,
+`LanguageServerFeatureProviderOptions.DocumentIdentity`, which defaults to the platform's case rule. It serves `file` documents only,
+and a case-only rename is a no-op whatever the case rule of the volume. Virtual/untitled/remote documents and a mix of case-sensitive
+and case-insensitive volumes under one provider are open work. Trigger: the first host that needs one of those identities, or a
+case-policy incident. The work spans the `Lsp` packages (Client + Provider + language packages), and the new identities come as new
+members and types beside the local-path identity, so a document identified by its local path keeps that identity and its behavior.
 
 ### PROVIDER-19 - Diagnostics for never-opened documents
 **P3 · feature**

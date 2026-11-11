@@ -22,16 +22,16 @@ internal sealed class DiagnosticsPullCoordinator
 	private readonly ProviderContext _context;
 	private readonly RequestRunner _requestRunner;
 	private readonly DocumentOperationScheduler _scheduler;
-	private readonly Func<string, PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> _mapAndStore;
+	private readonly Func<PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> _mapAndStore;
 	private readonly Action<DocumentUri, IReadOnlyList<Diagnostic>> _raiseUpdated;
 
-	// Runs the superseding per-document pulls: a new pull for a path cancels the previous one, and disposal drains
+	// Runs the superseding per-document pulls: a new pull for a document cancels the previous one, and disposal drains
 	// them all.
 	private readonly PerDocumentRequestCoordinator _requests;
 
 	// The last resultId each document's pull report carried, threaded back as previousResultId so a pull-only server
 	// can answer with an unchanged report. A missing entry sends the next pull without a previousResultId, so the server answers with a full report.
-	private readonly ConcurrentDictionary<string, string> _resultIds;
+	private readonly ConcurrentDictionary<DocumentUri, string> _resultIds;
 
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
 	/// <param name="requestRunner">The runner that sends each pull request under the timeout and restart policy.</param>
@@ -45,7 +45,7 @@ internal sealed class DiagnosticsPullCoordinator
 		ProviderContext context,
 		RequestRunner requestRunner,
 		DocumentOperationScheduler scheduler,
-		Func<string, PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> mapAndStore,
+		Func<PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> mapAndStore,
 		Action<DocumentUri, IReadOnlyList<Diagnostic>> raiseUpdated
 	)
 	{
@@ -54,7 +54,7 @@ internal sealed class DiagnosticsPullCoordinator
 		_scheduler = scheduler;
 		_mapAndStore = mapAndStore;
 		_raiseUpdated = raiseUpdated;
-		_resultIds = new ConcurrentDictionary<string, string>(context.Options.PathComparison.Comparer);
+		_resultIds = new ConcurrentDictionary<DocumentUri, string>(context.Options.DocumentIdentity.Comparer);
 
 		_requests = new PerDocumentRequestCoordinator(
 			documents: context.Documents,
@@ -92,16 +92,16 @@ internal sealed class DiagnosticsPullCoordinator
 	/// </remarks>
 	internal void RequestRefresh() => _context.ObserveBackgroundTask(PullTrackedAsync(CancellationToken.None), "Diagnostics pull");
 
-	/// <summary>Cancels the in-flight pull for one document path and drops the result id threaded for it.</summary>
-	/// <param name="filePath">The normalized document path.</param>
+	/// <summary>Cancels the in-flight pull for one document and drops the result id threaded for it.</summary>
+	/// <param name="documentUri">The document.</param>
 	/// <remarks>
 	/// The document has no tracked server copy the diagnostics belong to, so a later reopen must not advertise an id the server may have discarded
 	/// when the document closed.
 	/// </remarks>
-	internal void Cancel(string filePath)
+	internal void Cancel(DocumentUri documentUri)
 	{
-		_resultIds.TryRemove(filePath, out _);
-		_requests.Cancel(filePath);
+		_resultIds.TryRemove(documentUri, out _);
+		_requests.Cancel(documentUri);
 	}
 
 	/// <summary>Cancels every in-flight pull and drops every threaded result id.</summary>
@@ -160,7 +160,7 @@ internal sealed class DiagnosticsPullCoordinator
 	{
 		return _requestRunner.SendAsync<DocumentDiagnosticReportPayload?>(
 			method: LspMethodNames.DocumentDiagnostic,
-			parameters: new DocumentDiagnosticParams(new TextDocumentIdentifier(document.Uri), GetResultId(document.FilePath)),
+			parameters: new DocumentDiagnosticParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), GetResultId(document.DocumentUri)),
 			fallbackValue: null,
 			cancellationToken
 		);
@@ -182,13 +182,13 @@ internal sealed class DiagnosticsPullCoordinator
 
 		foreach (KeyValuePair<string, DocumentDiagnosticReportPayload> related in relatedDocuments)
 		{
-			// The path only selects a tracked document and is never opened.
-			if (!FileUriConversion.TryGetPath(related.Key, FileUriAuthorityPolicy.AllowRemote, out string relatedFilePath))
+			// The URI only selects a tracked document and is never opened.
+			if (!ServerDocumentUri.TryGetFile(related.Key, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? relatedDocumentUri))
 				continue;
 
 			// An untracked related document has no content snapshot to map offsets against; it is skipped like the
 			// push path skips diagnostics for documents that are not tracked locally.
-			if (_context.Documents.GetDocumentSnapshot(relatedFilePath) is not { } relatedDocument)
+			if (_context.Documents.GetDocumentSnapshot(relatedDocumentUri) is not { } relatedDocument)
 				continue;
 
 			ApplyReportCore(relatedDocument, related.Value);
@@ -200,8 +200,6 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <param name="report">The report the server returned.</param>
 	internal void ApplyReportCore(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report)
 	{
-		string filePath = document.FilePath;
-
 		// An unchanged report means the request's previousResultId still describes the document: the cache is
 		// already correct, and only the reported id needs to be threaded forward. The id is stored only while the
 		// request-time snapshot is still current: a change that landed while the pull was in flight makes the
@@ -210,7 +208,7 @@ internal sealed class DiagnosticsPullCoordinator
 		if (report.IsUnchanged)
 		{
 			if (IsCurrentDocumentSnapshot(document))
-				StoreResultId(filePath, report.ResultId);
+				StoreResultId(document.DocumentUri, report.ResultId);
 
 			return;
 		}
@@ -218,24 +216,24 @@ internal sealed class DiagnosticsPullCoordinator
 		if (!report.IsFull)
 		{
 			_context.Logger.LogDebug(
-				"{DisplayName} pull diagnostics report for '{FilePath}' had an unrecognized kind '{Kind}' and was dropped.",
+				"{DisplayName} pull diagnostics report for '{DocumentUri}' had an unrecognized kind '{Kind}' and was dropped.",
 				_context.ProviderDisplayName,
-				filePath,
+				document.DocumentUri,
 				_context.CutServerText(report.Kind)
 			);
 
 			return;
 		}
 
-		var parameters = new PublishDiagnosticsParams(document.Uri, document.Version, report.Items);
+		var parameters = new PublishDiagnosticsParams(document.DocumentUri.ToString(), document.Version, report.Items);
 
-		IReadOnlyList<Diagnostic>? diagnostics = _mapAndStore(filePath, parameters, document);
+		IReadOnlyList<Diagnostic>? diagnostics = _mapAndStore(parameters, document);
 
 		if (_context.Disposal.IsDisposed || diagnostics is null)
 			return;
 
-		StoreResultId(filePath, report.ResultId);
-		_raiseUpdated(document.DocumentUri, diagnostics);
+		StoreResultId(document.DocumentUri, report.ResultId);
+		_raiseUpdated(document.HostDocumentUri, diagnostics);
 	}
 
 	/// <summary>Determines whether a request-time document snapshot still matches the tracked document.</summary>
@@ -245,17 +243,17 @@ internal sealed class DiagnosticsPullCoordinator
 	/// was in flight.
 	/// </returns>
 	private bool IsCurrentDocumentSnapshot(MirroredDocumentSnapshot document) =>
-		_context.Documents.GetDocumentSnapshot(document.FilePath) is { } current && current.Version == document.Version;
+		_context.Documents.GetDocumentSnapshot(document.DocumentUri) is { } current && current.Version == document.Version;
 
-	private string? GetResultId(string filePath) => _resultIds.TryGetValue(filePath, out string? resultId) ? resultId : null;
+	private string? GetResultId(DocumentUri documentUri) => _resultIds.TryGetValue(documentUri, out string? resultId) ? resultId : null;
 
-	private void StoreResultId(string filePath, string? resultId)
+	private void StoreResultId(DocumentUri documentUri, string? resultId)
 	{
 		// An absent resultId leaves the last threaded id in place: without a replacement the next request
 		// must still advertise the last id the server acknowledged, not silently drop to a full report.
 		if (string.IsNullOrEmpty(resultId))
 			return;
 
-		_resultIds[filePath] = resultId;
+		_resultIds[documentUri] = resultId;
 	}
 }

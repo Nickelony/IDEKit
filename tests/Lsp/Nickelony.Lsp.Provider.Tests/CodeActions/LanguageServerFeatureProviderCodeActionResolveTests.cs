@@ -598,7 +598,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				},
 			},
 
-			TestPaths.PathComparison,
+			TestPaths.Identity,
 			Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
 		);
 

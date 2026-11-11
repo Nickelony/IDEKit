@@ -342,8 +342,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
   - It defaults to the platform rule (case-insensitive on Windows and macOS, ordinal elsewhere) with no declared volume,
     which is an assumption and not a probe of the volume, so a host on a case-sensitive volume declares the volume in
     `Volumes` or sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`.
-  - A provider hands the client a policy whose `FileDefault` is the `PathComparison` of its own options, and a host that builds
-    the client itself gives both the same case rule.
+  - A provider hands the client the `DocumentIdentity` of its own options, and a host that builds the client itself
+    gives the client and the provider the same `DocumentIdentityPolicy` instance.
 - **Workspace folders are fixed at construction.** Each entry is validated: null, empty, whitespace-only, and
   relative entries are rejected, and so are duplicates, by normalized-path identity. Every entry is advertised
   through `workspace/workspaceFolders`, with the first as the primary `rootUri`, and the client never sends

@@ -20,7 +20,7 @@ public sealed class DocumentNotificationSenderTests
 	private static MirroredDocumentSnapshot CreateDocument(string content = "local a = 1", int version = 1)
 	{
 		string filePath = TestPaths.Script("a.lua");
-		return new MirroredDocumentSnapshot(filePath, uri: FileUriConversion.FromPath(filePath), content, version);
+		return new MirroredDocumentSnapshot(DocumentUri.FromLocalPath(filePath), content, version);
 	}
 
 	private static Task<bool> SendChangeAsync(
@@ -55,7 +55,7 @@ public sealed class DocumentNotificationSenderTests
 
 		JsonElement textDocument = client.GetLastNotificationParameters("textDocument/didClose").GetProperty("textDocument");
 
-		Assert.AreEqual(document.Uri, textDocument.GetProperty("uri").GetString());
+		Assert.AreEqual(document.DocumentUri.ToString(), textDocument.GetProperty("uri").GetString());
 	}
 
 	[TestMethod]
@@ -76,7 +76,7 @@ public sealed class DocumentNotificationSenderTests
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didSave");
 
-		Assert.AreEqual(document.Uri, parameters.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.AreEqual(document.DocumentUri.ToString(), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
 		Assert.IsFalse(parameters.TryGetProperty("text", out _));
 	}
 
@@ -160,7 +160,7 @@ public sealed class DocumentNotificationSenderTests
 
 		JsonElement textDocument = client.GetLastNotificationParameters("textDocument/didOpen").GetProperty("textDocument");
 
-		Assert.AreEqual(document.Uri, textDocument.GetProperty("uri").GetString());
+		Assert.AreEqual(document.DocumentUri.ToString(), textDocument.GetProperty("uri").GetString());
 		Assert.AreEqual("after", textDocument.GetProperty("languageId").GetString());
 		Assert.AreEqual(4, textDocument.GetProperty("version").GetInt32());
 		Assert.AreEqual("local a = 1", textDocument.GetProperty("text").GetString());

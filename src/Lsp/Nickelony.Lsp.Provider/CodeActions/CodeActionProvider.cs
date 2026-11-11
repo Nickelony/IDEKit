@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider;
 /// action through <c>codeAction/resolve</c>, and runs its command through <c>workspace/executeCommand</c>.
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
-/// <param name="context">The client, the tracked documents, the path comparison and the logger the requests need.</param>
+/// <param name="context">The client, the tracked documents, the document identity and the logger the requests need.</param>
 /// <param name="requestRunner">The runner that sends the resolve and command requests, which are not scoped to a document.</param>
 internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, ProviderContext context, RequestRunner requestRunner)
 	: ICodeActionProvider,
@@ -35,9 +35,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 
 					TextPositionRange range = lineMap.GetPositionRange(request.Range);
 
-					(IReadOnlyList<DiagnosticEntry> diagnostics, string? sourceContent) = context.Documents.GetDiagnosticsWithSourceContent(
-						document.NormalizedFilePath
-					);
+					(IReadOnlyList<DiagnosticEntry> diagnostics, string? sourceContent) = context.Documents.GetDiagnosticsWithSourceContent(document.DocumentUri);
 
 					return new CodeActionParams(
 						textDocument,
@@ -57,7 +55,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 							// The connection that is active as the pipeline hands over the response answered it, and the data of each action means something only to it.
 							connectionGeneration: context.Client?.ConnectionGeneration ?? 0,
 							capabilities: context.Client?.NegotiatedCapabilities ?? NegotiatedServerCapabilities.None,
-							pathComparison: context.Options.PathComparison,
+							documentIdentity: context.Options.DocumentIdentity,
 							logger: context.Logger,
 							hostVersionOf: context.Documents.GetHostVersion,
 							authority: context.Options.FileUriAuthority,
@@ -65,8 +63,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 						),
 
 						requestDocumentUri: request.DocumentUri,
-						requestFilePath: document.NormalizedFilePath,
-						pathComparison: context.Options.PathComparison
+						comparer: context.Options.DocumentIdentity.Comparer
 					),
 
 				fallbackValue: [],
@@ -152,7 +149,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			resolved,
 			offer,
 			capabilities: client.NegotiatedCapabilities,
-			pathComparison: context.Options.PathComparison,
+			documentIdentity: context.Options.DocumentIdentity,
 			logger: context.Logger,
 			hostVersionOf: context.Documents.GetHostVersion,
 			authority: context.Options.FileUriAuthority,
@@ -162,15 +159,11 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		if (resolvedAction is null)
 			return null;
 
-		// An offer whose document cannot be normalized names no requested document, so the resolved action stays as the server described it.
-		return offer.DocumentUri.LocalPath is { } offerFilePath
-			? RequestedDocumentUriReplacer.Replace(
-				actions: [resolvedAction],
-				requestDocumentUri: offer.DocumentUri,
-				requestFilePath: offerFilePath,
-				pathComparison: context.Options.PathComparison
-			)[0]
-			: resolvedAction;
+		return RequestedDocumentUriReplacer.Replace(
+			actions: [resolvedAction],
+			requestDocumentUri: offer.DocumentUri,
+			comparer: context.Options.DocumentIdentity.Comparer
+		)[0];
 	}
 
 	/// <inheritdoc/>
@@ -200,8 +193,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 	}
 
 	// The server resolves against the text it holds, and the action addresses the text it was offered for.
-	private bool DocumentHolds(CodeActionOffer offer) =>
-		offer.DocumentUri.LocalPath is { } filePath && context.Documents.HoldsContent(filePath, offer.DocumentText);
+	private bool DocumentHolds(CodeActionOffer offer) => context.Documents.HoldsContent(offer.DocumentUri, offer.DocumentText);
 
 	// The arguments of an action this provider parsed are the server's own elements; an argument that a host built is serialized with the protocol options.
 	private static List<JsonElement>? ToElements(IReadOnlyList<object?> arguments)

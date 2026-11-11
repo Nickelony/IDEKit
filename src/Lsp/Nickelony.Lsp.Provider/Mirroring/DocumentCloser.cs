@@ -48,9 +48,9 @@ internal sealed class DocumentCloser
 	/// Closes one document through its per-document lane: releases the last open lease, defers the close while a request lease is still active,
 	/// and forwards <c>textDocument/didClose</c> when a server session is running.
 	/// </summary>
-	/// <param name="filePath">The normalized document path to close.</param>
+	/// <param name="documentUri">The document to close.</param>
 	/// <param name="cancellationToken">A token that can cancel the close operation.</param>
-	internal async Task CloseDocumentAsync(string filePath, CancellationToken cancellationToken)
+	internal async Task CloseDocumentAsync(DocumentUri documentUri, CancellationToken cancellationToken)
 	{
 		if (_client is null)
 			return;
@@ -59,29 +59,29 @@ internal sealed class DocumentCloser
 		{
 			await _scheduler
 				.EnqueuePerDocumentAsync(
-					filePath,
+					documentUri,
 
 					async token =>
 					{
-						DocumentCloseResult closeResult = _documents.Close(filePath);
+						DocumentCloseResult closeResult = _documents.Close(documentUri);
 
 						if (closeResult.Outcome == DocumentCloseOutcome.BusyWithRequests)
 						{
 							// The close released the last open lease, but a temporary request lease still keeps the
 							// document tracked. Remember the intent so the release path completes the close instead of leaving
 							// the server copy open indefinitely.
-							_pendingCloses.MarkPending(filePath);
+							_pendingCloses.MarkPending(documentUri);
 							return false;
 						}
 
-						_pendingCloses.Cancel(filePath);
+						_pendingCloses.Cancel(documentUri);
 
 						if (closeResult.Outcome != DocumentCloseOutcome.Closed)
 							return false;
 
 						// The document dropped its last open lease; clear language-specific in-flight
 						// work for it, because no consumer path will display the result.
-						_signals.Invalidated(filePath);
+						_signals.Invalidated(documentUri);
 
 						// Forward the close only while a server session is running (see CloseDocument): starting the server
 						// only to send didClose would be wasteful and can race with disposal.
@@ -100,14 +100,14 @@ internal sealed class DocumentCloser
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || _context.Disposal.IsDisposed)
 		{
 			_context.Logger.LogDebug(
-				"{DisplayName} best-effort document close for '{FilePath}' was canceled because the caller canceled it or the provider was disposed.",
+				"{DisplayName} best-effort document close for '{DocumentUri}' was canceled because the caller canceled it or the provider was disposed.",
 				_context.ProviderDisplayName,
-				filePath
+				documentUri
 			);
 		}
 		catch (Exception exception)
 		{
-			_context.LogBestEffortFailure("document close", filePath, exception);
+			_context.LogBestEffortFailure("document close", documentUri, exception);
 		}
 	}
 
@@ -126,18 +126,18 @@ internal sealed class DocumentCloser
 		{
 			await _scheduler
 				.EnqueuePerDocumentAsync(
-					document.FilePath,
+					document.DocumentUri,
 
 					async token =>
 					{
 						// A concurrent open or update recreated the record after the trim; its own lifecycle owns the
 						// server copy now, so an unguarded close here would close a document the client considers
 						// open again.
-						if (_documents.IsTracked(document.FilePath))
+						if (_documents.IsTracked(document.DocumentUri))
 							return false;
 
-						_pendingCloses.Cancel(document.FilePath);
-						_signals.Invalidated(document.FilePath);
+						_pendingCloses.Cancel(document.DocumentUri);
+						_signals.Invalidated(document.DocumentUri);
 
 						if (!_client.IsReady)
 							return false;
@@ -154,33 +154,33 @@ internal sealed class DocumentCloser
 		catch (OperationCanceledException) when (_context.Disposal.IsDisposed) { }
 		catch (Exception exception)
 		{
-			_context.LogBestEffortFailure("trimmed-document close", document.FilePath, exception);
+			_context.LogBestEffortFailure("trimmed-document close", document.DocumentUri, exception);
 		}
 	}
 
 	/// <summary>Completes a close that was deferred while a temporary request lease kept the document tracked.</summary>
-	/// <param name="filePath">The normalized document path whose deferred close should be completed.</param>
+	/// <param name="documentUri">The document whose deferred close should be completed.</param>
 	/// <remarks>
 	/// The caller must hold the document's lane.
 	/// </remarks>
-	internal async Task CompletePendingDocumentCloseAsync(string filePath)
+	internal async Task CompletePendingDocumentCloseAsync(DocumentUri documentUri)
 	{
-		if (!_pendingCloses.TryClaim(filePath))
+		if (!_pendingCloses.TryClaim(documentUri))
 			return;
 
-		DocumentCloseResult closeResult = _documents.Close(filePath);
+		DocumentCloseResult closeResult = _documents.Close(documentUri);
 
 		if (closeResult.Outcome == DocumentCloseOutcome.BusyWithRequests)
 		{
 			// Another request lease is still active; keep the close pending for its release.
-			_pendingCloses.MarkPending(filePath);
+			_pendingCloses.MarkPending(documentUri);
 			return;
 		}
 
 		if (closeResult.Outcome != DocumentCloseOutcome.Closed || closeResult.ClosingDocument is not { } document)
 			return;
 
-		_signals.Invalidated(filePath);
+		_signals.Invalidated(documentUri);
 
 		// The startup-succeeded flag is not consulted here either (see CloseDocument): a
 		// deferred close must still run while a restart replay owns the server session.
@@ -195,7 +195,7 @@ internal sealed class DocumentCloser
 		}
 		catch (Exception exception)
 		{
-			_context.LogBestEffortFailure("deferred document close", filePath, exception);
+			_context.LogBestEffortFailure("deferred document close", documentUri, exception);
 		}
 	}
 }
