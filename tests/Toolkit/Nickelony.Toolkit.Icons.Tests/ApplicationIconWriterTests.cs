@@ -375,14 +375,14 @@ public sealed class ApplicationIconWriterTests
 			Assert.Inconclusive("The shell belongs to Windows.");
 
 		using var directory = new TemporaryDirectory("icons-all-");
-		string copy = await ShellTestExecutables.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(ShellTestExecutables.Solid(edge: 32, red: 0, green: 255, blue: 0))]), TestContext.CancellationToken);
+		string copy = await ShellExecutableTestHelpers.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 0, green: 255, blue: 0))]), TestContext.CancellationToken);
 
-		var source = new IconImageSet([IconImage.FromPng(ShellTestExecutables.Solid(edge: 1024, red: 200, green: 30, blue: 120))]);
+		var source = new IconImageSet([IconImage.FromPng(ShellExecutableTestHelpers.Solid(edge: 1024, red: 200, green: 30, blue: 120))]);
 
 		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest { Source = source, ExecutablePath = copy }, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded, result.Targets.Single().Detail);
-		Assert.IsGreaterThan(0, ShellTestExecutables.CountIcons(copy));
+		Assert.IsGreaterThan(0, ShellExecutableTestHelpers.CountIcons(copy));
 
 		var service = new FileIconService();
 
@@ -392,7 +392,7 @@ public sealed class ApplicationIconWriterTests
 
 			Assert.AreEqual(FileIconOutcome.Found, shell.Outcome, $"{size}: {shell.Detail}");
 
-			(byte red, byte green, byte blue, byte alpha) = ShellTestExecutables.Center(shell.Image!.Decode());
+			(byte red, byte green, byte blue, byte alpha) = ShellExecutableTestHelpers.Center(shell.Image!.Decode());
 
 			Assert.IsTrue(Math.Abs(red - 200) <= 3 && Math.Abs(green - 30) <= 3 && Math.Abs(blue - 120) <= 3 && alpha == 255, $"The shell shows ({red}, {green}, {blue}, {alpha}) at {size}, not the new icon.");
 		}

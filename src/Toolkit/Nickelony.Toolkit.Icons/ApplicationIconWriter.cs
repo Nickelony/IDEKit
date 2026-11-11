@@ -28,6 +28,7 @@ public static class ApplicationIconWriter
 	public static async Task<ApplicationIconResult> WriteAsync(ApplicationIconRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.Source);
 
 		Validate(request);
 
@@ -59,8 +60,6 @@ public static class ApplicationIconWriter
 	/// <summary>Checks the arguments of every target before the first write, so a bad one cannot leave the targets before it changed.</summary>
 	private static void Validate(ApplicationIconRequest request)
 	{
-		ArgumentNullException.ThrowIfNull(request.Source, nameof(request.Source));
-
 		(string? Path, string Name)[] paths =
 		[
 			(request.ExecutablePath, nameof(request.ExecutablePath)),

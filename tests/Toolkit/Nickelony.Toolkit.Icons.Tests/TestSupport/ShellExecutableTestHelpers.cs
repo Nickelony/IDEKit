@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Icons.Tests;
 /// The shell ignores an icon group that a localized system executable keeps in its language resources, so a test cannot take any system file:
 /// the helper tries a few candidates and keeps the first copy for which <c>ExtractIconEx</c> finds an icon after the rewrite.
 /// </remarks>
-internal static class ShellTestExecutables
+internal static class ShellExecutableTestHelpers
 {
 	/// <summary>Copies a system executable into the directory and replaces its icon.</summary>
 	/// <returns>The path of the copy.</returns>

@@ -84,7 +84,7 @@ public sealed class WindowsFileIconPlatformTests
 		RequireWindows();
 
 		using var directory = new TemporaryDirectory("icons-shell-");
-		string path = await ShellTestExecutables.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(ShellTestExecutables.Solid(edge: 32, red: 220, green: 30, blue: 90))]), TestContext.CancellationToken);
+		string path = await ShellExecutableTestHelpers.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 220, green: 30, blue: 90))]), TestContext.CancellationToken);
 
 		var service = new FileIconService();
 
@@ -103,9 +103,9 @@ public sealed class WindowsFileIconPlatformTests
 		RequireWindows();
 
 		using var directory = new TemporaryDirectory("icons-shell-");
-		var icon = new IconImageSet([IconImage.FromBitmap(ShellTestExecutables.Solid(edge: 32, red: 220, green: 30, blue: 90)), IconImage.FromPng(ShellTestExecutables.Solid(edge: 256, red: 20, green: 200, blue: 90))]);
+		var icon = new IconImageSet([IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 220, green: 30, blue: 90)), IconImage.FromPng(ShellExecutableTestHelpers.Solid(edge: 256, red: 20, green: 200, blue: 90))]);
 
-		string path = await ShellTestExecutables.CopyWithIconAsync(directory, icon, TestContext.CancellationToken);
+		string path = await ShellExecutableTestHelpers.CopyWithIconAsync(directory, icon, TestContext.CancellationToken);
 
 		var service = new FileIconService();
 
@@ -114,7 +114,7 @@ public sealed class WindowsFileIconPlatformTests
 
 		Assert.AreEqual(256, jumbo.Width);
 		Assert.IsLessThan(jumbo.Width, extraLarge.Width);
-		Assert.AreEqual((20, 200, 90, 255), ShellTestExecutables.Center(jumbo.Decode()));
+		Assert.AreEqual((20, 200, 90, 255), ShellExecutableTestHelpers.Center(jumbo.Decode()));
 	}
 
 	[TestMethod]
