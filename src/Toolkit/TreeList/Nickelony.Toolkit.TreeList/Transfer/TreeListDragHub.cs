@@ -22,7 +22,10 @@ public sealed class TreeListDragHub
 
 	private TreeListDragSession? _active;
 
-	/// <summary>Raised after a session began or ended.</summary>
+	/// <summary>
+	/// Raised after a session began or ended, on the thread that made the change, which is a pool thread when the work
+	/// behind a drop ended there; a handler that touches the UI marshals to its thread.
+	/// </summary>
 	public event EventHandler? Changed;
 
 	/// <summary>The session of the drag in progress, or <see langword="null"/> when none runs.</summary>

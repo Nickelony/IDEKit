@@ -27,7 +27,10 @@ public sealed class UndoHistory
 		MaxDepth = maxDepth;
 	}
 
-	/// <summary>Raised after an entry was recorded, undone, redone or dropped.</summary>
+	/// <summary>
+	/// Raised after an entry was recorded, undone, redone or dropped, on the thread that made the change, which is a pool thread when a file
+	/// operation finished there; a handler that touches the UI marshals to its thread.
+	/// </summary>
 	public event EventHandler? Changed;
 
 	/// <summary>The largest number of entries kept.</summary>
