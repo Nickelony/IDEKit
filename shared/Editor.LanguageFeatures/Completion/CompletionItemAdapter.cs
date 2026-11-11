@@ -94,7 +94,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// A deprecated item (<see cref="CompletionItemTag.Deprecated"/> in the item's <see cref="CompletionItem.Tags"/>)
 	/// renders its label struck through: the content is a <see cref="TextBlock"/> with strikethrough text decorations, so the item
 	/// stays as selectable and committable as any other entry. An item with <see cref="CompletionItem.LabelDetails"/> renders a row: the label,
-	/// the muted detail right after it, and the muted description after that, as VS Code does. Every other item keeps the plain label string.
+	/// the muted detail right after it, and the muted description at the right edge, as VS Code does. Every other item keeps the plain label string.
 	/// The element is created on the first content read, on the owner thread that renders the completion list, rather than in the constructor.
 	/// An adapter built off the UI thread, for example by a host item factory after an asynchronous request, therefore never creates an object
 	/// with UI-thread affinity on a thread-pool thread.
@@ -122,8 +122,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		if (Item.LabelDetails is not { } details)
 			return label;
 
-		// The detail follows the label, and the description sits at the right edge of the row when the list stretches the row beyond what the
-		// texts need. A spacer column keeps the two apart otherwise.
+		// The detail follows the label, and the description sits at the right edge of the row, because the completion list spans its rows across
+		// its width. The spacer column keeps the two apart when the texts fill the row.
 		var detail = new TextBlock { Text = details.Detail, Opacity = DetailOpacity };
 		var description = new TextBlock { Text = details.Description, Opacity = DescriptionOpacity };
 		var labelAndDetail = new StackPanel { Orientation = Orientation.Horizontal };

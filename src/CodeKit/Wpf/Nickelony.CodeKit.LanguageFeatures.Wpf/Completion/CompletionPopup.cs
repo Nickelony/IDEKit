@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Markup;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
@@ -20,8 +21,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// popup is not shown again.
 /// </para>
 /// <para>
-/// The list draws in the system message font, not in the font of the text area. A host that wants another font sets
-/// it on <see cref="CompletionList"/> in the hook, and the presenter sizes the popup to that font.
+/// The list lays each item out across its full width, so the description of a label-details item sits at the right edge.
+/// It draws in the system message font, not in the font of the text area. A host that wants another font sets it on <see cref="CompletionList"/>
+/// in the hook, and the presenter sizes the popup to that font.
 /// </para>
 /// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
@@ -62,6 +64,11 @@ public sealed class CompletionPopup
 
 		// The list builds its list box once the frame holds it.
 		CompletionList.ListBox.Focusable = false;
+
+		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list
+		// instead, so the description of an item sits at the right edge, and the item container lets the row take the width.
+		CompletionList.ListBox.ItemTemplate = CreateRowTemplate();
+		CompletionList.ListBox.ItemContainerStyle = CreateRowStyle(CompletionList.ListBox);
 
 		// The popup holds no focus of its own, and the click handler of the presenter selects the clicked item, because an item that cannot
 		// take the focus cannot select itself.
@@ -255,6 +262,35 @@ public sealed class CompletionPopup
 
 		if (CompletionList.SelectedItem is { } item && TextArea.Document is { } document)
 			item.Complete(TextArea, new AnchorSegment(document, StartOffset, EndOffset - StartOffset), e);
+	}
+
+	// The image column keeps its width whether or not an item has an image, so the labels of a list line up.
+	private static DataTemplate CreateRowTemplate()
+	{
+		return (DataTemplate)XamlReader.Parse(
+			"""
+			<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+			  <Grid>
+			    <Grid.ColumnDefinitions>
+			      <ColumnDefinition Width="Auto"/>
+			      <ColumnDefinition Width="*"/>
+			    </Grid.ColumnDefinitions>
+			    <Image Source="{Binding Image}" Width="16" Height="16" Margin="0,0,2,0"/>
+			    <ContentPresenter Grid.Column="1" Content="{Binding Content}"/>
+			  </Grid>
+			</DataTemplate>
+			"""
+		);
+	}
+
+	// The row style builds on the item style that the list carries, which draws the selection, so only the alignment of the content changes.
+	private static Style CreateRowStyle(ListBox listBox)
+	{
+		var style = new Style(typeof(ListBoxItem), listBox.ItemContainerStyle);
+
+		style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
+
+		return style;
 	}
 
 	// The tooltip animates when it closes, so its content is cleared once it has closed instead of with the close.

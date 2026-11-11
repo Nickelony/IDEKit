@@ -2,8 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
@@ -78,8 +81,9 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
-	/// The window is a popup that draws no chrome of its own; the visible frame and the height cap belong to its completion list, so the theme
-	/// is applied there.
+	/// The window is a popup that draws no chrome of its own; the visible frame and the height cap belong to its completion list,
+	/// so the theme is applied there. The list also takes an item template that spans the row across the list, so the content of an item can sit
+	/// at the right edge.
 	/// </remarks>
 	internal static CompletionWindow CreateWindow(TextArea textArea, CompletionWindowTheme theme, double maxHeight)
 	{
@@ -93,7 +97,30 @@ internal static class CompletionSeam
 		completionList.BorderThickness = new Thickness(theme.BorderThickness);
 		completionList.MaxHeight = maxHeight;
 
+		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list
+		// instead, so the description of an item sits at the right edge.
+		completionList.ListBox.ItemTemplate = new FuncDataTemplate<ICompletionData>(build: static (_, _) => CreateRow());
+
 		return window;
+	}
+
+	// The image column keeps its width whether or not an item has an image, so the labels of a list line up.
+	private static Grid CreateRow()
+	{
+		var image = new Image { Width = 16, Height = 16, Margin = new Thickness(left: 0, top: 0, right: 2, bottom: 0) };
+		var content = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
+
+		image.Bind(Image.SourceProperty, new Binding(nameof(ICompletionData.Image)));
+		content.Bind(ContentControl.ContentProperty, new Binding(nameof(ICompletionData.Content)));
+
+		var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+
+		Grid.SetColumn(content, 1);
+
+		row.Children.Add(image);
+		row.Children.Add(content);
+
+		return row;
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='MeasureRequiredWidth']/*"/>
