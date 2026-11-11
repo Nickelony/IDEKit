@@ -29,6 +29,38 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 
 		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
 		Assert.IsTrue(failure.IsPersistent);
+
+		// The message tells the host about the restarts, not about a start that failed.
+		Assert.AreNotEqual(notExpected: TestProviders.Profile.PersistentStartupFailureMessage, actual: failure.Message);
+		Assert.Contains("restart", failure.Message);
+	}
+
+	[TestMethod]
+	public async Task TheRestartLimitReport_ReachesTheHostWhateverThePersistentMessageOfTheProfileSays()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: new LanguageServerFeatureProviderOptions { MaxServerRestarts = 1 },
+			profile: TestProviders.Profile with { PersistentStartupFailureMessage = " " },
+			timeProvider: new FakeTimeProvider()
+		);
+
+		var failures = new List<StartupFailedEventArgs>();
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs);
+
+		for (int attempt = 0; attempt < 4; attempt++)
+		{
+			await RequestAsync(provider).ConfigureAwait(false);
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		}
+
+		StartupFailure failure = Assert.ContainsSingle(failures).Failure;
+
+		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
+		Assert.IsFalse(string.IsNullOrWhiteSpace(failure.Message));
 	}
 
 	[TestMethod]

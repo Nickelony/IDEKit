@@ -265,7 +265,8 @@ open/update, first workspace-change forwarding) through one serialized startup p
 The profile supplies the failure messages: `TransientStartupFailureMessage`, `PersistentStartupFailureMessage`
 and `MissingClientFailureMessage`. They default to sentences built from `ServerDisplayName` and
 `LanguageDisplayName`, and a blank value suppresses that report. A language package sets one only when its
-wording differs, and the Lua and Roslyn packages set none. The host, not the package, tunes the failure threshold
+wording differs, and the Lua and Roslyn packages set none. The report of a server that was restarted too often has
+a message of its own, which these members do not change. The host, not the package, tunes the failure threshold
 through `LanguageServerFeatureProviderOptions.HardStartupFailureThreshold`, and the cap on the restarts of a server
 that starts and dies again through `MaxServerRestarts` and `ServerRestartWindow`.
 

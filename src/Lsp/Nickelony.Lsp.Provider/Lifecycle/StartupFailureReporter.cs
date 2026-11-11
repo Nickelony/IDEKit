@@ -8,8 +8,9 @@ namespace Nickelony.Lsp.Provider;
 /// message uses up the report of its persistence.
 /// </para>
 /// <para>
-/// A failure reaches the host only when the profile supplies a non-blank message for it: a blank message raises nothing. Every failed attempt
-/// is also logged, a persistent failure as an error and a transient one as a warning, whether or not the host hears of it again.
+/// A failed start or a missing client reaches the host only when the profile supplies a non-blank
+/// message for it: a blank message raises nothing. The refusal after too many restarts has a message of its own and always reaches the host.
+/// Every failed attempt is also logged, a persistent failure as an error and a transient one as a warning, whether or not the host hears of it again.
 /// </para>
 /// </remarks>
 internal sealed class StartupFailureReporter
@@ -91,8 +92,9 @@ internal sealed class StartupFailureReporter
 	/// <summary>Logs the refusal to start a server that was restarted too often and reports it to the host once.</summary>
 	/// <param name="startsInWindow">The successful starts inside the restart window.</param>
 	/// <remarks>
-	/// The refusal is a persistent failure, so it reaches the host as the persistent message of the profile under its own failure code, and it shares
-	/// the one persistent report with the failures of the start attempts.
+	/// The refusal is a persistent failure, so it shares the one persistent report with the failures of the start attempts.
+	/// It reaches the host under its own failure code with a message of its own, which names the restarts, and the persistent message of the profile
+	/// does not decide it, because that message words a start that failed.
 	/// </remarks>
 	internal void ReportRestartLimitReached(int startsInWindow)
 	{
@@ -105,11 +107,14 @@ internal sealed class StartupFailureReporter
 			_options.MaxServerRestarts
 		);
 
-		if (!_startupState.TryMarkStartupFailureReported(isPersistentFailure: true) || string.IsNullOrWhiteSpace(_persistentStartupFailureMessage))
+		if (!_startupState.TryMarkStartupFailureReported(isPersistentFailure: true))
 			return;
 
+		string message =
+			$"The {_providerDisplayName} language server was restarted more often than the limit of {_options.MaxServerRestarts} restarts within {_options.ServerRestartWindow} allows, so language features are disabled until the provider is recreated.";
+
 		_events.RaiseStartupFailed(
-			new StartupFailure(ProviderFailureCodes.RestartLimitReached, _persistentStartupFailureMessage, isPersistent: true)
+			new StartupFailure(ProviderFailureCodes.RestartLimitReached, message, isPersistent: true)
 			{
 				ProviderDisplayName = _providerDisplayName,
 				ConsecutiveFailures = 0,
