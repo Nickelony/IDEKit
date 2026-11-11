@@ -20,7 +20,7 @@ namespace Nickelony.Samples;
 /// </summary>
 internal sealed class SampleCompletion : IDisposable
 {
-	private readonly CodeScopeTracker? _scopes;
+	private readonly CompletionScopeTracker? _scopes;
 
 #if !AVALONIAEDIT
 	// The look of the Markdown in the completion tooltip, which a theme switch replaces.
@@ -47,7 +47,7 @@ internal sealed class SampleCompletion : IDisposable
 #if !AVALONIAEDIT
 		_theme = theme;
 #endif
-		_scopes = codeSyntax is { } syntax ? new CodeScopeTracker(editor.Document, syntax) : null;
+		_scopes = codeSyntax is { } syntax ? new CompletionScopeTracker(editor.Document, syntax) : null;
 
 #if AVALONIAEDIT
 		CompletionPresenterHooks? hooks = null;

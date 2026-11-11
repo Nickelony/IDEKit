@@ -1,20 +1,29 @@
 using System.Text;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
-namespace Nickelony.Samples.Avalonia.Tests;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-namespace Nickelony.Samples.Wpf.Tests;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [TestClass]
-public sealed class CodeScopeTrackerTests
+public sealed class CompletionScopeTrackerTests
 {
+	private static readonly CommentSyntax s_lua = new(
+		"--",
+		new BlockCommentSyntax("--[[", "]]", allowNesting: true),
+		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted | StringLiteralStyles.LongBracketQuoted
+	);
+
 	[TestMethod]
 	[DataRow("local name = pri", CompletionScopes.Code)]
 	[DataRow("-- a comment pri", CompletionScopes.Comment)]
@@ -25,7 +34,7 @@ public sealed class CodeScopeTrackerTests
 	[DataRow("local text = [[a long string]] -- and a comment\nlocal name = pri", CompletionScopes.Code)]
 	public void ScopeAt_TheEndOfTheText_TellsTheScope(string text, CompletionScopes expected)
 	{
-		using CodeScopeTracker tracker = CreateLua(text, out TextDocument document);
+		using CompletionScopeTracker tracker = CreateLua(text, out TextDocument document);
 		Assert.AreEqual(expected, tracker.ScopeAt(document.TextLength));
 	}
 
@@ -37,7 +46,7 @@ public sealed class CodeScopeTrackerTests
 		for (int line = 0; line < 2000; line++)
 			text.Append("still inside the comment\n");
 
-		using CodeScopeTracker tracker = CreateLua(text + "pri", out TextDocument document);
+		using CompletionScopeTracker tracker = CreateLua(text + "pri", out TextDocument document);
 
 		Assert.AreEqual(CompletionScopes.Comment, tracker.ScopeAt(document.TextLength));
 	}
@@ -50,7 +59,7 @@ public sealed class CodeScopeTrackerTests
 		for (int line = 0; line < 2000; line++)
 			text.Append("still inside the comment\n");
 
-		using CodeScopeTracker tracker = CreateLua(text + "]]\nlocal name = pri", out TextDocument document);
+		using CompletionScopeTracker tracker = CreateLua(text + "]]\nlocal name = pri", out TextDocument document);
 
 		Assert.AreEqual(CompletionScopes.Code, tracker.ScopeAt(document.TextLength));
 	}
@@ -58,7 +67,7 @@ public sealed class CodeScopeTrackerTests
 	[TestMethod]
 	public void ScopeAt_AfterAnEditOpensACommentAbove_FollowsTheEdit()
 	{
-		using CodeScopeTracker tracker = CreateLua("local a = 1\nlocal b = 2\nlocal name = pri", out TextDocument document);
+		using CompletionScopeTracker tracker = CreateLua("local a = 1\nlocal b = 2\nlocal name = pri", out TextDocument document);
 
 		Assert.AreEqual(CompletionScopes.Code, tracker.ScopeAt(document.TextLength));
 
@@ -67,13 +76,13 @@ public sealed class CodeScopeTrackerTests
 		Assert.AreEqual(CompletionScopes.Comment, tracker.ScopeAt(document.TextLength));
 	}
 
-	private static CodeScopeTracker CreateLua(string text, out TextDocument document)
+	[TestMethod]
+	public void Constructor_NullDocument_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CompletionScopeTracker(null!, s_lua));
+
+	private static CompletionScopeTracker CreateLua(string text, out TextDocument document)
 	{
 		document = new TextDocument(text);
-
-		return new CodeScopeTracker(
-			document,
-			SampleEditingFeatures.CodeSyntaxOf(SampleDocumentKind.Lua) ?? throw new InvalidOperationException("Lua has a code syntax.")
-		);
+		return new CompletionScopeTracker(document, s_lua);
 	}
 }

@@ -8,16 +8,29 @@ using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
-namespace Nickelony.Samples;
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
+#else
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+
+#endif
 
 /// <summary>Tells code from comments and strings before an offset of one document, scanning only the line of the offset.</summary>
 /// <remarks>
-/// Each line start keeps the text of the comment or string still open there, from its opening delimiter to the end
-/// of the line it opened on, so a block comment or a long string that opened on an earlier line is known without a scan from the document start.
+/// <para>
+/// A host passes <see cref="ScopeAt"/> as <see cref="CompletionControllerHooks.ScopeAt"/>, so a typing trigger stays out of comments and strings.
+/// Each line start keeps the text of the comment or string still open there, from its opening delimiter to the end of the line
+/// it opened on, so a block comment or a long string that opened on an earlier line is known without a scan from the document start.
+/// </para>
+/// <para>
 /// A long open comment carries one line. A block comment that nests another one across lines is approximated: the line that closes the inner one ends
-/// the outer one.
+/// the outer one. The tracker follows the document's changes until it is disposed, and it belongs to the thread that owns the document.
+/// </para>
 /// </remarks>
-internal sealed class CodeScopeTracker : IDisposable
+public sealed class CompletionScopeTracker : IDisposable
 {
 	private readonly TextDocument _document;
 	private readonly CommentSyntax _syntax;
@@ -25,15 +38,24 @@ internal sealed class CodeScopeTracker : IDisposable
 
 	/// <param name="document">The document whose scopes are told.</param>
 	/// <param name="syntax">The comment and string syntax of its language.</param>
-	internal CodeScopeTracker(TextDocument document, CommentSyntax syntax)
+	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+	public CompletionScopeTracker(TextDocument document, CommentSyntax syntax)
 	{
+		ArgumentNullException.ThrowIfNull(document);
+
 		_document = document;
 		_syntax = syntax;
 		_openText = new DocumentLineStateCache<string?>(document, (line, openText) => OpenTextAtEnd(openText, line));
 	}
 
-	/// <summary>The scope of the text that ends at the offset.</summary>
-	internal CompletionScopes ScopeAt(int offset)
+	/// <summary>Tells the scope of the text that ends at an offset.</summary>
+	/// <param name="offset">The document offset, which is the caret of a completion request.</param>
+	/// <returns>
+	/// <see cref="CompletionScopes.Code"/> when no comment or string is open at the offset, <see cref="CompletionScopes.Comment"/> inside a comment,
+	/// and <see cref="CompletionScopes.StringLiteral"/> inside a string.
+	/// </returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is outside the document.</exception>
+	public CompletionScopes ScopeAt(int offset)
 	{
 		DocumentLine line = _document.GetLineByOffset(offset);
 		string text = _openText.GetLineStartState(line.LineNumber) + _document.GetText(line.Offset, offset - line.Offset);
@@ -49,6 +71,7 @@ internal sealed class CodeScopeTracker : IDisposable
 		return last is { } span && span.Range.EndOffset == text.Length ? CompletionScopes.Comment : CompletionScopes.StringLiteral;
 	}
 
+	/// <summary>Stops following the document; a call on a disposed tracker does nothing.</summary>
 	public void Dispose() => _openText.Dispose();
 
 	// A probe character after the text is code unless a comment or a string is still open. That one starts at the first character after the last

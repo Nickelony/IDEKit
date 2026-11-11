@@ -38,7 +38,7 @@ public sealed class SampleWindowLanguageTests
 
 				// The letter schedules a request after the input applied, and its answer, which `print` matches, opens the list: the end state
 				// holds however long the debounce and the provider take, and each await yields the dispatcher to the timer and the answer.
-				// CodeScopeTrackerTests own the scopes where a letter opens nothing.
+				// CompletionScopeTrackerTests own the scopes where a letter opens nothing.
 				DateTime deadline = DateTime.UtcNow.AddSeconds(5);
 
 				while (!completion.Controller.CurrentPresentation.IsListVisible && DateTime.UtcNow < deadline)

@@ -135,6 +135,10 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ItemA
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ItemAdapter.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ResolveDescriptionAsync.get -> System.Func<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!, System.Threading.CancellationToken, System.Threading.Tasks.Task<object?>!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ResolveDescriptionAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.CompletionScopeTracker(ICSharpCode.AvalonEdit.Document.TextDocument! document, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionScopeTracker.ScopeAt(int offset) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme.Background.get -> System.Windows.Media.Brush?

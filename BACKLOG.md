@@ -670,17 +670,6 @@ Done when a set that arrives after further typing paints at the right offsets, a
 dropped, a theme switch needs no `Rebuild()`, and a set that changes one line redraws only that line, covered
 by binding tests in both engines.
 
-### EDITOR-129 - A completion scope tracker from a comment syntax
-**P3 · feature**
-
-`CompletionControllerHooks.ScopeAt` answers the `CompletionScopes` at the caret, and every host with typing triggers
-writes the same tracker for it: the sample's `CodeScopeTracker` keeps the open comment or string at each line start in a
-`DocumentLineStateCache` and asks `CommentOperations.GetCodeEnd` about the line before the caret. Ship that tracker in the
-binding, built from a `CommentSyntax` over a `TextDocument`, so a host passes its `ScopeAt` as the hook.
-
-Done when both bindings ship the tracker, the sample uses it in place of its own, and a test pins a comment, a string and
-a block comment that opened on an earlier line.
-
 ### EDITOR-133 - An overview ruler beside the vertical scrollbar
 **P3 · feature**
 
