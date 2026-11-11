@@ -252,8 +252,11 @@ binding surface and a sample.
 - [x] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
   terminator; `IdentifierSpanMode.Nearest`. Status: `ca9e6db9e` (EDITOR-131), `18b1ebabb` (EDITOR-132), `e7d286cb1`
   (CORE-12, as a `Nearest` member of the enum).
-- [ ] **4.16 (EDITOR-62, EDITOR-143, EDITOR-13)** Underline geometry options; the unsaved-changes tracker over
-  a snapshot; asynchronous bookmark persistence.
+- [x] **4.16 (EDITOR-62, EDITOR-143, EDITOR-13)** Underline geometry options; the unsaved-changes tracker over
+  a snapshot; asynchronous bookmark persistence. Status: `dc28e7502` (EDITOR-62), `c36395d2d` (EDITOR-143, as a
+  follow of the saved text of a document view, which `DocumentTextViewBase` reports from its snapshots) and
+  `a86c5802c` (EDITOR-13; the sample keeps its synchronous save, because a rename with a save in flight
+  would store under the old name).
 - [ ] **4.17 (CORE-35, CORE-24)** The `.editorconfig` reader; a dedicated-thread dispatcher.
 - [ ] **4.18** Phase gate and Opus review.
 
