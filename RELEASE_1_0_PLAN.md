@@ -373,7 +373,9 @@ binding surface and a sample.
 - [x] **7.1 (AGENT-12, AGENT-14, AGENT-15)** The read-only query tool; progress with the approval wait; the
   shutdown grace. Status: `62f89de1b` (AGENT-12), `2e06449bb` (AGENT-14), `06b9ecc9d` (AGENT-15).
 - [ ] **7.2 (AGENT-1, AGENT-3)** The editor context snapshot; code editor commands for the bridge.
-- [ ] **7.3 (AGENT-2)** Review a proposed or external change (over the diff package of 5.4).
+- [x] **7.3 (AGENT-2)** Review a proposed or external change (over the diff package of 5.4). Status: `6793cb1a3`
+  (`ChangeReviewSession` and `ChangeReviewPanel`, `edit.proposeChange`, both samples driven live; the external
+  write to a saved document and the inline presenter stay in AGENT-2).
 - [ ] **7.4 (AGENT-4)** The streaming chat transcript.
 - [x] **7.5 (AGENT-7, AGENT-8, AGENT-10, AGENT-11)** Lua over the catalog; answers and multi-command
   descriptions; bridge events; `JsonTypeInfo` overloads. Status: `65083bd79` (AGENT-8, AGENT-10, AGENT-11),
