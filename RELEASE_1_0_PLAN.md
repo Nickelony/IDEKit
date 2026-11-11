@@ -107,7 +107,7 @@ and the executor writes the design into the guide that owns the topic.
 
 Lsp:
 
-- [ ] **1.1 (PROVIDER-18)** Document identity beyond the local path: untitled, virtual and remote documents,
+- [x] **1.1 (PROVIDER-18)** Document identity beyond the local path: untitled, virtual and remote documents,
   and a case policy per volume. The largest item of the plan; design it in `docs/ProviderInternals.md` first.
   Status: C0 (`f76f3b61`, the design in `docs/ProviderInternals.md`) and C1 (`feee7a6c`, `DocumentUri`,
   `DocumentIdentityPolicy` and `DocumentUriComparer` in `Nickelony.Toolkit.LocalPaths`, additive) and C2a
@@ -126,7 +126,10 @@ Lsp:
   editors and workspace symbol modes take the `DocumentIdentity` of the host; the watchers keep `FileDefault`,
   see PROVIDER-64), and C7 (`071d9f72`: the store creates an untitled document with `CreateUntitled`, a save-as
   gives it a file and keeps its key, the operations that need a file report `NotOnDisk`, and the view coordinator
-  creates one with a view through `CreateUntitledWithViewAsync`). C8 is open.
+  creates one with a view through `CreateUntitledWithViewAsync`), and C8 (`08c17309`: `AttachViewAsync` attaches a view to a
+  tracked document by its `DocumentUri`, so a split view and a preview join an untitled document; `30fe075a`: the samples get
+  New file, Save as and the question on closing an unsaved untitled tab, and PROVIDER-18 is closed). The live drive of both sample
+  heads ran through the window and its keys; the agent bridge was not driven, because its approval question needs a person.
 - [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
 - [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
   seam.
@@ -166,7 +169,7 @@ Toolkit:
 - [ ] **2.2 (PROVIDER-63)** Cap the restarts of a server that keeps dying.
 - [x] **2.3 (PROVIDER-13)** The generation fence of the watch supervisor's captures (a lost delta and a bulk
   `Created` dispatch are defects today). Status: `fef7d42f`.
-- [ ] **2.4 (PROVIDER-62)** Retry a request under its document's path after a rename.
+- [ ] **2.4 (PROVIDER-62)** Retry a request under its document's URI after a rename.
 - [ ] **2.5 (PROVIDER-59, PROVIDER-60)** Report and retry a missing watch root; default watcher factories.
   Status: `e6525ab3`; PROVIDER-60 is done, and PROVIDER-59 stays open for what a deleted root raises on Linux
   and macOS. PROVIDER-64 (a watcher that reads the case rule of each volume) joins this item.
