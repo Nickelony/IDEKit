@@ -349,6 +349,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: DocumentViewSynchronizationIssueKind",
+			"scenario: A host that reports why a view blocked an operation reads the type (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: WorkspaceEditPlan",
 			"scenario: WorkspaceEditApplyResult carries it to a host that reads why a language-server edit did not apply (DocumentViewsGuide)."
 		),

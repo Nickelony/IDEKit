@@ -560,7 +560,7 @@ internal sealed class ViewAttacher
 		catch (Exception exception)
 		{
 			failedViewIssues.Add(
-				new DocumentViewSynchronizationIssue(
+				DocumentViewSynchronizationIssue.FailedView(
 					ViewIdReader.Read(view),
 					new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewCloseFailed, exception.Message, exception)
 				)

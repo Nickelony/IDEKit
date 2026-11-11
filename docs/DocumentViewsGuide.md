@@ -230,10 +230,20 @@ de-duplicated by view id with an ordinal comparison and sorted ordinally, so the
 registration or enumeration order. When a view is reported more than once, the entry that carries a `Failure` is
 kept.
 
+An issue's `Kind`, a `DocumentViewSynchronizationIssueKind`, says why the view blocked the operation or stayed
+unsynchronized, so a host tells a view that holds state from one that failed without probing the view:
+
+| `Kind` | The view |
+| --- | --- |
+| `Failed` | Failed a call or an earlier synchronization, or threw while the coordinator probed its state. |
+| `PendingEdits` | Holds edits it has not published, and reports no conflict. |
+| `Conflict` | Reports a conflict, whether or not it also holds pending edits. |
+| `Attached` | Is attached to a document that a [release](#releasing-documents) would stop tracking. |
+
 An issue's `Failure` is populated when the view reported one: a refresh, acknowledgment, identity update,
 delete-lease, close, or state-probe failure, returned or thrown by the view. It is `null` when the view
-blocked the operation through its state (pending edits or a conflict), which the host can inspect on the view
-itself, or through being attached to a document that a [release](#releasing-documents) would stop tracking.
+blocked the operation through its state, which `Kind` names and the host can inspect on the view itself.
+A conflict and pending edits take precedence over a recorded failure in `Kind`.
 
 ## Dispatcher
 

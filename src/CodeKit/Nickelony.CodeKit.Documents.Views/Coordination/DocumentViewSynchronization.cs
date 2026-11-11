@@ -24,9 +24,31 @@ public enum DocumentViewSynchronizationOutcome
 	Canceled = 4,
 }
 
+/// <summary>Names why a view blocked a coordinator operation or remained unsynchronized after it.</summary>
+public enum DocumentViewSynchronizationIssueKind
+{
+	/// <summary>No kind was recorded; the coordinator never reports it.</summary>
+	Unknown = 0,
+
+	/// <summary>
+	/// A call to the view failed or threw, the view failed an earlier synchronization, or its state probe threw.
+	/// <see cref="DocumentViewSynchronizationIssue.Failure"/> carries the detail when the view reported one.
+	/// </summary>
+	Failed = 1,
+
+	/// <summary>The view holds edits it has not published to the document, and it reports no conflict.</summary>
+	PendingEdits = 2,
+
+	/// <summary>The view reports a conflict with the document, which it must resolve before an operation can replace the text.</summary>
+	Conflict = 3,
+
+	/// <summary>The view is attached to a document that a release would stop tracking.</summary>
+	Attached = 4,
+}
+
 /// <summary>
-/// Identifies a view that blocked a coordinator operation or remained unsynchronized after it, with the failure the view reported
-/// when its synchronization failed.
+/// Identifies a view that blocked a coordinator operation or remained unsynchronized after it, with the kind
+/// of the issue and, when the view's synchronization failed, the failure it reported.
 /// </summary>
 /// <param name="ViewId">
 /// The stable identifier of the view, or the marker <c>(unidentified view ...)</c> when a registered view cannot report its id. The marker carries
@@ -34,9 +56,9 @@ public enum DocumentViewSynchronizationOutcome
 /// </param>
 /// <param name="Failure">Explains the failed synchronization, when the view reported one.</param>
 /// <remarks>
-/// <see cref="Failure"/> is <see langword="null"/> when the view blocked the operation through its state - pending edits or a conflict -
-/// which the host can inspect on the view itself, or through being attached to a document that a release would stop tracking.
-/// It is also <see langword="null"/> when no detail exists, such as a failed member call that returned a failure outcome without one.
+/// <see cref="Failure"/> is <see langword="null"/> when the view blocked the operation through its state, which <see cref="Kind"/> names and the host
+/// can inspect on the view itself. It is also <see langword="null"/> when no detail exists, such as a failed member call that returned a failure
+/// outcome without one.
 /// </remarks>
 public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOperationFailure? Failure = null)
 {
@@ -44,6 +66,15 @@ public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOpe
 	/// The stable identifier of the view, or the marker for a registered view that cannot report its id. The value is never <see langword="null"/>.
 	/// </summary>
 	public string ViewId { get; init; } = ViewId ?? throw new ArgumentNullException(nameof(ViewId));
+
+	/// <summary>
+	/// Why the view blocked the operation or remained unsynchronized. A conflict and pending edits take precedence over a recorded failure,
+	/// because the host resolves them first.
+	/// </summary>
+	public DocumentViewSynchronizationIssueKind Kind { get; init; }
+
+	internal static DocumentViewSynchronizationIssue FailedView(string viewId, DocumentOperationFailure? failure = null) =>
+		new(viewId, failure) { Kind = DocumentViewSynchronizationIssueKind.Failed };
 }
 
 /// <summary>Contains the view-synchronization outcome of a coordinator operation.</summary>

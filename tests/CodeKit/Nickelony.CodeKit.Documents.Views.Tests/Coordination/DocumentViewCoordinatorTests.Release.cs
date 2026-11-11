@@ -56,6 +56,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, blocked.ViewSynchronization.Outcome);
 		Assert.AreSequenceEqual(["second-view", "test-view"], ViewIdsOf(blocked.ViewSynchronization));
 		Assert.IsTrue(blocked.ViewSynchronization.Issues.All(issue => issue.Failure is null));
+		Assert.IsTrue(blocked.ViewSynchronization.Issues.All(issue => issue.Kind == DocumentViewSynchronizationIssueKind.Attached));
 		Assert.AreEqual(opened.DocumentKey, blocked.BlockedSnapshot?.DocumentKey);
 		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
 		Assert.HasCount(1, fixture.Coordinator.AttachedDocuments);

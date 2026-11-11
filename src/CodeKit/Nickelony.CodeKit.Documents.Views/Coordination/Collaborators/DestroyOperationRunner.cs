@@ -100,7 +100,7 @@ internal sealed class DestroyOperationRunner
 					for (int index = 0; index < peers.Length; index++)
 					{
 						_views.RecordFailure(peers[index], failure);
-						failedViewIssues.Add(new DocumentViewSynchronizationIssue(peerIds[index], failure));
+						failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(peerIds[index], failure));
 					}
 				}
 
@@ -141,7 +141,14 @@ internal sealed class DestroyOperationRunner
 
 					if (attached.Length > 0)
 					{
-						attachedIssues = [.. attached.Select(view => new DocumentViewSynchronizationIssue(ViewIdReader.Read(view)))];
+						attachedIssues =
+						[
+							.. attached.Select(view => new DocumentViewSynchronizationIssue(ViewIdReader.Read(view))
+							{
+								Kind = DocumentViewSynchronizationIssueKind.Attached,
+							}),
+						];
+
 						return;
 					}
 

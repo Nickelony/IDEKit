@@ -758,14 +758,6 @@ create-directory member would let a headless non-local file system provision roo
 the first such consumer appears. The member takes a default implementation on `IDocumentFileSystem`, or goes
 on a sibling interface a file system opts into, so an existing implementer compiles unchanged.
 
-### WS-23 - View-issue reason vocabulary
-**P3 · decision**
-
-A `DocumentViewSynchronizationIssue` carries the failure a view reported, but a view blocked purely
-by state (pending edits or a conflict) reports no failure, so a host cannot distinguish the two blocking
-reasons without probing the view itself. A reason vocabulary would touch every reporting site, and the host
-owns the views. It would be a new init-only property of the issue beside `Failure`, which keeps its meaning.
-
 ### WS-24 - Per-view dispatch affinity
 **P3 · feature**
 

@@ -71,17 +71,17 @@ internal sealed class ViewSynchronizer
 		foreach (IDocumentView view in views)
 		{
 			DocumentOperationFailure? failure = null;
-			bool blocks = false;
+			DocumentViewSynchronizationIssueKind? kind = null;
 
 			if (includeUnsynchronizedState && _views.TryGetUnsynchronized(view, out DocumentOperationFailure? unsynchronizedFailure))
 			{
-				blocks = true;
+				kind = DocumentViewSynchronizationIssueKind.Failed;
 				failure = unsynchronizedFailure;
 			}
 
-			if (ViewHasUnpublishedState(view, out DocumentOperationFailure? probeFailure))
+			if (ProbeUnpublishedState(view, out DocumentOperationFailure? probeFailure) is { } stateKind)
 			{
-				blocks = true;
+				kind = stateKind;
 
 				// A throwing state probe is a view failure like a failed refresh or acknowledgment, so the reported
 				// issue explains why the view blocked the operation instead of dropping the exception detail.
@@ -92,8 +92,8 @@ internal sealed class ViewSynchronizer
 				}
 			}
 
-			if (blocks)
-				blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure));
+			if (kind is { } blockingKind)
+				blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure) { Kind = blockingKind });
 		}
 
 		return blockingIssues;
@@ -148,14 +148,14 @@ internal sealed class ViewSynchronizer
 			if (!_views.IsBehind(view, snapshot) && !_views.IsMarkedUnsynchronized(view))
 				continue;
 
-			if (ViewHasUnpublishedState(view, out DocumentOperationFailure? probeFailure))
+			if (ProbeUnpublishedState(view, out DocumentOperationFailure? probeFailure) is { } stateKind)
 			{
 				// A probe failure is a view failure like a failed refresh; unpublished edits or a
 				// conflict carry no detail, because the host can inspect that state on the view itself.
 				if (probeFailure is not null)
 					_views.RecordFailure(view, probeFailure);
 
-				failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), probeFailure));
+				failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), probeFailure) { Kind = stateKind });
 				continue;
 			}
 
@@ -165,24 +165,29 @@ internal sealed class ViewSynchronizer
 			_views.RecordResult(view, synchronized: refreshed, failure: refresh.Failure, snapshot);
 
 			if (!refreshed)
-				failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), refresh.Failure));
+				failedViewIssues?.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), refresh.Failure));
 		}
 	}
 
-	// Reports whether a view holds state the snapshot refresh must not overwrite: unpublished edits or
-	// a conflict. A view that throws while reporting that state is treated as holding it, and the
-	// probe failure is returned for the caller to record. Runs inside a dispatched action.
-	private static bool ViewHasUnpublishedState(IDocumentView view, out DocumentOperationFailure? failure)
+	// Names the state a view holds that the snapshot refresh must not overwrite - a conflict, or unpublished
+	// edits - or returns null when it holds none. A view that throws while reporting that state is treated as
+	// holding it, reported as Failed, and the probe failure is returned for the caller to record. Runs inside
+	// a dispatched action.
+	private static DocumentViewSynchronizationIssueKind? ProbeUnpublishedState(IDocumentView view, out DocumentOperationFailure? failure)
 	{
 		try
 		{
 			failure = null;
-			return view.HasPendingEdits || view.HasConflict;
+
+			if (view.HasConflict)
+				return DocumentViewSynchronizationIssueKind.Conflict;
+
+			return view.HasPendingEdits ? DocumentViewSynchronizationIssueKind.PendingEdits : null;
 		}
 		catch (Exception exception)
 		{
 			failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewStateProbeFailed, exception.Message, exception);
-			return true;
+			return DocumentViewSynchronizationIssueKind.Failed;
 		}
 	}
 
@@ -237,7 +242,7 @@ internal sealed class ViewSynchronizer
 					_views.RecordResult(view, synchronized: applied, failure: acknowledgment.Failure, snapshot: result.Snapshot);
 
 					if (!applied)
-						failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), acknowledgment.Failure));
+						failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), acknowledgment.Failure));
 				}
 			})
 			.ConfigureAwait(false);
@@ -262,7 +267,7 @@ internal sealed class ViewSynchronizer
 					_views.RecordResult(view: sourceView, synchronized: applied, failure: acknowledgment.Failure, snapshot: result.Snapshot);
 
 					if (!applied)
-						failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(sourceView), acknowledgment.Failure));
+						failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(sourceView), acknowledgment.Failure));
 				}
 
 				if (result.Snapshot is null || !result.Applied)
@@ -396,7 +401,7 @@ internal sealed class ViewSynchronizer
 				// as unsynchronized in addition to reporting it, matching the acknowledgment-failure
 				// branch of AcknowledgeIdentity.
 				_views.RecordFailure(pair.View);
-				failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(pair.View)));
+				failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(pair.View)));
 
 				continue;
 			}
@@ -446,7 +451,7 @@ internal sealed class ViewSynchronizer
 		else
 		{
 			_views.RecordFailure(view, acknowledgment.Failure);
-			failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), acknowledgment.Failure));
+			failedViewIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), acknowledgment.Failure));
 		}
 	}
 

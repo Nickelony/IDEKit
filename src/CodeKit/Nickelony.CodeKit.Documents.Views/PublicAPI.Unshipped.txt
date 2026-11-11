@@ -90,8 +90,16 @@ Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Equals(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue? other) -> bool
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Failure.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Kind.get -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.Kind.init -> void
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.ViewId.get -> string!
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.ViewId.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind.Attached = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind.Conflict = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind.Failed = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind.PendingEdits = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssueKind
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Blocked = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Canceled = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome

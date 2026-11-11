@@ -110,6 +110,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentViewSynchronizationIssue leaseIssue = result.ViewSynchronization.Issues.Single(issue => issue.ViewId == "second-view");
 
 		Assert.AreEqual("DeleteLeaseBlocked", leaseIssue.Failure!.Code);
+		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Failed, leaseIssue.Kind);
 		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "The rollback must attempt to release entered leases.");
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 
@@ -392,6 +393,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(fixture.View.ViewId, issue.ViewId);
 		Assert.IsNull(issue.Failure);
+
+		Assert.AreEqual(
+			hasConflict ? DocumentViewSynchronizationIssueKind.Conflict : DocumentViewSynchronizationIssueKind.PendingEdits,
+			issue.Kind
+		);
+
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 	}
 
@@ -438,6 +445,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewStateProbeFailed, result.ViewSynchronization.Issues.Single().Failure?.Code);
 		Assert.IsNotNull(result.ViewSynchronization.Issues.Single().Failure?.Exception);
+		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Failed, result.ViewSynchronization.Issues.Single().Kind);
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 	}
 

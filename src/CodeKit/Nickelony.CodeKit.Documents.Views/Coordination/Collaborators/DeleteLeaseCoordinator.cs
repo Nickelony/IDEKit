@@ -143,7 +143,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 			if (recordState)
 				viewTracker.RecordFailure(view, failure);
 
-			failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure));
+			failedViewIssues?.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), failure));
 		}
 	}
 
@@ -221,14 +221,14 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 				if (result.Outcome == DocumentViewDeleteLeaseOutcome.Entered)
 					enteredLeases.Add(leaseView);
 				else
-					failedLeaseIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), result.Failure));
+					failedLeaseIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), result.Failure));
 			}
 			catch (Exception exception)
 			{
 				// A throwing lease call carries its exception detail, so the reported issue explains the failure
 				// instead of being a code-less entry.
 				failedLeaseIssues.Add(
-					new DocumentViewSynchronizationIssue(
+					DocumentViewSynchronizationIssue.FailedView(
 						ViewIdReader.Read(view),
 						new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
 					)

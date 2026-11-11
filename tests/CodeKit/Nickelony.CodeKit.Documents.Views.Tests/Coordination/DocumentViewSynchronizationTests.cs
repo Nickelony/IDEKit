@@ -14,6 +14,23 @@ public sealed class DocumentViewSynchronizationTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentViewSynchronizationIssue(null!));
 
 	[TestMethod]
+	public void Issue_WithoutAKind_ReportsUnknown() =>
+		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Unknown, new DocumentViewSynchronizationIssue("a").Kind);
+
+	[TestMethod]
+	public void Factories_NormalizeTheIssues_KeepTheKindOfTheKeptEntry()
+	{
+		var failure = new DocumentOperationFailure("code", "message");
+
+		var result = DocumentViewSynchronizationResult.Blocked([
+			new DocumentViewSynchronizationIssue("a") { Kind = DocumentViewSynchronizationIssueKind.PendingEdits },
+			new DocumentViewSynchronizationIssue("a", failure) { Kind = DocumentViewSynchronizationIssueKind.Failed },
+		]);
+
+		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Failed, result.Issues.Single().Kind);
+	}
+
+	[TestMethod]
 	public void Factories_NullIssues_ThrowArgumentNullException()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewSynchronizationResult.Blocked(null!));
