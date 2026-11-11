@@ -356,8 +356,11 @@ on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tu
 - The client logs the same entry at once, whatever the bound, when it ends a session while a request still waits:
   when the session is marked unresponsive, and when the teardown starts. A provider restarts a hung server after
   consecutive request timeouts, which is usually sooner than `RequestWaitBound`.
-- A session reports again only when a different request has become the oldest waiting one, so a server that never
-  answers produces one entry and not one per request.
+- A request is reported once. After the first entry, a session reports a request that waited past the bound only
+  when the server sent a message since, so a server that stopped answering produces one entry and not one per
+  request, and a server that answers other requests does not hide one that stalls later.
+- The client bounds the waiting requests it keeps for each side and drops the oldest beyond the bound, so a request
+  that never gets an answer does not grow the session without limit.
 - The kept messages include the content of the documents that notifications carry, up to the cut, so a host that must
   keep such text out of its log sets `RecentMessagesPerDirection` to zero.
 

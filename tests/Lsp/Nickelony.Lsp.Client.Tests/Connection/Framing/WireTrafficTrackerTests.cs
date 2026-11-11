@@ -169,6 +169,50 @@ public sealed class WireTrafficTrackerTests
 	}
 
 	[TestMethod]
+	public async Task ARequestThatStallsBehindAnAnsweringServer_IsReportedAfterTheFirstReport()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using WireTrafficTracker tracker = CreateTracker(logger);
+
+		var formatter = new SystemTextJsonFormatter();
+
+		Sent(tracker, Request("textDocument/hover", 1), formatter);
+		await WaitForReportsAsync(logger, 1);
+
+		// The server answers other requests, so request 1 does not hide the stall of the next one.
+		Sent(tracker, Request("textDocument/definition", 2), formatter);
+		Sent(tracker, Request("textDocument/references", 3), formatter);
+
+		Received(tracker, Response(3), formatter);
+
+		await WaitForReportsAsync(logger, 2);
+
+		string second = ReportsOf(logger)[1];
+
+		Assert.Contains("the request 'textDocument/definition' (id 2)", second);
+		Assert.HasCount(2, ReportsOf(logger));
+	}
+
+	[TestMethod]
+	public void TheTracker_KeepsABoundedNumberOfWaitingRequests_DroppingTheOldest()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using WireTrafficTracker tracker = CreateTracker(logger, HangReportOptions.Default);
+
+		var formatter = new SystemTextJsonFormatter();
+
+		for (int id = 1; id <= 1100; id++)
+			Sent(tracker, Request("textDocument/hover", id), formatter);
+
+		tracker.ReportWaitingRequests("the session was marked unresponsive");
+
+		string report = ReportsOf(logger).Single();
+
+		Assert.DoesNotContain("(id 1)", report);
+		Assert.Contains("(id 77)", report);
+	}
+
+	[TestMethod]
 	public void ReportWaitingRequests_ForARequestInsideTheBound_LogsAReportThatNamesTheReason()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);

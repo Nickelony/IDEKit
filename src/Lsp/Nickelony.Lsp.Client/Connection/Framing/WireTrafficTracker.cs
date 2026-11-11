@@ -12,8 +12,13 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// <para>
 /// The formatter of the session records every message it decodes or encodes. A request that waits for the server's answer for the configured
-/// bound makes the tracker log one entry with the waiting requests and the kept messages. A later report needs a different oldest waiting request,
-/// so a server that never answers produces one entry and not one per request.
+/// bound makes the tracker log one entry with the waiting requests and the kept messages, and each request is reported once. A request that waits
+/// past the bound after an earlier report is reported only when the server sent a message since, so a server that stopped answering produces
+/// one entry and not one per request, and a server that still answers other requests does not hide a request that stalls later.
+/// </para>
+/// <para>
+/// The tracker keeps at most <see cref="MaxTrackedRequests"/> waiting requests of each side and drops the oldest beyond that, because a request
+/// that never gets an answer would otherwise stay for the session.
 /// </para>
 /// <para>
 /// The tracker takes its own lock for each call and never calls into the logger while it holds it.
@@ -22,6 +27,7 @@ namespace Nickelony.Lsp.Client;
 internal sealed class WireTrafficTracker : IDisposable
 {
 	private const int MaxListedRequests = 16;
+	private const int MaxTrackedRequests = 1024;
 
 	private readonly object _syncRoot = new();
 
@@ -44,7 +50,13 @@ internal sealed class WireTrafficTracker : IDisposable
 	private bool _timerArmed;
 	private bool _disposed;
 
-	private RequestId? _lastReportedOldest;
+	// The waiting requests that an earlier report listed, so a report names a request that was not reported yet.
+	private readonly HashSet<RequestId> _reported = [];
+
+	private bool _hasReported;
+
+	// Whether the server sent a message since the last report, which tells a server that still answers from one that went silent.
+	private bool _receivedSinceReport;
 
 	/// <param name="options">The number of kept messages, the cut of one message and the wait bound.</param>
 	/// <param name="maxLoggedTextCharacters">
@@ -117,21 +129,75 @@ internal sealed class WireTrafficTracker : IDisposable
 			while (recent.Count > _capacity)
 				recent.Dequeue();
 
+			if (!sent)
+				NoteMessageReceived();
+
 			if (id.IsEmpty)
 				return;
 
 			if (method is not null)
 			{
-				(sent ? _awaitingServer : _awaitingClient)[id] = new PendingRequest(method, timestamp);
+				AddPending(sent ? _awaitingServer : _awaitingClient, id, new PendingRequest(method, timestamp));
 
 				if (sent)
 					ArmTimer(_requestWaitBound);
 			}
 			else
 			{
-				_ = (sent ? _awaitingClient : _awaitingServer).Remove(id);
+				Dictionary<RequestId, PendingRequest> answered = sent ? _awaitingClient : _awaitingServer;
+
+				if (answered.Remove(id) && !sent)
+					_ = _reported.Remove(id);
 			}
 		}
+	}
+
+	// The caller holds the lock. A request that never gets an answer stays pending, so the oldest go once the map is full.
+	private void AddPending(Dictionary<RequestId, PendingRequest> pending, RequestId id, PendingRequest request)
+	{
+		pending[id] = request;
+
+		if (pending.Count <= MaxTrackedRequests)
+			return;
+
+		RequestId oldestId = pending.MinBy(static pair => pair.Value.Timestamp).Key;
+
+		_ = pending.Remove(oldestId);
+
+		if (ReferenceEquals(pending, _awaitingServer))
+			_ = _reported.Remove(oldestId);
+	}
+
+	// The caller holds the lock. The first message after a report may come from a server that answers again, so the check for a request that
+	// stalled meanwhile runs now.
+	private void NoteMessageReceived()
+	{
+		bool wasSilent = !_receivedSinceReport;
+		_receivedSinceReport = true;
+
+		if (wasSilent && _hasReported && TryGetOldestUnreported(out _, out _))
+			ArmTimer(TimeSpan.Zero);
+	}
+
+	// The caller holds the lock.
+	private bool TryGetOldestUnreported(out RequestId id, out PendingRequest request)
+	{
+		bool found = false;
+
+		id = default;
+		request = default;
+
+		foreach ((RequestId candidateId, PendingRequest candidate) in _awaitingServer)
+		{
+			if (_reported.Contains(candidateId) || (found && candidate.Timestamp >= request.Timestamp))
+				continue;
+
+			id = candidateId;
+			request = candidate;
+			found = true;
+		}
+
+		return found;
 	}
 
 	// Only the head of the message is decoded, so a large answer costs no more than a small one.
@@ -175,10 +241,9 @@ internal sealed class WireTrafficTracker : IDisposable
 		{
 			_timerArmed = false;
 
-			if (_disposed || _awaitingServer.Count == 0)
+			if (_disposed || !TryGetOldestUnreported(out RequestId oldestId, out PendingRequest oldest))
 				return;
 
-			(RequestId oldestId, PendingRequest oldest) = _awaitingServer.MinBy(static pair => pair.Value.Timestamp);
 			TimeSpan waited = _timeProvider.GetElapsedTime(oldest.Timestamp);
 
 			if (waited < _requestWaitBound)
@@ -187,11 +252,9 @@ internal sealed class WireTrafficTracker : IDisposable
 				return;
 			}
 
-			// The tracker waits for the next request before it checks again, so the wait of a stalled request is reported once.
-			if (_lastReportedOldest is { } reported && reported.Equals(oldestId))
+			// A server that sent nothing since the last report went silent, and the entry already says so; the next message it sends runs the check again.
+			if (_hasReported && !_receivedSinceReport)
 				return;
-
-			_lastReportedOldest = oldestId;
 
 			report = BuildReport(
 				oldestId,
@@ -199,6 +262,12 @@ internal sealed class WireTrafficTracker : IDisposable
 				waited,
 				cause: string.Create(CultureInfo.InvariantCulture, $"that is past the bound of {(long)_requestWaitBound.TotalMilliseconds} ms")
 			);
+
+			MarkWaitingRequestsReported(minimumWait: _requestWaitBound);
+
+			// A request that waits for less than the bound is reported when it reaches it.
+			if (TryGetOldestUnreported(out _, out PendingRequest next))
+				ArmTimer(_requestWaitBound - _timeProvider.GetElapsedTime(next.Timestamp));
 		}
 
 		_logger.LogWarning("{HangReport}", report);
@@ -211,7 +280,7 @@ internal sealed class WireTrafficTracker : IDisposable
 	/// Why the session cannot wait on, as a clause such as <c>the session was marked unresponsive</c>, which the report states.
 	/// </param>
 	/// <remarks>
-	/// Nothing is logged when no request waits, when the request that has waited longest was reported already, or after disposal.
+	/// Nothing is logged when no request waits, when every waiting request was reported already, or after disposal.
 	/// </remarks>
 	internal void ReportWaitingRequests(string reason)
 	{
@@ -219,19 +288,27 @@ internal sealed class WireTrafficTracker : IDisposable
 
 		lock (_syncRoot)
 		{
-			if (_disposed || _awaitingServer.Count == 0)
+			if (_disposed || !TryGetOldestUnreported(out RequestId oldestId, out PendingRequest oldest))
 				return;
 
-			(RequestId oldestId, PendingRequest oldest) = _awaitingServer.MinBy(static pair => pair.Value.Timestamp);
-
-			if (_lastReportedOldest is { } reported && reported.Equals(oldestId))
-				return;
-
-			_lastReportedOldest = oldestId;
 			report = BuildReport(oldestId, oldest, waited: _timeProvider.GetElapsedTime(oldest.Timestamp), cause: reason);
+			MarkWaitingRequestsReported(minimumWait: TimeSpan.Zero);
 		}
 
 		_logger.LogWarning("{HangReport}", report);
+	}
+
+	// The caller holds the lock. The entry lists the waiting requests, so the ones that waited at least the minimum count as reported.
+	private void MarkWaitingRequestsReported(TimeSpan minimumWait)
+	{
+		foreach ((RequestId id, PendingRequest request) in _awaitingServer)
+		{
+			if (_timeProvider.GetElapsedTime(request.Timestamp) >= minimumWait)
+				_ = _reported.Add(id);
+		}
+
+		_hasReported = true;
+		_receivedSinceReport = false;
 	}
 
 	// The caller holds the lock.
