@@ -146,12 +146,12 @@ internal sealed class FollowOperationRunner
 						ExecuteStoreAsync = () => _store.RenameDirectoryAsync(request, cancellationToken),
 						IsApplied = result => result.Outcome == DocumentDirectoryRenameOutcome.Renamed,
 
-						UpdateViews = (result, failedViewIssues) =>
+						UpdateViews = (section, result, failedViewIssues) =>
 						{
 							foreach (DocumentSnapshot movedSnapshot in result.Snapshots)
 								_views.ObserveSnapshot(movedSnapshot);
 
-							_synchronizer.AcknowledgeDirectoryRename(pairs, result.Snapshots, failedViewIssues);
+							_synchronizer.AcknowledgeDirectoryRename(section, pairs, renamedSnapshots: result.Snapshots, failedViewIssues);
 						},
 
 						Release = DeleteLeaseReleaseMode.AfterViewUpdates,

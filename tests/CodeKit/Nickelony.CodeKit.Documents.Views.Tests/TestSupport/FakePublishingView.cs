@@ -32,7 +32,7 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 
 	public void Type(string text) => Text = text;
 
-	public void PublishPendingEdits()
+	public ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default)
 	{
 		OnPublish?.Invoke();
 
@@ -46,35 +46,41 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 				new ApplyRequestedEventArgs(new DocumentReplaceRequest(synchronized.Identity, Text, synchronized.FileFormat))
 			);
 		}
+
+		return ValueTask.CompletedTask;
 	}
 
-	public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
 	{
 		Adopt(snapshot);
-		return new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened);
+		return new ValueTask<DocumentViewOpenResult>(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
 	}
 
-	public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
 	{
 		Adopt(snapshot);
-		return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
+		return new ValueTask<DocumentViewRefreshResult>(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
 	}
 
-	public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
 	{
 		_synchronized = change.Snapshot;
-		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
+		return new ValueTask<DocumentViewIdentityResult>(new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated));
 	}
 
-	public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
 	{
 		if (result.Snapshot is { } snapshot)
 			_synchronized = snapshot;
 
-		return new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied);
+		return new ValueTask<DocumentViewApplyResult>(new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied));
 	}
 
-	public void Close() => _synchronized = null;
+	public ValueTask CloseAsync()
+	{
+		_synchronized = null;
+		return ValueTask.CompletedTask;
+	}
 
 	private void Adopt(DocumentSnapshot snapshot)
 	{

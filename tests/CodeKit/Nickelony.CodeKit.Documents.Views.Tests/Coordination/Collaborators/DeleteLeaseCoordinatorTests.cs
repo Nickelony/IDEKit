@@ -185,14 +185,16 @@ public sealed class DeleteLeaseCoordinatorTests
 	}
 
 	[TestMethod]
-	public void Release_WithoutRecordingState_ReportsTheFailureButLeavesTheViewSynchronized()
+	public async Task Release_WithoutRecordingState_ReportsTheFailureButLeavesTheViewSynchronized()
 	{
 		var fixture = new TestHost();
 
 		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a") { ThrowOnReleaseLease = true });
 		List<DocumentViewSynchronizationIssue> issues = [];
 
-		fixture.Leases.Release([view], issues, recordState: false);
+		await ViewSection
+			.RunAsync(TestHost.Inline, section => fixture.Leases.Release(section, views: [view], failedViewIssues: issues, recordState: false))
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
@@ -283,7 +285,7 @@ public sealed class DeleteLeaseCoordinatorTests
 				),
 
 			IsApplied = _ => applied,
-			UpdateViews = (_, _) => log.Add("update"),
+			UpdateViews = (_, _, _) => log.Add("update"),
 			Release = release,
 			CreateBlocked = issues => $"blocked:{issues.Count}",
 			CreateResult = (store, issues) => $"{store}:{issues.Count}",
@@ -330,7 +332,7 @@ public sealed class DeleteLeaseCoordinatorTests
 			Views = [view],
 			ExecuteStoreAsync = () => Task.FromResult("stored"),
 			IsApplied = _ => true,
-			UpdateViews = (_, _) => releasesDuringUpdate = view.ReleaseLeaseCount,
+			UpdateViews = (_, _, _) => releasesDuringUpdate = view.ReleaseLeaseCount,
 			Release = DeleteLeaseReleaseMode.AfterViewUpdates,
 			CreateBlocked = _ => "blocked",
 			CreateResult = (store, _) => store,

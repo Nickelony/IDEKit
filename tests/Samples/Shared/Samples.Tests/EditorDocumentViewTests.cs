@@ -43,7 +43,7 @@ public sealed class EditorDocumentViewTests
 			var editor = new TextEditor();
 			var view = new EditorDocumentView("view", editor);
 
-			Assert.AreEqual(DocumentViewOpenOutcome.Opened, view.Open(Snapshot("print(1)")).Outcome);
+			Assert.AreEqual(DocumentViewOpenOutcome.Opened, view.OpenAsync(Snapshot("print(1)")).GetAwaiter().GetResult().Outcome);
 			Assert.AreEqual("print(1)", editor.Text);
 			Assert.IsFalse(view.HasPendingEdits);
 
@@ -68,10 +68,10 @@ public sealed class EditorDocumentViewTests
 			var view = new EditorDocumentView("view", editor);
 
 			DocumentSnapshot opened = Snapshot("print(1)\nprint(2)");
-			view.Open(opened);
+			view.OpenAsync(opened).GetAwaiter().GetResult();
 			editor.CaretOffset = 3;
 
-			DocumentViewRefreshResult refreshed = view.Refresh(Snapshot("print(1)\nprint(3)", 1, opened.DocumentKey));
+			DocumentViewRefreshResult refreshed = view.RefreshAsync(Snapshot("print(1)\nprint(3)", 1, opened.DocumentKey)).GetAwaiter().GetResult();
 
 			Assert.AreEqual(DocumentViewRefreshOutcome.Refreshed, refreshed.Outcome);
 			Assert.AreEqual("print(1)\nprint(3)", editor.Text);
@@ -90,16 +90,16 @@ public sealed class EditorDocumentViewTests
 			var view = new EditorDocumentView("view", editor);
 
 			DocumentSnapshot opened = Snapshot("one\ntwo\nthree\n");
-			view.Open(opened);
+			view.OpenAsync(opened).GetAwaiter().GetResult();
 			List<DocumentReplaceRequest> published = [];
 			view.ApplyRequested += (_, e) => published.Add(e.Request);
 
 			editor.Document.Replace(8, 5, "THREE!");
 			editor.CaretOffset = 14;
-			view.PublishPendingEdits();
+			view.PublishPendingEditsAsync().GetAwaiter().GetResult();
 
 			DocumentSnapshot other = Snapshot("first\ntwo\nthree\n", 1, opened.DocumentKey);
-			view.AcknowledgeApply(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, published[0].Identity, other));
+			view.AcknowledgeApplyAsync(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, published[0].Identity, other)).GetAwaiter().GetResult();
 
 			// The other change lies before the caret, so the caret moves with the text it follows.
 			Assert.AreEqual("first\ntwo\nTHREE!\n", editor.Text);
@@ -118,12 +118,12 @@ public sealed class EditorDocumentViewTests
 			var editor = new TextEditor();
 			var view = new EditorDocumentView("view", editor);
 
-			view.Open(Snapshot("print(1)"));
+			view.OpenAsync(Snapshot("print(1)")).GetAwaiter().GetResult();
 
-			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Entered, view.EnterDeleteLease().Outcome);
+			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Entered, view.EnterDeleteLeaseAsync().GetAwaiter().GetResult().Outcome);
 			Assert.IsTrue(editor.IsReadOnly);
 
-			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
+			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLeaseAsync().GetAwaiter().GetResult().Outcome);
 			Assert.IsFalse(editor.IsReadOnly);
 
 			return Task.CompletedTask;

@@ -11,9 +11,11 @@ namespace Nickelony.CodeKit.Documents.Views;
 public interface IDocumentPublishingView : IDocumentView
 {
 	/// <summary>Raises <see cref="IDocumentView.ApplyRequested"/> now with the pending edits, or does nothing when the view holds none.</summary>
+	/// <param name="cancellationToken">A token that can cancel the publication.</param>
 	/// <remarks>
-	/// The coordinator calls it on the view's thread, and the raise must happen before the call returns, or inside the acknowledgment
-	/// of a publication still in flight, which the coordinator waits for.
+	/// The coordinator calls it on the view's thread, and the raise must happen before the returned task completes,
+	/// or inside the acknowledgment of a publication still in flight, which the coordinator waits for. A view that cancels
+	/// with the token throws <see cref="OperationCanceledException"/>, and the coordinator then reports the publication as canceled.
 	/// </remarks>
-	void PublishPendingEdits();
+	ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default);
 }

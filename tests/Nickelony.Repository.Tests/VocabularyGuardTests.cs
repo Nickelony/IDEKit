@@ -186,6 +186,7 @@ public sealed class VocabularyGuardTests
 				"Scope",
 				"Scopes",
 				"Search",
+				"Section",
 				"Segment",
 				"Selection",
 				"Serialization",

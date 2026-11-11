@@ -18,8 +18,8 @@ through host code, such as a class derived from `DocumentTextViewBase`. The pack
 only a document store (a headless server, a tool, a service) adopts `Nickelony.CodeKit.Documents` without it.
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
-identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents to
-a language server. The editor view of the samples,
+identity changes, views that complete later, reuse and closure, reading documents, applying a language-server edit
+and mirroring documents to a language server. The editor view of the samples,
 [`EditorDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/EditorDocumentView.cs),
 derives from the base that [an editor view](#an-editor-view) describes.
 
@@ -74,26 +74,34 @@ public sealed class PreviewView : IDocumentView
     public bool HasPendingEdits => false;
     public bool HasConflict => false;
 
-    public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
+    public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
     {
         DocumentKey = snapshot.DocumentKey; // show snapshot.Content
-        return new(DocumentViewOpenOutcome.Opened);
+        return ValueTask.FromResult(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
     }
 
-    // Refresh, AcknowledgeIdentity, and AcknowledgeApply adopt a snapshot the same way.
+    // RefreshAsync, AcknowledgeIdentityAsync, and AcknowledgeApplyAsync adopt a snapshot the same way.
 
-    public void Close() => DocumentKey = null;
+    public ValueTask CloseAsync()
+    {
+        DocumentKey = null;
+        return ValueTask.CompletedTask;
+    }
 }
 ```
 
 - **`ViewId`** stays the same, and is not blank, while the view is registered; `DocumentKey` is `null` while
   the view is detached.
-- **`Refresh`, `AcknowledgeIdentity`, and `AcknowledgeApply`** adopt the snapshot of their argument, of
-  `change.Snapshot`, and of `result.Snapshot` (`null` when the document was not found), then return
+- **`RefreshAsync`, `AcknowledgeIdentityAsync`, and `AcknowledgeApplyAsync`** adopt the snapshot of their
+  argument, of `change.Snapshot`, and of `result.Snapshot` (`null` when the document was not found), then return
   `Refreshed`, `Updated`, and `Applied`.
-- **`Close`** must be idempotent and safe for a view that never attached, because a delete closes a view its
+- **`CloseAsync`** must be idempotent and safe for a view that never attached, because a delete closes a view its
   owner may already have closed and a rejected attach closes the view. It does not detach the view; the
   owner calls `DetachView`.
+- **Every call returns a task.** A view that applies a snapshot inside the call returns a completed task, as
+  above. A view whose editor applies it later returns a task that completes then, and
+  [the section on views that complete later](#views-that-complete-later) states what the coordinator keeps
+  closed meanwhile.
 
 ### An editor view
 
@@ -148,7 +156,7 @@ The publish delay decides when typed text reaches the store:
   change or save publishes it again.
 - **The delete leases nest.** The first entry saves `IsReadOnly` and sets it, the last release restores it, and
   a release with none held reports `Released`. A release counts down even when the restore throws, and the next
-  release of the last lease or `Close` retries the restore.
+  release of the last lease or `CloseAsync` retries the restore.
 - **A `ReplaceText` or `IsReadOnly` that throws** turns into the failed or unavailable outcome of the call, with a
   code of `DocumentViewOperationFailureCodes` and the exception attached, and the view keeps the state it had. A
   `ReadText` that throws propagates to the caller.
@@ -179,7 +187,7 @@ terminator counts as part of its line:
 
 The host ends a conflict with `KeepViewText`, which takes the view's side of each conflicting region, or with
 `TakeStoreText`, which takes the store's side. Both keep every other hunk of both sides and publish the result, and
-a discard or `Close` ends the conflict too. The view raises `ConflictChanged` inside the coordinator's
+a discard or `CloseAsync` ends the conflict too. The view raises `ConflictChanged` inside the coordinator's
 acknowledgment, which a UI dispatcher runs inline on its thread, so a handler posts its resolution:
 
 ```csharp
@@ -255,6 +263,9 @@ The coordinator owns no thread or message loop. Every action that touches a view
 - The dispatcher must run the action before its returned task completes and let the action's exceptions propagate;
   the task may complete asynchronously, because the coordinator awaits it instead of blocking.
 - The coordinator consumes the results the action captured right after the task completes.
+- A view call whose task has not completed when the action returns is awaited without blocking, and the step
+  continues in a new dispatched action, so a view is touched only on the dispatcher thread whatever thread
+  completes the task.
 - A UI host passes the dispatcher of its message loop; a headless host passes a dispatcher that runs the action on
   the calling thread.
 - A caller on the message-loop thread of a UI dispatcher awaits the coordinator's tasks and never blocks on one
@@ -276,7 +287,7 @@ The coordinator owns no thread or message loop. Every action that touches a view
   state). A fault raised by the dispatcher itself fails the operation, except during the best-effort lease
   release on exit, which records the affected views as unsynchronized.
 - Host-initiated mutations use `ReplaceAsync`; a view that publishes its own edits raises `ApplyRequested` and
-  learns the outcome through `AcknowledgeApply`, and its publication is never blocked.
+  learns the outcome through `AcknowledgeApplyAsync`, and its publication is never blocked.
 
 Members that return a task validate their own arguments before any work is dispatched: a `null` request or view
 throws from the call itself instead of faulting the returned task. A request is otherwise forwarded unchanged, so
@@ -403,7 +414,7 @@ contribute edits but cannot block a delete, so they do not replace a view-define
 ## Identity changes
 
 Rename, save-as, and directory rename ask attached views to acknowledge the new identity through
-`AcknowledgeIdentity`; a view that cannot accept the change is reported as `Unsynchronized` on the result and
+`AcknowledgeIdentityAsync`; a view that cannot accept the change is reported as `Unsynchronized` on the result and
 is retained as [unsynchronized](#unsynchronized-state).
 
 A view that attached while a directory move was in flight is acknowledged as well, matched to its moved
@@ -431,20 +442,56 @@ overlap from leaving a view on older text or on a document the store stopped tra
 - A view that acknowledges a rename, a save-as or a directory rename follows the newest snapshot of the moved
   document afterwards, so a replacement that ran before the acknowledgment still reaches it.
 
+## Views that complete later
+
+Every call the coordinator makes on a view returns a task, so a view whose editor applies a snapshot
+asynchronously does not block the dispatcher. The coordinator starts each call inside a dispatched action and
+reads the task before the action returns:
+
+- **A task that completed** is handled in the same action. A view that completes inside the call, such as a
+  `DocumentTextViewBase`, therefore keeps every check-then-act step as atomic as a synchronous view does.
+- **A task that has not completed** is awaited without blocking, and the step continues in a new dispatched action
+  when it completes. Another operation can run between the two actions, and the table below says what that
+  operation meets.
+- **A call that throws or faults** is handled as a call that throws: the operation reports the failed outcome,
+  records the view as [unsynchronized](#unsynchronized-state), or fails the attach.
+
+The coordinator does not serialize the calls to one view, because a view can raise `ApplyRequested` inside a call
+and the apply it starts calls the same view again, so a wait for the earlier call would deadlock. A view that
+completes later orders its own calls: it ignores a snapshot older than the one it holds, as `DocumentTextViewBase`
+does, and it keeps text typed while a call runs. Each call must complete, because a task that never completes
+holds its operation and a stop.
+
+Each step that checks a state and then acts on it stays closed while a call is pending:
+
+| Step | While a call is pending | Kept closed by |
+| --- | --- | --- |
+| Attach | The view is opening and is not registered. | The attach holds a claim on the view instance, so a second attach of it waits and then reports `AlreadyOpen`. The registration action looks at the store again after the open. A document that was released, deleted or moved fails the attach with `OpenFailed` and closes the view, and a document that changed meanwhile refreshes the view once it is registered, so later changes reach it. |
+| Release | An attach is opening a view, so no view is registered and the release is not blocked. | The attach refuses a view whose document is gone, as above. A release checks the registrations and releases in one action that calls no view, so a registered view always blocks it. |
+| Delete lease | A view is entering or releasing its lease. | The check of the views runs after every entry completed, so typing that landed before an entry completed blocks the delete, and the lease of the view refuses typing after it. A view that rejects the lease, or a check that blocks, rolls the entered leases back after the other entries completed. Each entry is released once, and a delete closes its views after the releases completed. |
+| Publication | A view is publishing. | The call waits for every `PublishPendingEditsAsync` task, then for the applies in flight, and reads the snapshot in the action of the final check. A token canceled meanwhile ends the wait with `Canceled`. |
+| Identity change | A view acknowledges a rename. | The registration moves to the new path when the acknowledgment completes, and the view then follows the newest snapshot of the moved document, so a replacement that reached it meanwhile still arrives. |
+| Teardown | A view is closing. | The stop removes the registrations and refuses new operations before it closes any view, so nothing attaches to the view or calls it meanwhile. The stop completes after every close completed. |
+
+One window stays open. A replacement checks the pending edits of the views and replaces the text in one action,
+and the same action starts the refresh of each view. A view whose refresh completes later can receive typing
+before it adopts the snapshot. `DocumentTextViewBase` keeps that typing and answers `MarkedStale`, which the
+result reports as an unsynchronized view, and any other view decides for itself.
+
 ## Reuse and closure
 
 - A view that is already registered is reported as `AlreadyOpen` with the snapshot of the document it is attached
   to.
 - A different view that duplicates a registered view id is `ViewInUse`, and the result carries no snapshot when
   the coordinator sees the duplicate before it loads the document.
-- A view whose own `Open` answers `AlreadyOpen` is `ViewInUse` and stays untouched, unless a concurrent open
+- A view whose own `OpenAsync` answers `AlreadyOpen` is `ViewInUse` and stays untouched, unless a concurrent open
   registered the same instance, which is a no-op reported as `AlreadyOpen`.
 - A view that already has a document, pending edits or a conflict is `ViewUnavailable`; when a view member threw
   while the coordinator read the id or the state, the failure of the result carries the exception.
 - Any other unexpected exception of the open or attach phase is `OpenFailed` without a snapshot.
 - A file or directory delete that completes closes and detaches every attached view of the removed
   documents, including a view that attached to a removed document while the delete ran.
-- A view whose `Close` throws is still detached, and the result reports it as an `Unsynchronized` issue whose
+- A view whose `CloseAsync` throws is still detached, and the result reports it as an `Unsynchronized` issue whose
   `Failure` has the code `ViewCloseFailed` and carries the exception.
 - Stopping the coordinator (`StopAsync`/`DisposeAsync`) rejects new operations, waits for active ones, closes and
   detaches every registered view, and releases all view-tracking state.
@@ -666,14 +713,18 @@ member while it holds that lock. The coordinator validates its arguments and han
 - **`AttachedDocumentChangeForwarder`** raises the queued changes through the dispatcher, one raise and one
   handler at a time, so a change that a handler causes is raised after that handler returns.
 - **`ViewAttacher`** runs the registration check, the view's open and the registration in one dispatched
-  action, and it closes and detaches the views of a removed document.
+  action when the open completes inside the call, and in the action that resumes after it otherwise. It closes and
+  detaches the views of a removed document.
 - **`ViewAttacher` undoes a subscription that lost the race with a detach** through the registration's own handler,
   so it never strips the handler of a later attach.
 - **`ViewSynchronizer`** probes, refreshes and acknowledges the views of a document through the dispatcher,
   records a failing view as unsynchronized and reports it as an issue.
+- **`ViewSection`** runs one dispatched step. It starts the view calls inside the action, continues in the same
+  action for a task that completed and in a new dispatched action for one that has not, and orders the steps
+  that depend on those calls.
 - **`DeleteLeaseCoordinator`** runs a leased operation: it enters the delete leases and checks the views in one
-  dispatched action, runs the store operation, and releases the leases in the dispatched action that updates the
-  views.
+  dispatched action when every entry completes inside the call, otherwise as soon as the last entry completed. It
+  then runs the store operation, and releases the leases in the dispatched action that updates the views.
 - **The set of entered leases is `IAsyncDisposable`**, so an exit path that left a lease held still releases it.
 - **`DestroyOperationRunner`** runs the operations that destroy the document behind a view. It checks the views
   before the store changes anything and reports `Blocked` when a view would lose state, or, for a release, when

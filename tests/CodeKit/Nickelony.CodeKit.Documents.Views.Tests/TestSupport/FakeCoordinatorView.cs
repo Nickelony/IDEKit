@@ -71,19 +71,19 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public int ApplySubscriberCount => _applyRequested?.GetInvocationList().Length ?? 0;
 
 	/// <summary>
-	/// Whether <see cref="Open"/> reports <see cref="DocumentViewOpenOutcome.AlreadyOpen"/> when the view already has a document,
+	/// Whether <see cref="OpenAsync"/> reports <see cref="DocumentViewOpenOutcome.AlreadyOpen"/> when the view already has a document,
 	/// matching the interface contract.
 	/// </summary>
 	public bool ReportAlreadyOpenWhenAttached { get; set; }
 
 	/// <summary>
-	/// An action that runs at the end of <see cref="Open"/>, after the view adopted the snapshot, so tests can change the view's reported state
+	/// An action that runs at the end of <see cref="OpenAsync"/>, after the view adopted the snapshot, so tests can change the view's reported state
 	/// inside the attach itself.
 	/// </summary>
 	public Action? OnAfterOpen { get; set; }
 
 	/// <summary>
-	/// An action that runs at the start of <see cref="Refresh"/>, before the snapshot is adopted, so tests can re-enter the coordinator
+	/// An action that runs at the start of <see cref="RefreshAsync"/>, before the snapshot is adopted, so tests can re-enter the coordinator
 	/// from inside a dispatched view member.
 	/// </summary>
 	public Action? OnRefresh { get; set; }
@@ -198,7 +198,9 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 	public void SetText(string text) => Text = text;
 
-	public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot) => new(OpenCore(snapshot));
+
+	private DocumentViewOpenResult OpenCore(DocumentSnapshot snapshot)
 	{
 		if (ThrowOnOpen)
 			throw new InvalidOperationException("The view cannot attach.");
@@ -216,7 +218,9 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewOpenResult(OpenOutcome, OpenFailure);
 	}
 
-	public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot) => new(Refresh(snapshot));
+
+	private DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
 	{
 		if (FailRefresh)
 			throw new InvalidOperationException("The view cannot refresh the document.");
@@ -244,7 +248,9 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
 	}
 
-	public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change) => new(AcknowledgeIdentity(change));
+
+	private DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
 	{
 		if (ThrowOnIdentityAck)
 			throw new InvalidOperationException("The view cannot acknowledge the identity change.");
@@ -261,27 +267,37 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
 	}
 
-	public DocumentViewDeleteLeaseResult EnterDeleteLease()
+	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync()
 	{
 		OnDeleteLeaseEntered?.Invoke();
 
 		if (ThrowOnDeleteLeaseEntry)
 			throw new InvalidOperationException("Lease entry failed.");
 
-		return BlockDeleteLease ? new(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure) : new(DocumentViewDeleteLeaseOutcome.Entered);
+		DocumentViewDeleteLeaseResult result = BlockDeleteLease
+			? new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure)
+			: new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Entered);
+
+		return new ValueTask<DocumentViewDeleteLeaseResult>(result);
 	}
 
-	public DocumentViewDeleteLeaseResult ReleaseDeleteLease()
+	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync()
 	{
 		DeleteLeaseReleaseCount++;
 
 		if (ThrowOnDeleteLeaseRelease)
 			throw new InvalidOperationException("Lease release failed.");
 
-		return FailDeleteLeaseRelease ? new(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure) : new(DocumentViewDeleteLeaseOutcome.Released);
+		DocumentViewDeleteLeaseResult result = FailDeleteLeaseRelease
+			? new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure)
+			: new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Released);
+
+		return new ValueTask<DocumentViewDeleteLeaseResult>(result);
 	}
 
-	public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result) => new(AcknowledgeApply(result));
+
+	private DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
 	{
 		if (ThrowOnAcknowledgeApply)
 			throw new InvalidOperationException("The view cannot acknowledge the applied mutation.");
@@ -302,7 +318,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied);
 	}
 
-	public void Close()
+	public ValueTask CloseAsync()
 	{
 		// Closing detaches the view from its document, matching the interface contract.
 		CloseCount++;
@@ -313,6 +329,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		LastCloseThreadId = Environment.CurrentManagedThreadId;
 		DocumentUri = null;
 		DocumentKey = null;
+
+		return ValueTask.CompletedTask;
 	}
 
 	public void RaiseApply(DocumentReplaceRequest request) => _applyRequested?.Invoke(this, new ApplyRequestedEventArgs(request));

@@ -188,7 +188,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	internal void Detach(IDocumentView view)
 	{
 		_coordinator.DetachView(view);
-		view.Close();
+
+		// The views of the sample complete their close inside the call, so the result is read at once and a fault of the close propagates.
+		ValueTask close = view.CloseAsync();
+
+		if (!close.IsCompleted)
+			throw new InvalidOperationException($"The view {view.ViewId} did not close inside the call.");
+
+		close.GetAwaiter().GetResult();
 	}
 
 	/// <summary>Whether the coordinator still tracks a view; a delete of a document closes and detaches its views.</summary>

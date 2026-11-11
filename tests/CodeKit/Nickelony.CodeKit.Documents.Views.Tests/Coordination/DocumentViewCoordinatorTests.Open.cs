@@ -425,7 +425,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The host then closes the view, and a re-attach of the same instance registers it again and
 		// subscribes with its own token; the re-attach must not park.
 		fixture.Coordinator.DetachView(fixture.View);
-		fixture.View.Close();
+		fixture.View.CloseAsync().Completed();
 		fixture.View.SubscribeGate = null;
 
 		DocumentViewCoordinatorOpenResult second = await fixture.Coordinator.OpenWithViewAsync(

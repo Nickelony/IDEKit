@@ -183,10 +183,10 @@ Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.EditsC
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.InvalidRange = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.PendingEditsNotPublished = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.AcknowledgeApply(Nickelony.CodeKit.Documents.DocumentMutationResult! result) -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult!
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.AcknowledgeIdentity(Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange! change) -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult!
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.AcknowledgeApplyAsync(Nickelony.CodeKit.Documents.DocumentMutationResult! result) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult!>
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.AcknowledgeIdentityAsync(Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange! change) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult!>
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ApplyRequested -> System.EventHandler<Nickelony.CodeKit.Documents.Views.ApplyRequestedEventArgs!>?
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Close() -> void
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.CloseAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ConflictChanged -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DirtyChanged -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Dispose() -> void
@@ -194,16 +194,16 @@ Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DocumentKey.get -> Nickel
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DocumentRenamed -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DocumentTextViewBase(string! viewId, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, System.TimeSpan? publishDelay) -> void
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri?
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.EnterDeleteLease() -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.EnterDeleteLeaseAsync() -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.HandleTextChanged() -> void
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.HasConflict.get -> bool
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.HasPendingEdits.get -> bool
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsDirty.get -> bool
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.KeepViewText() -> void
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Open(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult!
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.PublishPendingEdits() -> void
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Refresh(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult!
-Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReleaseDeleteLease() -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.OpenAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult!>
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.PublishPendingEditsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.RefreshAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult!>
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReleaseDeleteLeaseAsync() -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.TakeStoreText() -> void
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ViewId.get -> string!
 Nickelony.CodeKit.Documents.Views.DocumentViewApplyOutcome
@@ -287,20 +287,20 @@ Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Failure.init -> void
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshOutcome
 Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView
-Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.EnterDeleteLease() -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!
-Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.ReleaseDeleteLease() -> Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!
+Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.EnterDeleteLeaseAsync() -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
+Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.ReleaseDeleteLeaseAsync() -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
 Nickelony.CodeKit.Documents.Views.IDocumentPublishingView
-Nickelony.CodeKit.Documents.Views.IDocumentPublishingView.PublishPendingEdits() -> void
+Nickelony.CodeKit.Documents.Views.IDocumentPublishingView.PublishPendingEditsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.IDocumentView
-Nickelony.CodeKit.Documents.Views.IDocumentView.AcknowledgeApply(Nickelony.CodeKit.Documents.DocumentMutationResult! result) -> Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult!
-Nickelony.CodeKit.Documents.Views.IDocumentView.AcknowledgeIdentity(Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange! change) -> Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult!
+Nickelony.CodeKit.Documents.Views.IDocumentView.AcknowledgeApplyAsync(Nickelony.CodeKit.Documents.DocumentMutationResult! result) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult!>
+Nickelony.CodeKit.Documents.Views.IDocumentView.AcknowledgeIdentityAsync(Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange! change) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult!>
 Nickelony.CodeKit.Documents.Views.IDocumentView.ApplyRequested -> System.EventHandler<Nickelony.CodeKit.Documents.Views.ApplyRequestedEventArgs!>!
-Nickelony.CodeKit.Documents.Views.IDocumentView.Close() -> void
+Nickelony.CodeKit.Documents.Views.IDocumentView.CloseAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.IDocumentView.DocumentKey.get -> Nickelony.CodeKit.Documents.DocumentKey?
 Nickelony.CodeKit.Documents.Views.IDocumentView.HasConflict.get -> bool
 Nickelony.CodeKit.Documents.Views.IDocumentView.HasPendingEdits.get -> bool
-Nickelony.CodeKit.Documents.Views.IDocumentView.Open(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult!
-Nickelony.CodeKit.Documents.Views.IDocumentView.Refresh(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult!
+Nickelony.CodeKit.Documents.Views.IDocumentView.OpenAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewOpenResult!>
+Nickelony.CodeKit.Documents.Views.IDocumentView.RefreshAsync(Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult!>
 Nickelony.CodeKit.Documents.Views.IDocumentView.ViewId.get -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.DeleteLeaseFailed = "DeleteLeaseFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.OpenFailed = "OpenFailed" -> string!

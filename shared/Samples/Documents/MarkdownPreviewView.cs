@@ -57,38 +57,40 @@ internal sealed class MarkdownPreviewView : IDocumentView
 	/// <summary>The control the window shows in the tab of the preview.</summary>
 	internal Border Content { get; } = new() { Padding = new Thickness(left: 12, top: 8, right: 12, bottom: 8) };
 
-	public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
 	{
 		Show(snapshot);
-		return new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened);
+		return ValueTask.FromResult(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
 	}
 
-	public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
 	{
 		Show(snapshot);
-		return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
+		return ValueTask.FromResult(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
 	}
 
-	public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
 	{
 		Show(change.Snapshot);
 		DocumentRenamed?.Invoke(this, EventArgs.Empty);
 
-		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
+		return ValueTask.FromResult(new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated));
 	}
 
-	public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
 	{
 		if (result.Snapshot is { } snapshot)
 			Show(snapshot);
 
-		return new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied);
+		return ValueTask.FromResult(new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied));
 	}
 
-	public void Close()
+	public ValueTask CloseAsync()
 	{
 		DocumentKey = null;
 		Content.Child = null;
+
+		return ValueTask.CompletedTask;
 	}
 
 	/// <summary>Renders the document again in the colors of the theme.</summary>

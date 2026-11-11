@@ -1,0 +1,621 @@
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+// Each test holds the coordinator inside a call of a view that completes on a later turn and races a second operation into that window. The views of
+// the other tests complete inside the call, which keeps every section one dispatched action.
+public sealed partial class DocumentViewCoordinatorTests
+{
+	private static readonly TimeSpan s_viewTimeout = TimeSpan.FromSeconds(10);
+
+	private static string Open => nameof(GatedDocumentView.OpenAsync);
+
+	private static string Refresh => nameof(GatedDocumentView.RefreshAsync);
+
+	private static string AcknowledgeIdentity => nameof(GatedDocumentView.AcknowledgeIdentityAsync);
+
+	private static string Close => nameof(GatedDocumentView.CloseAsync);
+
+	private static string EnterLease => nameof(GatedDocumentView.EnterDeleteLeaseAsync);
+
+	private static string ReleaseLease => nameof(GatedDocumentView.ReleaseDeleteLeaseAsync);
+
+	private static string Publish => nameof(GatedDocumentView.PublishPendingEditsAsync);
+
+	private Task<DocumentViewCoordinatorOpenResult> StartOpen(CoordinatorTestHost fixture, IDocumentView view) =>
+		fixture.Coordinator.OpenWithViewAsync(filePath: fixture.DocumentPath, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+
+	// Attaches a view whose calls complete inside the call, then makes the named members complete later.
+	private async Task<(GatedDocumentView View, DocumentSnapshot Snapshot)> AttachGatedAsync(
+		CoordinatorTestHost fixture,
+		string viewId,
+		params string[] yieldOn
+	)
+	{
+		var view = new GatedDocumentView(viewId);
+
+		DocumentViewCoordinatorOpenResult opened = await StartOpen(fixture, view).WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
+
+		view.GateOn(yieldOn);
+		return (view, opened.Snapshot!);
+	}
+
+	private static DocumentSnapshot StoreSnapshotOf(CoordinatorTestHost fixture)
+	{
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out DocumentSnapshot? snapshot));
+		return snapshot;
+	}
+
+	[TestMethod]
+	public async Task OpenWithViewAsync_WhenTheViewOpensLater_RegistersTheViewWhenTheOpenCompletes()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> open = StartOpen(fixture, view);
+
+		await view.StartedAsync(Open);
+
+		Assert.IsFalse(open.IsCompleted);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreEqual(0, view.SubscriberCount);
+
+		view.Resume(Open);
+		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreEqual("initial", view.Text);
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreEqual(1, view.SubscriberCount);
+		Assert.AreEqual(1, fixture.Coordinator.AttachedDocuments.Count);
+	}
+
+	[TestMethod]
+	public async Task OpenWithViewAsync_WhenTheDocumentIsReleasedWhileTheViewOpens_RefusesTheAttachAndClosesTheView()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> open = StartOpen(fixture, view);
+
+		await view.StartedAsync(Open);
+
+		// The view is not registered, so nothing blocks the release.
+		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
+			new DocumentReleaseRequest(StoreSnapshotOf(fixture).Identity),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+
+		view.Resume(Open);
+		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, result.Outcome);
+		Assert.IsNull(result.Snapshot);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreEqual(0, view.SubscriberCount);
+		Assert.IsEmpty(fixture.Coordinator.AttachedDocuments);
+	}
+
+	[TestMethod]
+	public async Task OpenWithViewAsync_WhenTheDocumentIsReplacedWhileTheViewOpens_BringsTheViewToTheReplacedText()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> open = StartOpen(fixture, view);
+
+		await view.StartedAsync(Open);
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
+			ReplaceRequest(StoreSnapshotOf(fixture), "replaced"),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult?.Outcome);
+
+		view.Resume(Open);
+		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreEqual("replaced", result.Snapshot?.Content);
+		Assert.AreEqual("replaced", view.Text);
+		Assert.AreEqual(replaced.StoreResult!.Snapshot!.Version, fixture.Coordinator.AttachedDocuments.Single().Version);
+	}
+
+	[TestMethod]
+	public async Task OpenWithViewAsync_WhenTheOpenFaultsLater_ReportsOpenFailedAndClosesTheView()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> open = StartOpen(fixture, view);
+
+		await view.StartedAsync(Open);
+		view.Fault(Open, new InvalidOperationException("The view cannot open."));
+
+		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, result.Outcome);
+		Assert.AreEqual("The view cannot open.", result.Failure?.Message);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+	}
+
+	[TestMethod]
+	public async Task StopAsync_WhileTheViewOpens_WaitsForTheAttachAndClosesTheViewItOpened()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
+
+		Task<DocumentViewCoordinatorOpenResult> open = StartOpen(fixture, view);
+
+		await view.StartedAsync(Open);
+
+		Task stop = fixture.Coordinator.StopAsync();
+
+		Assert.IsFalse(stop.IsCompleted, "The stop waits for the attach in flight.");
+
+		view.Resume(Open);
+
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => open);
+		await stop.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+		Assert.AreEqual(0, view.SubscriberCount);
+	}
+
+	[TestMethod]
+	public async Task StopAsync_WhenAViewClosesLater_CompletesAfterTheCloseAndRefusesNewOperationsMeanwhile()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, _) = await AttachGatedAsync(fixture, "late", Close);
+
+		Task stop = fixture.Coordinator.StopAsync();
+
+		await view.StartedAsync(Close);
+
+		Assert.IsFalse(stop.IsCompleted);
+		Assert.AreEqual(0, view.SubscriberCount, "The stop unsubscribes the view before it closes it.");
+
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => StartOpen(fixture, new GatedDocumentView("another")));
+
+		view.Resume(Close);
+		await stop.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+	}
+
+	[TestMethod]
+	public async Task StopAsync_WhenAViewCloseFaultsLater_StillCompletes()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, _) = await AttachGatedAsync(fixture, "late", Close);
+
+		Task stop = fixture.Coordinator.StopAsync();
+
+		await view.StartedAsync(Close);
+		view.Fault(Close, new InvalidOperationException("The view cannot close."));
+
+		await stop.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(0, view.SubscriberCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenTheLeaseEntryCompletesLater_ChecksTheViewAfterTheEntryAndBlocksOnTypingThatLandedMeanwhile()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+
+		Assert.IsTrue(view.Type("typed while the lease is entered"), "The barrier does not hold before the entry completed.");
+		Assert.IsFalse(delete.IsCompleted);
+		Assert.IsTrue(File.Exists(fixture.DocumentPath), "The store is not reached before every entry completed.");
+
+		view.Resume(EnterLease);
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.IsNull(result.StoreResult);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationIssueKind.PendingEdits, result.ViewSynchronization.Issues.Single().Kind);
+		Assert.AreEqual(1, view.ReleaseCount, "The blocked delete releases the lease it entered.");
+		Assert.AreEqual(0, view.LeaseDepth);
+		Assert.IsTrue(File.Exists(fixture.DocumentPath));
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenTheLeaseEntryCompletesLater_DeletesAfterTheEntryHoldsTheBarrier()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+		view.Resume(EnterLease);
+
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.StoreResult?.Outcome);
+		Assert.IsFalse(File.Exists(fixture.DocumentPath));
+		Assert.AreEqual(1, view.ReleaseCount);
+		Assert.AreEqual(0, view.LeaseDepth);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+
+		Assert.AreSequenceEqual(
+			[
+				"EnterDeleteLeaseAsync:start",
+				"EnterDeleteLeaseAsync:end",
+				"ReleaseDeleteLeaseAsync:start",
+				"ReleaseDeleteLeaseAsync:end",
+				"CloseAsync:start",
+				"CloseAsync:end",
+			],
+
+			view.Calls.Where(call => !call.StartsWith("OpenAsync", StringComparison.Ordinal))
+		);
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenTheLeaseReleaseCompletesLater_ClosesTheViewAfterTheRelease()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", ReleaseLease);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(ReleaseLease);
+
+		Assert.IsFalse(delete.IsCompleted);
+		Assert.AreEqual(0, view.CloseCount, "The view closes after its lease was released.");
+
+		view.Resume(ReleaseLease);
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.StoreResult?.Outcome);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenAnotherViewRejectsTheLeaseWhileAnEntryCompletesLater_RollsBackAfterThatEntry()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+
+		var rejecting = new FakeCoordinatorView(fixture, "rejecting") { BlockDeleteLease = true };
+
+		await fixture.Coordinator.OpenWithViewAsync(filePath: fixture.DocumentPath, options: s_openOptions, view: rejecting, cancellationToken: TestContext.CancellationToken);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+
+		Assert.AreEqual(0, view.ReleaseCount, "The rollback waits for the entry that is still pending.");
+
+		view.Resume(EnterLease);
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.IsNull(result.StoreResult);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
+		Assert.Contains("rejecting", ViewIdsOf(result.ViewSynchronization));
+		Assert.AreEqual(1, view.ReleaseCount);
+		Assert.AreEqual(0, view.LeaseDepth);
+		Assert.IsTrue(File.Exists(fixture.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenTheLeaseEntryFaultsLater_BlocksWithTheExceptionAndReleasesNothingItNeverEntered()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+		view.Fault(EnterLease, new InvalidOperationException("The view cannot enter the lease."));
+
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.IsNull(result.StoreResult);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, result.ViewSynchronization.Issues.Single().Failure?.Code);
+		Assert.AreEqual(0, view.ReleaseCount);
+		Assert.IsTrue(File.Exists(fixture.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenAReplacementReachesTheStoreWhileTheLeaseEntryIsPending_ReleasesTheLeaseAfterTheStaleDelete()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(EnterLease);
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
+			ReplaceRequest(snapshot, "replaced"),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult?.Outcome);
+
+		view.Resume(EnterLease);
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentDeleteOutcome.StaleDocument, result.StoreResult?.Outcome);
+		Assert.AreEqual(1, view.ReleaseCount);
+		Assert.AreEqual(0, view.LeaseDepth);
+		Assert.AreEqual("replaced", view.Text);
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
+		Assert.IsTrue(File.Exists(fixture.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task PublishPendingEditsAsync_WhenTheViewPublishesLater_WaitsForTheRaiseAndTheApply()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, _) = await AttachGatedAsync(fixture, "late", Publish);
+
+		Assert.IsTrue(view.Type("typed"));
+
+		Task<DocumentViewCoordinatorPublicationResult> publish = fixture.Coordinator.PublishPendingEditsAsync(
+			TestDocumentUris.Of(fixture.DocumentPath),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(Publish);
+
+		Assert.IsFalse(publish.IsCompleted);
+		Assert.AreEqual("initial", StoreSnapshotOf(fixture).Content);
+
+		view.Resume(Publish);
+		DocumentViewCoordinatorPublicationResult result = await publish.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
+		Assert.AreEqual("typed", result.Snapshot?.Content);
+		Assert.AreEqual("typed", StoreSnapshotOf(fixture).Content);
+		Assert.IsFalse(view.HasPendingEdits);
+	}
+
+	[TestMethod]
+	public async Task PublishPendingEditsAsync_ForTwoCallsWhilePublicationsAreOutstanding_CompletesBothWithTheOnePublishedText()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, _) = await AttachGatedAsync(fixture, "late", Publish);
+
+		Assert.IsTrue(view.Type("typed"));
+		DocumentUri uri = TestDocumentUris.Of(fixture.DocumentPath);
+
+		Task<DocumentViewCoordinatorPublicationResult> first = fixture.Coordinator.PublishPendingEditsAsync(uri, TestContext.CancellationToken);
+		Task<DocumentViewCoordinatorPublicationResult> second = fixture.Coordinator.PublishPendingEditsAsync(uri, TestContext.CancellationToken);
+
+		await view.StartedAsync(Publish, count: 2);
+
+		view.Resume(Publish);
+		DocumentViewCoordinatorPublicationResult firstResult = await first.WaitAsync(s_viewTimeout);
+
+		view.Resume(Publish);
+		DocumentViewCoordinatorPublicationResult secondResult = await second.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual("typed", firstResult.Snapshot?.Content);
+		Assert.AreEqual("typed", secondResult.Snapshot?.Content);
+		Assert.AreEqual(firstResult.Snapshot?.Version, secondResult.Snapshot?.Version, "The second publication found nothing left to publish.");
+	}
+
+	[TestMethod]
+	public async Task PublishPendingEditsAsync_WhenTheTokenIsCanceledWhileTheViewPublishes_ReturnsCanceledAtOnce()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, _) = await AttachGatedAsync(fixture, "late", Publish);
+		using var cancellation = new CancellationTokenSource();
+
+		Assert.IsTrue(view.Type("typed"));
+
+		Task<DocumentViewCoordinatorPublicationResult> publish = fixture.Coordinator.PublishPendingEditsAsync(
+			TestDocumentUris.Of(fixture.DocumentPath),
+			cancellation.Token
+		);
+
+		await view.StartedAsync(Publish);
+		await cancellation.CancelAsync();
+
+		DocumentViewCoordinatorPublicationResult result = await publish.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Canceled, result.ViewSynchronization.Outcome);
+		Assert.IsNull(result.Snapshot);
+
+		// The view finishes its publication later, and the store applies what it raised.
+		view.Resume(Publish);
+	}
+
+	[TestMethod]
+	public async Task PublishPendingEditsAsync_WhenThePublicationFaultsLater_BlocksWithTheException()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, _) = await AttachGatedAsync(fixture, "late", Publish);
+
+		Assert.IsTrue(view.Type("typed"));
+
+		Task<DocumentViewCoordinatorPublicationResult> publish = fixture.Coordinator.PublishPendingEditsAsync(
+			TestDocumentUris.Of(fixture.DocumentPath),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(Publish);
+		view.Fault(Publish, new InvalidOperationException("The view cannot publish."));
+
+		DocumentViewCoordinatorPublicationResult result = await publish.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewPublishFailed, result.ViewSynchronization.Issues.Single().Failure?.Code);
+		Assert.IsNull(result.Snapshot);
+	}
+
+	[TestMethod]
+	public async Task ReplaceAsync_WhenTheViewRefreshesLater_ReplacesInTheActionOfTheCheckAndEndsAfterTheRefresh()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", Refresh);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentMutationResult>> replace = fixture.Coordinator.ReplaceAsync(
+			ReplaceRequest(snapshot, "replaced"),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(Refresh);
+
+		Assert.AreEqual("replaced", StoreSnapshotOf(fixture).Content, "The check and the replacement are one step, so the store already holds the text.");
+		Assert.IsFalse(replace.IsCompleted);
+		Assert.AreEqual("initial", view.Text);
+
+		view.Resume(Refresh);
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> result = await replace.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
+		Assert.AreEqual("replaced", view.Text);
+	}
+
+	[TestMethod]
+	public async Task ReplaceAsync_WhenTwoRefreshesOfOneViewFinishOutOfOrder_LeavesTheViewOnTheNewestSnapshot()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", Refresh);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentMutationResult>> first = fixture.Coordinator.ReplaceAsync(
+			ReplaceRequest(snapshot, "first"),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(Refresh);
+
+		DocumentSnapshot afterFirst = StoreSnapshotOf(fixture);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentMutationResult>> second = fixture.Coordinator.ReplaceAsync(
+			ReplaceRequest(afterFirst, "second"),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(Refresh, count: 2);
+
+		// The refresh to the newer snapshot finishes first, and the older one finishes after it.
+		view.Resume(Refresh, newest: true);
+		await second.WaitAsync(s_viewTimeout);
+
+		view.Resume(Refresh);
+		await first.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual("second", view.Text);
+		Assert.AreEqual(StoreSnapshotOf(fixture).Version, fixture.Coordinator.AttachedDocuments.Single().Version);
+		Assert.IsFalse(fixture.Coordinator.GetAttachedViews(snapshot.DocumentUri).Count == 0);
+	}
+
+	[TestMethod]
+	public async Task RenameAsync_WhenTheViewAcknowledgesLater_FollowsAReplacementThatReachedTheMovedDocumentMeanwhile()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcknowledgeIdentity);
+
+		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
+
+		Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> rename = fixture.Coordinator.RenameAsync(
+			new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, destinationPath),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(AcknowledgeIdentity);
+
+		// The registration still names the old path, so a replacement of the moved document finds no view to refresh.
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(destinationPath), out DocumentSnapshot? moved));
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
+			ReplaceRequest(moved, "after the rename"),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult?.Outcome);
+		Assert.AreEqual("initial", view.Text);
+
+		view.Resume(AcknowledgeIdentity);
+		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> result = await rename.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
+		Assert.AreEqual("after the rename", view.Text);
+		Assert.HasCount(1, fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(destinationPath)));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(snapshot.DocumentUri));
+	}
+
+	[TestMethod]
+	public async Task CommitAsync_WhenTheViewRefreshesLater_ComposesTheReportAfterTheRefreshOnTheThreadOfTheViews()
+	{
+		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", Refresh);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentMutationResult>> replace = fixture.Coordinator.ReplaceAsync(
+			ReplaceRequest(snapshot, "dirty"),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(Refresh);
+		view.Resume(Refresh);
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await replace.WaitAsync(s_viewTimeout);
+
+		// The replacement's own refresh finished. The commit moves the persisted version, so the view is refreshed once more.
+		DocumentSnapshot dirty = replaced.StoreResult!.Snapshot!;
+		int touchesBefore = view.Touches.Length;
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> commit = fixture.Coordinator.CommitAsync(
+			new DocumentCommitRequest(dirty.Identity, dirty.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(Refresh, count: 2);
+
+		Assert.IsFalse(commit.IsCompleted, "The report waits for the refresh.");
+
+		view.Resume(Refresh);
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> result = await commit.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentCommitOutcome.Committed, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
+
+		(string What, int ThreadId)[] touches = [.. view.Touches.Skip(touchesBefore)];
+
+		Assert.IsTrue(touches.Any(touch => touch.What == nameof(GatedDocumentView.HasPendingEdits)), "The report reads the state of the view.");
+		Assert.IsTrue(touches.All(touch => touch.ThreadId == fixture.PumpThreadId), "The coordinator reads and calls the view only on its dispatcher thread.");
+	}
+}

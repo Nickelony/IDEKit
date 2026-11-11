@@ -15,6 +15,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// A release failure is recorded as unsynchronized view state when the view stays attached after the operation, and is reported through the issue
 /// list when the caller supplies one.
 /// </para>
+/// <para>
+/// A view whose lease call completes later keeps the leased operation closed: the check of the views waits for every entry, because the lease
+/// is the barrier that holds once the entry completed, and the release runs after the store operation whatever the outcome of the entries.
+/// </para>
 /// </remarks>
 internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewActionDispatcher dispatchViewAction)
 {
@@ -56,16 +60,21 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 
 		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
 
-		await dispatchViewAction(() =>
-			{
-				if (plan.Release == DeleteLeaseReleaseMode.BeforeViewUpdates)
-					Release(leases.EnteredLeases, failedViewIssues, recordState: false);
+		await ViewSection
+			.RunAsync(
+				dispatchViewAction,
 
-				plan.UpdateViews(result, failedViewIssues);
+				section =>
+				{
+					if (plan.Release == DeleteLeaseReleaseMode.BeforeViewUpdates)
+						Release(section, views: leases.EnteredLeases, failedViewIssues, recordState: false);
 
-				if (plan.Release == DeleteLeaseReleaseMode.AfterViewUpdates)
-					Release(leases.EnteredLeases, failedViewIssues);
-			})
+					section.Then(() => plan.UpdateViews(section, result, failedViewIssues));
+
+					if (plan.Release == DeleteLeaseReleaseMode.AfterViewUpdates)
+						section.Then(() => Release(section, leases.EnteredLeases, failedViewIssues));
+				}
+			)
 			.ConfigureAwait(false);
 
 		leases.MarkReleased();
@@ -83,9 +92,9 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	/// Finds the views whose state blocks the operation, or <see langword="null"/> for an operation that no view state blocks.
 	/// </param>
 	/// <remarks>
-	/// The entry and the check run in one dispatched action, so typing that the dispatcher runs between two actions
-	/// cannot land between them, and a lease that makes an editor read-only already holds when the check reads it. When any view fails or blocks,
-	/// the leases that were already entered are rolled back and the rollback's release failures join the returned issues.
+	/// The check runs after every entry completed, in the dispatched action of the last entry, so typing that the dispatcher runs between two actions
+	/// cannot land between the entries and the check, and a lease that makes an editor read-only already holds when the check reads it. When any view
+	/// fails or blocks, the leases that were already entered are rolled back and the rollback's release failures join the returned issues.
 	/// </remarks>
 	internal async Task<List<DocumentViewSynchronizationIssue>> EnterAsync(
 		IEnumerable<IDocumentView> views,
@@ -95,17 +104,37 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	{
 		List<DocumentViewSynchronizationIssue> issues = [];
 
-		await dispatchViewAction(() =>
-			{
-				Enter(views, enteredLeases, issues);
+		await ViewSection
+			.RunAsync(
+				dispatchViewAction,
 
-				if (findBlockingIssues?.Invoke() is not { Count: > 0 } blockingIssues)
-					return;
+				section =>
+				{
+					Enter(section, views, enteredLeases, failedLeaseIssues: issues);
 
-				issues.AddRange(blockingIssues);
-				Release(enteredLeases, issues);
-				enteredLeases.Clear();
-			})
+					// A rejected or failed entry rolls back the entries that succeeded, and the check follows the rollback.
+					section.Then(() =>
+						{
+							if (issues.Count == 0)
+								return;
+
+							Release(section, enteredLeases, issues);
+							enteredLeases.Clear();
+						}
+					);
+
+					section.Then(() =>
+						{
+							if (findBlockingIssues?.Invoke() is not { Count: > 0 } blockingIssues)
+								return;
+
+							issues.AddRange(blockingIssues);
+							Release(section, enteredLeases, issues);
+							enteredLeases.Clear();
+						}
+					);
+				}
+			)
 			.ConfigureAwait(false);
 
 		return issues;
@@ -118,9 +147,10 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	/// Lease failures are recorded as unsynchronized view state by <see cref="Release"/> and reported as issues.
 	/// </remarks>
 	internal Task ReleaseAsync(List<IDocumentDeleteLeaseView> enteredLeases, List<DocumentViewSynchronizationIssue> failedViewIssues) =>
-		dispatchViewAction(() => Release(enteredLeases, failedViewIssues));
+		ViewSection.RunAsync(dispatchViewAction, section => Release(section, enteredLeases, failedViewIssues));
 
 	/// <summary>Releases the lease of every view; runs inside a dispatched action.</summary>
+	/// <param name="section">The section whose dispatched action runs the call, and which continues after a release that completes later.</param>
 	/// <param name="views">The leased views.</param>
 	/// <param name="failedViewIssues">Receives an issue for each lease whose release failed, or <see langword="null"/> to report none.</param>
 	/// <param name="recordState">
@@ -128,6 +158,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	/// <see langword="false"/> when the views are detached afterwards, where recording state for a view about to disappear is pointless.
 	/// </param>
 	internal void Release(
+		ViewSection section,
 		IEnumerable<IDocumentDeleteLeaseView> views,
 		List<DocumentViewSynchronizationIssue>? failedViewIssues = null,
 		bool recordState = true
@@ -135,15 +166,20 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	{
 		foreach (IDocumentDeleteLeaseView view in views)
 		{
-			(bool failed, DocumentOperationFailure? failure) = ReleaseLease(view);
+			section.Call(
+				ReleaseLeaseAsync(view),
 
-			if (!failed)
-				continue;
+				release =>
+				{
+					if (!release.Failed)
+						return;
 
-			if (recordState)
-				viewTracker.RecordFailure(view, failure);
+					if (recordState)
+						viewTracker.RecordFailure(view, release.Failure);
 
-			failedViewIssues?.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), failure));
+					failedViewIssues?.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), release.Failure));
+				}
+			);
 		}
 	}
 
@@ -159,11 +195,16 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 
 		try
 		{
-			await dispatchViewAction(() =>
-				{
-					Release(views);
-					released = true;
-				})
+			await ViewSection
+				.RunAsync(
+					dispatchViewAction,
+
+					section =>
+					{
+						Release(section, views);
+						released = true;
+					}
+				)
 				.ConfigureAwait(false);
 		}
 		catch
@@ -183,11 +224,11 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	// A lease release that reports any outcome but Released or throws is a failure; a thrown call gets the
 	// delete-lease failure code with its exception detail, while a reported outcome without a detail stays
 	// null because the view chose to report none.
-	private static (bool Failed, DocumentOperationFailure? Failure) ReleaseLease(IDocumentDeleteLeaseView view)
+	private static async ValueTask<(bool Failed, DocumentOperationFailure? Failure)> ReleaseLeaseAsync(IDocumentDeleteLeaseView view)
 	{
 		try
 		{
-			DocumentViewDeleteLeaseResult lease = view.ReleaseDeleteLease();
+			DocumentViewDeleteLeaseResult lease = await view.ReleaseDeleteLeaseAsync().ConfigureAwait(false);
 			return lease.Outcome == DocumentViewDeleteLeaseOutcome.Released ? (false, null) : (true, lease.Failure);
 		}
 		catch (Exception exception)
@@ -196,12 +237,28 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 		}
 	}
 
-	// Enters the delete lease on each view and rolls back the leases that were already entered when any view
-	// rejects the lease. Populates enteredLeases with the views that entered successfully and failedLeaseIssues
-	// with the views that rejected or threw, each with the failure it reported. The rollback uses Release (whose
-	// failures join the same issue list) so a throwing view records an unsynchronized failure instead of
-	// faulting the whole operation. Runs inside a dispatched action.
-	private void Enter(
+	// A thrown entry gets the delete-lease failure code with its exception detail, so the reported issue explains the failure instead of being a
+	// code-less entry.
+	private static async ValueTask<DocumentViewDeleteLeaseResult> EnterLeaseAsync(IDocumentDeleteLeaseView view)
+	{
+		try
+		{
+			return await view.EnterDeleteLeaseAsync().ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			return new DocumentViewDeleteLeaseResult(
+				DocumentViewDeleteLeaseOutcome.Failed,
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
+			);
+		}
+	}
+
+	// Enters the delete lease on each view. Populates enteredLeases with the views that entered successfully and failedLeaseIssues with the
+	// views that rejected or threw, each with the failure it reported; the caller rolls the entered leases back when any view failed. Runs inside
+	// a dispatched action.
+	private static void Enter(
+		ViewSection section,
 		IEnumerable<IDocumentView> views,
 		List<IDocumentDeleteLeaseView> enteredLeases,
 		List<DocumentViewSynchronizationIssue> failedLeaseIssues
@@ -214,32 +271,17 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 			if (view is not IDocumentDeleteLeaseView leaseView)
 				continue;
 
-			try
-			{
-				DocumentViewDeleteLeaseResult result = leaseView.EnterDeleteLease();
+			section.Call(
+				EnterLeaseAsync(leaseView),
 
-				if (result.Outcome == DocumentViewDeleteLeaseOutcome.Entered)
-					enteredLeases.Add(leaseView);
-				else
-					failedLeaseIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), result.Failure));
-			}
-			catch (Exception exception)
-			{
-				// A throwing lease call carries its exception detail, so the reported issue explains the failure
-				// instead of being a code-less entry.
-				failedLeaseIssues.Add(
-					DocumentViewSynchronizationIssue.FailedView(
-						ViewIdReader.Read(view),
-						new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
-					)
-				);
-			}
-		}
-
-		if (failedLeaseIssues.Count > 0)
-		{
-			Release(enteredLeases, failedLeaseIssues);
-			enteredLeases.Clear();
+				lease =>
+				{
+					if (lease.Outcome == DocumentViewDeleteLeaseOutcome.Entered)
+						enteredLeases.Add(leaseView);
+					else
+						failedLeaseIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), lease.Failure));
+				}
+			);
 		}
 	}
 }

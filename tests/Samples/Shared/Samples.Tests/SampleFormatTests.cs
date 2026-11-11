@@ -153,7 +153,7 @@ public sealed class SampleFormatTests
 				Assert.IsFalse(pane.Editor.Document.UndoStack.CanUndo);
 
 				// The view publishes the restored text with its style, so the document is clean and says CRLF again.
-				pane.View.PublishPendingEdits();
+				await pane.View.PublishPendingEditsAsync();
 
 				await SampleTestHost.WaitUntilAsync(
 					() => workbench.Format.LineTerminatorDescription == "CRLF",
@@ -249,7 +249,7 @@ public sealed class SampleFormatTests
 				workbench.StatusBar.FormatChanged += (_, _) => raised++;
 
 				pane.Editor.Text = "one\ntwo\r\nthree\n";
-				pane.View.PublishPendingEdits();
+				await pane.View.PublishPendingEditsAsync();
 
 				await SampleTestHost.WaitUntilAsync(
 					() => workbench.Format.LineTerminatorDescription == "Mixed",

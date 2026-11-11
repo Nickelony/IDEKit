@@ -260,38 +260,40 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		public int RefreshCount { get; private set; }
 
-		public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
+		public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
 		{
 			Adopt(snapshot);
-			return new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened);
+			return new ValueTask<DocumentViewOpenResult>(new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened));
 		}
 
-		public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
+		public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
 		{
 			RefreshCount++;
 			Adopt(snapshot);
 
-			return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
+			return new ValueTask<DocumentViewRefreshResult>(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
 		}
 
-		public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
+		public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
 		{
 			Adopt(change.Snapshot);
-			return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
+			return new ValueTask<DocumentViewIdentityResult>(new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated));
 		}
 
-		public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
+		public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
 		{
 			if (result.Snapshot is not null)
 				Adopt(result.Snapshot);
 
-			return new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied);
+			return new ValueTask<DocumentViewApplyResult>(new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied));
 		}
 
-		public void Close()
+		public ValueTask CloseAsync()
 		{
 			CloseCount++;
 			DocumentKey = null;
+
+			return ValueTask.CompletedTask;
 		}
 
 		private void Adopt(DocumentSnapshot snapshot)

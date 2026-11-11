@@ -12,6 +12,12 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// or a release of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
+/// A view whose open completes later keeps the attach closed in three ways. The attach holds a claim on the view instance,
+/// so a second attach of the instance waits for it instead of opening the view again. The registration action checks again that the store
+/// still tracks the document, and closes the view that opened on a document that is gone. A change that reached the store while the view opened,
+/// which found no registration to refresh, is applied to the view by a refresh once it registered.
+/// </para>
+/// <para>
 /// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race between the two is detected
 /// by identity and undone through the registration's own forwarder, so it never strips the handler of a later re-attach.
 /// </para>
@@ -28,15 +34,18 @@ internal sealed class ViewAttacher
 	private readonly ViewTracker _views;
 	private readonly ViewActionDispatcher _dispatchViewAction;
 	private readonly IDocumentReader _documents;
+	private readonly ViewSynchronizer _synchronizer;
 
 	/// <param name="views">The tracker of the attached views.</param>
 	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
 	/// <param name="documents">The document store that resolves the snapshot of a registered view's document.</param>
-	internal ViewAttacher(ViewTracker views, ViewActionDispatcher dispatchViewAction, IDocumentReader documents)
+	/// <param name="synchronizer">The synchronizer that refreshes a view that fell behind while it opened.</param>
+	internal ViewAttacher(ViewTracker views, ViewActionDispatcher dispatchViewAction, IDocumentReader documents, ViewSynchronizer synchronizer)
 	{
 		_views = views;
 		_dispatchViewAction = dispatchViewAction;
 		_documents = documents;
+		_synchronizer = synchronizer;
 	}
 
 	// Finds the open result that rejects the view before the document is loaded, or null when the view may
@@ -205,7 +214,10 @@ internal sealed class ViewAttacher
 
 			if (registration.DocumentUntracked)
 			{
-				// The view was never opened and holds no subscription, so there is nothing to close or detach.
+				// The view holds no subscription, so there is nothing to detach; a view that opened on a document the store dropped meanwhile is closed.
+				if (registration.ViewOpened)
+					await CloseAfterFailedOpenAsync(view).ConfigureAwait(false);
+
 				return new DocumentViewCoordinatorOpenResult(
 					Outcome: DocumentViewCoordinatorOpenOutcome.OpenFailed,
 					Snapshot: null,
@@ -321,52 +333,99 @@ internal sealed class ViewAttacher
 		}
 	}
 
-	// Performs the dispatched registration step for a successfully opened document: under one
-	// dispatched action it checks for an existing registration, checks that the store still tracks the
-	// opened document instance, invokes the view's open, and, when the view accepted the document with a
-	// usable id, registers the attachment. Returns the state the attach path branches on afterwards.
+	// Performs the dispatched registration step for a successfully opened document: under one dispatched action it checks for an
+	// existing registration, checks that the store still tracks the opened document instance, invokes the view's open, and, when the view
+	// accepted the document with a usable id, registers the attachment. A view whose open completes later registers in the action that
+	// resumes after it, which checks the store again. Returns the state the attach path branches on afterwards.
 	private async Task<ViewAttachResult> RegisterAttachedViewAsync(IDocumentView view, DocumentSnapshot snapshot)
 	{
-		// A dispatcher that never runs the action leaves the default, which the attach path reports as a view without an attach result.
-		ViewAttachResult result = default;
+		while (true)
+		{
+			// A dispatcher that never runs the action leaves the default, which the attach path reports as a view without an attach result.
+			ViewAttachResult result = default;
+			Task? attachInFlight = null;
+			bool claimed = false;
 
-		await _dispatchViewAction(() =>
+			try
 			{
-				if (!_views.TryAdmitAttach(view))
-				{
-					result = ViewAttachResult.NotAdmitted();
-					return;
-				}
+				await ViewSection
+					.RunAsync(
+						_dispatchViewAction,
 
-				// A release, a delete or a move that ran after the store open removed the instance, and a release is a dispatched action
-				// too, so it either ran before this check or finds the registration below and is blocked. The view is not opened for a
-				// document that is gone.
-				if (FindNewestSnapshot(snapshot) is not { } attached)
-				{
-					result = ViewAttachResult.Untracked();
-					return;
-				}
+						section =>
+						{
+							switch (_views.ClaimAttach(view, out attachInFlight))
+							{
+								case ViewTracker.AttachClaimKind.ViewRegistered:
+									result = ViewAttachResult.NotAdmitted();
+									return;
 
-				DocumentViewOpenResult openResult = view.Open(attached);
-				string? viewId = view.ViewId;
+								case ViewTracker.AttachClaimKind.AttachInFlight:
+									return;
+							}
 
-				if (openResult.Outcome != DocumentViewOpenOutcome.Opened || string.IsNullOrWhiteSpace(viewId))
-				{
-					result = ViewAttachResult.Unregistered(openResult, viewId);
-					return;
-				}
+							claimed = true;
 
-				// A concurrent second open of the same instance must not close the registration the first call
-				// created; only a different instance duplicating an existing ViewId is detached as a failed attach.
-				ViewTracker.RegisterResult registration = _views.Register(view, viewId, attached);
+							// A release, a delete or a move that ran after the store open removed the instance, and a release is a dispatched action
+							// too, so it either ran before this check or finds the registration below and is blocked. The view is not opened for a
+							// document that is gone.
+							if (FindNewestSnapshot(snapshot) is not { } attached)
+							{
+								result = ViewAttachResult.Untracked(viewOpened: false);
+								return;
+							}
 
-				result = registration.Entry is { } entry
-					? ViewAttachResult.Created(openResult, viewId, entry, snapshot: attached)
-					: ViewAttachResult.Duplicate(openResult, viewId, registration.CloseDuplicateAttachment);
-			})
-			.ConfigureAwait(false);
+							section.Call(view.OpenAsync(attached), openResult => result = RegisterOpenedView(section, view, opened: attached, openResult));
+						}
+					)
+					.ConfigureAwait(false);
+			}
+			finally
+			{
+				if (claimed)
+					_views.EndAttach(view);
+			}
 
-		return result;
+			if (attachInFlight is null)
+				return result;
+
+			// The attach in flight registered the view or failed, and the next pass finds out which.
+			await attachInFlight.ConfigureAwait(false);
+		}
+	}
+
+	// Registers a view whose open returned. A view that opened inside the action registers on the snapshot it opened with. One that opened later
+	// registers after a second look at the store, because the document can be gone, and a change that reached the store meanwhile found no
+	// registration to refresh, so the view is refreshed now that it is registered and every later change reaches it. Runs inside a dispatched
+	// action.
+	private ViewAttachResult RegisterOpenedView(ViewSection section, IDocumentView view, DocumentSnapshot opened, DocumentViewOpenResult openResult)
+	{
+		DocumentSnapshot current = opened;
+
+		if (section.IsResumed)
+		{
+			if (FindNewestSnapshot(opened) is not { } newest)
+				return ViewAttachResult.Untracked(viewOpened: true);
+
+			current = newest;
+		}
+
+		string? viewId = view.ViewId;
+
+		if (openResult.Outcome != DocumentViewOpenOutcome.Opened || string.IsNullOrWhiteSpace(viewId))
+			return ViewAttachResult.Unregistered(openResult, viewId);
+
+		// A concurrent second open of the same instance must not close the registration the first call
+		// created; only a different instance duplicating an existing ViewId is detached as a failed attach.
+		ViewTracker.RegisterResult registration = _views.Register(view, viewId, opened);
+
+		if (registration.Entry is not { } entry)
+			return ViewAttachResult.Duplicate(openResult, viewId, registration.CloseDuplicateAttachment);
+
+		if (current.Version != opened.Version || current.PersistedVersion != opened.PersistedVersion)
+			_synchronizer.RefreshPeerViews(section, views: [view], snapshot: current, failedViewIssues: null);
+
+		return ViewAttachResult.Created(openResult, viewId, entry, snapshot: current);
 	}
 
 	// A replacement that reached the store after the open returned its snapshot found the document without this view to refresh, so the view
@@ -455,7 +514,8 @@ internal sealed class ViewAttacher
 			bool closeDuplicateAttachment,
 			ViewEntry? entry,
 			DocumentSnapshot? snapshot,
-			bool documentUntracked = false
+			bool documentUntracked = false,
+			bool viewOpened = false
 		)
 		{
 			OpenResult = openResult;
@@ -465,6 +525,7 @@ internal sealed class ViewAttacher
 			Entry = entry;
 			Snapshot = snapshot;
 			DocumentUntracked = documentUntracked;
+			ViewOpened = viewOpened;
 		}
 
 		// The result of the view's own open, which is null exactly when the attach was not admitted or the document was untracked.
@@ -476,8 +537,11 @@ internal sealed class ViewAttacher
 
 		internal bool CloseDuplicateAttachment { get; }
 
-		// The store did not track the opened document instance at the registration, so the view was not opened.
+		// The store did not track the opened document instance at the registration.
 		internal bool DocumentUntracked { get; }
+
+		// The view opened before the registration found the document untracked, so the attach closes it.
+		internal bool ViewOpened { get; }
 
 		// The entry this attach created, which is null unless the view was registered.
 		internal ViewEntry? Entry { get; }
@@ -491,8 +555,8 @@ internal sealed class ViewAttacher
 		internal static ViewAttachResult NotAdmitted() =>
 			new(openResult: null, viewId: null, alreadyRegistered: true, closeDuplicateAttachment: false, entry: null, snapshot: null);
 
-		// The store stopped tracking the opened document instance before the registration, so the view was not opened.
-		internal static ViewAttachResult Untracked()
+		// The store stopped tracking the opened document instance before the registration. The view was not opened unless its open completed later.
+		internal static ViewAttachResult Untracked(bool viewOpened)
 		{
 			return new(
 				openResult: null,
@@ -501,7 +565,8 @@ internal sealed class ViewAttacher
 				closeDuplicateAttachment: false,
 				entry: null,
 				snapshot: null,
-				documentUntracked: true
+				documentUntracked: true,
+				viewOpened
 			);
 		}
 
@@ -541,46 +606,56 @@ internal sealed class ViewAttacher
 	}
 
 	/// <summary>Closes and detaches a view whose document was removed, reporting a failed close in <paramref name="failedViewIssues"/>.</summary>
+	/// <param name="section">The section whose dispatched action runs the call, and which continues after a close that completes later.</param>
 	/// <param name="view">The view to close.</param>
 	/// <param name="failedViewIssues">Receives an issue that carries the thrown exception when the view's close throws.</param>
 	/// <remarks>
-	/// Runs inside a dispatched action. A view whose close fails is still detached. The detach happens
-	/// first so a view that raises <see cref="IDocumentView.ApplyRequested"/> from <see cref="IDocumentView.Close"/> cannot re-enter a replacement
+	/// Runs inside a dispatched action. A view whose close fails is still detached. The detach happens first
+	/// so a view that raises <see cref="IDocumentView.ApplyRequested"/> from <see cref="IDocumentView.CloseAsync"/> cannot re-enter a replacement
 	/// through a handler that is about to be removed. The close is unconditional: <see cref="Detach"/> does not close the view, so a captured view
 	/// that was only detached is still closed here, and a view the host already closed is closed again, which Close documents as safe.
 	/// </remarks>
-	internal void CloseDeletedView(IDocumentView view, List<DocumentViewSynchronizationIssue> failedViewIssues)
+	internal void CloseDeletedView(ViewSection section, IDocumentView view, List<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
 		Detach(view);
 
-		try
-		{
-			view.Close();
-		}
-		catch (Exception exception)
-		{
-			failedViewIssues.Add(
-				DocumentViewSynchronizationIssue.FailedView(
-					ViewIdReader.Read(view),
-					new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewCloseFailed, exception.Message, exception)
-				)
-			);
-		}
+		section.Call(
+			CloseAsync(view),
+
+			exception =>
+			{
+				if (exception is null)
+					return;
+
+				failedViewIssues.Add(
+					DocumentViewSynchronizationIssue.FailedView(
+						ViewIdReader.Read(view),
+						new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewCloseFailed, exception.Message, exception)
+					)
+				);
+			}
+		);
 	}
 
 	/// <summary>Closes the views that attached while a store operation was in flight and are still attached to the removed instance.</summary>
+	/// <param name="section">The section whose dispatched action runs the calls, and which continues after a close that completes later.</param>
 	/// <param name="documentUri">The id of the removed document.</param>
 	/// <param name="deletedDocumentKey">The key of the removed document instance.</param>
 	/// <param name="failedViewIssues">Receives an issue for each view whose close throws.</param>
 	/// <remarks>
 	/// A view attached to a document reopened at the same path carries a new document key and is left alone.
 	/// </remarks>
-	internal void CloseLateAttachedViews(DocumentUri documentUri, DocumentKey deletedDocumentKey, List<DocumentViewSynchronizationIssue> failedViewIssues)
+	internal void CloseLateAttachedViews(
+		ViewSection section,
+		DocumentUri documentUri,
+		DocumentKey deletedDocumentKey,
+		List<DocumentViewSynchronizationIssue> failedViewIssues
+	)
 	{
 		foreach (IDocumentView view in _views.GetPeers(documentUri, sourceView: null))
 		{
 			if (TargetsDeletedInstance(view, deletedDocumentKey))
-				CloseDeletedView(view, failedViewIssues);
+				CloseDeletedView(section, view, failedViewIssues);
 		}
 	}
 
@@ -598,11 +673,25 @@ internal sealed class ViewAttacher
 		}
 	}
 
+	// Closes the view, answering the exception of a close that threw, synchronously or through its task.
+	private static async ValueTask<Exception?> CloseAsync(IDocumentView view)
+	{
+		try
+		{
+			await view.CloseAsync().ConfigureAwait(false);
+			return null;
+		}
+		catch (Exception exception)
+		{
+			return exception;
+		}
+	}
+
 	private async Task CloseAfterFailedOpenAsync(IDocumentView view)
 	{
 		try
 		{
-			await _dispatchViewAction(view.Close).ConfigureAwait(false);
+			await ViewSection.RunAsync(_dispatchViewAction, section => section.Call(view.CloseAsync(), () => { })).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

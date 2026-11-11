@@ -127,9 +127,9 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 
 	public int SubscriberCount => _applyRequested?.GetInvocationList().Length ?? 0;
 
-	public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
 	{
-		Visit(nameof(Open));
+		Visit(nameof(OpenAsync));
 
 		OpenCount++;
 		LastOpenSnapshot = snapshot;
@@ -138,42 +138,48 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 			throw new InvalidOperationException("The open failed.");
 
 		_documentKey = snapshot.DocumentKey;
-		return OpenResult;
+		return new ValueTask<DocumentViewOpenResult>(OpenResult);
 	}
 
-	public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
 	{
-		Visit(nameof(Refresh));
+		Visit(nameof(RefreshAsync));
 
 		RefreshCount++;
 		LastRefreshSnapshot = snapshot;
 
-		return ThrowOnRefresh ? throw new InvalidOperationException("The refresh failed.") : RefreshResult;
+		return ThrowOnRefresh ? throw new InvalidOperationException("The refresh failed.") : new ValueTask<DocumentViewRefreshResult>(RefreshResult);
 	}
 
-	public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
 	{
-		Visit(nameof(AcknowledgeIdentity));
+		Visit(nameof(AcknowledgeIdentityAsync));
 		LastIdentityChange = change;
 
-		return ThrowOnAcknowledgeIdentity ? throw new InvalidOperationException("The identity acknowledgment failed.") : IdentityResult;
+		return ThrowOnAcknowledgeIdentity
+			? throw new InvalidOperationException("The identity acknowledgment failed.")
+			: new ValueTask<DocumentViewIdentityResult>(IdentityResult);
 	}
 
-	public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
 	{
-		Visit(nameof(AcknowledgeApply));
+		Visit(nameof(AcknowledgeApplyAsync));
 		LastApplyResult = result;
 
-		return ThrowOnAcknowledgeApply ? throw new InvalidOperationException("The apply acknowledgment failed.") : ApplyResult;
+		return ThrowOnAcknowledgeApply
+			? throw new InvalidOperationException("The apply acknowledgment failed.")
+			: new ValueTask<DocumentViewApplyResult>(ApplyResult);
 	}
 
-	public void Close()
+	public ValueTask CloseAsync()
 	{
-		Visit(nameof(Close));
+		Visit(nameof(CloseAsync));
 		CloseCount++;
 
 		if (ThrowOnClose)
 			throw new InvalidOperationException("The close failed.");
+
+		return ValueTask.CompletedTask;
 	}
 
 	private void Visit(string member) => OnMember?.Invoke(member);

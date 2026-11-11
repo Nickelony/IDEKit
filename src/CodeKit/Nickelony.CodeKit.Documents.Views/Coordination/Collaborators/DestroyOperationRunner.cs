@@ -65,29 +65,34 @@ internal sealed class DestroyOperationRunner
 
 				try
 				{
-					await _dispatchViewAction(() =>
-						{
-							peers = _views.GetPeers(request.Identity.DocumentUri, sourceView: null);
+					await ViewSection
+						.RunAsync(
+							_dispatchViewAction,
 
-							List<DocumentViewSynchronizationIssue> issues = _synchronizer.GetBlockingViewIssues(
-								peers,
-								includeUnsynchronizedState: false
-							);
-
-							if (issues.Count > 0)
+							section =>
 							{
-								blockingIssues = issues;
-								return;
+								peers = _views.GetPeers(request.Identity.DocumentUri, sourceView: null);
+
+								List<DocumentViewSynchronizationIssue> issues = _synchronizer.GetBlockingViewIssues(
+									peers,
+									includeUnsynchronizedState: false
+								);
+
+								if (issues.Count > 0)
+								{
+									blockingIssues = issues;
+									return;
+								}
+
+								peerIds = [.. peers.Select(ViewIdReader.Read)];
+								result = _store.Replace(request);
+
+								_views.ObserveSnapshot(result.Snapshot);
+
+								if (result is { Snapshot: { } snapshot, Applied: true })
+									_synchronizer.RefreshPeerViews(section, views: peers, snapshot, failedViewIssues);
 							}
-
-							peerIds = [.. peers.Select(ViewIdReader.Read)];
-							result = _store.Replace(request);
-
-							_views.ObserveSnapshot(result.Snapshot);
-
-							if (result is { Snapshot: { } snapshot, Applied: true })
-								_synchronizer.RefreshPeerViews(peers, snapshot, failedViewIssues);
-						})
+						)
 						.ConfigureAwait(false);
 				}
 				catch (Exception exception) when (result is not null)
@@ -197,12 +202,12 @@ internal sealed class DestroyOperationRunner
 						// that does not exist.
 						IsApplied = result => result.Outcome is DocumentDeleteOutcome.Deleted or DocumentDeleteOutcome.DocumentNotFound,
 
-						UpdateViews = (_, failedViewIssues) =>
+						UpdateViews = (section, _, failedViewIssues) =>
 						{
 							foreach (IDocumentView view in views)
-								_attacher.CloseDeletedView(view, failedViewIssues);
+								_attacher.CloseDeletedView(section, view, failedViewIssues);
 
-							_attacher.CloseLateAttachedViews(request.Identity.DocumentUri, request.Identity.DocumentKey, failedViewIssues);
+							_attacher.CloseLateAttachedViews(section, documentUri: request.Identity.DocumentUri, deletedDocumentKey: request.Identity.DocumentKey, failedViewIssues);
 						},
 
 						Release = DeleteLeaseReleaseMode.BeforeViewUpdates,
@@ -249,16 +254,16 @@ internal sealed class DestroyOperationRunner
 						ExecuteStoreAsync = () => _store.DeleteDirectoryAsync(request, cancellationToken),
 						IsApplied = result => result.Outcome == DocumentDirectoryDeleteOutcome.Deleted,
 
-						UpdateViews = (result, failedViewIssues) =>
+						UpdateViews = (section, result, failedViewIssues) =>
 						{
 							foreach (ViewSnapshotPair pair in pairs)
-								_attacher.CloseDeletedView(pair.View, failedViewIssues);
+								_attacher.CloseDeletedView(section, pair.View, failedViewIssues);
 
 							// The result snapshots cover every removed descendant, including descendants that
 							// attached after this operation enumerated them; views reopened at the same paths
 							// carry new keys and are left alone.
 							foreach (DocumentSnapshot removedSnapshot in result.Snapshots)
-								_attacher.CloseLateAttachedViews(removedSnapshot.DocumentUri, removedSnapshot.DocumentKey, failedViewIssues);
+								_attacher.CloseLateAttachedViews(section, documentUri: removedSnapshot.DocumentUri, deletedDocumentKey: removedSnapshot.DocumentKey, failedViewIssues);
 						},
 
 						Release = DeleteLeaseReleaseMode.BeforeViewUpdates,

@@ -103,31 +103,59 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void TryAdmitAttach_ForAnUnregisteredView_ReturnsTrue()
+	public void ClaimAttach_ForAnUnregisteredView_GrantsTheClaim()
 	{
 		var fixture = new TestHost();
-		Assert.IsTrue(fixture.Tracker.TryAdmitAttach(new FakeDocumentView("a")));
+
+		Assert.AreEqual(ViewTracker.AttachClaimKind.Granted, fixture.Tracker.ClaimAttach(new FakeDocumentView("a"), out Task? attachInFlight));
+		Assert.IsNull(attachInFlight);
 	}
 
 	[TestMethod]
-	public void TryAdmitAttach_ForARegisteredView_ReturnsFalse()
+	public void ClaimAttach_ForARegisteredView_ReportsItRegistered()
 	{
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
-		Assert.IsFalse(fixture.Tracker.TryAdmitAttach(view));
+		Assert.AreEqual(ViewTracker.AttachClaimKind.ViewRegistered, fixture.Tracker.ClaimAttach(view, out _));
 	}
 
 	[TestMethod]
-	public void TryAdmitAttach_AfterTheStopBegan_Throws()
+	public void ClaimAttach_AfterTheStopBegan_Throws()
 	{
 		var fixture = new TestHost();
 
 		fixture.BeginStop();
 
-		Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Tracker.TryAdmitAttach(new FakeDocumentView("a")));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Tracker.ClaimAttach(new FakeDocumentView("a"), out _));
+	}
+
+	[TestMethod]
+	public async Task ClaimAttach_ForAViewWhoseAttachIsInFlight_HandsBackTheTaskThatEndsWithTheAttach()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		Assert.AreEqual(ViewTracker.AttachClaimKind.Granted, fixture.Tracker.ClaimAttach(view, out _));
+		Assert.AreEqual(ViewTracker.AttachClaimKind.AttachInFlight, fixture.Tracker.ClaimAttach(view, out Task? attachInFlight));
+		Assert.IsNotNull(attachInFlight);
+		Assert.IsFalse(attachInFlight.IsCompleted);
+
+		fixture.Tracker.EndAttach(view);
+
+		await attachInFlight.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+		Assert.AreEqual(ViewTracker.AttachClaimKind.Granted, fixture.Tracker.ClaimAttach(view, out _));
+	}
+
+	[TestMethod]
+	public void ClaimAttach_ForAnotherViewWhileAnAttachIsInFlight_GrantsTheClaim()
+	{
+		var fixture = new TestHost();
+
+		Assert.AreEqual(ViewTracker.AttachClaimKind.Granted, fixture.Tracker.ClaimAttach(new FakeDocumentView("a"), out _));
+		Assert.AreEqual(ViewTracker.AttachClaimKind.Granted, fixture.Tracker.ClaimAttach(new FakeDocumentView("b"), out _));
 	}
 
 	[TestMethod]

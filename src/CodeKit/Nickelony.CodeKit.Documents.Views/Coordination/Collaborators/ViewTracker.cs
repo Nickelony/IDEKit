@@ -27,6 +27,7 @@ internal sealed class ViewTracker
 	private readonly EventHandler<ApplyRequestedEventArgs> _onApplyRequested;
 
 	private readonly Dictionary<IDocumentView, ViewEntry> _registrations = new(ReferenceEqualityComparer.Instance);
+	private readonly Dictionary<IDocumentView, TaskCompletionSource> _attaching = new(ReferenceEqualityComparer.Instance);
 	private readonly Dictionary<DocumentUri, List<IDocumentView>> _viewsByDocument;
 	private readonly Dictionary<string, IDocumentView> _viewsByViewId = new(StringComparer.Ordinal);
 	private readonly AttachedDocumentTracker _attachedDocuments;
@@ -110,17 +111,64 @@ internal sealed class ViewTracker
 		}
 	}
 
-	/// <summary>Admits an attach that is about to open a view, unless the coordinator is stopping or the view is already registered.</summary>
+	/// <summary>Describes whether an attach may open a view.</summary>
+	internal enum AttachClaimKind
+	{
+		/// <summary>The caller holds the claim and may open the view, and it ends the claim with <see cref="EndAttach"/>.</summary>
+		Granted,
+
+		/// <summary>The view instance is registered.</summary>
+		ViewRegistered,
+
+		/// <summary>Another attach is opening the view instance.</summary>
+		AttachInFlight,
+	}
+
+	/// <summary>
+	/// Claims the view instance for an attach that is about to open it, unless the coordinator is stopping, the view is registered or another attach
+	/// opens it.
+	/// </summary>
 	/// <param name="view">The view instance.</param>
-	/// <returns><see langword="true"/> when the view is not registered and the attach may proceed; otherwise, <see langword="false"/>.</returns>
+	/// <param name="attachInFlight">
+	/// Receives the task that completes when the attach in flight ended, when <see cref="AttachClaimKind.AttachInFlight"/> is returned.
+	/// </param>
 	/// <exception cref="ObjectDisposedException">The coordinator began stopping.</exception>
-	internal bool TryAdmitAttach(IDocumentView view)
+	/// <remarks>
+	/// The caller of a granted claim holds it until <see cref="EndAttach"/>, so a view whose open completes later is never opened twice at once.
+	/// </remarks>
+	internal AttachClaimKind ClaimAttach(IDocumentView view, out Task? attachInFlight)
 	{
 		lock (_syncRoot)
 		{
 			_stopGate.ThrowIfStopping(_owner);
-			return !_registrations.ContainsKey(view);
+
+			attachInFlight = null;
+
+			if (_registrations.ContainsKey(view))
+				return AttachClaimKind.ViewRegistered;
+
+			if (_attaching.TryGetValue(view, out TaskCompletionSource? inFlight))
+			{
+				attachInFlight = inFlight.Task;
+				return AttachClaimKind.AttachInFlight;
+			}
+
+			_attaching.Add(view, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
+
+			return AttachClaimKind.Granted;
 		}
+	}
+
+	/// <summary>Ends the claim of a granted attach, so an attach that waited for it can proceed.</summary>
+	/// <param name="view">The view instance.</param>
+	internal void EndAttach(IDocumentView view)
+	{
+		TaskCompletionSource? claim;
+
+		lock (_syncRoot)
+			_attaching.Remove(view, out claim);
+
+		claim?.TrySetResult();
 	}
 
 	/// <summary>Registers a view that opened a document, unless the view or its id is already registered.</summary>

@@ -26,7 +26,8 @@ public sealed class ViewAttacherTests
 				onApplyRequested: static (_, _) => { }
 			);
 
-			Attacher = new ViewAttacher(Tracker, Probe.Dispatch, Documents);
+			Synchronizer = new ViewSynchronizer(Tracker, Probe.Dispatch, Documents);
+			Attacher = new ViewAttacher(views: Tracker, dispatchViewAction: Probe.Dispatch, Documents, Synchronizer);
 		}
 
 		internal object SyncRoot { get; } = new();
@@ -38,6 +39,8 @@ public sealed class ViewAttacherTests
 		internal RecordingViewDispatcher Probe { get; } = new();
 
 		internal StubDocumentReader Documents { get; } = new();
+
+		internal ViewSynchronizer Synchronizer { get; }
 
 		internal ViewAttacher Attacher { get; }
 
@@ -58,7 +61,7 @@ public sealed class ViewAttacherTests
 		// Registers a view the way an attach leaves it: opened on the document, so it reports a document key.
 		internal ViewEntry RegisterOpened(FakeDocumentView view, DocumentSnapshot snapshot)
 		{
-			view.Open(snapshot);
+			view.OpenAsync(snapshot).Completed();
 			return Register(view, snapshot);
 		}
 	}
@@ -385,7 +388,7 @@ public sealed class ViewAttacherTests
 		// A concurrent attach of the same instance registers it between this attach's admission and the view's answer.
 		view.OnMember = member =>
 		{
-			if (member == nameof(FakeDocumentView.Open))
+			if (member == nameof(FakeDocumentView.OpenAsync))
 				fixture.Register(view, snapshot);
 		};
 
@@ -629,7 +632,7 @@ public sealed class ViewAttacherTests
 	}
 
 	[TestMethod]
-	public void CloseDeletedView_DetachesTheViewAndClosesIt()
+	public async Task CloseDeletedView_DetachesTheViewAndClosesIt()
 	{
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a");
@@ -637,7 +640,7 @@ public sealed class ViewAttacherTests
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
-		fixture.Attacher.CloseDeletedView(view, issues);
+		await ViewSection.RunAsync(fixture.Probe.Dispatch, section => fixture.Attacher.CloseDeletedView(section, view, issues)).ConfigureAwait(false);
 
 		Assert.IsFalse(fixture.Tracker.Contains(view));
 		Assert.AreEqual(1, view.CloseCount);
@@ -645,7 +648,7 @@ public sealed class ViewAttacherTests
 	}
 
 	[TestMethod]
-	public void CloseDeletedView_WhenTheCloseThrows_StillDetachesAndReportsTheView()
+	public async Task CloseDeletedView_WhenTheCloseThrows_StillDetachesAndReportsTheView()
 	{
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a") { ThrowOnClose = true };
@@ -653,14 +656,14 @@ public sealed class ViewAttacherTests
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
-		fixture.Attacher.CloseDeletedView(view, issues);
+		await ViewSection.RunAsync(fixture.Probe.Dispatch, section => fixture.Attacher.CloseDeletedView(section, view, issues)).ConfigureAwait(false);
 
 		Assert.IsFalse(fixture.Tracker.Contains(view));
 		Assert.AreEqual("a", issues.Single().ViewId);
 	}
 
 	[TestMethod]
-	public void CloseDeletedView_WhenTheCloseThrows_AttachesTheExceptionToTheIssue()
+	public async Task CloseDeletedView_WhenTheCloseThrows_AttachesTheExceptionToTheIssue()
 	{
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a") { ThrowOnClose = true };
@@ -668,7 +671,7 @@ public sealed class ViewAttacherTests
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
-		fixture.Attacher.CloseDeletedView(view, issues);
+		await ViewSection.RunAsync(fixture.Probe.Dispatch, section => fixture.Attacher.CloseDeletedView(section, view, issues)).ConfigureAwait(false);
 
 		DocumentOperationFailure? failure = issues.Single().Failure;
 
@@ -679,7 +682,7 @@ public sealed class ViewAttacherTests
 	}
 
 	[TestMethod]
-	public void CloseLateAttachedViews_ClosesOnlyTheViewsAttachedToTheDeletedInstance()
+	public async Task CloseLateAttachedViews_ClosesOnlyTheViewsAttachedToTheDeletedInstance()
 	{
 		var fixture = new TestHost();
 		var deletedKey = new DocumentKey(Guid.NewGuid());
@@ -692,7 +695,9 @@ public sealed class ViewAttacherTests
 		fixture.Register(attachedToReopened, TestSnapshots.Create("doc", content: "content", documentKey: reopenedKey));
 		fixture.Register(withoutKey, TestSnapshots.Create("doc", content: "content"));
 
-		fixture.Attacher.CloseLateAttachedViews(TestDocumentUris.Of("doc"), deletedKey, []);
+		await ViewSection
+			.RunAsync(fixture.Probe.Dispatch, section => fixture.Attacher.CloseLateAttachedViews(section, documentUri: TestDocumentUris.Of("doc"), deletedDocumentKey: deletedKey, failedViewIssues: []))
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(1, attachedToDeleted.CloseCount);
 		Assert.AreEqual(0, attachedToReopened.CloseCount);
@@ -700,5 +705,217 @@ public sealed class ViewAttacherTests
 		Assert.IsTrue(fixture.Tracker.Contains(attachedToReopened));
 		Assert.IsFalse(fixture.Tracker.Contains(attachedToDeleted));
 		Assert.IsFalse(fixture.Tracker.Contains(withoutKey));
+	}
+
+	// The tests below attach a view whose open completes on a later turn, the window in which a second attach, a release or a change of the store
+	// can reach the document before the view registers.
+	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
+	[TestMethod]
+	public async Task AttachAsync_ForAViewWhoseOpenCompletesLater_RegistersItWhenTheOpenCompletes()
+	{
+		var fixture = new TestHost();
+
+		DocumentSnapshot snapshot = fixture.Document();
+		GatedDocumentView view = new GatedDocumentView("a").GateOn(nameof(GatedDocumentView.OpenAsync));
+
+		Task<DocumentViewCoordinatorOpenResult> attach = fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot));
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+
+		Assert.IsFalse(attach.IsCompleted);
+		Assert.IsFalse(fixture.Tracker.Contains(view));
+
+		view.Resume(nameof(GatedDocumentView.OpenAsync));
+		DocumentViewCoordinatorOpenResult result = await attach.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreSame(snapshot, result.Snapshot);
+		Assert.IsTrue(fixture.Tracker.Contains(view));
+		Assert.AreEqual(1, view.SubscriberCount);
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_ForTheSameViewWhileItsOpenIsPending_WaitsAndReportsAlreadyOpenWithoutOpeningItAgain()
+	{
+		var fixture = new TestHost();
+
+		DocumentSnapshot snapshot = fixture.Document();
+		GatedDocumentView view = new GatedDocumentView("a").GateOn(nameof(GatedDocumentView.OpenAsync));
+
+		Task<DocumentViewCoordinatorOpenResult> first = fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot));
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+
+		Task<DocumentViewCoordinatorOpenResult> second = fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot));
+
+		Assert.IsFalse(second.IsCompleted, "The second attach waits for the attach in flight.");
+
+		view.Resume(nameof(GatedDocumentView.OpenAsync));
+
+		DocumentViewCoordinatorOpenResult firstResult = await first.WaitAsync(s_timeout).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult secondResult = await second.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, firstResult.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, secondResult.Outcome);
+		Assert.AreSame(snapshot, secondResult.Snapshot);
+		Assert.AreEqual(1, view.Calls.Count(call => call == $"{nameof(GatedDocumentView.OpenAsync)}:start"));
+		Assert.AreEqual(1, view.SubscriberCount);
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenTheAttachInFlightFails_LetsTheWaitingAttachOpenTheView()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot snapshot = fixture.Document();
+
+		GatedDocumentView view = new GatedDocumentView("a")
+			.GateOn(nameof(GatedDocumentView.OpenAsync))
+			.AnswerOpenWith(new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable));
+
+		Task<DocumentViewCoordinatorOpenResult> first = fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot));
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+
+		Task<DocumentViewCoordinatorOpenResult> second = fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot));
+
+		view.Resume(nameof(GatedDocumentView.OpenAsync));
+		DocumentViewCoordinatorOpenResult firstResult = await first.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync), count: 2).ConfigureAwait(false);
+		view.Resume(nameof(GatedDocumentView.OpenAsync));
+
+		DocumentViewCoordinatorOpenResult secondResult = await second.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, firstResult.Outcome);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, secondResult.Outcome);
+		Assert.IsTrue(fixture.Tracker.Contains(view));
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_ForTwoViewsWithOneViewIdWhoseOpensArePending_RegistersTheFirstToCompleteAndClosesTheOther()
+	{
+		var fixture = new TestHost();
+
+		DocumentSnapshot snapshot = fixture.Document();
+
+		GatedDocumentView winner = new GatedDocumentView("same").GateOn(nameof(GatedDocumentView.OpenAsync));
+		GatedDocumentView loser = new GatedDocumentView("same").GateOn(nameof(GatedDocumentView.OpenAsync));
+
+		Task<DocumentViewCoordinatorOpenResult> winning = fixture.Attacher.AttachAsync(winner, TestHost.Opened(snapshot));
+		Task<DocumentViewCoordinatorOpenResult> losing = fixture.Attacher.AttachAsync(loser, TestHost.Opened(snapshot));
+
+		await winner.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+		await loser.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+
+		winner.Resume(nameof(GatedDocumentView.OpenAsync));
+		await winning.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		loser.Resume(nameof(GatedDocumentView.OpenAsync));
+		DocumentViewCoordinatorOpenResult losingResult = await losing.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewInUse, losingResult.Outcome);
+		Assert.AreEqual(1, loser.CloseCount);
+		Assert.IsTrue(fixture.Tracker.Contains(winner));
+		Assert.IsFalse(fixture.Tracker.Contains(loser));
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenTheStoreStoppedTrackingTheDocumentWhileTheViewOpened_ClosesTheViewAndRegistersNothing()
+	{
+		var fixture = new TestHost();
+
+		DocumentSnapshot snapshot = fixture.Document();
+		GatedDocumentView view = new GatedDocumentView("a").GateOn(nameof(GatedDocumentView.OpenAsync));
+
+		Task<DocumentViewCoordinatorOpenResult> attach = fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot));
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+		_ = fixture.Documents.Snapshots.Remove(snapshot.DocumentUri);
+
+		view.Resume(nameof(GatedDocumentView.OpenAsync));
+		DocumentViewCoordinatorOpenResult result = await attach.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, result.Outcome);
+		Assert.IsNull(result.Snapshot);
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsNull(view.DocumentKey);
+		Assert.IsFalse(fixture.Tracker.Contains(view));
+		Assert.AreEqual(0, view.SubscriberCount);
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenTheDocumentChangedWhileTheViewOpened_RefreshesTheRegisteredViewToTheNewestSnapshot()
+	{
+		var fixture = new TestHost();
+
+		DocumentSnapshot opened = fixture.Document(version: 1);
+		GatedDocumentView view = new GatedDocumentView("a").GateOn(nameof(GatedDocumentView.OpenAsync));
+
+		Task<DocumentViewCoordinatorOpenResult> attach = fixture.Attacher.AttachAsync(view, TestHost.Opened(opened));
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+
+		// A replacement reached the store while the view opened and found no registration to refresh.
+		DocumentSnapshot newest = TestSnapshots.Create(document: "doc", content: "newest", version: 2, documentKey: opened.DocumentKey);
+		fixture.Documents.Snapshots[opened.DocumentUri] = newest;
+
+		view.Resume(nameof(GatedDocumentView.OpenAsync));
+		DocumentViewCoordinatorOpenResult result = await attach.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreSame(newest, result.Snapshot);
+		Assert.AreEqual("newest", view.Text);
+		Assert.IsFalse(fixture.Tracker.IsBehind(view, newest));
+		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenTheCatchUpRefreshCompletesLater_EndsAfterTheViewFollowsTheNewestSnapshot()
+	{
+		var fixture = new TestHost();
+
+		DocumentSnapshot opened = fixture.Document(version: 1);
+		GatedDocumentView view = new GatedDocumentView("a").GateOn(nameof(GatedDocumentView.OpenAsync), nameof(GatedDocumentView.RefreshAsync));
+
+		Task<DocumentViewCoordinatorOpenResult> attach = fixture.Attacher.AttachAsync(view, TestHost.Opened(opened));
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+
+		DocumentSnapshot newest = TestSnapshots.Create(document: "doc", content: "newest", version: 2, documentKey: opened.DocumentKey);
+		fixture.Documents.Snapshots[opened.DocumentUri] = newest;
+
+		view.Resume(nameof(GatedDocumentView.OpenAsync));
+		await view.StartedAsync(nameof(GatedDocumentView.RefreshAsync)).ConfigureAwait(false);
+
+		Assert.IsFalse(attach.IsCompleted, "The attach ends after the refresh.");
+		Assert.IsTrue(fixture.Tracker.Contains(view), "The view is registered, so later changes reach it.");
+
+		view.Resume(nameof(GatedDocumentView.RefreshAsync));
+		DocumentViewCoordinatorOpenResult result = await attach.WaitAsync(s_timeout).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreEqual("newest", view.Text);
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenThePendingOpenFaults_ClosesTheViewRethrowsAndEndsTheClaim()
+	{
+		var fixture = new TestHost();
+
+		DocumentSnapshot snapshot = fixture.Document();
+		GatedDocumentView view = new GatedDocumentView("a").GateOn(nameof(GatedDocumentView.OpenAsync));
+
+		Task<DocumentViewCoordinatorOpenResult> attach = fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot));
+
+		await view.StartedAsync(nameof(GatedDocumentView.OpenAsync)).ConfigureAwait(false);
+		view.Fault(nameof(GatedDocumentView.OpenAsync), new InvalidOperationException("The view cannot open."));
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => attach).ConfigureAwait(false);
+
+		Assert.AreEqual(1, view.CloseCount);
+		Assert.IsFalse(fixture.Tracker.Contains(view));
+		Assert.AreEqual(ViewTracker.AttachClaimKind.Granted, fixture.Tracker.ClaimAttach(view, out _), "The failed attach released its claim.");
 	}
 }

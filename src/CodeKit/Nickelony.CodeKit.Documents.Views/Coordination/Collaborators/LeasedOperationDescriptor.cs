@@ -22,11 +22,12 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	/// <summary>Reports whether the store operation took effect, so the views are updated, not only released.</summary>
 	internal required Func<TStoreResult, bool> IsApplied { get; init; }
 
-	/// <summary>Updates the views after an applied store operation; runs inside a dispatched action.</summary>
+	/// <summary>Updates the views after an applied store operation; runs inside a dispatched action of the section it receives.</summary>
 	/// <remarks>
-	/// Receives the store result and the list that collects the views whose update failed.
+	/// Receives the section that continues after a view call that completes later, the store result and the list that collects the views
+	/// whose update failed.
 	/// </remarks>
-	internal required Action<TStoreResult, List<DocumentViewSynchronizationIssue>> UpdateViews { get; init; }
+	internal required Action<ViewSection, TStoreResult, List<DocumentViewSynchronizationIssue>> UpdateViews { get; init; }
 
 	/// <summary>Selects whether the leases are released before or after <see cref="UpdateViews"/>.</summary>
 	internal required DeleteLeaseReleaseMode Release { get; init; }

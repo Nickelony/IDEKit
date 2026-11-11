@@ -10,11 +10,20 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// synchronously inside a raise.
 /// </para>
 /// <para>
-/// Lifecycle: the coordinator attaches the view with <see cref="Open"/>, and a view may receive <see cref="Close"/> after a rejected attach,
-/// so closing must be safe for a view that never attached. While attached, the view receives <see cref="Refresh"/> for unseen content
-/// or version updates, <see cref="AcknowledgeIdentity"/> after an identity change, and <see cref="AcknowledgeApply"/> when a mutation published
-/// by the view or a coordinator-initiated discard becomes the document state. Delete operations and directory moves ask views that implement
-/// <see cref="IDocumentDeleteLeaseView"/> to enter and always release a delete lease.
+/// Lifecycle: the coordinator attaches the view with <see cref="OpenAsync"/>, and a view may receive
+/// <see cref="CloseAsync"/> after a rejected attach, so closing must be safe for a view that never attached. While attached, the view receives
+/// <see cref="RefreshAsync"/> for unseen content or version updates, <see cref="AcknowledgeIdentityAsync"/> after an identity change,
+/// and <see cref="AcknowledgeApplyAsync"/> when a mutation published by the view or a coordinator-initiated discard becomes the document state.
+/// Delete operations and directory moves ask views that implement <see cref="IDocumentDeleteLeaseView"/> to enter and always release a delete lease.
+/// </para>
+/// <para>
+/// A call returns a task
+/// so that a view whose editor applies a snapshot asynchronously need not block. The coordinator starts the call on the thread of its dispatcher
+/// and awaits the task without blocking. A view that finishes inside the call returns a completed task, and the coordinator then treats the call
+/// as a synchronous one. The coordinator does not serialize the calls to one view: when operations overlap, it can start a call before an earlier
+/// call of that view completed, so a view that completes later orders its own calls and ignores a snapshot older than the one it holds.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-that-complete-later">document views guide</see>
+/// states what the coordinator keeps closed while a call is pending.
 /// </para>
 /// <para>
 /// A view with <see cref="HasPendingEdits"/> or <see cref="HasConflict"/>
@@ -29,7 +38,7 @@ public interface IDocumentView
 	/// <remarks>
 	/// Raise the event with the view instance as the sender; the coordinator identifies the publishing view from it. The event request
 	/// must identify the view's current document key, id, and version. The raise has no synchronous completion channel:
-	/// the coordinator applies the replacement and acknowledges the outcome through <see cref="AcknowledgeApply"/>, with the current
+	/// the coordinator applies the replacement and acknowledges the outcome through <see cref="AcknowledgeApplyAsync"/>, with the current
 	/// state when the store rejects the replacement. A failure thrown by the apply path itself is recorded as unsynchronized view state,
 	/// reported with <c>DocumentViewOperationFailureCodes.ViewApplyFailed</c> and the exception detail, and blocks the operations that destroy
 	/// the document until a successful refresh clears it. A raise from a view that DetachView has removed is ignored.
@@ -54,14 +63,14 @@ public interface IDocumentView
 	/// <summary>Attaches the view to a document snapshot and makes that snapshot its current content.</summary>
 	/// <param name="snapshot">The document snapshot to attach.</param>
 	/// <returns>An open outcome; return <see cref="DocumentViewOpenOutcome.AlreadyOpen"/> when the view is already attached.</returns>
-	DocumentViewOpenResult Open(DocumentSnapshot snapshot);
+	ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot);
 
 	/// <summary>Refreshes the view from a document snapshot.</summary>
 	/// <param name="snapshot">The document snapshot to refresh from.</param>
 	/// <remarks>
 	/// The view may return <see cref="DocumentViewRefreshOutcome.MarkedStale"/> when it cannot apply the snapshot immediately.
 	/// </remarks>
-	DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot);
+	ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot);
 
 	/// <summary>Applies a document identity change, such as a rename or directory move, to the view.</summary>
 	/// <param name="change">The identity change to apply.</param>
@@ -69,7 +78,7 @@ public interface IDocumentView
 	/// The view should update its document URI and content from <see cref="DocumentViewIdentityChange.Snapshot"/> before reporting success.
 	/// A successful result also clears the coordinator's unsynchronized state for the view.
 	/// </remarks>
-	DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change);
+	ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change);
 
 	/// <summary>Acknowledges the result of applying a logical document mutation to the view.</summary>
 	/// <param name="result">The mutation result the view should adopt.</param>
@@ -77,7 +86,7 @@ public interface IDocumentView
 	/// Used when a mutation published by the view, or a coordinator-initiated discard, becomes the document state. A non-applied acknowledgment
 	/// leaves the view unsynchronized.
 	/// </remarks>
-	DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result);
+	ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result);
 
 	/// <summary>Closes the view and detaches it from its current document.</summary>
 	/// <remarks>
@@ -89,5 +98,5 @@ public interface IDocumentView
 	/// may have closed a view itself, so an implementation must tolerate a repeat close without faulting or double-releasing resources.
 	/// </para>
 	/// </remarks>
-	void Close();
+	ValueTask CloseAsync();
 }

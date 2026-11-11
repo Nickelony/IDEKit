@@ -15,15 +15,21 @@ internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocume
 
 	public int ReleaseLeaseCount { get; private set; }
 
-	public DocumentViewDeleteLeaseResult EnterDeleteLease()
+	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync()
 	{
 		EnterLeaseCount++;
-		return ThrowOnEnterLease ? throw new InvalidOperationException("The lease entry failed.") : EnterLeaseResult;
+
+		return ThrowOnEnterLease
+			? throw new InvalidOperationException("The lease entry failed.")
+			: new ValueTask<DocumentViewDeleteLeaseResult>(EnterLeaseResult);
 	}
 
-	public DocumentViewDeleteLeaseResult ReleaseDeleteLease()
+	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync()
 	{
 		ReleaseLeaseCount++;
-		return ThrowOnReleaseLease ? throw new InvalidOperationException("The lease release failed.") : ReleaseLeaseResult;
+
+		return ThrowOnReleaseLease
+			? throw new InvalidOperationException("The lease release failed.")
+			: new ValueTask<DocumentViewDeleteLeaseResult>(ReleaseLeaseResult);
 	}
 }

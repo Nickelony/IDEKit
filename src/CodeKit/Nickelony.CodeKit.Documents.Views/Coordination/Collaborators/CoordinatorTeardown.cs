@@ -7,8 +7,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// of their documents.
 /// </summary>
 /// <remarks>
-/// The first call marks the coordinator stopping and captures the active operations under the coordinator's lock, and the stop task it records
-/// is the one every later call observes. A view is released through the dispatcher, so an empty registration set never invokes it.
+/// The first call marks the coordinator stopping and captures the active operations under the coordinator's lock,
+/// and the stop task it records is the one every later call observes. A view is released through the dispatcher, so an empty registration
+/// set never invokes it. The registrations are drained under the lock before any view is closed, and new operations are refused by then, so a view
+/// whose close completes later is closed with nothing left to attach to it or to call it; the stop completes after every close completed.
 /// </remarks>
 internal sealed class CoordinatorTeardown
 {
@@ -85,30 +87,28 @@ internal sealed class CoordinatorTeardown
 			// invokes it, so teardown does not depend on a dispatcher with nothing to run.
 			if (registeredViews.Length > 0)
 			{
-				await _dispatchViewAction(() =>
-					{
-						foreach ((IDocumentView view, ViewEntry registration) in registeredViews)
-						{
-							try
-							{
-								view.ApplyRequested -= registration.Forwarder.Handler;
-							}
-							catch (Exception)
-							{
-								// A throwing event accessor must not fault the memoized stop task for later callers, and the
-								// teardown has no logger or result to report it through; the remaining views are still released.
-							}
+				await ViewSection
+					.RunAsync(
+						_dispatchViewAction,
 
-							try
+						section =>
+						{
+							foreach ((IDocumentView view, ViewEntry registration) in registeredViews)
 							{
-								view.Close();
-							}
-							catch (Exception)
-							{
-								// A view whose close throws is contained for the same reason.
+								try
+								{
+									view.ApplyRequested -= registration.Forwarder.Handler;
+								}
+								catch (Exception)
+								{
+									// A throwing event accessor must not fault the memoized stop task for later callers, and the
+									// teardown has no logger or result to report it through; the remaining views are still released.
+								}
+
+								section.Call(CloseContainedAsync(view), () => { });
 							}
 						}
-					})
+					)
 					.ConfigureAwait(false);
 			}
 
@@ -118,6 +118,19 @@ internal sealed class CoordinatorTeardown
 		catch (Exception exception)
 		{
 			completion.TrySetException(exception);
+		}
+	}
+
+	// A view whose close throws, synchronously or through its task, is contained for the same reason as a throwing event accessor.
+	private static async ValueTask CloseContainedAsync(IDocumentView view)
+	{
+		try
+		{
+			await view.CloseAsync().ConfigureAwait(false);
+		}
+		catch (Exception)
+		{
+			// The teardown has no logger or result to report the fault through.
 		}
 	}
 }

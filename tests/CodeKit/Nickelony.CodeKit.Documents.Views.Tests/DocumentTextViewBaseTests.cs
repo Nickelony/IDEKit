@@ -432,6 +432,23 @@ public sealed partial class DocumentTextViewBaseTests
 			}
 		}
 
+		// The view completes every call inside the call, so a test reads each result at once and fails when a call is left pending.
+		public DocumentViewOpenResult Open(DocumentSnapshot snapshot) => OpenAsync(snapshot).Completed();
+
+		public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot) => RefreshAsync(snapshot).Completed();
+
+		public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change) => AcknowledgeIdentityAsync(change).Completed();
+
+		public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result) => AcknowledgeApplyAsync(result).Completed();
+
+		public DocumentViewDeleteLeaseResult EnterDeleteLease() => EnterDeleteLeaseAsync().Completed();
+
+		public DocumentViewDeleteLeaseResult ReleaseDeleteLease() => ReleaseDeleteLeaseAsync().Completed();
+
+		public void Close() => CloseAsync().Completed();
+
+		public void PublishPendingEdits() => PublishPendingEditsAsync().Completed();
+
 		public void Type(string text)
 		{
 			Text = text;

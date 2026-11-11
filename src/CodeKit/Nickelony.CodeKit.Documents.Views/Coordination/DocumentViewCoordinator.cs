@@ -34,7 +34,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <remarks>
 	/// <para>
 	/// The coordinator runs every action that touches a view member through <see cref="IUiDispatcher.InvokeAsync"/>, except the event subscription,
-	/// and never blocks while waiting. A view fault is reported through the operation result where the operation reports one and is recorded
+	/// and never blocks while waiting. A view call that has not completed when its action returns is awaited, and the step
+	/// continues in a new dispatched action. A view fault is reported through the operation result where the operation reports one and is recorded
 	/// as unsynchronized view state otherwise; a fault raised by the dispatcher itself surfaces as a failure of the operation (the open path reports
 	/// it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
 	/// </para>
@@ -64,7 +65,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		var deleteLeases = new DeleteLeaseCoordinator(_views, DispatchViewActionAsync);
 		var synchronizer = new ViewSynchronizer(_views, DispatchViewActionAsync, _store);
 
-		_attacher = new ViewAttacher(_views, DispatchViewActionAsync, _store);
+		_attacher = new ViewAttacher(views: _views, dispatchViewAction: DispatchViewActionAsync, documents: _store, synchronizer);
 
 		_attachedChanges = new AttachedDocumentChangeForwarder(
 			syncRoot: stateLock,

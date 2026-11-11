@@ -13,8 +13,9 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// The editor holds pending edits while its text differs from the last snapshot the view acknowledged, and a derived
 /// view calls <see cref="HandleTextChanged"/> after each change of that text. A publication carries the line terminator style of its text,
 /// so converting the terminators of the editor needs no call of the host, and a text without a line terminator keeps the style the document recorded.
-/// The coordinator calls every member through its dispatcher. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns
-/// into the failed or unavailable outcome of the call, with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
+/// The coordinator calls every member through its dispatcher, and every member returns a completed task, so the coordinator treats
+/// each call as a synchronous one. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable outcome
+/// of the call, with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
 /// </remarks>
 public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, IDisposable
 {
@@ -38,7 +39,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <param name="dispatcher">The dispatcher of the thread that owns the editor, which runs a debounced publication.</param>
 	/// <param name="publishDelay">
 	/// How long the text must stay unchanged before the view publishes it; <see cref="TimeSpan.Zero"/> publishes on each change,
-	/// and <see langword="null"/> publishes only when the coordinator asks through <see cref="PublishPendingEdits"/>.
+	/// and <see langword="null"/> publishes only when the coordinator asks through <see cref="PublishPendingEditsAsync"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="viewId"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="publishDelay"/> is negative.</exception>
@@ -94,7 +95,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The view
 	/// reports a conflict when it moves onto text another writer changed while it held pending edits, and a line hunk of each change overlaps
 	/// with different lines. The typed text then stays pending and unpublished until <see cref="KeepViewText"/>, <see cref="TakeStoreText"/>,
-	/// an adopted snapshot such as a discard, or <see cref="Close"/> ends the conflict. The
+	/// an adopted snapshot such as a discard, or <see cref="CloseAsync"/> ends the conflict. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#merging-another-writers-change">document views guide</see>
 	/// owns the merge rule.
 	/// </remarks>
@@ -118,11 +119,16 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The view is disposed.</exception>
-	public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewOpenResult> OpenAsync(DocumentSnapshot snapshot)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
+		return new ValueTask<DocumentViewOpenResult>(OpenCore(snapshot));
+	}
+
+	private DocumentViewOpenResult OpenCore(DocumentSnapshot snapshot)
+	{
 		if (_synchronized is not null)
 			return new DocumentViewOpenResult(DocumentViewOpenOutcome.AlreadyOpen);
 
@@ -138,10 +144,14 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// A view with no open document, or a disposed one, reports <see cref="DocumentViewRefreshOutcome.Failed"/>, and a snapshot older
 	/// than the one the view holds is ignored.
 	/// </remarks>
-	public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
+	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
+		return new ValueTask<DocumentViewRefreshResult>(RefreshCore(snapshot));
+	}
 
+	private DocumentViewRefreshResult RefreshCore(DocumentSnapshot snapshot)
+	{
 		if (_isDisposed || _synchronized is null)
 			return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Failed, NoDocument(DocumentViewOperationFailureCodes.ViewRefreshFailed));
 
@@ -169,10 +179,14 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// Text the user typed meanwhile stays pending against the renamed document, merged with a change another writer made meanwhile,
 	/// as an overtaken publication is. A view with no open document, or a disposed one, reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
 	/// </remarks>
-	public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change)
 	{
 		ArgumentNullException.ThrowIfNull(change);
+		return new ValueTask<DocumentViewIdentityResult>(AcknowledgeIdentityCore(change));
+	}
 
+	private DocumentViewIdentityResult AcknowledgeIdentityCore(DocumentViewIdentityChange change)
+	{
 		if (_isDisposed || _synchronized is null)
 		{
 			return new DocumentViewIdentityResult(
@@ -214,10 +228,14 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// or a disposed one, reports <see cref="DocumentViewApplyOutcome.Failed"/>.
 	/// </para>
 	/// </remarks>
-	public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
+	public ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result)
 	{
 		ArgumentNullException.ThrowIfNull(result);
+		return new ValueTask<DocumentViewApplyResult>(AcknowledgeApplyCore(result));
+	}
 
+	private DocumentViewApplyResult AcknowledgeApplyCore(DocumentMutationResult result)
+	{
 		if (_isDisposed || _synchronized is null)
 			return new DocumentViewApplyResult(DocumentViewApplyOutcome.Failed, NoDocument(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed));
 
@@ -264,7 +282,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 		// The republish raises inside this acknowledgment, so it runs last, after the view recorded the new base.
 		if (isRepublishMarked)
-			PublishPendingEdits();
+			PublishPending();
 
 		return applied ? new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied) : StoreRejected(result);
 	}
@@ -273,9 +291,17 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <remarks>
 	/// While an earlier publication awaits its acknowledgment, the view raises nothing and publishes again once that acknowledgment arrives,
 	/// because both would carry the same base version. A view with a conflict raises nothing, and neither does a call after disposal,
-	/// such as a debounced tick that fires late.
+	/// such as a debounced tick that fires late. The raise happens inside the call, which returns a completed task.
 	/// </remarks>
-	public void PublishPendingEdits()
+	public ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		PublishPending();
+
+		return ValueTask.CompletedTask;
+	}
+
+	private void PublishPending()
 	{
 		_publishDebouncer?.Cancel();
 
@@ -319,7 +345,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The view forgets a publication that awaits its acknowledgment and a conflict, and retries a read-only restore that a lease release
 	/// left pending.
 	/// </remarks>
-	public void Close()
+	public ValueTask CloseAsync()
 	{
 		_publishDebouncer?.Cancel();
 		_synchronized = null;
@@ -330,6 +356,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 		RaiseDirtyChanged();
 		SetConflict(null);
+
+		return ValueTask.CompletedTask;
 	}
 
 	/// <inheritdoc/>
@@ -337,21 +365,22 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The first entry saves <see cref="IsReadOnly"/> and sets it, and a nested entry only counts. A view with no open document,
 	/// or a disposed one, reports a failure and leaves the editor alone.
 	/// </remarks>
-	public DocumentViewDeleteLeaseResult EnterDeleteLease()
+	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync()
 	{
 		if (_isDisposed)
-			return FailedLease("The view is disposed.");
+			return new ValueTask<DocumentViewDeleteLeaseResult>(FailedLease("The view is disposed."));
 
-		return _synchronized is null ? FailedLease(NoDocumentMessage) : _leases.Enter();
+		return new ValueTask<DocumentViewDeleteLeaseResult>(_synchronized is null ? FailedLease(NoDocumentMessage) : _leases.Enter());
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The release of the last entry restores <see cref="IsReadOnly"/>, also after a close, so a lease entered before the close does not leave
-	/// the editor read-only. A release counts down even when the restore throws, and the next release of the last entry or <see cref="Close"/>
+	/// the editor read-only. A release counts down even when the restore throws, and the next release of the last entry or <see cref="CloseAsync"/>
 	/// retries the restore. A disposed view reports a failure.
 	/// </remarks>
-	public DocumentViewDeleteLeaseResult ReleaseDeleteLease() => _isDisposed ? FailedLease("The view is disposed.") : _leases.Release();
+	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync() =>
+		new(_isDisposed ? FailedLease("The view is disposed.") : _leases.Release());
 
 	/// <remarks>
 	/// Call it on the dispatcher thread, because it cancels the debounced publication that the dispatcher runs.
@@ -402,9 +431,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		RaiseDirtyChanged();
 
 		if (_publishesOnEachChange)
-			PublishPendingEdits();
+			PublishPending();
 		else if (_publishDebouncer is not null && HasPendingEdits)
-			_publishDebouncer.Arm(PublishPendingEdits);
+			_publishDebouncer.Arm(PublishPending);
 	}
 
 	private static DocumentOperationFailure Failure(string code, Exception exception) => new(code, exception.Message, exception);

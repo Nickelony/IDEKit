@@ -11,6 +11,10 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// The leases of concurrent operations nest: a directory delete and a file delete inside it can each enter the lease of one view, so a view counts
 /// its entries and lifts its barrier only when the last one is released.
 /// </para>
+/// <para>
+/// The coordinator reads the state of the views only after every entry completed, so the barrier must hold once the task
+/// of <see cref="EnterDeleteLeaseAsync"/> completes: typing the view accepted before that is seen by the check, and typing after it is refused.
+/// </para>
 /// </remarks>
 public interface IDocumentDeleteLeaseView : IDocumentView
 {
@@ -19,7 +23,7 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 	/// <see cref="DocumentViewDeleteLeaseOutcome.Entered"/>, or <see cref="DocumentViewDeleteLeaseOutcome.Failed"/> from a view that cannot enter
 	/// the lease.
 	/// </returns>
-	DocumentViewDeleteLeaseResult EnterDeleteLease();
+	ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync();
 
 	/// <summary>Releases one entry of the view's delete lease after its operation completed or was abandoned.</summary>
 	/// <returns>
@@ -27,7 +31,8 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 	/// the lease.
 	/// </returns>
 	/// <remarks>
-	/// Releasing a lease that is not held is a no-op that reports <see cref="DocumentViewDeleteLeaseOutcome.Released"/>.
+	/// Releasing a lease that is not held is a no-op that reports <see cref="DocumentViewDeleteLeaseOutcome.Released"/>. The coordinator releases
+	/// each entry once, whatever the outcome of its operation.
 	/// </remarks>
-	DocumentViewDeleteLeaseResult ReleaseDeleteLease();
+	ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync();
 }

@@ -1,0 +1,146 @@
+namespace Nickelony.CodeKit.Documents.Views.Coordination;
+
+/// <summary>
+/// One dispatched section of a coordinator operation: the code that reads, checks and calls views as a single step, and the steps that follow
+/// the calls of a view that has not completed.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The section code starts every view call inside a dispatched action. A call that completed by the time it returned runs
+/// its continuation at once, in the same action, so a view that completes synchronously keeps the whole section atomic. A call that has not completed
+/// is awaited outside the dispatcher, and its continuation runs in a new dispatched action, so a view access never leaves the dispatcher thread.
+/// </para>
+/// <para>
+/// <see cref="Then"/> orders the steps that depend on the calls before it. Call it only from the section code
+/// or from another <see cref="Then"/> step, never from a call continuation, and call it last in the code that started the calls it waits for.
+/// </para>
+/// </remarks>
+internal sealed class ViewSection
+{
+	private readonly Queue<CallEntry> _calls = new();
+	private readonly Queue<Action> _steps = new();
+
+	/// <summary>
+	/// Whether the code that runs now was resumed after a view call that had not completed, so a state it read before the call may have changed.
+	/// </summary>
+	internal bool IsResumed { get; private set; }
+
+	/// <summary>
+	/// Runs a section: the dispatched action that holds the section code, then the actions that resume it after pending view calls.
+	/// </summary>
+	/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
+	/// <param name="section">The section code, which runs in a dispatched action.</param>
+	/// <param name="cancellationToken">A token that can cancel the wait for a view call that has not completed.</param>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled while a view call had not completed.
+	/// </exception>
+	internal static async Task RunAsync(ViewActionDispatcher dispatch, Action<ViewSection> section, CancellationToken cancellationToken = default)
+	{
+		ViewSection viewSection = new();
+
+		await dispatch(() => section(viewSection)).ConfigureAwait(false);
+		await viewSection.DrainAsync(dispatch, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Observes a view call and runs <paramref name="completed"/> with its result, inline when the call already completed.</summary>
+	/// <typeparam name="T">The result type of the call.</typeparam>
+	/// <param name="call">The call, started by the caller inside the dispatched action.</param>
+	/// <param name="completed">The continuation, which runs inside a dispatched action.</param>
+	/// <remarks>
+	/// A call that faulted or was canceled rethrows from here, or from the resumed action when it had not completed, as a synchronous throw
+	/// of the member would.
+	/// </remarks>
+	internal void Call<T>(ValueTask<T> call, Action<T> completed)
+	{
+		if (call.IsCompleted)
+		{
+			completed(call.GetAwaiter().GetResult());
+			return;
+		}
+
+		Task<T> task = call.AsTask();
+		_calls.Enqueue(new CallEntry(task, () => completed(task.GetAwaiter().GetResult())));
+	}
+
+	/// <summary>Observes a view call and runs <paramref name="completed"/> after it, inline when the call already completed.</summary>
+	/// <param name="call">The call, started by the caller inside the dispatched action.</param>
+	/// <param name="completed">The continuation, which runs inside a dispatched action.</param>
+	internal void Call(ValueTask call, Action completed)
+	{
+		if (call.IsCompleted)
+		{
+			call.GetAwaiter().GetResult();
+			completed();
+
+			return;
+		}
+
+		Task task = call.AsTask();
+
+		_calls.Enqueue(
+			new CallEntry(
+				task,
+
+				() =>
+				{
+					task.GetAwaiter().GetResult();
+					completed();
+				}
+			)
+		);
+	}
+
+	/// <summary>Runs a step once every call started before it completed, inline when none is pending.</summary>
+	/// <param name="step">The step, which runs inside a dispatched action.</param>
+	internal void Then(Action step)
+	{
+		if (_calls.Count == 0 && _steps.Count == 0)
+			step();
+		else
+			_steps.Enqueue(step);
+	}
+
+	private async Task DrainAsync(ViewActionDispatcher dispatch, CancellationToken cancellationToken)
+	{
+		while (_calls.Count > 0)
+		{
+			CallEntry call = _calls.Dequeue();
+
+			await call.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+			await dispatch(() =>
+				{
+					IsResumed = true;
+
+					try
+					{
+						call.Complete();
+						RunReadySteps();
+					}
+					finally
+					{
+						IsResumed = false;
+					}
+				})
+				.ConfigureAwait(false);
+		}
+	}
+
+	// A step that orders more steps puts them ahead of the steps already waiting, which keeps the order of the section code.
+	private void RunReadySteps()
+	{
+		while (_calls.Count == 0 && _steps.Count > 0)
+		{
+			Action step = _steps.Dequeue();
+			Queue<Action> waiting = new(_steps);
+
+			_steps.Clear();
+			step();
+
+			foreach (Action later in waiting)
+				_steps.Enqueue(later);
+		}
+	}
+
+	private sealed record CallEntry(Task Task, Action Complete);
+}

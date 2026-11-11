@@ -57,11 +57,14 @@ internal sealed class PublicationRunner
 			// The views are registered by the identity policy of the store, so another spelling of the URI reaches them too.
 			IDocumentView[] views = _views.GetPeers(documentUri, sourceView: null);
 
-			// A view raises ApplyRequested inside the dispatched action, so its apply is tracked by the time the action returns.
-			await _dispatchViewAction(() => PublishPendingEdits(views)).ConfigureAwait(false);
-
 			try
 			{
+				// A view raises ApplyRequested before its call completes, so every apply is tracked when the section ends, and the caller's token
+				// ends the wait for a view whose call completes later.
+				await ViewSection
+					.RunAsync(_dispatchViewAction, section => PublishPendingEdits(section, views, cancellationToken), cancellationToken)
+					.ConfigureAwait(false);
+
 				// A view that held a publication back raises it inside the acknowledgment of the earlier one, so the wait repeats until no apply of
 				// the views is in flight.
 				for (Task applied = _applies.WhenAppliedAsync(views); !applied.IsCompleted; applied = _applies.WhenAppliedAsync(views))
@@ -107,24 +110,40 @@ internal sealed class PublicationRunner
 	}
 
 	// Runs inside a dispatched action. A view that throws is recorded as unsynchronized, so the blocking report that follows names it.
-	private void PublishPendingEdits(IDocumentView[] views)
+	private void PublishPendingEdits(ViewSection section, IDocumentView[] views, CancellationToken cancellationToken)
 	{
 		foreach (IDocumentView view in views)
 		{
 			if (view is not IDocumentPublishingView publishingView)
 				continue;
 
-			try
-			{
-				publishingView.PublishPendingEdits();
-			}
-			catch (Exception exception)
-			{
-				_views.RecordFailure(
-					view,
-					new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewPublishFailed, exception.Message, exception)
-				);
-			}
+			section.Call(
+				PublishAsync(publishingView, cancellationToken),
+
+				failure =>
+				{
+					if (failure is not null)
+						_views.RecordFailure(view, failure);
+				}
+			);
+		}
+	}
+
+	// The cancellation of the caller's token propagates, so the publication ends as canceled; any other failure of the view is returned.
+	private static async ValueTask<DocumentOperationFailure?> PublishAsync(IDocumentPublishingView view, CancellationToken cancellationToken)
+	{
+		try
+		{
+			await view.PublishPendingEditsAsync(cancellationToken).ConfigureAwait(false);
+			return null;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw new OperationCanceledException(cancellationToken);
+		}
+		catch (Exception exception)
+		{
+			return new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewPublishFailed, exception.Message, exception);
 		}
 	}
 

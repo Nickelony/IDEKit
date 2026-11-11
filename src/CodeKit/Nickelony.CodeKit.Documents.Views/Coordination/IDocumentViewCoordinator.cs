@@ -360,9 +360,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="view">The view to detach; a view that is not attached is ignored.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="view"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// This member removes the registration and event subscription; it does not call <see cref="IDocumentView.Close"/>. The last view of a document
-	/// closes the document for <see cref="AttachedDocumentChanged"/>. The subscription is removed on the calling thread; a throwing event accessor
-	/// is ignored (the view is already detached, so later raises are ignored as well).
+	/// This member removes the registration and event subscription; it does not call <see cref="IDocumentView.CloseAsync"/>.
+	/// The last view of a document closes the document for <see cref="AttachedDocumentChanged"/>. The subscription is removed on the calling thread;
+	/// a throwing event accessor is ignored (the view is already detached, so later raises are ignored as well).
 	/// </remarks>
 	void DetachView(IDocumentView view);
 

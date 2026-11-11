@@ -310,7 +310,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.Coordinator.DetachView(own.View);
 
 		// A detach unsubscribes the view and leaves it bound to its document, so the host closes it on the dispatcher thread.
-		await fixture.Dispatcher.InvokeAsync(own.View.Close);
+		await fixture.Dispatcher.InvokeAsync(() => own.View.CloseAsync().Completed());
 		own.Attached = false;
 		Expect(log, own.View.ApplySubscriberCount == 0, $"The view of {own.Path} is still subscribed after the detach.");
 	}
@@ -464,7 +464,7 @@ public sealed partial class DocumentViewCoordinatorTests
 				FakeCoordinatorView detached = views[random.Next(views.Length)];
 
 				coordinator.DetachView(detached);
-				await fixture.Dispatcher.InvokeAsync(detached.Close);
+				await fixture.Dispatcher.InvokeAsync(() => detached.CloseAsync().Completed());
 				break;
 		}
 	}
