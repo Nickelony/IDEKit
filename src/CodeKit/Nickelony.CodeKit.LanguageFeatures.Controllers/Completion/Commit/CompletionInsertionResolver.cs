@@ -11,11 +11,11 @@ public static class CompletionInsertionResolver
 	/// <param name="snippetExpander">Expands the text of a snippet item, or <see langword="null"/> for <see cref="SnippetExpander.Default"/>.</param>
 	/// <returns>The text to insert, the caret offset inside it, and the tabstops of a snippet.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The expander returned an expansion without placeholders.</exception>
 	/// <remarks>
-	/// The edit payload supersedes the plain insertion text, as the LSP text-edit semantics require, so an item that carries one inserts
-	/// its replacement text. A snippet is expanded and the caret lands after the text of its final tabstop when it has one. An item that inserts
-	/// plain text has no <see cref="CompletionInsertion.Placeholders"/>, and the expander is not consulted.
+	/// The edit payload supersedes the plain insertion text, as the LSP text-edit semantics require,
+	/// so an item that carries one inserts its replacement text. A snippet is expanded and the caret lands after the text of its final tabstop
+	/// when it has one. An item that inserts plain text has no <see cref="CompletionInsertion.Placeholders"/>, and the expander is not consulted.
+	/// A snippet whose expander returns <see langword="default"/>, which the contract forbids, inserts its text as plain text.
 	/// </remarks>
 	public static CompletionInsertion Resolve(CompletionItem item, ISnippetExpander? snippetExpander = null)
 	{
@@ -28,9 +28,9 @@ public static class CompletionInsertionResolver
 
 		SnippetExpansion expansion = (snippetExpander ?? SnippetExpander.Default).Expand(text);
 
-		return expansion.Placeholders is null
-			? throw new InvalidOperationException("The snippet expander returned an expansion without placeholders.")
-			: Resolve(expansion);
+		// A default expansion is no valid result of an expander. The commit runs on the UI thread, so a throw would lose it, and the text goes in as
+		// it came.
+		return expansion.Placeholders is null ? new CompletionInsertion(text, CaretOffset: null) : Resolve(expansion);
 	}
 
 	/// <summary>Resolves the insertion of an expanded snippet.</summary>

@@ -9,7 +9,10 @@ public interface ISnippetExpander
 {
 	/// <summary>Expands <paramref name="snippet"/> into its visible text and placeholder model.</summary>
 	/// <param name="snippet">The snippet text to expand.</param>
-	/// <returns>The expanded text together with its placeholders; an implementation returns plain text unchanged with no placeholders.</returns>
+	/// <returns>
+	/// The expanded text together with its placeholders; an implementation returns plain text unchanged with an empty list of placeholders,
+	/// and never <see langword="default"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snippet"/> is <see langword="null"/>.</exception>
 	SnippetExpansion Expand(string snippet);
 }

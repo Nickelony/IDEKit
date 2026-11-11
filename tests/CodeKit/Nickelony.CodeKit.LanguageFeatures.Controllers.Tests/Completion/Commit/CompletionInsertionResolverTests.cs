@@ -132,10 +132,15 @@ public sealed class CompletionInsertionResolverTests
 	}
 
 	[TestMethod]
-	public void Resolve_ExpanderReturnsADefaultExpansion_ThrowsInvalidOperationException()
+	public void Resolve_ExpanderReturnsADefaultExpansion_InsertsTheSnippetTextAsPlainText()
 	{
-		var item = new CompletionItem("call") { InsertText = "x", InsertTextFormat = CompletionInsertTextFormat.Snippet };
-		Assert.ThrowsExactly<InvalidOperationException>(() => CompletionInsertionResolver.Resolve(item, new DefaultExpansionExpander()));
+		var item = new CompletionItem("call") { InsertText = "call($0)", InsertTextFormat = CompletionInsertTextFormat.Snippet };
+
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item, new DefaultExpansionExpander());
+
+		Assert.AreEqual("call($0)", insertion.Text);
+		Assert.IsNull(insertion.CaretOffset);
+		Assert.IsNull(insertion.Placeholders);
 	}
 
 	/// <summary>A dialect in which text between two at signs is a placeholder that shows its own name.</summary>
