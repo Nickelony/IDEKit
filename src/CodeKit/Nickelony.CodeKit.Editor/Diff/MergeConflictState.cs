@@ -18,6 +18,8 @@ public enum MergeConflictState
 	/// <summary>The result holds the lines of the base.</summary>
 	Ignored = 4,
 
-	/// <summary>The user edited the conflict in the result, so it holds lines that match none of the actions.</summary>
+	/// <summary>
+	/// The user edited the conflict in the result and removed its conflict markers, so it holds lines that match none of the actions.
+	/// </summary>
 	Edited = 5,
 }

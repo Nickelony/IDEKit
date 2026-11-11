@@ -15,8 +15,9 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// </para>
 /// <para>
 /// A change that touches a conflict makes the session compare the conflict's text with each rendering it knows, the conflict markers
-/// and the four <see cref="MergeResolution"/> values. A match restores that state, so an undo that brings the markers back reopens the conflict,
-/// and any other text makes the conflict <see cref="MergeConflictState.Edited"/>.
+/// and the four <see cref="MergeResolution"/> values. A match restores that state, so an undo that brings the markers back reopens the conflict.
+/// Any other text that still has a line starting with <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> or <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c> leaves
+/// the conflict open, and text without such a line makes it <see cref="MergeConflictState.Edited"/>.
 /// </para>
 /// </remarks>
 public sealed class MergeSession
@@ -242,8 +243,9 @@ public sealed class MergeSession
 	/// <exception cref="ArgumentOutOfRangeException">An offset or a length is negative.</exception>
 	/// <remarks>
 	/// The inserted text belongs to the region that held <paramref name="offset"/> before the change, or to the last region when the change
-	/// appends to the text. A change that removes text touches every region it overlaps. A change in a region that is no conflict moves the regions
-	/// behind it and settles nothing.
+	/// appends to the text. A conflict that holds no text there takes the inserted text instead when it is one of that conflict's renderings,
+	/// which is what an undo of its removal inserts. A change that removes text touches every region it overlaps. A change in a region
+	/// that is no conflict moves the regions behind it and settles nothing.
 	/// </remarks>
 	public bool ApplyChange(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
@@ -258,7 +260,7 @@ public sealed class MergeSession
 		if (regionCount == 0)
 			return false;
 
-		int target = FindTargetRegion(offset);
+		int target = FindTargetRegion(offset, insertedLength, readText);
 		int removalEnd = offset + removedLength;
 
 		var touched = new SortedSet<int> { target };
@@ -330,6 +332,19 @@ public sealed class MergeSession
 		return MergeDecision.Edit(lines);
 	}
 
+	private static bool HasConflictMarker(string text)
+	{
+		var enumerator = new TextLineEnumerator(text);
+
+		while (enumerator.MoveNext())
+		{
+			if (enumerator.Content.StartsWith("<<<<<<<", StringComparison.Ordinal) || enumerator.Content.StartsWith(">>>>>>>", StringComparison.Ordinal))
+				return true;
+		}
+
+		return false;
+	}
+
 	private static void ThrowUnlessDefined(MergeSide side)
 	{
 		if (side is < MergeSide.Base or > MergeSide.Incoming)
@@ -358,30 +373,55 @@ public sealed class MergeSession
 	// The decision whose rendering is the given text. The current decision comes first, so an unchanged text keeps its state.
 	private MergeDecision? Classify(int segmentIndex, string text)
 	{
+		if (TryFindRendering(segmentIndex, text, out MergeDecision? known))
+			return known;
+
+		return HasConflictMarker(text) ? null : CreateEdit(text);
+	}
+
+	private bool TryFindRendering(int segmentIndex, string text, out MergeDecision? decision)
+	{
 		MergeSegment segment = _result.Segments[segmentIndex];
 
 		if (_result.Decisions.TryGetValue(segmentIndex, out MergeDecision? current) && Render(segmentIndex, current) == text)
-			return current;
+		{
+			decision = current;
+			return true;
+		}
+
+		decision = null;
 
 		if (Render(segmentIndex, null) == text)
-			return null;
+			return true;
 
 		foreach (MergeDecision candidate in (MergeDecision[])[MergeDecision.Ours, MergeDecision.Theirs, MergeDecision.Both, MergeDecision.Edit(segment.BaseLines)])
 		{
-			if (Render(segmentIndex, candidate) == text)
-				return candidate;
+			if (Render(segmentIndex, candidate) != text)
+				continue;
+
+			decision = candidate;
+			return true;
 		}
 
-		return CreateEdit(text);
+		return false;
 	}
 
 	private string Render(int segmentIndex, MergeDecision? decision) => Join(Decide(segmentIndex, decision).GetSegmentLines(segmentIndex));
 
-	private int FindTargetRegion(int offset)
+	private bool BelongsToConflict(int segmentIndex, string text) => TryFindRendering(segmentIndex, text, out _) || HasConflictMarker(text);
+
+	// The inserted text belongs to the region that holds the offset. An empty conflict at the offset has no lines to hold it, so it takes the
+	// text only when the text is one of its renderings or has conflict marker lines, which is what an undo of its removal inserts.
+	private int FindTargetRegion(int offset, int insertedLength, Func<TextRange, string> readText)
 	{
 		for (int index = 0; index < _bounds.Count - 1; index++)
 		{
 			if (_bounds[index] <= offset && offset < _bounds[index + 1])
+				return index;
+
+			bool isEmptyConflictAtOffset = _bounds[index] == offset && _bounds[index + 1] == offset && _result.Segments[index].IsConflict;
+
+			if (isEmptyConflictAtOffset && insertedLength > 0 && BelongsToConflict(index, readText(new TextRange(offset, insertedLength))))
 				return index;
 		}
 

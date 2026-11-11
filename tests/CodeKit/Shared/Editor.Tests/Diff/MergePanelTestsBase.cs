@@ -149,6 +149,44 @@ public abstract class MergePanelTestsBase
 	}
 
 	[TestMethod]
+	public void ManualEdit_ThatKeepsTheMarkers_LeavesTheConflictOpen_UntilTheMarkersAreGone()
+	{
+		MergePanel panel = CreatePanel();
+		MergeSegment first = panel.Result.Conflicts[0];
+
+		panel.ResultEditor.Document.Insert(2 + "<<<<<<< ours\n".Length, "typed ");
+
+		Assert.AreEqual(MergeConflictState.Unresolved, panel.GetState(first));
+		Assert.AreEqual(2, panel.UnresolvedCount);
+
+		panel.ResultEditor.Document.Replace(2, panel.ResultText.IndexOf(">>>>>>> theirs\n", StringComparison.Ordinal) + ">>>>>>> theirs\n".Length - 2, "typed X\n");
+
+		Assert.AreEqual(MergeConflictState.Edited, panel.GetState(first));
+		Assert.AreEqual(1, panel.UnresolvedCount);
+	}
+
+	[TestMethod]
+	public void ManualEdit_RemovingAConflict_ThenUndo_BringsItBackWhereItWas()
+	{
+		MergePanel panel = CreatePanel();
+		MergeSegment first = panel.Result.Conflicts[0];
+
+		panel.ResultEditor.Document.Remove(2, FirstMarkers.Length);
+
+		Assert.AreEqual(MergeConflictState.Edited, panel.GetState(first));
+		Assert.AreEqual("a\nc\n" + SecondMarkers + "e\n", panel.ResultText);
+
+		panel.ResultEditor.Document.UndoStack.Undo();
+
+		Assert.AreEqual(MergeConflictState.Unresolved, panel.GetState(first));
+		Assert.AreEqual(2, panel.UnresolvedCount);
+
+		panel.Resolve(first, MergeResolution.AcceptIncoming);
+
+		Assert.AreEqual("a\nP\nc\n" + SecondMarkers + "e\n", panel.ResultText);
+	}
+
+	[TestMethod]
 	public void ManualEdit_OutsideEveryConflict_SettlesNothing_AndTheRegionsFollowTheText()
 	{
 		MergePanel panel = CreatePanel();

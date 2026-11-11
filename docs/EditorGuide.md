@@ -408,8 +408,9 @@ string merged = panel.ResultText;
   gutter icon beside a conflict in the incoming or current editor accepts that side, and `ResolveAtCaret` acts on
   the conflict that holds the caret of the result.
 - **A manual edit marks the conflict edited.** `MergeSession` follows every change of the result text, so a change
-  that touches a conflict makes its state `Edited` and counts it as resolved, and a change or an undo that
-  restores a rendering the panel knows restores that state. A change outside every conflict settles nothing.
+  that removes the conflict markers makes its state `Edited` and counts it as resolved, while text that keeps a
+  marker line leaves the conflict open. A change or an undo that restores a rendering the panel knows restores
+  that state, and a change outside every conflict settles nothing.
 - **The host reads the state, not the editors.** `UnresolvedCount` and `IsResolved` describe the conflicts,
   `GetState` tells how one stands, and `ResolutionChanged` carries the `MergeResult` with its decisions each time
   a state changes. `ResultTextChanged` follows every change of the text.

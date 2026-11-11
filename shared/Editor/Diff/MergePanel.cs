@@ -37,10 +37,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// against the base like a <see cref="DiffPanel"/> does, and a gutter icon beside each conflict of a side takes that side for the result.
 /// </para>
 /// <para>
-/// <see cref="Resolve(MergeSegment, MergeResolution)"/> settles a conflict as one change of the result, so one undo
-/// step reopens it. The result editor is the source of truth: a manual edit that touches a conflict makes it <see cref="MergeConflictState.Edited"/>,
-/// an edit that restores a rendering the panel knows restores that state, and <see cref="ResultText"/> holds exactly what the editor shows.
-/// Edits outside a conflict never settle anything.
+/// <see cref="Resolve(MergeSegment, MergeResolution)"/> settles a conflict
+/// as one change of the result, so one undo step reopens it. The result editor is the source of truth: a manual edit that removes the conflict
+/// markers makes the conflict <see cref="MergeConflictState.Edited"/>, an edit that restores a rendering the panel knows restores that state,
+/// and <see cref="ResultText"/> holds exactly what the editor shows. Edits outside a conflict never settle anything.
 /// </para>
 /// <para>
 /// The panel configures its editors only for the merge, so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/>

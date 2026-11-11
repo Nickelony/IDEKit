@@ -131,12 +131,18 @@ public sealed class MergeSessionTests
 		int first = document.Session.Result.Conflicts[0].Index;
 		int second = document.Session.Result.Conflicts[1].Index;
 
-		Assert.IsTrue(document.Replace(offset: 2, length: "<<<<<<< ours\n".Length, newText: string.Empty));
+		// One marker line is gone, but the others still mark the conflict as open.
+		Assert.IsFalse(document.Replace(offset: 2, length: "<<<<<<< ours\n".Length, newText: string.Empty));
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(first));
+
+		int remaining = FirstMarkers.Length - "<<<<<<< ours\n".Length;
+
+		Assert.IsTrue(document.Replace(offset: 2, length: remaining, newText: "mine\n"));
 
 		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(first));
 		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(second));
 		Assert.AreEqual(1, document.Session.UnresolvedCount);
-		Assert.AreEqual(new TextRange(2, FirstMarkers.Length - "<<<<<<< ours\n".Length), document.Session.GetResultRange(first));
+		Assert.AreEqual(new TextRange(2, "mine\n".Length), document.Session.GetResultRange(first));
 		Assert.AreEqual(document.Text.IndexOf(SecondMarkers, StringComparison.Ordinal), document.Session.GetResultRange(second).Offset);
 	}
 
@@ -189,6 +195,72 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
+	public void ApplyChange_AnUndoOfTheRemovalOfAConflict_BringsItBackInPlace()
+	{
+		var document = new FakeDocument(CreateSession());
+
+		int first = document.Session.Result.Conflicts[0].Index;
+		int second = document.Session.Result.Conflicts[1].Index;
+
+		document.Replace(offset: 2, length: FirstMarkers.Length, newText: string.Empty);
+
+		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(first));
+		Assert.AreEqual(new TextRange(2, 0), document.Session.GetResultRange(first));
+
+		Assert.IsTrue(document.Replace(offset: 2, length: 0, newText: FirstMarkers));
+
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(first));
+		Assert.AreEqual(new TextRange(2, FirstMarkers.Length), document.Session.GetResultRange(first));
+		Assert.AreEqual(new TextRange(2 + FirstMarkers.Length + 2, SecondMarkers.Length), document.Session.GetResultRange(second));
+		Assert.AreEqual(2, document.Session.UnresolvedCount);
+	}
+
+	[TestMethod]
+	public void ApplyChange_AnUndoOfTheRemovalOfAConflictThatHadTypedText_BringsItBackInPlace()
+	{
+		var document = new FakeDocument(CreateSession());
+		int first = document.Session.Result.Conflicts[0].Index;
+
+		document.Replace(offset: 2 + "<<<<<<< ours\nX".Length, length: 0, newText: " by hand");
+
+		string typed = FirstMarkers.Replace("X\n", "X by hand\n", StringComparison.Ordinal);
+
+		Assert.AreEqual("a\n" + typed + "c\n" + SecondMarkers + "e\n", document.Text);
+
+		document.Replace(offset: 2, length: typed.Length, newText: string.Empty);
+		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(first));
+
+		Assert.IsTrue(document.Replace(offset: 2, length: 0, newText: typed));
+
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(first));
+		Assert.AreEqual(new TextRange(2, typed.Length), document.Session.GetResultRange(first));
+	}
+
+	[TestMethod]
+	public void ApplyChange_AnUndoOfAnActionThatLeftNoLines_ReopensTheConflict_AndTypingAtThatPointBelongsToTheNextRegion()
+	{
+		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("a\nb\nc\n", "a\nc\n", "a\nB\nc\n")));
+		int conflict = document.Session.Result.Conflicts[0].Index;
+
+		string markers = "<<<<<<< ours\n=======\nB\n>>>>>>> theirs\n";
+
+		document.Resolve(conflict, MergeResolution.AcceptCurrent);
+
+		Assert.AreEqual("a\nc\n", document.Text);
+		Assert.AreEqual(new TextRange(2, 0), document.Session.GetResultRange(conflict));
+
+		Assert.IsFalse(document.Replace(offset: 2, length: 0, newText: "typed "));
+		Assert.AreEqual(MergeConflictState.Current, document.Session.GetState(conflict));
+		Assert.AreEqual(new TextRange(2, 0), document.Session.GetResultRange(conflict));
+
+		document.Replace(offset: 2, length: "typed ".Length, newText: string.Empty);
+
+		Assert.IsTrue(document.Replace(offset: 2, length: 0, newText: markers));
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(conflict));
+		Assert.AreEqual(new TextRange(2, markers.Length), document.Session.GetResultRange(conflict));
+	}
+
+	[TestMethod]
 	public void ApplyChange_AnEditOutsideEveryConflict_MovesTheRegionsAndSettlesNothing()
 	{
 		var document = new FakeDocument(CreateSession());
@@ -212,11 +284,11 @@ public sealed class MergeSessionTests
 		int first = document.Session.Result.Conflicts[0].Index;
 		int second = document.Session.Result.Conflicts[1].Index;
 
-		int start = 2 + FirstMarkers.Length - ">>>>>>> theirs\n".Length;
-		int end = document.Text.IndexOf("Y\n", StringComparison.Ordinal);
+		int end = document.Text.IndexOf(SecondMarkers, StringComparison.Ordinal) + SecondMarkers.Length;
 
-		Assert.IsTrue(document.Replace(start, end - start, string.Empty));
+		Assert.IsTrue(document.Replace(offset: 2, length: end - 2, newText: string.Empty));
 
+		Assert.AreEqual("a\ne\n", document.Text);
 		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(first));
 		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(second));
 		Assert.IsTrue(document.Session.IsResolved);
@@ -230,7 +302,12 @@ public sealed class MergeSessionTests
 
 		Assert.AreEqual(conflict, document.Session.FindConflictAt(document.Text.Length));
 
-		document.Replace(offset: document.Text.Length, length: 0, newText: "\nmore");
+		document.Resolve(conflict, MergeResolution.AcceptCurrent);
+
+		Assert.AreEqual("a\nours", document.Text);
+		Assert.AreEqual(conflict, document.Session.FindConflictAt(document.Text.Length));
+
+		Assert.IsTrue(document.Replace(offset: document.Text.Length, length: 0, newText: "\nmore"));
 
 		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(conflict));
 	}
