@@ -87,10 +87,19 @@ public sealed class FileOperationService
 
 		if (conflicts.Count > 0 && _conflictResolver is not null)
 		{
-			IReadOnlyList<FileConflictPolicy> answers = await _conflictResolver.ResolveAsync(conflicts, cancellationToken).ConfigureAwait(false);
+			IReadOnlyList<FileConflictPolicy> answers;
+
+			try
+			{
+				answers = await _conflictResolver.ResolveAsync(conflicts, cancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				return CreateCanceledResult();
+			}
 
 			if (answers.Count != conflicts.Count || answers.Contains(FileConflictPolicy.Cancel))
-				return new FileOperationResult(FileOperationOutcome.Canceled, [], []) { Message = "The operation was canceled." };
+				return CreateCanceledResult();
 
 			resolutions = new Dictionary<string, FileConflictPolicy>(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
@@ -106,6 +115,9 @@ public sealed class FileOperationService
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
 		RunAsync(Planner.PlanDelete(paths), cancellationToken);
+
+	private static FileOperationResult CreateCanceledResult() =>
+		new(FileOperationOutcome.Canceled, [], []) { Message = "The operation was canceled." };
 
 	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{

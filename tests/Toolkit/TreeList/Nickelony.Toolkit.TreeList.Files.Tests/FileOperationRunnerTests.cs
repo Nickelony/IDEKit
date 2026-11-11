@@ -123,6 +123,107 @@ public sealed class FileOperationRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RunAsync_WhenALaterParticipantRefuses_TellsTheEarlierOnesThatAcceptedTheStep()
+	{
+		RecordingParticipant first = new("first", _journal);
+		RecordingParticipant second = new("second", _journal) { Refusal = _ => "Vetoed." };
+
+		FileOperationResult result = await new FileOperationRunner(_tree, [first, second]).RunAsync(PlanCreate("a.txt"), CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Refused, result.Outcome);
+		Assert.AreEqual("Vetoed.", result.Message);
+
+		CollectionAssert.AreEqual(new[] { "first prepare CreateFile a.txt", "second prepare CreateFile a.txt", "first failed CreateFile a.txt" }, _journal);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WhenAParticipantThrowsAfterTheStepRan_TellsTheOthersAndReportsWhatRan()
+	{
+		RecordingParticipant faulty = new("faulty", _journal) { OnComplete = _ => throw new InvalidOperationException("store is closed") };
+		RecordingParticipant other = new("other", _journal);
+
+		FileOperationResult result = await new FileOperationRunner(_tree, [faulty, other]).RunAsync(PlanCreate("a/b.txt"), CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
+		Assert.AreEqual("store is closed", result.Message);
+		Assert.HasCount(1, result.CompletedSteps);
+
+		CollectionAssert.AreEqual(new[] { "create-folder a" }, _tree.Log);
+
+		Assert.Contains("other complete CreateFolder a", _journal);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WhenAParticipantThrowsBeforeTheStep_RefusesItAndTellsTheOthers()
+	{
+		RecordingParticipant first = new("first", _journal);
+		RecordingParticipant faulty = new("faulty", _journal) { Refusal = _ => throw new InvalidOperationException("store is closed") };
+
+		FileOperationResult result = await new FileOperationRunner(_tree, [first, faulty]).RunAsync(PlanCreate("a.txt"), CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Refused, result.Outcome);
+		Assert.AreEqual("store is closed", result.Message);
+		Assert.IsEmpty(_tree.Log);
+		Assert.Contains("first failed CreateFile a.txt", _journal);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WhenTheTokenIsCanceledInsideAParticipant_ReportsCanceledInsteadOfThrowing()
+	{
+		using CancellationTokenSource source = new();
+		RecordingParticipant first = new("first", _journal);
+
+		RecordingParticipant canceling = new("canceling", _journal)
+		{
+			Refusal = _ =>
+			{
+				source.Cancel();
+				throw new OperationCanceledException(source.Token);
+			},
+		};
+
+		FileOperationResult result = await new FileOperationRunner(_tree, [first, canceling]).RunAsync(PlanCreate("a.txt"), source.Token);
+
+		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(_tree.Log);
+		Assert.Contains("first failed CreateFile a.txt", _journal);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_CallsTheParticipantsOnAPoolThreadWhateverThreadCalled()
+	{
+		List<int> participantThreads = [];
+		bool allOnPoolThreads = true;
+
+		RecordingParticipant spy = new("spy", _journal)
+		{
+			Refusal = _ =>
+			{
+				participantThreads.Add(Environment.CurrentManagedThreadId);
+				allOnPoolThreads &= Thread.CurrentThread.IsThreadPoolThread;
+
+				return null;
+			},
+		};
+
+		TaskCompletionSource<int> caller = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Thread thread = new(() =>
+		{
+			_ = new FileOperationRunner(_tree, [spy]).RunAsync(PlanCreate("a.txt"), CancellationToken.None).GetAwaiter().GetResult();
+			caller.SetResult(Environment.CurrentManagedThreadId);
+		});
+
+		thread.Start();
+
+		int callerThread = await caller.Task;
+
+		Assert.HasCount(1, participantThreads);
+		Assert.AreNotEqual(callerThread, participantThreads[0]);
+		Assert.IsTrue(allOnPoolThreads);
+	}
+
+	[TestMethod]
 	public async Task RunAsync_Canceled_StopsBetweenStepsWithoutRollingBack()
 	{
 		using CancellationTokenSource source = new();

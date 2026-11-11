@@ -3,9 +3,11 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// <summary>Carries out the steps of a plan on a file system, one at a time, and lets the participants of the host follow each step.</summary>
 /// <remarks>
 /// <para>
-/// A step runs on a pool thread. The runner stops at the first step that fails, that a participant refuses, or that the caller canceled,
-/// and reports the steps that ran; it never rolls back, because the undo history reverts what ran. A participant sees each step
-/// before and after it runs, in the order the participants were given.
+/// The whole run, the steps and the calls to the participants, happens on a pool thread, one call at a time.
+/// The runner stops at the first step that fails, that a participant refuses or fails, or that the caller canceled, and reports the steps that ran;
+/// it never rolls back, because the undo history reverts what ran. A participant sees each step before and after it runs, in the order
+/// the participants were given. When a step does not run, the participants that accepted it are told it failed, with a token that is never canceled
+/// so their rollback can finish.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationRunner
@@ -25,40 +27,12 @@ internal sealed class FileOperationRunner
 	/// <summary>Runs a plan.</summary>
 	/// <param name="plan">The plan.</param>
 	/// <param name="cancellationToken">A token that can cancel the plan between two steps.</param>
-	internal async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
+	internal Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
 		if (plan.IsRefused)
-			return new FileOperationResult(FileOperationOutcome.Refused, [], []) { Message = plan.Issue?.Message };
+			return Task.FromResult(new FileOperationResult(FileOperationOutcome.Refused, [], []) { Message = plan.Issue?.Message });
 
-		List<FileOperationStep> completed = [];
-
-		foreach (FileOperationStep step in plan.Steps)
-		{
-			if (cancellationToken.IsCancellationRequested)
-				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial, message: "The operation was canceled.");
-
-			string? refusal = await PrepareAsync(step, cancellationToken).ConfigureAwait(false);
-
-			if (refusal is not null)
-				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Refused : FileOperationOutcome.Partial, message: refusal);
-
-			try
-			{
-				await Task.Run(() => Apply(step), CancellationToken.None).ConfigureAwait(false);
-			}
-			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
-			{
-				await NotifyFailedAsync(step, exception, cancellationToken).ConfigureAwait(false);
-				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Failed : FileOperationOutcome.Partial, message: exception.Message);
-			}
-
-			completed.Add(step);
-
-			foreach (IFileOperationParticipant participant in _participants)
-				await participant.CompleteAsync(step, cancellationToken).ConfigureAwait(false);
-		}
-
-		return Finish(plan, completed, outcome: FileOperationOutcome.Completed, message: plan.Issue?.Message);
+		return Task.Run(() => RunStepsAsync(plan, cancellationToken), CancellationToken.None);
 	}
 
 	private static FileOperationResult Finish(FileOperationPlan plan, List<FileOperationStep> completed, FileOperationOutcome outcome, string? message)
@@ -86,23 +60,114 @@ internal sealed class FileOperationRunner
 			_ = folders.Add(parent);
 	}
 
-	private async Task<string?> PrepareAsync(FileOperationStep step, CancellationToken cancellationToken)
+	private async Task<FileOperationResult> RunStepsAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
-		foreach (IFileOperationParticipant participant in _participants)
-		{
-			string? refusal = await participant.PrepareAsync(step, cancellationToken).ConfigureAwait(false);
+		List<FileOperationStep> completed = [];
 
-			if (refusal is not null)
-				return refusal;
+		foreach (FileOperationStep step in plan.Steps)
+		{
+			if (cancellationToken.IsCancellationRequested)
+				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial, message: "The operation was canceled.");
+
+			Preparation preparation = await PrepareAsync(step, cancellationToken).ConfigureAwait(false);
+
+			if (preparation.Canceled)
+				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial, message: "The operation was canceled.");
+
+			if (preparation.Refusal is not null)
+				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Refused : FileOperationOutcome.Partial, message: preparation.Refusal);
+
+			try
+			{
+				Apply(step);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
+			{
+				await NotifyFailedAsync(step, exception, _participants.Count).ConfigureAwait(false);
+				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Failed : FileOperationOutcome.Partial, message: exception.Message);
+			}
+
+			completed.Add(step);
+
+			// The step ran, so it stays in the result whatever a participant does after it.
+			if (await CompleteAsync(step, cancellationToken).ConfigureAwait(false) is { } failure)
+			{
+				string message = failure is OperationCanceledException && cancellationToken.IsCancellationRequested ? "The operation was canceled." : failure.Message;
+				return Finish(plan, completed, outcome: FileOperationOutcome.Partial, message);
+			}
 		}
 
-		return null;
+		return Finish(plan, completed, outcome: FileOperationOutcome.Completed, message: plan.Issue?.Message);
 	}
 
-	private async Task NotifyFailedAsync(FileOperationStep step, Exception error, CancellationToken cancellationToken)
+	// Asks the participants in order; the ones that accepted a step that a later one refused or that threw are told the step failed.
+	private async Task<Preparation> PrepareAsync(FileOperationStep step, CancellationToken cancellationToken)
 	{
+		int accepted = 0;
+
+		try
+		{
+			foreach (IFileOperationParticipant participant in _participants)
+			{
+				string? refusal = await participant.PrepareAsync(step, cancellationToken).ConfigureAwait(false);
+
+				if (refusal is not null)
+				{
+					await NotifyFailedAsync(step, new IOException(refusal), accepted).ConfigureAwait(false);
+					return new Preparation(refusal, Canceled: false);
+				}
+
+				accepted++;
+			}
+		}
+		catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested)
+		{
+			await NotifyFailedAsync(step, exception, accepted).ConfigureAwait(false);
+			return new Preparation(Refusal: null, Canceled: true);
+		}
+		catch (Exception exception)
+		{
+			await NotifyFailedAsync(step, exception, accepted).ConfigureAwait(false);
+			return new Preparation(exception.Message, Canceled: false);
+		}
+
+		return default;
+	}
+
+	// Tells every participant the step ran, even after one of them failed, and returns the first failure.
+	private async Task<Exception?> CompleteAsync(FileOperationStep step, CancellationToken cancellationToken)
+	{
+		Exception? first = null;
+
 		foreach (IFileOperationParticipant participant in _participants)
-			await participant.FailedAsync(step, error, cancellationToken).ConfigureAwait(false);
+		{
+			try
+			{
+				await participant.CompleteAsync(step, cancellationToken).ConfigureAwait(false);
+			}
+			catch (Exception exception)
+			{
+				first ??= exception;
+			}
+		}
+
+		return first;
+	}
+
+	// The rollback of a participant must not fail the others or replace the failure that is being reported, so its own failure ends here.
+	private async Task NotifyFailedAsync(FileOperationStep step, Exception failure, int participantCount)
+	{
+		foreach (IFileOperationParticipant participant in _participants.Take(participantCount))
+		{
+			try
+			{
+				await participant.FailedAsync(step, failure, CancellationToken.None).ConfigureAwait(false);
+			}
+			catch (Exception)
+			{
+				// The failure of the step is the one the result reports.
+			}
+		}
 	}
 
 	private void Apply(FileOperationStep step)
@@ -130,4 +195,6 @@ internal sealed class FileOperationRunner
 				break;
 		}
 	}
+
+	private readonly record struct Preparation(string? Refusal, bool Canceled);
 }

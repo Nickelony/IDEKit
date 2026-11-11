@@ -5,6 +5,9 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 {
 	public Func<FileOperationStep, string?> Refusal { get; set; } = _ => null;
 
+	/// <summary>Runs inside <see cref="CompleteAsync"/> after it recorded the step, so a test can throw or note the thread.</summary>
+	public Action<FileOperationStep> OnComplete { get; set; } = _ => { };
+
 	public ValueTask<string?> PrepareAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 	{
 		journal.Add($"{name} prepare {operationStep.Kind} {Path.GetFileName(operationStep.Path)}");
@@ -14,6 +17,8 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 	public ValueTask CompleteAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 	{
 		journal.Add($"{name} complete {operationStep.Kind} {Path.GetFileName(operationStep.Path)}");
+		OnComplete(operationStep);
+
 		return ValueTask.CompletedTask;
 	}
 

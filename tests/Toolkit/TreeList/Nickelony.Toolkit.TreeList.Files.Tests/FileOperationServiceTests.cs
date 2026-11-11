@@ -326,6 +326,41 @@ public sealed class FileOperationServiceTests
 	}
 
 	[TestMethod]
+	public async Task AParticipantThatThrowsAfterTheDiskChanged_StillLeavesAnUndoEntryAndTellsTheTree()
+	{
+		List<string> journal = [];
+		RecordingParticipant faulty = new("faulty", journal) { OnComplete = _ => throw new InvalidOperationException("store is closed") };
+		FileOperationService service = CreateService(participants: [faulty]);
+		string file = _tree.AddFile("a.txt");
+
+		FileOperationResult result = await service.RenameAsync(file, "b.txt", CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
+		Assert.AreEqual("store is closed", result.Message);
+		Assert.AreEqual(1, service.History.UndoCount);
+		Assert.HasCount(1, _changes);
+
+		CollectionAssert.AreEqual(new[] { "b.txt" }, _tree.Paths().ToArray());
+	}
+
+	[TestMethod]
+	public async Task TransferAsync_WhenTheTokenIsCanceledInsideTheResolver_ReportsCanceledInsteadOfThrowing()
+	{
+		using CancellationTokenSource source = new();
+		FileOperationService service = CreateService(new CancelingResolver(source));
+
+		string a = _tree.AddFile("a.txt");
+		string target = _tree.AddFolder("target");
+
+		_ = _tree.AddFile("target/a.txt");
+
+		FileOperationResult result = await service.TransferAsync(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, cancellationToken: source.Token);
+
+		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(_tree.Log);
+	}
+
+	[TestMethod]
 	public async Task TheUndoOfAMove_FollowsTheParticipantsToo()
 	{
 		List<string> journal = [];
@@ -340,5 +375,14 @@ public sealed class FileOperationServiceTests
 		_ = await service.History.UndoAsync();
 
 		CollectionAssert.AreEqual(new[] { "doc prepare Move a.txt", "doc complete Move a.txt" }, journal);
+	}
+
+	private sealed class CancelingResolver(CancellationTokenSource source) : IFileConflictResolver
+	{
+		public Task<IReadOnlyList<FileConflictPolicy>> ResolveAsync(IReadOnlyList<FileConflict> conflicts, CancellationToken cancellationToken)
+		{
+			source.Cancel();
+			throw new OperationCanceledException(cancellationToken);
+		}
 	}
 }

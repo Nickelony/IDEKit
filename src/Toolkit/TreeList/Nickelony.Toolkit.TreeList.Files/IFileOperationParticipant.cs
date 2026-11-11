@@ -12,6 +12,11 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// <para>
 /// A participant that wants the unsaved content of a copy reads it through the host's own document store, which the package does not know.
 /// </para>
+/// <para>
+/// The members run on a pool thread, never on the thread that called the service, so a participant marshals to the UI thread to touch
+/// an object of it. A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception. One that throws
+/// from <see cref="CompleteAsync"/> ends the operation after that step, which stays in the result and the undo history because it ran.
+/// </para>
 /// </remarks>
 public interface IFileOperationParticipant
 {
@@ -26,9 +31,12 @@ public interface IFileOperationParticipant
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	ValueTask CompleteAsync(FileOperationStep operationStep, CancellationToken cancellationToken);
 
-	/// <summary>Runs when a step that <see cref="PrepareAsync"/> accepted failed, so the participant rolls back what it prepared.</summary>
-	/// <param name="operationStep">The step that failed.</param>
-	/// <param name="failure">Why it failed.</param>
-	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <summary>Runs when a step that <see cref="PrepareAsync"/> accepted does not run, so the participant rolls back what it prepared.</summary>
+	/// <param name="operationStep">The step that did not run.</param>
+	/// <param name="failure">
+	/// Why it did not run: the failure of the step, the exception of a participant, or an exception that carries the reason another participant
+	/// refused the step with.
+	/// </param>
+	/// <param name="cancellationToken">A token that is never canceled, so the rollback can finish after a canceled operation.</param>
 	ValueTask FailedAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken);
 }
