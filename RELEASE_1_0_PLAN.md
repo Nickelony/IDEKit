@@ -280,8 +280,10 @@ binding surface and a sample.
   packages; the sample menus come from the catalog).
 - [x] **6.3 (OPS-1, INST-1)** Progress of the operations a host runs; the single-instance guard. Status:
   `19ebe4de` (`Nickelony.Toolkit.Operations`), `c6016e2b` (`SingleInstance` over the `UserPipes` package).
-- [x] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit. Status: `f78aa3da0` (the `MessageBox`
-  packages; the samples ask through `MessageBoxWindow`).
+- [ ] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit. Status: `f78aa3da0` (the `MessageBox`
+  packages; the samples ask through `MessageBoxWindow`). The port dropped most of the customization; a parity
+  pass (every setting of both originals in one options record with an app-wide default) runs, so the item is
+  open again.
 - [x] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform. Status: `2e1538384`
   (the `FileAssociation` and `ExecutableIcons` packages; deprecating the old NuGet packages is the owner's).
 - [x] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
@@ -294,6 +296,10 @@ binding surface and a sample.
   `02435ead1` (the service members).
 - [x] **6.8 (PROC-2, PROC-5, PROC-8)** Streamed output; per-run grace; standard input of a run. Status:
   `d5498e7a`; its stdin and streaming tests on Linux and macOS need a CI run.
+- [ ] **6.10 new (owner, 2026-11-12)** WPF spacing panels from Tomb Editor's DarkUI.WPF (`SpacedGrid`,
+  `SpacedStack`) as a Toolkit package whose property names match Avalonia's native `RowSpacing`, `ColumnSpacing`
+  and `Spacing`; no Avalonia package, since Avalonia spaces its grid and stack natively. An Opus review of the
+  DarkUI.WPF implementation comes first.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
