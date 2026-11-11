@@ -123,6 +123,31 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Icons: IconTargetKind",
+			"scenario: A build tool tells which kind of target a result describes when it writes several (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IconTargetOutcome",
+			"scenario: A build tool tells a written icon from a bundle that needs its property list converted first (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IconTargetResult",
+			"scenario: A build tool shows the files it wrote and the sizes it could not produce (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: AppBundleIconOptions",
+			"scenario: A build tool names the icon file of a bundle and chooses the sizes of its .icns file (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: AppBundleIconWriter",
+			"scenario: A packaging tool on any machine puts the icon into a macOS application bundle (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.Icons: ExecutableIconWriteOptions",
 			"scenario: A build tool writes the icon of a launcher under the group id and image ids that its own tooling expects (ShellIntegrationGuide)."
 		),

@@ -170,3 +170,46 @@ byte[] icns = IcnsCodec.Encode(sized.Icon!);
   `ic10`, and `ic11` to `ic14`, which hold the retina variants of the half sizes with the same pixels. The decoder also
   reads the run-length coded RGB entries with their masks and the `ARGB` entries, and lists the types it cannot read,
   such as a JPEG 2000 image, in `IcnsDecodeResult.SkippedTypes`.
+
+### macOS application bundle
+
+```csharp
+IconTargetResult result = await AppBundleIconWriter.WriteAsync("dist/Editor.app", source);
+```
+
+The writer scales the source to the sizes of `AppBundleIconOptions.Sizes` (every size of the `.icns` format by default),
+writes `Contents/Resources/AppIcon.icns` and sets `CFBundleIconFile` to `AppIcon` in `Contents/Info.plist`. It runs on any
+host, because it only writes files.
+
+- **The property list keeps every other byte.** The writer scans the XML text and changes one value in place, or adds the key
+  as the last entry of the root dictionary with the indentation of the entries before it. Comments, the order of the keys
+  and the line terminators stay as they were.
+- **The icon file is written first.** The property list never names a file that is missing.
+- **A property list the writer cannot edit is an outcome.** A binary list ends as `BinaryPropertyList`, and `plutil -convert
+  xml1 Info.plist` converts it. A text with no dictionary at its root ends as `UnsupportedPropertyList`, a bundle with no
+  `Info.plist` as `InfoPlistMissing`, and nothing is written in any of them.
+- **`CFBundleIconName` wins over the file.** macOS prefers the icon of an asset catalog that this key names. The writer
+  builds no catalog, leaves the key alone, and says so in `IconTargetResult.Detail`.
+- **A change to a bundle invalidates its code signature.** Sign the bundle after the write.
+
+### Results of the writers
+
+A writer that works on files returns an `IconTargetResult` and throws for a bad argument only. `Kind` is an
+`IconTargetKind` that names the target, `WrittenFiles` lists the full paths it created or replaced, and `MissingSizes`
+and `UpscaledSizes` list the sizes the source could not give and the sizes it gave by enlargement.
+
+| `IconTargetOutcome` | Meaning |
+| --- | --- |
+| `Written` | Every requested size was written. |
+| `WrittenWithMissingSizes` | The icon was written, and `MissingSizes` lists the sizes the source lacked. |
+| `NoImages` | The source had no image for any requested size, and nothing was written. |
+| `TargetNotFound` | The executable, the bundle or the folder does not exist. |
+| `NotAnExecutable` | The file is no PE image, or its resources are malformed. |
+| `NoResourceSection` | The executable has no resource section, and the writer adds none. |
+| `InfoPlistMissing` | The bundle has no `Contents/Info.plist`. |
+| `BinaryPropertyList` | The `Info.plist` is a binary list, which the writer does not edit. |
+| `UnsupportedPropertyList` | The `Info.plist` is no XML list with a dictionary at its root. |
+| `Failed` | A file could not be read or written. `Detail` names the reason. |
+| `Canceled` | The token canceled the write. |
+
+A host that switches over the outcome keeps a default branch, because the set can grow.
