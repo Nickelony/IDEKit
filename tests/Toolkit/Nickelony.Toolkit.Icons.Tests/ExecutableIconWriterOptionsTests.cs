@@ -16,6 +16,25 @@ public sealed class ExecutableIconWriterOptionsTests
 		return PeImageTestHelpers.Build(tree);
 	}
 
+	/// <summary>Builds the resources of a Delphi style executable: the group <c>MAINICON</c> of two images, and the numbered group 3.</summary>
+	private static byte[] ImageWithNamedFirstGroup()
+	{
+		var tree = new ResourceDirectory();
+
+		IconResources.Replace(tree, Icon(1, 16, 32), new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 1 });
+
+		var mainIcon = new ResourceDirectory();
+
+		IconResources.Replace(mainIcon, Icon(2, 48, 64), new ExecutableIconWriteOptions { GroupId = 9, FirstImageId = 10 });
+
+		tree.FindDirectory(ResourceKey.ForId(14))!.Replace(new ResourceEntry(new ResourceKey(0, "MAINICON"), mainIcon.FindDirectory(ResourceKey.ForId(14))!.FindDirectory(ResourceKey.ForId(9))!));
+
+		foreach (ResourceEntry image in mainIcon.FindDirectory(ResourceKey.ForId(3))!.Entries)
+			tree.FindDirectory(ResourceKey.ForId(3))!.Replace(image);
+
+		return PeImageTestHelpers.Build(tree);
+	}
+
 	[TestMethod]
 	public void Default_ChoosesNeitherId()
 	{
@@ -95,6 +114,42 @@ public sealed class ExecutableIconWriterOptionsTests
 
 		Assert.HasCount(2, ExecutableIconReader.Read(changed)!);
 		Assert.AreEqual(16, ExecutableIconReader.Read(changed)![0].Width);
+	}
+
+	[TestMethod]
+	public void Replace_AGroupIdNoGroupHasInAFileWhoseFirstGroupIsNamed_ReplacesTheNamedGroupAndKeepsItsName()
+	{
+		byte[] changed = ExecutableIconWriter.Replace(ImageWithNamedFirstGroup(), Icon(9, 24, 256), new ExecutableIconWriteOptions { GroupId = 1 });
+
+		ResourceDirectory groups = PeImage.Open(changed).ReadResources().FindDirectory(ResourceKey.ForId(14))!;
+
+		Assert.AreSequenceEqual(new string?[] { "MAINICON", null }, groups.Entries.Select(entry => entry.Key.Name).ToArray());
+		Assert.IsNull(groups.Find(ResourceKey.ForId(1)));
+
+		IconImageSet icon = ExecutableIconReader.Read(changed)!;
+
+		Assert.AreSequenceEqual(new[] { 24, 256 }, icon.Select(image => image.Width).ToArray());
+		Assert.AreSequenceEqual(new[] { 1, 2, 3, 4 }, PeImageTestHelpers.IconIds(changed));
+	}
+
+	[TestMethod]
+	public void Replace_NoGroupIdInAFileWhoseFirstGroupIsNamed_ReplacesTheNamedGroup()
+	{
+		byte[] changed = ExecutableIconWriter.Replace(ImageWithNamedFirstGroup(), Icon(9, 128));
+
+		Assert.AreSequenceEqual(new[] { 128 }, ExecutableIconReader.Read(changed)!.Select(image => image.Width).ToArray());
+		Assert.AreSequenceEqual(new[] { 3 }, PeImageTestHelpers.Groups(changed).Keys.Where(key => key != 0).ToArray());
+	}
+
+	[TestMethod]
+	public void Replace_AGroupIdThatAGroupHasInAFileWhoseFirstGroupIsNamed_ReplacesThatGroupOnly()
+	{
+		byte[] changed = ExecutableIconWriter.Replace(ImageWithNamedFirstGroup(), Icon(9, 128), new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 40 });
+
+		var groups = PeImageTestHelpers.Groups(changed);
+
+		Assert.AreSequenceEqual(new[] { 40 }, groups[3].ImageIds);
+		Assert.AreSequenceEqual(new[] { 48, 64 }, ExecutableIconReader.Read(changed)!.Select(image => image.Width).ToArray());
 	}
 
 	[TestMethod]

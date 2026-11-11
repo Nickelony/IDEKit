@@ -3,12 +3,15 @@ namespace Nickelony.Toolkit.Icons;
 /// <summary>Chooses the resource ids that <see cref="ExecutableIconWriter"/> gives the icon group and its images.</summary>
 /// <remarks>
 /// <para>
-/// A Windows executable names each group icon and each icon image by a number. The shell shows the first group icon of the file,
-/// which is the one with the lowest number, so a group written under a lower id than the existing ones becomes the application icon.
+/// A Windows executable names each icon image by a number and each group icon by a number
+/// or by a name such as <c>MAINICON</c>, which Delphi, Lazarus, Visual Basic 6 and MFC builds use. The shell shows the first group icon of the file:
+/// a named one if the file has any, and otherwise the one with the lowest number, so a group written under a lower id than the existing ones becomes
+/// the application icon.
 /// </para>
 /// <para>
 /// A group that already has the chosen id is replaced together with its images, and the other groups stay. The default keeps the group and the ids
-/// of the file's own first icon, or uses the id 1 in a file that has none.
+/// of the file's own first icon, or uses the id 1 in a file that has none. A new numbered group cannot sort before a named one, so in a file
+/// whose first group is named a <see cref="GroupId"/> that no group has replaces the named group and keeps its name.
 /// </para>
 /// </remarks>
 public sealed record ExecutableIconWriteOptions
@@ -19,7 +22,10 @@ public sealed record ExecutableIconWriteOptions
 	/// <summary>Options that replace the first group icon of the file and number its images from the lowest free id.</summary>
 	public static ExecutableIconWriteOptions Default { get; } = new();
 
-	/// <summary>The id of the group icon to write, or <see langword="null"/> to replace the first group icon of the file.</summary>
+	/// <summary>
+	/// The id of the group icon to write, or <see langword="null"/> to replace the first group icon of the file; an id that the file lacks replaces
+	/// the named first group instead when there is one.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is outside the range from 1 to 65535.</exception>
 	public int? GroupId
 	{

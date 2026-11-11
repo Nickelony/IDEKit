@@ -158,12 +158,14 @@ elsewhere. An `IconImage` keeps the PNG or bitmap bytes of the ICO file unchange
 from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 
 - **The application icon is the first group icon of the file.** The reader returns it, and a replacement changes it
-  and leaves the other groups.
+  and leaves the other groups. Named groups come first, so the application icon of a Delphi, Lazarus, Visual Basic 6
+  or MFC build is its `MAINICON`, and otherwise it is the group with the lowest number.
 - **`ExecutableIconWriteOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
   group that has it, and `FirstImageId` numbers the images from there. The shell shows the group with the lowest
-  number, so a lower `GroupId` than the existing ones makes the new icon the application icon. An image id that
-  another group of the file uses throws `ArgumentException`. A new group takes the language of the first group of the
-  file, and a replaced group keeps its own.
+  number, so a lower `GroupId` than the existing ones makes the new icon the application icon. A number cannot sort
+  before a named group, so when the first group is named and no group has the `GroupId`, the writer replaces the named
+  group and keeps its name. An image id that another group of the file uses throws `ArgumentException`. A new group
+  takes the language of the first group of the file, and a replaced group keeps its own.
 - **The writer rebuilds the resource section.** It keeps every other resource, such as the manifest and the version,
   and recomputes the checksum when the file had one.
 - **Every other section keeps its address.** The new resource section stays in place when it is the last section or

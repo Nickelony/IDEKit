@@ -52,8 +52,8 @@ internal static class IconResources
 	/// <summary>Replaces the images of one group icon, or adds the group icon when the tree has none of that id.</summary>
 	/// <exception cref="ArgumentException">The image ids pass 65535 or belong to another group.</exception>
 	/// <remarks>
-	/// The group is the first one of the tree unless the options name an id. A new group takes the language of the first existing one, and a replaced
-	/// group keeps its own.
+	/// The group is the first one of the tree unless the options name an id, as <see cref="ChooseGroup"/> describes. A new group takes the language
+	/// of the first existing one, and a replaced group keeps its own.
 	/// </remarks>
 	internal static void Replace(ResourceDirectory root, IconImageSet images, ExecutableIconWriteOptions options)
 	{
@@ -62,10 +62,7 @@ internal static class IconResources
 		ResourceDirectory icons = root.GetOrAddDirectory(ResourceKey.ForId(IconResourceType));
 		ResourceDirectory groups = root.GetOrAddDirectory(ResourceKey.ForId(GroupIconResourceType));
 
-		ResourceKey groupKey =
-			options.GroupId is { } groupId ? ResourceKey.ForId(groupId)
-			: groups.Entries.Count > 0 ? groups.Entries[0].Key
-			: ResourceKey.ForId(1);
+		ResourceKey groupKey = ChooseGroup(groups, options);
 
 		int language =
 			FirstLanguage(groups.FindDirectory(groupKey)) ?? FirstLanguage(groups.Entries.Count > 0 ? groups.Entries[0].Directory : null) ?? NeutralLanguage;
@@ -139,6 +136,26 @@ internal static class IconResources
 
 		groupLanguages.Replace(new ResourceEntry(ResourceKey.ForId(language), new ResourceLeaf(group, 0)));
 		groups.Replace(new ResourceEntry(groupKey, groupLanguages));
+	}
+
+	/// <summary>
+	/// Chooses the group to write: the one the options name, otherwise, the first group of the tree, or group 1 in a tree with none.
+	/// </summary>
+	/// <remarks>
+	/// The directory lists named entries before numbered ones and the shell shows the first group, so a numbered group that is new can never become
+	/// the application icon of a file whose first group is named. The named group is replaced instead and keeps its name.
+	/// </remarks>
+	private static ResourceKey ChooseGroup(ResourceDirectory groups, ExecutableIconWriteOptions options)
+	{
+		bool namedFirst = groups.Entries.Count > 0 && groups.Entries[0].Key.IsNamed;
+
+		if (options.GroupId is { } groupId)
+		{
+			ResourceKey requested = ResourceKey.ForId(groupId);
+			return namedFirst && groups.Find(requested) is null ? groups.Entries[0].Key : requested;
+		}
+
+		return groups.Entries.Count > 0 ? groups.Entries[0].Key : ResourceKey.ForId(1);
 	}
 
 	private static ResourceDirectory? FirstGroup(ResourceDirectory root)
