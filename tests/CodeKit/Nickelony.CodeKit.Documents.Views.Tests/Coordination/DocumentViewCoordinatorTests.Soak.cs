@@ -75,7 +75,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		foreach (FakeCoordinatorView view in sharedViews.SelectMany(views => views).Concat(owned.Select(own => own.View)))
 		{
-			if (view.DocumentId is not null || view.ApplySubscriberCount != 0)
+			if (view.DocumentUri is not null || view.ApplySubscriberCount != 0)
 				log.Violate($"The view {view.ViewId} is still attached after the stop.");
 		}
 
@@ -110,7 +110,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			return;
 		}
 
-		if (!coordinator.Documents.TryGetSnapshot(own.Path, out DocumentSnapshot? snapshot))
+		if (!coordinator.Documents.TryGetSnapshot(TestDocumentUris.Of(own.Path), out DocumentSnapshot? snapshot))
 		{
 			log.Violate($"{own.Path} vanished from the store, and no other task touches it.");
 
@@ -271,7 +271,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Expect(log, renamed.StoreResult.Outcome == DocumentRenameOutcome.Renamed, $"The rename of {own.Path} ended {renamed.StoreResult.Outcome}.");
 
 		own.SwapPath();
-		Expect(log, own.View.DocumentId == own.Path, $"The view follows the document to '{own.View.DocumentId}', not to '{own.Path}'.");
+		Expect(log, own.View.DocumentUri?.LocalPath == own.Path, $"The view follows the document to '{own.View.DocumentUri}', not to '{own.Path}'.");
 	}
 
 	private static async Task DeleteOwnAsync(
@@ -302,7 +302,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		own.Disk = null;
 		own.Logical = string.Empty;
 
-		Expect(log, own.View.DocumentId is null, $"The view of {own.Path} is still attached to '{own.View.DocumentId}' after the delete.");
+		Expect(log, own.View.DocumentUri is null, $"The view of {own.Path} is still attached to '{own.View.DocumentUri}' after the delete.");
 	}
 
 	private static async Task DetachOwnAsync(CoordinatorTestHost fixture, RecordingSoakLog log, SoakOwnDocument own)
@@ -332,7 +332,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentViewCoordinator coordinator = fixture.Coordinator;
 		string path = shared[random.Next(shared.Length)];
 
-		coordinator.Documents.TryGetSnapshot(path, out DocumentSnapshot? current);
+		coordinator.Documents.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? current);
 		remembered.TryGetValue(path, out DocumentSnapshot? earlier);
 
 		DocumentSnapshot? basis = earlier is not null && random.Next(3) == 0 ? earlier : current ?? earlier;
@@ -500,7 +500,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	/// <summary>Checks that a document and a view only their task touched ended as the task left them.</summary>
 	private static void VerifySoakOwnDocument(CoordinatorTestHost fixture, RecordingSoakLog log, SoakOwnDocument own)
 	{
-		bool tracked = fixture.Coordinator.Documents.TryGetSnapshot(own.Path, out DocumentSnapshot? snapshot);
+		bool tracked = fixture.Coordinator.Documents.TryGetSnapshot(TestDocumentUris.Of(own.Path), out DocumentSnapshot? snapshot);
 
 		if (tracked != own.Tracked)
 		{
@@ -531,7 +531,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		foreach (FakeCoordinatorView view in views)
 		{
-			if (view.DocumentId is null)
+			if (view.DocumentUri is null)
 			{
 				if (view.ApplySubscriberCount != 0)
 					log.Violate($"The detached view {view.ViewId} is still subscribed.");
@@ -539,19 +539,19 @@ public sealed partial class DocumentViewCoordinatorTests
 				continue;
 			}
 
-			attachedIds.Add(view.DocumentId);
+			attachedIds.Add(view.DocumentUri.LocalPath!);
 
 			if (view.ApplySubscriberCount != 1)
 				log.Violate($"The attached view {view.ViewId} has {view.ApplySubscriberCount} subscriptions.");
 
-			if (!fixture.Coordinator.Documents.TryGetSnapshot(view.DocumentId, out DocumentSnapshot? snapshot))
-				log.Violate($"The view {view.ViewId} is attached to {view.DocumentId}, which the store no longer tracks.");
+			if (!fixture.Coordinator.Documents.TryGetSnapshot(view.DocumentUri, out DocumentSnapshot? snapshot))
+				log.Violate($"The view {view.ViewId} is attached to {view.DocumentUri}, which the store no longer tracks.");
 			else if (view.Text != snapshot.Content)
-				log.Violate($"The view {view.ViewId} shows '{view.Text}' where the document {view.DocumentId} holds '{snapshot.Content}'.");
+				log.Violate($"The view {view.ViewId} shows '{view.Text}' where the document {view.DocumentUri} holds '{snapshot.Content}'.");
 		}
 
 		HashSet<string> listedIds = new(
-			fixture.Coordinator.AttachedDocuments.Select(snapshot => snapshot.DocumentId),
+			fixture.Coordinator.AttachedDocuments.Select(snapshot => snapshot.DocumentUri.LocalPath!),
 			StringComparer.OrdinalIgnoreCase
 		);
 

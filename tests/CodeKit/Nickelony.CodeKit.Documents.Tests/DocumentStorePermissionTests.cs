@@ -42,7 +42,7 @@ public sealed class DocumentStorePermissionTests
 
 			Assert.AreEqual(DocumentOpenOutcome.LoadFailed, result.Outcome);
 			Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
-			Assert.IsFalse(store.TryGetSnapshot(filePath, out _));
+			Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(filePath), out _));
 		}
 	}
 
@@ -60,13 +60,13 @@ public sealed class DocumentStorePermissionTests
 		using (AccessDenial.Apply(filePath, FileSystemRights.ReadData, () => File.ReadAllBytes(filePath)))
 		{
 			DocumentReloadResult result = await store.ReloadAsync(
-				new DocumentReloadRequest(new(opened.DocumentKey, opened.DocumentId, opened.Version)),
+				new DocumentReloadRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version)),
 				TestContext.CancellationToken
 			);
 
 			Assert.AreEqual(DocumentReloadOutcome.ReadFailed, result.Outcome);
 			Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
-			Assert.IsTrue(store.TryGetSnapshot(opened.DocumentId, out _));
+			Assert.IsTrue(store.TryGetSnapshot(opened.DocumentUri, out _));
 		}
 	}
 
@@ -82,14 +82,14 @@ public sealed class DocumentStorePermissionTests
 		DocumentSnapshot opened = (await store.OpenAsync(filePath, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot edited = store
-			.Replace(new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentId, opened.Version), "two", opened.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "two", opened.FileFormat))
 			.Snapshot!;
 
 		// The writer stages the replacement beside the file, so a folder that refuses a new file refuses the write.
 		using (AccessDenial.Apply(temp.Path, FileSystemRights.CreateFiles, () => File.WriteAllText(Path.Combine(temp.Path, "probe.tmp"), "probe")))
 		{
 			DocumentCommitResult result = await store.CommitAsync(
-				new DocumentCommitRequest(new(edited.DocumentKey, edited.DocumentId, edited.Version), edited.OnDiskStamp),
+				new DocumentCommitRequest(new(edited.DocumentKey, edited.DocumentUri, edited.Version), edited.OnDiskStamp),
 				TestContext.CancellationToken
 			);
 
@@ -98,7 +98,7 @@ public sealed class DocumentStorePermissionTests
 		}
 
 		Assert.AreEqual("one", File.ReadAllText(filePath));
-		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? tracked) && tracked.IsDirty);
+		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? tracked) && tracked.IsDirty);
 	}
 
 	[TestMethod]
@@ -130,7 +130,7 @@ public sealed class DocumentStorePermissionTests
 
 		Assert.IsTrue(File.Exists(filePath));
 		Assert.IsFalse(Directory.Exists(destinationDirectory));
-		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentUri, out _));
 	}
 
 	public required TestContext TestContext { get; set; }

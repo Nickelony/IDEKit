@@ -162,7 +162,7 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("other.txt");
 
-		OpenTabDescriptor[] tabs = [new("second.txt", second, false), new("first.txt", first, false)];
+		OpenTabDescriptor[] tabs = [new("second.txt", DocumentUri.FromLocalPath(second), false), new("first.txt", DocumentUri.FromLocalPath(first), false)];
 		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [recent]);
 
@@ -179,7 +179,7 @@ public sealed class FileQuickPickProviderTests
 		string dirty = host.Write("dirty.txt");
 		string clean = host.Write("clean.txt");
 
-		OpenTabDescriptor[] tabs = [new("dirty.txt", dirty, true), new("clean.txt", clean, false)];
+		OpenTabDescriptor[] tabs = [new("dirty.txt", DocumentUri.FromLocalPath(dirty), true), new("clean.txt", DocumentUri.FromLocalPath(clean), false)];
 		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
@@ -195,7 +195,7 @@ public sealed class FileQuickPickProviderTests
 		using var host = new FileListTestHost();
 		string dirty = host.Write("dirty.txt");
 
-		OpenTabDescriptor[] tabs = [new("dirty.txt", dirty, true)];
+		OpenTabDescriptor[] tabs = [new("dirty.txt", DocumentUri.FromLocalPath(dirty), true)];
 
 		using FileQuickPickProvider localized = host.CreateProvider(
 			listOpenTabs: () => tabs,
@@ -213,13 +213,16 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_AnUnsavedDocumentThatHasNoFileInTheList_TakesTheUnsavedTextAndTheIconKeyToo()
+	public async Task GetItemsAsync_AnUnsavedDocumentThatIsNotInTheList_TakesTheUnsavedTextAndTheIconKeyToo()
 	{
 		using var host = new FileListTestHost();
+		using var elsewhere = new TemporaryDirectory("quickpick-elsewhere-");
 
 		host.Write("a.txt");
 
-		OpenTabDescriptor[] tabs = [new("Untitled-1", "untitled-1", true)];
+		string outside = Path.Combine(elsewhere.Path, "outside.txt");
+
+		OpenTabDescriptor[] tabs = [new("outside.txt", DocumentUri.FromLocalPath(outside), true)];
 
 		using FileQuickPickProvider localized = host.CreateProvider(
 			listOpenTabs: () => tabs,
@@ -228,8 +231,8 @@ public sealed class FileQuickPickProviderTests
 
 		using FileQuickPickProvider hidden = host.CreateProvider(listOpenTabs: () => tabs, options: new FileQuickPickOptions { UnsavedText = null });
 
-		QuickPickItem shown = (await ItemsAsync(localized)).Single(item => item.Key == "untitled-1");
-		QuickPickItem plain = (await ItemsAsync(hidden)).Single(item => item.Key == "untitled-1");
+		QuickPickItem shown = (await ItemsAsync(localized)).Single(item => item.Key == outside);
+		QuickPickItem plain = (await ItemsAsync(hidden)).Single(item => item.Key == outside);
 
 		Assert.AreEqual("ungespeichert", shown.TrailingText);
 		Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, shown.IconKey);
@@ -286,13 +289,28 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("other.txt");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("both.txt", path, true)]);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("both.txt", DocumentUri.FromLocalPath(path), true)]);
 
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [path]);
 
 		Assert.AreSequenceEqual(["both.txt", "other.txt"], items.Select(item => item.Label));
 		Assert.AreEqual(FileQuickPickOptions.Default.UnsavedText, items[0].TrailingText);
 		Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, items[0].IconKey);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ADocumentWithoutAFile_IsNotListed()
+	{
+		using var host = new FileListTestHost();
+
+		host.Write("a.txt");
+
+		OpenTabDescriptor[] tabs = [new("Untitled-1", DocumentUri.Untitled("Untitled-1"), true)];
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
+		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
+
+		Assert.AreSequenceEqual(["a.txt"], items.Select(item => item.Label));
+		Assert.AreEqual("files", items[0].Group!.Id);
 	}
 
 	[TestMethod]
@@ -305,29 +323,20 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("a.txt");
 
-		OpenTabDescriptor[] tabs = [new("outside.txt", outside, true), new("Untitled-1", "untitled-1", true)];
+		OpenTabDescriptor[] tabs = [new("outside.txt", DocumentUri.FromLocalPath(outside), true)];
 		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
-		Assert.AreSequenceEqual(["outside.txt", "untitled-1", "a.txt"], items.Select(item => item.Label));
+		Assert.AreSequenceEqual(["outside.txt", "a.txt"], items.Select(item => item.Label));
 		Assert.AreEqual(outside, items[0].Key);
 		Assert.AreEqual(elsewhere.Path, items[0].Description);
-		Assert.AreEqual("untitled-1", items[1].Key);
-		Assert.IsNull(items[1].Description);
-
-		Assert.IsTrue(
-			items
-				.Take(2)
-				.All(item =>
-					item.Group!.Id == "recent"
-					&& item.TrailingText == FileQuickPickOptions.Default.UnsavedText
-					&& item.IconKey == OpenTabDescriptor.UnsavedIconKey
-				)
-		);
+		Assert.AreEqual("recent", items[0].Group!.Id);
+		Assert.AreEqual(FileQuickPickOptions.Default.UnsavedText, items[0].TrailingText);
+		Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, items[0].IconKey);
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_ADocumentIdSpelledWithAnotherCase_IsTheSameFileWhenThePolicyIgnoresCase()
+	public async Task GetItemsAsync_ADocumentSpelledWithAnotherCase_IsTheSameFileWhenThePolicyIgnoresCase()
 	{
 		if (!FileListTestHost.Comparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case.");
@@ -338,7 +347,7 @@ public sealed class FileQuickPickProviderTests
 		host.Write("other.txt");
 
 		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
-			[new OpenTabDescriptor("File.txt", path.ToUpperInvariant(), false)]
+			[new OpenTabDescriptor("File.txt", DocumentUri.FromLocalPath(path.ToUpperInvariant()), false)]
 		);
 
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
@@ -348,7 +357,7 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_ADocumentIdWithDotSegments_IsTheSameFileAsItsNormalizedPath()
+	public async Task GetItemsAsync_ADocumentWithDotSegments_IsTheSameFileAsItsNormalizedPath()
 	{
 		using var host = new FileListTestHost();
 		string path = host.Write("Sub/File.txt");
@@ -357,54 +366,12 @@ public sealed class FileQuickPickProviderTests
 
 		string unnormalized = Path.Combine(host.Root, "Sub", "..", "Sub", "File.txt");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("File.txt", unnormalized, false)]);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("File.txt", DocumentUri.FromLocalPath(unnormalized), false)]);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
 		Assert.AreSequenceEqual(["File.txt", "other.txt"], items.Select(item => item.Label));
 		Assert.AreEqual(path, items[0].Key);
 		Assert.AreEqual("recent", items[0].Group!.Id);
-	}
-
-	[TestMethod]
-	public async Task GetItemsAsync_ADocumentIdThatIsAnAbsolutePathWithAnInvalidCharacter_StaysAsItIsAndMatchesNoFile()
-	{
-		using var host = new FileListTestHost();
-
-		host.Write("a.txt");
-
-		string invalid = Path.Combine(host.Root, "bad\0name.txt");
-
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("bad", invalid, false)]);
-		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
-
-		Assert.AreSequenceEqual(["bad\0name.txt", "a.txt"], items.Select(item => item.Label));
-		Assert.AreEqual(invalid, items[0].Key);
-		Assert.IsEmpty(host.Faults);
-	}
-
-	[TestMethod]
-	public async Task GetItemsAsync_ADocumentIdThatIsRootedButNamesNoDrive_StaysAsItIsAndMatchesNoFile()
-	{
-		using var host = new FileListTestHost();
-
-		string path = host.Write("a.txt");
-		string root = Path.GetPathRoot(path)!;
-
-		// Only Windows has a rooted path without a drive, and it resolves against the drive of the current directory.
-		if (!OperatingSystem.IsWindows() || !string.Equals(root, Path.GetPathRoot(Environment.CurrentDirectory), StringComparison.OrdinalIgnoreCase))
-			Assert.Inconclusive("The test needs Windows and a folder on the drive of the current directory.");
-
-		string rooted = path[(root.Length - 1)..];
-
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("a.txt", rooted, false)]);
-		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
-
-		Assert.HasCount(2, items);
-		Assert.AreEqual(rooted, items[0].Key);
-		Assert.AreEqual("recent", items[0].Group!.Id);
-		Assert.AreEqual(path, items[1].Key);
-		Assert.AreNotEqual("recent", items[1].Group!.Id);
-		Assert.IsEmpty(host.Faults);
 	}
 
 	[TestMethod]
@@ -673,7 +640,7 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("alpha.cs");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("my_alpha_helper.cs", open, true)]);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("my_alpha_helper.cs", DocumentUri.FromLocalPath(open), true)]);
 
 		using var controller = new QuickPickTestHost(provider);
 
@@ -762,7 +729,7 @@ public sealed class FileQuickPickProviderTests
 		using FileQuickPickProvider provider = host.CreateProvider(
 			openFileAsync: (request, _) =>
 			{
-				opened.Add(request.DocumentId);
+				opened.Add(request.FilePath);
 				return Task.CompletedTask;
 			}
 		);
@@ -933,7 +900,7 @@ public sealed class FileQuickPickProviderTests
 			rootPaths: [folder.Path],
 			pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 			openFileAsync: (_, _) => Task.CompletedTask,
-			listOpenTabs: () => [new OpenTabDescriptor("A.TXT", Path.Combine(folder.Path, "A.TXT"), isUnsaved: false)]
+			listOpenTabs: () => [new OpenTabDescriptor("A.TXT", DocumentUri.FromLocalPath(Path.Combine(folder.Path, "A.TXT")), isUnsaved: false)]
 		);
 
 		Assert.HasCount(expectedRowCount, await ItemsAsync(provider, "", path));

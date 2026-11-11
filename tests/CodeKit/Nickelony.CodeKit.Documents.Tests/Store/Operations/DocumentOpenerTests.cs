@@ -28,7 +28,7 @@ public sealed class DocumentOpenerTests
 		Assert.AreEqual(DocumentOpenOutcome.Opened, result.Outcome);
 		Assert.AreEqual("text", result.Snapshot?.Content);
 		Assert.AreEqual(stamp, result.Snapshot?.OnDiskStamp);
-		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(result.Snapshot!.DocumentId, out _)));
+		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(result.Snapshot!.DocumentUri, out _)));
 		Assert.IsEmpty(host.Stop());
 	}
 

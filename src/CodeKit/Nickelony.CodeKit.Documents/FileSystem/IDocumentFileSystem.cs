@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// <summary>Provides asynchronous file-system operations required by the document store.</summary>
 /// <remarks>
 /// Implementations return operation results for expected environmental failures and may throw for ones they cannot translate; the paths the store
-/// supplies are normalized document ids. A cancellation token is observed before any work and again before a mutation. The deletion policy
+/// supplies are normalized local paths. A cancellation token is observed before any work and again before a mutation. The deletion policy
 /// is documented on <see cref="DeleteAsync"/>.
 /// </remarks>
 public interface IDocumentFileSystem

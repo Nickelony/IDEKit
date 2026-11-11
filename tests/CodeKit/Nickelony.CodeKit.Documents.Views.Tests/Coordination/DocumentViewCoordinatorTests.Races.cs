@@ -81,14 +81,14 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
 		DocumentMutationResult edited = fixture.Store.Replace(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "edited", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "edited", snapshot.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> commit = fixture.Coordinator.CommitAsync(
 			new DocumentCommitRequest(
-				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -127,14 +127,14 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// Advance the document behind the view so the published replacement is stale.
 		DocumentMutationResult behind = fixture.Store.Replace(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "behind the view", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "behind the view", snapshot.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, behind.Outcome);
 		Task refreshed = fixture.View.NextRefresh;
 
 		fixture.View.RaiseApply(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "stale publish", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "stale publish", snapshot.FileFormat)
 		);
 
 		// The rejected replacement is acknowledged to the view, which adopts the current state; the
@@ -144,7 +144,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await fixture.Coordinator.CommitAsync(
 			new DocumentCommitRequest(
-				new(behind.Snapshot!.DocumentKey, behind.Snapshot.DocumentId, behind.Snapshot.Version),
+				new(behind.Snapshot!.DocumentKey, behind.Snapshot.DocumentUri, behind.Snapshot.Version),
 				behind.Snapshot.OnDiskStamp
 			),
 
@@ -170,7 +170,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Task<DocumentViewCoordinatorOpenResult> attachTask = fixture.AttachViewDuringDeleteLease(lateView);
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -192,7 +192,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.ThrowOnClose = true;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -223,7 +223,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(
-				new(opened.Snapshot!.DocumentKey, opened.Snapshot.DocumentId, opened.Snapshot.Version),
+				new(opened.Snapshot!.DocumentKey, opened.Snapshot.DocumentUri, opened.Snapshot.Version),
 				opened.Snapshot.OnDiskStamp
 			),
 

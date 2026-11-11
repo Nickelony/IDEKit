@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
@@ -7,19 +8,20 @@ public sealed record DocumentReplacementChange
 {
 	// The initializers only satisfy nullable analysis; every construction path assigns the fields
 	// through the validating init accessors below.
-	private readonly string _documentId = string.Empty;
+	private DocumentUri? _documentUri;
+
 	private readonly string _beforeContent = string.Empty;
 	private readonly string _afterContent = string.Empty;
 
-	/// <summary>The stable identifier of the changed document, typically its file path.</summary>
+	/// <summary>The URI of the changed document.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public required string DocumentId
+	public required DocumentUri DocumentUri
 	{
-		get => _documentId;
+		get => _documentUri ?? throw new InvalidOperationException("The document URI was not set.");
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
-			_documentId = value;
+			_documentUri = value;
 		}
 	}
 

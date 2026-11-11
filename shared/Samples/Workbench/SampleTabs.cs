@@ -481,7 +481,7 @@ internal sealed class SampleTabs
 		if (
 			IsStopped
 			|| Panes.IndexOf(pane) < 0
-			|| pane.View.DocumentId is not { } newPath
+			|| pane.View.DocumentUri?.LocalPath is not { } newPath
 			|| SampleDocuments.PathComparer.Equals(newPath, pane.FilePath)
 		)
 		{

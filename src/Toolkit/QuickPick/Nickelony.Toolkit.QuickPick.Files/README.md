@@ -28,7 +28,7 @@ using var files = new FileQuickPickProvider(
     LocalPathComparisonPolicy.ForCurrentPlatform,
     openFileAsync: (request, cancellationToken) =>
     {
-        Console.WriteLine($"{request.Path}:{request.Line}:{request.Column}");
+        Console.WriteLine($"{request.FilePath}:{request.Line}:{request.Column}");
         return Task.CompletedTask;
     },
     options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] });
@@ -41,7 +41,7 @@ controller.Open();
 ## Remarks
 
 - **The first query walks the roots on a pool thread.** After that, the list follows one file watcher per root, and a query never walks.
-- **A host with a document store passes the store's comparison.** Pass `store.Options.PathComparison`, so the list and the documents agree on which paths are one file.
+- **A host with a document store passes the store's comparison.** Pass `store.Options.DocumentIdentity.FileDefault`, so the list and the documents agree on which paths are one file.
 - **`FilesChanged` is raised on a pool thread.** A host marshals to its dispatcher and calls `QuickPickController.Refresh`.
 - **The list is bounded.** It holds at most `FileQuickPickOptions.MaxFileCount` files.
 

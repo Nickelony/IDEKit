@@ -57,7 +57,7 @@ public sealed class WorkspaceEditApplierTests
 
 		Assert.IsTrue(result.Plan.Succeeded);
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
-		Assert.AreSequenceEqual([host.First, host.Second], result.Replacement!.ChangedDocumentIds);
+		Assert.AreSequenceEqual([host.First, host.Second], [.. result.Replacement!.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 		Assert.AreEqual("return renamed", host.ContentOf(host.Second));
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", left.Text);
@@ -119,7 +119,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditPlanIssue issue = Assert.ContainsSingle(result.Plan.Issues);
 
-		Assert.AreEqual(host.First, issue.DocumentId);
+		Assert.AreEqual(host.First, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.PendingEditsNotPublished, issue.Kind);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
@@ -148,7 +148,7 @@ public sealed class WorkspaceEditApplierTests
 		);
 
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetNotChanged, replacement.Failure?.Code);
-		Assert.AreSequenceEqual([host.First], replacement.ChangedDocumentIds);
+		Assert.AreSequenceEqual([host.First], [.. replacement.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 		Assert.AreEqual("return typed", host.ContentOf(host.Second));
 	}
@@ -161,7 +161,7 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Replacement?.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Replacement!.Failure?.Code);
 		Assert.IsEmpty(result.Replacement.TargetResults);
-		Assert.IsEmpty(result.Replacement.ChangedDocumentIds);
+		Assert.IsEmpty(result.Replacement.ChangedDocumentUris);
 		Assert.IsEmpty(result.ViewSynchronization);
 	}
 
@@ -199,8 +199,8 @@ public sealed class WorkspaceEditApplierTests
 
 		AssertCanceledBeforeThePlan(result);
 
-		Assert.IsFalse(host.Store.TryGetSnapshot(host.First, out _));
-		Assert.IsFalse(host.Store.TryGetSnapshot(host.Second, out _));
+		Assert.IsFalse(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _));
+		Assert.IsFalse(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.Second), out _));
 	}
 
 	[TestMethod]
@@ -319,7 +319,7 @@ public sealed class WorkspaceEditApplierTests
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Replacement?.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Replacement!.Failure?.Code);
-		Assert.AreSequenceEqual([host.First], result.Replacement.ChangedDocumentIds);
+		Assert.AreSequenceEqual([host.First], [.. result.Replacement.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 	}
 
@@ -341,10 +341,10 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, replacement.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, replacement.TargetResults[1].Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, replacement.TargetResults[1].Failure?.Code);
-		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization[host.Second].Outcome);
-		Assert.AreEqual("second", Assert.ContainsSingle(result.ViewSynchronization[host.Second].Issues).ViewId);
-		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization[host.First].Outcome);
-		Assert.AreSequenceEqual([host.First], replacement.ChangedDocumentIds);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization[TestDocumentUris.Of(host.Second)].Outcome);
+		Assert.AreEqual("second", Assert.ContainsSingle(result.ViewSynchronization[TestDocumentUris.Of(host.Second)].Issues).ViewId);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization[TestDocumentUris.Of(host.First)].Outcome);
+		Assert.AreSequenceEqual([host.First], [.. replacement.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 		Assert.AreEqual("return typed", second.Text);
 		Assert.IsTrue(second.HasPendingEdits);
@@ -368,7 +368,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditPlanIssue issue = Assert.ContainsSingle(result.Plan.Issues);
 
-		Assert.AreEqual(host.First, issue.DocumentId);
+		Assert.AreEqual(host.First, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentChanged, issue.Kind);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual("local value = 2\nprint(value)", host.ContentOf(host.First));
@@ -419,7 +419,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditPlanIssue issue = Assert.ContainsSingle(result.Plan.Issues);
 
-		Assert.AreEqual(host.First, issue.DocumentId);
+		Assert.AreEqual(host.First, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentChanged, issue.Kind);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual("local value = 2\nprint(value)", host.ContentOf(host.First));
@@ -564,7 +564,7 @@ public sealed class WorkspaceEditApplierTests
 			replacement.TargetResults.Select(target => target.Outcome)
 		);
 
-		Assert.IsEmpty(replacement.UnknownDocumentIds);
+		Assert.IsEmpty(replacement.UnknownDocumentUris);
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 	}
 
@@ -603,9 +603,9 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
-		Assert.AreSequenceEqual([host.First, host.Second], result.Replacement!.ChangedDocumentIds);
-		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[host.First].Outcome);
-		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[host.Second].Outcome);
+		Assert.AreSequenceEqual([host.First, host.Second], [.. result.Replacement!.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[TestDocumentUris.Of(host.First)].Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[TestDocumentUris.Of(host.Second)].Outcome);
 		Assert.AreEqual("return renamed", host.ContentOf(host.Second));
 	}
 
@@ -632,7 +632,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditPlanIssue issue = Assert.ContainsSingle(result.Plan.Issues);
 
-		Assert.AreEqual(missing, issue.DocumentId);
+		Assert.AreEqual(missing, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentNotTracked, issue.Kind);
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, issue.OpenResult?.Outcome);
 		Assert.IsNull(result.Replacement);
@@ -649,7 +649,7 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
-		Assert.IsTrue(host.Store.TryGetSnapshot(host.First, out _));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _));
 		Assert.AreEqual("return renamed", host.ContentOf(host.Second));
 	}
 
@@ -776,7 +776,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditPlanIssue issue = Assert.ContainsSingle(result.Plan.Issues);
 
-		Assert.AreEqual(host.Second, issue.DocumentId);
+		Assert.AreEqual(host.Second, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentNotTracked, issue.Kind);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
@@ -807,7 +807,7 @@ public sealed class WorkspaceEditApplierTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreSequenceEqual([host.First, third], result.Replacement!.ChangedDocumentIds);
+		Assert.AreSequenceEqual([host.First, third], [.. result.Replacement!.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("return renamed", host.ContentOf(third));
 	}
 
@@ -899,14 +899,14 @@ public sealed class WorkspaceEditApplierTests
 
 		internal string ContentOf(string path)
 		{
-			return Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot)
+			return Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot)
 				? snapshot.Content
 				: throw new AssertFailedException($"{path} is not open.");
 		}
 
 		internal long VersionOf(string path)
 		{
-			return Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot)
+			return Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot)
 				? snapshot.Version
 				: throw new AssertFailedException($"{path} is not open.");
 		}
@@ -914,7 +914,7 @@ public sealed class WorkspaceEditApplierTests
 		// Changes a document in the store directly, as a publication of another view does.
 		internal void Type(string path, string text)
 		{
-			Assert.IsTrue(Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot));
+			Assert.IsTrue(Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot));
 
 			Assert.AreEqual(
 				DocumentMutationOutcome.Changed,

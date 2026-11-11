@@ -24,7 +24,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(opened.Identity, released.RequestedIdentity);
 		Assert.AreEqual(opened.DocumentKey, released.Snapshot!.DocumentKey);
 		Assert.AreEqual("disk", released.Snapshot.Content);
-		Assert.IsFalse(store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsFalse(store.TryGetSnapshot(opened.DocumentUri, out _));
 		Assert.IsEmpty(store.GetSnapshots());
 
 		DocumentOpenResult reopened = await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken);
@@ -69,7 +69,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentReleaseOutcome.StaleDocumentInstance, stale.Outcome);
 		Assert.AreEqual(second.DocumentKey, stale.Snapshot!.DocumentKey);
-		Assert.IsTrue(store.TryGetSnapshot(second.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(second.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -86,14 +86,14 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentReleaseOutcome.UnsavedChanges, refused.Outcome);
 		Assert.AreEqual("logical", refused.Snapshot!.Content);
 		Assert.IsTrue(refused.Snapshot.IsDirty);
-		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentUri, out _));
 
 		DocumentCommitResult committed = await store.CommitAsync(CreateCommitRequest(edited), TestContext.CancellationToken);
 		DocumentReleaseResult released = store.Release(ReleaseOf(committed.Snapshot!));
 
 		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
 		Assert.AreEqual(DocumentReleaseOutcome.Released, released.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot(edited.DocumentId, out _));
+		Assert.IsFalse(store.TryGetSnapshot(edited.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -126,7 +126,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentReleaseOutcome.StaleDocument, stale.Outcome);
 		Assert.AreEqual("logical", stale.Snapshot!.Content);
-		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -150,7 +150,7 @@ public sealed partial class DocumentStoreTests
 		DocumentReleaseResult held = store.Release(ReleaseOf(edited));
 
 		Assert.AreEqual(DocumentReleaseOutcome.OperationInProgress, held.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -189,7 +189,7 @@ public sealed partial class DocumentStoreTests
 		DocumentReleaseResult held = store.Release(ReleaseOf(opened));
 
 		Assert.AreEqual(DocumentReleaseOutcome.OperationInProgress, held.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -321,7 +321,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentOpenOutcome.Opened, reopened.Outcome);
 		Assert.AreEqual("late", reopened.Snapshot!.Content);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -337,6 +337,6 @@ public sealed partial class DocumentStoreTests
 
 		store.Release(ReleaseOf(released));
 
-		Assert.AreSequenceEqual([TestPath("a", "one.lua"), TestPath("b", "two.lua")], store.GetSnapshots().Select(snapshot => snapshot.DocumentId));
+		Assert.AreSequenceEqual([TestPath("a", "one.lua"), TestPath("b", "two.lua")], store.GetSnapshots().Select(snapshot => snapshot.DocumentUri.LocalPath));
 	}
 }

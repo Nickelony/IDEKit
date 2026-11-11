@@ -17,7 +17,7 @@ public sealed class DocumentTrackerTests
 		{
 			Tracker = new DocumentTracker(
 				SyncRoot,
-				new DocumentStoreOptions { PathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }
+				new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive } }
 			);
 		}
 
@@ -49,7 +49,7 @@ public sealed class DocumentTrackerTests
 		return new LogicalDocument(
 			syncRoot: syncRoot ?? new object(),
 			documentKey: new DocumentKey(Guid.NewGuid()),
-			documentId,
+			documentUri: TestDocumentUris.Of(documentId),
 			displayPath: documentId,
 			content: string.Empty,
 			fileFormat: TestSnapshots.FileFormat,
@@ -68,9 +68,9 @@ public sealed class DocumentTrackerTests
 		string documentId = PathOf("a.lua");
 		LogicalDocument document = CreateDocument(documentId);
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, document));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), document));
 
-		Assert.AreSame(document, fixture.Locked(tracker => tracker.TryGetDocument(documentId, out LogicalDocument? tracked) ? tracked : null));
+		Assert.AreSame(document, fixture.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(documentId), out LogicalDocument? tracked) ? tracked : null));
 		Assert.AreSame(document, Assert.ContainsSingle(fixture.Locked(tracker => tracker.Documents.ToList())));
 	}
 
@@ -80,9 +80,9 @@ public sealed class DocumentTrackerTests
 		var fixture = new TestHost();
 		string documentId = PathOf("a.lua");
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, CreateDocument(documentId)));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
 
-		Assert.ThrowsExactly<ArgumentException>(() => fixture.Locked(tracker => tracker.AddDocument(documentId, CreateDocument(documentId))));
+		Assert.ThrowsExactly<ArgumentException>(() => fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId))));
 	}
 
 	[TestMethod]
@@ -92,10 +92,10 @@ public sealed class DocumentTrackerTests
 
 		string documentId = PathOf("a.lua");
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, CreateDocument(documentId)));
-		fixture.Locked(tracker => tracker.RemoveDocument(documentId));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
+		fixture.Locked(tracker => tracker.RemoveDocument(TestDocumentUris.Of(documentId)));
 
-		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(documentId, out _)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(documentId), out _)));
 	}
 
 	[TestMethod]
@@ -108,10 +108,10 @@ public sealed class DocumentTrackerTests
 
 		LogicalDocument moved = CreateDocument(newId);
 
-		fixture.Locked(tracker => tracker.AddDocument(oldId, CreateDocument(oldId)));
-		fixture.Locked(tracker => tracker.ReplaceDocuments(new Dictionary<string, LogicalDocument> { [newId] = moved }));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(oldId), CreateDocument(oldId)));
+		fixture.Locked(tracker => tracker.ReplaceDocuments(new Dictionary<DocumentUri, LogicalDocument> { [TestDocumentUris.Of(newId)] = moved }));
 
-		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(oldId, out _)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(oldId), out _)));
 		Assert.AreSame(moved, Assert.ContainsSingle(fixture.Locked(tracker => tracker.Documents.ToList())));
 	}
 
@@ -127,9 +127,9 @@ public sealed class DocumentTrackerTests
 		string elsewhere = PathOf("other", "d.lua");
 
 		foreach (string documentId in new[] { nested, prefixOnly, direct, elsewhere, same })
-			fixture.Locked(tracker => tracker.AddDocument(documentId, CreateDocument(documentId)));
+			fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
 
-		List<string> collected = fixture.Locked(tracker => tracker.CollectDescendants(PathOf("dir"))).ConvertAll(document => document.DocumentId);
+		List<string> collected = fixture.Locked(tracker => tracker.CollectDescendants(PathOf("dir"))).ConvertAll(document => document.DocumentUri.LocalPath!);
 
 		Assert.AreSequenceEqual([same, direct, nested], collected);
 	}
@@ -141,9 +141,9 @@ public sealed class DocumentTrackerTests
 
 		string documentId = PathOf("Dir", "A.lua");
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, CreateDocument(documentId)));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
 
-		Assert.AreEqual(documentId, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("dIR")))).DocumentId);
+		Assert.AreEqual(documentId, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("dIR")))).DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -153,7 +153,7 @@ public sealed class DocumentTrackerTests
 
 		string documentId = PathOf("dir", "a.lua");
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, CreateDocument(documentId)));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
 
 		Assert.IsEmpty(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("empty"))));
 	}
@@ -167,13 +167,13 @@ public sealed class DocumentTrackerTests
 		string openId = PathOf("Open.lua");
 		string destinationId = PathOf("Dest.lua");
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, CreateDocument(documentId)));
-		fixture.Locked(tracker => tracker.ReserveOpen(openId));
-		fixture.Locked(tracker => tracker.ReserveDestination(destinationId));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
+		fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(openId)));
+		fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(destinationId)));
 
-		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(documentId.ToUpperInvariant(), out _)));
-		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetOpenReservation(openId.ToUpperInvariant(), out _)));
-		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDestinationReservation(destinationId.ToUpperInvariant(), out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(documentId.ToUpperInvariant()), out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetOpenReservation(TestDocumentUris.Of(openId.ToUpperInvariant()), out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDestinationReservation(TestDocumentUris.Of(destinationId.ToUpperInvariant()), out _)));
 	}
 
 	[TestMethod]
@@ -182,17 +182,17 @@ public sealed class DocumentTrackerTests
 		var fixture = new TestHost();
 		string documentId = PathOf("a.lua");
 
-		OpenReservation reservation = fixture.Locked(tracker => tracker.ReserveOpen(documentId));
+		OpenReservation reservation = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(documentId)));
 
-		Assert.IsTrue(fixture.Locked(tracker => tracker.HasOpenOrDestinationReservation(documentId)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.HasOpenOrDestinationReservation(TestDocumentUris.Of(documentId))));
 
 		Assert.IsTrue(
-			fixture.Locked(tracker => tracker.TryGetOpenReservation(documentId, out OpenReservation? found) && ReferenceEquals(found, reservation))
+			fixture.Locked(tracker => tracker.TryGetOpenReservation(TestDocumentUris.Of(documentId), out OpenReservation? found) && ReferenceEquals(found, reservation))
 		);
 
-		fixture.Locked(tracker => tracker.CompleteOpenReservation(documentId, reservation, Opened()));
+		fixture.Locked(tracker => tracker.CompleteOpenReservation(TestDocumentUris.Of(documentId), reservation, Opened()));
 
-		Assert.IsFalse(fixture.Locked(tracker => tracker.HasOpenOrDestinationReservation(documentId)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.HasOpenOrDestinationReservation(TestDocumentUris.Of(documentId))));
 		Assert.AreEqual(DocumentOpenOutcome.Opened, reservation.Completion.Task.Result.Outcome);
 	}
 
@@ -202,16 +202,16 @@ public sealed class DocumentTrackerTests
 		var fixture = new TestHost();
 		string documentId = PathOf("a.lua");
 
-		OpenReservation stale = fixture.Locked(tracker => tracker.ReserveOpen(documentId));
+		OpenReservation stale = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(documentId)));
 
-		fixture.Locked(tracker => tracker.CompleteOpenReservation(documentId, stale, Opened()));
+		fixture.Locked(tracker => tracker.CompleteOpenReservation(TestDocumentUris.Of(documentId), stale, Opened()));
 
-		OpenReservation current = fixture.Locked(tracker => tracker.ReserveOpen(documentId));
+		OpenReservation current = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(documentId)));
 
-		fixture.Locked(tracker => tracker.CompleteOpenReservation(documentId, stale, Opened()));
+		fixture.Locked(tracker => tracker.CompleteOpenReservation(TestDocumentUris.Of(documentId), stale, Opened()));
 
 		Assert.IsTrue(
-			fixture.Locked(tracker => tracker.TryGetOpenReservation(documentId, out OpenReservation? found) && ReferenceEquals(found, current))
+			fixture.Locked(tracker => tracker.TryGetOpenReservation(TestDocumentUris.Of(documentId), out OpenReservation? found) && ReferenceEquals(found, current))
 		);
 
 		Assert.IsFalse(current.Completion.Task.IsCompleted);
@@ -223,19 +223,19 @@ public sealed class DocumentTrackerTests
 		var fixture = new TestHost();
 		string destinationId = PathOf("b.lua");
 
-		DestinationReservation reservation = fixture.Locked(tracker => tracker.ReserveDestination(destinationId));
+		DestinationReservation reservation = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(destinationId)));
 
 		Assert.IsTrue(
 			fixture.Locked(tracker =>
-				tracker.TryGetDestinationReservation(destinationId, out DestinationReservation? found) && ReferenceEquals(found, reservation)
+				tracker.TryGetDestinationReservation(TestDocumentUris.Of(destinationId), out DestinationReservation? found) && ReferenceEquals(found, reservation)
 			)
 		);
 
-		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(destinationId)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(destinationId))));
 
 		fixture.Locked(tracker => tracker.CompleteDestinationReservation(reservation));
 
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(destinationId)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(destinationId))));
 		Assert.IsTrue(reservation.Completion.Task.IsCompletedSuccessfully);
 	}
 
@@ -245,15 +245,15 @@ public sealed class DocumentTrackerTests
 		var fixture = new TestHost();
 		string destinationId = PathOf("b.lua");
 
-		DestinationReservation stale = fixture.Locked(tracker => tracker.ReserveDestination(destinationId));
+		DestinationReservation stale = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(destinationId)));
 
 		fixture.Locked(tracker => tracker.CompleteDestinationReservation(stale));
 
-		DestinationReservation current = fixture.Locked(tracker => tracker.ReserveDestination(destinationId));
+		DestinationReservation current = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(destinationId)));
 
 		fixture.Locked(tracker => tracker.CompleteDestinationReservation(stale));
 
-		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(destinationId)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(destinationId))));
 		Assert.IsFalse(current.Completion.Task.IsCompleted);
 	}
 
@@ -266,14 +266,14 @@ public sealed class DocumentTrackerTests
 		string openId = PathOf("open.lua");
 		string insideDirectoryId = PathOf("moving", "inner", "b.lua");
 
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(freeId)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(freeId))));
 
-		fixture.Locked(tracker => tracker.ReserveOpen(openId));
+		fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(openId)));
 		fixture.Locked(tracker => tracker.BeginDirectoryOperation(CreateDirectoryOperation("moving"), []));
 
-		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(openId)));
-		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(insideDirectoryId)));
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(freeId)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(openId))));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(insideDirectoryId))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(freeId))));
 	}
 
 	[TestMethod]
@@ -295,10 +295,10 @@ public sealed class DocumentTrackerTests
 	{
 		var fixture = new TestHost();
 
-		OpenReservation openInside = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("dir", "a.lua")));
-		DestinationReservation destinationInside = fixture.Locked(tracker => tracker.ReserveDestination(PathOf("dir", "deep", "b.lua")));
-		OpenReservation openOutside = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("dir2", "c.lua")));
-		DestinationReservation destinationOutside = fixture.Locked(tracker => tracker.ReserveDestination(PathOf("elsewhere", "d.lua")));
+		OpenReservation openInside = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("dir", "a.lua"))));
+		DestinationReservation destinationInside = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("dir", "deep", "b.lua"))));
+		OpenReservation openOutside = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("dir2", "c.lua"))));
+		DestinationReservation destinationOutside = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("elsewhere", "d.lua"))));
 
 		var pending = new List<Task>();
 
@@ -330,10 +330,10 @@ public sealed class DocumentTrackerTests
 	{
 		var fixture = new TestHost();
 
-		OpenReservation first = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("a.lua")));
-		OpenReservation second = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("b.lua")));
+		OpenReservation first = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("a.lua"))));
+		OpenReservation second = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("b.lua"))));
 
-		fixture.Locked(tracker => tracker.ReserveDestination(PathOf("c.lua")));
+		fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("c.lua"))));
 
 		Task[] tasks = fixture.Locked(tracker => tracker.GetOpenReservationTasks());
 
@@ -350,16 +350,16 @@ public sealed class DocumentTrackerTests
 		string documentId = PathOf("a.lua");
 		LogicalDocument document = CreateDocument(documentId);
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, document));
-		fixture.Locked(tracker => tracker.ReserveOpen(PathOf("b.lua")));
-		fixture.Locked(tracker => tracker.ReserveDestination(PathOf("c.lua")));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), document));
+		fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("b.lua"))));
+		fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("c.lua"))));
 
 		fixture.Locked(tracker => tracker.ClearAfterDisposal());
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() => document.DiskOperationGate.Wait(0));
-		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(documentId, out _)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(documentId), out _)));
 		Assert.IsEmpty(fixture.Locked(tracker => tracker.GetOpenReservationTasks()));
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(PathOf("c.lua"))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("c.lua")))));
 	}
 
 	[TestMethod]
@@ -370,8 +370,8 @@ public sealed class DocumentTrackerTests
 		string documentId = PathOf("a.lua");
 		LogicalDocument removed = CreateDocument(documentId);
 
-		fixture.Locked(tracker => tracker.AddDocument(documentId, removed));
-		fixture.Locked(tracker => tracker.RemoveDocument(documentId));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), removed));
+		fixture.Locked(tracker => tracker.RemoveDocument(TestDocumentUris.Of(documentId)));
 		fixture.Locked(tracker => tracker.ClearAfterDisposal());
 
 		Assert.IsTrue(removed.DiskOperationGate.Wait(0));
@@ -451,8 +451,8 @@ public sealed class DocumentTrackerTests
 
 		var directory = new DirectoryOperationReservation(PathOf("dir"));
 
-		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("open.lua")));
-		DestinationReservation destination = fixture.Locked(tracker => tracker.ReserveDestination(PathOf("destination.lua")));
+		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("open.lua"))));
+		DestinationReservation destination = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("destination.lua"))));
 		DeleteReservation delete = fixture.Locked(tracker => tracker.ReserveDelete(document));
 
 		fixture.Locked(tracker => tracker.BeginDirectoryOperation(directory, []));
@@ -467,7 +467,7 @@ public sealed class DocumentTrackerTests
 
 		fixture.Locked(tracker =>
 		{
-			tracker.CompleteOpenReservation(PathOf("open.lua"), open, Opened());
+			tracker.CompleteOpenReservation(TestDocumentUris.Of(PathOf("open.lua")), open, Opened());
 			tracker.CompleteDestinationReservation(destination);
 			tracker.CompleteDelete(document);
 			tracker.CompleteDirectoryOperation(directory);

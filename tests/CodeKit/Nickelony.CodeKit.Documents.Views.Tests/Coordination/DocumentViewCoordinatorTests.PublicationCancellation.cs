@@ -18,7 +18,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await cancellation.CancelAsync();
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			cancellation.Token
 		);
 
@@ -26,7 +26,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsEmpty(published.ViewSynchronization.Issues);
 		Assert.IsNull(published.Snapshot);
 		Assert.IsTrue(view.HasPendingEdits);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual(opened.Content, current.Content);
 	}
 
@@ -42,14 +42,14 @@ public sealed partial class DocumentViewCoordinatorTests
 		view.Type("edited");
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			cancellation.Token
 		);
 
 		// The view raised its edits before the cancellation, so the store holds them although the call reports no publication.
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Canceled, published.ViewSynchronization.Outcome);
 		Assert.IsNull(published.Snapshot);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("edited", current.Content);
 	}
 
@@ -81,7 +81,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			await dispatch.WaitForCountAsync(1, deadline.Token);
 
 			Task<DocumentViewCoordinatorPublicationResult> publishing = fixture.Coordinator.PublishPendingEditsAsync(
-				opened.DocumentId,
+				opened.DocumentUri,
 				cancellation.Token
 			);
 
@@ -136,7 +136,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		armed = true;
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			cancellation.Token
 		);
 

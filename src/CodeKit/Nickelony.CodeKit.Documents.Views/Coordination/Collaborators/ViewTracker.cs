@@ -2,11 +2,12 @@ using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Tracks the views attached to documents, by view instance, by view id and by document id, and keeps the attached documents they imply.
+/// Tracks the views attached to documents, by view instance, by view id and by document URI, and keeps the attached documents they imply.
 /// </summary>
 /// <remarks>
 /// The tracker shares the coordinator's lock and its stop gate, and admits a registration under the same critical section that checks for a stop,
@@ -26,14 +27,14 @@ internal sealed class ViewTracker
 	private readonly EventHandler<ApplyRequestedEventArgs> _onApplyRequested;
 
 	private readonly Dictionary<IDocumentView, ViewEntry> _registrations = new(ReferenceEqualityComparer.Instance);
-	private readonly Dictionary<string, List<IDocumentView>> _viewsByDocument;
+	private readonly Dictionary<DocumentUri, List<IDocumentView>> _viewsByDocument;
 	private readonly Dictionary<string, IDocumentView> _viewsByViewId = new(StringComparer.Ordinal);
 	private readonly AttachedDocumentTracker _attachedDocuments;
 
 	/// <param name="owner">The coordinator, named by the exception that rejects a registration after a stop began.</param>
 	/// <param name="syncRoot">The coordinator's lock, which also orders the stop gate.</param>
 	/// <param name="stopGate">The coordinator's stop gate, read under <paramref name="syncRoot"/>.</param>
-	/// <param name="options">The document store options whose path comparison decides whether two document ids name one document.</param>
+	/// <param name="options">The document store options whose identity policy decides whether two document URIs name one document.</param>
 	/// <param name="onApplyRequested">The handler that receives the apply requests of every registered view.</param>
 	internal ViewTracker(
 		object owner,
@@ -47,7 +48,7 @@ internal sealed class ViewTracker
 		_syncRoot = syncRoot;
 		_stopGate = stopGate;
 		_onApplyRequested = onApplyRequested;
-		_viewsByDocument = new Dictionary<string, List<IDocumentView>>(options.PathComparison.Comparer);
+		_viewsByDocument = new Dictionary<DocumentUri, List<IDocumentView>>(options.DocumentIdentity.Comparer);
 		_attachedDocuments = new AttachedDocumentTracker(syncRoot);
 	}
 
@@ -141,7 +142,7 @@ internal sealed class ViewTracker
 
 			var registration = new ViewEntry(
 				viewId,
-				documentId: snapshot.DocumentId,
+				documentUri: snapshot.DocumentUri,
 				documentKey: snapshot.DocumentKey,
 				version: snapshot.Version,
 				persistedVersion: snapshot.PersistedVersion,
@@ -151,7 +152,7 @@ internal sealed class ViewTracker
 			_registrations.Add(view, registration);
 			_viewsByViewId.Add(viewId, view);
 
-			AddToDocument(snapshot.DocumentId, view);
+			AddToDocument(snapshot.DocumentUri, view);
 			_attachedDocuments.Attach(snapshot);
 
 			return RegisterResult.Created(registration);
@@ -220,23 +221,23 @@ internal sealed class ViewTracker
 			return [.. _registrations.Keys];
 	}
 
-	/// <summary>Reads the normalized document id a registered view is attached to.</summary>
+	/// <summary>Reads the document URI a registered view is attached to.</summary>
 	/// <param name="view">The view instance.</param>
-	/// <returns>The document id, or <see langword="null"/> when the view is not registered.</returns>
-	internal string? GetDocumentId(IDocumentView view)
+	/// <returns>The document URI, or <see langword="null"/> when the view is not registered.</returns>
+	internal DocumentUri? GetDocumentUri(IDocumentView view)
 	{
 		lock (_syncRoot)
-			return _registrations.TryGetValue(view, out ViewEntry? registration) ? registration.DocumentId : null;
+			return _registrations.TryGetValue(view, out ViewEntry? registration) ? registration.DocumentUri : null;
 	}
 
 	/// <summary>Returns the views registered to a document, optionally without one of them.</summary>
-	/// <param name="documentId">The normalized document id.</param>
+	/// <param name="documentUri">The document URI.</param>
 	/// <param name="sourceView">The view to leave out, or <see langword="null"/> to return every view of the document.</param>
-	internal IDocumentView[] GetPeers(string documentId, IDocumentView? sourceView)
+	internal IDocumentView[] GetPeers(DocumentUri documentUri, IDocumentView? sourceView)
 	{
 		lock (_syncRoot)
 		{
-			if (!_viewsByDocument.TryGetValue(documentId, out List<IDocumentView>? documentViews))
+			if (!_viewsByDocument.TryGetValue(documentUri, out List<IDocumentView>? documentViews))
 				return [];
 
 			if (sourceView is null)
@@ -261,8 +262,8 @@ internal sealed class ViewTracker
 	/// <summary>Returns the views registered to the document with the given key.</summary>
 	/// <param name="documentKey">The document key.</param>
 	/// <remarks>
-	/// The document key, not the document id, identifies the document: after a rename or save-as vacates an id, a concurrent open at that path
-	/// registers a different document under the same id string, so peer matching by id would rekey the unrelated view.
+	/// The document key, not the document URI, identifies the document: after a rename or save-as vacates a URI, a concurrent open at that path
+	/// registers a different document under the same URI, so peer matching by URI would rekey the unrelated view.
 	/// </remarks>
 	internal IDocumentView[] GetPeersByDocumentKey(DocumentKey documentKey)
 	{
@@ -408,7 +409,7 @@ internal sealed class ViewTracker
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The snapshot the view acknowledged.</param>
 	/// <remarks>
-	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh. The previous document id is read
+	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh. The previous document URI is read
 	/// from the registration itself, so a stale caller-supplied id cannot leave the view in the vacated list or duplicate it in the new one.
 	/// </remarks>
 	internal void UpdateIdentity(IDocumentView view, DocumentSnapshot snapshot)
@@ -418,10 +419,10 @@ internal sealed class ViewTracker
 			if (!_registrations.TryGetValue(view, out ViewEntry? registration))
 				return;
 
-			string oldDocumentId = registration.DocumentId;
+			DocumentUri oldDocumentUri = registration.DocumentUri;
 			DocumentKey oldDocumentKey = registration.DocumentKey;
 
-			registration.DocumentId = snapshot.DocumentId;
+			registration.DocumentUri = snapshot.DocumentUri;
 			registration.DocumentKey = snapshot.DocumentKey;
 			registration.Version = snapshot.Version;
 			registration.PersistedVersion = snapshot.PersistedVersion;
@@ -440,11 +441,11 @@ internal sealed class ViewTracker
 				_attachedDocuments.Observe(snapshot);
 			}
 
-			if (string.Equals(oldDocumentId, snapshot.DocumentId, StringComparison.Ordinal))
+			if (string.Equals(oldDocumentUri.ToString(), snapshot.DocumentUri.ToString(), StringComparison.Ordinal))
 				return;
 
-			RemoveFromDocument(oldDocumentId, view);
-			AddToDocument(snapshot.DocumentId, view);
+			RemoveFromDocument(oldDocumentUri, view);
+			AddToDocument(snapshot.DocumentUri, view);
 		}
 	}
 
@@ -538,32 +539,32 @@ internal sealed class ViewTracker
 			return null;
 
 		_viewsByViewId.Remove(registration.ViewId);
-		RemoveFromDocument(registration.DocumentId, view);
+		RemoveFromDocument(registration.DocumentUri, view);
 		_attachedDocuments.Detach(registration.DocumentKey);
 
 		return registration;
 	}
 
-	private void AddToDocument(string documentId, IDocumentView view)
+	private void AddToDocument(DocumentUri documentUri, IDocumentView view)
 	{
-		if (!_viewsByDocument.TryGetValue(documentId, out List<IDocumentView>? documentViews))
+		if (!_viewsByDocument.TryGetValue(documentUri, out List<IDocumentView>? documentViews))
 		{
 			documentViews = [];
-			_viewsByDocument.Add(documentId, documentViews);
+			_viewsByDocument.Add(documentUri, documentViews);
 		}
 
 		documentViews.Add(view);
 	}
 
-	private void RemoveFromDocument(string documentId, IDocumentView view)
+	private void RemoveFromDocument(DocumentUri documentUri, IDocumentView view)
 	{
-		if (!_viewsByDocument.TryGetValue(documentId, out List<IDocumentView>? documentViews))
+		if (!_viewsByDocument.TryGetValue(documentUri, out List<IDocumentView>? documentViews))
 			return;
 
 		// Removes by identity: Equals is a view member, and the lock must not invoke one.
 		documentViews.RemoveAll(listed => ReferenceEquals(listed, view));
 
 		if (documentViews.Count == 0)
-			_viewsByDocument.Remove(documentId);
+			_viewsByDocument.Remove(documentUri);
 	}
 }

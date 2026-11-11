@@ -70,13 +70,15 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 				continue;
 
 			// Two tabs of one document would share a key, which the controller uses to keep the active item.
-			occurrences.TryGetValue(tab.DocumentId, out int occurrence);
-			occurrences[tab.DocumentId] = occurrence + 1;
+			string key = tab.DocumentUri.ToString();
+
+			occurrences.TryGetValue(key, out int occurrence);
+			occurrences[key] = occurrence + 1;
 
 			items.Add(
-				new QuickPickItem(occurrence == 0 ? tab.DocumentId : $"{tab.DocumentId}#{occurrence}", tab.Title)
+				new QuickPickItem(occurrence == 0 ? key : $"{key}#{occurrence}", tab.Title)
 				{
-					Description = DescribeFolder(tab.DocumentId),
+					Description = tab.DocumentUri.LocalPath is { } filePath ? DescribeFolder(filePath) : null,
 					TrailingText = tab.IsUnsaved ? _options.UnsavedText : null,
 					IconKey = tab.IsUnsaved ? OpenTabDescriptor.UnsavedIconKey : null,
 					Tag = tab,
@@ -98,9 +100,9 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 		return Task.CompletedTask;
 	}
 
-	private string? DescribeFolder(string documentId)
+	private string? DescribeFolder(string filePath)
 	{
-		string folder = Path.GetDirectoryName(documentId) ?? string.Empty;
+		string folder = Path.GetDirectoryName(filePath) ?? string.Empty;
 
 		if (folder.Length == 0)
 			return null;

@@ -8,6 +8,10 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed partial class FileReloadCoordinatorTests
 {
+	private static readonly string s_scripts = Path.GetFullPath(Path.Combine(path1: Path.GetTempPath(), path2: "file-reload-coordinator-tests", path3: "documents", path4: "scripts"));
+
+	private static string Script(string name) => Path.Combine(s_scripts, name);
+
 	private const string ReloadPromptResult = "reload";
 	private const string KeepPromptResult = "keep";
 
@@ -24,12 +28,12 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([string.Empty, "  ", @"documents/scripts/script.txt", @"documents/scripts/script.txt"]);
+		coordinator.QueueFiles([string.Empty, "  ", Script("script.txt"), Script("script.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		// The duplicate queue attempt must not produce a second reload; counting invocations is what
 		// makes this test fail if de-duplication regresses.
-		Assert.AreSequenceEqual([@"documents/scripts/script.txt"], [.. reloadedPaths]);
+		Assert.AreSequenceEqual([Script("script.txt")], [.. reloadedPaths]);
 	}
 
 	[TestMethod]
@@ -38,7 +42,7 @@ public sealed partial class FileReloadCoordinatorTests
 	public async Task QueueFiles_DuplicateComparison_FollowsTheStorePolicy(bool ignoreCase, int expectedReloads)
 	{
 		int reloads = 0;
-		var documents = new TrackingReader(new DocumentStoreOptions { PathComparison = new LocalPathComparisonPolicy(ignoreCase) });
+		var documents = new TrackingReader(new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(ignoreCase) } });
 
 		var coordinator = new FileReloadCoordinator<string>(
 			documents,
@@ -50,7 +54,7 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/script.txt", @"documents/scripts/SCRIPT.TXT"]);
+		coordinator.QueueFiles([Script("script.txt"), Script("SCRIPT.TXT")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(expectedReloads, reloads);
@@ -76,19 +80,19 @@ public sealed partial class FileReloadCoordinatorTests
 			)
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/reloaded.txt", @"documents/scripts/unchanged.txt", @"documents/scripts/failed.txt"]);
+		coordinator.QueueFiles([Script("reloaded.txt"), Script("unchanged.txt"), Script("failed.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		Assert.HasCount(1, failures);
 		Assert.AreEqual(DocumentReloadOutcome.ReadFailed, failures[0].Outcome);
-		Assert.AreEqual(@"documents/scripts/failed.txt", failures[0].RequestedIdentity.DocumentId);
+		Assert.AreEqual(Script("failed.txt"), failures[0].RequestedIdentity.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
 	public async Task ProcessQueuedFilesAsync_AnUntrackedPath_IsDroppedWithoutAReload()
 	{
 		var reloaded = new List<string>();
-		var documents = new TrackingReader(DocumentStoreOptions.Default, untracked: @"documents/scripts/closed.txt");
+		var documents = new TrackingReader(DocumentStoreOptions.Default, untracked: Script("closed.txt"));
 
 		var coordinator = new FileReloadCoordinator<string>(
 			documents,
@@ -100,10 +104,10 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/closed.txt", @"documents/scripts/open.txt"]);
+		coordinator.QueueFiles([Script("closed.txt"), Script("open.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual([@"documents/scripts/open.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("open.txt")], [.. reloaded]);
 		Assert.AreEqual(0, coordinator.PendingFileCount);
 	}
 
@@ -121,7 +125,7 @@ public sealed partial class FileReloadCoordinatorTests
 			{
 				DecideReload = (result, _) =>
 				{
-					promptedDocumentId = result.RequestedIdentity.DocumentId;
+					promptedDocumentId = result.RequestedIdentity.DocumentUri.LocalPath;
 					promptedOutcome = result.Outcome;
 
 					return Task.FromResult(KeepPromptResult);
@@ -155,10 +159,10 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/conflict.txt"]);
+		coordinator.QueueFiles([Script("conflict.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		Assert.AreEqual(@"documents/scripts/conflict.txt", promptedDocumentId);
+		Assert.AreEqual(Script("conflict.txt"), promptedDocumentId);
 		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, promptedOutcome);
 		Assert.AreEqual(KeepPromptResult, forwardedChoice);
 		Assert.IsEmpty(failures);
@@ -173,11 +177,11 @@ public sealed partial class FileReloadCoordinatorTests
 			CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict), failures.Add, (result, _) => null)
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/conflict.txt"]);
+		coordinator.QueueFiles([Script("conflict.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		Assert.HasCount(1, failures);
-		Assert.AreEqual(@"documents/scripts/conflict.txt", failures[0].RequestedIdentity.DocumentId);
+		Assert.AreEqual(Script("conflict.txt"), failures[0].RequestedIdentity.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -207,7 +211,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/conflict.txt"]);
+		coordinator.QueueFiles([Script("conflict.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(0, promptCount);
@@ -228,7 +232,7 @@ public sealed partial class FileReloadCoordinatorTests
 			{
 				if (filePath.EndsWith("one.txt", StringComparison.Ordinal))
 				{
-					coordinator!.QueueFiles([@"documents/scripts/two.txt"]);
+					coordinator!.QueueFiles([Script("two.txt")]);
 					pendingCountSeenInsideThePass = coordinator.PendingFileCount;
 				}
 
@@ -237,12 +241,12 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/one.txt"]);
+		coordinator.QueueFiles([Script("one.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		// The file being reloaded stays counted until it is done, beside the one queued during its reload.
 		Assert.AreEqual(2, pendingCountSeenInsideThePass);
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt", @"documents/scripts/two.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt"), Script("two.txt")], [.. reloaded]);
 		Assert.AreEqual(0, coordinator.PendingFileCount);
 		Assert.IsFalse(coordinator.IsRunning);
 	}
@@ -266,10 +270,10 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/one.txt"]);
+		coordinator.QueueFiles([Script("one.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt", @"documents/scripts/one.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt"), Script("one.txt")], [.. reloaded]);
 	}
 
 	[TestMethod]
@@ -302,17 +306,17 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/one.txt"]);
+		coordinator.QueueFiles([Script("one.txt")]);
 		Task first = coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		coordinator.QueueFiles([@"documents/scripts/two.txt"]);
+		coordinator.QueueFiles([Script("two.txt")]);
 		Task joined = coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		Assert.IsTrue(coordinator.IsRunning);
 		release.SetResult();
 		await Task.WhenAll(first, joined);
 
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt", @"documents/scripts/two.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt"), Script("two.txt")], [.. reloaded]);
 
 		// A host whose hooks need its UI thread starts the pass there; the hooks after the first await may run elsewhere.
 		Assert.AreEqual(callerThread, firstHookThread);
@@ -342,14 +346,14 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/one.txt"]);
+		coordinator.QueueFiles([Script("one.txt")]);
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken));
 
 		fail = false;
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		// One entry per path: the re-queued copy was folded into the entry the failed pass retained.
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt")], [.. reloaded]);
 	}
 
 	[TestMethod]
@@ -369,17 +373,17 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/one.txt", @"documents/scripts/throw.txt", @"documents/scripts/three.txt"]);
+		coordinator.QueueFiles([Script("one.txt"), Script("throw.txt"), Script("three.txt")]);
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken));
 
 		Assert.IsFalse(coordinator.IsRunning);
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt")], [.. reloaded]);
 
 		// The entry whose callback threw and the entries behind it stay queued for the next pass.
 		fail = false;
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt", @"documents/scripts/throw.txt", @"documents/scripts/three.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt"), Script("throw.txt"), Script("three.txt")], [.. reloaded]);
 	}
 
 	[TestMethod]
@@ -404,7 +408,7 @@ public sealed partial class FileReloadCoordinatorTests
 			)
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/conflict.txt"]);
+		coordinator.QueueFiles([Script("conflict.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
 		// The coordinator reports the original conflict; the resolution outcome is not surfaced.
@@ -460,17 +464,17 @@ public sealed partial class FileReloadCoordinatorTests
 			)
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/one.txt", @"documents/scripts/two.txt"]);
+		coordinator.QueueFiles([Script("one.txt"), Script("two.txt")]);
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt")], [.. reloaded]);
 		Assert.IsEmpty(reported);
 
 		// The canceled entry and the entries after it stayed queued for a later pass.
 		outcome = DocumentReloadOutcome.Reloaded;
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt", @"documents/scripts/one.txt", @"documents/scripts/two.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt"), Script("one.txt"), Script("two.txt")], [.. reloaded]);
 	}
 
 	[TestMethod]
@@ -491,15 +495,15 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		coordinator.QueueFiles([@"documents/scripts/one.txt", @"documents/scripts/two.txt"]);
+		coordinator.QueueFiles([Script("one.txt"), Script("two.txt")]);
 		await Assert.ThrowsAsync<OperationCanceledException>(() => coordinator.ProcessQueuedFilesAsync(cancellation.Token));
 
 		Assert.IsFalse(coordinator.IsRunning);
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt")], [.. reloaded]);
 
 		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual([@"documents/scripts/one.txt", @"documents/scripts/two.txt"], [.. reloaded]);
+		Assert.AreSequenceEqual([Script("one.txt"), Script("two.txt")], [.. reloaded]);
 	}
 
 	private static FileReloadCoordinator<string> CreateCoordinator(FileReloadHooks<string> hooks) =>
@@ -529,7 +533,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	private static DocumentReloadResult CreateReloadResult(string filePath, DocumentReloadOutcome outcome) =>
-		new(outcome, new(new DocumentKey(Guid.NewGuid()), filePath, 0), null);
+		new(outcome, new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(filePath), 0), null);
 
 	public required TestContext TestContext { get; set; }
 
@@ -542,9 +546,9 @@ public sealed partial class FileReloadCoordinatorTests
 
 		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => [];
 
-		public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
+		public bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 		{
-			snapshot = filePath is not null && filePath != untracked ? TestSnapshots.Create(filePath, string.Empty) : null;
+			snapshot = documentUri is not null && documentUri.LocalPath != untracked ? TestSnapshots.Create(documentUri, string.Empty) : null;
 			return snapshot is not null;
 		}
 	}

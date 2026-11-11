@@ -100,7 +100,7 @@ internal sealed class RecordingSoakLog
 	{
 		IReadOnlyList<DocumentSnapshot> tracked = documents.GetSnapshotsUnderDirectory(directory);
 
-		foreach (IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentId, StringComparer.OrdinalIgnoreCase))
+		foreach (IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentUri.LocalPath!, StringComparer.OrdinalIgnoreCase))
 		{
 			if (group.Count() > 1)
 				Violate($"{group.Key} is tracked {group.Count()} times.");
@@ -116,13 +116,13 @@ internal sealed class RecordingSoakLog
 		{
 			Observe(snapshot);
 
-			if (!documents.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? byPath) || byPath.DocumentKey != snapshot.DocumentKey)
+			if (!documents.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? byPath) || byPath.DocumentKey != snapshot.DocumentKey)
 			{
 				Violate($"{snapshot.DisplayPath} is listed under its directory but not reachable by its path.");
 				continue;
 			}
 
-			bool fileExists = File.Exists(snapshot.DocumentId);
+			bool fileExists = File.Exists(snapshot.DocumentUri.LocalPath!);
 
 			if (snapshot.ExistsOnDisk != fileExists)
 			{
@@ -130,7 +130,7 @@ internal sealed class RecordingSoakLog
 					$"{snapshot.DisplayPath} is tracked as {(snapshot.ExistsOnDisk ? "persisted" : "unpersisted")} but its file {(fileExists ? "exists" : "is missing")}."
 				);
 			}
-			else if (fileExists && !snapshot.IsDirty && File.ReadAllText(snapshot.DocumentId) != snapshot.Content)
+			else if (fileExists && !snapshot.IsDirty && File.ReadAllText(snapshot.DocumentUri.LocalPath!) != snapshot.Content)
 			{
 				Violate($"{snapshot.DisplayPath} is clean but differs from its file.");
 			}

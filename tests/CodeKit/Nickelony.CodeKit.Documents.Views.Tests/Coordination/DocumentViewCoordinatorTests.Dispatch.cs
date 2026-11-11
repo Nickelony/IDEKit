@@ -14,7 +14,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "edited", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "edited", snapshot.FileFormat)
 		);
 
 		Assert.IsNotNull(replaced.StoreResult);
@@ -49,12 +49,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		// on the raising thread and the acknowledgment runs on the pump; awaiting the view's next
 		// refresh observes the acknowledgment instead of racing it.
 		fixture.View.RaiseApply(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "edited", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "edited", snapshot.FileFormat)
 		);
 
 		await refreshed.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("edited", current!.Content);
 		Assert.AreEqual("edited", fixture.View.Text);
 		Assert.AreEqual(fixture.PumpThreadId, fixture.View.LastRefreshThreadId, "The apply acknowledgment runs on the pump thread.");
@@ -87,10 +87,10 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsNull(fixture.View.ApplyUnsubscribeThreadId, "The throwing accessor did not complete.");
 
 		fixture.View.RaiseApply(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "ignored", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "ignored", snapshot.FileFormat)
 		);
 
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("initial", current!.Content);
 	}
 
@@ -122,7 +122,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// operation (the store mutation itself already ran on the caller's context).
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
 			fixture.Coordinator.ReplaceAsync(
-				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "edited", snapshot.FileFormat)
+				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "edited", snapshot.FileFormat)
 			)
 		);
 	}
@@ -159,19 +159,19 @@ public sealed partial class DocumentViewCoordinatorTests
 			fixture.View.OnRefresh = null;
 
 			fixture.View.RaiseApply(
-				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "nested publish", snapshot.FileFormat)
+				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "nested publish", snapshot.FileFormat)
 			);
 		};
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "outer edit", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "outer edit", snapshot.FileFormat)
 		);
 
 		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, replaced.ViewSynchronization.Outcome);
 		Assert.AreEqual("outer edit", fixture.View.Text);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("outer edit", current!.Content, "The nested stale publish must not overwrite the outer edit.");
 		Assert.AreEqual(refreshBefore + 2, fixture.View.RefreshCount, "The outer refresh and the nested acknowledgment each refreshed the view.");
 	}

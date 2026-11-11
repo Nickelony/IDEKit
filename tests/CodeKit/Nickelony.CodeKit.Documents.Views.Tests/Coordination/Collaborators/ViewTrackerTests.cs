@@ -21,7 +21,7 @@ public sealed class ViewTrackerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
 				onApplyRequested: static (_, _) => { }
 			);
 		}
@@ -33,7 +33,7 @@ public sealed class ViewTrackerTests
 		internal ViewTracker Tracker { get; }
 
 		internal static DocumentSnapshot Snapshot(string documentId, long version = 1, DocumentKey? key = null) =>
-			TestSnapshots.Create(documentId, content: "content", version, documentKey: key);
+			TestSnapshots.Create(document: documentId, content: "content", version, documentKey: key);
 
 		internal ViewEntry Register(IDocumentView view, DocumentSnapshot snapshot)
 		{
@@ -57,8 +57,8 @@ public sealed class ViewTrackerTests
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
 		Assert.IsTrue(fixture.Tracker.Contains(view));
-		Assert.AreEqual("doc", fixture.Tracker.GetDocumentId(view));
-		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers("doc", sourceView: null));
+		Assert.AreSame(TestDocumentUris.Of("doc"), fixture.Tracker.GetDocumentUri(view));
+		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers(TestDocumentUris.Of("doc"), sourceView: null));
 		Assert.AreEqual(ViewTracker.Claim.ViewRegistered, fixture.Tracker.FindClaim(view, "a"));
 	}
 
@@ -168,8 +168,8 @@ public sealed class ViewTrackerTests
 
 		Assert.HasCount(2, drained);
 		Assert.IsEmpty(fixture.Tracker.GetRegisteredViews());
-		Assert.IsEmpty(fixture.Tracker.GetPeers("doc-one", sourceView: null));
-		Assert.IsEmpty(fixture.Tracker.GetPeers("doc-two", sourceView: null));
+		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("doc-one"), sourceView: null));
+		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("doc-two"), sourceView: null));
 		Assert.AreEqual(ViewTracker.Claim.None, fixture.Tracker.FindClaim(first, "a"));
 		Assert.AreEqual(ViewTracker.Claim.None, fixture.Tracker.FindClaim(second, "b"));
 	}
@@ -244,7 +244,7 @@ public sealed class ViewTrackerTests
 		Assert.AreSame(registration, fixture.Tracker.Remove(view));
 		Assert.IsNull(fixture.Tracker.Remove(view));
 		Assert.IsFalse(fixture.Tracker.Contains(view));
-		Assert.IsEmpty(fixture.Tracker.GetPeers("doc", sourceView: null));
+		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("doc"), sourceView: null));
 		Assert.AreEqual(ViewTracker.Claim.None, fixture.Tracker.FindClaim(view, "a"));
 	}
 
@@ -276,8 +276,8 @@ public sealed class ViewTrackerTests
 		fixture.Register(source, TestHost.Snapshot("doc"));
 		fixture.Register(peer, TestHost.Snapshot("doc"));
 
-		Assert.AreSequenceEqual([peer], fixture.Tracker.GetPeers("doc", source));
-		Assert.HasCount(2, fixture.Tracker.GetPeers("doc", sourceView: null));
+		Assert.AreSequenceEqual([peer], fixture.Tracker.GetPeers(TestDocumentUris.Of("doc"), source));
+		Assert.HasCount(2, fixture.Tracker.GetPeers(TestDocumentUris.Of("doc"), sourceView: null));
 	}
 
 	[TestMethod]
@@ -294,10 +294,10 @@ public sealed class ViewTrackerTests
 
 		fixture.Tracker.UpdateIdentity(view, renamed);
 
-		Assert.IsEmpty(fixture.Tracker.GetPeers("old", sourceView: null));
-		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers("new", sourceView: null));
+		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("old"), sourceView: null));
+		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers(TestDocumentUris.Of("new"), sourceView: null));
 		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeersByDocumentKey(renamed.DocumentKey));
-		Assert.AreEqual("new", fixture.Tracker.GetDocumentId(view));
+		Assert.AreSame(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(view));
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
 		Assert.IsFalse(fixture.Tracker.IsBehind(view, TestHost.Snapshot("doc", version: 5)));
 	}
@@ -312,7 +312,7 @@ public sealed class ViewTrackerTests
 		fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("new", version: 5));
 
 		Assert.AreSequenceEqual(["Opened old", "Closed old", "Opened new"], TakeChanges(fixture.Tracker));
-		Assert.AreSequenceEqual(["new"], AttachedIds(fixture.Tracker));
+		Assert.AreSequenceEqual([TestDocumentUris.Of("new")], AttachedIds(fixture.Tracker));
 	}
 
 	[TestMethod]
@@ -327,7 +327,7 @@ public sealed class ViewTrackerTests
 		fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("new", version: 5, key: opened.DocumentKey));
 
 		Assert.AreSequenceEqual(["Opened old", "Renamed new from old"], TakeChanges(fixture.Tracker));
-		Assert.AreSequenceEqual(["new"], AttachedIds(fixture.Tracker));
+		Assert.AreSequenceEqual([TestDocumentUris.Of("new")], AttachedIds(fixture.Tracker));
 	}
 
 	[TestMethod]
@@ -428,7 +428,7 @@ public sealed class ViewTrackerTests
 		fixture.Register(new FakeDocumentView("b"), snapshot);
 
 		Assert.AreSequenceEqual(["Opened doc"], TakeChanges(fixture.Tracker));
-		Assert.AreSequenceEqual(["doc"], AttachedIds(fixture.Tracker));
+		Assert.AreSequenceEqual([TestDocumentUris.Of("doc")], AttachedIds(fixture.Tracker));
 	}
 
 	[TestMethod]
@@ -463,12 +463,12 @@ public sealed class ViewTrackerTests
 
 		fixture.Register(new FakeDocumentView("a"), snapshot);
 
-		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(documentId: "doc", content: "two", version: 2, documentKey: snapshot.DocumentKey));
-		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(documentId: "doc", content: "two", version: 3, documentKey: snapshot.DocumentKey));
-		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(documentId: "moved", content: "two", version: 4, documentKey: snapshot.DocumentKey));
+		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(document: "doc", content: "two", version: 2, documentKey: snapshot.DocumentKey));
+		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(document: "doc", content: "two", version: 3, documentKey: snapshot.DocumentKey));
+		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(document: "moved", content: "two", version: 4, documentKey: snapshot.DocumentKey));
 
 		Assert.AreSequenceEqual(["Opened doc", "ContentChanged doc", "Renamed moved from doc"], TakeChanges(fixture.Tracker));
-		Assert.AreSequenceEqual(["moved"], AttachedIds(fixture.Tracker));
+		Assert.AreSequenceEqual([TestDocumentUris.Of("moved")], AttachedIds(fixture.Tracker));
 	}
 
 	[TestMethod]
@@ -494,11 +494,11 @@ public sealed class ViewTrackerTests
 		_ = TakeChanges(fixture.Tracker);
 
 		// An operation that finished late carries an older snapshot, which must not move the document back to its older text or id.
-		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(documentId: "old", content: "zero", version: 1, documentKey: snapshot.DocumentKey));
-		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(documentId: "doc", content: "other", version: 2, documentKey: snapshot.DocumentKey));
+		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(document: "old", content: "zero", version: 1, documentKey: snapshot.DocumentKey));
+		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(document: "doc", content: "other", version: 2, documentKey: snapshot.DocumentKey));
 
 		Assert.IsEmpty(TakeChanges(fixture.Tracker));
-		Assert.AreSequenceEqual(["doc"], AttachedIds(fixture.Tracker));
+		Assert.AreSequenceEqual([TestDocumentUris.Of("doc")], AttachedIds(fixture.Tracker));
 	}
 
 	[TestMethod]
@@ -536,7 +536,7 @@ public sealed class ViewTrackerTests
 		_ = TakeChanges(fixture.Tracker);
 
 		fixture.Tracker.ObserveWrite(
-			TestSnapshots.Create(documentId: "doc", content: "two", version: 2, documentKey: opened.DocumentKey),
+			TestSnapshots.Create(document: "doc", content: "two", version: 2, documentKey: opened.DocumentKey),
 			forcedWrite: false
 		);
 
@@ -618,7 +618,7 @@ public sealed class ViewTrackerTests
 		_ = TakeChanges(fixture.Tracker);
 
 		fixture.Tracker.ObserveWrite(
-			TestSnapshots.Create(documentId: "doc", content: "one", version: 2, documentKey: current.DocumentKey) with
+			TestSnapshots.Create(document: "doc", content: "one", version: 2, documentKey: current.DocumentKey) with
 			{
 				PersistedVersion = 2,
 			},
@@ -656,7 +656,10 @@ public sealed class ViewTrackerTests
 		Assert.IsEmpty(AttachedIds(fixture.Tracker));
 	}
 
-	private static string[] AttachedIds(ViewTracker tracker) => [.. tracker.GetAttachedDocuments().Select(snapshot => snapshot.DocumentId)];
+	// The fixtures name a document by a bare name, which is the name of its untitled URI.
+	private static string NameOf(DocumentUri documentUri) => documentUri.ToString()["untitled:".Length..];
+
+	private static DocumentUri[] AttachedIds(ViewTracker tracker) => [.. tracker.GetAttachedDocuments().Select(snapshot => snapshot.DocumentUri)];
 
 	private static List<string> TakeChanges(ViewTracker tracker)
 	{
@@ -665,9 +668,9 @@ public sealed class ViewTrackerTests
 		while (tracker.TryTakeChange(out AttachedDocumentChangedEventArgs? change))
 		{
 			changes.Add(
-				change.OldDocumentId is null
-					? $"{change.Kind} {change.Snapshot.DocumentId}"
-					: $"{change.Kind} {change.Snapshot.DocumentId} from {change.OldDocumentId}"
+				change.OldDocumentUri is null
+					? $"{change.Kind} {NameOf(change.Snapshot.DocumentUri)}"
+					: $"{change.Kind} {NameOf(change.Snapshot.DocumentUri)} from {NameOf(change.OldDocumentUri!)}"
 			);
 		}
 

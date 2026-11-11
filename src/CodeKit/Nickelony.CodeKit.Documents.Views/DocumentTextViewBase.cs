@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
@@ -73,7 +74,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// </remarks>
 	public event EventHandler? ConflictChanged;
 
-	/// <summary>Raised after an identity change gave the document another <see cref="DocumentId"/>, so the host can follow the rename.</summary>
+	/// <summary>Raised after an identity change gave the document another <see cref="DocumentUri"/>, so the host can follow the rename.</summary>
 	/// <remarks>
 	/// The view raises it inside the coordinator's acknowledgment, so a handler that attaches or detaches views posts that work.
 	/// </remarks>
@@ -99,8 +100,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// </remarks>
 	public bool HasConflict => _conflictBaseText is not null;
 
-	/// <summary>The id of the document the view shows, or <see langword="null"/> while the view is detached.</summary>
-	public string? DocumentId => _synchronized?.DocumentId;
+	/// <summary>The URI of the document the view shows, or <see langword="null"/> while the view is detached.</summary>
+	public DocumentUri? DocumentUri => _synchronized?.DocumentUri;
 
 	/// <summary>Indicates whether the editor text differs from the file, typed or published.</summary>
 	public bool IsDirty => HasPendingEdits || _synchronized?.IsDirty == true;
@@ -180,7 +181,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			);
 		}
 
-		string? oldDocumentId = DocumentId;
+		DocumentUri? oldDocumentUri = DocumentUri;
 
 		Exception? failure = HasPendingEdits || HasConflict ? FollowAnotherWriter(change.Snapshot, publishes: false) : Adopt(change.Snapshot);
 
@@ -192,7 +193,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			);
 		}
 
-		if (!string.Equals(oldDocumentId, DocumentId, StringComparison.Ordinal))
+		if (!string.Equals(oldDocumentUri?.ToString(), DocumentUri?.ToString(), StringComparison.Ordinal))
 			DocumentRenamed?.Invoke(this, EventArgs.Empty);
 
 		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);

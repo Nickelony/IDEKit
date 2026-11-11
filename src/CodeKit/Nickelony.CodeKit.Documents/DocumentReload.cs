@@ -5,7 +5,7 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests that a document be reloaded from disk.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="Encoding">
 /// The encoding to decode the file's bytes with, or <see langword="null"/> to decode them with the candidates that the document currently has.
 /// </param>
@@ -53,7 +53,7 @@ public enum DocumentReloadOutcome
 
 /// <summary>Contains the outcome of reloading a document.</summary>
 /// <param name="Outcome">The reload outcome.</param>
-/// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
+/// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> only when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">The stamp obtained during the operation, when available.</param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>

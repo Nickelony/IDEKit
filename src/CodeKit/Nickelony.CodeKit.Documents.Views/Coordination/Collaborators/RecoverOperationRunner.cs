@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult;
 using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 
@@ -34,7 +35,7 @@ internal sealed class RecoverOperationRunner
 		// refresh retries the failed synchronization. Pending edits, conflicts, and a state probe
 		// that throws still block the commit.
 		return RunRecoveryAsync(
-			documentId: request.Identity.DocumentId,
+			documentUri: request.Identity.DocumentUri,
 			executeStoreAsync: () => _store.CommitAsync(request, cancellationToken),
 			getRefreshSnapshot: result => result.Outcome == DocumentCommitOutcome.Committed ? result.Snapshot : null,
 			getFileWrite: _ => FileWriteKind.Possible
@@ -51,7 +52,7 @@ internal sealed class RecoverOperationRunner
 		// only outstanding state is a prior synchronization failure does not block: the reload
 		// retries the failed synchronization.
 		return RunRecoveryAsync(
-			documentId: request.Identity.DocumentId,
+			documentUri: request.Identity.DocumentUri,
 			executeStoreAsync: () => _store.ReloadAsync(request, cancellationToken),
 			getRefreshSnapshot: result => result.Outcome == DocumentReloadOutcome.Reloaded ? result.Snapshot : null,
 			getFileWrite: _ => FileWriteKind.None
@@ -67,7 +68,7 @@ internal sealed class RecoverOperationRunner
 		// resolution. A prior synchronization failure does not block; the post-resolution refresh
 		// retries it.
 		return RunRecoveryAsync(
-			documentId: request.Identity.DocumentId,
+			documentUri: request.Identity.DocumentUri,
 			executeStoreAsync: () => _store.ResolveExternalConflictAsync(request, cancellationToken),
 
 			getRefreshSnapshot: result =>
@@ -99,7 +100,7 @@ internal sealed class RecoverOperationRunner
 	// the report is composed from the current view state instead of claiming a clean result. An operation that wrote the
 	// logical text also queues the save of the attached document.
 	private Task<DocumentViewCoordinatorDocumentResult<TStoreResult>> RunRecoveryAsync<TStoreResult>(
-		string documentId,
+		DocumentUri documentUri,
 		Func<Task<TStoreResult>> executeStoreAsync,
 		Func<TStoreResult, DocumentSnapshot?> getRefreshSnapshot,
 		Func<TStoreResult, FileWriteKind> getFileWrite
@@ -109,11 +110,11 @@ internal sealed class RecoverOperationRunner
 		return _operations.RunAsync(async () =>
 		{
 			IReadOnlyList<DocumentViewSynchronizationIssue>? blockingIssues = await _synchronizer
-				.GetBlockingIssuesAsync(documentId, includeUnsynchronizedState: false)
+				.GetBlockingIssuesAsync(documentUri, includeUnsynchronizedState: false)
 				.ConfigureAwait(false);
 
 			if (blockingIssues is not null)
-				return DocumentViewCoordinatorDocumentResult<TStoreResult>.Blocked(GetCurrentSnapshot(documentId), Blocked(blockingIssues));
+				return DocumentViewCoordinatorDocumentResult<TStoreResult>.Blocked(GetCurrentSnapshot(documentUri), Blocked(blockingIssues));
 
 			TStoreResult result = await executeStoreAsync().ConfigureAwait(false);
 			DocumentSnapshot? refreshSnapshot = getRefreshSnapshot(result);
@@ -126,13 +127,13 @@ internal sealed class RecoverOperationRunner
 				_views.ObserveWrite(refreshSnapshot, forcedWrite: write == FileWriteKind.Certain);
 
 			IReadOnlyList<DocumentViewSynchronizationIssue> unsynchronizedIssues = refreshSnapshot is { } snapshot
-				? await _synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(documentId, snapshot).ConfigureAwait(false)
-				: await _synchronizer.CollectUnsynchronizedIssuesAsync(documentId).ConfigureAwait(false);
+				? await _synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(documentUri, snapshot).ConfigureAwait(false)
+				: await _synchronizer.CollectUnsynchronizedIssuesAsync(documentUri).ConfigureAwait(false);
 
 			return DocumentViewCoordinatorDocumentResult<TStoreResult>.FromStore(result, ComposeSynchronization(unsynchronizedIssues));
 		});
 	}
 
-	private DocumentSnapshot? GetCurrentSnapshot(string documentId) =>
-		_store.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) ? snapshot : null;
+	private DocumentSnapshot? GetCurrentSnapshot(DocumentUri documentUri) =>
+		_store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) ? snapshot : null;
 }

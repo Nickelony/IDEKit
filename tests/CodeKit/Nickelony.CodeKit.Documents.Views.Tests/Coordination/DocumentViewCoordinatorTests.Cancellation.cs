@@ -172,7 +172,7 @@ public sealed partial class DocumentViewCoordinatorTests
 				"PublishPendingEditsAsync",
 
 				async (host, _) =>
-					(await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, canceled)).ViewSynchronization.Outcome
+					(await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), canceled)).ViewSynchronization.Outcome
 					== DocumentViewSynchronizationOutcome.Canceled
 			),
 		};

@@ -50,8 +50,8 @@ public sealed class DirectoryOperationRunnerTests
 		{
 			foreach (LogicalDocument document in documents)
 			{
-				Assert.AreEqual(1, document.DiskOperationGate.CurrentCount, document.DocumentId);
-				Assert.IsFalse(Locked(tracker => tracker.IsDeleteActive(document)), document.DocumentId);
+				Assert.AreEqual(1, document.DiskOperationGate.CurrentCount, document.DocumentUri.LocalPath!);
+				Assert.IsFalse(Locked(tracker => tracker.IsDeleteActive(document)), document.DocumentUri.ToString());
 			}
 
 			Assert.IsNull(Locked(tracker => tracker.FindDirectoryOperationUnder(directory)));
@@ -83,20 +83,20 @@ public sealed class DirectoryOperationRunnerTests
 		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
-		Assert.AreSequenceEqual([PathOf("dest", "a.txt"), PathOf("dest", "sub", "b.txt")], result.Snapshots.Select(snapshot => snapshot.DocumentId));
-		Assert.AreEqual(PathOf("dest", "a.txt"), first.DocumentId);
-		Assert.AreEqual(PathOf("dest", "sub", "b.txt"), nested.DocumentId);
-		Assert.AreEqual(PathOf("srcother", "c.txt"), sibling.DocumentId);
+		Assert.AreSequenceEqual([PathOf("dest", "a.txt"), PathOf("dest", "sub", "b.txt")], result.Snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath));
+		Assert.AreEqual(PathOf("dest", "a.txt"), first.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("dest", "sub", "b.txt"), nested.DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("srcother", "c.txt"), sibling.DocumentUri.LocalPath);
 		Assert.AreEqual(1, first.Version);
 		Assert.AreEqual(0, sibling.Version);
 
 		Assert.IsTrue(
 			fixture.Locked(tracker =>
-				tracker.TryGetDocument(PathOf("dest", "a.txt"), out LogicalDocument? tracked) && ReferenceEquals(tracked, first)
+				tracker.TryGetDocument(TestDocumentUris.Of(PathOf("dest", "a.txt")), out LogicalDocument? tracked) && ReferenceEquals(tracked, first)
 			)
 		);
 
-		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(PathOf("src", "a.txt"), out _)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("src", "a.txt")), out _)));
 
 		fixture.AssertReleased(PathOf("src"), first, nested, sibling);
 	}
@@ -169,7 +169,7 @@ public sealed class DirectoryOperationRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.NoChange, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 
 		fixture.AssertReleased(PathOf("src"), document);
@@ -208,7 +208,7 @@ public sealed class DirectoryOperationRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsFalse(reservationPublished);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 
@@ -244,7 +244,7 @@ public sealed class DirectoryOperationRunnerTests
 		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
-		Assert.AreEqual(moving.DocumentId, result.Snapshots.Single().DocumentId);
+		Assert.AreEqual(moving.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 
 		fixture.AssertReleased(PathOf("src"), moving, occupant);
@@ -287,7 +287,7 @@ public sealed class DirectoryOperationRunnerTests
 		var fixture = new TestHost();
 		LogicalDocument moving = fixture.Add("src", "a.txt");
 
-		fixture.Locked(tracker => tracker.ReserveDestination(PathOf("dest", "a.txt")));
+		fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of(PathOf("dest", "a.txt"))));
 
 		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
@@ -305,7 +305,7 @@ public sealed class DirectoryOperationRunnerTests
 		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "src", Path.Combine("src", "inner")).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
-		Assert.AreEqual(PathOf("src", "inner", "a.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("src", "inner", "a.txt"), document.DocumentUri.LocalPath);
 
 		fixture.AssertReleased(PathOf("src"), document);
 	}
@@ -327,7 +327,7 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.AreEqual(0, second.DiskOperationGate.CurrentCount);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src"))));
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(PathOf("dest", "a.txt"))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "a.txt")))));
 	}
 
 	[TestMethod]
@@ -338,14 +338,14 @@ public sealed class DirectoryOperationRunnerTests
 		LogicalDocument first = fixture.AddStamped(StampOf("tracked"), "src", "a.txt");
 		LogicalDocument second = fixture.AddStamped(StampOf("tracked"), "src", "b.txt");
 
-		fixture.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == second.DocumentId ? StampOf("changed") : StampOf("tracked"));
+		fixture.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == second.DocumentUri.LocalPath ? StampOf("changed") : StampOf("tracked"));
 
 		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ExternalFileConflict, result.Failure?.Code);
 		Assert.IsNotNull(result.Failure);
-		Assert.Contains(second.DocumentId, result.Failure.Message);
+		Assert.Contains(second.FilePath, result.Failure.Message);
 		Assert.DoesNotContain("MoveDirectory", string.Join(' ', fixture.FileSystem.Calls));
 
 		fixture.AssertReleased(PathOf("src"), first, second);
@@ -372,7 +372,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		Assert.AreEqual(expected, result.Outcome);
 		Assert.AreSame(failure, result.Failure);
-		Assert.AreEqual(PathOf("src", "a.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("src", "a.txt"), document.DocumentUri.LocalPath);
 		Assert.AreEqual(0, document.Version);
 
 		fixture.AssertReleased(PathOf("src"), document);
@@ -385,7 +385,7 @@ public sealed class DirectoryOperationRunnerTests
 		LogicalDocument document = fixture.AddStamped(StampOf("tracked"), "src", "a.txt");
 
 		fixture.FileSystem.OnCaptureStamp = (path, _) =>
-			path == document.DocumentId ? Task.FromResult(StampOf("tracked")) : throw new IOException("The destination is unreadable.");
+			path == document.DocumentUri.LocalPath ? Task.FromResult(StampOf("tracked")) : throw new IOException("The destination is unreadable.");
 
 		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
@@ -461,7 +461,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual("The setup failed.", result.Failure?.Message);
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(PathOf("dest", "a.txt"))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "a.txt")))));
 
 		fixture.AssertReleased(PathOf("src"), first, second);
 	}
@@ -484,7 +484,7 @@ public sealed class DirectoryOperationRunnerTests
 		var fixture = new TestHost();
 
 		LogicalDocument document = fixture.Add("src", "a.txt");
-		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("src", "new.txt")));
+		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("src", "new.txt"))));
 
 		Task<DocumentDirectoryRenameResult> rename = RenameAsync(fixture, "src", "dest");
 
@@ -494,7 +494,7 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.DoesNotContain("MoveDirectory", string.Join(' ', fixture.FileSystem.Calls));
 
 		fixture.Locked(tracker =>
-			tracker.CompleteOpenReservation(PathOf("src", "new.txt"), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
+			tracker.CompleteOpenReservation(TestDocumentUris.Of(PathOf("src", "new.txt")), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
 		);
 
 		DocumentDirectoryRenameResult result = await rename.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -533,7 +533,7 @@ public sealed class DirectoryOperationRunnerTests
 		fixture.FileSystem.OnMoveDirectory = (_, _, _) =>
 		{
 			sourceReserved = fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src", "a.txt")) is not null);
-			destinationReserved = fixture.Locked(tracker => tracker.IsDestinationUnavailable(PathOf("dest", "a.txt")));
+			destinationReserved = fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "a.txt"))));
 
 			return Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved));
 		};
@@ -542,7 +542,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		Assert.IsTrue(sourceReserved);
 		Assert.IsTrue(destinationReserved);
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(PathOf("dest", "a.txt"))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "a.txt")))));
 	}
 
 	[TestMethod]
@@ -555,7 +555,7 @@ public sealed class DirectoryOperationRunnerTests
 		DocumentDirectoryRenameResult result = await RenameAsync(fixture, "src", "SRC").ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
-		Assert.AreEqual(PathOf("SRC", "a.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("SRC", "a.txt"), document.DocumentUri.LocalPath);
 		Assert.Contains($"MoveDirectory:{PathOf("src")}", fixture.FileSystem.Calls);
 
 		fixture.AssertReleased(PathOf("src"), document);
@@ -570,7 +570,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		LogicalDocument document = fixture.Add("src", "a.txt");
 
-		fixture.Locked(tracker => tracker.ReserveOpen(PathOf("src", "new.txt")));
+		fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("src", "new.txt"))));
 
 		Task<DocumentDirectoryRenameResult> rename = fixture.Runner.RenameAsync(
 			new DocumentDirectoryRenameRequest(PathOf("src"), PathOf("dest")),
@@ -582,7 +582,7 @@ public sealed class DirectoryOperationRunnerTests
 		DocumentDirectoryRenameResult result = await rename.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src"))));
 	}
@@ -602,7 +602,7 @@ public sealed class DirectoryOperationRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 
 		fixture.AssertReleased(PathOf("src"), document);
@@ -640,8 +640,8 @@ public sealed class DirectoryOperationRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
-		Assert.AreEqual(PathOf("src", "a.txt"), document.DocumentId);
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
+		Assert.AreEqual(PathOf("src", "a.txt"), document.DocumentUri.LocalPath);
 
 		fixture.AssertReleased(PathOf("src"), document);
 	}
@@ -672,7 +672,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		// The tree already moved, so Canceled would leave the documents at paths that are gone.
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
-		Assert.AreEqual(PathOf("dest", "a.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("dest", "a.txt"), document.DocumentUri.LocalPath);
 		Assert.AreEqual(StampOf("tracked"), document.OnDiskStamp);
 
 		fixture.AssertReleased(PathOf("src"), document);
@@ -694,7 +694,7 @@ public sealed class DirectoryOperationRunnerTests
 		await Assert.ThrowsExactlyAsync<SemaphoreFullException>(() => RenameAsync(fixture, "src", "dest")).ConfigureAwait(false);
 
 		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src"))));
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(PathOf("dest", "a.txt"))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "a.txt")))));
 		Assert.IsEmpty(fixture.Stop());
 	}
 
@@ -714,7 +714,7 @@ public sealed class DirectoryOperationRunnerTests
 			gatesHeld = first.DiskOperationGate.CurrentCount == 0 && second.DiskOperationGate.CurrentCount == 0;
 
 			destinationReserved = fixture.Locked(tracker =>
-				tracker.IsDestinationUnavailable(PathOf("dest", "a.txt")) || tracker.IsDestinationUnavailable(PathOf("dest", "b.txt"))
+				tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "a.txt"))) || tracker.IsDestinationUnavailable(TestDocumentUris.Of(PathOf("dest", "b.txt")))
 			);
 		};
 
@@ -731,14 +731,14 @@ public sealed class DirectoryOperationRunnerTests
 		var fixture = new TestHost();
 
 		LogicalDocument document = fixture.Add("src", "a.txt");
-		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("src", "new.txt")));
+		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("src", "new.txt"))));
 
 		Task<DocumentDirectoryRenameResult> rename = RenameAsync(fixture, "src", "dest");
 
 		fixture.Stop();
 
 		fixture.Locked(tracker =>
-			tracker.CompleteOpenReservation(PathOf("src", "new.txt"), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
+			tracker.CompleteOpenReservation(TestDocumentUris.Of(PathOf("src", "new.txt")), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
 		);
 
 		DocumentDirectoryRenameResult result = await rename.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -746,7 +746,7 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
 		Assert.IsEmpty(result.Snapshots);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
-		Assert.AreEqual(PathOf("src", "a.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("src", "a.txt"), document.DocumentUri.LocalPath);
 		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src"))));
 	}
 
@@ -762,12 +762,12 @@ public sealed class DirectoryOperationRunnerTests
 		DocumentDirectoryDeleteResult result = await DeleteAsync(fixture, "src").ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
-		Assert.AreSequenceEqual([first.DocumentId, nested.DocumentId], result.Snapshots.Select(snapshot => snapshot.DocumentId));
-		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(first.DocumentId, out _)));
-		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(nested.DocumentId, out _)));
-		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(sibling.DocumentId, out _)));
+		Assert.AreSequenceEqual([first.FilePath, nested.FilePath], result.Snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(first.DocumentUri, out _)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(nested.DocumentUri, out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(sibling.DocumentUri, out _)));
 
-		string[] expectedCalls = [$"Capture:{first.DocumentId}", $"Capture:{nested.DocumentId}", $"DeleteDirectory:{PathOf("src")}"];
+		string[] expectedCalls = [$"Capture:{first.FilePath}", $"Capture:{nested.FilePath}", $"DeleteDirectory:{PathOf("src")}"];
 
 		Assert.AreSequenceEqual(expectedCalls, fixture.FileSystem.Calls);
 
@@ -806,7 +806,7 @@ public sealed class DirectoryOperationRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsFalse(reservationPublished);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 	}
@@ -936,7 +936,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsNotNull(result.Failure);
-		Assert.Contains(document.DocumentId, result.Failure.Message);
+		Assert.Contains(document.FilePath, result.Failure.Message);
 		Assert.DoesNotContain("DeleteDirectory", string.Join(' ', fixture.FileSystem.Calls));
 
 		fixture.AssertReleased(PathOf("src"), document);
@@ -961,7 +961,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		Assert.AreEqual(expected, result.Outcome);
 		Assert.AreSame(failure, result.Failure);
-		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentId, out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentUri, out _)));
 
 		fixture.AssertReleased(PathOf("src"), document);
 	}
@@ -1019,7 +1019,7 @@ public sealed class DirectoryOperationRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 
 		fixture.AssertReleased(PathOf("src"), document);
@@ -1057,8 +1057,8 @@ public sealed class DirectoryOperationRunnerTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(document.DocumentId, result.Snapshots.Single().DocumentId);
-		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentId, out _)));
+		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentUri, out _)));
 
 		fixture.AssertReleased(PathOf("src"), document);
 	}
@@ -1083,7 +1083,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		// The tree is already gone, so Canceled would leave the documents tracked at paths that are gone.
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
-		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentId, out _)));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentUri, out _)));
 
 		fixture.AssertReleased(PathOf("src"), document);
 	}
@@ -1177,14 +1177,14 @@ public sealed class DirectoryOperationRunnerTests
 		var fixture = new TestHost();
 
 		LogicalDocument document = fixture.Add("src", "a.txt");
-		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(PathOf("src", "new.txt")));
+		OpenReservation open = fixture.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of(PathOf("src", "new.txt"))));
 
 		Task<DocumentDirectoryDeleteResult> delete = DeleteAsync(fixture, "src");
 
 		fixture.Stop();
 
 		fixture.Locked(tracker =>
-			tracker.CompleteOpenReservation(PathOf("src", "new.txt"), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
+			tracker.CompleteOpenReservation(TestDocumentUris.Of(PathOf("src", "new.txt")), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
 		);
 
 		DocumentDirectoryDeleteResult result = await delete.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -1192,7 +1192,7 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
 		Assert.IsEmpty(result.Snapshots);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
-		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentId, out _)));
+		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentUri, out _)));
 		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src"))));
 	}
 

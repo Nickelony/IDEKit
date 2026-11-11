@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -29,7 +30,7 @@ public sealed class SampleWorkspaceStateTests
 
 	private static IReadOnlyList<int> StoredBookmarks(SampleWorkbench workbench, string path)
 	{
-		Assert.IsTrue(new BookmarkWorkspaceStore(workbench.Files.State).TryLoad(path, out IReadOnlyList<int> lineNumbers));
+		Assert.IsTrue(new BookmarkWorkspaceStore(workbench.Files.State).TryLoad(DocumentUri.FromLocalPath(path), out IReadOnlyList<int> lineNumbers));
 		return lineNumbers;
 	}
 

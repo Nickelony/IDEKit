@@ -123,7 +123,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await queue.RunUntilAsync(TestPolling.UntilAsync(() => !view.HasPendingEdits, TestPolling.DefaultTimeout), TestContext.CancellationToken);
 
-		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentId!, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentUri!, out DocumentSnapshot? current));
 		Assert.AreEqual("B", current.Content);
 		Assert.AreEqual(2, current.Version);
 	}
@@ -147,12 +147,12 @@ public sealed partial class DocumentTextViewBaseTests
 		await TestPolling.UntilAsync(() => queue.Count == 1, TestPolling.DefaultTimeout);
 
 		DocumentViewCoordinatorPublicationResult published = await queue.RunUntilAsync(
-			host.Coordinator.PublishPendingEditsAsync(view.DocumentId!, TestContext.CancellationToken),
+			host.Coordinator.PublishPendingEditsAsync(view.DocumentUri!, TestContext.CancellationToken),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
-		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentId!, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentUri!, out DocumentSnapshot? current));
 		Assert.AreEqual("B", current.Content);
 	}
 
@@ -168,14 +168,14 @@ public sealed partial class DocumentTextViewBaseTests
 		view.PublishPendingEdits();
 
 		Assert.IsFalse(view.HasPendingEdits);
-		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentId!, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentUri!, out DocumentSnapshot? current));
 		Assert.AreEqual("published", current.Content);
 
 		// The acknowledgment ended the publication, so the next one is raised at once.
 		view.Type("again");
 		view.PublishPendingEdits();
 
-		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentId!, out current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(view.DocumentUri!, out current));
 		Assert.AreEqual("again", current.Content);
 	}
 
@@ -195,14 +195,14 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(view.HasPendingEdits);
 
 		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 		Assert.AreEqual(1, raised);
 		Assert.IsFalse(view.HasPendingEdits);
-		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("typed", current.Content);
 	}
 
@@ -218,7 +218,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Type("second");
 
 		Assert.IsFalse(view.HasPendingEdits);
-		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("second", current.Content);
 		Assert.AreEqual(2, current.Version);
 		Assert.IsTrue(view.IsDirty);

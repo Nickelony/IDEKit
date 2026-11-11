@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
@@ -27,8 +28,8 @@ public sealed class DocumentReplacementApplier
 	/// the document.
 	/// </param>
 	/// <param name="options">
-	/// The document store options whose path comparison is used for the target and document ids. It de-duplicates the changed
-	/// and unknown document ids in the returned results and groups targets that share a document id under a different spelling for version
+	/// The document store options whose identity policy is used for the target and document URIs. It de-duplicates the changed
+	/// and unknown document URIs in the returned results and groups targets that share a document under a different spelling for version
 	/// chaining and same-document rejection propagation. Supply the options that the store uses so neither can drift from document identity;
 	/// the default follows the operating system.
 	/// </param>
@@ -56,8 +57,8 @@ public sealed class DocumentReplacementApplier
 	/// <returns>The application result with the per-target outcomes and the confirmed changes.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="targets"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="targets"/> contains a <see langword="null"/> entry, an entry whose document id or identity document id is empty or whitespace,
-	/// or an entry whose <see cref="DocumentReplacementTarget.AfterFileFormat"/> asks for a byte-order mark that its encoding has none of.
+	/// <paramref name="targets"/> contains a <see langword="null"/> entry, an entry whose identity carries no document URI, or an entry
+	/// whose <see cref="DocumentReplacementTarget.AfterFileFormat"/> asks for a byte-order mark that its encoding has none of.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">
 	/// The replacement delegate threw an <see cref="OperationCanceledException"/> of another token.
@@ -96,7 +97,7 @@ public sealed class DocumentReplacementApplier
 				return CreateCanceledOrPartialResult(
 					documentChanges: state.DocumentChanges,
 					targetResults: state.TargetResults,
-					unknownDocumentIds: state.UnknownDocumentIds,
+					unknownDocumentUris: state.UnknownDocumentUris,
 					firstFailure,
 					options: _options
 				);
@@ -111,7 +112,7 @@ public sealed class DocumentReplacementApplier
 				return CreateCanceledOrPartialResult(
 					documentChanges: state.DocumentChanges,
 					targetResults: state.TargetResults,
-					unknownDocumentIds: state.UnknownDocumentIds,
+					unknownDocumentUris: state.UnknownDocumentUris,
 					firstFailure,
 					options: _options,
 					cancellation: step.Cancellation
@@ -130,7 +131,7 @@ public sealed class DocumentReplacementApplier
 				return CreatePartialResult(
 					documentChanges: state.DocumentChanges,
 					targetResults: state.TargetResults,
-					unknownDocumentIds: state.UnknownDocumentIds,
+					unknownDocumentUris: state.UnknownDocumentUris,
 					failure,
 					options: _options
 				);
@@ -142,7 +143,7 @@ public sealed class DocumentReplacementApplier
 			: CreatePartialResult(
 				documentChanges: state.DocumentChanges,
 				targetResults: state.TargetResults,
-				unknownDocumentIds: state.UnknownDocumentIds,
+				unknownDocumentUris: state.UnknownDocumentUris,
 				failure: firstFailure,
 				options: _options
 			);
@@ -158,7 +159,7 @@ public sealed class DocumentReplacementApplier
 	{
 		return new()
 		{
-			DocumentId = target.Identity.DocumentId,
+			DocumentUri = target.Identity.DocumentUri,
 			ExpectedVersion = target.Identity.Version,
 			ActualVersion = actualVersion,
 			PreparedOperationCount = preparedOperationCount,
@@ -179,8 +180,8 @@ public sealed class DocumentReplacementApplier
 
 			DocumentReplacementTarget target = targets[index];
 
-			if (string.IsNullOrWhiteSpace(target.Identity.DocumentId))
-				throw new ArgumentException("A prepared replacement target must carry a non-blank document id in its identity.", nameof(targets));
+			if (target.Identity.DocumentUri is null)
+				throw new ArgumentException("A prepared replacement target must carry a document URI in its identity.", nameof(targets));
 
 			target.AfterFileFormat.EnsureEncodable($"targets[{index}].AfterFileFormat");
 		}
@@ -240,7 +241,7 @@ public sealed class DocumentReplacementApplier
 	private static DocumentReplacementResult CreateCanceledOrPartialResult(
 		List<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		IReadOnlyList<string> unknownDocumentIds,
+		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		DocumentOperationFailure? firstFailure,
 		DocumentStoreOptions options,
 		OperationCanceledException? cancellation = null
@@ -252,7 +253,7 @@ public sealed class DocumentReplacementApplier
 		return CreatePartialResult(
 			documentChanges,
 			targetResults,
-			unknownDocumentIds,
+			unknownDocumentUris,
 
 			failure: firstFailure
 				?? new DocumentOperationFailure(
@@ -287,14 +288,14 @@ public sealed class DocumentReplacementApplier
 	private static DocumentReplacementResult CreatePartialResult(
 		IReadOnlyList<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		IReadOnlyList<string> unknownDocumentIds,
+		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		DocumentOperationFailure failure,
 		DocumentStoreOptions options
 	)
 	{
 		return DocumentReplacementResult.PartiallyApplied(
 			targetResults,
-			unknownDocumentIds,
+			unknownDocumentUris,
 			failure,
 			changes: new DocumentReplacementChanges(documentChanges),
 			options
@@ -335,21 +336,21 @@ public sealed class DocumentReplacementApplier
 		// One or more prepared changes can target the same document. The store advances the document
 		// version on each accepted replacement, so every later request for the same document uses the
 		// version confirmed by the earlier result instead of its own stale preflight version. The
-		// dictionary uses the configured target-id comparison, so case-variant ids that the result
+		// dictionary uses the configured identity comparer, so case-variant URIs that the result
 		// de-duplication treats as one document are also tracked as one document.
-		private readonly Dictionary<string, long> _observedVersions = new(options.PathComparison.Comparer);
+		private readonly Dictionary<DocumentUri, long> _observedVersions = new(options.DocumentIdentity.Comparer);
 
 		// Documents whose replacement did not apply (deterministic rejection or unknown outcome). A
 		// later target for the same document is not attempted: it was prepared against a document state
 		// the applier has not confirmed, and a rejection must never authorize a later write against
 		// state the application did not observe.
-		private readonly HashSet<string> _rejectedDocuments = new(options.PathComparison.Comparer);
+		private readonly HashSet<DocumentUri> _rejectedDocuments = new(options.DocumentIdentity.Comparer);
 
 		internal List<DocumentReplacementChange> DocumentChanges { get; } = [];
 
 		internal List<DocumentReplacementTargetResult> TargetResults { get; } = new(targetCount);
 
-		internal List<string> UnknownDocumentIds { get; } = [];
+		internal List<DocumentUri> UnknownDocumentUris { get; } = [];
 
 		internal async Task<TargetStep> ApplyAsync(DocumentReplacementTarget target, CancellationToken cancellationToken)
 		{
@@ -363,7 +364,7 @@ public sealed class DocumentReplacementApplier
 			{
 				// The store is not consulted, so the actual version is only observable when an earlier
 				// target of the same document recorded one; otherwise, it is unknown.
-				long? noOpVersion = _observedVersions.TryGetValue(target.Identity.DocumentId, out long recordedVersion) ? recordedVersion : null;
+				long? noOpVersion = _observedVersions.TryGetValue(target.Identity.DocumentUri, out long recordedVersion) ? recordedVersion : null;
 
 				TargetResults.Add(
 					CreateResult(
@@ -382,11 +383,11 @@ public sealed class DocumentReplacementApplier
 			// application already returned when the rejection was recorded. A target that would write is
 			// not attempted for a document whose replacement was not applied, because it was prepared
 			// against a document state the applier has not confirmed.
-			if (_rejectedDocuments.Contains(target.Identity.DocumentId))
+			if (_rejectedDocuments.Contains(target.Identity.DocumentUri))
 			{
 				DocumentOperationFailure rejectedFailure = new(
 					DocumentReplacementFailureCodes.TargetSkipped,
-					$"The document '{target.Identity.DocumentId}' was not replaced because an earlier target for the same document was not applied."
+					$"The document '{target.Identity.DocumentUri}' was not replaced because an earlier target for the same document was not applied."
 				);
 
 				TargetResults.Add(
@@ -402,7 +403,7 @@ public sealed class DocumentReplacementApplier
 				return TargetStep.Failed(rejectedFailure);
 			}
 
-			long effectiveVersion = _observedVersions.TryGetValue(target.Identity.DocumentId, out long previousVersion)
+			long effectiveVersion = _observedVersions.TryGetValue(target.Identity.DocumentUri, out long previousVersion)
 				? previousVersion
 				: target.Identity.Version;
 
@@ -410,7 +411,7 @@ public sealed class DocumentReplacementApplier
 			{
 				DocumentReplacementAttemptResult attempt = await replaceAsync(
 						new DocumentReplaceRequest(
-							new DocumentRequestIdentity(target.Identity.DocumentKey, target.Identity.DocumentId, effectiveVersion),
+							new DocumentRequestIdentity(target.Identity.DocumentKey, target.Identity.DocumentUri, effectiveVersion),
 							target.AfterContent,
 							target.AfterFileFormat
 						),
@@ -445,7 +446,7 @@ public sealed class DocumentReplacementApplier
 
 						new DocumentOperationFailure(
 							DocumentReplacementFailureCodes.TargetNotChanged,
-							$"The document '{target.Identity.DocumentId}' was not replaced: {result.Outcome}."
+							$"The document '{target.Identity.DocumentUri}' was not replaced: {result.Outcome}."
 						)
 					);
 				}
@@ -458,7 +459,7 @@ public sealed class DocumentReplacementApplier
 
 					new DocumentOperationFailure(
 						DocumentReplacementFailureCodes.TargetOutcomeUnknown,
-						$"The document '{target.Identity.DocumentId}' returned the unrecognized replacement outcome '{result.Outcome}'."
+						$"The document '{target.Identity.DocumentUri}' returned the unrecognized replacement outcome '{result.Outcome}'."
 					)
 				);
 			}
@@ -489,10 +490,10 @@ public sealed class DocumentReplacementApplier
 		// outcome also lists the document as one whose state cannot be established.
 		private TargetStep Reject(DocumentReplacementTarget target, DocumentReplacementTargetOutcome outcome, DocumentOperationFailure failure)
 		{
-			_rejectedDocuments.Add(target.Identity.DocumentId);
+			_rejectedDocuments.Add(target.Identity.DocumentUri);
 
 			if (outcome == DocumentReplacementTargetOutcome.StateUnknown)
-				UnknownDocumentIds.Add(target.Identity.DocumentId);
+				UnknownDocumentUris.Add(target.Identity.DocumentUri);
 
 			TargetResults.Add(
 				CreateResult(target, preparedOperationCount: GetPreparedReplacementCount(target), outcome, failure, actualVersion: null)
@@ -514,7 +515,7 @@ public sealed class DocumentReplacementApplier
 			// version would authorize a later write against state the applier never observed. A
 			// replacement delegate that confirms a mutation without returning a snapshot falls back to
 			// the version the request was built with.
-			_observedVersions[target.Identity.DocumentId] = result.Snapshot?.Version ?? result.RequestedIdentity.Version;
+			_observedVersions[target.Identity.DocumentUri] = result.Snapshot?.Version ?? result.RequestedIdentity.Version;
 
 			// Only a confirmed replacement produces a change record. A NoChange result means the store
 			// already held the requested content (for example after another writer applied it), so the
@@ -525,7 +526,7 @@ public sealed class DocumentReplacementApplier
 				DocumentChanges.Add(
 					new DocumentReplacementChange
 					{
-						DocumentId = target.Identity.DocumentId,
+						DocumentUri = target.Identity.DocumentUri,
 						BeforeContent = target.BeforeContent,
 						AfterContent = target.AfterContent,
 						BeforeFileFormat = target.BeforeFileFormat,

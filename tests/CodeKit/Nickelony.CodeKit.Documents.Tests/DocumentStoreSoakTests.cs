@@ -105,7 +105,7 @@ public sealed class DocumentStoreSoakTests
 			return;
 		}
 
-		if (!store.TryGetSnapshot(own.Path, out DocumentSnapshot? snapshot))
+		if (!store.TryGetSnapshot(TestDocumentUris.Of(own.Path), out DocumentSnapshot? snapshot))
 		{
 			log.Violate($"{own.Path} vanished from the store, and no other task touches it.");
 
@@ -208,7 +208,7 @@ public sealed class DocumentStoreSoakTests
 	{
 		string path = shared[random.Next(shared.Length)];
 
-		store.TryGetSnapshot(path, out DocumentSnapshot? current);
+		store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? current);
 		remembered.TryGetValue(path, out DocumentSnapshot? earlier);
 
 		DocumentSnapshot? basis = earlier is not null && random.Next(3) == 0 ? earlier : current ?? earlier;
@@ -328,7 +328,7 @@ public sealed class DocumentStoreSoakTests
 	/// <summary>Checks that a document only its task touched ended as the task left it: its text, its file, and the store's view of both.</summary>
 	private static void VerifyOwnDocument(DocumentStore store, RecordingSoakLog log, OwnDocument own)
 	{
-		bool tracked = store.TryGetSnapshot(own.Path, out DocumentSnapshot? snapshot);
+		bool tracked = store.TryGetSnapshot(TestDocumentUris.Of(own.Path), out DocumentSnapshot? snapshot);
 
 		if (tracked != own.Tracked)
 		{

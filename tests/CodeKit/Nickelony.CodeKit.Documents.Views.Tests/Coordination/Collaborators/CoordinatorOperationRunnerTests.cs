@@ -20,7 +20,7 @@ public sealed class CoordinatorOperationRunnerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
 				onApplyRequested: static (_, _) => { }
 			);
 

@@ -142,7 +142,7 @@ internal sealed class DocumentPersister
 			return ResolveCleanCommitNoOp(request, document, capturedSnapshot);
 
 		(FileReplacementResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) = await _io.WriteReplacementAsync(
-				documentId: capturedSnapshot.DocumentId,
+				filePath: capturedSnapshot.DocumentUri.GetFilePath(),
 				content: capturedSnapshot.Content,
 				fileFormat: capturedSnapshot.FileFormat,
 				expectedStamp: request.ExpectedOnDiskStamp,
@@ -250,7 +250,7 @@ internal sealed class DocumentPersister
 		// so it is the only evidence the adoption needs. Re-capturing the stamp would double the
 		// I/O for a large file without closing the race: the file can still change before the
 		// adoption below takes the state lock.
-		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentId, cancellationToken).ConfigureAwait(false);
+		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
 
 		if (read.IsCanceled)
 		{

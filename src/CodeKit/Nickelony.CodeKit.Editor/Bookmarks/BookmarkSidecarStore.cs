@@ -1,10 +1,13 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.Editor.Bookmarks;
 
 /// <summary>Persists bookmarked line numbers in a sidecar file associated with each document.</summary>
 /// <remarks>
-/// The sidecar extension is supplied by the host, so naming stays a host decision. The document identifier is the path of the document's file,
-/// because the sidecar sits beside it. The numbers are persisted sorted and de-duplicated, and a bookmark model matches them against the document's
-/// lines when it restores them, so edits between a save and a restore can move a bookmark to a different line.
+/// The sidecar extension is supplied by the host, so naming stays a host decision. The sidecar sits beside the file of the document,
+/// so a document that is no <c>file</c> URI has no sidecar and every member reports <see langword="false"/> for it. The numbers are persisted
+/// sorted and de-duplicated, and a bookmark model matches them against the document's lines when it restores them, so edits between a save
+/// and a restore can move a bookmark to a different line.
 /// </remarks>
 public sealed class BookmarkSidecarStore : IBookmarkStore
 {
@@ -33,19 +36,26 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 	/// <see cref="SidecarLineFile.Save"/> ignores entries below one while at least one valid entry remains. A set whose entries
 	/// are all below one is rejected as a caller bug, so the existing sidecar stays untouched instead of being deleted.
 	/// </remarks>
-	public bool TrySave(string documentId, IReadOnlyList<int> bookmarkLineNumbers)
+	public bool TrySave(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(bookmarkLineNumbers);
 
-		return SidecarLineFile.Save(documentId, bookmarkLineNumbers, _sidecarExtension);
+		return documentUri.LocalPath is { } filePath && SidecarLineFile.Save(filePath, bookmarkLineNumbers, _sidecarExtension);
 	}
 
 	/// <inheritdoc/>
-	public bool TryLoad(string documentId, out IReadOnlyList<int> bookmarkLineNumbers)
+	public bool TryLoad(DocumentUri documentUri, out IReadOnlyList<int> bookmarkLineNumbers)
 	{
-		ArgumentNullException.ThrowIfNull(documentId);
-		return SidecarLineFile.TryRestore(documentId, _sidecarExtension, out bookmarkLineNumbers);
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		if (documentUri.LocalPath is not { } filePath)
+		{
+			bookmarkLineNumbers = [];
+			return false;
+		}
+
+		return SidecarLineFile.TryRestore(filePath, _sidecarExtension, out bookmarkLineNumbers);
 	}
 
 	/// <inheritdoc/>
@@ -55,11 +65,13 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 	/// write and then the old sidecar is deleted, so a delete that fails after the write reports <see langword="false"/> with both sidecars in place.
 	/// A document with nothing stored deletes the sidecar of the new path.
 	/// </remarks>
-	public bool TryRename(string oldDocumentId, string newDocumentId)
+	public bool TryRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{
-		ArgumentNullException.ThrowIfNull(oldDocumentId);
-		ArgumentNullException.ThrowIfNull(newDocumentId);
+		ArgumentNullException.ThrowIfNull(oldDocumentUri);
+		ArgumentNullException.ThrowIfNull(newDocumentUri);
 
-		return SidecarLineFile.Rename(oldDocumentId, newDocumentId, _sidecarExtension);
+		return oldDocumentUri.LocalPath is { } oldFilePath
+			&& newDocumentUri.LocalPath is { } newFilePath
+			&& SidecarLineFile.Rename(oldFilePath, newFilePath, _sidecarExtension);
 	}
 }

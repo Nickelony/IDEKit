@@ -1,34 +1,40 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
 /// <summary>Covers the guards of an open-tab descriptor, the object a host attaches to it, and the key of its unsaved icon.</summary>
 [TestClass]
 public sealed class OpenTabDescriptorTests
 {
+	private static readonly DocumentUri s_main = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "work", "main.ext"));
+
 	[TestMethod]
-	public void Constructor_KeepsTheTitleTheDocumentIdAndTheUnsavedFlag()
+	public void Constructor_KeepsTheTitleTheDocumentUriAndTheUnsavedFlag()
 	{
-		var tab = new OpenTabDescriptor("main.ext", "C:/work/main.ext", isUnsaved: true);
+		var tab = new OpenTabDescriptor("main.ext", s_main, isUnsaved: true);
 
 		Assert.AreEqual("main.ext", tab.Title);
-		Assert.AreEqual("C:/work/main.ext", tab.DocumentId);
+		Assert.AreSame(s_main, tab.DocumentUri);
 		Assert.IsTrue(tab.IsUnsaved);
 	}
 
 	[TestMethod]
 	public void Constructor_ANullTitle_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor(null!, "C:/work/main.ext", isUnsaved: false));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor(null!, s_main, isUnsaved: false));
 
 	[TestMethod]
-	public void Constructor_ANullDocumentId_Throws() =>
+	public void Constructor_ANullDocumentUri_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor("main.ext", null!, isUnsaved: false));
 
 	[TestMethod]
-	public void Constructor_AnEmptyTitleAndAnEmptyDocumentId_AreAccepted()
+	public void Constructor_AnEmptyTitle_IsAccepted_AndADocumentWithoutAFileKeepsItsUri()
 	{
-		var tab = new OpenTabDescriptor(string.Empty, string.Empty, isUnsaved: false);
+		DocumentUri untitled = DocumentUri.Untitled("Untitled-1");
+		var tab = new OpenTabDescriptor(string.Empty, untitled, isUnsaved: false);
 
 		Assert.AreEqual(string.Empty, tab.Title);
-		Assert.AreEqual(string.Empty, tab.DocumentId);
+		Assert.AreSame(untitled, tab.DocumentUri);
+		Assert.IsNull(tab.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -36,17 +42,17 @@ public sealed class OpenTabDescriptorTests
 	{
 		object host = new();
 
-		Assert.IsNull(new OpenTabDescriptor("main.ext", "C:/work/main.ext", isUnsaved: false).Tag);
-		Assert.AreSame(host, new OpenTabDescriptor("main.ext", "C:/work/main.ext", isUnsaved: false) { Tag = host }.Tag);
+		Assert.IsNull(new OpenTabDescriptor("main.ext", s_main, isUnsaved: false).Tag);
+		Assert.AreSame(host, new OpenTabDescriptor("main.ext", s_main, isUnsaved: false) { Tag = host }.Tag);
 	}
 
 	[TestMethod]
-	public void TwoTabsOfOneDocument_ShareTheDocumentId_AndDifferInTheTag()
+	public void TwoTabsOfOneDocument_ShareTheDocumentUri_AndDifferInTheTag()
 	{
-		var first = new OpenTabDescriptor("main.ext", "C:/work/main.ext", isUnsaved: false) { Tag = "left" };
-		var second = new OpenTabDescriptor("main.ext", "C:/work/main.ext", isUnsaved: false) { Tag = "right" };
+		var first = new OpenTabDescriptor("main.ext", s_main, isUnsaved: false) { Tag = "left" };
+		var second = new OpenTabDescriptor("main.ext", s_main, isUnsaved: false) { Tag = "right" };
 
-		Assert.AreEqual(first.DocumentId, second.DocumentId);
+		Assert.AreSame(first.DocumentUri, second.DocumentUri);
 		Assert.AreNotEqual(first, second);
 	}
 

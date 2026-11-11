@@ -11,6 +11,11 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class DocumentReplacementApplierTests
 {
+	private static readonly string s_root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "DocumentReplacementApplierTests"));
+
+	// A named document is a file below a fixed folder, so the identity policy of the options under test applies to it.
+	private static DocumentUri Document(string name) => TestDocumentUris.Of(Path.Combine(s_root, name));
+
 	[TestMethod]
 	public async Task ApplyAsync_EmptyTargets_CompletesWithoutChanges()
 	{
@@ -65,7 +70,7 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: 1,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			);
 		});
@@ -103,7 +108,7 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: ++version,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			);
 		});
@@ -117,7 +122,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.IsTrue(result.Changes.HasChanges);
 		Assert.HasCount(2, result.TargetResults);
 
-		Assert.AreSequenceEqual(["first.txt", "second.txt"], [.. result.ChangedDocumentIds], SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual([Document("first.txt"), Document("second.txt")], [.. result.ChangedDocumentUris], SequenceOrder.InAnyOrder);
 
 		Assert.HasCount(2, requests);
 		Assert.AreEqual("after", requests[0].Content);
@@ -138,7 +143,7 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
 			DocumentMutationOutcome.NoChange,
 			request.Identity,
-			CreateSnapshot(content: request.Content, version: 7, documentKey: request.Identity.DocumentKey, documentId: request.Identity.DocumentId)
+			CreateSnapshot(content: request.Content, version: 7, documentKey: request.Identity.DocumentKey, documentId: request.Identity.DocumentUri.LocalPath!)
 		));
 
 		DocumentReplacementResult result = await applier.ApplyAsync([CreateTarget("first.txt", "before", "after")], TestContext.CancellationToken);
@@ -148,8 +153,8 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(7, result.TargetResults[0].ActualVersion);
-		Assert.IsEmpty(result.ChangedDocumentIds);
-		Assert.IsEmpty(result.UnknownDocumentIds);
+		Assert.IsEmpty(result.ChangedDocumentUris);
+		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.IsFalse(result.Changes.HasChanges);
 		Assert.IsEmpty(result.Changes.DocumentChanges);
 	}
@@ -161,7 +166,7 @@ public sealed class DocumentReplacementApplierTests
 	{
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
 			outcome,
-			new(request.Identity.DocumentKey, request.Identity.DocumentId, 42),
+			new(request.Identity.DocumentKey, request.Identity.DocumentUri, 42),
 			Snapshot: null
 		));
 
@@ -186,8 +191,8 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementResult result = await applier.ApplyAsync([CreateTarget("first.txt", "before", "after")], TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
-		Assert.IsEmpty(result.UnknownDocumentIds);
-		Assert.IsEmpty(result.ChangedDocumentIds);
+		Assert.IsEmpty(result.UnknownDocumentUris);
+		Assert.IsEmpty(result.ChangedDocumentUris);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetNotChanged, result.TargetResults[0].Failure?.Code);
 	}
 
@@ -208,8 +213,8 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
-		Assert.IsEmpty(result.UnknownDocumentIds);
-		Assert.IsEmpty(result.ChangedDocumentIds);
+		Assert.IsEmpty(result.UnknownDocumentUris);
+		Assert.IsEmpty(result.ChangedDocumentUris);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetNotChanged, result.Failure?.Code);
 
 		// Both replacements were prepared; the unreached target still reports its prepared operation.
@@ -230,7 +235,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.StateUnknown, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
-		Assert.AreSequenceEqual(["first.txt"], [.. result.UnknownDocumentIds]);
+		Assert.AreSequenceEqual([Document("first.txt")], [.. result.UnknownDocumentUris]);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetApplicationFailed, result.Failure?.Code);
 		Assert.AreEqual("Store unavailable.", result.Failure?.Message);
 	}
@@ -244,7 +249,7 @@ public sealed class DocumentReplacementApplierTests
 		{
 			requests.Add(request);
 
-			if (request.Identity.DocumentId == "second.txt")
+			if (request.Identity.DocumentUri == Document("second.txt"))
 				return new DocumentMutationResult(DocumentMutationOutcome.OperationInProgress, request.Identity, null);
 
 			return new DocumentMutationResult(
@@ -255,7 +260,7 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: 1,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			);
 		});
@@ -268,8 +273,8 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
-		Assert.Contains("first.txt", [.. result.ChangedDocumentIds]);
-		Assert.IsEmpty(result.UnknownDocumentIds);
+		Assert.Contains(Document("first.txt"), [.. result.ChangedDocumentUris]);
+		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.HasCount(1, result.Changes.DocumentChanges);
 		Assert.AreEqual("before", result.Changes.DocumentChanges[0].BeforeContent);
 		Assert.AreEqual("after", result.Changes.DocumentChanges[0].AfterContent);
@@ -312,11 +317,11 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: ++version,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			),
 
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
 		);
 
 		DocumentReplacementApplier caseSensitive = CreateApplier(
@@ -328,11 +333,11 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: ++version,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			),
 
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
 		);
 
 		DocumentReplacementTarget first = CreateTarget("Doc.lua", "before", "after");
@@ -341,8 +346,8 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementResult insensitive = await caseInsensitive.ApplyAsync([first, second], TestContext.CancellationToken);
 		DocumentReplacementResult sensitive = await caseSensitive.ApplyAsync([first, second], TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(["Doc.lua"], [.. insensitive.ChangedDocumentIds]);
-		Assert.AreSequenceEqual(["Doc.lua", "doc.lua"], [.. sensitive.ChangedDocumentIds]);
+		Assert.AreSequenceEqual([Document("Doc.lua")], [.. insensitive.ChangedDocumentUris]);
+		Assert.AreSequenceEqual([Document("Doc.lua"), Document("doc.lua")], [.. sensitive.ChangedDocumentUris]);
 	}
 
 	[TestMethod]
@@ -363,7 +368,7 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: ++version,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			);
 		});
@@ -397,7 +402,7 @@ public sealed class DocumentReplacementApplierTests
 				content: request.Content,
 				version: ++version,
 				documentKey: request.Identity.DocumentKey,
-				documentId: request.Identity.DocumentId
+				documentId: request.Identity.DocumentUri.LocalPath!
 			)
 		));
 
@@ -433,7 +438,7 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: ++version,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			);
 		});
@@ -462,7 +467,7 @@ public sealed class DocumentReplacementApplierTests
 			{
 				requests.Add(request);
 
-				return request.Identity.DocumentId.EndsWith("first.txt", StringComparison.Ordinal)
+				return request.Identity.DocumentUri.LocalPath!.EndsWith("first.txt", StringComparison.Ordinal)
 					? new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, request.Identity, null)
 					: new DocumentMutationResult(
 						DocumentMutationOutcome.Changed,
@@ -472,7 +477,7 @@ public sealed class DocumentReplacementApplierTests
 							content: request.Content,
 							version: 1,
 							documentKey: request.Identity.DocumentKey,
-							documentId: request.Identity.DocumentId
+							documentId: request.Identity.DocumentUri.LocalPath!
 						)
 					);
 			},
@@ -515,7 +520,7 @@ public sealed class DocumentReplacementApplierTests
 						content: "other writer",
 						version: 9,
 						documentKey: request.Identity.DocumentKey,
-						documentId: request.Identity.DocumentId
+						documentId: request.Identity.DocumentUri.LocalPath!
 					)
 				);
 			},
@@ -592,7 +597,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(0, replaceCount);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
 		Assert.IsFalse(result.Changes.HasChanges);
-		Assert.IsEmpty(result.ChangedDocumentIds);
+		Assert.IsEmpty(result.ChangedDocumentUris);
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
 	}
 
@@ -642,7 +647,7 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: 1,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			);
 		});
@@ -678,7 +683,7 @@ public sealed class DocumentReplacementApplierTests
 					content: request.Content,
 					version: 1,
 					documentKey: request.Identity.DocumentKey,
-					documentId: request.Identity.DocumentId
+					documentId: request.Identity.DocumentUri.LocalPath!
 				)
 			);
 		});
@@ -716,15 +721,13 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
-	[DataRow("", DisplayName = "Empty")]
-	[DataRow("   ", DisplayName = "Whitespace")]
-	public void ApplyAsync_BlankDocumentId_IsAnArgumentError(string documentId)
+	public void ApplyAsync_AMissingDocumentUri_IsAnArgumentError()
 	{
 		DocumentReplacementApplier applier = CreateApplier(_ => throw new InvalidOperationException("No replacement expected."));
 
 		DocumentReplacementTarget target = CreateTarget("first.txt", "before", "after") with
 		{
-			Identity = new(new DocumentKey(Guid.NewGuid()), documentId, 4),
+			Identity = new(new DocumentKey(Guid.NewGuid()), null!, 4),
 		};
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => applier.ApplyAsync([target], TestContext.CancellationToken));
@@ -763,7 +766,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.StateUnknown, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetOutcomeUnknown, result.Failure?.Code);
-		Assert.AreSequenceEqual(["first.txt"], [.. result.UnknownDocumentIds]);
+		Assert.AreSequenceEqual([Document("first.txt")], [.. result.UnknownDocumentUris]);
 	}
 
 	[TestMethod]
@@ -868,7 +871,7 @@ public sealed class DocumentReplacementApplierTests
 
 		Assert.AreSame(refusal, result.TargetResults[0].Failure);
 		Assert.AreSame(refusal, result.Failure);
-		Assert.IsEmpty(result.UnknownDocumentIds);
+		Assert.IsEmpty(result.UnknownDocumentUris);
 	}
 
 	[TestMethod]
@@ -903,7 +906,7 @@ public sealed class DocumentReplacementApplierTests
 			result.TargetResults.Select(target => target.Outcome)
 		);
 
-		Assert.AreSequenceEqual(["first.txt"], result.ChangedDocumentIds);
+		Assert.AreSequenceEqual([Document("first.txt")], result.ChangedDocumentUris);
 	}
 
 	[TestMethod]
@@ -958,7 +961,7 @@ public sealed class DocumentReplacementApplierTests
 			result.TargetResults.Select(target => target.Outcome)
 		);
 
-		Assert.AreSequenceEqual(["first.txt"], result.ChangedDocumentIds);
+		Assert.AreSequenceEqual([Document("first.txt")], result.ChangedDocumentUris);
 	}
 
 	[TestMethod]
@@ -1036,7 +1039,7 @@ public sealed class DocumentReplacementApplierTests
 
 		return new DocumentReplacementTarget
 		{
-			Identity = new(documentKey, documentId, 4),
+			Identity = new(documentKey, Document(documentId), 4),
 			BeforeContent = beforeContent,
 			AfterContent = afterContent,
 			BeforeFileFormat = beforeFileFormat ?? TestSnapshots.FileFormat,
@@ -1045,7 +1048,7 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	private static DocumentSnapshot CreateSnapshot(string content, long version, DocumentKey documentKey, string documentId) =>
-		TestSnapshots.Create(documentId, content, version, documentKey);
+		TestSnapshots.Create(document: documentId, content, version, documentKey);
 
 	[TestMethod]
 	public void ApplierOptions_Default_StopsAtTheFirstFailure()

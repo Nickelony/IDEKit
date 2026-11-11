@@ -31,10 +31,10 @@ public sealed class DocumentRelocatorTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
-		Assert.AreEqual(PathOf("new.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("new.txt"), document.DocumentUri.LocalPath);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
-		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(PathOf("new.txt"), out _)));
-		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(PathOf("old.txt"), out _)));
+		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("new.txt")), out _)));
+		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("old.txt")), out _)));
 
 		AssertReleased(host, document, PathOf("new.txt"));
 	}
@@ -72,7 +72,7 @@ public sealed class DocumentRelocatorTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentRenameOutcome.DestinationInUse, result.Outcome);
-		Assert.AreEqual(PathOf("a.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("a.txt"), document.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -108,7 +108,7 @@ public sealed class DocumentRelocatorTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentRenameOutcome.MoveFailed, result.Outcome);
-		Assert.AreEqual(PathOf("old.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("old.txt"), document.DocumentUri.LocalPath);
 
 		AssertReleased(host, document, PathOf("new.txt"));
 	}
@@ -131,7 +131,7 @@ public sealed class DocumentRelocatorTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, result.Outcome);
-		Assert.AreEqual(PathOf("b.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("b.txt"), document.DocumentUri.LocalPath);
 		Assert.AreEqual("changed", document.PersistedContent);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 
@@ -163,7 +163,7 @@ public sealed class DocumentRelocatorTests
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, result.Outcome);
 		Assert.AreEqual(expectedByWrite, StoreCollaboratorsTestHost.StampOf("a"));
-		Assert.AreEqual(PathOf("a.txt"), document.DocumentId);
+		Assert.AreEqual(PathOf("a.txt"), document.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -190,7 +190,7 @@ public sealed class DocumentRelocatorTests
 	private static void AssertReleased(StoreCollaboratorsTestHost host, LogicalDocument document, string destinationId)
 	{
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
-		Assert.IsFalse(host.Locked(tracker => tracker.IsDestinationUnavailable(destinationId)));
+		Assert.IsFalse(host.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of(destinationId))));
 		Assert.IsEmpty(host.Stop());
 	}
 }

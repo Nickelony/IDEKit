@@ -47,7 +47,7 @@ The view-coordination quick start lives in the [views guide](https://github.com/
 
 - The change-set applier applies whole-content replacements to existing tracked documents and does not create,
   rename, or delete resources; those operations stay with the store.
-- A target names its document through the store's `Identity`, and a result reports the document by that id.
+- A target names its document through the store's `Identity`, and a result reports the document by that URI.
 - Use the `DocumentReplacementResult` factories so the outcome, failure, and changes members cannot
   contradict each other, and supply the store's `DocumentStoreOptions` to the factory so document-id de-duplication
   cannot drift.

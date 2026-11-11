@@ -38,8 +38,8 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
   conflict.
 - **View.** An open editor pane that shows one document. A view lives in `Nickelony.CodeKit.Documents.Views`,
   and the store neither knows nor references it.
-- **Document id.** The normalized full path that identifies a document; comparison follows the configured
-  `LocalPathComparisonPolicy`.
+- **Document URI.** The `file` `DocumentUri` of the normalized full path that identifies a document; the
+  `DocumentIdentityPolicy` of the options decides which spellings are one document.
 - **Stamp (`FileStamp`).** The captured disk state - existence, length, last-write time, and a SHA-256
   content hash - that requests use as a precondition and results report as an observation.
 - **Directory stamp.** `FileStamp.Directory` marks a path that exists as a directory rather than a file, so
@@ -61,45 +61,51 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
 
 ### Optimistic concurrency
 
-Requests carry a `DocumentRequestIdentity` (document key, normalized id, and expected version).
+Requests carry a `DocumentRequestIdentity` (document key, document URI, and expected version).
 The disk-mutating operations (`commit`, `rename`, `save-as`, `delete`) additionally carry the expected
 `FileStamp`. A conflict-resolution request carries the stamp it observed, a reload validates the tracked
 stamp, and a directory rename or delete validates each tracked descendant's stamp internally.
 
 A stale expectation produces a result outcome such as `StaleDocument` or `ExternalFileConflict` instead
-of mutating a different state; a null or blank document id is an argument error.
+of mutating a different state; a `null` document URI is an argument error.
 
-The request's document id is validated after the disposal check, so a disposed store reports
+The request's document URI is validated after the disposal check, so a disposed store reports
 `ObjectDisposedException` before an argument error. Path-taking members treat a null, blank, or
-unnormalizable path as invalid input reported through the result rather than thrown.
+unnormalizable path as invalid input reported through the result rather than thrown, and a lookup by a URI
+that no document of the store has reports that the document is not tracked.
 
-### Path identity
+### Document identity
 
-Document ids are normalized full paths compared with the shared
-`Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy` (case-insensitive on Windows and macOS, ordinal
-elsewhere, exposed as `LocalPathComparisonPolicy.ForCurrentPlatform`).
+A document is identified by the `file` URI of its normalized full path, and the shared
+`Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy` decides which spellings are one document: the
+[local paths guide](LocalPathsGuide.md#document-identity) owns the rules. The default follows the operating
+system (case-insensitive on Windows and macOS, ordinal elsewhere, as `LocalPathComparisonPolicy.ForCurrentPlatform`).
 
 Only fully qualified paths are accepted; a relative path is invalid input because resolving it against
 the process current directory would bind document identity to ambient process state.
 
 The platform value is an operating-system assumption, not a probe of the volume. On a case-sensitive macOS
-volume, set `PathComparison` to `LocalPathComparisonPolicy.CaseSensitive`; on a case-insensitive Linux
-volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that one `DocumentStoreOptions` value to the
-store, pass its `PathComparison` to the file system and to the quick-pick file list, and give the reload coordinator
-the store, so the comparison cannot drift between them:
+volume, set `FileDefault` of the policy to `LocalPathComparisonPolicy.CaseSensitive`, or declare the volume in
+`Volumes`; on a case-insensitive Linux volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that one
+`DocumentStoreOptions` value to the store, pass its `FileDefault` to the file system and to the quick-pick file list,
+and give the reload coordinator the store, so the comparison cannot drift between them:
 
 ```csharp
-var options = new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive };
+var options = new DocumentStoreOptions
+{
+    DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+};
 
-await using var store = new DocumentStore(new LocalDocumentFileSystem(options.PathComparison), options);
+await using var store = new DocumentStore(new LocalDocumentFileSystem(options.DocumentIdentity.FileDefault), options);
 ```
 
-`LocalDocumentFileSystem` takes the policy alone and follows the operating system when it gets `null`. A reload
-coordinator, a view coordinator and the other consumers of a store read `store.Options` instead.
+`LocalDocumentFileSystem` takes the path policy alone and follows the operating system when it gets `null`. A reload
+coordinator, a view coordinator and the other consumers of a store read `store.Options` instead. The store decides
+which tracked documents lie under a directory by `FileDefault`, because a directory operation works on paths.
 
 ### Document scope
 
-Documents are path-identified. A missing path opens as a new empty document that can be saved there by
+Documents are file-identified. A missing path opens as a new empty document that can be saved there by
 default; set `CreateIfMissing` to `false` in the open options to report
 `DocumentOpenOutcome.NotFound` instead.
 
@@ -115,14 +121,15 @@ A change of a document's identity is a rename in this package and in the languag
 
 The package has no untitled or read-only document model, and documents are always text: a file whose bytes
 do not decode in any candidate encoding fails to open or reload with the `InvalidEncoding` failure code. A
-host with untitled documents supplies a unique synthetic path per document. `Discard` keeps the document
-tracked, so the host stops tracking it with [`Release`](#release).
+host with untitled documents supplies a unique synthetic path per document, because a lookup by a `DocumentUri`
+that is no `file` URI finds nothing. `Discard` keeps the document tracked, so the host stops tracking it with
+[`Release`](#release).
 
 Opening an already tracked path returns `AlreadyOpen` without reading again. When a delete of that document
 is in flight, the call waits and then re-evaluates: a failed delete reports `AlreadyOpen`, and a completed
 delete makes the call a fresh open.
 
-The path is normalized for identity, including trailing directory separators, while the supplied path is
+The path is normalized for the document URI, including trailing directory separators, while the supplied path is
 retained as `DisplayPath`.
 
 ### Directory operations
@@ -198,7 +205,7 @@ failed open has none.
 | `Replace`: `NoChange` | The content and format already match, and `Version` stays the same. |
 | `Replace`: `StaleDocument` | The version differs from the request; `Snapshot` is current. |
 | `Replace`: `StaleDocumentInstance` | The key differs from the tracked instance; `Snapshot` is current. |
-| `Replace`: `DocumentNotFound` | No document is tracked at the request's id. |
+| `Replace`: `DocumentNotFound` | No document is tracked at the request's URI. |
 | `Replace`: `OperationInProgress` | A delete of the document is active. |
 | `CommitAsync`: `Committed` | The captured content was written, or a clean document committed as a no-op. |
 | `CommitAsync`: `ExternalFileConflict` | The file differs from the expected stamp; nothing was written. |
@@ -207,7 +214,7 @@ failed open has none.
 | `CommitAsync`: `Canceled` | The commit was canceled, so the file was not written. |
 | `CommitAsync`: `StaleDocument` | The version differs from the request; nothing was written. |
 | `CommitAsync`: `StaleDocumentInstance` | The key differs from the tracked instance; nothing was written. |
-| `CommitAsync`: `DocumentNotFound` | No document is tracked at the request's id. |
+| `CommitAsync`: `DocumentNotFound` | No document is tracked at the request's URI. |
 | `CommitAsync`: `OperationInProgress` | A delete or another disk operation holds the document. |
 
 Each outcome enum starts with `Unknown = 0`, so a result built without an outcome never reads as a success. No
@@ -278,7 +285,7 @@ one of a file that another operation of the store is replacing.
 depend on a smaller contract than the full store. The store composes the reader with its logical-mutation and
 disk-persistence members; they stay together because they share the store's version, disk gate, and
 conflict state. The reader lists every tracked document with `GetSnapshots`, the documents under one directory with
-`GetSnapshotsUnderDirectory`, and one document with `TryGetSnapshot`. The store is the public facade: it checks its arguments and disposal and hands each member to an
+`GetSnapshotsUnderDirectory`, and one document with `TryGetSnapshot`, which takes the `DocumentUri` of the document. The store is the public facade: it checks its arguments and disposal and hands each member to an
 internal collaborator, described under [Store collaborators](#store-collaborators).
 
 ### Deletion policy
@@ -450,7 +457,7 @@ detects a rewrite that keeps the previous last-write time (a coarse timestamp or
 
 ### Case-only moves
 
-Construct the file system with the `PathComparison` of the `DocumentStoreOptions` that the store uses. A
+Construct the file system with the `DocumentIdentity.FileDefault` of the `DocumentStoreOptions` that the store uses. A
 case-insensitive policy routes a case-only move through an intermediate path because the destination resolves
 to the source file; a case-sensitive policy treats the spellings as distinct paths.
 
@@ -731,7 +738,7 @@ have views applies a language-server edit through the `Nickelony.CodeKit.Documen
 coordinator, so the views follow each replacement.
 
 A prepared target names its document once, through the store's `Identity`, so a result reports each document
-by the id the store gave it, and the target carries the content and format before and after the
+by the URI the store gave it, and the target carries the content and format before and after the
 transformation. A target whose content and format
 both match is a no-op that never reaches the store, and confirmed changes record both formats.
 
@@ -773,7 +780,7 @@ Targets are validated before any application: a null entry would otherwise surfa
 an unknown per-target outcome.
 
 Use the `DocumentReplacementResult` factories so the outcome, failure, and change-set members cannot
-contradict each other. Changed and unknown document ids are de-duplicated with the path comparison of the
+contradict each other. Changed and unknown document URIs are de-duplicated with the identity policy of the
 `DocumentStoreOptions` supplied to the factory (the default follows the operating system; supply the options that
 the store uses so the comparison cannot drift), preserving first-occurrence order.
 

@@ -319,8 +319,8 @@ SynchronizationContext context = SynchronizationContext.Current!;   // on the UI
 
 var files = new FileQuickPickProvider(
     [rootFolder],
-    store.Options.PathComparison,
-    (request, cancellationToken) => OpenInTabAsync(request.Path, request.Line, request.Column),
+    store.Options.DocumentIdentity.FileDefault,
+    (request, cancellationToken) => OpenInTabAsync(request.FilePath, request.Line, request.Column),
     ListTabs,
     new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
     reportFault: exception => logger.LogWarning(exception, "The file list contained a failure."));
@@ -341,7 +341,7 @@ var controller = new QuickPickController(
 files.FilesChanged += (_, _) => context.Post(_ => controller.Refresh(), null);
 
 IReadOnlyList<OpenTabDescriptor> ListTabs() =>
-    [.. tabs.Select(tab => new OpenTabDescriptor(tab.Title, tab.Path, tab.HasUnsavedChanges) { Tag = tab })];
+    [.. tabs.Select(tab => new OpenTabDescriptor(tab.Title, tab.DocumentUri, tab.HasUnsavedChanges) { Tag = tab })];
 ```
 
 The host opens the files mode with Ctrl+P and the go to line mode with Ctrl+G by calling `controller.Open()` and
@@ -352,9 +352,10 @@ The host opens the files mode with Ctrl+P and the go to line mode with Ctrl+G by
 
 `FileQuickPickProvider` in the `Nickelony.Toolkit.QuickPick.Files` package lists the files below the
 root folders and opens the one the user accepts through `openFileAsync`, which receives a
-`FileOpenRequest`. The package references no document store. The `LocalPathComparisonPolicy` argument is
-the one that the store of the host uses (`store.Options.PathComparison`), so the list and the documents agree on
-which paths are one file and on the casing of a glob.
+`FileOpenRequest`, whose `FilePath` is the local path of the file. The package references no document store. The
+`LocalPathComparisonPolicy` argument is the one that the store of the host uses
+(`store.Options.DocumentIdentity.FileDefault`), so the list and the documents agree on which paths are one file and on
+the casing of a glob.
 
 - **The row.** A file shows by its name, with its folder below its root, written with slashes, as the description.
   Several root folders put the name of the root folder in front of the folder.
@@ -375,11 +376,10 @@ which paths are one file and on the casing of a glob.
 - **Open documents.** A document with unsaved changes shows `FileQuickPickOptions.UnsavedText` at the
   right edge and carries `OpenTabDescriptor.UnsavedIconKey`, which `ResolveIcon` of the window maps to an image.
   A `null` text hides the label and keeps the icon key.
-- **A document outside the roots** is listed by its own path, and an id that is no path, such as the synthetic id
-  of an untitled document, reaches `openFileAsync` unchanged.
-  - A document matches a listed file only when its id is a fully qualified path.
-  - A rooted path that names no drive and a path relative to the current directory are listed by their own text and
-    match no file.
+- **A document outside the roots** is listed by its own path.
+  - A document matches a listed file by the `LocalPath` of its `DocumentUri`.
+  - A document that is no `file` URI, such as an untitled one, is not listed, because the mode opens files only; the
+    [open editors mode](#open-editors) lists it.
 - **The first query.** It starts one file watcher per root, then walks the roots on a pool thread, so the first
   list can take a moment and shows the busy state meanwhile. The walk lists hidden files, skips the folders and
   files that `ExcludeGlobs` names, and skips every entry that carries the reparse-point attribute, such as a
@@ -424,7 +424,8 @@ document outside them shows the folder of its own path. `UnsavedText` and the ic
 
 Accepting a row calls `activate` with the `OpenTabDescriptor` of the tab, whose `Tag` the host set to find the tab again.
 The descriptor is a type of `Nickelony.Toolkit.QuickPick`, so the files mode takes the same list of tabs.
-Two tabs of one document, such as the views of a split, share a `DocumentId` and get distinct keys.
+Two tabs of one document, such as the views of a split, share a `DocumentUri` and get distinct keys. The key of a
+tab is the text of its URI, and a document without a file shows no folder.
 
 ### Go to line
 

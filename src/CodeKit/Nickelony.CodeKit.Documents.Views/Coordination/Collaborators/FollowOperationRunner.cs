@@ -47,7 +47,7 @@ internal sealed class FollowOperationRunner
 		{
 			if (cancellationToken.IsCancellationRequested)
 			{
-				_store.TryGetSnapshot(request.Identity.DocumentId, out DocumentSnapshot? current);
+				_store.TryGetSnapshot(request.Identity.DocumentUri, out DocumentSnapshot? current);
 
 				return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
 					new DocumentMutationResult(DocumentMutationOutcome.Canceled, request.Identity, current),
@@ -91,7 +91,7 @@ internal sealed class FollowOperationRunner
 				result,
 
 				await _synchronizer
-					.SynchronizeIdentitiesAsync(request.Identity.DocumentId, request.Identity.DocumentKey, result.Snapshot)
+					.SynchronizeIdentitiesAsync(request.Identity.DocumentUri, request.Identity.DocumentKey, result.Snapshot)
 					.ConfigureAwait(false)
 			);
 		});
@@ -116,7 +116,7 @@ internal sealed class FollowOperationRunner
 				result,
 
 				await _synchronizer
-					.SynchronizeIdentitiesAsync(request.Identity.DocumentId, request.Identity.DocumentKey, result.Snapshot)
+					.SynchronizeIdentitiesAsync(request.Identity.DocumentUri, request.Identity.DocumentKey, result.Snapshot)
 					.ConfigureAwait(false)
 			);
 		});

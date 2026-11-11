@@ -40,7 +40,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, replaced.ViewSynchronization.Outcome);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("initial", current.Content);
 	}
 

@@ -85,7 +85,7 @@ public sealed partial class DocumentTextViewBaseTests
 		{
 			action();
 
-			if (typist is { DocumentId: not null } && typist.TypeUnlessReadOnly($"unsaved {keystrokes}"))
+			if (typist is { DocumentUri: not null } && typist.TypeUnlessReadOnly($"unsaved {keystrokes}"))
 				keystrokes++;
 
 			return Task.CompletedTask;
@@ -193,7 +193,7 @@ public sealed partial class DocumentTextViewBaseTests
 		);
 
 		editing.Type("unsaved");
-		Assert.IsTrue(host.Store.TryGetSnapshot(host.DocumentPath, out DocumentSnapshot? snapshot));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out DocumentSnapshot? snapshot));
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await host.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),

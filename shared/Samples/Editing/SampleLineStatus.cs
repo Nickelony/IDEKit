@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
@@ -56,7 +57,7 @@ internal sealed class SampleLineStatus : IDisposable
 	{
 		_filePath = filePath;
 		_unsavedChanges.SetBaseline(savedText);
-		_bookmarks.RestoreFrom(_store, filePath);
+		_bookmarks.RestoreFrom(_store, DocumentUri.FromLocalPath(filePath));
 	}
 
 	/// <summary>Gives the bookmark icons and the change markers the colors of the theme.</summary>
@@ -90,6 +91,6 @@ internal sealed class SampleLineStatus : IDisposable
 	{
 		// While the bookmarks are not bound to the current document, SaveTo throws instead of deleting the stored bookmarks.
 		if (_filePath is not null && _bookmarks.IsBoundToCurrentDocument)
-			_bookmarks.SaveTo(_store, _filePath);
+			_bookmarks.SaveTo(_store, DocumentUri.FromLocalPath(_filePath));
 	}
 }

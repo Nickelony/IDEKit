@@ -142,7 +142,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		};
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			CancellationToken.None
 		);
 
@@ -170,7 +170,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	)
 	{
 		return fixture.Coordinator.ReplaceAsync(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "edited", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "edited", snapshot.FileFormat)
 		);
 	}
 }

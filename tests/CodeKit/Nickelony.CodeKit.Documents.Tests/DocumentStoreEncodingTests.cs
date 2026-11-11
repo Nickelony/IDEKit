@@ -115,7 +115,7 @@ public sealed class DocumentStoreEncodingTests
 		Assert.AreEqual(DocumentOpenOutcome.LoadFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, result.Failure!.Code);
 		Assert.IsNull(result.Snapshot);
-		Assert.IsFalse(store.TryGetSnapshot(path, out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(path), out _));
 	}
 
 	[TestMethod]
@@ -390,7 +390,7 @@ public sealed class DocumentStoreEncodingTests
 		await store.ReloadAsync(ReloadRequest(dirty, Windows1250), TestContext.CancellationToken);
 
 		// The refused request changed nothing: after the edits are discarded, a changed file decodes with the candidates of the open.
-		DocumentSnapshot discarded = store.Discard(new DocumentDiscardRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version))).Snapshot!;
+		DocumentSnapshot discarded = store.Discard(new DocumentDiscardRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version))).Snapshot!;
 
 		File.WriteAllBytes(path, [0xF8, 0xEC, 0x9A, 0x41]);
 
@@ -448,7 +448,7 @@ public sealed class DocumentStoreEncodingTests
 			DocumentSnapshot edited = store
 				.Replace(
 					new(
-						new(opened.DocumentKey, opened.DocumentId, opened.Version),
+						new(opened.DocumentKey, opened.DocumentUri, opened.Version),
 						"\u65E5\u672C",
 						new TextFileFormat(ShiftJis, false, LineTerminatorStyle.None)
 					)
@@ -492,7 +492,7 @@ public sealed class DocumentStoreEncodingTests
 		DocumentSnapshot edited = store
 			.Replace(
 				new(
-					new(opened.DocumentKey, opened.DocumentId, opened.Version),
+					new(opened.DocumentKey, opened.DocumentUri, opened.Version),
 					"\u65E5\u672C",
 					new TextFileFormat(ShiftJis, false, LineTerminatorStyle.None)
 				)
@@ -500,7 +500,7 @@ public sealed class DocumentStoreEncodingTests
 			.Snapshot!;
 
 		DocumentSaveAsResult saved = await store.SaveAsAsync(
-			new(new(edited.DocumentKey, edited.DocumentId, edited.Version), edited.OnDiskStamp, destination),
+			new(new(edited.DocumentKey, edited.DocumentUri, edited.Version), edited.OnDiskStamp, destination),
 			TestContext.CancellationToken
 		);
 
@@ -616,7 +616,7 @@ public sealed class DocumentStoreEncodingTests
 		Assert.AreEqual(DocumentOpenOutcome.LoadFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.EncodingUnavailable, result.Failure!.Code);
 		Assert.IsNull(result.Snapshot);
-		Assert.IsFalse(store.TryGetSnapshot(path, out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(path), out _));
 	}
 
 	[TestMethod]
@@ -656,7 +656,7 @@ public sealed class DocumentStoreEncodingTests
 		DocumentSnapshot edited = store
 			.Replace(
 				new(
-					new(opened.DocumentKey, opened.DocumentId, opened.Version),
+					new(opened.DocumentKey, opened.DocumentUri, opened.Version),
 					"xyz",
 					new TextFileFormat(Unresolvable, false, LineTerminatorStyle.None)
 				)
@@ -670,7 +670,7 @@ public sealed class DocumentStoreEncodingTests
 		Assert.IsTrue(committed.Snapshot!.IsDirty);
 
 		DocumentSaveAsResult saved = await store.SaveAsAsync(
-			new(new(edited.DocumentKey, edited.DocumentId, edited.Version), edited.OnDiskStamp, destination),
+			new(new(edited.DocumentKey, edited.DocumentUri, edited.Version), edited.OnDiskStamp, destination),
 			TestContext.CancellationToken
 		);
 
@@ -684,13 +684,13 @@ public sealed class DocumentStoreEncodingTests
 		new() { NoBomEncodings = candidates, NewFileFormat = s_newFileFormat };
 
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), content, snapshot.FileFormat);
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), content, snapshot.FileFormat);
 
 	private static DocumentCommitRequest CommitRequest(DocumentSnapshot snapshot) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp);
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentReloadRequest ReloadRequest(DocumentSnapshot snapshot, TextEncoding? encoding = null) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), encoding);
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), encoding);
 
 	// Rewrites what a read returns, so a test can give the store bytes or content that its own file would not produce.
 	private sealed class TransformingFileSystem(IDocumentFileSystem inner) : DocumentFileSystemDecorator(inner)

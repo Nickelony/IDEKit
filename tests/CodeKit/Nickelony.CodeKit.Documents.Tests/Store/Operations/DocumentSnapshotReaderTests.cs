@@ -16,20 +16,20 @@ public sealed class DocumentSnapshotReaderTests
 		var host = new StoreCollaboratorsTestHost();
 		host.AddDocument(PathOf("a.txt"));
 
-		bool found = host.Reader.TryGetSnapshot(PathOf("a.txt"), out DocumentSnapshot? snapshot);
+		bool found = host.Reader.TryGetSnapshot(TestDocumentUris.Of(PathOf("a.txt")), out DocumentSnapshot? snapshot);
 
 		Assert.IsTrue(found);
-		Assert.AreEqual(PathOf("a.txt"), snapshot?.DocumentId);
+		Assert.AreEqual(PathOf("a.txt"), snapshot?.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
-	public void TryGetSnapshot_ForAnUntrackedOrBlankPath_ReturnsFalse()
+	public void TryGetSnapshot_ForAnUntrackedOrMissingUri_ReturnsFalse()
 	{
 		var host = new StoreCollaboratorsTestHost();
 
-		Assert.IsFalse(host.Reader.TryGetSnapshot(PathOf("missing.txt"), out DocumentSnapshot? missing));
+		Assert.IsFalse(host.Reader.TryGetSnapshot(TestDocumentUris.Of(PathOf("missing.txt")), out DocumentSnapshot? missing));
 		Assert.IsNull(missing);
-		Assert.IsFalse(host.Reader.TryGetSnapshot(" ", out _));
+		Assert.IsFalse(host.Reader.TryGetSnapshot(TestDocumentUris.NonFile, out _));
 		Assert.IsFalse(host.Reader.TryGetSnapshot(null, out _));
 	}
 
@@ -47,7 +47,7 @@ public sealed class DocumentSnapshotReaderTests
 
 		Assert.AreSequenceEqual(
 			[PathOf("src", "a.txt"), PathOf("src", "b.txt"), PathOf("src", "sub", "c.txt")],
-			snapshots.Select(snapshot => snapshot.DocumentId)
+			snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath)
 		);
 	}
 
@@ -64,7 +64,7 @@ public sealed class DocumentSnapshotReaderTests
 
 		Assert.AreSequenceEqual(
 			[PathOf("a.txt"), PathOf("other", "c.txt"), PathOf("src", "b.txt")],
-			snapshots.Select(snapshot => snapshot.DocumentId)
+			snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath)
 		);
 	}
 
@@ -86,12 +86,12 @@ public sealed class DocumentSnapshotReaderTests
 	}
 
 	[TestMethod]
-	public void Members_AfterTheStopBegan_ThrowObjectDisposedBeforeLookingAtThePath()
+	public void Members_AfterTheStopBegan_ThrowObjectDisposedBeforeLookingAtTheArgument()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		host.Stop();
 
-		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.TryGetSnapshot(" ", out _));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.TryGetSnapshot(null, out _));
 		Assert.ThrowsExactly<ObjectDisposedException>(host.Reader.GetSnapshots);
 		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.GetSnapshotsUnderDirectory(" "));
 	}

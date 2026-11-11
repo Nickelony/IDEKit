@@ -19,11 +19,11 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version), dirty.OnDiskStamp),
+			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			CancellationToken.None
 		);
 
@@ -55,7 +55,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingReadIgnoringCancellation = pendingRead.Task;
 
 		Task<DocumentReloadResult> reload = store.ReloadAsync(
-			new DocumentReloadRequest(new(clean.DocumentKey, clean.DocumentId, clean.Version)),
+			new DocumentReloadRequest(new(clean.DocumentKey, clean.DocumentUri, clean.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -97,7 +97,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		Task<DocumentSaveAsResult> saveAs = store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			CancellationToken.None
 		);
 
@@ -109,7 +109,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSaveAsResult result = await saveAs.WaitAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(initial.DocumentId, result.Snapshot!.DocumentId);
+		Assert.AreEqual(initial.DocumentUri, result.Snapshot!.DocumentUri);
 
 		await disposal;
 	}
@@ -178,7 +178,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			CancellationToken.None
 		);
 
@@ -190,7 +190,7 @@ public sealed partial class DocumentStoreTests
 		DocumentDeleteResult result = await delete.WaitAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentDeleteOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(snapshot.DocumentId, result.Snapshot!.DocumentId);
+		Assert.AreEqual(snapshot.DocumentUri, result.Snapshot!.DocumentUri);
 
 		await disposal;
 	}
@@ -251,7 +251,7 @@ public sealed partial class DocumentStoreTests
 		// The refused call began no disposal: the rename completed against a live store, which disposes normally afterwards.
 		Assert.IsNotNull(thrown);
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(TestPath("moved", "tracked.lua"), out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("moved", "tracked.lua")), out _));
 	}
 
 	[TestMethod]
@@ -271,7 +271,7 @@ public sealed partial class DocumentStoreTests
 		// The refused call began no disposal: the open completed against a live store, which disposes normally afterwards.
 		Assert.IsNotNull(thrown);
 		Assert.AreEqual(DocumentOpenOutcome.Opened, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(TestPath("script.lua"), out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("script.lua")), out _));
 	}
 
 	[TestMethod]
@@ -319,7 +319,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		// The capture ends only through its token, so the reload finishes, and disposal with it, only if disposal cancels the lifetime.
@@ -327,7 +327,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingCapturedStampObservingCancellation = neverCompletes.Task;
 
 		Task<DocumentReloadResult> reload = store.ReloadAsync(
-			new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version)),
+			new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version)),
 			CancellationToken.None
 		);
 
@@ -354,7 +354,7 @@ public sealed partial class DocumentStoreTests
 
 		// A clean reload holds the document's disk gate and is registered as an active operation.
 		Task<DocumentReloadResult> reload = store.ReloadAsync(
-			new DocumentReloadRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version)),
+			new DocumentReloadRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version)),
 			CancellationToken.None
 		);
 
@@ -366,7 +366,7 @@ public sealed partial class DocumentStoreTests
 		DocumentReloadResult result = await reload.WaitAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReloadOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(snapshot.DocumentId, result.Snapshot!.DocumentId);
+		Assert.AreEqual(snapshot.DocumentUri, result.Snapshot!.DocumentUri);
 
 		await disposal;
 	}
@@ -385,7 +385,7 @@ public sealed partial class DocumentStoreTests
 		// A rename holds the document's disk gate as a registered operation and reserves its destination.
 		Task<DocumentRenameResult> rename = store.RenameAsync(
 			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
+				new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version),
 				snapshot.OnDiskStamp,
 				TestPath("renamed.lua")
 			),
@@ -401,7 +401,7 @@ public sealed partial class DocumentStoreTests
 		DocumentRenameResult result = await rename.WaitAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentRenameOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(snapshot.DocumentId, result.Snapshot!.DocumentId);
+		Assert.AreEqual(snapshot.DocumentUri, result.Snapshot!.DocumentUri);
 
 		await disposal;
 	}
@@ -448,7 +448,7 @@ public sealed partial class DocumentStoreTests
 		// Adopting the disk content holds the document's disk gate as a registered operation.
 		Task<DocumentConflictResolutionResult> resolution = store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
+				new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version),
 				snapshot.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -481,14 +481,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "logical", snapshot.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "logical", snapshot.FileFormat))
 			.Snapshot!;
 
 		// Resolving with the logical content runs the force-write through the commit path, which is
 		// registered as an active operation like any other write.
 		Task<DocumentConflictResolutionResult> resolution = store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
+				new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version),
 				snapshot.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -519,7 +519,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			CancellationToken.None
 		);
 
@@ -527,7 +527,7 @@ public sealed partial class DocumentStoreTests
 
 		// The delete reserves the document before its file-system call, so an open of the same path
 		// must wait for the delete to finish rather than reload a path that is about to vanish.
-		Task<DocumentOpenResult> open = store.OpenAsync(snapshot.DocumentId, s_openOptions, CancellationToken.None);
+		Task<DocumentOpenResult> open = store.OpenAsync(snapshot.DocumentUri.LocalPath!, s_openOptions, CancellationToken.None);
 
 		// Disposal cancels the lifetime token while the open waits for the delete; the open was in flight,
 		// so it reports Canceled like the delete instead of throwing. Neither call's own token ever cancels.

@@ -21,7 +21,7 @@ public sealed partial class DocumentStoreTests
 		cancellation.Cancel();
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			cancellation.Token
 		);
 
@@ -39,14 +39,14 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromException<FileReadResult>(new IOException("The file could not be read.")));
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentReloadOutcome.ReadFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ReadFailed, result.Failure!.Code);
 		Assert.AreEqual(initial.Version, result.Snapshot!.Version);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -70,13 +70,13 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentReloadOutcome.ReadFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, result.Failure!.Code);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -91,13 +91,13 @@ public sealed partial class DocumentStoreTests
 		// A permission failure is a property of the path, not of the read: the clean reload reports
 		// AccessDenied so a host can tell an unfixable permission problem from a transient read failure.
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentReloadOutcome.ReadFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -120,7 +120,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -139,7 +139,7 @@ public sealed partial class DocumentStoreTests
 
 		// A file system may decode inside its read: the failure reads as an encoding problem, as it does from an open.
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -156,13 +156,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(new DecoderFallbackException("The bytes did not decode.")));
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version)),
 			TestContext.CancellationToken
 		);
 

@@ -39,12 +39,12 @@ public sealed class BookmarkTrackerTests : IDisposable
 		tracker.ToggleBookmark(GetLineOffset(document, 2));
 		tracker.ToggleBookmark(GetLineOffset(document, 4));
 
-		tracker.SaveTo(store, filePath);
+		tracker.SaveTo(store, TestDocumentUris.Of(filePath));
 		tracker.ClearBookmarks();
 
 		Assert.IsEmpty(tracker.GetMarkedLineNumbers());
 
-		tracker.RestoreFrom(store, filePath);
+		tracker.RestoreFrom(store, TestDocumentUris.Of(filePath));
 
 		Assert.HasCount(2, tracker.GetMarkedLineNumbers());
 		Assert.AreEqual(2, tracker.GetMarkedLineNumbers()[0]);
@@ -79,12 +79,12 @@ public sealed class BookmarkTrackerTests : IDisposable
 		var tracker = new BookmarkTracker(static () => null!);
 		var store = new BookmarkSidecarStore(".bookmarks");
 
-		store.TrySave(filePath, [3]);
+		store.TrySave(TestDocumentUris.Of(filePath), [3]);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, filePath));
+		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, TestDocumentUris.Of(filePath)));
 
 		// Saving an empty set deletes the sidecar, so the failed save must leave the stored bookmarks alone.
-		Assert.IsTrue(store.TryLoad(filePath, out IReadOnlyList<int> storedAfterFailedSave));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(filePath), out IReadOnlyList<int> storedAfterFailedSave));
 		Assert.AreSequenceEqual([3], storedAfterFailedSave);
 		Assert.IsTrue(File.Exists(sidecarPath));
 	}
@@ -101,14 +101,14 @@ public sealed class BookmarkTrackerTests : IDisposable
 		var store = new BookmarkSidecarStore(".bookmarks");
 
 		tracker.ToggleBookmark(GetLineOffset(firstDocument, 1));
-		store.TrySave(filePath, [1]);
+		store.TrySave(TestDocumentUris.Of(filePath), [1]);
 
 		// The provider moves to a new document before the host restores bookmarks for it.
 		currentDocument = new TextDocument("one\r\ntwo");
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, filePath));
+		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, TestDocumentUris.Of(filePath)));
 
-		Assert.IsTrue(store.TryLoad(filePath, out IReadOnlyList<int> storedAfterSwap));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(filePath), out IReadOnlyList<int> storedAfterSwap));
 		Assert.AreSequenceEqual([1], storedAfterSwap);
 	}
 
@@ -121,12 +121,12 @@ public sealed class BookmarkTrackerTests : IDisposable
 		var tracker = new BookmarkTracker(() => document);
 		var store = new BookmarkSidecarStore(".bookmarks");
 
-		store.TrySave(filePath, [2]);
+		store.TrySave(TestDocumentUris.Of(filePath), [2]);
 
-		tracker.RestoreFrom(store, filePath);
+		tracker.RestoreFrom(store, TestDocumentUris.Of(filePath));
 
-		Assert.IsTrue(tracker.SaveTo(store, filePath));
-		Assert.IsTrue(store.TryLoad(filePath, out IReadOnlyList<int> storedAfterRestore));
+		Assert.IsTrue(tracker.SaveTo(store, TestDocumentUris.Of(filePath)));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(filePath), out IReadOnlyList<int> storedAfterRestore));
 		Assert.AreSequenceEqual([2], storedAfterRestore);
 	}
 
@@ -139,7 +139,7 @@ public sealed class BookmarkTrackerTests : IDisposable
 
 		tracker.ToggleBookmark(GetLineOffset(document, 2));
 
-		Assert.IsFalse(tracker.SaveTo(store, "document.txt"));
+		Assert.IsFalse(tracker.SaveTo(store, TestDocumentUris.Of("document.txt")));
 		Assert.HasCount(1, store.SavedEntries);
 
 		// A failed save leaves the in-memory bookmarks untouched.
@@ -157,9 +157,9 @@ public sealed class BookmarkTrackerTests : IDisposable
 		tracker.ToggleBookmark(GetLineOffset(document, 4));
 		tracker.ToggleBookmark(GetLineOffset(document, 2));
 
-		Assert.IsTrue(tracker.SaveTo(store, "document.txt"));
+		Assert.IsTrue(tracker.SaveTo(store, TestDocumentUris.Of("document.txt")));
 		Assert.HasCount(1, store.SavedEntries);
-		Assert.AreEqual("document.txt", store.SavedEntries[0].FilePath);
+		Assert.AreSame(TestDocumentUris.Of("document.txt"), store.SavedEntries[0].DocumentUri);
 		Assert.AreSequenceEqual([2, 4], store.SavedEntries[0].LineNumbers);
 	}
 
@@ -174,7 +174,7 @@ public sealed class BookmarkTrackerTests : IDisposable
 		// current, empty set be saved.
 		tracker.RestoreBookmarks([]);
 
-		Assert.IsTrue(tracker.SaveTo(store, "document.txt"));
+		Assert.IsTrue(tracker.SaveTo(store, TestDocumentUris.Of("document.txt")));
 
 		// The store decides what an empty save means; the sidecar store deletes the stored bookmarks.
 		Assert.HasCount(1, store.SavedEntries);
@@ -190,7 +190,7 @@ public sealed class BookmarkTrackerTests : IDisposable
 
 		// A tracker whose bookmarks were never bound would save an empty set, which deletes the
 		// stored bookmarks; the save fails instead of touching the store.
-		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, "document.txt"));
+		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, TestDocumentUris.Of("document.txt")));
 		Assert.IsEmpty(store.SavedEntries);
 	}
 
@@ -201,9 +201,9 @@ public sealed class BookmarkTrackerTests : IDisposable
 		var tracker = new BookmarkTracker(() => document);
 		var store = new RecordingBookmarkStore { LoadResult = [2] };
 
-		tracker.RestoreFrom(store, "document.txt");
+		tracker.RestoreFrom(store, TestDocumentUris.Of("document.txt"));
 
-		Assert.AreSequenceEqual(["document.txt"], store.LoadedPaths);
+		Assert.AreSequenceEqual([TestDocumentUris.Of("document.txt")], store.LoadedUris);
 		Assert.HasCount(1, tracker.GetMarkedLineNumbers());
 		Assert.AreEqual(2, tracker.GetMarkedLineNumbers()[0]);
 	}
@@ -217,9 +217,9 @@ public sealed class BookmarkTrackerTests : IDisposable
 		var tracker = new BookmarkTracker(() => document);
 		var store = new BookmarkSidecarStore(".bookmarks");
 
-		store.TrySave(filePath, [2, 99]);
+		store.TrySave(TestDocumentUris.Of(filePath), [2, 99]);
 
-		tracker.RestoreFrom(store, filePath);
+		tracker.RestoreFrom(store, TestDocumentUris.Of(filePath));
 
 		Assert.HasCount(1, tracker.GetMarkedLineNumbers());
 		Assert.AreEqual(2, tracker.GetMarkedLineNumbers()[0]);
@@ -435,7 +435,7 @@ public sealed class BookmarkTrackerTests : IDisposable
 		var store = new BookmarkSidecarStore(".bookmarks");
 
 		tracker.ToggleBookmark(GetLineOffset(firstDocument, 1));
-		Assert.IsTrue(tracker.SaveTo(store, filePath));
+		Assert.IsTrue(tracker.SaveTo(store, TestDocumentUris.Of(filePath)));
 
 		// The provider moves to a new document before the host restores bookmarks for it.
 		currentDocument = new TextDocument("one\r\ntwo");
@@ -444,8 +444,8 @@ public sealed class BookmarkTrackerTests : IDisposable
 
 		// The clear belongs to the document being edited, so saving it succeeds and deletes the sidecar
 		// instead of leaving stored bookmarks that a later restore would resurrect.
-		Assert.IsTrue(tracker.SaveTo(store, filePath));
-		Assert.IsTrue(store.TryLoad(filePath, out IReadOnlyList<int> linesAfterClear));
+		Assert.IsTrue(tracker.SaveTo(store, TestDocumentUris.Of(filePath)));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(filePath), out IReadOnlyList<int> linesAfterClear));
 		Assert.IsEmpty(linesAfterClear);
 		Assert.IsFalse(File.Exists(sidecarPath));
 	}
@@ -562,12 +562,12 @@ public sealed class BookmarkTrackerTests : IDisposable
 		var tracker = new BookmarkTracker(() => document);
 		var store = new RecordingBookmarkStore { TryLoadResult = false, LoadResult = [1] };
 
-		Assert.IsFalse(tracker.RestoreFrom(store, "document.txt"));
+		Assert.IsFalse(tracker.RestoreFrom(store, TestDocumentUris.Of("document.txt")));
 
 		// A failed load must leave the tracker unbound, so a later save fails instead of
 		// persisting an empty set that would delete the stored bookmarks.
 		Assert.IsFalse(tracker.IsBoundToCurrentDocument);
-		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, "document.txt"));
+		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(store, TestDocumentUris.Of("document.txt")));
 	}
 
 	[TestMethod]
@@ -581,7 +581,7 @@ public sealed class BookmarkTrackerTests : IDisposable
 
 		// An empty load is a successful result ("nothing was stored"), so the bookmarks are replaced
 		// and the tracker stays bound.
-		Assert.IsTrue(tracker.RestoreFrom(store, "document.txt"));
+		Assert.IsTrue(tracker.RestoreFrom(store, TestDocumentUris.Of("document.txt")));
 		Assert.IsEmpty(tracker.GetMarkedLineNumbers());
 		Assert.IsTrue(tracker.IsBoundToCurrentDocument);
 	}

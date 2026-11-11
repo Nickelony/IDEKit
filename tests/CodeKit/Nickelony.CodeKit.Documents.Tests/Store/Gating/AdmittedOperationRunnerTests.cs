@@ -63,7 +63,7 @@ public sealed class AdmittedOperationRunnerTests
 		LogicalDocument document = host.AddDocument("doc");
 		bool ran = false;
 
-		var identity = new DocumentRequestIdentity(document.DocumentKey, document.DocumentId, document.Version + 1);
+		var identity = new DocumentRequestIdentity(document.DocumentKey, document.DocumentUri, document.Version + 1);
 
 		var plan = new AdmittedOperationDescriptor<string>
 		{
@@ -117,12 +117,12 @@ public sealed class AdmittedOperationRunnerTests
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			CreateRefusal = _ => "refused",
 			ExecuteAsync = (_, _) => throw new OperationCanceledException(),
-			CreateCanceled = canceled => $"canceled:{canceled.DocumentId}",
+			CreateCanceled = canceled => $"canceled:{canceled.DocumentUri}",
 		};
 
 		string result = await host.Runner.RunAsync(plan, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual("canceled:doc", result);
+		Assert.AreEqual($"canceled:{document.DocumentUri}", result);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 		Assert.IsEmpty(host.Stop());
 	}

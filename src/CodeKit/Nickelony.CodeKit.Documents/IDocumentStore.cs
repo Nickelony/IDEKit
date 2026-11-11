@@ -1,12 +1,13 @@
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Owns logical documents and their persisted file-system state.</summary>
 /// <remarks>
-/// Requests use a normalized <c>DocumentId</c>, a <see cref="DocumentKey"/>, and an expected <c>Version</c> for optimistic concurrency,
-/// so an operation reports an expected-state failure instead of applying to a different document state. A started operation reports
-/// its <c>Canceled</c> outcome when the store is disposed; only a member invoked after disposal throws <see cref="ObjectDisposedException"/>.
+/// Requests use a <see cref="DocumentUri"/>, a <see cref="DocumentKey"/>, and an expected <c>Version</c> for optimistic concurrency, so an operation
+/// reports an expected-state failure instead of applying to a different document state. A started operation reports its <c>Canceled</c> outcome
+/// when the store is disposed; only a member invoked after disposal throws <see cref="ObjectDisposedException"/>.
 /// </remarks>
 public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 {
@@ -20,7 +21,8 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// The path is normalized for document identity while the supplied path is retained as <see cref="DocumentSnapshot.DisplayPath"/>,
+	/// The path becomes
+	/// the <c>file</c> <see cref="DocumentUri"/> of the document while the supplied path is retained as <see cref="DocumentSnapshot.DisplayPath"/>,
 	/// and only a fully qualified path is accepted: a relative path would bind document identity to the process current directory.
 	/// The open waits for any in-flight operation that covers the path - a delete, a directory rename or recursive delete,
 	/// a destination reservation, or an earlier open - and then re-evaluates it. A missing path uses <see cref="DocumentOpenOptions.NewFileFormat"/>,
@@ -33,8 +35,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="request">The commit request.</param>
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
 	/// <returns>The commit outcome with the current snapshot when the document is still tracked.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The expected on-disk stamp is the caller's precondition, validated against the conditional replacement's own capture of the destination
@@ -48,8 +49,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="request">The reload request.</param>
 	/// <param name="cancellationToken">A token that can cancel the reload.</param>
 	/// <returns>The reload outcome with the current snapshot when the document is still tracked.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// A dirty document is never overwritten: the reload reports <see cref="DocumentReloadOutcome.ExternalFileConflict"/>
@@ -69,8 +69,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="request">The conflict-resolution request.</param>
 	/// <param name="cancellationToken">A token that can cancel the resolution.</param>
 	/// <returns>The resolution outcome with the current snapshot when the document is still tracked.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The request's conflict resolution choice is not a defined value.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
@@ -90,11 +89,9 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// The mutation outcome; a request that matches the tracked content and format reports <see cref="DocumentMutationOutcome.NoChange"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="request"/> or <see cref="DocumentReplaceRequest.Content"/> is <see langword="null"/>.
+	/// <paramref name="request"/>, its document URI, or <see cref="DocumentReplaceRequest.Content"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// The request's document id is empty or whitespace, or its file format asks for a byte-order mark that its encoding has none of.
-	/// </exception>
+	/// <exception cref="ArgumentException">The request's file format asks for a byte-order mark that its encoding has none of.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The request is accepted only when its identity matches the current snapshot and no delete operation is active; a replacement cannot interleave
@@ -106,8 +103,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 
 	/// <summary>Discards unsaved logical content and format changes by restoring the persisted baseline.</summary>
 	/// <returns>The mutation outcome; a clean document reports <see cref="DocumentMutationOutcome.NoChange"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// This is a synchronous logical mutation; it does not write to disk. A discard does not race
@@ -118,8 +114,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 
 	/// <summary>Stops tracking a document that has no unsaved changes, and drops its text from memory.</summary>
 	/// <returns>The release outcome; a released document's result carries the snapshot captured before the removal.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// A document with unsaved changes stays tracked and reports <see cref="DocumentReleaseOutcome.UnsavedChanges"/>, so the caller
@@ -130,12 +125,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </remarks>
 	DocumentReleaseResult Release(DocumentReleaseRequest request);
 
-	/// <summary>Renames a tracked document: moves its file to a new path and updates its document identity path.</summary>
-	/// <param name="request">The rename request; its destination path is normalized for document identity.</param>
+	/// <summary>Renames a tracked document: moves its file to a new path and updates its document URI.</summary>
+	/// <param name="request">The rename request; its destination path becomes the document URI.</param>
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The rename outcome with the current snapshot when the document is still tracked.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The logical document key is preserved; attached-view synchronization belongs to the view layer above the store. A rename whose expected
@@ -146,11 +140,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken = default);
 
 	/// <summary>Writes a tracked document at a destination path and retargets the tracked document to that path.</summary>
-	/// <param name="request">The save-as request; its destination path is normalized for document identity.</param>
+	/// <param name="request">The save-as request; its destination path becomes the document URI.</param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>The save-as outcome with the current snapshot when the document is still tracked.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The original file is not deleted. A destination that resolves to the document's own file is saved
@@ -165,8 +158,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="request">The delete request.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The delete outcome; a successful result carries the snapshot captured before removal.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>, or it names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// Deletion uses the file system supplied to the store, so it follows the policy on <see cref="IDocumentFileSystem.DeleteAsync"/>.

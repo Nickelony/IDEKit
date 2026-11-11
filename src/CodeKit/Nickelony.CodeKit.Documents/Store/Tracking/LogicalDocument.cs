@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
@@ -23,7 +24,7 @@ internal sealed class LogicalDocument
 	internal LogicalDocument(
 		object syncRoot,
 		DocumentKey documentKey,
-		string documentId,
+		DocumentUri documentUri,
 		string displayPath,
 		string content,
 		TextFileFormat fileFormat,
@@ -34,7 +35,8 @@ internal sealed class LogicalDocument
 		_syncRoot = syncRoot;
 
 		DocumentKey = documentKey;
-		DocumentId = documentId;
+		DocumentUri = documentUri;
+		FilePath = RequireFilePath(documentUri);
 		DisplayPath = displayPath;
 		Content = content;
 		PersistedContent = content;
@@ -46,7 +48,10 @@ internal sealed class LogicalDocument
 
 	internal DocumentKey DocumentKey { get; }
 
-	internal string DocumentId { get; private set; }
+	internal DocumentUri DocumentUri { get; private set; }
+
+	// The normalized local path of the document, which is what every file-system call of the store takes.
+	internal string FilePath { get; private set; }
 
 	internal string DisplayPath { get; private set; }
 
@@ -155,18 +160,26 @@ internal sealed class LogicalDocument
 		UpdateDirty();
 	}
 
-	/// <summary>Moves the document to another id, display path and file stamp, and moves the version on.</summary>
-	/// <param name="documentId">The new normalized document id.</param>
+	/// <summary>Moves the document to another URI, display path and file stamp, and moves the version on.</summary>
+	/// <param name="documentUri">The new <c>file</c> URI of the document; the document keeps its own URI when the path is spelled alike.</param>
 	/// <param name="displayPath">The new display path.</param>
 	/// <param name="onDiskStamp">The stamp of the file at the new path, or the missing stamp when the file did not move.</param>
 	/// <remarks>
 	/// Requires the store lock, which the caller also holds while it moves the document between the tracker's keys.
 	/// </remarks>
-	internal void Retarget(string documentId, string displayPath, FileStamp onDiskStamp)
+	internal void Retarget(DocumentUri documentUri, string displayPath, FileStamp onDiskStamp)
 	{
 		RequireStoreLock();
 
-		DocumentId = documentId;
+		string filePath = RequireFilePath(documentUri);
+
+		// A move onto the spelling the document already has keeps its URI instance, so a save in place changes no identity.
+		if (!string.Equals(FilePath, filePath, StringComparison.Ordinal))
+		{
+			DocumentUri = documentUri;
+			FilePath = filePath;
+		}
+
 		DisplayPath = displayPath;
 		OnDiskStamp = onDiskStamp;
 		Version++;
@@ -193,6 +206,9 @@ internal sealed class LogicalDocument
 		RequireStoreLock();
 		NoBomEncodings = [encoding];
 	}
+
+	private static string RequireFilePath(DocumentUri documentUri) =>
+		documentUri.GetFilePath();
 
 	private void RequireStoreLock()
 	{

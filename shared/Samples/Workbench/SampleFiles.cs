@@ -174,7 +174,7 @@ internal sealed class SampleFiles
 		VisualBasicPath = Path.Combine(Root, VisualBasicFileName);
 		KeyBindingsPath = Path.Combine(Root, KeyBindingsFileName);
 		QuickPickRecentsPath = Path.Combine(Root, QuickPickRecentsFileName);
-		State = WorkspaceStateStore.CreateInWorkspace(Root, StateFolderName, SampleDocuments.Options.PathComparison);
+		State = WorkspaceStateStore.CreateInWorkspace(Root, StateFolderName, SampleDocuments.PathComparison);
 
 		Directory.CreateDirectory(Root);
 

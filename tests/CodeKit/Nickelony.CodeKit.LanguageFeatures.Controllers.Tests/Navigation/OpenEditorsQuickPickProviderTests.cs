@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -12,7 +13,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	private static readonly string s_folder = Path.Combine(Path.GetTempPath(), "work", "src");
 
 	private static OpenTabDescriptor Editor(string name, bool isUnsaved = false, string? title = null) =>
-		new(title ?? name, Path.Combine(s_folder, name), isUnsaved);
+		new(title ?? name, DocumentUri.FromLocalPath(Path.Combine(s_folder, name)), isUnsaved);
 
 	[TestMethod]
 	public void Constructor_NullCallbacks_Throw()
@@ -24,7 +25,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Descriptor_NullArguments_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor(null!, "a", false));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor(null!, TestDocumentUris.NonFile, false));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor("a", null!, false));
 	}
 
@@ -125,8 +126,8 @@ public sealed class OpenEditorsQuickPickProviderTests
 		OpenTabDescriptor[] editors =
 		[
 			Editor("a.cs"),
-			new("top.cs", Path.Combine(root, "top.cs"), false),
-			new("far.cs", Path.Combine(Path.GetTempPath(), "other", "far.cs"), false),
+			new("top.cs", DocumentUri.FromLocalPath(Path.Combine(root, "top.cs")), false),
+			new("far.cs", DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "other", "far.cs")), false),
 		];
 
 		var options = new OpenEditorsQuickPickOptions { RootPaths = [root] };
@@ -147,7 +148,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		string first = Path.Combine(Path.GetTempPath(), "work");
 		string second = Path.Combine(Path.GetTempPath(), "lib");
 
-		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", Path.Combine(second, "b.cs"), false)];
+		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", DocumentUri.FromLocalPath(Path.Combine(second, "b.cs")), false)];
 
 		var options = new OpenEditorsQuickPickOptions { RootPaths = [first, second] };
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }, options));
@@ -158,9 +159,9 @@ public sealed class OpenEditorsQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public void Open_ATabWhoseDocumentIdHasNoFolder_ShowsNoDescription()
+	public void Open_ATabWhoseDocumentHasNoFile_ShowsNoDescription()
 	{
-		OpenTabDescriptor[] editors = [new("Untitled-1", "untitled-1", true)];
+		OpenTabDescriptor[] editors = [new("Untitled-1", TestDocumentUris.NonFile, true)];
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
@@ -187,7 +188,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		[
 			Editor("Alpha.cs"),
 			Editor("Beta.cs"),
-			new("Gamma.lua", Path.Combine(path1: Path.GetTempPath(), path2: "work", path3: "lib", path4: "Gamma.lua"), false),
+			new("Gamma.lua", DocumentUri.FromLocalPath(Path.Combine(path1: Path.GetTempPath(), path2: "work", path3: "lib", path4: "Gamma.lua")), false),
 		];
 
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
@@ -217,7 +218,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	{
 		object tag = new();
 		List<OpenTabDescriptor> activated = [];
-		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", Path.Combine(s_folder, "b.cs"), false) { Tag = tag }];
+		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", DocumentUri.FromLocalPath(Path.Combine(s_folder, "b.cs")), false) { Tag = tag }];
 
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, activated.Add));
 

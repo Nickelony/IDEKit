@@ -20,7 +20,7 @@ public sealed partial class DocumentStoreTests
 	private static string TestPath(params string[] segments) => Path.Combine([s_testRoot, .. segments]);
 
 	private static DocumentCommitRequest CreateCommitRequest(DocumentSnapshot snapshot) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp);
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentSnapshot RequireSnapshot(DocumentMutationResult result) =>
 		result.Snapshot ?? throw new AssertFailedException("Expected a mutation snapshot.");
@@ -39,7 +39,7 @@ public sealed partial class DocumentStoreTests
 
 		// The trailing separator is canonicalized away, so both spellings identify one document.
 		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, again.Outcome);
-		Assert.AreEqual(opened.DocumentId, again.Snapshot!.DocumentId);
+		Assert.AreEqual(opened.DocumentUri, again.Snapshot!.DocumentUri);
 	}
 
 	[TestMethod]
@@ -93,7 +93,7 @@ public sealed partial class DocumentStoreTests
 
 		// The default comparison is the operating-system assumption the document identity uses when the
 		// caller does not supply one.
-		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform.Comparison, store.Options.PathComparison.Comparison);
+		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform.Comparison, store.Options.DocumentIdentity.FileDefault.Comparison);
 	}
 
 	[TestMethod]
@@ -124,7 +124,7 @@ public sealed partial class DocumentStoreTests
 		DocumentOpenResult nullPath = await store.OpenAsync(null, s_openOptions, TestContext.CancellationToken);
 		DocumentOpenResult whitespacePath = await store.OpenAsync("  ", s_openOptions, TestContext.CancellationToken);
 
-		bool found = store.TryGetSnapshot(string.Empty, out DocumentSnapshot? snapshot);
+		bool found = store.TryGetSnapshot(null, out DocumentSnapshot? snapshot);
 
 		Assert.AreEqual(DocumentOpenOutcome.InvalidPath, nullPath.Outcome);
 		Assert.AreEqual(DocumentOpenOutcome.InvalidPath, whitespacePath.Outcome);
@@ -152,7 +152,7 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 
-		await using var store = new DocumentStore(fileSystem, new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive });
+		await using var store = new DocumentStore(fileSystem, new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } });
 
 		await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken);
 		await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken);
@@ -163,7 +163,7 @@ public sealed partial class DocumentStoreTests
 		// Case-sensitive ordinal order: an uppercase 'C' sorts before the lowercase names.
 		Assert.AreSequenceEqual(
 			[TestPath("folder", "C.lua"), TestPath("folder", "a.lua"), TestPath("folder", "b.lua")],
-			[.. snapshots.Select(snapshot => snapshot.DocumentId)]
+			[.. snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath)]
 		);
 	}
 
@@ -178,22 +178,22 @@ public sealed partial class DocumentStoreTests
 		await store.DisposeAsync();
 		await store.DisposeAsync();
 
-		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() => store.TryGetSnapshot(TestPath("script.lua"), out _));
+		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() => store.TryGetSnapshot(TestDocumentUris.Of(TestPath("script.lua")), out _));
 
 		Assert.AreEqual(typeof(DocumentStore).FullName, disposed.ObjectName);
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() =>
 			store.Replace(
-				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "after disposal", snapshot.FileFormat)
+				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "after disposal", snapshot.FileFormat)
 			)
 		);
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() =>
-			store.Discard(new DocumentDiscardRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version)))
+			store.Discard(new DocumentDiscardRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version)))
 		);
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() =>
-			store.Release(new DocumentReleaseRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version)))
+			store.Release(new DocumentReleaseRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version)))
 		);
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
@@ -220,18 +220,17 @@ public sealed partial class DocumentStoreTests
 		DocumentOpenResult opened = await store.OpenAsync(invalidPath, s_openOptions, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentOpenOutcome.InvalidPath, opened.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot(invalidPath, out _));
 		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(invalidPath));
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, invalidPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, invalidPath),
 			TestContext.CancellationToken
 		);
 
 		DocumentSaveAsResult savedAs = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, invalidPath),
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, invalidPath),
 			TestContext.CancellationToken
 		);
 
@@ -263,17 +262,17 @@ public sealed partial class DocumentStoreTests
 		DocumentOpenResult opened = await store.OpenAsync("script.lua", s_openOptions, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentOpenOutcome.InvalidPath, opened.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot("script.lua", out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of("script.lua"), out _));
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, "renamed.lua"),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, "renamed.lua"),
 			TestContext.CancellationToken
 		);
 
 		DocumentSaveAsResult savedAs = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, "copy.lua"),
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, "copy.lua"),
 			TestContext.CancellationToken
 		);
 
@@ -298,34 +297,34 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task BlankIdentity_IsAnArgumentErrorAcrossMembers()
+	public async Task MissingDocumentUri_IsAnArgumentErrorAcrossMembers()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		// A blank document id must not reach the dictionary lookup; request identities are normalized ids
-		// from a snapshot, so a blank id means the caller built the identity incorrectly and every member
+		// A missing document URI must not reach the dictionary lookup; request identities come from a
+		// snapshot, so a missing URI means the caller built the identity incorrectly and every member
 		// reports it as an argument error.
-		ArgumentException commitError = await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+		ArgumentNullException commitError = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.CommitAsync(
-				new DocumentCommitRequest(new(initial.DocumentKey, "   ", initial.Version), initial.OnDiskStamp),
+				new DocumentCommitRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp),
 				TestContext.CancellationToken
 			)
 		);
 
 		Assert.IsNotNull(commitError.ParamName);
-		Assert.Contains("DocumentId", commitError.ParamName);
+		Assert.Contains("document URI", commitError.Message);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			store.ReloadAsync(new DocumentReloadRequest(new(initial.DocumentKey, "   ", initial.Version)), TestContext.CancellationToken)
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.ReloadAsync(new DocumentReloadRequest(new(initial.DocumentKey, null!, initial.Version)), TestContext.CancellationToken)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.ResolveExternalConflictAsync(
 				new DocumentConflictResolutionRequest(
-					new(initial.DocumentKey, "   ", initial.Version),
+					new(initial.DocumentKey, null!, initial.Version),
 					initial.OnDiskStamp,
 					DocumentConflictResolutionMode.ResolveWithDisk
 				),
@@ -334,49 +333,49 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.RenameAsync(
-				new DocumentRenameRequest(new(initial.DocumentKey, "   ", initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
+				new DocumentRenameRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
 				TestContext.CancellationToken
 			)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.SaveAsAsync(
-				new DocumentSaveAsRequest(new(initial.DocumentKey, "   ", initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
+				new DocumentSaveAsRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
 				TestContext.CancellationToken
 			)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.DeleteAsync(
-				new DocumentDeleteRequest(new(initial.DocumentKey, "   ", initial.Version), initial.OnDiskStamp),
+				new DocumentDeleteRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp),
 				TestContext.CancellationToken
 			)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(() => store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, "   ", initial.Version))));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, null!, initial.Version))));
 
-		Assert.ThrowsExactly<ArgumentException>(() => store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, "   ", initial.Version))));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, null!, initial.Version))));
 
 		// The identity is validated before the destination path, so the argument error is reported even
 		// when the destination is also unnormalizable.
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.RenameAsync(
-				new DocumentRenameRequest(new(initial.DocumentKey, "   ", initial.Version), initial.OnDiskStamp, "invalid\0path.lua"),
+				new DocumentRenameRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp, "invalid\0path.lua"),
 				TestContext.CancellationToken
 			)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.SaveAsAsync(
-				new DocumentSaveAsRequest(new(initial.DocumentKey, "   ", initial.Version), initial.OnDiskStamp, "invalid\0path.lua"),
+				new DocumentSaveAsRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp, "invalid\0path.lua"),
 				TestContext.CancellationToken
 			)
 		);
 
 		// The guards run before any state or file-system work, so the tracked document is untouched.
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out DocumentSnapshot? snapshot));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out DocumentSnapshot? snapshot));
 		Assert.AreEqual(initial.Version, snapshot!.Version);
 		Assert.AreEqual(1, fileSystem.ReadCount);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
@@ -392,14 +391,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		var pendingStamp = new TaskCompletionSource<FileStamp>(TaskCreationOptions.RunContinuationsAsynchronously);
 		fileSystem.PendingCapturedStamp = pendingStamp.Task;
 
 		Task<DocumentReloadResult> reload = store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version)),
 			TestContext.CancellationToken
 		);
 

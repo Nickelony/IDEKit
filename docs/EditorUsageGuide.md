@@ -190,7 +190,7 @@ bookmarks.Changed += (_, _) =>
     // swap and before a restore), SaveTo throws instead of deleting the stored bookmarks; guard
     // the save with IsBoundToCurrentDocument (or skip/defer it) in that window.
     if (bookmarks.IsBoundToCurrentDocument)
-        bookmarks.SaveTo(store, filePath);
+        bookmarks.SaveTo(store, documentUri);
 };
 editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks, bookmarks));
 ```

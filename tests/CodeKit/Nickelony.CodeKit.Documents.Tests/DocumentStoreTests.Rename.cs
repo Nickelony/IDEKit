@@ -21,42 +21,42 @@ public sealed partial class DocumentStoreTests
 		fileSystem.MoveResult = new FileMoveResult(FileMoveOutcome.DestinationExists);
 
 		DocumentRenameResult exists = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.DestinationExists, exists.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		fileSystem.MoveResult = new FileMoveResult(FileMoveOutcome.MoveFailed);
 
 		DocumentRenameResult failed = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.MoveFailed, failed.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		fileSystem.MoveResult = new FileMoveResult(FileMoveOutcome.MoveStateUnknown);
 
 		DocumentRenameResult unknown = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.MoveStateUnknown, unknown.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		fileSystem.MoveResult = new FileMoveResult(FileMoveOutcome.Canceled);
 
 		DocumentRenameResult canceled = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.Canceled, canceled.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -85,7 +85,7 @@ public sealed partial class DocumentStoreTests
 			);
 
 			Assert.AreEqual(expectedOutcome, result.Outcome);
-			Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+			Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 			Assert.IsEmpty(store.GetSnapshotsUnderDirectory(TestPath("moved")));
 		}
 	}
@@ -108,8 +108,8 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(source.DocumentId, out _));
-		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
+		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentUri, out _));
 		Assert.HasCount(1, store.GetSnapshotsUnderDirectory(TestPath("moved")));
 	}
 
@@ -134,8 +134,8 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
-		Assert.IsTrue(store.TryGetSnapshot(source.DocumentId, out _));
-		Assert.IsTrue(store.TryGetSnapshot(occupant.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
+		Assert.IsTrue(store.TryGetSnapshot(occupant.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -160,8 +160,8 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationInUse, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
-		Assert.IsTrue(store.TryGetSnapshot(source.DocumentId, out _));
-		Assert.IsTrue(store.TryGetSnapshot(deeper.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
+		Assert.IsTrue(store.TryGetSnapshot(deeper.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -184,7 +184,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		Task<DocumentSaveAsResult> saveAs = store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(mover.DocumentKey, mover.DocumentId, mover.Version), mover.OnDiskStamp, TestPath("moved", "one.lua")),
+			new DocumentSaveAsRequest(new(mover.DocumentKey, mover.DocumentUri, mover.Version), mover.OnDiskStamp, TestPath("moved", "one.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -196,7 +196,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.DestinationBusy, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(source.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -208,7 +208,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSaveAsResult saved = await saveAs;
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(TestPath("moved", "one.lua"), out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("moved", "one.lua")), out _));
 	}
 
 	[TestMethod]
@@ -227,7 +227,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentRenameResult result = await store.RenameAsync(
 			new DocumentRenameRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				TestPath("destination.lua")
 			),
@@ -238,7 +238,7 @@ public sealed partial class DocumentStoreTests
 		// The destination checks include the in-flight open reservation, so the file is never moved and
 		// the tracked instance is never dropped by a colliding identity update.
 		Assert.AreEqual(DocumentRenameOutcome.DestinationBusy, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out DocumentSnapshot? retained));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out DocumentSnapshot? retained));
 		Assert.AreEqual(initial.DocumentKey, retained!.DocumentKey);
 
 		pendingRead.SetResult(fileSystem.CreateReadResult());
@@ -265,10 +265,10 @@ public sealed partial class DocumentStoreTests
 		Assert.HasCount(2, result.Snapshots);
 		Assert.AreEqual(first.DocumentKey, result.Snapshots[0].DocumentKey);
 		Assert.AreEqual(second.DocumentKey, result.Snapshots[1].DocumentKey);
-		Assert.AreEqual(Path.GetFullPath(TestPath("moved", "one.lua")), result.Snapshots[0].DocumentId);
-		Assert.AreEqual(Path.GetFullPath(TestPath("moved", "two.lua")), result.Snapshots[1].DocumentId);
-		Assert.IsFalse(store.TryGetSnapshot(first.DocumentId, out _));
-		Assert.IsFalse(store.TryGetSnapshot(second.DocumentId, out _));
+		Assert.AreEqual(Path.GetFullPath(TestPath("moved", "one.lua")), result.Snapshots[0].DocumentUri.LocalPath);
+		Assert.AreEqual(Path.GetFullPath(TestPath("moved", "two.lua")), result.Snapshots[1].DocumentUri.LocalPath);
+		Assert.IsFalse(store.TryGetSnapshot(first.DocumentUri, out _));
+		Assert.IsFalse(store.TryGetSnapshot(second.DocumentUri, out _));
 		Assert.HasCount(2, store.GetSnapshotsUnderDirectory(TestPath("moved")));
 	}
 
@@ -291,7 +291,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.NoChange, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.AreEqual(first.DocumentKey, result.Snapshots[0].DocumentKey);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 	}
 
@@ -312,7 +312,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.NoChange, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 
 		DocumentDirectoryRenameResult trailingSeparator = await store.RenameDirectoryAsync(
@@ -356,12 +356,12 @@ public sealed partial class DocumentStoreTests
 		string destinationPath = TestPath("folder", ".", "file.lua");
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.NoChange, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.Moves.Count);
 	}
 
@@ -374,7 +374,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -395,7 +395,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentRenameResult> rename = store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -404,7 +404,7 @@ public sealed partial class DocumentStoreTests
 		// A logical replacement does not take the disk gate, so it interleaves with the in-flight move
 		// by design; the renamed document must keep the edit.
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "edited", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
 		pendingMove.SetResult(new FileMoveResult(FileMoveOutcome.Moved));
@@ -453,7 +453,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.ExternalFileConflict, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 	}
 
@@ -466,14 +466,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, "   "),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, "   "),
 			TestContext.CancellationToken
 		);
 
 		// The destination is validated before the operation gate, so the document keeps its identity.
 		Assert.AreEqual(DocumentRenameOutcome.InvalidPath, result.Outcome);
 		Assert.IsNull(result.Snapshot);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -491,7 +491,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.InvalidPath, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -509,18 +509,18 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(sourcePath, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult renamed = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, renamedPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, renamedPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot(sourcePath, out _));
-		Assert.IsTrue(store.TryGetSnapshot(renamedPath, out DocumentSnapshot? renamedSnapshot));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(sourcePath), out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(renamedPath), out DocumentSnapshot? renamedSnapshot));
 		Assert.AreEqual(initial.DocumentKey, renamedSnapshot!.DocumentKey);
 
 		DocumentSaveAsResult savedAs = await store.SaveAsAsync(
 			new DocumentSaveAsRequest(
-				new(renamedSnapshot.DocumentKey, renamedSnapshot.DocumentId, renamedSnapshot.Version),
+				new(renamedSnapshot.DocumentKey, renamedSnapshot.DocumentUri, renamedSnapshot.Version),
 				renamedSnapshot.OnDiskStamp,
 				savedAsPath
 			),
@@ -529,8 +529,8 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, savedAs.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot(renamedPath, out _));
-		Assert.IsTrue(store.TryGetSnapshot(savedAsPath, out DocumentSnapshot? savedAsSnapshot));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(renamedPath), out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(savedAsPath), out DocumentSnapshot? savedAsSnapshot));
 		Assert.AreEqual(initial.DocumentKey, savedAsSnapshot!.DocumentKey);
 
 		// Save As follows the commit-path convention: the persisted version identifies the
@@ -541,7 +541,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentDeleteResult deleted = await store.DeleteAsync(
 			new DocumentDeleteRequest(
-				new(savedAsSnapshot.DocumentKey, savedAsSnapshot.DocumentId, savedAsSnapshot.Version),
+				new(savedAsSnapshot.DocumentKey, savedAsSnapshot.DocumentUri, savedAsSnapshot.Version),
 				savedAsSnapshot.OnDiskStamp
 			),
 
@@ -549,7 +549,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, deleted.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot(savedAsPath, out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(savedAsPath), out _));
 		Assert.IsFalse(File.Exists(savedAsPath));
 	}
 
@@ -567,7 +567,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(sourcePath, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -606,8 +606,8 @@ public sealed partial class DocumentStoreTests
 		Assert.HasCount(1, result.Snapshots);
 		Assert.IsTrue(Directory.Exists(sourcePath));
 		Assert.IsTrue(File.Exists(filePath));
-		Assert.IsTrue(store.TryGetSnapshot(filePath, out DocumentSnapshot? retained));
-		Assert.AreEqual(initial.DocumentId, retained!.DocumentId);
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(filePath), out DocumentSnapshot? retained));
+		Assert.AreEqual(initial.DocumentUri, retained!.DocumentUri);
 	}
 
 	[TestMethod]
@@ -623,14 +623,14 @@ public sealed partial class DocumentStoreTests
 		// The destination is tracked by an unrelated document instance, so the rename is rejected
 		// before the file system is asked to move anything.
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(source.DocumentKey, source.DocumentId, source.Version), source.OnDiskStamp, TestPath("folder", "two.lua")),
+			new DocumentRenameRequest(new(source.DocumentKey, source.DocumentUri, source.Version), source.OnDiskStamp, TestPath("folder", "two.lua")),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.DestinationInUse, result.Outcome);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsTrue(store.TryGetSnapshot(source.DocumentId, out _));
-		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
+		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -646,7 +646,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentRenameResult result = await store.RenameAsync(
 			new DocumentRenameRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				TestPath("folder", "renamed.lua")
 			),
@@ -655,7 +655,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.Canceled, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -668,7 +668,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentRenameResult result = await store.RenameAsync(
 			new DocumentRenameRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				TestPath("folder", "renamed.lua")
 			),
@@ -678,7 +678,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.MoveFailed, result.Failure?.Code);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -698,7 +698,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Canceled, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(TestPath("moved")));
 	}
 
@@ -717,7 +717,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.MoveFailed, result.Failure?.Code);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -736,14 +736,14 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentUri, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsFalse(store.TryGetSnapshot(unsaved.DocumentId, out _));
-		Assert.IsTrue(store.TryGetSnapshot(TestPath("renamed.lua"), out DocumentSnapshot? retargeted));
+		Assert.IsFalse(store.TryGetSnapshot(unsaved.DocumentUri, out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("renamed.lua")), out DocumentSnapshot? retargeted));
 		Assert.AreEqual(unsaved.DocumentKey, retargeted!.DocumentKey);
 		Assert.AreEqual(FileStamp.Missing, retargeted.OnDiskStamp);
 		Assert.AreEqual(unsaved.Version + 1, retargeted.Version);
@@ -759,7 +759,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentRenameResult result = await store.RenameAsync(
 			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
+				new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version),
 				snapshot.OnDiskStamp,
 				TestPath("renamed.lua") + Path.DirectorySeparatorChar
 			),
@@ -788,14 +788,14 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(appearedStamp);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentUri, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(appearedStamp, result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -815,14 +815,14 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(occupiedStamp);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentUri, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.DestinationExists, result.Outcome);
 		Assert.AreEqual(occupiedStamp, result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -839,15 +839,15 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Directory);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentUri, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(FileStamp.Directory, result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentId, out _));
-		Assert.IsFalse(store.TryGetSnapshot(TestPath("renamed.lua"), out _));
+		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentUri, out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("renamed.lua")), out _));
 	}
 
 	[TestMethod]
@@ -866,14 +866,14 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Directory);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentUri, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.DestinationExists, result.Outcome);
 		Assert.AreEqual(FileStamp.Directory, result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(unsaved.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -892,7 +892,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot retargeted = (
 			await store.RenameAsync(
 				new DocumentRenameRequest(
-					new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version),
+					new(unsaved.DocumentKey, unsaved.DocumentUri, unsaved.Version),
 					unsaved.OnDiskStamp,
 					TestPath("renamed.lua")
 				),
@@ -906,7 +906,7 @@ public sealed partial class DocumentStoreTests
 		DocumentCommitResult committed = await store.CommitAsync(CreateCommitRequest(retargeted), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
-		Assert.AreEqual(TestPath("renamed.lua"), committed.Snapshot!.DocumentId);
+		Assert.AreEqual(TestPath("renamed.lua"), committed.Snapshot!.DocumentUri.LocalPath);
 		Assert.IsFalse(committed.Snapshot.IsDirty);
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
 	}
@@ -932,7 +932,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		Task<DocumentSaveAsResult> held = store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(saved.DocumentKey, saved.DocumentId, saved.Version), saved.OnDiskStamp, destinationPath),
+			new DocumentSaveAsRequest(new(saved.DocumentKey, saved.DocumentUri, saved.Version), saved.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -941,7 +941,7 @@ public sealed partial class DocumentStoreTests
 		// A rename onto the same destination is rejected with the destination-reservation outcome rather
 		// than colliding with the file the save-as is publishing.
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(source.DocumentKey, source.DocumentId, source.Version), source.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(source.DocumentKey, source.DocumentUri, source.Version), source.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -954,7 +954,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentRenameOutcome.DestinationBusy, result.Outcome);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsTrue(store.TryGetSnapshot(source.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, (await held).Outcome);
 	}
 
@@ -970,14 +970,14 @@ public sealed partial class DocumentStoreTests
 		// the intermediate path and the store must report the state it cannot establish. The comparison
 		// policy is supplied for both the file system and the store so the rename is case-only on every
 		// platform.
-		var options = new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive };
+		var options = new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } };
 		var moveFailure = new IOException("The move to the destination failed.");
 		var rollbackFailure = new IOException("The rollback failed.");
 
 		int moveCount = 0;
 
 		var fileSystem = new LocalDocumentFileSystem(
-			options.PathComparison,
+			options.DocumentIdentity.FileDefault,
 
 			new FileSystemPrimitives(
 				Atomic: new AtomicFilePrimitives
@@ -1008,7 +1008,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentRenameResult result = await store.RenameAsync(
 			new DocumentRenameRequest(
-				new(opened.DocumentKey, opened.DocumentId, opened.Version),
+				new(opened.DocumentKey, opened.DocumentUri, opened.Version),
 				opened.OnDiskStamp,
 				Path.Combine(temp.Path, "script.lua")
 			),
@@ -1021,8 +1021,8 @@ public sealed partial class DocumentStoreTests
 
 		// The store keeps tracking the source identity with its unchanged stamp, because the file may
 		// still be the document's file.
-		Assert.IsTrue(store.TryGetSnapshot(sourcePath, out DocumentSnapshot? tracked));
-		Assert.AreEqual(opened.DocumentId, tracked!.DocumentId);
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(sourcePath), out DocumentSnapshot? tracked));
+		Assert.AreEqual(opened.DocumentUri, tracked!.DocumentUri);
 		Assert.AreEqual(opened.OnDiskStamp, tracked.OnDiskStamp);
 	}
 
@@ -1044,7 +1044,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(movedStamp);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -100,9 +101,9 @@ internal sealed class ViewSynchronizer
 
 	// Runs through the dispatcher: returns the issues of the views that block a store
 	// operation, or null when none block.
-	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(string documentId, bool includeUnsynchronizedState = true)
+	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(DocumentUri documentUri, bool includeUnsynchronizedState = true)
 	{
-		return GetBlockingIssuesAsync(_views.GetPeers(documentId, sourceView: null), includeUnsynchronizedState);
+		return GetBlockingIssuesAsync(_views.GetPeers(documentUri, sourceView: null), includeUnsynchronizedState);
 	}
 
 	internal async Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
@@ -192,13 +193,13 @@ internal sealed class ViewSynchronizer
 	// including one that acquired that state while the operation ran: the report covers view state,
 	// not only failures.
 	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>> RefreshViewsAndCollectUnsynchronizedAsync(
-		string documentId,
+		DocumentUri documentUri,
 		DocumentSnapshot snapshot
 	)
 	{
 		return QueryUnsynchronizedIssuesAsync(() =>
 		{
-			IDocumentView[] peers = _views.GetPeers(documentId, sourceView: null);
+			IDocumentView[] peers = _views.GetPeers(documentUri, sourceView: null);
 			RefreshPeerViews(peers, snapshot, failedViewIssues: null);
 
 			return GetBlockingViewIssues(peers, includeUnsynchronizedState: true);
@@ -208,8 +209,8 @@ internal sealed class ViewSynchronizer
 	// Collects the views that are not in sync with the document's current state when an operation did not
 	// reach its post-operation refresh, so a failed commit, reload, or conflict resolution still reports the
 	// views it left unsynchronized instead of claiming a clean result. Runs through the dispatcher.
-	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>> CollectUnsynchronizedIssuesAsync(string documentId) =>
-		QueryUnsynchronizedIssuesAsync(() => GetBlockingViewIssues(_views.GetPeers(documentId, sourceView: null), includeUnsynchronizedState: true));
+	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>> CollectUnsynchronizedIssuesAsync(DocumentUri documentUri) =>
+		QueryUnsynchronizedIssuesAsync(() => GetBlockingViewIssues(_views.GetPeers(documentUri, sourceView: null), includeUnsynchronizedState: true));
 
 	// Asks every peer view attached to the document to acknowledge the mutation through the dispatch
 	// delegate and returns the views that did not apply it, with the failure each reported. A failed
@@ -225,7 +226,7 @@ internal sealed class ViewSynchronizer
 
 		await _dispatchViewAction(() =>
 			{
-				foreach (IDocumentView view in _views.GetPeers(result.Snapshot.DocumentId, sourceView: null))
+				foreach (IDocumentView view in _views.GetPeers(result.Snapshot.DocumentUri, sourceView: null))
 				{
 					if (_views.IsAhead(view, result.Snapshot))
 						continue;
@@ -267,7 +268,7 @@ internal sealed class ViewSynchronizer
 				if (result.Snapshot is null || !result.Applied)
 					return;
 
-				RefreshPeerViews(_views.GetPeers(result.Snapshot.DocumentId, sourceView), result.Snapshot, failedViewIssues);
+				RefreshPeerViews(_views.GetPeers(result.Snapshot.DocumentUri, sourceView), result.Snapshot, failedViewIssues);
 			})
 			.ConfigureAwait(false);
 
@@ -290,7 +291,7 @@ internal sealed class ViewSynchronizer
 
 		foreach (DocumentSnapshot snapshot in snapshots)
 		{
-			foreach (IDocumentView view in _views.GetPeers(snapshot.DocumentId, sourceView: null))
+			foreach (IDocumentView view in _views.GetPeers(snapshot.DocumentUri, sourceView: null))
 			{
 				if (seen.Add(view))
 					pairs.Add(new ViewSnapshotPair(view, snapshot));
@@ -334,28 +335,28 @@ internal sealed class ViewSynchronizer
 	// Asks every peer view attached to the document to acknowledge an identity change and returns
 	// the composed synchronization outcome for the operation result.
 	internal async Task<DocumentViewSynchronizationResult> SynchronizeIdentitiesAsync(
-		string documentId,
+		DocumentUri documentUri,
 		DocumentKey oldDocumentKey,
 		DocumentSnapshot snapshot
 	)
 	{
-		return ComposeSynchronization(await AcknowledgeIdentityChangesAsync(documentId, oldDocumentKey, snapshot).ConfigureAwait(false));
+		return ComposeSynchronization(await AcknowledgeIdentityChangesAsync(documentUri, oldDocumentKey, snapshot).ConfigureAwait(false));
 	}
 
 	// Asks every peer view attached to the document to acknowledge the identity change through the
 	// dispatcher and updates the recorded registration for each view that acknowledged. Returns
 	// the views that failed to acknowledge, with the failure each reported. Peers are matched by the
-	// old document key rather than the document id. A rename vacates the id, so a concurrent open at
-	// the vacated path registers a different document under the same id string, and an id-only match
+	// old document key rather than the document URI. A rename vacates the URI, so a concurrent open at
+	// the vacated path registers a different document under the same URI, and a URI-only match
 	// would rekey that unrelated view with the renamed document's snapshot.
 	private async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeIdentityChangesAsync(
-		string documentId,
+		DocumentUri documentUri,
 		DocumentKey oldDocumentKey,
 		DocumentSnapshot snapshot
 	)
 	{
 		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
-		DocumentViewIdentityChange change = new(oldDocumentKey, documentId, snapshot);
+		DocumentViewIdentityChange change = new(oldDocumentKey, documentUri, snapshot);
 
 		await _dispatchViewAction(() =>
 			{
@@ -402,7 +403,7 @@ internal sealed class ViewSynchronizer
 
 			AcknowledgeIdentity(
 				pair.View,
-				new DocumentViewIdentityChange(pair.Snapshot.DocumentKey, pair.Snapshot.DocumentId, snapshot),
+				new DocumentViewIdentityChange(pair.Snapshot.DocumentKey, pair.Snapshot.DocumentUri, snapshot),
 				failedViewIssues
 			);
 		}
@@ -421,12 +422,12 @@ internal sealed class ViewSynchronizer
 				continue;
 			}
 
-			string? lateDocumentId = _views.GetDocumentId(view);
+			DocumentUri? lateDocumentUri = _views.GetDocumentUri(view);
 
-			if (lateDocumentId is null)
+			if (lateDocumentUri is null)
 				continue;
 
-			AcknowledgeIdentity(view, new DocumentViewIdentityChange(viewDocumentKey.Value, lateDocumentId, lateSnapshot), failedViewIssues);
+			AcknowledgeIdentity(view, new DocumentViewIdentityChange(viewDocumentKey.Value, lateDocumentUri, lateSnapshot), failedViewIssues);
 		}
 	}
 
@@ -453,7 +454,7 @@ internal sealed class ViewSynchronizer
 	// follows the newest snapshot of the moved document now. Runs inside a dispatched action.
 	private void FollowStore(IDocumentView view, DocumentSnapshot acknowledged, List<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
-		if (_documents.TryGetSnapshot(acknowledged.DocumentId, out DocumentSnapshot? current) && current.DocumentKey == acknowledged.DocumentKey)
+		if (_documents.TryGetSnapshot(acknowledged.DocumentUri, out DocumentSnapshot? current) && current.DocumentKey == acknowledged.DocumentKey)
 			RefreshPeerViews([view], current, failedViewIssues);
 	}
 }

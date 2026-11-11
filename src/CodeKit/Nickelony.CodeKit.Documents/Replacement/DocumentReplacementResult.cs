@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
@@ -37,7 +38,7 @@ public enum DocumentReplacementOutcome
 
 /// <summary>Describes the outcome of applying prepared whole-content replacements to several documents.</summary>
 /// <remarks>
-/// The changed and unknown document ids are de-duplicated with the path comparison of the options supplied
+/// The changed and unknown document URIs are de-duplicated with the identity policy of the options supplied
 /// to the factory, preserving first-occurrence order; supply the options that the store uses so the comparison cannot drift from document identity.
 /// The static factories produce well-formed outcomes, so the outcome, failure, and changes members cannot contradict each other.
 /// </remarks>
@@ -46,20 +47,20 @@ public sealed class DocumentReplacementResult
 	private DocumentReplacementResult(
 		DocumentReplacementOutcome outcome,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		IReadOnlyList<string> unknownDocumentIds,
+		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		IReadOnlyList<TextEditPreparationIssue> issues,
 		DocumentOperationFailure? failure,
 		DocumentReplacementChanges changes,
 		DocumentStoreOptions? options = null
 	)
 	{
-		StringComparer comparer = (options ?? DocumentStoreOptions.Default).PathComparison.Comparer;
+		DocumentUriComparer comparer = (options ?? DocumentStoreOptions.Default).DocumentIdentity.Comparer;
 
 		Outcome = outcome;
 		TargetResults = Array.AsReadOnly([.. targetResults]);
 		PreparedOperationCount = SumPreparedOperationCounts(TargetResults);
-		ChangedDocumentIds = Array.AsReadOnly([.. changes.DocumentChanges.Select(change => change.DocumentId).Distinct(comparer)]);
-		UnknownDocumentIds = Array.AsReadOnly([.. unknownDocumentIds.Distinct(comparer)]);
+		ChangedDocumentUris = Array.AsReadOnly([.. changes.DocumentChanges.Select(change => change.DocumentUri).Distinct(comparer)]);
+		UnknownDocumentUris = Array.AsReadOnly([.. unknownDocumentUris.Distinct(comparer)]);
 		Issues = Array.AsReadOnly([.. issues]);
 		Failure = failure;
 		Changes = changes;
@@ -80,8 +81,8 @@ public sealed class DocumentReplacementResult
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
-	/// The options whose path comparison de-duplicates <see cref="ChangedDocumentIds"/>; the default follows the operating system. Supply the options
-	/// that the store uses so the comparison cannot drift from document identity.
+	/// The options whose identity policy de-duplicates <see cref="ChangedDocumentUris"/>; the default follows the operating system.
+	/// Supply the options that the store uses so the comparison cannot drift from document identity.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="targetResults"/> or <paramref name="changes"/> is <see langword="null"/>.</exception>
 	public static DocumentReplacementResult Completed(
@@ -93,43 +94,43 @@ public sealed class DocumentReplacementResult
 		ArgumentNullException.ThrowIfNull(targetResults);
 		ArgumentNullException.ThrowIfNull(changes);
 
-		return new(outcome: DocumentReplacementOutcome.Completed, targetResults, unknownDocumentIds: [], issues: [], failure: null, changes, options);
+		return new(outcome: DocumentReplacementOutcome.Completed, targetResults, unknownDocumentUris: [], issues: [], failure: null, changes, options);
 	}
 
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
-	/// <param name="unknownDocumentIds">The targets whose final content could not be confirmed.</param>
+	/// <param name="unknownDocumentUris">The targets whose final content could not be confirmed.</param>
 	/// <param name="failure">The failure detail that stopped the application.</param>
 	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
-	/// The options whose path comparison de-duplicates <see cref="ChangedDocumentIds"/> and <see cref="UnknownDocumentIds"/>; the default follows
+	/// The options whose identity policy de-duplicates <see cref="ChangedDocumentUris"/> and <see cref="UnknownDocumentUris"/>; the default follows
 	/// the operating system. Supply the options that the store uses so the comparison cannot drift from document identity.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="targetResults"/>, <paramref name="unknownDocumentIds"/>, <paramref name="failure"/>,
+	/// <paramref name="targetResults"/>, <paramref name="unknownDocumentUris"/>, <paramref name="failure"/>,
 	/// or <paramref name="changes"/> is <see langword="null"/>.
 	/// </exception>
 	public static DocumentReplacementResult PartiallyApplied(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		IReadOnlyList<string> unknownDocumentIds,
+		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		DocumentOperationFailure failure,
 		DocumentReplacementChanges changes,
 		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(targetResults);
-		ArgumentNullException.ThrowIfNull(unknownDocumentIds);
+		ArgumentNullException.ThrowIfNull(unknownDocumentUris);
 		ArgumentNullException.ThrowIfNull(failure);
 		ArgumentNullException.ThrowIfNull(changes);
 
-		return new(outcome: DocumentReplacementOutcome.PartiallyApplied, targetResults, unknownDocumentIds, issues: [], failure, changes, options);
+		return new(outcome: DocumentReplacementOutcome.PartiallyApplied, targetResults, unknownDocumentUris, issues: [], failure, changes, options);
 	}
 
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="failure">The optional failure detail that describes the cancellation.</param>
-	/// <param name="options">The options whose path comparison is used for the document id lists; the default follows the operating system.</param>
+	/// <param name="options">The options whose identity policy is used for the document URI lists; the default follows the operating system.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="targetResults"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The changes and the document id lists are always empty for this outcome.
+	/// The changes and the document URI lists are always empty for this outcome.
 	/// </remarks>
 	public static DocumentReplacementResult Canceled(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
@@ -142,7 +143,7 @@ public sealed class DocumentReplacementResult
 		return new(
 			outcome: DocumentReplacementOutcome.Canceled,
 			targetResults,
-			unknownDocumentIds: [],
+			unknownDocumentUris: [],
 			issues: [],
 			failure,
 			changes: new DocumentReplacementChanges([]),
@@ -152,10 +153,10 @@ public sealed class DocumentReplacementResult
 
 	/// <param name="issues">The edit-preparation issues that describe the validation failure.</param>
 	/// <param name="failure">The optional failure detail.</param>
-	/// <param name="options">The options whose path comparison is used for the document id lists; the default follows the operating system.</param>
+	/// <param name="options">The options whose identity policy is used for the document URI lists; the default follows the operating system.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="issues"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The changes and the document id lists are always empty for this outcome.
+	/// The changes and the document URI lists are always empty for this outcome.
 	/// </remarks>
 	public static DocumentReplacementResult ValidationFailed(
 		IReadOnlyList<TextEditPreparationIssue> issues,
@@ -168,7 +169,7 @@ public sealed class DocumentReplacementResult
 		return new(
 			outcome: DocumentReplacementOutcome.ValidationFailed,
 			targetResults: [],
-			unknownDocumentIds: [],
+			unknownDocumentUris: [],
 			issues,
 			failure,
 			changes: new DocumentReplacementChanges([]),
@@ -184,22 +185,22 @@ public sealed class DocumentReplacementResult
 	/// </summary>
 	/// <remarks>
 	/// A prepared operation is not necessarily an applied one: an operation rejected before it changed content
-	/// still counts here, while <see cref="ChangedDocumentIds"/> lists only the targets whose change was confirmed.
+	/// still counts here, while <see cref="ChangedDocumentUris"/> lists only the targets whose change was confirmed.
 	/// </remarks>
 	public int PreparedOperationCount { get; }
 
 	/// <summary>The per-target outcomes in application order.</summary>
 	public IReadOnlyList<DocumentReplacementTargetResult> TargetResults { get; }
 
-	/// <summary>The document ids for which a content change was confirmed.</summary>
+	/// <summary>The URIs of the documents for which a content change was confirmed.</summary>
 	/// <remarks>
 	/// A target the document store accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed, because the applier
-	/// did not transform the document. The ids are derived from <see cref="Changes"/> and de-duplicated with the configured comparison.
+	/// did not transform the document. The URIs are derived from <see cref="Changes"/> and de-duplicated with the configured identity policy.
 	/// </remarks>
-	public IReadOnlyList<string> ChangedDocumentIds { get; }
+	public IReadOnlyList<DocumentUri> ChangedDocumentUris { get; }
 
-	/// <summary>The document ids whose final content could not be confirmed.</summary>
-	public IReadOnlyList<string> UnknownDocumentIds { get; }
+	/// <summary>The URIs of the documents whose final content could not be confirmed.</summary>
+	public IReadOnlyList<DocumentUri> UnknownDocumentUris { get; }
 
 	/// <summary>The edit-preparation issues produced with <see cref="DocumentReplacementOutcome.ValidationFailed"/>.</summary>
 	public IReadOnlyList<TextEditPreparationIssue> Issues { get; }

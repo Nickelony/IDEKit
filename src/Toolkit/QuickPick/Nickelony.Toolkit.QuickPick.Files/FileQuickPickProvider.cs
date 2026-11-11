@@ -38,8 +38,9 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 	/// <param name="rootPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
 	/// <param name="pathComparison">
-	/// The comparison that decides which paths are one file and how the casing of a glob reads. Pass the one the document store of the host uses,
-	/// so the file list and the documents cannot disagree about which paths are one file.
+	/// The comparison that decides which paths are one file and how the casing of a glob reads.
+	/// Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the identity policy the host gives its document store, so the file list
+	/// and the documents cannot disagree about which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
 	/// Opens a file, with the line and column typed after its name, when the user accepts it. It runs on the dispatcher thread.
@@ -259,8 +260,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 		foreach (OpenTabDescriptor tab in tabs)
 		{
-			if (tab is not null)
-				openByPath.TryAdd(Normalize(tab.DocumentId), tab);
+			if (tab?.DocumentUri.LocalPath is { } path)
+				openByPath.TryAdd(path, tab);
 		}
 
 		void AddRecent(string path)
@@ -291,8 +292,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 		foreach (OpenTabDescriptor tab in tabs)
 		{
-			if (tab is not null)
-				AddRecent(Normalize(tab.DocumentId));
+			if (tab?.DocumentUri.LocalPath is { } path)
+				AddRecent(path);
 		}
 
 		if (recent.Count == 0)
@@ -329,6 +330,6 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		};
 	}
 
-	// A host id that is not a fully qualified local path, such as the synthetic id of an untitled document, stays as it is and matches nothing.
+	// A recent key that is not a fully qualified local path stays as it is and matches no file.
 	private static string Normalize(string id) => LocalPath.TryNormalize(id, out string normalized) ? normalized : id;
 }

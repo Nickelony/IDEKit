@@ -21,8 +21,8 @@ Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetNextBookmarkLine(int o
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(int offset) -> ICSharpCode.AvalonEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.IsBoundToCurrentDocument.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreBookmarks(System.Collections.Generic.IEnumerable<int>! lineNumbers) -> void
-Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, string! documentId) -> bool
-Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, string! documentId) -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.ToggleBookmark(int documentOffset) -> void
 Nickelony.CodeKit.Editor.Wpf.Comments.ILineCommentService
 Nickelony.CodeKit.Editor.Wpf.Comments.ILineCommentService.ApplyEdit(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
@@ -190,9 +190,6 @@ Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.InformationPen.get -> Sy
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.InformationPen.init -> void
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.get -> System.Windows.Media.Pen?
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.init -> void
-abstract Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
-abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
-abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
@@ -263,3 +260,6 @@ virtual Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Bu
 virtual Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
 ~override Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.ToString() -> string
+abstract Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
+abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
+abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!

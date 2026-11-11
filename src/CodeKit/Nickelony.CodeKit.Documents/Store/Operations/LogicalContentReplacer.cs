@@ -38,7 +38,7 @@ internal sealed class LogicalContentReplacer
 		{
 			_operationGate.ThrowIfStopping();
 
-			if (!_tracker.TryGetDocument(request.Identity.DocumentId, out LogicalDocument? document))
+			if (!_tracker.TryGetDocument(request.Identity.DocumentUri, out LogicalDocument? document))
 				return CreateMutationResult(request, DocumentMutationOutcome.DocumentNotFound, null);
 
 			if (document.DocumentKey != request.Identity.DocumentKey)
@@ -69,7 +69,7 @@ internal sealed class LogicalContentReplacer
 		{
 			_operationGate.ThrowIfStopping();
 
-			if (!_tracker.TryGetDocument(request.Identity.DocumentId, out LogicalDocument? document))
+			if (!_tracker.TryGetDocument(request.Identity.DocumentUri, out LogicalDocument? document))
 				return CreateMutationResult(request, DocumentMutationOutcome.DocumentNotFound, null);
 
 			if (document.DocumentKey != request.Identity.DocumentKey)

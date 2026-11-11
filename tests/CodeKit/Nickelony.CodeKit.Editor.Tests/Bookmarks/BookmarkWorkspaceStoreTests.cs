@@ -16,7 +16,7 @@ public sealed class BookmarkWorkspaceStoreTests
 
 	private static IReadOnlyList<int> Load(BookmarkWorkspaceStore store, string documentId)
 	{
-		Assert.IsTrue(store.TryLoad(documentId, out IReadOnlyList<int> lineNumbers), $"The load of {documentId} reported a failure.");
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentId), out IReadOnlyList<int> lineNumbers), $"The load of {documentId} reported a failure.");
 		return lineNumbers;
 	}
 
@@ -31,7 +31,7 @@ public sealed class BookmarkWorkspaceStoreTests
 
 		string documentId = directory.GetFilePath("script.lua");
 
-		Assert.IsTrue(store.TrySave(documentId, [2, 5, 9]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentId), [2, 5, 9]));
 
 		Assert.AreSequenceEqual([2, 5, 9], [.. Load(store, documentId)]);
 	}
@@ -44,7 +44,7 @@ public sealed class BookmarkWorkspaceStoreTests
 
 		string documentId = directory.GetFilePath("script.lua");
 
-		Assert.IsTrue(store.TrySave(documentId, [5, 1, 5, 0, -3]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentId), [5, 1, 5, 0, -3]));
 
 		Assert.AreSequenceEqual([1, 5], [.. Load(store, documentId)]);
 	}
@@ -56,8 +56,8 @@ public sealed class BookmarkWorkspaceStoreTests
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 
-		Assert.IsTrue(store.TrySave(directory.GetFilePath("a.lua"), [1]));
-		Assert.IsTrue(store.TrySave(Path.Combine(directory.Path, "lib", "b.lua"), [2, 3]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(directory.GetFilePath("a.lua")), [1]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "lib", "b.lua")), [2, 3]));
 
 		Assert.AreEqual(FileOf(workspace), Directory.GetFiles(workspace.StateFolderPath).Single());
 		Assert.IsEmpty(Directory.GetFiles(directory.Path));
@@ -81,9 +81,9 @@ public sealed class BookmarkWorkspaceStoreTests
 		string first = directory.GetFilePath("a.lua");
 		string second = directory.GetFilePath("b.lua");
 
-		store.TrySave(first, [1]);
-		store.TrySave(second, [2]);
-		store.TrySave(first, [3]);
+		store.TrySave(TestDocumentUris.Of(first), [1]);
+		store.TrySave(TestDocumentUris.Of(second), [2]);
+		store.TrySave(TestDocumentUris.Of(first), [3]);
 
 		Assert.AreSequenceEqual([3], [.. Load(store, first)]);
 		Assert.AreSequenceEqual([2], [.. Load(store, second)]);
@@ -100,8 +100,8 @@ public sealed class BookmarkWorkspaceStoreTests
 		string firstDocument = directory.GetFilePath("a.lua");
 		string secondDocument = directory.GetFilePath("b.lua");
 
-		Assert.IsTrue(first.TrySave(firstDocument, [4]));
-		Assert.IsTrue(second.TrySave(secondDocument, [8]));
+		Assert.IsTrue(first.TrySave(TestDocumentUris.Of(firstDocument), [4]));
+		Assert.IsTrue(second.TrySave(TestDocumentUris.Of(secondDocument), [8]));
 
 		Assert.AreSequenceEqual([4], [.. Load(second, firstDocument)]);
 		Assert.AreSequenceEqual([8], [.. Load(first, secondDocument)]);
@@ -119,7 +119,7 @@ public sealed class BookmarkWorkspaceStoreTests
 			fromInclusive: 0,
 			toExclusive: count,
 			parallelOptions: new ParallelOptions { MaxDegreeOfParallelism = 8 },
-			body: index => saved[index] = stores[index % 2].TrySave(directory.GetFilePath($"doc{index}.lua"), [index + 1])
+			body: index => saved[index] = stores[index % 2].TrySave(TestDocumentUris.Of(directory.GetFilePath($"doc{index}.lua")), [index + 1])
 		);
 
 		Assert.IsTrue(saved.All(result => result));
@@ -138,10 +138,10 @@ public sealed class BookmarkWorkspaceStoreTests
 		string first = directory.GetFilePath("a.lua");
 		string second = directory.GetFilePath("b.lua");
 
-		store.TrySave(first, [1]);
-		store.TrySave(second, [2]);
+		store.TrySave(TestDocumentUris.Of(first), [1]);
+		store.TrySave(TestDocumentUris.Of(second), [2]);
 
-		Assert.IsTrue(store.TrySave(first, []));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(first), []));
 
 		Assert.IsEmpty(Load(store, first));
 		Assert.AreSequenceEqual([2], [.. Load(store, second)]);
@@ -153,7 +153,7 @@ public sealed class BookmarkWorkspaceStoreTests
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 
-		Assert.IsTrue(new BookmarkWorkspaceStore(workspace).TrySave(directory.GetFilePath("a.lua"), []));
+		Assert.IsTrue(new BookmarkWorkspaceStore(workspace).TrySave(TestDocumentUris.Of(directory.GetFilePath("a.lua")), []));
 
 		Assert.IsFalse(Directory.Exists(workspace.StateFolderPath));
 	}
@@ -165,9 +165,9 @@ public sealed class BookmarkWorkspaceStoreTests
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		string documentId = directory.GetFilePath("a.lua");
-		store.TrySave(documentId, [3]);
+		store.TrySave(TestDocumentUris.Of(documentId), [3]);
 
-		Assert.IsFalse(store.TrySave(documentId, [0, -1]));
+		Assert.IsFalse(store.TrySave(TestDocumentUris.Of(documentId), [0, -1]));
 
 		Assert.AreSequenceEqual([3], [.. Load(store, documentId)]);
 	}
@@ -180,7 +180,7 @@ public sealed class BookmarkWorkspaceStoreTests
 
 		Assert.IsEmpty(Load(store, directory.GetFilePath("never-saved.lua")));
 
-		store.TrySave(directory.GetFilePath("saved.lua"), [1]);
+		store.TrySave(TestDocumentUris.Of(directory.GetFilePath("saved.lua")), [1]);
 
 		Assert.IsEmpty(Load(store, directory.GetFilePath("never-saved.lua")));
 	}
@@ -195,7 +195,7 @@ public sealed class BookmarkWorkspaceStoreTests
 		var store = new BookmarkWorkspaceStore(workspace);
 		string outside = elsewhere.GetFilePath("far.lua");
 
-		Assert.IsTrue(store.TrySave(outside, [6, 7]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(outside), [6, 7]));
 		Assert.AreSequenceEqual([6, 7], [.. Load(store, outside)]);
 
 		using var file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
@@ -209,7 +209,7 @@ public sealed class BookmarkWorkspaceStoreTests
 		using var original = new TemporaryDirectory("bookmark-workspace-");
 		using var copy = new TemporaryDirectory("bookmark-workspace-");
 
-		new BookmarkWorkspaceStore(CreateWorkspace(original)).TrySave(Path.Combine(original.Path, "lib", "util.lua"), [12]);
+		new BookmarkWorkspaceStore(CreateWorkspace(original)).TrySave(TestDocumentUris.Of(Path.Combine(original.Path, "lib", "util.lua")), [12]);
 
 		Directory.CreateDirectory(Path.Combine(copy.Path, StateFolderName));
 		File.Copy(FileOf(CreateWorkspace(original)), FileOf(CreateWorkspace(copy)));
@@ -226,8 +226,8 @@ public sealed class BookmarkWorkspaceStoreTests
 		WorkspaceStateStore workspace = CreateWorkspace(directory, LocalPathComparisonPolicy.CaseInsensitive);
 		var store = new BookmarkWorkspaceStore(workspace);
 
-		store.TrySave(Path.Combine(directory.Path, "Lib", "Util.lua"), [1]);
-		store.TrySave(Path.Combine(directory.Path, "lib", "util.LUA"), [2]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "Lib", "Util.lua")), [1]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "lib", "util.LUA")), [2]);
 
 		Assert.AreSequenceEqual([2], [.. Load(store, Path.Combine(directory.Path, "LIB", "UTIL.lua"))]);
 
@@ -242,29 +242,30 @@ public sealed class BookmarkWorkspaceStoreTests
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory, LocalPathComparisonPolicy.CaseSensitive));
 
-		store.TrySave(Path.Combine(directory.Path, "util.lua"), [1]);
-		store.TrySave(Path.Combine(directory.Path, "UTIL.lua"), [2]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "util.lua")), [1]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "UTIL.lua")), [2]);
 
 		Assert.AreSequenceEqual([1], [.. Load(store, Path.Combine(directory.Path, "util.lua"))]);
 		Assert.AreSequenceEqual([2], [.. Load(store, Path.Combine(directory.Path, "UTIL.lua"))]);
 	}
 
 	[TestMethod]
-	[DataRow("")]
-	[DataRow("   ")]
-	[DataRow("script.lua")]
-	[DataRow("relative/script.lua")]
-	public void AnIdentifierThatIsNoFullyQualifiedPath_ReportsFailureAndWritesNothing(string documentId)
+	[DataRow("untitled:Untitled-1")]
+	[DataRow("git:/repo/script.lua?ref=HEAD")]
+	[DataRow("inmemory://model/1")]
+	public void ADocumentThatIsNoFile_ReportsFailureAndWritesNothing(string documentUri)
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 
-		Assert.IsFalse(store.TrySave(documentId, [1]));
-		Assert.IsFalse(store.TryLoad(documentId, out IReadOnlyList<int> loaded));
+		DocumentUri withoutFile = TestDocumentUris.Of(documentUri);
+
+		Assert.IsFalse(store.TrySave(withoutFile, [1]));
+		Assert.IsFalse(store.TryLoad(withoutFile, out IReadOnlyList<int> loaded));
 		Assert.IsEmpty(loaded);
-		Assert.IsFalse(store.TryRename(documentId, directory.GetFilePath("b.lua")));
-		Assert.IsFalse(store.TryRename(directory.GetFilePath("a.lua"), documentId));
+		Assert.IsFalse(store.TryRename(withoutFile, TestDocumentUris.Of(directory.GetFilePath("b.lua"))));
+		Assert.IsFalse(store.TryRename(TestDocumentUris.Of(directory.GetFilePath("a.lua")), withoutFile));
 		Assert.IsFalse(Directory.Exists(workspace.StateFolderPath));
 	}
 
@@ -284,11 +285,11 @@ public sealed class BookmarkWorkspaceStoreTests
 		File.WriteAllText(FileOf(workspace), content);
 		string document = directory.GetFilePath("a.lua");
 
-		Assert.IsFalse(store.TryLoad(document, out IReadOnlyList<int> loaded));
+		Assert.IsFalse(store.TryLoad(TestDocumentUris.Of(document), out IReadOnlyList<int> loaded));
 		Assert.IsEmpty(loaded);
-		Assert.IsFalse(store.TrySave(document, [1]));
-		Assert.IsFalse(store.TrySave(document, []));
-		Assert.IsFalse(store.TryRename(document, directory.GetFilePath("b.lua")));
+		Assert.IsFalse(store.TrySave(TestDocumentUris.Of(document), [1]));
+		Assert.IsFalse(store.TrySave(TestDocumentUris.Of(document), []));
+		Assert.IsFalse(store.TryRename(TestDocumentUris.Of(document), TestDocumentUris.Of(directory.GetFilePath("b.lua"))));
 
 		Assert.AreEqual(content, File.ReadAllText(FileOf(workspace)));
 		Assert.IsEmpty(Directory.GetFiles(workspace.StateFolderPath, "*.tmp"));
@@ -303,7 +304,7 @@ public sealed class BookmarkWorkspaceStoreTests
 		Directory.CreateDirectory(workspace.StateFolderPath);
 		File.WriteAllText(FileOf(workspace), "{\"version\": 1, \"documents\": {}, \"folds\": {\"a.lua\": [4, 5]}}");
 
-		Assert.IsTrue(store.TrySave(directory.GetFilePath("a.lua"), [1]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(directory.GetFilePath("a.lua")), [1]));
 
 		using var file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
 
@@ -336,10 +337,10 @@ public sealed class BookmarkWorkspaceStoreTests
 		string newId = Path.Combine(directory.Path, "lib", "new.lua");
 		string other = directory.GetFilePath("other.lua");
 
-		store.TrySave(oldId, [4, 2]);
-		store.TrySave(other, [1]);
+		store.TrySave(TestDocumentUris.Of(oldId), [4, 2]);
+		store.TrySave(TestDocumentUris.Of(other), [1]);
 
-		Assert.IsTrue(store.TryRename(oldId, newId));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(oldId), TestDocumentUris.Of(newId)));
 
 		Assert.AreSequenceEqual([2, 4], [.. Load(store, newId)]);
 		Assert.IsEmpty(Load(store, oldId));
@@ -357,10 +358,10 @@ public sealed class BookmarkWorkspaceStoreTests
 		string other = directory.GetFilePath("other.lua");
 
 		// The document that had these bookmarks was deleted without a store call, so its entry is stale when another document takes the name.
-		store.TrySave(newId, [7]);
-		store.TrySave(other, [2]);
+		store.TrySave(TestDocumentUris.Of(newId), [7]);
+		store.TrySave(TestDocumentUris.Of(other), [2]);
 
-		Assert.IsTrue(store.TryRename(directory.GetFilePath("never-saved.lua"), newId));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(directory.GetFilePath("never-saved.lua")), TestDocumentUris.Of(newId)));
 
 		Assert.IsEmpty(Load(store, newId));
 		Assert.AreSequenceEqual([2], [.. Load(store, other)]);
@@ -372,7 +373,7 @@ public sealed class BookmarkWorkspaceStoreTests
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 
-		Assert.IsTrue(new BookmarkWorkspaceStore(workspace).TryRename(directory.GetFilePath("a.lua"), directory.GetFilePath("b.lua")));
+		Assert.IsTrue(new BookmarkWorkspaceStore(workspace).TryRename(TestDocumentUris.Of(directory.GetFilePath("a.lua")), TestDocumentUris.Of(directory.GetFilePath("b.lua"))));
 
 		Assert.IsFalse(Directory.Exists(workspace.StateFolderPath));
 	}
@@ -387,10 +388,10 @@ public sealed class BookmarkWorkspaceStoreTests
 		string oldId = directory.GetFilePath("old.lua");
 		string newId = directory.GetFilePath("new.lua");
 
-		store.TrySave(oldId, [1]);
-		store.TrySave(newId, [8, 9]);
+		store.TrySave(TestDocumentUris.Of(oldId), [1]);
+		store.TrySave(TestDocumentUris.Of(newId), [8, 9]);
 
-		Assert.IsTrue(store.TryRename(oldId, newId));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(oldId), TestDocumentUris.Of(newId)));
 
 		Assert.AreSequenceEqual([1], [.. Load(store, newId)]);
 		Assert.IsEmpty(Load(store, oldId));
@@ -403,9 +404,9 @@ public sealed class BookmarkWorkspaceStoreTests
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		string documentId = directory.GetFilePath("a.lua");
-		store.TrySave(documentId, [3]);
+		store.TrySave(TestDocumentUris.Of(documentId), [3]);
 
-		Assert.IsTrue(store.TryRename(documentId, documentId));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(documentId), TestDocumentUris.Of(documentId)));
 
 		Assert.AreSequenceEqual([3], [.. Load(store, documentId)]);
 	}
@@ -416,9 +417,9 @@ public sealed class BookmarkWorkspaceStoreTests
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory, LocalPathComparisonPolicy.CaseInsensitive));
 
-		store.TrySave(directory.GetFilePath("a.lua"), [3]);
+		store.TrySave(TestDocumentUris.Of(directory.GetFilePath("a.lua")), [3]);
 
-		Assert.IsTrue(store.TryRename(directory.GetFilePath("a.lua"), directory.GetFilePath("A.LUA")));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(directory.GetFilePath("a.lua")), TestDocumentUris.Of(directory.GetFilePath("A.LUA"))));
 
 		Assert.AreSequenceEqual([3], [.. Load(store, directory.GetFilePath("A.LUA"))]);
 	}
@@ -434,9 +435,9 @@ public sealed class BookmarkWorkspaceStoreTests
 		string inside = directory.GetFilePath("a.lua");
 		string outside = elsewhere.GetFilePath("a.lua");
 
-		store.TrySave(inside, [5]);
+		store.TrySave(TestDocumentUris.Of(inside), [5]);
 
-		Assert.IsTrue(store.TryRename(inside, outside));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(inside), TestDocumentUris.Of(outside)));
 
 		Assert.AreSequenceEqual([5], [.. Load(store, outside)]);
 		Assert.IsEmpty(Load(store, inside));
@@ -449,9 +450,9 @@ public sealed class BookmarkWorkspaceStoreTests
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave(null!, [1]));
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave("a.lua", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave(TestDocumentUris.Of("a.lua"), null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryLoad(null!, out _));
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename(null!, "b.lua"));
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename("a.lua", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename(null!, TestDocumentUris.Of("b.lua")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename(TestDocumentUris.Of("a.lua"), null!));
 	}
 }

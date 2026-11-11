@@ -33,7 +33,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, released.ViewSynchronization.Outcome);
-		Assert.IsFalse(fixture.Store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsFalse(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
 		Assert.IsEmpty(fixture.Coordinator.Documents.GetSnapshots());
 		Assert.IsEmpty(changes);
 	}
@@ -57,7 +57,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreSequenceEqual(["second-view", "test-view"], ViewIdsOf(blocked.ViewSynchronization));
 		Assert.IsTrue(blocked.ViewSynchronization.Issues.All(issue => issue.Failure is null));
 		Assert.AreEqual(opened.DocumentKey, blocked.BlockedSnapshot?.DocumentKey);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
 		Assert.HasCount(1, fixture.Coordinator.AttachedDocuments);
 	}
 
@@ -76,7 +76,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		);
 
 		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
-		Assert.IsFalse(fixture.Store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsFalse(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -100,7 +100,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentReleaseOutcome.UnsavedChanges, refused.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, refused.ViewSynchronization.Outcome);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(edited.DocumentId, out _));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(edited.DocumentUri, out _));
 
 		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await fixture.Coordinator.CommitAsync(
 			new DocumentCommitRequest(edited.Identity, edited.OnDiskStamp),
@@ -155,7 +155,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentReleaseOutcome.Canceled, canceled.StoreResult?.Outcome);
 		Assert.AreEqual(opened.Version, canceled.StoreResult?.Snapshot?.Version);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, canceled.ViewSynchronization.Outcome);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentId, out _));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -218,21 +218,20 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		string otherSpelling = Path.Combine(path1: fixture.DirectoryPath, path2: "sub", path3: "..", path4: "document.txt");
 
-		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
-		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(otherSpelling));
+		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
+		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(otherSpelling)));
 	}
 
 	[TestMethod]
-	public async Task GetAttachedViews_ForAnUntrackedBlankOrRelativePath_ReturnsNothing()
+	public async Task GetAttachedViews_ForAnUntrackedOrMissingUri_ReturnsNothing()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
 		await fixture.OpenViewAsync();
 
-		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(Path.Combine(fixture.DirectoryPath, "other.txt")));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(Path.Combine(fixture.DirectoryPath, "other.txt"))));
 		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(null));
-		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews("   "));
-		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews("document.txt"));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.NonFile));
 	}
 
 	[TestMethod]
@@ -242,7 +241,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await OpenUnattachedAsync(fixture);
 
-		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
 	}
 
 	[TestMethod]
@@ -256,11 +255,11 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.Coordinator.DetachView(fixture.View);
 
-		Assert.AreSequenceEqual([secondView], fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
+		Assert.AreSequenceEqual([secondView], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
 
 		await fixture.Coordinator.StopAsync();
 
-		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
 	}
 
 	[TestMethod]
@@ -274,8 +273,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await fixture.Coordinator.RenameAsync(new DocumentRenameRequest(opened.Identity, opened.OnDiskStamp, renamedPath));
 
-		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
-		Assert.AreSequenceEqual([fixture.View], fixture.Coordinator.GetAttachedViews(renamedPath));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
+		Assert.AreSequenceEqual([fixture.View], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(renamedPath)));
 	}
 
 	[TestMethod]

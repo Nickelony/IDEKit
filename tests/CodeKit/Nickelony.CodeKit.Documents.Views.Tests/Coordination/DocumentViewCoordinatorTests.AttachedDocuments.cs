@@ -18,7 +18,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreSequenceEqual(["Opened document.txt"], changes);
 		Assert.HasCount(1, fixture.Coordinator.AttachedDocuments);
-		Assert.AreEqual(fixture.DocumentPath, fixture.Coordinator.AttachedDocuments[0].DocumentId, ignoreCase: true);
+		Assert.AreEqual(fixture.DocumentPath, fixture.Coordinator.AttachedDocuments[0].DocumentUri.LocalPath, ignoreCase: true);
 
 		fixture.Coordinator.DetachView(fixture.View);
 		Assert.AreSequenceEqual(["Opened document.txt"], changes);
@@ -244,8 +244,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
 		Assert.HasCount(1, changes);
 		Assert.AreEqual(AttachedDocumentChangeKind.Renamed, changes[0].Kind);
-		Assert.AreEqual(fixture.DocumentPath, changes[0].OldDocumentId, ignoreCase: true);
-		Assert.AreEqual(Path.Combine(destinationPath, "document.txt"), changes[0].Snapshot.DocumentId, ignoreCase: true);
+		Assert.AreEqual(fixture.DocumentPath, changes[0].OldDocumentUri?.LocalPath, ignoreCase: true);
+		Assert.AreEqual(Path.Combine(destinationPath, "document.txt"), changes[0].Snapshot.DocumentUri.LocalPath, ignoreCase: true);
 	}
 
 	[TestMethod]
@@ -326,11 +326,11 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.RaiseApply(new DocumentReplaceRequest(opened.Identity, "typed", opened.FileFormat));
 
 		await TestPolling.UntilAsync(
-			() => fixture.Store.TryGetSnapshot(fixture.DocumentPath, out DocumentSnapshot? current) && current.Content == "typed",
+			() => fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out DocumentSnapshot? current) && current.Content == "typed",
 			TimeSpan.FromSeconds(10)
 		);
 
-		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(fixture.DocumentPath);
+		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(fixture.DocumentPath));
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 	}
@@ -434,13 +434,13 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = TestSnapshots.Create("doc", "text");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, oldDocumentId: null)
+			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, oldDocumentUri: null)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(() => new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, "old"));
+		Assert.ThrowsExactly<ArgumentException>(() => new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, TestDocumentUris.Of("old")));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, null!, oldDocumentId: null)
+			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, null!, oldDocumentUri: null)
 		);
 	}
 
@@ -476,7 +476,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		coordinator.AttachedDocumentChanged += (_, change) =>
 		{
-			string name = Path.GetFileName(change.Snapshot.DocumentId);
+			string name = Path.GetFileName(change.Snapshot.DocumentUri.LocalPath)!;
 
 			changes.Add(
 				change.Kind switch
@@ -484,7 +484,7 @@ public sealed partial class DocumentViewCoordinatorTests
 					AttachedDocumentChangeKind.ContentChanged => $"{change.Kind} {name}: {change.Snapshot.Content}",
 
 					AttachedDocumentChangeKind.Renamed =>
-						$"{change.Kind} {name} from {Path.GetFileName(change.OldDocumentId)}: {change.Snapshot.Content}",
+						$"{change.Kind} {name} from {Path.GetFileName(change.OldDocumentUri?.LocalPath)}: {change.Snapshot.Content}",
 
 					_ => $"{change.Kind} {name}",
 				}

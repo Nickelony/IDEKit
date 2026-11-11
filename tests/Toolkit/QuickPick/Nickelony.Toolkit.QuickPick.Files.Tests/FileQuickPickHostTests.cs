@@ -31,7 +31,7 @@ public sealed class FileQuickPickHostTests
 
 			openFileAsync: (request, _) =>
 			{
-				opened.Add(request.DocumentId);
+				opened.Add(request.FilePath);
 				return Task.CompletedTask;
 			}
 		);

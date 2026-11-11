@@ -51,7 +51,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	/// <summary>A provider for the view id; the default is the id supplied to the constructor.</summary>
 	public Func<string>? ViewIdProvider { get; set; }
 
-	public string? DocumentId { get; private set; }
+	public DocumentUri? DocumentUri { get; private set; }
 
 	/// <summary>The number of successful document-key reads after which the getter throws; a negative value (the default) never throws.</summary>
 	public int ThrowAfterDocumentKeyReads { get; set; } = -1;
@@ -311,7 +311,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 			throw new InvalidOperationException("The view cannot close.");
 
 		LastCloseThreadId = Environment.CurrentManagedThreadId;
-		DocumentId = null;
+		DocumentUri = null;
 		DocumentKey = null;
 	}
 
@@ -325,7 +325,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 	private void AdoptSnapshot(DocumentSnapshot snapshot)
 	{
-		DocumentId = snapshot.DocumentId;
+		DocumentUri = snapshot.DocumentUri;
 		DocumentKey = snapshot.DocumentKey;
 		Text = snapshot.Content;
 	}

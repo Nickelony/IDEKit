@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -12,7 +13,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </remarks>
 internal sealed class ViewEntry(
 	string viewId,
-	string documentId,
+	DocumentUri documentUri,
 	DocumentKey documentKey,
 	long version,
 	long persistedVersion,
@@ -21,7 +22,7 @@ internal sealed class ViewEntry(
 {
 	internal string ViewId { get; } = viewId;
 
-	internal string DocumentId { get; set; } = documentId;
+	internal DocumentUri DocumentUri { get; set; } = documentUri;
 
 	internal DocumentKey DocumentKey { get; set; } = documentKey;
 

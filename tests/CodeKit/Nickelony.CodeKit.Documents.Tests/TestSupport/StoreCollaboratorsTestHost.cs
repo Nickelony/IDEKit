@@ -55,7 +55,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 	internal StoreTeardown Teardown { get; }
 
 	/// <summary>The identity a request against the document's current instance and version carries.</summary>
-	internal static DocumentRequestIdentity IdentityOf(LogicalDocument document) => new(document.DocumentKey, document.DocumentId, document.Version);
+	internal static DocumentRequestIdentity IdentityOf(LogicalDocument document) => new(document.DocumentKey, document.DocumentUri, document.Version);
 
 	/// <summary>A stamp for a file that exists, distinguished by its hash.</summary>
 	internal static FileStamp StampOf(string hash) => new(Exists: true, Length: 1, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: hash);

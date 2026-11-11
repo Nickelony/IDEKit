@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests that a document move to a new path.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The source stamp that must still match before the move.</param>
 /// <param name="DestinationPath">The path that receives the moved file.</param>
 /// <remarks>
@@ -68,7 +68,7 @@ public enum DocumentRenameOutcome
 /// <summary>Contains the outcome of renaming a document.</summary>
 /// <param name="Outcome">The rename outcome.</param>
 /// <param name="RequestedIdentity">
-/// The document instance, id, and version supplied with the request: the identity before the rename. The renamed identity
+/// The document instance, URI, and version supplied with the request: the identity before the rename. The renamed identity
 /// is in <see cref="Snapshot"/>.
 /// </param>
 /// <param name="Snapshot">The current document state; <see langword="null"/> when the document was not found or the request path was invalid.</param>

@@ -16,7 +16,7 @@ public sealed class DocumentViewCoordinatorResultTests
 	private static readonly DocumentSnapshot s_snapshot = TestSnapshots.Create("doc.lua", "content");
 	private static readonly DocumentSnapshot s_blockedSnapshot = TestSnapshots.Create("blocked.lua", "content");
 
-	private static readonly DocumentRequestIdentity s_identity = new(s_snapshot.DocumentKey, s_snapshot.DocumentId, s_snapshot.Version);
+	private static readonly DocumentRequestIdentity s_identity = new(s_snapshot.DocumentKey, s_snapshot.DocumentUri, s_snapshot.Version);
 	private static readonly DocumentOperationFailure s_failure = new("code", "message");
 
 	private static DocumentMutationResult MutationStore =>

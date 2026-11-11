@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests replacement of the logical content and file format of a document.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="Content">The new logical content.</param>
 /// <param name="FileFormat">The format associated with the new content.</param>
 /// <remarks>
@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentReplaceRequest(DocumentRequestIdentity Identity, string Content, TextFileFormat FileFormat);
 
 /// <summary>Requests that a document discard its unsaved logical changes.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <remarks>
 /// The document is restored to its last persisted content and format if it is dirty.
 /// </remarks>
@@ -51,7 +51,7 @@ public enum DocumentMutationOutcome
 
 /// <summary>Contains the outcome of a logical document mutation.</summary>
 /// <param name="Outcome">The mutation outcome.</param>
-/// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
+/// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 public sealed record DocumentMutationResult(DocumentMutationOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot)
 {

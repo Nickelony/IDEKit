@@ -89,7 +89,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(view.IsDirty);
 
 		DocumentViewCoordinatorPublicationResult publication = await host.Coordinator.PublishPendingEditsAsync(
-			host.DocumentPath,
+			TestDocumentUris.Of(host.DocumentPath),
 			TestContext.CancellationToken
 		);
 
@@ -118,11 +118,11 @@ public sealed partial class DocumentTextViewBaseTests
 		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
 
 		view.Type("one\ntwo\n");
-		await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, TestContext.CancellationToken);
+		await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), TestContext.CancellationToken);
 		view.Type("one\r\ntwo\r\n");
 
 		DocumentViewCoordinatorPublicationResult publication = await host.Coordinator.PublishPendingEditsAsync(
-			host.DocumentPath,
+			TestDocumentUris.Of(host.DocumentPath),
 			TestContext.CancellationToken
 		);
 
@@ -160,7 +160,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Type("one\r\ntwo");
 
 		DocumentViewCoordinatorPublicationResult publication = await host.Coordinator.PublishPendingEditsAsync(
-			host.DocumentPath,
+			TestDocumentUris.Of(host.DocumentPath),
 			TestContext.CancellationToken
 		);
 
@@ -197,7 +197,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual("typed", view.Text);
 
 		DocumentViewCoordinatorPublicationResult publication = await host.Coordinator.PublishPendingEditsAsync(
-			host.DocumentPath,
+			TestDocumentUris.Of(host.DocumentPath),
 			TestContext.CancellationToken
 		);
 

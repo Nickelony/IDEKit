@@ -120,12 +120,12 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 			dispatchAsync,
 			watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 			onWatcherFailed,
-			pathComparison: _documents.Options.PathComparison
+			pathComparison: _documents.Options.DocumentIdentity.FileDefault
 		);
 	}
 
 	private FileSnapshotTracker CreateTracker(string folder, IReadOnlyList<FileWatchSpecification> specifications) =>
-		new(folder, specifications, _documents.Options.PathComparison);
+		new(folder, specifications, _documents.Options.DocumentIdentity.FileDefault);
 
 	private Task DispatchAsync(FileWatchSupervisor supervisor, FileChangeBatch batch, CancellationToken cancellationToken)
 	{
@@ -151,7 +151,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	}
 
 	private bool IsIgnored(string filePath) =>
-		_ignoredFolderPath is not null && LocalPath.IsDirectoryOrDescendant(filePath, _ignoredFolderPath, _documents.Options.PathComparison);
+		_ignoredFolderPath is not null && LocalPath.IsDirectoryOrDescendant(filePath, _ignoredFolderPath, _documents.Options.DocumentIdentity.FileDefault);
 
 	private async Task RunPassAsync()
 	{

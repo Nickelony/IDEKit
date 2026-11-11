@@ -118,7 +118,7 @@ internal sealed class SampleEntries
 		bool cleared = true;
 
 		foreach (string file in removedFiles)
-			cleared &= _bookmarks.TrySave(file, []);
+			cleared &= _bookmarks.TrySave(DocumentUri.FromLocalPath(file), []);
 
 		return cleared;
 	}
@@ -128,21 +128,23 @@ internal sealed class SampleEntries
 	private bool MoveBookmarks(string path, string newPath, bool isFolder)
 	{
 		if (!isFolder)
-			return _bookmarks.TryRename(path, newPath);
+			return _bookmarks.TryRename(DocumentUri.FromLocalPath(path), DocumentUri.FromLocalPath(newPath));
 
 		bool moved = true;
 
 		foreach (string file in Directory.EnumerateFiles(newPath, "*", SearchOption.AllDirectories))
 		{
 			moved &= _bookmarks.TryRename(
-				LocalPath.Rebase(
-					normalizedPath: file,
-					normalizedSourceDirectory: newPath,
-					destinationDirectory: path,
-					comparison: SampleDocuments.Options.PathComparison
+				DocumentUri.FromLocalPath(
+					LocalPath.Rebase(
+						normalizedPath: file,
+						normalizedSourceDirectory: newPath,
+						destinationDirectory: path,
+						comparison: SampleDocuments.PathComparison
+					)
 				),
 
-				file
+				DocumentUri.FromLocalPath(file)
 			);
 		}
 

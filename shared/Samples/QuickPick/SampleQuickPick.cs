@@ -94,7 +94,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 		_files = new FileQuickPickProvider(
 			rootPaths: [root],
-			pathComparison: SampleDocuments.Options.PathComparison,
+			pathComparison: SampleDocuments.PathComparison,
 			openFileAsync: (request, _) => OpenFileAsync(openFileAsync, tabs, request),
 			listOpenTabs: () => ListOpenEditors(tabs),
 			options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git", SampleFiles.StateFolderName] },
@@ -216,11 +216,11 @@ internal sealed partial class SampleQuickPick : IDisposable
 	// A negative line counts from the end of the file.
 	private static async Task OpenFileAsync(Func<string, Task> openFileAsync, SampleTabs tabs, FileOpenRequest request)
 	{
-		await openFileAsync(request.DocumentId);
+		await openFileAsync(request.FilePath);
 
 		if (
 			request.Line is { } line
-			&& tabs.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, request.DocumentId)) is { } opened
+			&& tabs.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, request.FilePath)) is { } opened
 		)
 		{
 			tabs.ActivePane = opened;
@@ -262,7 +262,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 	}
 
 	private static IReadOnlyList<OpenTabDescriptor> ListOpenEditors(SampleTabs tabs) =>
-		[.. tabs.Panes.Select(pane => new OpenTabDescriptor(pane.Title, pane.FilePath, pane.View.IsDirty) { Tag = pane })];
+		[.. tabs.Panes.Select(pane => new OpenTabDescriptor(pane.Title, DocumentUri.FromLocalPath(pane.FilePath), pane.View.IsDirty) { Tag = pane })];
 
 	private static void ActivateEditor(SampleTabs tabs, OpenTabDescriptor editor)
 	{

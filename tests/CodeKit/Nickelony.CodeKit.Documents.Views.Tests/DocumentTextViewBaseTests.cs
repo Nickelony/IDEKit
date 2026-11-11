@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed partial class DocumentTextViewBaseTests
 {
-	private const string DocumentId = "view-test.lua";
+	private const string DocumentName = "view-test.lua";
 
 	private static readonly DocumentOpenOptions s_openOptions = new()
 	{
@@ -21,7 +21,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public required TestContext TestContext { get; set; }
 
 	private static DocumentSnapshot Snapshot(string text, long version = 0, DocumentKey? key = null) =>
-		TestSnapshots.Create(DocumentId, content: text, version, documentKey: key);
+		TestSnapshots.Create(document: DocumentName, content: text, version, documentKey: key);
 
 	private static DocumentMutationResult Mutation(DocumentMutationOutcome outcome, DocumentSnapshot requested, DocumentSnapshot? current) =>
 		new(outcome, requested.Identity, current);
@@ -50,7 +50,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 		Assert.AreEqual("initial", view.Text);
 		Assert.AreEqual(opened.Snapshot?.DocumentKey, view.DocumentKey);
-		Assert.AreEqual(opened.Snapshot?.DocumentId, view.DocumentId);
+		Assert.AreEqual(opened.Snapshot?.DocumentUri, view.DocumentUri);
 		Assert.IsFalse(view.HasPendingEdits);
 		Assert.IsFalse(view.HasConflict);
 		Assert.AreEqual(DocumentViewOpenOutcome.AlreadyOpen, view.Open(Snapshot("other")).Outcome);
@@ -176,7 +176,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
-		Assert.AreEqual(result.StoreResult?.Snapshots[0].DocumentId, view.DocumentId);
+		Assert.AreEqual(result.StoreResult?.Snapshots[0].DocumentUri, view.DocumentUri);
 		Assert.AreEqual(1, renamed);
 
 		// The move leased the view, and its release gave the editor back its typing.
@@ -192,18 +192,18 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Open(opened);
 		view.Type("print(typed)");
 
-		DocumentSnapshot renamed = TestSnapshots.Create(documentId: "renamed.lua", content: "print(1)", version: 1, documentKey: opened.DocumentKey);
+		DocumentSnapshot renamed = TestSnapshots.Create(document: "renamed.lua", content: "print(1)", version: 1, documentKey: opened.DocumentKey);
 
-		var change = new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, renamed);
+		var change = new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentUri, renamed);
 
 		Assert.AreEqual(DocumentViewIdentityOutcome.Updated, view.AcknowledgeIdentity(change).Outcome);
-		Assert.AreEqual("renamed.lua", view.DocumentId);
+		Assert.AreSame(TestDocumentUris.Of("renamed.lua"), view.DocumentUri);
 		Assert.AreEqual("print(typed)", view.Text);
 		Assert.IsTrue(view.HasPendingEdits);
 	}
 
 	[TestMethod]
-	public void AcknowledgeIdentity_ThatKeepsTheDocumentId_AdoptsTheSnapshotWithoutRaisingDocumentRenamed()
+	public void AcknowledgeIdentity_ThatKeepsTheDocument_AdoptsTheSnapshotWithoutRaisingDocumentRenamed()
 	{
 		var view = new TestTextView();
 		DocumentSnapshot opened = Snapshot("print(1)");
@@ -212,7 +212,7 @@ public sealed partial class DocumentTextViewBaseTests
 		int renamed = 0;
 		view.DocumentRenamed += (_, _) => renamed++;
 
-		var change = new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, Snapshot("print(2)", 1, opened.DocumentKey));
+		var change = new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentUri, Snapshot("print(2)", 1, opened.DocumentKey));
 
 		Assert.AreEqual(DocumentViewIdentityOutcome.Updated, view.AcknowledgeIdentity(change).Outcome);
 		Assert.AreEqual(opened.DocumentKey, view.DocumentKey);
@@ -265,11 +265,11 @@ public sealed partial class DocumentTextViewBaseTests
 		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, other);
 
 		editing.Type("saved");
-		await host.Coordinator.PublishPendingEditsAsync(editing.DocumentId!, TestContext.CancellationToken);
+		await host.Coordinator.PublishPendingEditsAsync(editing.DocumentUri!, TestContext.CancellationToken);
 
 		Assert.IsTrue(editing.IsDirty);
 		Assert.IsTrue(other.IsDirty);
-		Assert.IsTrue(host.Store.TryGetSnapshot(editing.DocumentId!, out DocumentSnapshot? published));
+		Assert.IsTrue(host.Store.TryGetSnapshot(editing.DocumentUri!, out DocumentSnapshot? published));
 
 		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
 			new DocumentCommitRequest(published.Identity, published.OnDiskStamp),
@@ -294,8 +294,8 @@ public sealed partial class DocumentTextViewBaseTests
 		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, other);
 
 		editing.Type("logical");
-		await host.Coordinator.PublishPendingEditsAsync(editing.DocumentId!, TestContext.CancellationToken);
-		Assert.IsTrue(host.Store.TryGetSnapshot(editing.DocumentId!, out DocumentSnapshot? dirty));
+		await host.Coordinator.PublishPendingEditsAsync(editing.DocumentUri!, TestContext.CancellationToken);
+		Assert.IsTrue(host.Store.TryGetSnapshot(editing.DocumentUri!, out DocumentSnapshot? dirty));
 
 		File.WriteAllText(host.DocumentPath, "external");
 
@@ -334,7 +334,7 @@ public sealed partial class DocumentTextViewBaseTests
 		DocumentViewRefreshResult refreshed = view.Refresh(later);
 		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Mutation(DocumentMutationOutcome.Changed, opened, later));
 
-		DocumentViewIdentityResult identity = view.AcknowledgeIdentity(new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, later));
+		DocumentViewIdentityResult identity = view.AcknowledgeIdentity(new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentUri, later));
 
 		Assert.AreEqual(DocumentViewRefreshOutcome.Failed, refreshed.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewRefreshFailed, refreshed.Failure?.Code);
@@ -376,7 +376,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.AreEqual(
 			DocumentViewIdentityOutcome.Failed,
-			view.AcknowledgeIdentity(new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, later)).Outcome
+			view.AcknowledgeIdentity(new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentUri, later)).Outcome
 		);
 
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, view.EnterDeleteLease().Outcome);

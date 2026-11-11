@@ -21,9 +21,9 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	/// <param name="pathComparison">
 	/// The comparison that describes the target file system. It decides how a case-only
 	/// move (for example <c>document.txt</c> to <c>Document.txt</c>) is handled: a case-insensitive policy routes the move through a temporary
-	/// intermediate path because the destination resolves to the source file, while a case-sensitive policy treats the destination
-	/// spelling as a distinct path. The default follows the operating system; supply the <c>PathComparison</c> of the options that the document store
-	/// and the reload coordinator use when the file system's semantics differ from it.
+	/// intermediate path because the destination resolves to the source file, while a case-sensitive policy treats the destination spelling
+	/// as a distinct path. The default follows the operating system; supply the <c>DocumentIdentity.FileDefault</c> of the options that the document
+	/// store and the reload coordinator use when the file system's semantics differ from it.
 	/// </param>
 	public LocalDocumentFileSystem(LocalPathComparisonPolicy? pathComparison = null)
 		: this(pathComparison, FileSystemPrimitives.Default) { }

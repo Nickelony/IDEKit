@@ -22,7 +22,7 @@ public sealed class ViewAttacherTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -46,7 +46,7 @@ public sealed class ViewAttacherTests
 		{
 			DocumentSnapshot snapshot = TestSnapshots.Create(documentId, content: "content", version);
 
-			Documents.Snapshots[documentId] = snapshot;
+			Documents.Snapshots[snapshot.DocumentUri] = snapshot;
 			return snapshot;
 		}
 
@@ -233,7 +233,7 @@ public sealed class ViewAttacherTests
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.AreSame(openResult, result.StoreResult);
-		Assert.AreEqual(snapshot.DocumentId, fixture.Tracker.GetDocumentId(view));
+		Assert.AreEqual(snapshot.DocumentUri, fixture.Tracker.GetDocumentUri(view));
 		Assert.AreEqual(1, view.OpenCount);
 		Assert.AreEqual(1, view.SubscriberCount);
 		Assert.AreEqual(0, view.CloseCount);
@@ -250,9 +250,9 @@ public sealed class ViewAttacherTests
 		DocumentSnapshot loaded = fixture.Document(version: 1);
 
 		// A replacement reached the store after the open returned its snapshot, and found no view of this document to refresh.
-		DocumentSnapshot newest = TestSnapshots.Create(documentId: loaded.DocumentId, content: "edited", version: 2, documentKey: loaded.DocumentKey);
+		DocumentSnapshot newest = TestSnapshots.Create(documentUri: loaded.DocumentUri, content: "edited", version: 2, documentKey: loaded.DocumentKey);
 
-		fixture.Documents.Snapshots[loaded.DocumentId] = newest;
+		fixture.Documents.Snapshots[loaded.DocumentUri] = newest;
 
 		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(loaded)).ConfigureAwait(false);
 
@@ -271,7 +271,7 @@ public sealed class ViewAttacherTests
 		DocumentSnapshot loaded = fixture.Document(version: 1);
 
 		// The loaded document closed and another one was opened at its path.
-		fixture.Documents.Snapshots[loaded.DocumentId] = TestSnapshots.Create(loaded.DocumentId, content: "other", version: 5);
+		fixture.Documents.Snapshots[loaded.DocumentUri] = TestSnapshots.Create(loaded.DocumentUri, content: "other", version: 5);
 
 		DocumentOpenResult openResult = TestHost.Opened(loaded);
 
@@ -289,7 +289,7 @@ public sealed class ViewAttacherTests
 		DocumentSnapshot loaded = fixture.Document();
 
 		// A release ran between the store open and the registration.
-		fixture.Documents.Snapshots.Remove(loaded.DocumentId);
+		fixture.Documents.Snapshots.Remove(loaded.DocumentUri);
 
 		DocumentOpenResult openResult = TestHost.Opened(loaded);
 
@@ -306,7 +306,7 @@ public sealed class ViewAttacherTests
 
 		DocumentSnapshot released = fixture.Document();
 
-		fixture.Documents.Snapshots.Remove(released.DocumentId);
+		fixture.Documents.Snapshots.Remove(released.DocumentUri);
 
 		DocumentViewCoordinatorOpenResult refused = await fixture.Attacher.AttachAsync(view, TestHost.Opened(released)).ConfigureAwait(false);
 
@@ -692,7 +692,7 @@ public sealed class ViewAttacherTests
 		fixture.Register(attachedToReopened, TestSnapshots.Create("doc", content: "content", documentKey: reopenedKey));
 		fixture.Register(withoutKey, TestSnapshots.Create("doc", content: "content"));
 
-		fixture.Attacher.CloseLateAttachedViews("doc", deletedKey, []);
+		fixture.Attacher.CloseLateAttachedViews(TestDocumentUris.Of("doc"), deletedKey, []);
 
 		Assert.AreEqual(1, attachedToDeleted.CloseCount);
 		Assert.AreEqual(0, attachedToReopened.CloseCount);

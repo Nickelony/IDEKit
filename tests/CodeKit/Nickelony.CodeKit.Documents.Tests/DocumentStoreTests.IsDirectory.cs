@@ -19,6 +19,6 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentOpenOutcome.IsDirectory, result.Outcome);
 		Assert.IsNull(result.Snapshot);
-		Assert.IsFalse(store.TryGetSnapshot(directoryPath, out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(directoryPath), out _));
 	}
 }

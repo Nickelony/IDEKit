@@ -21,8 +21,8 @@ Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetNextBookmarkLine(
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(int offset) -> AvaloniaEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.IsBoundToCurrentDocument.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreBookmarks(System.Collections.Generic.IEnumerable<int>! lineNumbers) -> void
-Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, string! documentId) -> bool
-Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, string! documentId) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.ToggleBookmark(int documentOffset) -> void
 Nickelony.CodeKit.Editor.Avalonia.Comments.ILineCommentService
 Nickelony.CodeKit.Editor.Avalonia.Comments.ILineCommentService.ApplyEdit(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
@@ -190,9 +190,6 @@ Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.get 
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.get -> Avalonia.Media.IPen?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.init -> void
-abstract Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
-abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DrawMarker(Avalonia.Media.DrawingContext! drawingContext, AvaloniaEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
-abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.OnIconClicked(AvaloniaEdit.Rendering.VisualLine! visualLine, Avalonia.Point position) -> bool
 override Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.Render(Avalonia.Media.DrawingContext! context) -> void
@@ -263,3 +260,6 @@ virtual Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefiniti
 virtual Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.OnIconClicked(AvaloniaEdit.Rendering.VisualLine! visualLine, Avalonia.Point position) -> bool
 ~override Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.ToString() -> string
+abstract Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
+abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DrawMarker(Avalonia.Media.DrawingContext! drawingContext, AvaloniaEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
+abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!

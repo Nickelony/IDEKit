@@ -203,15 +203,15 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null)
 		);
 
-		DocumentReloadResult reloaded = await hooks.ReloadDocument(opened.DocumentId, cancellation.Token);
+		DocumentReloadResult reloaded = await hooks.ReloadDocument(opened.DocumentUri.LocalPath!, cancellation.Token);
 
 		Assert.AreEqual(DocumentReloadOutcome.Canceled, reloaded.Outcome);
-		Assert.AreEqual(opened.DocumentId, reloaded.Snapshot?.DocumentId);
+		Assert.AreEqual(opened.DocumentUri, reloaded.Snapshot?.DocumentUri);
 		Assert.IsTrue(view.HasPendingEdits);
 	}
 
 	private static DocumentReloadResult CreateConflict(CoordinatorTestHost fixture) =>
-		new(DocumentReloadOutcome.ExternalFileConflict, new DocumentRequestIdentity(default, fixture.DocumentPath, 0), null);
+		new(DocumentReloadOutcome.ExternalFileConflict, new DocumentRequestIdentity(default, TestDocumentUris.Of(fixture.DocumentPath), 0), null);
 
 	public required TestContext TestContext { get; set; }
 }

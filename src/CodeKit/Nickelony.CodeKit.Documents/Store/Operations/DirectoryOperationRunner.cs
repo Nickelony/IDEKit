@@ -24,6 +24,7 @@ internal sealed class DirectoryOperationRunner
 	private readonly OperationGate _operationGate;
 	private readonly DocumentStoreTestHooks _testHooks;
 	private readonly LocalPathComparisonPolicy _pathComparison;
+	private readonly DocumentUriComparer _comparer;
 	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StampedFileWorker _io;
 	private readonly StoreLifetime _lifetime;
@@ -32,7 +33,10 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="tracker">The tracker of the documents and the reservations.</param>
 	/// <param name="operationGate">The gate that registers the operation and releases the reservations.</param>
 	/// <param name="testHooks">The hooks a test uses to hold the operation at its interleaving points.</param>
-	/// <param name="options">The document store options whose path comparison decides whether two ids name one path.</param>
+	/// <param name="options">
+	/// The document store options whose identity policy decides whether two URIs name one document, and whose file default decides which paths lie
+	/// under a directory.
+	/// </param>
 	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
 	/// <param name="io">The file work that scans the descendant stamps and resolves the moved stamps.</param>
 	/// <param name="lifetime">The store lifetime, which an operation observes besides the caller's token.</param>
@@ -51,7 +55,8 @@ internal sealed class DirectoryOperationRunner
 		_tracker = tracker;
 		_operationGate = operationGate;
 		_testHooks = testHooks;
-		_pathComparison = options.PathComparison;
+		_pathComparison = options.DocumentIdentity.FileDefault;
+		_comparer = options.DocumentIdentity.Comparer;
 		_fileSystem = fileSystem;
 		_io = io;
 		_lifetime = lifetime;
@@ -65,7 +70,7 @@ internal sealed class DirectoryOperationRunner
 	internal async Task<DocumentDirectoryRenameResult> RenameAsync(DocumentDirectoryRenameRequest request, CancellationToken cancellationToken)
 	{
 		// Only unnormalizable paths are invalid. A destination that normalizes to the source directory
-		// is a no-op that reports NoChange, compared on the normalized ids so equivalent spellings -
+		// is a no-op that reports NoChange, compared on the normalized paths so equivalent spellings -
 		// a trailing separator or a "." segment - are covered. A case-only difference is a real rename
 		// handed to the file system, which completes it on a case-insensitive target via an intermediate rename.
 		if (
@@ -121,13 +126,13 @@ internal sealed class DirectoryOperationRunner
 					request,
 					sourceDirectoryId,
 					destinationDirectoryId,
-					destinationIds: ComputeRebasedDestinationIds(documents, sourceDirectoryId, destinationDirectoryId),
+					destinationUris: ComputeRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId),
 					documents,
 					linkedCancellation
 				),
 
-			CreateAbortResult = (documents, reason, conflictDocumentId, exception) =>
-				CreateRenameAbortResult(request, sourceDirectoryId, documents, reason, conflictDocumentId, exception),
+			CreateAbortResult = (documents, reason, conflictFilePath, exception) =>
+				CreateRenameAbortResult(request, sourceDirectoryId, documents, reason, conflictFilePath, exception),
 
 			ReleaseReservations = () =>
 			{
@@ -151,16 +156,16 @@ internal sealed class DirectoryOperationRunner
 		DirectoryOperationReservation ownOperation
 	)
 	{
-		List<string> destinationIds = ComputeRebasedDestinationIds(documents, sourceDirectoryId, destinationDirectoryId);
+		List<DocumentUri> destinationUris = ComputeRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId);
 
 		// The move relocates the whole subtree, so the destination is scoped as a subtree, not
-		// per rebased id: any tracked document outside the moving set at or below the destination
+		// per rebased document: any tracked document outside the moving set at or below the destination
 		// directory is a collision.
 		HashSet<LogicalDocument> movingDocuments = [.. documents];
 
 		foreach (LogicalDocument tracked in _tracker.Documents)
 		{
-			if (!movingDocuments.Contains(tracked) && LocalPath.IsDirectoryOrDescendant(tracked.DocumentId, destinationDirectoryId, _pathComparison))
+			if (!movingDocuments.Contains(tracked) && LocalPath.IsDirectoryOrDescendant(tracked.FilePath, destinationDirectoryId, _pathComparison))
 				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
 		}
 
@@ -171,11 +176,11 @@ internal sealed class DirectoryOperationRunner
 		if (_tracker.FindDirectoryOperationUnder(destinationDirectoryId, except: ownOperation) is not null)
 			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 
-		foreach (string destinationId in destinationIds)
+		foreach (DocumentUri destinationUri in destinationUris)
 		{
 			// A reserved destination, and an open that already holds a reservation for a destination descendant, would add a document while the
 			// directory move runs; the reservations created below exclude later opens.
-			if (_tracker.IsDestinationUnavailable(destinationId, except: ownOperation))
+			if (_tracker.IsDestinationUnavailable(destinationUri, except: ownOperation))
 				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 		}
 
@@ -190,12 +195,9 @@ internal sealed class DirectoryOperationRunner
 		List<DestinationReservation> reservations
 	)
 	{
-		foreach (
-			string destinationId in ComputeRebasedDestinationIds(documents, sourceDirectoryId, destinationDirectoryId)
-				.Distinct(_pathComparison.Comparer)
-		)
+		foreach (DocumentUri destinationUri in ComputeRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId).Distinct(_comparer))
 		{
-			DestinationReservation reservation = _tracker.ReserveDestination(destinationId);
+			DestinationReservation reservation = _tracker.ReserveDestination(destinationUri);
 			reservations.Add(reservation);
 		}
 	}
@@ -205,7 +207,7 @@ internal sealed class DirectoryOperationRunner
 		string sourceDirectoryId,
 		List<LogicalDocument> documents,
 		AbortReason reason,
-		string? conflictDocumentId,
+		string? conflictFilePath,
 		Exception? exception
 	)
 	{
@@ -232,7 +234,7 @@ internal sealed class DirectoryOperationRunner
 
 				failure: new DocumentOperationFailure(
 					DocumentOperationFailureCodes.ExternalFileConflict,
-					$"The tracked descendant '{conflictDocumentId}' changed before the directory rename."
+					$"The tracked descendant '{conflictFilePath}' changed before the directory rename."
 				)
 			),
 
@@ -254,23 +256,25 @@ internal sealed class DirectoryOperationRunner
 	// up reservations, and executes with the same document list, so each step computes the targets from
 	// its own list instead of sharing a mutated capture; the computation is pure, so a repeated
 	// validation produces the same list instead of accumulating duplicates.
-	private List<string> ComputeRebasedDestinationIds(List<LogicalDocument> documents, string sourceDirectoryId, string destinationDirectoryId)
+	private List<DocumentUri> ComputeRebasedDestinations(List<LogicalDocument> documents, string sourceDirectoryId, string destinationDirectoryId)
 	{
-		List<string> destinationIds = new(documents.Count);
+		List<DocumentUri> destinationUris = new(documents.Count);
 
 		foreach (LogicalDocument document in documents)
 		{
-			destinationIds.Add(
-				LocalPath.Rebase(
-					normalizedPath: document.DocumentId,
-					normalizedSourceDirectory: sourceDirectoryId,
-					destinationDirectory: destinationDirectoryId,
-					comparison: _pathComparison
+			destinationUris.Add(
+				DocumentUri.FromLocalPath(
+					LocalPath.Rebase(
+						normalizedPath: document.FilePath,
+						normalizedSourceDirectory: sourceDirectoryId,
+						destinationDirectory: destinationDirectoryId,
+						comparison: _pathComparison
+					)
 				)
 			);
 		}
 
-		return destinationIds;
+		return destinationUris;
 	}
 
 	/// <summary>Deletes a directory recursively and stops tracking every document under it.</summary>
@@ -319,8 +323,8 @@ internal sealed class DirectoryOperationRunner
 
 			ExecuteAsync = (documents, linkedCancellation) => ExecuteDirectoryDeleteAsync(request, directoryId, documents, linkedCancellation),
 
-			CreateAbortResult = (documents, reason, conflictDocumentId, exception) =>
-				CreateDeleteAbortResult(request, directoryId, documents, reason, conflictDocumentId, exception),
+			CreateAbortResult = (documents, reason, conflictFilePath, exception) =>
+				CreateDeleteAbortResult(request, directoryId, documents, reason, conflictFilePath, exception),
 
 			ReleaseReservations = () =>
 			{
@@ -345,7 +349,7 @@ internal sealed class DirectoryOperationRunner
 		string directoryId,
 		List<LogicalDocument> documents,
 		AbortReason reason,
-		string? conflictDocumentId,
+		string? conflictFilePath,
 		Exception? exception
 	)
 	{
@@ -372,7 +376,7 @@ internal sealed class DirectoryOperationRunner
 
 				failure: new DocumentOperationFailure(
 					DocumentOperationFailureCodes.ExternalFileConflict,
-					$"The tracked descendant '{conflictDocumentId}' changed before the directory deletion."
+					$"The tracked descendant '{conflictFilePath}' changed before the directory deletion."
 				)
 			),
 
@@ -444,7 +448,7 @@ internal sealed class DirectoryOperationRunner
 
 				// The operation applies to the whole directory on disk, so every tracked document in the
 				// subtree is validated against its tracked stamp and, for a move, rebound onto the destination.
-				// The subtree is collected in id order so failure and snapshot order stay deterministic; the
+				// The subtree is collected in URI order so failure and snapshot order stay deterministic; the
 				// directory reservation and drained subtree reservations prove no document can appear meanwhile.
 				List<LogicalDocument> trackedDescendants = _tracker.CollectDescendants(directoryId);
 
@@ -484,17 +488,17 @@ internal sealed class DirectoryOperationRunner
 				operation = _operationGate.Admit(acquiredGates);
 			}
 
-			List<string> documentIds = [.. documents.Select(document => document.DocumentId)];
+			List<string> filePaths = [.. documents.Select(document => document.FilePath)];
 
-			(string DocumentId, FileStamp Stamp)? changedDescendant = await _io.FindChangedDescendantStampAsync(
-					documentIds,
+			(string FilePath, FileStamp Stamp)? changedDescendant = await _io.FindChangedDescendantStampAsync(
+					filePaths,
 					expectedStamps,
 					linkedCancellation.Token
 				)
 				.ConfigureAwait(false);
 
 			if (changedDescendant is { } conflict)
-				return plan.CreateAbortResult(documents, AbortReason.ExternalFileConflict, conflict.DocumentId, null);
+				return plan.CreateAbortResult(documents, AbortReason.ExternalFileConflict, conflict.FilePath, null);
 
 			return await plan.ExecuteAsync(documents, linkedCancellation).ConfigureAwait(false);
 		}
@@ -572,7 +576,7 @@ internal sealed class DirectoryOperationRunner
 		DocumentDirectoryRenameRequest request,
 		string sourceDirectoryId,
 		string destinationDirectoryId,
-		List<string> destinationIds,
+		List<DocumentUri> destinationUris,
 		List<LogicalDocument> documents,
 		CancellationTokenSource linkedCancellation
 	)
@@ -602,7 +606,7 @@ internal sealed class DirectoryOperationRunner
 
 		for (int index = 0; index < documents.Count; index++)
 		{
-			movedStamps[index] = await _io.ResolveMovedStampAsync(destinationIds[index], documents[index].OnDiskStamp, linkedCancellation.Token)
+			movedStamps[index] = await _io.ResolveMovedStampAsync(destinationUris[index].GetFilePath(), documents[index].OnDiskStamp, linkedCancellation.Token)
 				.ConfigureAwait(false);
 		}
 
@@ -612,27 +616,27 @@ internal sealed class DirectoryOperationRunner
 			// inside the subtree for the whole operation, and in-flight subtree reservations were
 			// drained before the physical move. The rebased set is prepared before tracking is
 			// touched, so the identity update cannot fail midway and leave a partial rebase.
-			Dictionary<string, LogicalDocument> rebasedDocuments = new(_pathComparison.Comparer);
+			Dictionary<DocumentUri, LogicalDocument> rebasedDocuments = new(_comparer);
 
 			foreach (LogicalDocument trackedDocument in _tracker.Documents)
-				rebasedDocuments[trackedDocument.DocumentId] = trackedDocument;
+				rebasedDocuments[trackedDocument.DocumentUri] = trackedDocument;
 
 			foreach (LogicalDocument document in documents)
-				rebasedDocuments.Remove(document.DocumentId);
+				rebasedDocuments.Remove(document.DocumentUri);
 
 			for (int index = 0; index < documents.Count; index++)
 			{
 				LogicalDocument document = documents[index];
 
 				string destinationPath = LocalPath.Rebase(
-					normalizedPath: document.DocumentId,
+					normalizedPath: document.FilePath,
 					normalizedSourceDirectory: sourceDirectoryId,
 					destinationDirectory: request.DestinationDirectoryPath,
 					comparison: _pathComparison
 				);
 
-				document.Retarget(destinationIds[index], destinationPath, movedStamps[index]);
-				rebasedDocuments[document.DocumentId] = document;
+				document.Retarget(destinationUris[index], destinationPath, movedStamps[index]);
+				rebasedDocuments[document.DocumentUri] = document;
 			}
 
 			_tracker.ReplaceDocuments(rebasedDocuments);
@@ -667,7 +671,7 @@ internal sealed class DirectoryOperationRunner
 			// inside the directory for the whole operation, and in-flight subtree reservations were
 			// drained before the physical delete.
 			foreach (LogicalDocument document in documents)
-				_tracker.RemoveDocument(document.DocumentId);
+				_tracker.RemoveDocument(document.DocumentUri);
 
 			return CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.Deleted, CreateSnapshots(documents));
 		}

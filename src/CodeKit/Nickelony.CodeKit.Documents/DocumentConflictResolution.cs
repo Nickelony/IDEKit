@@ -14,7 +14,7 @@ public enum DocumentConflictResolutionMode
 }
 
 /// <summary>Requests resolution of an external document conflict.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ObservedOnDiskStamp">The disk stamp that caused the conflict; it is revalidated before the resolution is applied.</param>
 /// <param name="Mode">The source of truth to use when resolving the conflict.</param>
 public sealed record DocumentConflictResolutionRequest(
@@ -61,7 +61,7 @@ public enum DocumentConflictResolutionOutcome
 /// <summary>Contains the outcome of resolving an external document conflict.</summary>
 /// <param name="Outcome">The resolution outcome.</param>
 /// <param name="Mode">The source of truth carried by the request.</param>
-/// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
+/// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">
 /// The stamp that closes the resolution: the adopted disk stamp after <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/>

@@ -9,7 +9,7 @@ public sealed class DocumentReleaserTests
 	private static DocumentReleaseRequest ReleaseOf(LogicalDocument document) => new(StoreCollaboratorsTestHost.IdentityOf(document));
 
 	private static bool IsTracked(StoreCollaboratorsTestHost host, LogicalDocument document) =>
-		host.Locked(tracker => tracker.TryGetDocument(document.DocumentId, out _));
+		host.Locked(tracker => tracker.TryGetDocument(document.DocumentUri, out _));
 
 	[TestMethod]
 	public void Release_OfACleanDocument_StopsTrackingItAndReturnsTheSnapshotBeforeTheRemoval()
@@ -44,7 +44,7 @@ public sealed class DocumentReleaserTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
-		var identity = new DocumentRequestIdentity(document.DocumentKey, "other", 0);
+		var identity = new DocumentRequestIdentity(document.DocumentKey, TestDocumentUris.Of("other"), 0);
 
 		DocumentReleaseResult result = host.Releaser.Release(new DocumentReleaseRequest(identity));
 
@@ -58,7 +58,7 @@ public sealed class DocumentReleaserTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
-		var identity = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), document.DocumentId, document.Version);
+		var identity = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), document.DocumentUri, document.Version);
 
 		DocumentReleaseResult result = host.Releaser.Release(new DocumentReleaseRequest(identity));
 

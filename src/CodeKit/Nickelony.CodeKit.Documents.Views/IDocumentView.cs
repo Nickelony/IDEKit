@@ -66,7 +66,7 @@ public interface IDocumentView
 	/// <summary>Applies a document identity change, such as a rename or directory move, to the view.</summary>
 	/// <param name="change">The identity change to apply.</param>
 	/// <remarks>
-	/// The view should update its document id and content from <see cref="DocumentViewIdentityChange.Snapshot"/> before reporting success.
+	/// The view should update its document URI and content from <see cref="DocumentViewIdentityChange.Snapshot"/> before reporting success.
 	/// A successful result also clears the coordinator's unsynchronized state for the view.
 	/// </remarks>
 	DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change);

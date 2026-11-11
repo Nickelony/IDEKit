@@ -17,14 +17,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		await fileSystem.Deletes.WhenReachedAsync(1);
 
 		DocumentMutationResult replacement = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "later", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "later", initial.FileFormat)
 		);
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
@@ -33,7 +33,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, replacement.Outcome);
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, deleted.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsFalse(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -45,7 +45,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult result = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -70,14 +70,14 @@ public sealed partial class DocumentStoreTests
 		Directory.CreateDirectory(documentPath);
 
 		DocumentDeleteResult result = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(opened.DocumentKey, opened.DocumentId, opened.Version), opened.OnDiskStamp),
+			new DocumentDeleteRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), opened.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.IsDirectory, result.Failure?.Code);
 		Assert.IsTrue(Directory.Exists(documentPath));
-		Assert.IsTrue(store.TryGetSnapshot(documentPath, out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(documentPath), out _));
 	}
 
 	[TestMethod]
@@ -113,7 +113,7 @@ public sealed partial class DocumentStoreTests
 		// same tracked descendants.
 		Assert.HasCount(1, plain);
 		Assert.HasCount(1, trailing);
-		Assert.AreEqual(plain[0].DocumentId, trailing[0].DocumentId);
+		Assert.AreEqual(plain[0].DocumentUri, trailing[0].DocumentUri);
 	}
 
 	[TestMethod]
@@ -127,12 +127,12 @@ public sealed partial class DocumentStoreTests
 		fileSystem.DeleteOutcome = FileDeleteOutcome.DeleteFailed;
 
 		DocumentDeleteResult delete = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(file.DocumentKey, file.DocumentId, file.Version), file.OnDiskStamp),
+			new DocumentDeleteRequest(new(file.DocumentKey, file.DocumentUri, file.Version), file.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, delete.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(file.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(file.DocumentUri, out _));
 
 		fileSystem.DeleteOutcome = FileDeleteOutcome.Deleted;
 		fileSystem.DirectoryDeleteOutcome = FileDeleteOutcome.DeleteFailed;
@@ -147,7 +147,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, directoryDelete.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(directoryFile.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(directoryFile.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -185,12 +185,12 @@ public sealed partial class DocumentStoreTests
 		// Hold the later document's gate with an in-flight commit so the directory delete acquires the
 		// earlier document's gate and then fails on the later one.
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentId, second.Version), "edited", second.FileFormat)
+			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "edited", second.FileFormat)
 		);
 
 		Task<DocumentCommitResult> commit = store.CommitAsync(
 			new DocumentCommitRequest(
-				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -218,7 +218,7 @@ public sealed partial class DocumentStoreTests
 		// The failed delete must not leave the earlier document's delete reservation behind; otherwise, it
 		// rejects every later Replace with OperationInProgress.
 		DocumentMutationResult replaced = store.Replace(
-			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentId, first.Version), "after failed delete", first.FileFormat)
+			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentUri, first.Version), "after failed delete", first.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.Outcome);
@@ -238,7 +238,7 @@ public sealed partial class DocumentStoreTests
 
 		// A file delete holds the descendant's gate and reserves the document.
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(descendant.DocumentKey, descendant.DocumentId, descendant.Version), descendant.OnDiskStamp),
+			new DocumentDeleteRequest(new(descendant.DocumentKey, descendant.DocumentUri, descendant.Version), descendant.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -256,7 +256,7 @@ public sealed partial class DocumentStoreTests
 		// The descendant still reports the in-flight file delete instead of accepting the edit.
 		DocumentMutationResult replaced = store.Replace(
 			new DocumentReplaceRequest(
-				new(descendant.DocumentKey, descendant.DocumentId, descendant.Version),
+				new(descendant.DocumentKey, descendant.DocumentUri, descendant.Version),
 				"during the file delete",
 				descendant.FileFormat
 			)
@@ -280,7 +280,7 @@ public sealed partial class DocumentStoreTests
 		IReadOnlyList<DocumentSnapshot> underA = store.GetSnapshotsUnderDirectory(TestPath("a"));
 
 		Assert.HasCount(1, underA);
-		Assert.AreEqual(Path.GetFullPath(TestPath("a", "one.lua")), underA[0].DocumentId);
+		Assert.AreEqual(Path.GetFullPath(TestPath("a", "one.lua")), underA[0].DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -298,8 +298,8 @@ public sealed partial class DocumentStoreTests
 		// A document tracked at the exact directory id is included, matching the subtree operations that
 		// reach it too.
 		Assert.HasCount(2, snapshots);
-		Assert.AreEqual(atDirectory.DocumentId, snapshots[0].DocumentId, "The directory id sorts before its descendant.");
-		Assert.AreEqual(descendant.DocumentId, snapshots[1].DocumentId);
+		Assert.AreEqual(atDirectory.DocumentUri, snapshots[0].DocumentUri, "The directory id sorts before its descendant.");
+		Assert.AreEqual(descendant.DocumentUri, snapshots[1].DocumentUri);
 	}
 
 	[TestMethod]
@@ -321,8 +321,8 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
 		Assert.HasCount(2, result.Snapshots);
-		Assert.IsFalse(store.TryGetSnapshot(first.DocumentId, out _));
-		Assert.IsFalse(store.TryGetSnapshot(second.DocumentId, out _));
+		Assert.IsFalse(store.TryGetSnapshot(first.DocumentUri, out _));
+		Assert.IsFalse(store.TryGetSnapshot(second.DocumentUri, out _));
 		Assert.IsEmpty(store.GetSnapshotsUnderDirectory(TestPath("folder")));
 	}
 
@@ -335,12 +335,12 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult result = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.Canceled, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -352,13 +352,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult result = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.DeleteFailed, result.Failure?.Code);
-		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -373,12 +373,12 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult result = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			cancellation.Token
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.Canceled, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -395,7 +395,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Canceled, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -413,7 +413,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.DeleteFailed, result.Failure?.Code);
-		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -425,13 +425,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult deleted = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		// The failed delete completed its reservation: a replacement is accepted again instead of reporting an operation in progress.
 		DocumentMutationResult replacement = store.Replace(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "later", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "later", snapshot.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, deleted.Outcome);
@@ -459,11 +459,11 @@ public sealed partial class DocumentStoreTests
 		await fileSystem.DirectoryDeletes.WhenReachedAsync(1);
 
 		DocumentMutationResult firstReplacement = store.Replace(
-			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentId, first.Version), "later", first.FileFormat)
+			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentUri, first.Version), "later", first.FileFormat)
 		);
 
 		DocumentMutationResult secondReplacement = store.Replace(
-			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentId, second.Version), "later", second.FileFormat)
+			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "later", second.FileFormat)
 		);
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
@@ -491,11 +491,11 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentMutationResult firstReplacement = store.Replace(
-			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentId, first.Version), "later", first.FileFormat)
+			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentUri, first.Version), "later", first.FileFormat)
 		);
 
 		DocumentMutationResult secondReplacement = store.Replace(
-			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentId, second.Version), "later", second.FileFormat)
+			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "later", second.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, deleted.Outcome);

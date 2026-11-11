@@ -47,7 +47,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		string? ignoredFolderPath = null
 	)
 	{
-		_store = new DocumentStore(new TrashDocumentFileSystem(new LocalDocumentFileSystem(Options.PathComparison), trashRoot), Options);
+		_store = new DocumentStore(new TrashDocumentFileSystem(new LocalDocumentFileSystem(PathComparison), trashRoot), Options);
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 		_coordinator.AttachedDocumentChanged += (_, _) => DocumentChanged?.Invoke(this, EventArgs.Empty);
 
@@ -74,14 +74,26 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Watches the files and reloads the documents whose files change on disk.</summary>
 	internal SampleFileReloader Reloader { get; }
 
+	/// <summary>The policy that decides which spellings of a document URI name one document, which every component of the sample shares.</summary>
+	internal static DocumentIdentityPolicy Identity { get; } = new();
+
+	/// <summary>The options that the store and the reloader share.</summary>
+	internal static DocumentStoreOptions Options { get; } = new() { DocumentIdentity = Identity };
+
+	/// <summary>The case rule of the local paths, for the members that compare paths, such as the file list and the workspace state.</summary>
+	internal static LocalPathComparisonPolicy PathComparison => Identity.FileDefault;
+
 	/// <summary>The comparison that decides whether two paths name one document.</summary>
-	internal static StringComparer PathComparer => Options.PathComparison.Comparer;
+	internal static StringComparer PathComparer => PathComparison.Comparer;
 
-	/// <summary>The options that the store, the file system and the file list of the quick pick share.</summary>
-	internal static DocumentStoreOptions Options { get; } = DocumentStoreOptions.Default;
+	/// <summary>The comparison that decides whether two document URIs name one document.</summary>
+	internal static DocumentUriComparer UriComparer => Identity.Comparer;
 
-	/// <summary>The comparison that decides whether two document URIs name one document, under the case rule of the store.</summary>
-	internal static DocumentUriComparer UriComparer { get; } = new DocumentIdentityPolicy { FileDefault = Options.PathComparison }.Comparer;
+	/// <summary>Names the document of a file by its URI.</summary>
+	internal static DocumentUri UriOf(string path) => DocumentUri.FromLocalPath(path);
+
+	/// <summary>The local path of a store document, or the text of its URI for a document without a file.</summary>
+	internal static string PathOf(DocumentUri documentUri) => documentUri.LocalPath ?? documentUri.ToString();
 
 	/// <summary>
 	/// Raised on the UI thread after the text, the identity or the views of a document changed, for example when a view published its text.
@@ -155,28 +167,29 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 	/// <summary>Mirrors each document that a view shows to a language server, once however many views show it.</summary>
 	/// <param name="server">The language server that receives the documents.</param>
-	/// <param name="includes">Decides by path whether the server takes a document.</param>
+	/// <param name="includes">Decides by URI whether the server takes a document.</param>
 	/// <remarks>
 	/// Call it on the UI thread, and dispose the result before the server.
 	/// </remarks>
-	internal DocumentSynchronizer SynchronizeServer(IDocumentSynchronizationTarget server, Func<string, bool> includes) =>
+	internal DocumentSynchronizer SynchronizeServer(IDocumentSynchronizationTarget server, Func<DocumentUri, bool> includes) =>
 		new(_coordinator, server, includes);
 
 	/// <summary>Counts the documents that at least one view shows and that a predicate takes, such as the documents a server mirrors.</summary>
-	/// <param name="includes">Decides by path whether a document counts.</param>
+	/// <param name="includes">Decides by URI whether a document counts.</param>
 	/// <remarks>
 	/// The count reads the list a host reads after it subscribes to the change event, so it includes a document whose open the event
 	/// has not raised yet.
 	/// </remarks>
-	internal int CountViewedDocuments(Func<string, bool> includes) => _coordinator.AttachedDocuments.Count(snapshot => includes(snapshot.DocumentId));
+	internal int CountViewedDocuments(Func<DocumentUri, bool> includes) =>
+		_coordinator.AttachedDocuments.Count(snapshot => includes(snapshot.DocumentUri));
 
 	/// <summary>Whether the store has unsaved changes of a file.</summary>
-	internal bool IsDirty(string path) => _store.TryGetSnapshot(path, out DocumentSnapshot? snapshot) && snapshot.IsDirty;
+	internal bool IsDirty(string path) => _store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? snapshot) && snapshot.IsDirty;
 
 	/// <summary>The version the store holds of a file, when it tracks the file.</summary>
 	internal bool TryGetVersion(string path, out long version)
 	{
-		if (_store.TryGetSnapshot(path, out DocumentSnapshot? snapshot))
+		if (_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? snapshot))
 		{
 			version = snapshot.Version;
 			return true;
@@ -191,7 +204,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 	/// <summary>Has every view of a file publish the text it holds back, so the store holds the text the user sees.</summary>
 	internal async Task<bool> PublishAsync(string path) =>
-		(await _coordinator.PublishPendingEditsAsync(path)).ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;
+		(await _coordinator.PublishPendingEditsAsync(UriOf(path))).ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;
 
 	/// <summary>
 	/// Makes the editor text the logical content of the file and writes it, and returns the text it wrote,
@@ -219,7 +232,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </remarks>
 	internal async Task<DocumentCommitResult?> CommitAsync(string path, TextFileFormat? format = null)
 	{
-		DocumentViewCoordinatorPublicationResult published = await _coordinator.PublishPendingEditsAsync(path);
+		DocumentViewCoordinatorPublicationResult published = await _coordinator.PublishPendingEditsAsync(UriOf(path));
 
 		if (published.Snapshot is not { } current)
 			return null;
@@ -264,7 +277,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </remarks>
 	internal async Task<DocumentReloadResult?> ReopenAsync(string path, TextEncoding encoding)
 	{
-		DocumentViewCoordinatorPublicationResult published = await _coordinator.PublishPendingEditsAsync(path);
+		DocumentViewCoordinatorPublicationResult published = await _coordinator.PublishPendingEditsAsync(UriOf(path));
 
 		if (published.Snapshot is not { } current)
 			return null;
@@ -276,7 +289,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <returns>Whether the store tracks the file.</returns>
 	internal bool TryGetFormat(string path, out TextFileFormat format)
 	{
-		bool tracked = _store.TryGetSnapshot(path, out DocumentSnapshot? snapshot);
+		bool tracked = _store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? snapshot);
 		format = tracked ? snapshot!.FileFormat : default;
 
 		return tracked;
@@ -285,7 +298,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Replaces the unsaved text of a file with the text on disk, in every view of it.</summary>
 	internal async Task<bool> RevertAsync(string path)
 	{
-		if (!_store.TryGetSnapshot(path, out DocumentSnapshot? current))
+		if (!_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
 			return false;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discarded = await _coordinator.DiscardAsync(
@@ -313,11 +326,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (applied.Replacement is not { } replaced)
 		{
 			WorkspaceEditPlanIssue issue = applied.Plan.Issues[0];
-			throw new InvalidOperationException($"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(issue.DocumentId)}.");
+			throw new InvalidOperationException($"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(PathOf(issue.DocumentUri))}.");
 		}
 
-		foreach (string path in replaced.ChangedDocumentIds.Where(path => _coordinator.GetAttachedViews(path).Count == 0))
+		foreach (DocumentUri changed in replaced.ChangedDocumentUris.Where(changed => _coordinator.GetAttachedViews(changed).Count == 0))
 		{
+			string path = PathOf(changed);
+
 			// A document whose save failed keeps its text, so the release happens only after a write.
 			if (await SaveAsync(path) is not null)
 				await ReleaseAsync(path);
@@ -326,17 +341,17 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (replaced.Outcome != DocumentReplacementOutcome.Completed)
 		{
 			throw new InvalidOperationException(
-				$"The edit was applied to {replaced.ChangedDocumentIds.Count} document(s) only: {replaced.Failure?.Message}"
+				$"The edit was applied to {replaced.ChangedDocumentUris.Count} document(s) only: {replaced.Failure?.Message}"
 			);
 		}
 
-		return replaced.ChangedDocumentIds.Count;
+		return replaced.ChangedDocumentUris.Count;
 	}
 
 	// Stops tracking a saved file; a file that a view shows or that has unsaved changes stays tracked, and so does one that is not tracked.
 	private async Task ReleaseAsync(string path)
 	{
-		if (_store.TryGetSnapshot(path, out DocumentSnapshot? current))
+		if (_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
 			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity));
 	}
 
@@ -348,7 +363,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	{
 		await OpenAsync(path);
 
-		if (!_store.TryGetSnapshot(path, out DocumentSnapshot? current))
+		if (!_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
 			return "DocumentNotFound";
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await _coordinator.RenameAsync(
@@ -375,7 +390,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	{
 		await OpenAsync(path);
 
-		if (!_store.TryGetSnapshot(path, out DocumentSnapshot? current))
+		if (!_store.TryGetSnapshot(UriOf(path), out DocumentSnapshot? current))
 			return "DocumentNotFound";
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await _coordinator.DeleteAsync(
@@ -435,7 +450,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 				: async (conflict, mode, cancellationToken) =>
 				{
 					DocumentConflictResolutionResult? resolved = await resolve(conflict, mode, cancellationToken).ConfigureAwait(false);
-					string name = Path.GetFileName(conflict.RequestedIdentity.DocumentId);
+					string name = Path.GetFileName(PathOf(conflict.RequestedIdentity.DocumentUri));
 
 					await ReportAsync(
 						$"{name} changed on disk while it had unsaved edits; the editor text replaced the file: {resolved?.Outcome.ToString() ?? "blocked"}"
@@ -444,7 +459,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 					if (resolved is { Outcome: DocumentConflictResolutionOutcome.ResolvedWithLogical, Snapshot: { } written })
 					{
 						string text = written.Content;
-						_runOnUiThread(() => EditorTextWritten?.Invoke(this, new EditorTextWrittenEventArgs(written.DocumentId, text)));
+						_runOnUiThread(() => EditorTextWritten?.Invoke(this, new EditorTextWrittenEventArgs(PathOf(written.DocumentUri), text)));
 					}
 
 					return resolved;

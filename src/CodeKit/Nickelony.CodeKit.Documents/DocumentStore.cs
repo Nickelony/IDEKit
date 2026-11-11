@@ -1,14 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Serializes the file operations on the documents it tracks.</summary>
 /// <remarks>
 /// <para>
-/// Document ids are normalized full paths, and identity comparison uses the <see cref="DocumentStoreOptions.PathComparison"/> of the options passed
-/// to the constructor.
+/// A document is named by the <c>file</c> <see cref="DocumentUri"/> of its normalized full path, and identity comparison uses
+/// the <see cref="DocumentStoreOptions.DocumentIdentity"/> of the options passed to the constructor.
 /// </para>
 /// <para>
 /// Public operations are safe to call concurrently: document mutations and snapshot creation are serialized
@@ -193,7 +194,8 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
-		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
+
+		ArgumentNullException.ThrowIfNull(request.Identity.DocumentUri);
 		ArgumentNullException.ThrowIfNull(request.Content);
 
 		return _replacer.Replace(request);
@@ -205,7 +207,7 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
-		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
+		ArgumentNullException.ThrowIfNull(request.Identity.DocumentUri);
 
 		return _replacer.Discard(request);
 	}
@@ -216,14 +218,14 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
-		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
+		ArgumentNullException.ThrowIfNull(request.Identity.DocumentUri);
 
 		return _releaser.Release(request);
 	}
 
 	/// <inheritdoc/>
-	public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
-		_reader.TryGetSnapshot(filePath, out snapshot);
+	public bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
+		_reader.TryGetSnapshot(documentUri, out snapshot);
 
 	/// <inheritdoc/>
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => _reader.GetSnapshots();

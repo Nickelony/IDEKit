@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -32,8 +33,8 @@ internal static class WorkspaceEditPlanner
 	internal static WorkspaceEditPlan Plan(
 		WorkspaceEdit edit,
 		IDocumentReader documents,
-		IReadOnlyDictionary<string, WorkspaceEditPlanIssue>? preparationIssues = null,
-		IReadOnlyDictionary<string, long>? publishedVersions = null,
+		IReadOnlyDictionary<DocumentUri, WorkspaceEditPlanIssue>? preparationIssues = null,
+		IReadOnlyDictionary<DocumentUri, long>? publishedVersions = null,
 		bool checksDocumentVersions = true
 	)
 	{
@@ -41,36 +42,36 @@ internal static class WorkspaceEditPlanner
 		List<WorkspaceEditPlanIssue> issues = [];
 
 		foreach (
-			(string documentId, List<TextEdit> textEdits, List<long> statedVersions) in GroupByDocument(
+			(DocumentUri documentUri, List<TextEdit> textEdits, List<long> statedVersions) in GroupByDocument(
 				edit,
-				documents.Options.PathComparison.Comparer
+				documents.Options.DocumentIdentity.Comparer
 			)
 		)
 		{
-			if (preparationIssues is not null && preparationIssues.TryGetValue(documentId, out WorkspaceEditPlanIssue? preparationIssue))
+			if (preparationIssues is not null && preparationIssues.TryGetValue(documentUri, out WorkspaceEditPlanIssue? preparationIssue))
 			{
 				issues.Add(preparationIssue);
 				continue;
 			}
 
-			if (!documents.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) || snapshot is null)
+			if (!documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) || snapshot is null)
 			{
-				issues.Add(new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentNotTracked));
+				issues.Add(new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentNotTracked));
 				continue;
 			}
 
 			if (
 				publishedVersions is not null
-				&& (!publishedVersions.TryGetValue(documentId, out long publishedVersion) || publishedVersion != snapshot.Version)
+				&& (!publishedVersions.TryGetValue(documentUri, out long publishedVersion) || publishedVersion != snapshot.Version)
 			)
 			{
-				issues.Add(new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentChanged));
+				issues.Add(new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentChanged));
 				continue;
 			}
 
 			if (checksDocumentVersions && statedVersions.Exists(statedVersion => statedVersion != snapshot.Version))
 			{
-				issues.Add(new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentChanged));
+				issues.Add(new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentChanged));
 				continue;
 			}
 
@@ -78,7 +79,7 @@ internal static class WorkspaceEditPlanner
 
 			if (!TryApply(text: before, textEdits, result: out string after, out WorkspaceEditPlanIssueKind? failure))
 			{
-				issues.Add(new WorkspaceEditPlanIssue(documentId, failure ?? WorkspaceEditPlanIssueKind.EditsConflict));
+				issues.Add(new WorkspaceEditPlanIssue(documentUri, failure ?? WorkspaceEditPlanIssueKind.EditsConflict));
 				continue;
 			}
 
@@ -88,7 +89,7 @@ internal static class WorkspaceEditPlanner
 			targets.Add(
 				new DocumentReplacementTarget
 				{
-					Identity = new DocumentRequestIdentity(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
+					Identity = new DocumentRequestIdentity(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version),
 					BeforeContent = before,
 					BeforeFileFormat = snapshot.FileFormat,
 					AfterContent = after,
@@ -103,24 +104,24 @@ internal static class WorkspaceEditPlanner
 	// Gathers the entries that name one document, in the order the edit first names each document, so the edits
 	// of a document are validated against the same text. The versions the entries state are kept apart, because entries that state different
 	// versions cannot all address the text the document holds.
-	private static List<(string DocumentId, List<TextEdit> TextEdits, List<long> StatedVersions)> GroupByDocument(
+	private static List<(DocumentUri DocumentUri, List<TextEdit> TextEdits, List<long> StatedVersions)> GroupByDocument(
 		WorkspaceEdit edit,
-		StringComparer comparer
+		DocumentUriComparer comparer
 	)
 	{
-		List<(string DocumentId, List<TextEdit> TextEdits, List<long> StatedVersions)> groups = [];
-		Dictionary<string, int> indexByDocument = new(comparer);
+		List<(DocumentUri DocumentUri, List<TextEdit> TextEdits, List<long> StatedVersions)> groups = [];
+		Dictionary<DocumentUri, int> indexByDocument = new(comparer);
 
 		foreach (TextDocumentEdit documentEdit in edit.DocumentEdits)
 		{
-			string documentId = StoreDocumentUri.ToDocumentId(documentEdit.DocumentUri);
+			DocumentUri documentUri = documentEdit.DocumentUri;
 
-			if (!indexByDocument.TryGetValue(documentId, out int index))
+			if (!indexByDocument.TryGetValue(documentUri, out int index))
 			{
 				index = groups.Count;
 
-				indexByDocument.Add(documentId, index);
-				groups.Add((documentId, [], []));
+				indexByDocument.Add(documentUri, index);
+				groups.Add((documentUri, [], []));
 			}
 
 			groups[index].TextEdits.AddRange(documentEdit.TextEdits);

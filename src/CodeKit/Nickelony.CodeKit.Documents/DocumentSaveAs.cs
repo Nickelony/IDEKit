@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests that a document be persisted at a destination path.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The source stamp that must still match before the write.</param>
 /// <param name="DestinationPath">The path that receives the written copy.</param>
 /// <remarks>
@@ -60,7 +60,7 @@ public enum DocumentSaveAsOutcome
 /// <summary>Contains the outcome of saving a document at a destination path.</summary>
 /// <param name="Outcome">The save-as outcome.</param>
 /// <param name="RequestedIdentity">
-/// The document instance, id, and version supplied with the request: the identity before the save-as. The retargeted identity
+/// The document instance, URI, and version supplied with the request: the identity before the save-as. The retargeted identity
 /// is in <see cref="Snapshot"/>.
 /// </param>
 /// <param name="Snapshot">The current document state; <see langword="null"/> when the document was not found or the request path was invalid.</param>

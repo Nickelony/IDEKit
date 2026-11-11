@@ -19,7 +19,7 @@ public sealed class DocumentSnapshotTests
 	public void Identity_CarriesTheKeyTheIdAndTheVersion()
 	{
 		DocumentSnapshot snapshot = TestSnapshots.Create("script.lua", "one");
-		Assert.AreEqual(new DocumentRequestIdentity(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.Identity);
+		Assert.AreEqual(new DocumentRequestIdentity(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.Identity);
 	}
 
 	[TestMethod]
@@ -48,7 +48,7 @@ public sealed class DocumentSnapshotTests
 		string content = string.Concat("one", "\n", "two");
 
 		DocumentMutationResult replaced = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), content, initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), content, initial.FileFormat)
 		);
 
 		Assert.AreSame(content, replaced.Snapshot!.Content);

@@ -67,12 +67,12 @@ public sealed class DocumentOutcomeConversionTests
 	[TestMethod]
 	public void ToFailureResult_MapsEachBeginOutcomeToTheCallersOutcome()
 	{
-		DocumentSnapshot snapshot = TestSnapshots.Create("doc", "content");
+		DocumentSnapshot snapshot = TestSnapshots.Create(Path.Combine(Path.GetTempPath(), "doc"), "content");
 
 		var document = new LogicalDocument(
 			syncRoot: new object(),
 			documentKey: new DocumentKey(Guid.NewGuid()),
-			documentId: "doc",
+			documentUri: TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "doc")),
 			displayPath: "doc",
 			content: "content",
 			fileFormat: TestSnapshots.FileFormat,

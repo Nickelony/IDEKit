@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -306,7 +307,7 @@ internal sealed class ViewAttacher
 			// An operation whose store call runs outside the dispatcher, such as a reload, can reach the store between the read of the
 			// registration action and the registration. It found the document without a view, so the tracker learns the current snapshot now,
 			// outside its lock, and the operation raises the content change after the open.
-			if (_documents.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? current) && current.DocumentKey == snapshot.DocumentKey)
+			if (_documents.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? current) && current.DocumentKey == snapshot.DocumentKey)
 				_views.ObserveSnapshot(current);
 
 			return new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.Opened, attached, StoreResult: openResult);
@@ -374,7 +375,7 @@ internal sealed class ViewAttacher
 	// document instance at its id: a release, a delete, a move or a reopen at the path ran after the open. Runs inside a dispatched action.
 	private DocumentSnapshot? FindNewestSnapshot(DocumentSnapshot opened)
 	{
-		if (!_documents.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current) || current.DocumentKey != opened.DocumentKey)
+		if (!_documents.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current) || current.DocumentKey != opened.DocumentKey)
 			return null;
 
 		return current.Version != opened.Version || current.PersistedVersion != opened.PersistedVersion ? current : opened;
@@ -568,15 +569,15 @@ internal sealed class ViewAttacher
 	}
 
 	/// <summary>Closes the views that attached while a store operation was in flight and are still attached to the removed instance.</summary>
-	/// <param name="documentId">The id of the removed document.</param>
+	/// <param name="documentUri">The id of the removed document.</param>
 	/// <param name="deletedDocumentKey">The key of the removed document instance.</param>
 	/// <param name="failedViewIssues">Receives an issue for each view whose close throws.</param>
 	/// <remarks>
 	/// A view attached to a document reopened at the same path carries a new document key and is left alone.
 	/// </remarks>
-	internal void CloseLateAttachedViews(string documentId, DocumentKey deletedDocumentKey, List<DocumentViewSynchronizationIssue> failedViewIssues)
+	internal void CloseLateAttachedViews(DocumentUri documentUri, DocumentKey deletedDocumentKey, List<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
-		foreach (IDocumentView view in _views.GetPeers(documentId, sourceView: null))
+		foreach (IDocumentView view in _views.GetPeers(documentUri, sourceView: null))
 		{
 			if (TargetsDeletedInstance(view, deletedDocumentKey))
 				CloseDeletedView(view, failedViewIssues);
@@ -611,15 +612,15 @@ internal sealed class ViewAttacher
 	}
 
 	// Resolves the current snapshot of the document a registered view is attached to, or null when
-	// the view is not registered or its document is not tracked. The document id is read from the
+	// the view is not registered or its document is not tracked. The document URI is read from the
 	// tracker; the snapshot is resolved through the document store.
 	private DocumentSnapshot? GetRegisteredViewSnapshot(IDocumentView view)
 	{
-		string? documentId = _views.GetDocumentId(view);
+		DocumentUri? documentUri = _views.GetDocumentUri(view);
 
-		if (documentId is null)
+		if (documentUri is null)
 			return null;
 
-		return _documents.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) ? snapshot : null;
+		return _documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) ? snapshot : null;
 	}
 }

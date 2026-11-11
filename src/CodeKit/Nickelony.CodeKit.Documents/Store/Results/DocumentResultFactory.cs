@@ -11,7 +11,7 @@ internal static class DocumentResultFactory
 	{
 		return new DocumentSnapshot(
 			DocumentKey: document.DocumentKey,
-			DocumentId: document.DocumentId,
+			DocumentUri: document.DocumentUri,
 			DisplayPath: document.DisplayPath,
 			Version: document.Version,
 			PersistedVersion: document.PersistedVersion,

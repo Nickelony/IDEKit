@@ -361,7 +361,7 @@ public sealed class DocumentSynchronizerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSynchronizer(host.Coordinator, null!));
 	}
 
-	private static bool IsLua(string documentId) => documentId.EndsWith(".lua", StringComparison.OrdinalIgnoreCase);
+	private static bool IsLua(DocumentUri documentUri) => documentUri.ToString().EndsWith(".lua", StringComparison.OrdinalIgnoreCase);
 
 	private sealed class ThrowingSynchronizationTarget : IDocumentSynchronizationTarget
 	{
@@ -403,11 +403,11 @@ public sealed class DocumentSynchronizerTests
 
 		internal string PathOf(string name) => _directory.GetFilePath(name);
 
-		internal DocumentSynchronizer Synchronize(Func<string, bool>? includes = null) => new(Coordinator, Target, includes);
+		internal DocumentSynchronizer Synchronize(Func<DocumentUri, bool>? includes = null) => new(Coordinator, Target, includes);
 
 		internal DocumentSnapshot Snapshot(string name)
 		{
-			return Store.TryGetSnapshot(PathOf(name), out DocumentSnapshot? snapshot)
+			return Store.TryGetSnapshot(TestDocumentUris.Of(PathOf(name)), out DocumentSnapshot? snapshot)
 				? snapshot
 				: throw new AssertFailedException($"{name} is not open.");
 		}

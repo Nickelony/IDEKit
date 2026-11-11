@@ -16,13 +16,13 @@ public sealed partial class DocumentViewCoordinatorTests
 		view.Type("edited");
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 		Assert.IsFalse(view.HasPendingEdits);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("edited", current.Content);
 	}
 
@@ -34,7 +34,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasPendingEdits = true;
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			TestContext.CancellationToken
 		);
 
@@ -51,7 +51,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			TestContext.CancellationToken
 		);
 
@@ -71,13 +71,13 @@ public sealed partial class DocumentViewCoordinatorTests
 		string otherSpelling = Path.Combine(fixture.DirectoryPath, ".", Path.GetFileName(fixture.DocumentPath));
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
-			otherSpelling,
+			TestDocumentUris.Of(otherSpelling),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreNotEqual(opened.DocumentId, otherSpelling);
+		Assert.AreNotEqual(opened.DocumentUri.LocalPath, otherSpelling);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
 		Assert.AreEqual("edited", current.Content);
 	}
 
@@ -111,7 +111,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		IDocumentViewCoordinator coordinator = fixture.Coordinator;
 
 		Task<DocumentViewCoordinatorPublicationResult> publishing = coordinator.PublishPendingEditsAsync(
-			opened.DocumentId,
+			opened.DocumentUri,
 			TestContext.CancellationToken
 		);
 

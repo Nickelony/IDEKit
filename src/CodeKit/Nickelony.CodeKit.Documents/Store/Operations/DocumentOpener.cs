@@ -6,7 +6,7 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Loads a file as a tracked document, joining an open of the same path that is already in flight.</summary>
+/// <summary>Loads a file as a tracked document, joining an open of the same document that is already in flight.</summary>
 /// <remarks>
 /// An open holds a reservation for its path from the first decision to the tracked document, so a concurrent open of the path
 /// waits for the owner's result instead of loading the file twice. The load is an admitted operation that holds no disk gate, so a disposal requested
@@ -52,10 +52,7 @@ internal sealed class DocumentOpener
 	/// <exception cref="ObjectDisposedException">The store began stopping before the open started.</exception>
 	internal async Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken)
 	{
-		if (filePath is null || string.IsNullOrWhiteSpace(filePath))
-			return new DocumentOpenResult(DocumentOpenOutcome.InvalidPath, null);
-
-		if (!LocalPath.TryNormalize(filePath, out string documentId))
+		if (!DocumentFileConversion.TryCreate(filePath, out DocumentUri? documentUri))
 			return new DocumentOpenResult(DocumentOpenOutcome.InvalidPath, null);
 
 		// An iteration after the first has already claimed or joined a reservation, so a call that
@@ -69,7 +66,7 @@ internal sealed class DocumentOpener
 			OpenLoopDirective directive;
 
 			lock (_syncRoot)
-				directive = DecideOpenStep(documentId, isInFlight);
+				directive = DecideOpenStep(documentUri, isInFlight);
 
 			if (directive.Result is not null)
 				return directive.Result;
@@ -112,7 +109,7 @@ internal sealed class DocumentOpener
 					// no delete in flight; otherwise, the loop re-evaluates the path like any waiter.
 					lock (_syncRoot)
 					{
-						if (_tracker.TryGetDocument(documentId, out LogicalDocument? document) && !_tracker.IsDeleteActive(document))
+						if (_tracker.TryGetDocument(documentUri, out LogicalDocument? document) && !_tracker.IsDeleteActive(document))
 							return new DocumentOpenResult(DocumentOpenOutcome.AlreadyOpen, CreateSnapshot(document));
 					}
 				}
@@ -125,7 +122,7 @@ internal sealed class DocumentOpener
 
 			try
 			{
-				return await LoadReservedDocumentAsync(documentId, filePath, options, reservation, cancellationToken).ConfigureAwait(false);
+				return await LoadReservedDocumentAsync(documentUri, filePath, options, reservation, cancellationToken).ConfigureAwait(false);
 			}
 			finally
 			{
@@ -154,14 +151,14 @@ internal sealed class DocumentOpener
 	// result, wait for a pending operation, or hold the reservation that makes this call the loader or
 	// joins it to the owner of an existing load. The pass flags disposal once it is in flight, because
 	// a later pass has already claimed or joined a reservation.
-	private OpenLoopDirective DecideOpenStep(string documentId, bool isInFlight)
+	private OpenLoopDirective DecideOpenStep(DocumentUri documentUri, bool isInFlight)
 	{
 		if (isInFlight && _operationGate.IsStopping)
 			return new OpenLoopDirective { Result = new DocumentOpenResult(DocumentOpenOutcome.Canceled, null) };
 
 		_operationGate.ThrowIfStopping();
 
-		if (_tracker.TryGetDocument(documentId, out LogicalDocument? document))
+		if (_tracker.TryGetDocument(documentUri, out LogicalDocument? document))
 		{
 			// A delete holds the document gate, so operations that need that gate report
 			// OperationInProgress while it is in flight. Reporting the document as already open would
@@ -175,21 +172,21 @@ internal sealed class DocumentOpener
 
 		// The path is reserved as the destination of an in-flight move or save-as: wait for that
 		// operation to resolve and re-evaluate the path.
-		if (_tracker.TryGetDestinationReservation(documentId, out DestinationReservation? destinationReservation))
+		if (_tracker.TryGetDestinationReservation(documentUri, out DestinationReservation? destinationReservation))
 			return new OpenLoopDirective { PendingWait = destinationReservation.Completion.Task };
 
 		// Another open owns the load for this path: wait for its result instead of loading
 		// the same file twice.
-		if (_tracker.TryGetOpenReservation(documentId, out OpenReservation? existingReservation))
+		if (_tracker.TryGetOpenReservation(documentUri, out OpenReservation? existingReservation))
 			return new OpenLoopDirective { Reservation = existingReservation };
 
 		// The path is inside a directory whose rename or recursive delete is in flight: wait for it
 		// to resolve, then re-evaluate. A load that resumes reads the post-operation state - a vacated
 		// source path after a rename is created as a new empty document when the file is gone.
-		if (_tracker.FindDirectoryOperationUnder(documentId) is { } directoryOperation)
+		if (_tracker.FindDirectoryOperationUnder(documentUri.LocalPath) is { } directoryOperation)
 			return new OpenLoopDirective { PendingWait = directoryOperation.Completion.Task };
 
-		OpenReservation reservation = _tracker.ReserveOpen(documentId);
+		OpenReservation reservation = _tracker.ReserveOpen(documentUri);
 
 		// The load is an admitted operation that holds no disk gate, so a disposal requested from inside its
 		// file-system read throws instead of waiting for the read.
@@ -216,7 +213,7 @@ internal sealed class DocumentOpener
 	}
 
 	private async Task<DocumentOpenResult> LoadReservedDocumentAsync(
-		string documentId,
+		DocumentUri documentUri,
 		string filePath,
 		DocumentOpenOptions options,
 		OpenReservation reservation,
@@ -231,7 +228,7 @@ internal sealed class DocumentOpener
 			{
 				linkedCancellation.Token.ThrowIfCancellationRequested();
 
-				FileReadResult file = await _fileSystem.ReadAsync(documentId, linkedCancellation.Token).ConfigureAwait(false);
+				FileReadResult file = await _fileSystem.ReadAsync(documentUri.GetFilePath(), linkedCancellation.Token).ConfigureAwait(false);
 
 				linkedCancellation.Token.ThrowIfCancellationRequested();
 
@@ -241,7 +238,7 @@ internal sealed class DocumentOpener
 					// deletes can never succeed. The path is rejected with a dedicated outcome instead of
 					// being tracked as a new empty document for a missing file.
 					result = new DocumentOpenResult(DocumentOpenOutcome.IsDirectory, null);
-					CompleteOpenReservation(documentId, reservation, result);
+					CompleteOpenReservation(documentUri, reservation, result);
 
 					return result;
 				}
@@ -251,7 +248,7 @@ internal sealed class DocumentOpener
 					// The caller requires an existing file; opening the path as new content would
 					// silently turn a missing file into a tracked document.
 					result = new DocumentOpenResult(DocumentOpenOutcome.NotFound, null);
-					CompleteOpenReservation(documentId, reservation, result);
+					CompleteOpenReservation(documentUri, reservation, result);
 
 					return result;
 				}
@@ -269,7 +266,7 @@ internal sealed class DocumentOpener
 						LogicalDocument document = new(
 							syncRoot: _syncRoot,
 							documentKey: new DocumentKey(Guid.NewGuid()),
-							documentId,
+							documentUri,
 							displayPath: filePath,
 							content,
 							fileFormat,
@@ -281,17 +278,17 @@ internal sealed class DocumentOpener
 						// snapshotting must not leave a tracked document behind a reported load failure.
 						DocumentSnapshot snapshot = CreateSnapshot(document);
 
-						_tracker.AddDocument(documentId, document);
+						_tracker.AddDocument(documentUri, document);
 						result = new DocumentOpenResult(DocumentOpenOutcome.Opened, snapshot);
 					}
 
-					_tracker.CompleteOpenReservation(documentId, reservation, result);
+					_tracker.CompleteOpenReservation(documentUri, reservation, result);
 				}
 			}
 			catch (OperationCanceledException)
 			{
 				result = new DocumentOpenResult(DocumentOpenOutcome.Canceled, null);
-				CompleteOpenReservation(documentId, reservation, result);
+				CompleteOpenReservation(documentUri, reservation, result);
 			}
 			catch (Exception exception)
 			{
@@ -308,16 +305,16 @@ internal sealed class DocumentOpener
 					)
 				);
 
-				CompleteOpenReservation(documentId, reservation, result);
+				CompleteOpenReservation(documentUri, reservation, result);
 			}
 		}
 
 		return result;
 	}
 
-	private void CompleteOpenReservation(string documentId, OpenReservation reservation, DocumentOpenResult result)
+	private void CompleteOpenReservation(DocumentUri documentUri, OpenReservation reservation, DocumentOpenResult result)
 	{
 		lock (_syncRoot)
-			_tracker.CompleteOpenReservation(documentId, reservation, result);
+			_tracker.CompleteOpenReservation(documentUri, reservation, result);
 	}
 }

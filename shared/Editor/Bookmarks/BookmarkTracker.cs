@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -101,7 +102,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// </summary>
 	/// <remarks>
 	/// While it is <see langword="false"/>, a save would persist
-	/// an empty set and delete the stored bookmarks, so <see cref="SaveTo(IBookmarkStore, string)"/> fails instead. A host can query it to guard
+	/// an empty set and delete the stored bookmarks, so <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> fails instead. A host can query it to guard
 	/// a save that runs from a <see cref="Changed"/> handler. Reading does not bind the tracker and reports <see langword="false"/> when the provider
 	/// returns <see langword="null"/>.
 	/// </remarks>
@@ -256,9 +257,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 	/// <summary>Saves the tracker's current one-based bookmark line numbers through the supplied store.</summary>
 	/// <param name="store">The store that saves the bookmarks.</param>
-	/// <param name="documentId">The identifier of the document the bookmarks belong to.</param>
+	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
 	/// <returns><see langword="true"/> when the store reports success; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentId"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The tracker's document provider returns <see langword="null"/>, or <see cref="IsBoundToCurrentDocument"/> is <see langword="false"/>,
 	/// for example after a document swap before bookmarks are restored for the new document. Saving would delete the persisted bookmarks, so the save
@@ -268,10 +269,10 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// A host that saves from the tracker's <see cref="Changed"/> event can query <see cref="IsBoundToCurrentDocument"/> to skip or defer the save
 	/// in the unbound window.
 	/// </remarks>
-	public bool SaveTo(IBookmarkStore store, string documentId)
+	public bool SaveTo(IBookmarkStore store, DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(store);
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
 		// The persistence target is resolved fail-fast: an unbound or mismatched tracker would
 		// otherwise persist an empty set, which deletes the stored bookmarks instead of saving them.
@@ -279,31 +280,31 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 		IReadOnlyList<int> bookmarkLineNumbers = GetMarkedLineNumbers();
 
-		return store.TrySave(documentId, bookmarkLineNumbers);
+		return store.TrySave(documentUri, bookmarkLineNumbers);
 	}
 
 	/// <summary>Restores the stored one-based bookmark line numbers into the tracker.</summary>
 	/// <param name="store">The store that restores the bookmarks.</param>
-	/// <param name="documentId">The identifier of the document the bookmarks belong to.</param>
+	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
 	/// <returns>
 	/// <see langword="true"/> when the load produced a result and the bookmarks were replaced; <see langword="false"/> when it failed
 	/// and nothing changed.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentId"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The tracker's document provider returns <see langword="null"/> and the load produced a result to restore.
 	/// </exception>
 	/// <remarks>
 	/// Existing bookmarks are replaced, line numbers outside the document are ignored, and the tracker's <see cref="Changed"/> event is raised.
 	/// A load that reports failure (see <see cref="IBookmarkStore.TryLoad"/>) leaves the tracker unchanged, so a tracker that has not bound yet stays
-	/// unbound and a later <see cref="SaveTo(IBookmarkStore, string)"/> fails instead of deleting the stored bookmarks.
+	/// unbound and a later <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> fails instead of deleting the stored bookmarks.
 	/// </remarks>
-	public bool RestoreFrom(IBookmarkStore store, string documentId)
+	public bool RestoreFrom(IBookmarkStore store, DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(store);
-		ArgumentNullException.ThrowIfNull(documentId);
+		ArgumentNullException.ThrowIfNull(documentUri);
 
-		if (!store.TryLoad(documentId, out IReadOnlyList<int> bookmarkLineNumbers))
+		if (!store.TryLoad(documentUri, out IReadOnlyList<int> bookmarkLineNumbers))
 			return false;
 
 		RestoreBookmarks(bookmarkLineNumbers);

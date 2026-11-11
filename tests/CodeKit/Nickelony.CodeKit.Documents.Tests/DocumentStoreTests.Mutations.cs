@@ -18,11 +18,11 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = opened.Snapshot!;
 
 		DocumentMutationResult noOp = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.Content, initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.Content, initial.FileFormat)
 		);
 
 		DocumentMutationResult replaced = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		DocumentOpenResult reopened = await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken);
@@ -47,11 +47,11 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "edited", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
 		DocumentMutationResult undone = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version), initial.Content, initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.Content, initial.FileFormat)
 		);
 
 		Assert.AreEqual(1, edited.Snapshot.Version);
@@ -71,16 +71,16 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult changed = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
 		);
 
 		DocumentMutationResult staleVersion = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "stale", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "stale", initial.FileFormat)
 		);
 
 		DocumentMutationResult staleKey = store.Replace(
 			new DocumentReplaceRequest(
-				new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, changed.Snapshot!.Version),
+				new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, changed.Snapshot!.Version),
 				"stale key",
 				initial.FileFormat
 			)
@@ -105,15 +105,15 @@ public sealed partial class DocumentStoreTests
 		TextFileFormat changedFormat = new(TextEncoding.Utf16LittleEndian, true, LineTerminatorStyle.CrLf);
 
 		DocumentMutationResult changed = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", changedFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", changedFormat)
 		);
 
 		DocumentMutationResult discarded = store.Discard(
-			new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentId, changed.Snapshot!.Version))
+			new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentUri, changed.Snapshot!.Version))
 		);
 
 		DocumentMutationResult noOp = store.Discard(
-			new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentId, discarded.Snapshot!.Version))
+			new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentUri, discarded.Snapshot!.Version))
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, discarded.Outcome);
@@ -138,7 +138,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent("reloaded", s_defaultFormat, reloadedStamp)));
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -160,7 +160,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp externalStamp = new(Exists: true, Length: 8, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "external");
@@ -168,7 +168,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(externalStamp);
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -193,14 +193,14 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingRead = pendingRead.Task;
 
 		Task<DocumentReloadResult> reloadTask = store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
 		await fileSystem.Reads.WhenReachedAsync(2);
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		pendingRead.SetResult(
@@ -243,10 +243,10 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			store.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), null!, initial.FileFormat))
+			store.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), null!, initial.FileFormat))
 		);
 
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out DocumentSnapshot? retained));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out DocumentSnapshot? retained));
 		Assert.AreEqual("disk", retained!.Content);
 	}
 
@@ -263,7 +263,7 @@ public sealed partial class DocumentStoreTests
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
 			store.Replace(
 				new DocumentReplaceRequest(
-					new(initial.DocumentKey, initial.DocumentId, initial.Version),
+					new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 					"content",
 					new TextFileFormat(TextEncoding.Windows1252, true, LineTerminatorStyle.None)
 				)
@@ -271,7 +271,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.AreEqual("request.FileFormat", exception.ParamName);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out DocumentSnapshot? retained));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out DocumentSnapshot? retained));
 		Assert.AreEqual("disk", retained!.Content);
 	}
 
@@ -285,7 +285,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Missing));
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -309,7 +309,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Directory));
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -327,7 +327,7 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentMutationResult result = store.Replace(
-			new DocumentReplaceRequest(new(new DocumentKey(Guid.NewGuid()), TestPath("missing.lua"), 0), "content", s_defaultFormat)
+			new DocumentReplaceRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("missing.lua")), 0), "content", s_defaultFormat)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.DocumentNotFound, result.Outcome);
@@ -344,7 +344,7 @@ public sealed partial class DocumentStoreTests
 		TextFileFormat bomFormat = new(TextEncoding.Utf8, true, LineTerminatorStyle.Lf);
 
 		DocumentMutationResult formatOnly = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.Content, bomFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.Content, bomFormat)
 		);
 
 		// The format is part of the logical state: identical content with a different format is a real
@@ -354,7 +354,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(bomFormat, formatOnly.Snapshot.FileFormat);
 
 		DocumentMutationResult discarded = store.Discard(
-			new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentId, formatOnly.Snapshot.Version))
+			new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentUri, formatOnly.Snapshot.Version))
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, discarded.Outcome);
@@ -375,7 +375,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent("disk content", diskFormat, diskStamp)));
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -395,13 +395,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -425,14 +425,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		DocumentSnapshot dirty = edited.Snapshot!;
 
 		// Hold the document's disk gate with an in-flight commit.
 		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version), dirty.OnDiskStamp),
+			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -441,7 +441,7 @@ public sealed partial class DocumentStoreTests
 		// The commit holds the document's disk gate, so the reload does not capture a stamp of a file that
 		// the commit is about to replace: it reports the contention and leaves the logical content alone.
 		DocumentReloadResult reload = await store.ReloadAsync(
-			new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version)),
+			new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -470,13 +470,13 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		// The request still carries the pre-edit version; the stale expectation is rejected by the
 		// operation preamble before any stamp capture.
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -496,7 +496,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent("original", s_defaultFormat, initial.OnDiskStamp)));
 
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -519,7 +519,7 @@ public sealed partial class DocumentStoreTests
 		// unchanged outcome is defined by the stored observation, so the reload adopts the disk state
 		// instead of reporting Unchanged against an expectation the store never confirmed.
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -539,14 +539,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(new IOException("The stamp capture failed.")));
 
 		// A capture that faults maps to ReadFailed; the dirty content and the baseline stay untouched.
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -565,7 +565,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(new UnauthorizedAccessException("The stamp capture was denied.")));
@@ -573,7 +573,7 @@ public sealed partial class DocumentStoreTests
 		// The dirty branch classifies a faulted capture like the clean reads: a permission failure is a property of the path,
 		// so a host can tell it from a transient failure.
 		DocumentReloadResult result = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -598,7 +598,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		Task<DocumentSaveAsResult> saveAs = store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -607,7 +607,7 @@ public sealed partial class DocumentStoreTests
 		// Save As holds the document's disk gate for the whole operation, so a reload of the clean
 		// document reports the contention instead of reading concurrently.
 		DocumentReloadResult reload = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -636,11 +636,11 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -650,7 +650,7 @@ public sealed partial class DocumentStoreTests
 		// reload takes the same gate, so it is rejected before it captures a stamp or compares one instead
 		// of reporting Unchanged or an external conflict for a document the delete is about to remove.
 		DocumentReloadResult reload = await store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -664,7 +664,7 @@ public sealed partial class DocumentStoreTests
 		DocumentDeleteResult deleted = await delete;
 
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, deleted.Outcome);
-		Assert.IsFalse(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsFalse(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -676,7 +676,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		var pendingStamp = new TaskCompletionSource<FileStamp>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -684,7 +684,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingCapturedStampObservingCancellation = pendingStamp.Task;
 
 		Task<DocumentReloadResult> reload = store.ReloadAsync(
-			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version)),
+			new DocumentReloadRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -694,13 +694,13 @@ public sealed partial class DocumentStoreTests
 		// refused instead of removing the document under the comparison.
 
 		DocumentDeleteResult delete = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.OperationInProgress, delete.Outcome);
 		Assert.AreEqual(0, fileSystem.Deletes.Count);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		pendingStamp.SetResult(new FileStamp(Exists: true, Length: 9, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(3), ContentHash: "external"));
 
@@ -720,7 +720,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat))
 			.Snapshot!;
 
 		var pendingStamp = new TaskCompletionSource<FileStamp>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -728,7 +728,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingCapturedStampObservingCancellation = pendingStamp.Task;
 
 		Task<DocumentReloadResult> reload = store.ReloadAsync(
-			new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version)),
+			new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -736,7 +736,7 @@ public sealed partial class DocumentStoreTests
 
 		// A commit would replace the file the reload is reading, so the reload's gate refuses it.
 		DocumentCommitResult commit = await store.CommitAsync(
-			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version), dirty.OnDiskStamp),
+			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -820,7 +820,7 @@ public sealed partial class DocumentStoreTests
 
 		// An edit takes no disk gate, so it can land while the stamp is read; the comparison then describes a version the document left.
 		DocumentSnapshot edited = store
-			.Replace(new DocumentReplaceRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version), "edited again", dirty.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), "edited again", dirty.FileFormat))
 			.Snapshot!;
 
 		pendingStamp.SetResult(new FileStamp(Exists: true, Length: 9, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(3), ContentHash: "external"));
@@ -839,17 +839,17 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		return store
-			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat))
 			.Snapshot!;
 	}
 
 	private static DocumentReloadRequest ReloadRequestFor(DocumentSnapshot snapshot) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version));
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version));
 
 	private Task<DocumentCommitResult> CommitAsync(DocumentStore store, DocumentSnapshot snapshot)
 	{
 		return store.CommitAsync(
-			new DocumentCommitRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentCommitRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 	}
@@ -863,27 +863,27 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult notFound = store.Discard(
-			new DocumentDiscardRequest(new(new DocumentKey(Guid.NewGuid()), TestPath("other.lua"), initial.Version))
+			new DocumentDiscardRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("other.lua")), initial.Version))
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.DocumentNotFound, notFound.Outcome);
 
 		DocumentMutationResult instanceStale = store.Discard(
-			new DocumentDiscardRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version))
+			new DocumentDiscardRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, initial.Version))
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.StaleDocumentInstance, instanceStale.Outcome);
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "edited", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
 
-		DocumentMutationResult stale = store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)));
+		DocumentMutationResult stale = store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version)));
 
 		Assert.AreEqual(DocumentMutationOutcome.StaleDocument, stale.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out DocumentSnapshot? retained));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out DocumentSnapshot? retained));
 		Assert.IsTrue(retained!.IsDirty);
 	}
 }

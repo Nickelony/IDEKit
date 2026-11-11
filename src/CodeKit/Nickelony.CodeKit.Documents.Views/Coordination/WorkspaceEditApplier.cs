@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -63,41 +64,48 @@ public sealed class WorkspaceEditApplier
 	private async Task<WorkspaceEditApplyResult> ApplyCoreAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
 	{
 		IDocumentReader documents = _coordinator.Documents;
-		StringComparer comparer = documents.Options.PathComparison.Comparer;
-		List<string> documentIds = [.. edit.DocumentEdits.Select(documentEdit => StoreDocumentUri.ToDocumentId(documentEdit.DocumentUri)).Distinct(comparer)];
-		Dictionary<string, WorkspaceEditPlanIssue> issues = new(comparer);
-		Dictionary<string, long> publishedVersions = new(comparer);
+		DocumentUriComparer comparer = documents.Options.DocumentIdentity.Comparer;
+		List<DocumentUri> documentUris = [.. edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri).Distinct(comparer)];
+		Dictionary<DocumentUri, WorkspaceEditPlanIssue> issues = new(comparer);
+		Dictionary<DocumentUri, long> publishedVersions = new(comparer);
 
 		// Every untracked document opens before the first publication, so the publications and the plan follow each other closely.
 		if (_openOptions is { } openOptions)
 		{
-			foreach (string documentId in documentIds)
+			foreach (DocumentUri documentUri in documentUris)
 			{
 				if (cancellationToken.IsCancellationRequested)
 					return CanceledBeforeThePlan(documents.Options);
 
-				if (documents.TryGetSnapshot(documentId, out _))
+				if (documents.TryGetSnapshot(documentUri, out _))
 					continue;
 
+				// The store opens files only, so an untracked document that is no file has nothing to open.
+				if (documentUri.LocalPath is not { } filePath)
+				{
+					issues[documentUri] = new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentNotTracked);
+					continue;
+				}
+
 				DocumentViewCoordinatorOpenResult open = await _coordinator
-					.OpenAsync(documentId, openOptions, cancellationToken)
+					.OpenAsync(filePath, openOptions, cancellationToken)
 					.ConfigureAwait(false);
 
 				if (open.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
-					issues[documentId] = new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentNotTracked, open);
+					issues[documentUri] = new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentNotTracked, open);
 			}
 		}
 
-		foreach (string documentId in documentIds)
+		foreach (DocumentUri documentUri in documentUris)
 		{
 			if (cancellationToken.IsCancellationRequested)
 				return CanceledBeforeThePlan(documents.Options);
 
-			if (issues.ContainsKey(documentId))
+			if (issues.ContainsKey(documentUri))
 				continue;
 
 			DocumentViewCoordinatorPublicationResult published = await _coordinator
-				.PublishPendingEditsAsync(documentId, cancellationToken)
+				.PublishPendingEditsAsync(documentUri, cancellationToken)
 				.ConfigureAwait(false);
 
 			if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
@@ -105,9 +113,9 @@ public sealed class WorkspaceEditApplier
 
 			// The version the publication left is the one the plan must read, so a later publication is a plan issue, not text the edit addresses.
 			if (published.ViewSynchronization.Outcome != DocumentViewSynchronizationOutcome.Synchronized)
-				issues[documentId] = new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.PendingEditsNotPublished);
+				issues[documentUri] = new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.PendingEditsNotPublished);
 			else if (published.Snapshot is { } snapshot)
-				publishedVersions[documentId] = snapshot.Version;
+				publishedVersions[documentUri] = snapshot.Version;
 		}
 
 		if (cancellationToken.IsCancellationRequested)
@@ -121,7 +129,7 @@ public sealed class WorkspaceEditApplier
 			checksDocumentVersions: _checksDocumentVersions
 		);
 
-		Dictionary<string, DocumentViewSynchronizationResult> viewSynchronization = new(comparer);
+		Dictionary<DocumentUri, DocumentViewSynchronizationResult> viewSynchronization = new(comparer);
 
 		if (!plan.Succeeded)
 			return new WorkspaceEditApplyResult(plan, Replacement: null, viewSynchronization);
@@ -149,7 +157,7 @@ public sealed class WorkspaceEditApplier
 		return new WorkspaceEditApplyResult(
 			new WorkspaceEditPlan(targets: [], issues: []),
 			DocumentReplacementResult.Canceled(targetResults: [], failure, options),
-			new Dictionary<string, DocumentViewSynchronizationResult>(options.PathComparison.Comparer)
+			new Dictionary<DocumentUri, DocumentViewSynchronizationResult>(options.DocumentIdentity.Comparer)
 		);
 	}
 
@@ -158,7 +166,7 @@ public sealed class WorkspaceEditApplier
 	private async Task<DocumentReplacementAttemptResult> ReplaceAsync(
 		DocumentReplaceRequest request,
 		CancellationTokenSource replacements,
-		Dictionary<string, DocumentViewSynchronizationResult> viewSynchronization,
+		Dictionary<DocumentUri, DocumentViewSynchronizationResult> viewSynchronization,
 		CancellationToken cancellationToken
 	)
 	{
@@ -180,7 +188,7 @@ public sealed class WorkspaceEditApplier
 			throw new OperationCanceledException("The replacement did not reach the store.", exception, replacements.Token);
 		}
 
-		viewSynchronization[request.Identity.DocumentId] = replaced.ViewSynchronization;
+		viewSynchronization[request.Identity.DocumentUri] = replaced.ViewSynchronization;
 
 		if (replaced.StoreResult is { } storeResult)
 			return DocumentReplacementAttemptResult.Reached(storeResult);
@@ -190,7 +198,7 @@ public sealed class WorkspaceEditApplier
 		return DocumentReplacementAttemptResult.Refused(
 			new DocumentOperationFailure(
 				DocumentViewOperationFailureCodes.ViewHoldsPendingEdits,
-				$"The views {viewIds} of '{request.Identity.DocumentId}' hold edits the store does not have, so the language-server edit was not applied over them."
+				$"The views {viewIds} of '{request.Identity.DocumentUri}' hold edits the store does not have, so the language-server edit was not applied over them."
 			)
 		);
 	}

@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests persistence of the current logical document content.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The on-disk stamp that must still match before writing.</param>
 public sealed record DocumentCommitRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
 
@@ -44,7 +44,7 @@ public enum DocumentCommitOutcome
 
 /// <summary>Contains the outcome of persisting a document.</summary>
 /// <param name="Outcome">The commit outcome.</param>
-/// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
+/// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">
 /// The stamp that closes the operation. After a successful write it is the resulting on-disk stamp,

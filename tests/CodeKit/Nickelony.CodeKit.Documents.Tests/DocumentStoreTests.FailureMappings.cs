@@ -18,13 +18,13 @@ public sealed partial class DocumentStoreTests
 		fileSystem.MoveResult = new FileMoveResult(FileMoveOutcome.ExternalFileConflict, observedStamp);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(observedStamp, result.ObservedOnDiskStamp);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		// The failed move must release its destination reservation so the path can be opened later.
 		Assert.AreEqual(
@@ -51,12 +51,12 @@ public sealed partial class DocumentStoreTests
 		// Hold the later document's gate with an in-flight commit so the directory rename acquires the
 		// earlier document's gate and then fails on the later one.
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentId, second.Version), "edited", second.FileFormat)
+			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "edited", second.FileFormat)
 		);
 
 		Task<DocumentCommitResult> commit = store.CommitAsync(
 			new DocumentCommitRequest(
-				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -84,7 +84,7 @@ public sealed partial class DocumentStoreTests
 		// The failed rename must release the gates it acquired; otherwise, the earlier document would
 		// keep reporting OperationInProgress for later disk operations.
 		DocumentMutationResult replaced = store.Replace(
-			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentId, first.Version), "after failed rename", first.FileFormat)
+			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentUri, first.Version), "after failed rename", first.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.Outcome);
@@ -110,7 +110,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ExternalFileConflict, result.Failure!.Code);
 		Assert.AreEqual(0, fileSystem.DirectoryDeletes.Count);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -146,12 +146,12 @@ public sealed partial class DocumentStoreTests
 
 		// Hold the document's disk gate with an in-flight commit so the file rename cannot begin.
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "edited", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
 		Task<DocumentCommitResult> commit = store.CommitAsync(
 			new DocumentCommitRequest(
-				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -162,7 +162,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentRenameResult rename = await store.RenameAsync(
 			new DocumentRenameRequest(
-				new(edited.Snapshot.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp,
 				TestPath("renamed.lua")
 			),
@@ -172,7 +172,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentRenameOutcome.OperationInProgress, rename.Outcome);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -200,12 +200,12 @@ public sealed partial class DocumentStoreTests
 
 		// Hold the document's disk gate with an in-flight commit so the save-as cannot begin.
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "edited", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
 		Task<DocumentCommitResult> commit = store.CommitAsync(
 			new DocumentCommitRequest(
-				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -216,7 +216,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSaveAsResult saveAs = await store.SaveAsAsync(
 			new DocumentSaveAsRequest(
-				new(edited.Snapshot.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp,
 				destinationPath
 			),
@@ -228,7 +228,7 @@ public sealed partial class DocumentStoreTests
 
 		// Only the in-flight commit wrote; the save-as did not start.
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
-		Assert.IsFalse(store.TryGetSnapshot(destinationPath, out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(destinationPath), out _));
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -254,12 +254,12 @@ public sealed partial class DocumentStoreTests
 
 		// Hold the document's disk gate with an in-flight commit so the delete cannot begin.
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "edited", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
 		Task<DocumentCommitResult> commit = store.CommitAsync(
 			new DocumentCommitRequest(
-				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -270,7 +270,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentDeleteResult delete = await store.DeleteAsync(
 			new DocumentDeleteRequest(
-				new(edited.Snapshot.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -279,7 +279,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDeleteOutcome.OperationInProgress, delete.Outcome);
 		Assert.AreEqual(0, fileSystem.Deletes.Count);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
 			new FileReplacementResult(
@@ -311,7 +311,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -332,6 +332,6 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 		Assert.AreEqual(0, fileSystem.DirectoryDeletes.Count);
-		Assert.IsTrue(store.TryGetSnapshot(first.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 	}
 }

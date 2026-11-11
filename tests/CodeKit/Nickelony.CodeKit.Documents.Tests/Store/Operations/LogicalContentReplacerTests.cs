@@ -40,7 +40,7 @@ public sealed class LogicalContentReplacerTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
-		var identity = new DocumentRequestIdentity(document.DocumentKey, "other", 0);
+		var identity = new DocumentRequestIdentity(document.DocumentKey, TestDocumentUris.Of("other"), 0);
 
 		DocumentMutationResult result = host.Replacer.Replace(new DocumentReplaceRequest(identity, "x", TestSnapshots.FileFormat));
 

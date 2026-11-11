@@ -21,13 +21,13 @@ public sealed class DocumentStoreFormatChangeTests
 	public required TestContext TestContext { get; set; }
 
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content, TextFileFormat format) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), content, format);
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), content, format);
 
 	private static DocumentCommitRequest CommitRequest(DocumentSnapshot snapshot) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp);
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentDiscardRequest DiscardRequest(DocumentSnapshot snapshot) =>
-		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version));
+		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version));
 
 	private async Task<DocumentSnapshot> OpenAsync(DocumentStore store, string path, DocumentOpenOptions? options = null) =>
 		(await store.OpenAsync(path, options ?? s_options, TestContext.CancellationToken)).Snapshot!;
@@ -224,7 +224,7 @@ public sealed class DocumentStoreFormatChangeTests
 		var windows1250 = TextEncoding.FromCodePage(1250);
 
 		DocumentReloadResult refused = await store.ReloadAsync(
-			new DocumentReloadRequest(new(edited.DocumentKey, edited.DocumentId, edited.Version), windows1250),
+			new DocumentReloadRequest(new(edited.DocumentKey, edited.DocumentUri, edited.Version), windows1250),
 			TestContext.CancellationToken
 		);
 
@@ -233,7 +233,7 @@ public sealed class DocumentStoreFormatChangeTests
 		DocumentSnapshot discarded = store.Discard(DiscardRequest(refused.Snapshot!)).Snapshot!;
 
 		DocumentReloadResult reopened = await store.ReloadAsync(
-			new DocumentReloadRequest(new(discarded.DocumentKey, discarded.DocumentId, discarded.Version), windows1250),
+			new DocumentReloadRequest(new(discarded.DocumentKey, discarded.DocumentUri, discarded.Version), windows1250),
 			TestContext.CancellationToken
 		);
 

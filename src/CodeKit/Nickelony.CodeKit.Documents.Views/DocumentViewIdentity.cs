@@ -1,17 +1,18 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>Describes a document identity change acknowledged by a view.</summary>
 /// <param name="OldDocumentKey">The document instance the view was attached to before the change.</param>
-/// <param name="OldDocumentId">The normalized document id the view was attached to before the change.</param>
+/// <param name="OldDocumentUri">The document URI the view was attached to before the change.</param>
 /// <param name="Snapshot">The snapshot after the change; it carries the new path, content, and version.</param>
 /// <remarks>
-/// <see cref="OldDocumentId"/> identifies the view's document before a rename or directory move;
+/// <see cref="OldDocumentUri"/> identifies the view's document before a rename or directory move;
 /// <see cref="Snapshot"/> carries the new path, content, version, and preserved document key.
 /// </remarks>
-public sealed record DocumentViewIdentityChange(DocumentKey OldDocumentKey, string OldDocumentId, DocumentSnapshot Snapshot);
+public sealed record DocumentViewIdentityChange(DocumentKey OldDocumentKey, DocumentUri OldDocumentUri, DocumentSnapshot Snapshot);
 
 /// <summary>Contains the outcome of updating a view's document identity.</summary>
 /// <param name="Outcome">The identity update outcome.</param>

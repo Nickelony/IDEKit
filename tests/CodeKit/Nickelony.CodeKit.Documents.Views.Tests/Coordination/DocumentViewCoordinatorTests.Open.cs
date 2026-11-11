@@ -203,7 +203,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// the result carries the snapshot of the document the view is attached to.
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
 		Assert.IsNotNull(result.Snapshot);
-		Assert.AreEqual(opened.DocumentId, result.Snapshot.DocumentId);
+		Assert.AreEqual(opened.DocumentUri, result.Snapshot.DocumentUri);
 		Assert.AreEqual("initial", result.Snapshot.Content);
 		Assert.AreEqual(1, fixture.View.OpenCount, "A registered view is not attached a second time.");
 	}
@@ -542,7 +542,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasPendingEdits = true;
 
 		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> blocked = await fixture.Coordinator.ReloadAsync(
-			new DocumentReloadRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version)),
+			new DocumentReloadRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -550,7 +550,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.Coordinator.DetachView(fixture.View);
 
 		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reloaded = await fixture.Coordinator.ReloadAsync(
-			new DocumentReloadRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version)),
+			new DocumentReloadRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version)),
 			TestContext.CancellationToken
 		);
 
@@ -683,7 +683,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The delegate completes asynchronously; the coordinator awaits the task instead of blocking, so
 		// the view results are still consumed after the action ran.
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
-			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "deferred edit", snapshot.FileFormat)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "deferred edit", snapshot.FileFormat)
 		);
 
 		Assert.IsNotNull(replaced.StoreResult);
@@ -737,7 +737,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentOpenOutcome.Opened, fresh.StoreResult!.Outcome);
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
 		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, attached.StoreResult!.Outcome);
-		Assert.AreEqual(initial.DocumentId, attached.Snapshot!.DocumentId);
+		Assert.AreEqual(initial.DocumentUri, attached.Snapshot!.DocumentUri);
 
 		// The short-circuit paths answer before the load, so no store outcome exists.
 		DocumentViewCoordinatorOpenResult repeated = await fixture.Coordinator.OpenWithViewAsync(
@@ -831,7 +831,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// same store produces; the registered view stays registered and the open is a no-op without a
 		// snapshot.
 		DocumentDeleteResult deleted = await fixture.Store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 

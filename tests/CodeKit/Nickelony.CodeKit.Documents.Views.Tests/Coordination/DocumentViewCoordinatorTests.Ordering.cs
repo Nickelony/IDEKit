@@ -83,7 +83,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(0, fixture.View.ApplySubscriberCount);
 		Assert.IsFalse(fixture.Coordinator.IsViewAttached(fixture.View));
 		Assert.IsEmpty(fixture.Coordinator.AttachedDocuments);
-		Assert.IsFalse(fixture.Store.TryGetSnapshot(fixture.DocumentPath, out _));
+		Assert.IsFalse(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out _));
 
 		// Nothing the refused attach did holds the view back: it attaches to the document that the next open loads.
 		DocumentSnapshot reopened = await fixture.OpenViewAsync();
@@ -91,7 +91,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreNotEqual(tracked.DocumentKey, reopened.DocumentKey);
 		Assert.AreEqual(1, fixture.View.OpenCount);
 		Assert.AreEqual(1, fixture.View.ApplySubscriberCount);
-		Assert.AreSequenceEqual([fixture.View], fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
+		Assert.AreSequenceEqual([fixture.View], fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(fixture.DocumentPath)));
 	}
 
 	[TestMethod]
@@ -127,7 +127,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsNull(blocked.StoreResult);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, blocked.ViewSynchronization.Outcome);
 		Assert.AreSequenceEqual([fixture.View.ViewId], ViewIdsOf(blocked.ViewSynchronization));
-		Assert.IsTrue(fixture.Store.TryGetSnapshot(fixture.DocumentPath, out _));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out _));
 		Assert.IsTrue(fixture.Coordinator.IsViewAttached(fixture.View));
 	}
 
@@ -220,13 +220,13 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.StoreResult.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, renamed.ViewSynchronization.Outcome);
-		Assert.AreEqual(moved.DocumentId, fixture.View.DocumentId);
+		Assert.AreEqual(moved.DocumentUri, fixture.View.DocumentUri);
 		Assert.AreEqual("newer", fixture.View.Text);
 	}
 
 	private static DocumentSnapshot SnapshotOf(CoordinatorTestHost fixture, string path)
 	{
-		return fixture.Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot)
+		return fixture.Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot)
 			? snapshot
 			: throw new InvalidOperationException($"{path} is not tracked.");
 	}

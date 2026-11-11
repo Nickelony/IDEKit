@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Reloading;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -69,13 +70,15 @@ public static class DocumentViewReloadHooksFactory
 		CancellationToken cancellationToken
 	)
 	{
+		DocumentUri documentUri = DocumentUri.FromLocalPath(filePath);
+
 		DocumentViewCoordinatorPublicationResult published = await coordinator
-			.PublishPendingEditsAsync(filePath, cancellationToken)
+			.PublishPendingEditsAsync(documentUri, cancellationToken)
 			.ConfigureAwait(false);
 
 		// The reload coordinator skips a path the store does not track, so this answers a document closed between the two checks.
-		if (!coordinator.Documents.TryGetSnapshot(filePath, out DocumentSnapshot? snapshot))
-			return new DocumentReloadResult(DocumentReloadOutcome.DocumentNotFound, new DocumentRequestIdentity(default, filePath, 0), null);
+		if (!coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
+			return new DocumentReloadResult(DocumentReloadOutcome.DocumentNotFound, new DocumentRequestIdentity(default, documentUri, 0), null);
 
 		// A canceled publication leaves the views' held-back text out of the store, so the reload would compare the file with older text.
 		if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)

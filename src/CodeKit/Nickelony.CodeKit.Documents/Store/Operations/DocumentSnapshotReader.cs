@@ -11,37 +11,35 @@ internal sealed class DocumentSnapshotReader
 	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
 	private readonly LocalPathComparisonPolicy _pathComparison;
+	private readonly DocumentUriComparer _comparer;
 
 	/// <param name="syncRoot">The store's lock, which orders the tracked documents.</param>
 	/// <param name="tracker">The tracker of the documents.</param>
 	/// <param name="operationGate">The gate that reports whether the store began stopping.</param>
-	/// <param name="options">The document store options whose path comparison decides which documents lie under a directory.</param>
+	/// <param name="options">
+	/// The document store options whose identity policy orders the snapshots and decides which documents lie under a directory.
+	/// </param>
 	internal DocumentSnapshotReader(object syncRoot, DocumentTracker tracker, OperationGate operationGate, DocumentStoreOptions options)
 	{
 		_syncRoot = syncRoot;
 		_tracker = tracker;
 		_operationGate = operationGate;
-		_pathComparison = options.PathComparison;
+		_pathComparison = options.DocumentIdentity.FileDefault;
+		_comparer = options.DocumentIdentity.Comparer;
 	}
 
-	/// <summary>Looks up the snapshot of the document tracked for a path.</summary>
-	/// <param name="filePath">The path, in the caller's spelling.</param>
+	/// <summary>Looks up the snapshot of the document tracked for a URI.</summary>
+	/// <param name="documentUri">The document URI.</param>
 	/// <param name="snapshot">Receives the snapshot of the tracked document.</param>
-	/// <returns><see langword="true"/> when a document is tracked for the path; otherwise, <see langword="false"/>.</returns>
+	/// <returns><see langword="true"/> when a document is tracked for the URI; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
+	internal bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 	{
-		// Disposal is checked before path validity so every member follows the documented
-		// ObjectDisposedException contract for a disposed store, regardless of the supplied path.
+		// Disposal is checked before the argument so every member follows the documented
+		// ObjectDisposedException contract for a disposed store, regardless of the supplied URI.
 		_operationGate.EnsureNotStopping();
 
-		if (filePath is null || string.IsNullOrWhiteSpace(filePath))
-		{
-			snapshot = null;
-			return false;
-		}
-
-		if (!LocalPath.TryNormalize(filePath, out string documentId))
+		if (documentUri is null)
 		{
 			snapshot = null;
 			return false;
@@ -51,7 +49,7 @@ internal sealed class DocumentSnapshotReader
 		{
 			_operationGate.ThrowIfStopping();
 
-			if (_tracker.TryGetDocument(documentId, out LogicalDocument? document))
+			if (_tracker.TryGetDocument(documentUri, out LogicalDocument? document))
 			{
 				snapshot = CreateSnapshot(document);
 				return true;
@@ -63,7 +61,7 @@ internal sealed class DocumentSnapshotReader
 	}
 
 	/// <summary>Collects the snapshots of every tracked document.</summary>
-	/// <returns>The snapshots sorted by document id under the path comparison.</returns>
+	/// <returns>The snapshots sorted by URI under the identity policy.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal IReadOnlyList<DocumentSnapshot> GetSnapshots()
 	{
@@ -77,13 +75,13 @@ internal sealed class DocumentSnapshotReader
 				snapshots.Add(CreateSnapshot(document));
 		}
 
-		snapshots.Sort((left, right) => _pathComparison.Comparer.Compare(left.DocumentId, right.DocumentId));
+		snapshots.Sort((left, right) => _comparer.Compare(left.DocumentUri, right.DocumentUri));
 		return snapshots;
 	}
 
 	/// <summary>Collects the snapshots of the documents at a directory path and below it.</summary>
 	/// <param name="directoryPath">The directory path, in the caller's spelling.</param>
-	/// <returns>The snapshots sorted by document id under the path comparison; empty for a blank or unnormalizable path.</returns>
+	/// <returns>The snapshots sorted by URI under the identity policy; empty for a blank or unnormalizable path.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath)
 	{
@@ -97,8 +95,6 @@ internal sealed class DocumentSnapshotReader
 		if (!LocalPath.TryNormalize(directoryPath, out string normalizedDirectoryPath))
 			return [];
 
-		StringComparer comparer = _pathComparison.Comparer;
-
 		// One pass under the lock avoids the LINQ buffers of a filter-order-project chain; the sort
 		// runs after the lock is released because it reads no store state. A document at the exact
 		// directory id is included - a subtree rename or delete reaches it - matching
@@ -111,12 +107,12 @@ internal sealed class DocumentSnapshotReader
 
 			foreach (LogicalDocument document in _tracker.Documents)
 			{
-				if (LocalPath.IsDirectoryOrDescendant(document.DocumentId, normalizedDirectoryPath, _pathComparison))
+				if (LocalPath.IsDirectoryOrDescendant(document.FilePath, normalizedDirectoryPath, _pathComparison))
 					snapshots.Add(CreateSnapshot(document));
 			}
 		}
 
-		snapshots.Sort((left, right) => comparer.Compare(left.DocumentId, right.DocumentId));
+		snapshots.Sort((left, right) => _comparer.Compare(left.DocumentUri, right.DocumentUri));
 		return snapshots;
 	}
 }

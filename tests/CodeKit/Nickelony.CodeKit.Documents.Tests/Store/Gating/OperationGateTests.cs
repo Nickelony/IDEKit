@@ -9,7 +9,7 @@ public sealed class OperationGateTests
 	private sealed class TestHost : StoreTestHost
 	{
 		internal static DocumentRequestIdentity IdentityOf(LogicalDocument document, long? version = null) =>
-			new(document.DocumentKey, document.DocumentId, version ?? document.Version);
+			new(document.DocumentKey, document.DocumentUri, version ?? document.Version);
 
 		internal LogicalDocument AddDocument() => AddDocument("doc");
 
@@ -47,7 +47,7 @@ public sealed class OperationGateTests
 
 		Assert.IsTrue(begin.Succeeded);
 		Assert.AreEqual(document.DocumentKey, begin.CapturedSnapshot?.DocumentKey);
-		Assert.AreEqual(document.DocumentId, begin.CapturedSnapshot?.DocumentId);
+		Assert.AreEqual(document.DocumentUri, begin.CapturedSnapshot?.DocumentUri);
 	}
 
 	[TestMethod]
@@ -55,7 +55,7 @@ public sealed class OperationGateTests
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.AddDocument();
-		var unknown = new DocumentRequestIdentity(document.DocumentKey, "unknown", 0);
+		var unknown = new DocumentRequestIdentity(document.DocumentKey, TestDocumentUris.Of("unknown"), 0);
 
 		OperationBeginResult begin = fixture.OperationGate.Begin(unknown, captureSnapshot: true);
 
@@ -71,7 +71,7 @@ public sealed class OperationGateTests
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.AddDocument();
-		var other = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), document.DocumentId, document.Version);
+		var other = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), document.DocumentUri, document.Version);
 
 		OperationBeginResult begin = fixture.OperationGate.Begin(other, captureSnapshot: false);
 
@@ -218,14 +218,12 @@ public sealed class OperationGateTests
 	}
 
 	[TestMethod]
-	[DataRow("")]
-	[DataRow("  ")]
-	public void Begin_WithABlankDocumentId_Throws(string documentId)
+	public void Begin_WithAMissingDocumentUri_Throws()
 	{
 		var fixture = new TestHost();
-		var identity = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), documentId, 0);
+		var identity = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), null!, 0);
 
-		Assert.ThrowsExactly<ArgumentException>(() => fixture.OperationGate.Begin(identity, captureSnapshot: false));
+		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.OperationGate.Begin(identity, captureSnapshot: false));
 	}
 
 	[TestMethod]
@@ -386,11 +384,11 @@ public sealed class OperationGateTests
 	public void CompleteDestinationReservation_ReleasesTheReservationAndItsWaiters()
 	{
 		var fixture = new TestHost();
-		DestinationReservation reservation = fixture.Locked(tracker => tracker.ReserveDestination("destination"));
+		DestinationReservation reservation = fixture.Locked(tracker => tracker.ReserveDestination(TestDocumentUris.Of("destination")));
 
 		fixture.OperationGate.CompleteDestinationReservation(reservation);
 
-		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable("destination")));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(TestDocumentUris.Of("destination"))));
 		Assert.IsTrue(reservation.Completion.Task.IsCompletedSuccessfully);
 	}
 

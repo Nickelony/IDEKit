@@ -63,7 +63,7 @@ public sealed partial class DocumentTextViewBaseTests
 		second.Type("one\ntwo\nTHREE\n");
 
 		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(
-			host.DocumentPath,
+			TestDocumentUris.Of(host.DocumentPath),
 			TestContext.CancellationToken
 		);
 
@@ -113,7 +113,7 @@ public sealed partial class DocumentTextViewBaseTests
 		second.Type(secondText);
 
 		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(
-			host.DocumentPath,
+			TestDocumentUris.Of(host.DocumentPath),
 			TestContext.CancellationToken
 		);
 
@@ -122,7 +122,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual("second", published.ViewSynchronization.Issues.Single().ViewId);
 		Assert.IsTrue(second.HasConflict);
 		Assert.AreEqual(1, conflictChanges);
-		Assert.IsTrue(host.Store.TryGetSnapshot(host.DocumentPath, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out DocumentSnapshot? current));
 		Assert.AreEqual(firstText, current.Content);
 		Assert.AreEqual(firstText, first.Text);
 		Assert.AreEqual(secondText, second.Text);
@@ -143,12 +143,12 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.IsFalse(second.HasConflict);
 		Assert.AreEqual(2, conflictChanges);
-		Assert.IsTrue(host.Store.TryGetSnapshot(host.DocumentPath, out current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out current));
 		Assert.AreEqual(expected, current.Content);
 		Assert.AreEqual(expected, first.Text);
 		Assert.AreEqual(expected, second.Text);
 
-		published = await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, TestContext.CancellationToken);
+		published = await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 	}
@@ -181,19 +181,19 @@ public sealed partial class DocumentTextViewBaseTests
 		first.Type("base\nline typed in first\n");
 		second.Type("base\nline typed in second\n");
 
-		await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, TestContext.CancellationToken);
+		await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), TestContext.CancellationToken);
 
 		Assert.IsTrue(second.HasConflict);
 
 		// The conflicted view skips the refresh of this publication, so it still holds the text of the conflict.
 		first.Type(newest);
-		await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, TestContext.CancellationToken);
+		await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), TestContext.CancellationToken);
 		second.TakeStoreText();
 
 		Assert.IsFalse(second.HasConflict);
 		Assert.IsFalse(second.HasPendingEdits);
 		Assert.AreEqual(newest, second.Text);
-		Assert.IsTrue(host.Store.TryGetSnapshot(host.DocumentPath, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out DocumentSnapshot? current));
 		Assert.AreEqual(newest, current.Content);
 	}
 
@@ -316,10 +316,10 @@ public sealed partial class DocumentTextViewBaseTests
 		using var destination = new TemporaryDirectory();
 		string newPath = await ChangeIdentityAsync(host, kind, destination.Path);
 
-		Assert.AreEqual(newPath, first.DocumentId);
+		Assert.AreEqual(newPath, first.DocumentUri?.LocalPath);
 		Assert.AreEqual(conflicts, first.HasConflict);
 
-		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(newPath, TestContext.CancellationToken);
+		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(newPath), TestContext.CancellationToken);
 
 		if (conflicts)
 		{
@@ -335,7 +335,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		string expected = conflicts ? "ONE\ntwo\nthree\n" : "ONE\ntwo\nTHREE\n";
 
-		Assert.IsTrue(host.Store.TryGetSnapshot(newPath, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(newPath), out DocumentSnapshot? current));
 		Assert.AreEqual(expected, current.Content);
 		Assert.AreEqual(expected, first.Text);
 		Assert.AreEqual(expected, second.Text);
@@ -378,11 +378,11 @@ public sealed partial class DocumentTextViewBaseTests
 		string newPath = await ChangeIdentityAsync(host, IdentityChange.Rename, destination.Path);
 
 		Assert.IsTrue(conflicted.HasConflict);
-		Assert.AreEqual(newPath, conflicted.DocumentId);
+		Assert.AreEqual(newPath, conflicted.DocumentUri?.LocalPath);
 
 		conflicted.KeepViewText();
 
-		Assert.IsTrue(host.Store.TryGetSnapshot(newPath, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(newPath), out DocumentSnapshot? current));
 		Assert.AreEqual("1\nA\n3\n4\nB5\n", current.Content);
 		Assert.AreEqual(current.Content, conflicted.Text);
 		Assert.AreEqual(current.Content, other.Text);
@@ -430,7 +430,7 @@ public sealed partial class DocumentTextViewBaseTests
 		second.Type("base\nsecond\n");
 
 		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(
-			host.DocumentPath,
+			TestDocumentUris.Of(host.DocumentPath),
 			TestContext.CancellationToken
 		);
 
@@ -444,7 +444,7 @@ public sealed partial class DocumentTextViewBaseTests
 				resolve();
 		}
 
-		published = await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, TestContext.CancellationToken);
+		published = await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 		Assert.AreEqual("base\nsecond\n", published.Snapshot?.Content);
@@ -468,7 +468,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 	private async Task<string> ChangeIdentityAsync(CoordinatorTestHost host, IdentityChange kind, string destinationDirectory)
 	{
-		Assert.IsTrue(host.Store.TryGetSnapshot(host.DocumentPath, out DocumentSnapshot? current));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out DocumentSnapshot? current));
 
 		switch (kind)
 		{
@@ -482,7 +482,7 @@ public sealed partial class DocumentTextViewBaseTests
 				);
 
 				Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.StoreResult.Outcome);
-				return renamed.StoreResult.Snapshot!.DocumentId;
+				return renamed.StoreResult.Snapshot!.DocumentUri.LocalPath!;
 			}
 
 			case IdentityChange.SaveAs:
@@ -495,7 +495,7 @@ public sealed partial class DocumentTextViewBaseTests
 				);
 
 				Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.StoreResult.Outcome);
-				return saved.StoreResult.Snapshot!.DocumentId;
+				return saved.StoreResult.Snapshot!.DocumentUri.LocalPath!;
 			}
 
 			default:
@@ -508,7 +508,7 @@ public sealed partial class DocumentTextViewBaseTests
 				);
 
 				Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, moved.StoreResult?.Outcome);
-				return moved.StoreResult!.Snapshots.Single().DocumentId;
+				return moved.StoreResult!.Snapshots.Single().DocumentUri.LocalPath!;
 			}
 		}
 	}

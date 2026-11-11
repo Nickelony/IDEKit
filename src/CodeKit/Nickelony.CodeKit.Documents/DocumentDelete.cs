@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests deletion of a document.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The on-disk stamp that must still match before deletion.</param>
 /// <remarks>
 /// Deletion uses the file system supplied to the store, so it follows the policy on <see cref="IDocumentFileSystem.DeleteAsync"/>.
@@ -39,7 +39,7 @@ public enum DocumentDeleteOutcome
 
 /// <summary>Contains the outcome of deleting a document.</summary>
 /// <param name="Outcome">The delete outcome.</param>
-/// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
+/// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">
 /// The current tracked state; for a successful delete, the state immediately before removal. <see langword="null"/> when the document was not found.
 /// </param>

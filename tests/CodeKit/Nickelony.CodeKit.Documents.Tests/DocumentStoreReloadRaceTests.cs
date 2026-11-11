@@ -52,13 +52,13 @@ public sealed class DocumentStoreReloadRaceTests
 		DocumentSnapshot initial = (await store.OpenAsync(path, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat))
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat))
 			.Snapshot!;
 
 		Task<DocumentCommitResult> commit = Task.Run(
 			() =>
 				store.CommitAsync(
-					new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version), dirty.OnDiskStamp),
+					new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 					TestContext.CancellationToken
 				),
 
@@ -73,7 +73,7 @@ public sealed class DocumentStoreReloadRaceTests
 
 			// Without the commit's disk gate, the reload would read a missing destination and report an external deletion.
 			reload = await store.ReloadAsync(
-				new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version)),
+				new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version)),
 				TestContext.CancellationToken
 			);
 		}

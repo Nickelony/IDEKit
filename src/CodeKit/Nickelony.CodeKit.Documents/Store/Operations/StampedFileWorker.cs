@@ -35,14 +35,14 @@ internal sealed class StampedFileWorker
 	// failure (including a path that is a directory) onto the outcome both read paths consult. The
 	// caller decodes the read through DecodeContent so an encoding failure is reported after its own
 	// pre-adoption checks, matching the order each caller documents.
-	internal async Task<DocumentReadResult> ReadDocumentFileAsync(string documentId, CancellationToken cancellationToken)
+	internal async Task<DocumentReadResult> ReadDocumentFileAsync(string filePath, CancellationToken cancellationToken)
 	{
 		try
 		{
 			using CancellationTokenSource linkedCancellation = _lifetime.CreateLinkedCancellation(cancellationToken);
 			linkedCancellation.Token.ThrowIfCancellationRequested();
 
-			FileReadResult file = await _fileSystem.ReadAsync(documentId, linkedCancellation.Token).ConfigureAwait(false);
+			FileReadResult file = await _fileSystem.ReadAsync(filePath, linkedCancellation.Token).ConfigureAwait(false);
 
 			// A tracked file that was replaced by a directory is not a reloadable document: adopting it
 			// as empty content would produce a document whose writes and deletes can never succeed.
@@ -109,27 +109,27 @@ internal sealed class StampedFileWorker
 	// null unless the replacement succeeded; after a success, the stamp is null exactly when the failure
 	// is present, and the callers map that to ReplacementStateUnknown, not a false baseline.
 	internal async Task<(FileReplacementResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteReplacementAsync(
-		string documentId,
+		string filePath,
 		string content,
 		TextFileFormat fileFormat,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken
 	)
 	{
-		// The write destination is the normalized document id rather than the caller-supplied display
+		// The write destination is the normalized file path rather than the caller-supplied display
 		// spelling, so the write stays on the document's volume regardless of how the host spelled the
 		// path; the file-system implementation chooses how to stage the bytes.
 		byte[] bytes = TextFileCodec.Encode(content, fileFormat.Encoding, fileFormat.HasBom);
 
 		FileReplacementResult replacement = await _fileSystem
-			.WriteFileAsync(destinationPath: documentId, content: bytes, expectedStamp, cancellationToken)
+			.WriteFileAsync(destinationPath: filePath, content: bytes, expectedStamp, cancellationToken)
 			.ConfigureAwait(false);
 
 		FileStamp? resolvedStamp = null;
 		DocumentOperationFailure? stampFailure = null;
 
 		if (replacement.Outcome == FileReplacementOutcome.Replaced)
-			(resolvedStamp, stampFailure) = await ResolveReplacementStampAsync(replacement, documentId, cancellationToken).ConfigureAwait(false);
+			(resolvedStamp, stampFailure) = await ResolveReplacementStampAsync(replacement, filePath, cancellationToken).ConfigureAwait(false);
 
 		return (replacement, resolvedStamp, stampFailure);
 	}
@@ -152,20 +152,20 @@ internal sealed class StampedFileWorker
 	}
 
 	// Re-captures every descendant stamp and returns the first descendant whose observed stamp differs
-	// from the stamp the store tracks, together with its document id; null when every
+	// from the stamp the store tracks, together with its file path; null when every
 	// descendant is unchanged.
-	internal async Task<(string DocumentId, FileStamp Stamp)?> FindChangedDescendantStampAsync(
-		IReadOnlyList<string> documentIds,
+	internal async Task<(string FilePath, FileStamp Stamp)?> FindChangedDescendantStampAsync(
+		IReadOnlyList<string> filePaths,
 		IReadOnlyList<FileStamp> expectedStamps,
 		CancellationToken cancellationToken
 	)
 	{
-		for (int index = 0; index < documentIds.Count; index++)
+		for (int index = 0; index < filePaths.Count; index++)
 		{
-			FileStamp observedStamp = await _fileSystem.CaptureStampAsync(documentIds[index], cancellationToken).ConfigureAwait(false);
+			FileStamp observedStamp = await _fileSystem.CaptureStampAsync(filePaths[index], cancellationToken).ConfigureAwait(false);
 
 			if (observedStamp != expectedStamps[index])
-				return (documentIds[index], observedStamp);
+				return (filePaths[index], observedStamp);
 		}
 
 		return null;

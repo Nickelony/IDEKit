@@ -61,7 +61,7 @@ internal sealed class AttachedDocumentTracker
 		}
 
 		_documents.Add(snapshot.DocumentKey, new AttachedDocumentEntry(snapshot));
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, oldDocumentId: null));
+		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, oldDocumentUri: null));
 	}
 
 	/// <summary>Counts one view fewer for a document, and queues the close of a document that has none left.</summary>
@@ -74,7 +74,7 @@ internal sealed class AttachedDocumentTracker
 			return;
 
 		_documents.Remove(documentKey);
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentId: null));
+		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentUri: null));
 	}
 
 	/// <summary>Moves an attached document to a snapshot an operation produced, and queues its content change or its rename.</summary>
@@ -120,7 +120,7 @@ internal sealed class AttachedDocumentTracker
 			return;
 
 		document.Snapshot = snapshot;
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentId: null));
+		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null));
 	}
 
 	/// <summary>Queues the close of every attached document and forgets them all.</summary>
@@ -129,7 +129,7 @@ internal sealed class AttachedDocumentTracker
 		AssertLockHeld();
 
 		foreach (AttachedDocumentEntry document in _documents.Values)
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentId: null));
+			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentUri: null));
 
 		_documents.Clear();
 	}
@@ -154,10 +154,10 @@ internal sealed class AttachedDocumentTracker
 
 		document.Snapshot = snapshot;
 
-		if (!string.Equals(previous.DocumentId, snapshot.DocumentId, StringComparison.Ordinal))
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, previous.DocumentId));
+		if (!string.Equals(previous.DocumentUri.ToString(), snapshot.DocumentUri.ToString(), StringComparison.Ordinal))
+			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, previous.DocumentUri));
 		else if (previous.FileFormat != snapshot.FileFormat || !string.Equals(previous.Content, snapshot.Content, StringComparison.Ordinal))
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.ContentChanged, snapshot, oldDocumentId: null));
+			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.ContentChanged, snapshot, oldDocumentUri: null));
 	}
 
 	[Conditional("DEBUG")]

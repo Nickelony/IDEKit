@@ -42,7 +42,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		DocumentPath = Path.Combine(DirectoryPath, "document.txt");
 
 		File.WriteAllText(DocumentPath, "initial");
-		Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem(options?.PathComparison), options);
+		Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem(options?.DocumentIdentity.FileDefault), options);
 
 		Func<Action, Task> dispatch;
 
@@ -117,7 +117,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		View.FailRefresh = true;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discard = await Coordinator.DiscardAsync(
-			new DocumentDiscardRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version))
+			new DocumentDiscardRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version))
 		);
 
 		View.FailRefresh = false;

@@ -40,7 +40,7 @@ internal sealed class DocumentDeleter
 	/// <param name="request">The delete request.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The outcome and the snapshot of the document that was deleted.</returns>
-	/// <exception cref="ArgumentException">The request names no document id.</exception>
+	/// <exception cref="ArgumentNullException">The request names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal Task<DocumentDeleteResult> DeleteAsync(DocumentDeleteRequest request, CancellationToken cancellationToken)
 	{
@@ -89,7 +89,7 @@ internal sealed class DocumentDeleter
 		LogicalDocument document = operation.Document;
 
 		FileDeleteResult deletion = await _fileSystem
-			.DeleteAsync(document.DocumentId, request.ExpectedOnDiskStamp, cancellationToken)
+			.DeleteAsync(document.FilePath, request.ExpectedOnDiskStamp, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (deletion.Outcome != FileDeleteOutcome.Deleted)
@@ -109,7 +109,7 @@ internal sealed class DocumentDeleter
 
 		lock (_syncRoot)
 		{
-			_tracker.RemoveDocument(document.DocumentId);
+			_tracker.RemoveDocument(document.DocumentUri);
 
 			return CreateDeleteResult(
 				request,

@@ -45,7 +45,7 @@ internal sealed class PublicationRunner
 		_operations = operations;
 	}
 
-	internal Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(string filePath, CancellationToken cancellationToken)
+	internal Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(DocumentUri documentUri, CancellationToken cancellationToken)
 	{
 		return _operations.RunAsync(async () =>
 		{
@@ -54,9 +54,8 @@ internal sealed class PublicationRunner
 			if (cancellationToken.IsCancellationRequested)
 				return s_canceled;
 
-			// The views are registered under the normalized id of the document, so another spelling of the path reaches them too.
-			string documentId = LocalPath.TryNormalize(filePath, out string normalized) ? normalized : filePath;
-			IDocumentView[] views = _views.GetPeers(documentId, sourceView: null);
+			// The views are registered by the identity policy of the store, so another spelling of the URI reaches them too.
+			IDocumentView[] views = _views.GetPeers(documentUri, sourceView: null);
 
 			// A view raises ApplyRequested inside the dispatched action, so its apply is tracked by the time the action returns.
 			await _dispatchViewAction(() => PublishPendingEdits(views)).ConfigureAwait(false);
@@ -86,7 +85,7 @@ internal sealed class PublicationRunner
 				{
 					blocking = _synchronizer.GetBlockingViewIssues(views, includeUnsynchronizedState: true);
 
-					if (blocking.Count == 0 && _store.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot))
+					if (blocking.Count == 0 && _store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
 						published = snapshot;
 				})
 				.ConfigureAwait(false);

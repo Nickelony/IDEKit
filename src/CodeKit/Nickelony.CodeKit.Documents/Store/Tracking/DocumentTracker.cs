@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Whether a path is free reads the document table together with the open, destination and directory reservations,
+/// Whether a document is free reads the document table together with the open, destination and directory reservations,
 /// so one type owns the table and every reservation kind. A delete reservation is keyed by document, not by path, and answers whether a tracked
 /// document can take another operation. The type has no lock of its own: the store passes the lock that orders its other state, every member requires
 /// the caller to hold it, and a debug build asserts that.
@@ -23,27 +23,29 @@ internal sealed class DocumentTracker
 {
 	private readonly object _syncRoot;
 	private readonly LocalPathComparisonPolicy _pathComparison;
-	private readonly Dictionary<string, LogicalDocument> _documents;
-	private readonly Dictionary<string, OpenReservation> _openReservations;
-	private readonly Dictionary<string, DestinationReservation> _destinationReservations;
+	private readonly DocumentUriComparer _comparer;
+	private readonly Dictionary<DocumentUri, LogicalDocument> _documents;
+	private readonly Dictionary<DocumentUri, OpenReservation> _openReservations;
+	private readonly Dictionary<DocumentUri, DestinationReservation> _destinationReservations;
 	private readonly Dictionary<LogicalDocument, DeleteReservation> _deleteReservations = [];
 	private readonly List<DirectoryOperationReservation> _directoryOperations = [];
 
 	/// <param name="syncRoot">The store's lock, held by the caller of every member.</param>
-	/// <param name="options">The document store options whose path comparison keys the document and reservation tables.</param>
+	/// <param name="options">The document store options whose identity policy keys the document and reservation tables.</param>
 	internal DocumentTracker(object syncRoot, DocumentStoreOptions options)
 	{
-		LocalPathComparisonPolicy pathComparison = options.PathComparison;
+		DocumentUriComparer comparer = options.DocumentIdentity.Comparer;
 
 		_syncRoot = syncRoot;
-		_pathComparison = pathComparison;
-		_documents = new Dictionary<string, LogicalDocument>(pathComparison.Comparer);
-		_openReservations = new Dictionary<string, OpenReservation>(pathComparison.Comparer);
-		_destinationReservations = new Dictionary<string, DestinationReservation>(pathComparison.Comparer);
+		_pathComparison = options.DocumentIdentity.FileDefault;
+		_comparer = comparer;
+		_documents = new Dictionary<DocumentUri, LogicalDocument>(comparer);
+		_openReservations = new Dictionary<DocumentUri, OpenReservation>(comparer);
+		_destinationReservations = new Dictionary<DocumentUri, DestinationReservation>(comparer);
 	}
 
 	/// <summary>The tracked documents, in no particular order.</summary>
-	internal Dictionary<string, LogicalDocument>.ValueCollection Documents
+	internal Dictionary<DocumentUri, LogicalDocument>.ValueCollection Documents
 	{
 		get
 		{
@@ -52,52 +54,52 @@ internal sealed class DocumentTracker
 		}
 	}
 
-	/// <summary>Looks up the tracked document of an id.</summary>
-	/// <param name="documentId">The normalized document id.</param>
+	/// <summary>Looks up the tracked document of a URI.</summary>
+	/// <param name="documentUri">The document URI.</param>
 	/// <param name="document">Receives the tracked document.</param>
-	/// <returns><see langword="true"/> when the id is tracked; otherwise, <see langword="false"/>.</returns>
-	internal bool TryGetDocument(string documentId, [NotNullWhen(true)] out LogicalDocument? document)
+	/// <returns><see langword="true"/> when the URI is tracked; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetDocument(DocumentUri documentUri, [NotNullWhen(true)] out LogicalDocument? document)
 	{
 		AssertLockHeld();
-		return _documents.TryGetValue(documentId, out document);
+		return _documents.TryGetValue(documentUri, out document);
 	}
 
-	/// <summary>Starts tracking a document under an id.</summary>
-	/// <param name="documentId">The normalized document id.</param>
+	/// <summary>Starts tracking a document under a URI.</summary>
+	/// <param name="documentUri">The document URI.</param>
 	/// <param name="document">The document to track.</param>
-	/// <exception cref="ArgumentException">The id is already tracked.</exception>
-	internal void AddDocument(string documentId, LogicalDocument document)
+	/// <exception cref="ArgumentException">The URI is already tracked.</exception>
+	internal void AddDocument(DocumentUri documentUri, LogicalDocument document)
 	{
 		AssertLockHeld();
-		_documents.Add(documentId, document);
+		_documents.Add(documentUri, document);
 	}
 
-	/// <summary>Stops tracking the document of an id.</summary>
-	/// <param name="documentId">The normalized document id.</param>
-	internal void RemoveDocument(string documentId)
+	/// <summary>Stops tracking the document of a URI.</summary>
+	/// <param name="documentUri">The document URI.</param>
+	internal void RemoveDocument(DocumentUri documentUri)
 	{
 		AssertLockHeld();
-		_documents.Remove(documentId);
+		_documents.Remove(documentUri);
 	}
 
 	/// <summary>Replaces the whole document table.</summary>
-	/// <param name="documents">The documents to track, keyed by their new ids.</param>
+	/// <param name="documents">The documents to track, keyed by their new URIs.</param>
 	/// <remarks>
 	/// A directory rename rebinds every document of a subtree at once, so the table never holds a half-renamed subtree.
 	/// </remarks>
-	internal void ReplaceDocuments(Dictionary<string, LogicalDocument> documents)
+	internal void ReplaceDocuments(Dictionary<DocumentUri, LogicalDocument> documents)
 	{
 		AssertLockHeld();
 
 		_documents.Clear();
 
-		foreach (KeyValuePair<string, LogicalDocument> entry in documents)
+		foreach (KeyValuePair<DocumentUri, LogicalDocument> entry in documents)
 			_documents.Add(entry.Key, entry.Value);
 	}
 
-	/// <summary>Collects the tracked documents inside a directory subtree in deterministic id order.</summary>
-	/// <param name="directoryId">The normalized directory id.</param>
-	/// <returns>The documents at the directory id and below it, sorted by id under the path comparison.</returns>
+	/// <summary>Collects the tracked documents inside a directory subtree in deterministic URI order.</summary>
+	/// <param name="directoryId">The normalized directory path.</param>
+	/// <returns>The documents at the directory path and below it, sorted by URI under the identity policy.</returns>
 	/// <remarks>
 	/// The directory path itself and its descendants are included, matching the coverage the directory reservation provides.
 	/// </remarks>
@@ -109,58 +111,58 @@ internal sealed class DocumentTracker
 
 		foreach (LogicalDocument document in _documents.Values)
 		{
-			if (LocalPath.IsDirectoryOrDescendant(document.DocumentId, directoryId, _pathComparison))
+			if (LocalPath.IsDirectoryOrDescendant(document.FilePath, directoryId, _pathComparison))
 				descendants.Add(document);
 		}
 
-		descendants.Sort((left, right) => _pathComparison.Comparer.Compare(left.DocumentId, right.DocumentId));
+		descendants.Sort((left, right) => _comparer.Compare(left.DocumentUri, right.DocumentUri));
 		return descendants;
 	}
 
-	/// <summary>Finds the open reservation of an id.</summary>
-	/// <param name="documentId">The normalized document id.</param>
-	/// <param name="reservation">Receives the reservation of the open that loads the path.</param>
-	/// <returns><see langword="true"/> when an open holds the path; otherwise, <see langword="false"/>.</returns>
-	internal bool TryGetOpenReservation(string documentId, [NotNullWhen(true)] out OpenReservation? reservation)
+	/// <summary>Finds the open reservation of a URI.</summary>
+	/// <param name="documentUri">The document URI.</param>
+	/// <param name="reservation">Receives the reservation of the open that loads the document.</param>
+	/// <returns><see langword="true"/> when an open holds the document; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetOpenReservation(DocumentUri documentUri, [NotNullWhen(true)] out OpenReservation? reservation)
 	{
 		AssertLockHeld();
-		return _openReservations.TryGetValue(documentId, out reservation);
+		return _openReservations.TryGetValue(documentUri, out reservation);
 	}
 
-	/// <summary>Finds the destination reservation of an id.</summary>
-	/// <param name="documentId">The normalized document id.</param>
-	/// <param name="reservation">Receives the reservation of the move or save-as that targets the path.</param>
-	/// <returns><see langword="true"/> when a move or save-as targets the path; otherwise, <see langword="false"/>.</returns>
-	internal bool TryGetDestinationReservation(string documentId, [NotNullWhen(true)] out DestinationReservation? reservation)
+	/// <summary>Finds the destination reservation of a URI.</summary>
+	/// <param name="documentUri">The document URI.</param>
+	/// <param name="reservation">Receives the reservation of the move or save-as that targets the document.</param>
+	/// <returns><see langword="true"/> when a move or save-as targets the document; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetDestinationReservation(DocumentUri documentUri, [NotNullWhen(true)] out DestinationReservation? reservation)
 	{
 		AssertLockHeld();
-		return _destinationReservations.TryGetValue(documentId, out reservation);
+		return _destinationReservations.TryGetValue(documentUri, out reservation);
 	}
 
-	/// <summary>Reserves a path for the open that loads it.</summary>
-	/// <param name="documentId">The normalized document id.</param>
+	/// <summary>Reserves a document for the open that loads it.</summary>
+	/// <param name="documentUri">The document URI.</param>
 	/// <returns>The reservation the loading open completes.</returns>
-	/// <exception cref="ArgumentException">An open already reserves the path.</exception>
-	internal OpenReservation ReserveOpen(string documentId)
+	/// <exception cref="ArgumentException">An open already reserves the document.</exception>
+	internal OpenReservation ReserveOpen(DocumentUri documentUri)
 	{
 		AssertLockHeld();
 
 		OpenReservation reservation = new();
-		_openReservations.Add(documentId, reservation);
+		_openReservations.Add(documentUri, reservation);
 
 		return reservation;
 	}
 
-	/// <summary>Reserves a path as the destination of a move or save-as.</summary>
-	/// <param name="destinationId">The normalized destination id.</param>
+	/// <summary>Reserves a document as the destination of a move or save-as.</summary>
+	/// <param name="destinationUri">The destination URI.</param>
 	/// <returns>The reservation the operation completes.</returns>
-	/// <exception cref="ArgumentException">A move or save-as already reserves the path.</exception>
-	internal DestinationReservation ReserveDestination(string destinationId)
+	/// <exception cref="ArgumentException">A move or save-as already reserves the document.</exception>
+	internal DestinationReservation ReserveDestination(DocumentUri destinationUri)
 	{
 		AssertLockHeld();
 
-		DestinationReservation reservation = new(destinationId);
-		_destinationReservations.Add(destinationId, reservation);
+		DestinationReservation reservation = new(destinationUri);
+		_destinationReservations.Add(destinationUri, reservation);
 
 		return reservation;
 	}
@@ -198,52 +200,55 @@ internal sealed class DocumentTracker
 		return _deleteReservations.ContainsKey(document);
 	}
 
-	/// <summary>Reports whether an open loads the path or a move or save-as targets it.</summary>
-	/// <param name="documentId">The normalized document id.</param>
-	/// <returns><see langword="true"/> when either reservation holds the path; otherwise, <see langword="false"/>.</returns>
+	/// <summary>Reports whether an open loads the document or a move or save-as targets it.</summary>
+	/// <param name="documentUri">The document URI.</param>
+	/// <returns><see langword="true"/> when either reservation holds the document; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// An open that already holds a reservation for a path would add its document while a directory move runs, so the move treats the path as busy.
 	/// </remarks>
-	internal bool HasOpenOrDestinationReservation(string documentId)
+	internal bool HasOpenOrDestinationReservation(DocumentUri documentUri)
 	{
 		AssertLockHeld();
-		return _destinationReservations.ContainsKey(documentId) || _openReservations.ContainsKey(documentId);
+		return _destinationReservations.ContainsKey(documentUri) || _openReservations.ContainsKey(documentUri);
 	}
 
-	/// <summary>Reports whether a reservation or a directory operation keeps a path from receiving a move or save-as now.</summary>
-	/// <param name="destinationId">The normalized destination id.</param>
+	/// <summary>Reports whether a reservation or a directory operation keeps a document from receiving a move or save-as now.</summary>
+	/// <param name="destinationUri">The destination URI.</param>
 	/// <param name="except">A directory operation the check ignores, which is the caller's own when it is a directory operation.</param>
 	/// <returns>
-	/// <see langword="true"/> when the path is reserved, or lies inside a directory whose rename or recursive delete
+	/// <see langword="true"/> when the document is reserved, or lies inside a directory whose rename or recursive delete
 	/// is in flight; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// A tracked document at the path is a different outcome, so the caller checks the document table itself.
+	/// A tracked document at the URI is a different outcome, so the caller checks the document table itself.
 	/// </remarks>
-	internal bool IsDestinationUnavailable(string destinationId, DirectoryOperationReservation? except = null)
+	internal bool IsDestinationUnavailable(DocumentUri destinationUri, DirectoryOperationReservation? except = null)
 	{
 		AssertLockHeld();
-		return HasOpenOrDestinationReservation(destinationId) || FindDirectoryOperationUnder(destinationId, except) is not null;
+		return HasOpenOrDestinationReservation(destinationUri) || FindDirectoryOperationUnder(destinationUri.LocalPath, except) is not null;
 	}
 
 	/// <summary>Returns the active directory operation whose source subtree contains a path.</summary>
-	/// <param name="documentId">The normalized document id.</param>
+	/// <param name="normalizedPath">The normalized local path, or <see langword="null"/> for a document that has none.</param>
 	/// <param name="except">A directory operation the search skips, which is the caller's own when it is a directory operation.</param>
 	/// <returns>The covering reservation, or <see langword="null"/> when no rename or recursive delete covers the path.</returns>
 	/// <remarks>
-	/// The directory path and its descendants are covered, so an open or a move that targets the exact directory id is parked behind the in-flight
+	/// The directory path and its descendants are covered, so an open or a move that targets the exact directory path is parked behind the in-flight
 	/// operation instead of proceeding against a location about to change.
 	/// </remarks>
-	internal DirectoryOperationReservation? FindDirectoryOperationUnder(string documentId, DirectoryOperationReservation? except = null)
+	internal DirectoryOperationReservation? FindDirectoryOperationUnder(string? normalizedPath, DirectoryOperationReservation? except = null)
 	{
 		AssertLockHeld();
+
+		if (normalizedPath is null)
+			return null;
 
 		foreach (DirectoryOperationReservation directoryOperation in _directoryOperations)
 		{
 			if (ReferenceEquals(directoryOperation, except))
 				continue;
 
-			if (LocalPath.IsDirectoryOrDescendant(documentId, directoryOperation.DirectoryId, _pathComparison))
+			if (LocalPath.IsDirectoryOrDescendant(normalizedPath, directoryOperation.DirectoryId, _pathComparison))
 				return directoryOperation;
 		}
 
@@ -268,32 +273,32 @@ internal sealed class DocumentTracker
 
 		string directoryId = reservation.DirectoryId;
 
-		foreach (KeyValuePair<string, OpenReservation> entry in _openReservations)
+		foreach (KeyValuePair<DocumentUri, OpenReservation> entry in _openReservations)
 		{
-			if (LocalPath.IsDirectoryOrDescendant(entry.Key, directoryId, _pathComparison))
+			if (entry.Key.LocalPath is { } path && LocalPath.IsDirectoryOrDescendant(path, directoryId, _pathComparison))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 
-		foreach (KeyValuePair<string, DestinationReservation> entry in _destinationReservations)
+		foreach (KeyValuePair<DocumentUri, DestinationReservation> entry in _destinationReservations)
 		{
-			if (LocalPath.IsDirectoryOrDescendant(entry.Key, directoryId, _pathComparison))
+			if (entry.Key.LocalPath is { } path && LocalPath.IsDirectoryOrDescendant(path, directoryId, _pathComparison))
 				pendingReservations.Add(entry.Value.Completion.Task);
 		}
 	}
 
 	/// <summary>Removes an open reservation and releases the opens that wait on it.</summary>
-	/// <param name="documentId">The normalized document id.</param>
+	/// <param name="documentUri">The document URI.</param>
 	/// <param name="reservation">The reservation the open held.</param>
 	/// <param name="result">The result the waiting opens observe.</param>
 	/// <remarks>
-	/// A newer reservation for the same path stays registered.
+	/// A newer reservation for the same document stays registered.
 	/// </remarks>
-	internal void CompleteOpenReservation(string documentId, OpenReservation reservation, DocumentOpenResult result)
+	internal void CompleteOpenReservation(DocumentUri documentUri, OpenReservation reservation, DocumentOpenResult result)
 	{
 		AssertLockHeld();
 
-		if (_openReservations.TryGetValue(documentId, out OpenReservation? current) && ReferenceEquals(current, reservation))
-			_openReservations.Remove(documentId);
+		if (_openReservations.TryGetValue(documentUri, out OpenReservation? current) && ReferenceEquals(current, reservation))
+			_openReservations.Remove(documentUri);
 
 		reservation.Completion.TrySetResult(result);
 	}
@@ -301,18 +306,18 @@ internal sealed class DocumentTracker
 	/// <summary>Removes a destination reservation and releases the operations that wait on it.</summary>
 	/// <param name="reservation">The reservation the move or save-as held.</param>
 	/// <remarks>
-	/// A newer reservation for the same path stays registered and keeps its waiters.
+	/// A newer reservation for the same document stays registered and keeps its waiters.
 	/// </remarks>
 	internal void CompleteDestinationReservation(DestinationReservation reservation)
 	{
 		AssertLockHeld();
 
 		if (
-			_destinationReservations.TryGetValue(reservation.DestinationId, out DestinationReservation? current)
+			_destinationReservations.TryGetValue(reservation.DestinationUri, out DestinationReservation? current)
 			&& ReferenceEquals(current, reservation)
 		)
 		{
-			_destinationReservations.Remove(reservation.DestinationId);
+			_destinationReservations.Remove(reservation.DestinationUri);
 			reservation.Completion.TrySetResult();
 		}
 	}

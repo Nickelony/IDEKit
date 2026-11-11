@@ -35,7 +35,7 @@ internal sealed class DocumentReleaser
 		{
 			_operationGate.ThrowIfStopping();
 
-			if (!_tracker.TryGetDocument(request.Identity.DocumentId, out LogicalDocument? document))
+			if (!_tracker.TryGetDocument(request.Identity.DocumentUri, out LogicalDocument? document))
 				return CreateReleaseResult(request, DocumentReleaseOutcome.DocumentNotFound, null);
 
 			if (document.DocumentKey != request.Identity.DocumentKey)
@@ -54,7 +54,7 @@ internal sealed class DocumentReleaser
 			if (document.IsDirty)
 				return CreateReleaseResult(request, DocumentReleaseOutcome.UnsavedChanges, snapshot);
 
-			_tracker.RemoveDocument(document.DocumentId);
+			_tracker.RemoveDocument(document.DocumentUri);
 
 			return CreateReleaseResult(request, DocumentReleaseOutcome.Released, snapshot);
 		}

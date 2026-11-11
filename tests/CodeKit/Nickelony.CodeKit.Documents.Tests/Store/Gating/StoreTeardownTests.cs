@@ -61,13 +61,13 @@ public sealed class StoreTeardownTests
 	public async Task StopAsync_WaitsForAnOpenReservationInFlight()
 	{
 		var host = new StoreCollaboratorsTestHost();
-		OpenReservation reservation = host.Locked(tracker => tracker.ReserveOpen("doc"));
+		OpenReservation reservation = host.Locked(tracker => tracker.ReserveOpen(TestDocumentUris.Of("doc")));
 
 		ValueTask stop = host.Teardown.StopAsync();
 
 		Assert.IsFalse(stop.IsCompleted);
 
-		host.Locked(tracker => tracker.CompleteOpenReservation("doc", reservation, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null)));
+		host.Locked(tracker => tracker.CompleteOpenReservation(TestDocumentUris.Of("doc"), reservation, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null)));
 
 		await stop.ConfigureAwait(false);
 	}

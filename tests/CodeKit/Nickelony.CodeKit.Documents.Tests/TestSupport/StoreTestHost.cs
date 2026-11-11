@@ -12,9 +12,11 @@ namespace Nickelony.CodeKit.Documents.Tests;
 /// </summary>
 internal class StoreTestHost
 {
+	private static readonly string s_documentsRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "store-test-host"));
+
 	internal StoreTestHost(LocalPathComparisonPolicy? pathComparison = null)
 	{
-		Options = new DocumentStoreOptions { PathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive };
+		Options = new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive } };
 		Tracker = new DocumentTracker(SyncRoot, Options);
 		Gate = new StopGate<OperationLease>(SyncRoot);
 		OperationGate = new OperationGate(SyncRoot, Tracker, stopGate: Gate, owner: this);
@@ -30,16 +32,22 @@ internal class StoreTestHost
 
 	internal OperationGate OperationGate { get; }
 
+	/// <summary>The path of a document that a test names, below a fixed folder unless the name is a fully qualified path already.</summary>
+	/// <param name="name">A document name or a fully qualified path.</param>
+	internal static string DocumentPathOf(string name) => Path.IsPathFullyQualified(name) ? name : Path.Combine(s_documentsRoot, name);
+
 	/// <summary>Starts tracking a document, the way an open does.</summary>
-	/// <param name="documentId">The normalized document id.</param>
+	/// <param name="documentId">The name of the document, or its normalized path.</param>
 	/// <param name="onDiskStamp">The stamp the store tracks for the file; a missing file when omitted.</param>
 	internal LogicalDocument AddDocument(string documentId, FileStamp? onDiskStamp = null)
 	{
+		string path = DocumentPathOf(documentId);
+
 		var document = new LogicalDocument(
 			SyncRoot,
 			documentKey: new DocumentKey(Guid.NewGuid()),
-			documentId,
-			displayPath: documentId,
+			documentUri: TestDocumentUris.Of(path),
+			displayPath: path,
 			content: "content",
 			fileFormat: TestSnapshots.FileFormat,
 			onDiskStamp: onDiskStamp ?? FileStamp.Missing,
@@ -47,7 +55,7 @@ internal class StoreTestHost
 		);
 
 		lock (SyncRoot)
-			Tracker.AddDocument(documentId, document);
+			Tracker.AddDocument(TestDocumentUris.Of(path), document);
 
 		return document;
 	}

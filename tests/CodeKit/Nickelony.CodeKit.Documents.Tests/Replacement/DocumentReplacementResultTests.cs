@@ -10,17 +10,22 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class DocumentReplacementResultTests
 {
+	private static readonly string s_root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "DocumentReplacementResultTests"));
+
+	// A named document is a file below a fixed folder, so the identity policy of the options under test applies to it.
+	private static DocumentUri Document(string name) => TestDocumentUris.Of(Path.Combine(s_root, name));
+
 	private static DocumentReplacementResult CreateResult(
 		IReadOnlyList<string> changedDocumentIds,
-		IReadOnlyList<string> unknownDocumentIds,
+		IReadOnlyList<string> unknownDocumentNames,
 		DocumentStoreOptions? options = null
 	)
 	{
-		return unknownDocumentIds.Count == 0
+		return unknownDocumentNames.Count == 0
 			? DocumentReplacementResult.Completed(targetResults: [], CreateChanges(changedDocumentIds), options)
 			: DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
-				unknownDocumentIds,
+				unknownDocumentUris: [.. unknownDocumentNames.Select(Document)],
 				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
 				changes: CreateChanges(changedDocumentIds),
 				options
@@ -34,7 +39,7 @@ public sealed class DocumentReplacementResultTests
 		return new([
 			.. changedDocumentIds.Select(documentId => new DocumentReplacementChange
 			{
-				DocumentId = documentId,
+				DocumentUri = Document(documentId),
 				BeforeContent = "before",
 				AfterContent = "after",
 				BeforeFileFormat = TestSnapshots.FileFormat,
@@ -49,10 +54,10 @@ public sealed class DocumentReplacementResultTests
 		DocumentReplacementResult result = CreateResult(
 			["Doc.lua", "doc.lua", "other.lua"],
 			[],
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
 		);
 
-		Assert.AreSequenceEqual(["Doc.lua", "other.lua"], [.. result.ChangedDocumentIds]);
+		Assert.AreSequenceEqual([Document("Doc.lua"), Document("other.lua")], [.. result.ChangedDocumentUris]);
 	}
 
 	[TestMethod]
@@ -62,8 +67,8 @@ public sealed class DocumentReplacementResultTests
 
 		// The default is the current platform's usual file-system semantics: case-insensitive on
 		// Windows and macOS, ordinal elsewhere.
-		string[] expected = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? ["Doc.lua"] : ["Doc.lua", "doc.lua"];
-		Assert.AreSequenceEqual(expected, [.. result.ChangedDocumentIds]);
+		DocumentUri[] expected = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? [Document("Doc.lua")] : [Document("Doc.lua"), Document("doc.lua")];
+		Assert.AreSequenceEqual(expected, [.. result.ChangedDocumentUris]);
 	}
 
 	[TestMethod]
@@ -72,10 +77,10 @@ public sealed class DocumentReplacementResultTests
 		DocumentReplacementResult result = CreateResult(
 			["Doc.lua", "doc.lua"],
 			[],
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
 		);
 
-		Assert.AreSequenceEqual(["Doc.lua", "doc.lua"], [.. result.ChangedDocumentIds]);
+		Assert.AreSequenceEqual([Document("Doc.lua"), Document("doc.lua")], [.. result.ChangedDocumentUris]);
 	}
 
 	[TestMethod]
@@ -91,11 +96,11 @@ public sealed class DocumentReplacementResultTests
 			DocumentReplacementResult result = CreateResult(
 				["I.lua", "\u0131.lua"],
 				[],
-				new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+				new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
 			);
 
 			// Ordinal comparison keeps 'I' and 'ı' distinct, unlike Turkish-culture casing rules.
-			Assert.AreSequenceEqual(["I.lua", "\u0131.lua"], [.. result.ChangedDocumentIds]);
+			Assert.AreSequenceEqual([Document("I.lua"), Document("\u0131.lua")], [.. result.ChangedDocumentUris]);
 		}
 		finally
 		{
@@ -109,10 +114,10 @@ public sealed class DocumentReplacementResultTests
 		DocumentReplacementResult result = CreateResult(
 			[],
 			["Doc.lua", "DOC.LUA"],
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
 		);
 
-		Assert.AreSequenceEqual(["Doc.lua"], [.. result.UnknownDocumentIds]);
+		Assert.AreSequenceEqual([Document("Doc.lua")], [.. result.UnknownDocumentUris]);
 	}
 
 	[TestMethod]
@@ -154,8 +159,8 @@ public sealed class DocumentReplacementResultTests
 		Assert.AreEqual(DocumentReplacementOutcome.ValidationFailed, result.Outcome);
 		Assert.AreEqual(0, result.PreparedOperationCount);
 		Assert.IsEmpty(result.TargetResults);
-		Assert.IsEmpty(result.ChangedDocumentIds);
-		Assert.IsEmpty(result.UnknownDocumentIds);
+		Assert.IsEmpty(result.ChangedDocumentUris);
+		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.HasCount(1, result.Issues);
 		Assert.IsNull(result.Failure);
 		Assert.IsFalse(result.Changes.HasChanges);
@@ -167,7 +172,7 @@ public sealed class DocumentReplacementResultTests
 	{
 		var first = new DocumentReplacementTargetResult
 		{
-			DocumentId = "first.lua",
+			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = 5,
 			PreparedOperationCount = 2,
@@ -176,7 +181,7 @@ public sealed class DocumentReplacementResultTests
 
 		var second = new DocumentReplacementTargetResult
 		{
-			DocumentId = "second.lua",
+			DocumentUri = Document("second.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = 6,
 			PreparedOperationCount = 1,
@@ -192,8 +197,8 @@ public sealed class DocumentReplacementResultTests
 		// The total is derived from the per-target results (2 + 1).
 		Assert.AreEqual(3, result.PreparedOperationCount);
 		Assert.AreSequenceEqual([first, second], [.. result.TargetResults]);
-		Assert.AreSequenceEqual(["first.lua", "second.lua"], [.. result.ChangedDocumentIds]);
-		Assert.IsEmpty(result.UnknownDocumentIds);
+		Assert.AreSequenceEqual([Document("first.lua"), Document("second.lua")], [.. result.ChangedDocumentUris]);
+		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.IsEmpty(result.Issues);
 		Assert.IsNull(result.Failure);
 		Assert.AreSame(changes, result.Changes);
@@ -207,7 +212,7 @@ public sealed class DocumentReplacementResultTests
 
 		var target = new DocumentReplacementTargetResult
 		{
-			DocumentId = "first.lua",
+			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = null,
 			PreparedOperationCount = 1,
@@ -219,10 +224,10 @@ public sealed class DocumentReplacementResultTests
 
 		var result = DocumentReplacementResult.PartiallyApplied(
 			targetResults: [target],
-			unknownDocumentIds: ["first.lua", "FIRST.LUA"],
+			unknownDocumentUris: [Document("first.lua"), Document("FIRST.LUA")],
 			failure,
 			changes,
-			options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
 		);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
@@ -231,10 +236,10 @@ public sealed class DocumentReplacementResultTests
 		// that disagrees with its parts.
 		Assert.AreEqual(1, result.PreparedOperationCount);
 		Assert.AreSequenceEqual([target], [.. result.TargetResults]);
-		Assert.AreSequenceEqual(["second.lua"], [.. result.ChangedDocumentIds]);
+		Assert.AreSequenceEqual([Document("second.lua")], [.. result.ChangedDocumentUris]);
 
 		// A case-sensitive policy keeps case variants distinct.
-		Assert.AreSequenceEqual(["first.lua", "FIRST.LUA"], [.. result.UnknownDocumentIds]);
+		Assert.AreSequenceEqual([Document("first.lua"), Document("FIRST.LUA")], [.. result.UnknownDocumentUris]);
 
 		Assert.IsEmpty(result.Issues);
 		Assert.AreSame(failure, result.Failure);
@@ -247,7 +252,7 @@ public sealed class DocumentReplacementResultTests
 	{
 		var target = new DocumentReplacementTargetResult
 		{
-			DocumentId = "first.lua",
+			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = null,
 			PreparedOperationCount = 1,
@@ -259,8 +264,8 @@ public sealed class DocumentReplacementResultTests
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(1, result.PreparedOperationCount);
 		Assert.AreSequenceEqual([target], [.. result.TargetResults]);
-		Assert.IsEmpty(result.ChangedDocumentIds);
-		Assert.IsEmpty(result.UnknownDocumentIds);
+		Assert.IsEmpty(result.ChangedDocumentUris);
+		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.IsEmpty(result.Issues);
 		Assert.IsNull(result.Failure);
 		Assert.IsFalse(result.Changes.HasChanges);
@@ -271,7 +276,7 @@ public sealed class DocumentReplacementResultTests
 	{
 		var change = new DocumentReplacementChange
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			BeforeContent = "before",
 			AfterContent = "after",
 			BeforeFileFormat = TestSnapshots.FileFormat,
@@ -286,7 +291,7 @@ public sealed class DocumentReplacementResultTests
 
 		Assert.IsTrue(result.Changes.HasChanges);
 		Assert.HasCount(1, result.Changes.DocumentChanges);
-		Assert.AreEqual("doc.lua", result.Changes.DocumentChanges[0].DocumentId);
+		Assert.AreSame(Document("doc.lua"), result.Changes.DocumentChanges[0].DocumentUri);
 	}
 
 	[TestMethod]
@@ -294,7 +299,7 @@ public sealed class DocumentReplacementResultTests
 	{
 		var change = new DocumentReplacementChange
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			BeforeContent = "before",
 			AfterContent = "after",
 			BeforeFileFormat = TestSnapshots.FileFormat,
@@ -303,7 +308,7 @@ public sealed class DocumentReplacementResultTests
 
 		var same = new DocumentReplacementChange
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			BeforeContent = "before",
 			AfterContent = "after",
 			BeforeFileFormat = TestSnapshots.FileFormat,
@@ -314,7 +319,7 @@ public sealed class DocumentReplacementResultTests
 
 		Assert.AreEqual(change, same);
 		Assert.AreEqual(change.GetHashCode(), same.GetHashCode());
-		Assert.AreEqual("doc.lua", updated.DocumentId);
+		Assert.AreSame(Document("doc.lua"), updated.DocumentUri);
 		Assert.AreEqual("before", updated.BeforeContent);
 		Assert.AreEqual("updated", updated.AfterContent);
 		Assert.AreEqual(TestSnapshots.FileFormat, updated.AfterFileFormat);
@@ -327,7 +332,7 @@ public sealed class DocumentReplacementResultTests
 
 		var result = new DocumentReplacementTargetResult
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = 4,
 			PreparedOperationCount = 2,
@@ -337,7 +342,7 @@ public sealed class DocumentReplacementResultTests
 
 		var same = new DocumentReplacementTargetResult
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = 4,
 			PreparedOperationCount = 2,
@@ -354,14 +359,14 @@ public sealed class DocumentReplacementResultTests
 	{
 		var change = new DocumentReplacementChange
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			BeforeContent = "before",
 			AfterContent = "after",
 			BeforeFileFormat = TestSnapshots.FileFormat,
 			AfterFileFormat = TestSnapshots.FileFormat,
 		};
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => change with { DocumentId = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => change with { DocumentUri = null! });
 	}
 
 	[TestMethod]
@@ -369,7 +374,7 @@ public sealed class DocumentReplacementResultTests
 	{
 		var change = new DocumentReplacementChange
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			BeforeContent = "before",
 			AfterContent = "after",
 			BeforeFileFormat = TestSnapshots.FileFormat,
@@ -384,14 +389,14 @@ public sealed class DocumentReplacementResultTests
 	{
 		var result = new DocumentReplacementTargetResult
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = 4,
 			PreparedOperationCount = 2,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 		};
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => result with { DocumentId = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => result with { DocumentUri = null! });
 	}
 
 	[TestMethod]
@@ -399,7 +404,7 @@ public sealed class DocumentReplacementResultTests
 	{
 		var result = new DocumentReplacementTargetResult
 		{
-			DocumentId = "doc.lua",
+			DocumentUri = Document("doc.lua"),
 			ExpectedVersion = 4,
 			ActualVersion = 4,
 			PreparedOperationCount = 2,
@@ -435,7 +440,7 @@ public sealed class DocumentReplacementResultTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
-				unknownDocumentIds: [],
+				unknownDocumentUris: [],
 				failure: null!,
 				changes: new DocumentReplacementChanges([])
 			)
@@ -444,7 +449,7 @@ public sealed class DocumentReplacementResultTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
-				unknownDocumentIds: null!,
+				unknownDocumentUris: null!,
 				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
 				changes: new DocumentReplacementChanges([])
 			)
@@ -458,7 +463,7 @@ public sealed class DocumentReplacementResultTests
 	{
 		var first = new DocumentReplacementTargetResult
 		{
-			DocumentId = "first.lua",
+			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 1,
 			PreparedOperationCount = 1,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
@@ -466,7 +471,7 @@ public sealed class DocumentReplacementResultTests
 
 		var second = new DocumentReplacementTargetResult
 		{
-			DocumentId = "second.lua",
+			DocumentUri = Document("second.lua"),
 			ExpectedVersion = 1,
 			PreparedOperationCount = 0,
 			Outcome = DocumentReplacementTargetOutcome.NotApplied,
@@ -484,7 +489,7 @@ public sealed class DocumentReplacementResultTests
 		{
 			new()
 			{
-				DocumentId = "doc.lua",
+				DocumentUri = Document("doc.lua"),
 				BeforeContent = "before",
 				AfterContent = "after",
 				BeforeFileFormat = TestSnapshots.FileFormat,
@@ -497,7 +502,7 @@ public sealed class DocumentReplacementResultTests
 		changes.Add(
 			new DocumentReplacementChange
 			{
-				DocumentId = "other.lua",
+				DocumentUri = Document("other.lua"),
 				BeforeContent = "old",
 				AfterContent = "new",
 				BeforeFileFormat = TestSnapshots.FileFormat,
@@ -506,14 +511,14 @@ public sealed class DocumentReplacementResultTests
 		);
 
 		Assert.HasCount(1, captured.DocumentChanges);
-		Assert.AreEqual("doc.lua", captured.DocumentChanges[0].DocumentId);
+		Assert.AreSame(Document("doc.lua"), captured.DocumentChanges[0].DocumentUri);
 	}
 
 	private static DocumentReplacementTarget CreateTarget()
 	{
 		return new DocumentReplacementTarget
 		{
-			Identity = new(new DocumentKey(Guid.NewGuid()), "doc.lua", 4),
+			Identity = new(new DocumentKey(Guid.NewGuid()), Document("doc.lua"), 4),
 			BeforeContent = "before",
 			AfterContent = "after",
 			BeforeFileFormat = TestSnapshots.FileFormat,

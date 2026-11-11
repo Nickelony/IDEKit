@@ -26,10 +26,10 @@ public sealed partial class DocumentStoreTests
 		Assert.IsNotNull(first.Snapshot);
 		Assert.IsNotNull(second.Snapshot);
 		Assert.AreEqual(first.Snapshot.DocumentKey, second.Snapshot.DocumentKey);
-		Assert.AreEqual(first.Snapshot.DocumentId, second.Snapshot.DocumentId);
-		Assert.AreEqual(Path.GetFullPath(firstPath), first.Snapshot.DocumentId);
+		Assert.AreEqual(first.Snapshot.DocumentUri, second.Snapshot.DocumentUri);
+		Assert.AreEqual(Path.GetFullPath(firstPath), first.Snapshot.DocumentUri.LocalPath);
 		Assert.AreEqual(firstPath, first.Snapshot.DisplayPath);
-		Assert.AreEqual(first.Snapshot.DocumentId, fileSystem.LastReadPath);
+		Assert.AreEqual(first.Snapshot.DocumentUri.LocalPath, fileSystem.LastReadPath);
 		Assert.AreEqual(1, fileSystem.ReadCount);
 	}
 
@@ -41,7 +41,7 @@ public sealed partial class DocumentStoreTests
 		await using (
 			var sensitive = new DocumentStore(
 				sensitiveFileSystem,
-				new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+				new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
 			)
 		)
 		{
@@ -60,7 +60,7 @@ public sealed partial class DocumentStoreTests
 		await using (
 			var insensitive = new DocumentStore(
 				insensitiveFileSystem,
-				new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+				new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
 			)
 		)
 		{
@@ -82,18 +82,18 @@ public sealed partial class DocumentStoreTests
 
 		await using var caseSensitiveStore = new DocumentStore(
 			fileSystem,
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
 		);
 
 		await using var caseInsensitiveStore = new DocumentStore(
 			fileSystem,
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
 		);
 
 		// The explicitly supplied policy is exposed; the case-variant open test pins the behavioral
 		// difference between the two policies.
-		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, caseSensitiveStore.Options.PathComparison);
-		Assert.AreEqual(LocalPathComparisonPolicy.CaseInsensitive, caseInsensitiveStore.Options.PathComparison);
+		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, caseSensitiveStore.Options.DocumentIdentity.FileDefault);
+		Assert.AreEqual(LocalPathComparisonPolicy.CaseInsensitive, caseInsensitiveStore.Options.DocumentIdentity.FileDefault);
 	}
 
 	[TestMethod]
@@ -116,7 +116,7 @@ public sealed partial class DocumentStoreTests
 		// not-found outcome instead of a new empty document.
 		Assert.AreEqual(DocumentOpenOutcome.NotFound, result.Outcome);
 		Assert.IsNull(result.Snapshot);
-		Assert.IsFalse(store.TryGetSnapshot(TestPath("missing.lua"), out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("missing.lua")), out _));
 	}
 
 	[TestMethod]
@@ -186,7 +186,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -230,7 +230,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, followerResult.Outcome);
 		Assert.AreEqual(1, fileSystem.ReadCount);
 		Assert.AreEqual(leaderResult.Snapshot!.DocumentKey, followerResult.Snapshot!.DocumentKey);
-		Assert.AreEqual(leaderResult.Snapshot.DocumentId, followerResult.Snapshot.DocumentId);
+		Assert.AreEqual(leaderResult.Snapshot.DocumentUri, followerResult.Snapshot.DocumentUri);
 		Assert.AreEqual(leaderResult.Snapshot.Version, followerResult.Snapshot.Version);
 		Assert.AreEqual(leaderResult.Snapshot.Content, followerResult.Snapshot.Content);
 	}
@@ -302,7 +302,7 @@ public sealed partial class DocumentStoreTests
 		// responsibility to observe; real implementations reject a canceled token before touching disk.
 		Assert.AreEqual(DocumentOpenOutcome.Canceled, canceled.Outcome);
 		Assert.IsNull(canceled.Snapshot);
-		Assert.IsFalse(store.TryGetSnapshot(TestPath("script.lua"), out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("script.lua")), out _));
 
 		DocumentOpenResult retried = await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken);
 
@@ -321,13 +321,13 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("source.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
-		string destinationPath = Path.Combine(Path.GetDirectoryName(initial.DocumentId)!, "destination.lua");
+		string destinationPath = Path.Combine(Path.GetDirectoryName(initial.DocumentUri.LocalPath)!, "destination.lua");
 
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		Task<DocumentSaveAsResult> saveAs = store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, destinationPath),
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -349,7 +349,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.Outcome);
 		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, opened.Outcome);
 		Assert.AreEqual(saved.Snapshot!.DocumentKey, opened.Snapshot!.DocumentKey);
-		Assert.AreEqual(saved.Snapshot.DocumentId, opened.Snapshot.DocumentId);
+		Assert.AreEqual(saved.Snapshot.DocumentUri, opened.Snapshot.DocumentUri);
 	}
 
 	[TestMethod]
@@ -363,7 +363,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -394,7 +394,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -507,7 +507,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(path, options, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult replaced = store.Replace(
-			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentId, opened.Version), "café", opened.FileFormat)
+			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "café", opened.FileFormat)
 		);
 
 		DocumentCommitResult committed = await store.CommitAsync(CreateCommitRequest(replaced.Snapshot!), TestContext.CancellationToken);
@@ -530,7 +530,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentOpenOutcome.LoadFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
-		Assert.IsFalse(store.TryGetSnapshot(TestPath("script.lua"), out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("script.lua")), out _));
 	}
 
 	[TestMethod]
@@ -557,7 +557,7 @@ public sealed partial class DocumentStoreTests
 		{
 			store.TestHooks.OpenWaiterBeforeRecheck = null;
 
-			if (!store.TryGetSnapshot(path, out DocumentSnapshot? tracked) || tracked is null)
+			if (!store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? tracked) || tracked is null)
 			{
 				deleteStarted.SetException(new InvalidOperationException("The owner's document was not tracked when the waiter resumed."));
 				return;
@@ -565,7 +565,7 @@ public sealed partial class DocumentStoreTests
 
 			deleteStarted.SetResult(
 				store.DeleteAsync(
-					new DocumentDeleteRequest(new(tracked.DocumentKey, tracked.DocumentId, tracked.Version), tracked.OnDiskStamp),
+					new DocumentDeleteRequest(new(tracked.DocumentKey, tracked.DocumentUri, tracked.Version), tracked.OnDiskStamp),
 					TestContext.CancellationToken
 				)
 			);

@@ -48,7 +48,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			await WaitForPendingAsync(1);
 
 			Task<DocumentViewCoordinatorPublicationResult> publishing = fixture.Coordinator.PublishPendingEditsAsync(
-				opened.DocumentId,
+				opened.DocumentUri,
 				deadline.Token
 			);
 

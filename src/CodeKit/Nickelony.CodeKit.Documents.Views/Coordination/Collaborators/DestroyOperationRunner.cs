@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult;
 using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 
@@ -66,7 +67,7 @@ internal sealed class DestroyOperationRunner
 				{
 					await _dispatchViewAction(() =>
 						{
-							peers = _views.GetPeers(request.Identity.DocumentId, sourceView: null);
+							peers = _views.GetPeers(request.Identity.DocumentUri, sourceView: null);
 
 							List<DocumentViewSynchronizationIssue> issues = _synchronizer.GetBlockingViewIssues(
 								peers,
@@ -110,7 +111,7 @@ internal sealed class DestroyOperationRunner
 					throw new InvalidOperationException("The dispatcher completed the replacement without running it.");
 
 				return DocumentViewCoordinatorDocumentResult<DocumentMutationResult>.Blocked(
-					GetCurrentSnapshot(request.Identity.DocumentId),
+					GetCurrentSnapshot(request.Identity.DocumentUri),
 					Blocked(blockingIssues)
 				);
 			},
@@ -155,7 +156,7 @@ internal sealed class DestroyOperationRunner
 				throw new InvalidOperationException("The dispatcher completed the release without running it.");
 
 			return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.Blocked(
-				GetCurrentSnapshot(request.Identity.DocumentId),
+				GetCurrentSnapshot(request.Identity.DocumentUri),
 				Blocked(attachedIssues)
 			);
 		});
@@ -168,20 +169,20 @@ internal sealed class DestroyOperationRunner
 	{
 		return _operations.RunAsync(async () =>
 		{
-			IDocumentView[] views = _views.GetPeers(request.Identity.DocumentId, sourceView: null);
+			IDocumentView[] views = _views.GetPeers(request.Identity.DocumentUri, sourceView: null);
 
 			return await _deleteLeases
 				.RunAsync(
 					new LeasedOperationDescriptor<DocumentDeleteResult, DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>>
 					{
 						// The views are read again in the action that enters the leases, so a view detached since is not leased.
-						Views = GetPeerViews(request.Identity.DocumentId),
+						Views = GetPeerViews(request.Identity.DocumentUri),
 
 						// A view with pending edits, a conflict or an unsynchronized failure blocks the delete: the delete destroys the
 						// document whose unsaved state the view still holds. The check runs in the action that enters the leases, so typing
 						// cannot land between them.
 						FindBlockingIssues = () =>
-							_synchronizer.GetBlockingViewIssues(GetPeerViews(request.Identity.DocumentId), includeUnsynchronizedState: true),
+							_synchronizer.GetBlockingViewIssues(GetPeerViews(request.Identity.DocumentUri), includeUnsynchronizedState: true),
 
 						ExecuteStoreAsync = () => _store.DeleteAsync(request, cancellationToken),
 						// A document the store does not track is gone either way, so it closes its views like a
@@ -194,14 +195,14 @@ internal sealed class DestroyOperationRunner
 							foreach (IDocumentView view in views)
 								_attacher.CloseDeletedView(view, failedViewIssues);
 
-							_attacher.CloseLateAttachedViews(request.Identity.DocumentId, request.Identity.DocumentKey, failedViewIssues);
+							_attacher.CloseLateAttachedViews(request.Identity.DocumentUri, request.Identity.DocumentKey, failedViewIssues);
 						},
 
 						Release = DeleteLeaseReleaseMode.BeforeViewUpdates,
 
 						CreateBlocked = issues =>
 							DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.Blocked(
-								GetCurrentSnapshot(request.Identity.DocumentId),
+								GetCurrentSnapshot(request.Identity.DocumentUri),
 								Blocked(issues)
 							),
 
@@ -250,7 +251,7 @@ internal sealed class DestroyOperationRunner
 							// attached after this operation enumerated them; views reopened at the same paths
 							// carry new keys and are left alone.
 							foreach (DocumentSnapshot removedSnapshot in result.Snapshots)
-								_attacher.CloseLateAttachedViews(removedSnapshot.DocumentId, removedSnapshot.DocumentKey, failedViewIssues);
+								_attacher.CloseLateAttachedViews(removedSnapshot.DocumentUri, removedSnapshot.DocumentKey, failedViewIssues);
 						},
 
 						Release = DeleteLeaseReleaseMode.BeforeViewUpdates,
@@ -266,14 +267,14 @@ internal sealed class DestroyOperationRunner
 		});
 	}
 
-	private DocumentSnapshot? GetCurrentSnapshot(string documentId) =>
-		_store.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) ? snapshot : null;
+	private DocumentSnapshot? GetCurrentSnapshot(DocumentUri documentUri) =>
+		_store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) ? snapshot : null;
 
 	// A replacement whose token was canceled before the store was reached changed nothing, and no view needs to follow.
 	private DocumentViewCoordinatorDocumentResult<DocumentMutationResult> CanceledReplacement(DocumentReplaceRequest request)
 	{
 		return DocumentViewCoordinatorDocumentResult<DocumentMutationResult>.FromStore(
-			new DocumentMutationResult(DocumentMutationOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentId)),
+			new DocumentMutationResult(DocumentMutationOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentUri)),
 			Synchronized
 		);
 	}
@@ -282,15 +283,15 @@ internal sealed class DestroyOperationRunner
 	private DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> CanceledRelease(DocumentReleaseRequest request)
 	{
 		return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.FromStore(
-			new DocumentReleaseResult(DocumentReleaseOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentId)),
+			new DocumentReleaseResult(DocumentReleaseOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentUri)),
 			Synchronized
 		);
 	}
 
 	// Reads the views of the document each time it is enumerated, so a leased operation sees the views registered when its action runs.
-	private IEnumerable<IDocumentView> GetPeerViews(string documentId)
+	private IEnumerable<IDocumentView> GetPeerViews(DocumentUri documentUri)
 	{
-		foreach (IDocumentView view in _views.GetPeers(documentId, sourceView: null))
+		foreach (IDocumentView view in _views.GetPeers(documentUri, sourceView: null))
 			yield return view;
 	}
 

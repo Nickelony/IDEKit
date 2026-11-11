@@ -54,7 +54,7 @@ var bookmarks = new BookmarkTracker(editor.TextArea);
 // BookmarkSidecarStore, which writes a sidecar file beside each document, instead.
 var workspace = WorkspaceStateStore.CreateInWorkspace(rootFolder, ".myapp", LocalPathComparisonPolicy.ForCurrentPlatform);
 var store = new BookmarkWorkspaceStore(workspace);
-bookmarks.RestoreFrom(store, filePath);                // on load, for the new document
+bookmarks.RestoreFrom(store, documentUri);               // on load, for the new document
 ```
 
 ## Remarks

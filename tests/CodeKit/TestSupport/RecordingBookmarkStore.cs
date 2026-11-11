@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Testing;
 
@@ -8,17 +9,17 @@ namespace Nickelony.CodeKit.Testing;
 /// </summary>
 internal sealed class RecordingBookmarkStore : IBookmarkStore
 {
-	/// <summary>Returns the save calls in call order, each with the path and the line numbers the coordinator supplied.</summary>
-	public List<(string FilePath, IReadOnlyList<int> LineNumbers)> SavedEntries { get; } = [];
+	/// <summary>Returns the save calls in call order, each with the URI and the line numbers the coordinator supplied.</summary>
+	public List<(DocumentUri DocumentUri, IReadOnlyList<int> LineNumbers)> SavedEntries { get; } = [];
 
 	/// <summary>The load calls in call order.</summary>
-	public List<string> LoadedPaths { get; } = [];
+	public List<DocumentUri> LoadedUris { get; } = [];
 
 	/// <summary>
-	/// The rename calls in call order, each with the identifier the document had and the one it has. The double keeps no bookmarks, so a rename
-	/// is only recorded and clears nothing under the new identifier, as a real store does.
+	/// The rename calls in call order, each with the URI the document had and the one it has. The double keeps no bookmarks, so a rename
+	/// is only recorded and clears nothing under the new URI, as a real store does.
 	/// </summary>
-	public List<(string OldFilePath, string NewFilePath)> RenamedEntries { get; } = [];
+	public List<(DocumentUri OldDocumentUri, DocumentUri NewDocumentUri)> RenamedEntries { get; } = [];
 
 	/// <summary>Indicates whether <see cref="TryRename"/> reports success (defaults to <see langword="true"/>).</summary>
 	public bool TryRenameResult { get; set; } = true;
@@ -33,25 +34,25 @@ internal sealed class RecordingBookmarkStore : IBookmarkStore
 	public IReadOnlyList<int> LoadResult { get; set; } = [];
 
 	/// <inheritdoc/>
-	public bool TrySave(string filePath, IReadOnlyList<int> bookmarkLineNumbers)
+	public bool TrySave(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers)
 	{
-		SavedEntries.Add((filePath, [.. bookmarkLineNumbers]));
+		SavedEntries.Add((documentUri, [.. bookmarkLineNumbers]));
 		return TrySaveResult;
 	}
 
 	/// <inheritdoc/>
-	public bool TryLoad(string filePath, out IReadOnlyList<int> bookmarkLineNumbers)
+	public bool TryLoad(DocumentUri documentUri, out IReadOnlyList<int> bookmarkLineNumbers)
 	{
-		LoadedPaths.Add(filePath);
+		LoadedUris.Add(documentUri);
 
 		bookmarkLineNumbers = LoadResult;
 		return TryLoadResult;
 	}
 
 	/// <inheritdoc/>
-	public bool TryRename(string oldFilePath, string newFilePath)
+	public bool TryRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{
-		RenamedEntries.Add((oldFilePath, newFilePath));
+		RenamedEntries.Add((oldDocumentUri, newDocumentUri));
 		return TryRenameResult;
 	}
 }

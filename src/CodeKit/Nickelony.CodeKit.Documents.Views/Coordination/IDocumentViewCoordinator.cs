@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -53,17 +54,17 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> AttachedDocuments { get; }
 
-	/// <summary>The views attached to the document tracked at a path, in the order they attached.</summary>
-	/// <param name="filePath">
-	/// The path of the document; any spelling of a tracked document's path reaches its views. A <see langword="null"/>, blank, or unnormalizable path
-	/// returns an empty list.
+	/// <summary>The views attached to the document tracked for a URI, in the order they attached.</summary>
+	/// <param name="documentUri">
+	/// The URI of the document; any spelling that the identity policy of the store treats as the same document reaches its views.
+	/// A <see langword="null"/> URI returns an empty list.
 	/// </param>
-	/// <returns>The attached views, or an empty list when the path is untracked or no view is attached to it.</returns>
+	/// <returns>The attached views, or an empty list when the URI is untracked or no view is attached to it.</returns>
 	/// <remarks>
 	/// The list is a point-in-time copy, and no view member is read to build it. A coordinator that was stopped holds no views, so it returns
 	/// an empty list.
 	/// </remarks>
-	IReadOnlyList<IDocumentView> GetAttachedViews(string? filePath);
+	IReadOnlyList<IDocumentView> GetAttachedViews(DocumentUri? documentUri);
 
 	/// <summary>Determines whether a view is attached to a document of this coordinator.</summary>
 	/// <param name="view">The view to look for; the lookup compares instances.</param>
@@ -291,7 +292,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	);
 
 	/// <summary>Has every attached view of a document publish the edits it holds back, and waits until the store applied them.</summary>
-	/// <param name="filePath">The path of the document whose views publish; any spelling of a tracked document's path reaches its views.</param>
+	/// <param name="documentUri">
+	/// The URI of the document whose views publish; any spelling that the store's identity policy treats as the same document reaches its views.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the publication before its final check.</param>
 	/// <returns>
 	/// A synchronized result
@@ -299,7 +302,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// A blocked result names the views that do. A result with <see cref="DocumentViewSynchronizationOutcome.Canceled"/> and no snapshot reports
 	/// that <paramref name="cancellationToken"/> was canceled before the final check.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// A host calls it before an operation that must see the text
@@ -307,7 +310,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#publishing-held-back-edits">document views guide</see>
 	/// describes the publication, its cancellation and the snapshot.
 	/// </remarks>
-	Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(string filePath, CancellationToken cancellationToken = default);
+	Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(DocumentUri documentUri, CancellationToken cancellationToken = default);
 
 	/// <summary>Detaches a closed view.</summary>
 	/// <param name="view">The view to detach; a view that is not attached is ignored.</param>

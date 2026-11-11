@@ -177,8 +177,8 @@ indentation, as the [editor conventions](#editor-conventions) state.
 ## Bookmarks
 
 `IBookmarkStore` persists the one-based line numbers of bookmarks, which a bookmark model otherwise keeps in
-memory. The `documentId` that a bundled store receives is the path of the document file. Take the store that fits the
-host:
+memory. A bundled store keeps the bookmarks of the `file` document it receives by the path of its file and reports
+`false` for a document that has no file. Take the store that fits the host:
 
 - **`BookmarkWorkspaceStore` for a host that opens a project folder.** It keeps the bookmarks of every document in one
   state file of a `WorkspaceStateStore`, so the folders hold no file per document and the host chooses where the
@@ -197,12 +197,12 @@ Both follow one contract:
 - **The store holds a set, not a sequence.** The numbers are written sorted and de-duplicated, an empty set
   removes what is stored (the sidecar file, or the entry of the document), and a non-empty set with no number at or
   above one fails and leaves what is stored untouched.
-- **`TryRename` leaves the new identifier holding exactly what the old one held.** It returns `true` when the
-  numbers of the old identifier now sit under the new one and not under the old one, and when nothing was stored for
-  the old identifier and the new identifier now holds nothing.
-- **A rename replaces what the new identifier held.** Numbers stored for the new identifier are replaced by the old
+- **`TryRename` leaves the new document holding exactly what the old one held.** It returns `true` when the
+  numbers of the old document now sit under the new one and not under the old one, and when nothing was stored for
+  the old document and the new document now holds nothing.
+- **A rename replaces what the new document held.** Numbers stored for the new document are replaced by the old
   one's, or cleared when the old one had none. `TryRename` returns `false` when the move failed, and then the numbers
-  of the old identifier are whole.
+  of the old document are whole.
 - **A host that deletes a document clears its entry.** `TrySave` with an empty set removes the entry, and a deleted
   document that leaves it behind hands its bookmarks to a new document of the same name, which loads them.
 - **A restore can land on a different line.** The bookmark model matches the numbers against the document when it
@@ -215,10 +215,10 @@ sidecar store. When that holds numbers, save them into the workspace store and t
 empty set through the sidecar store:
 
 ```csharp
-if (workspace.TryLoad(id, out var numbers) && numbers.Count == 0 && sidecars.TryLoad(id, out var old) && old.Count > 0)
+if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sidecars.TryLoad(documentUri, out var old) && old.Count > 0)
 {
-    if (workspace.TrySave(id, old))
-        sidecars.TrySave(id, []);
+    if (workspace.TrySave(documentUri, old))
+        sidecars.TrySave(documentUri, []);
 
     numbers = old;
 }

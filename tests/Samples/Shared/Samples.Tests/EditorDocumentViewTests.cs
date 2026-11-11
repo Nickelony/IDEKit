@@ -24,7 +24,7 @@ public sealed class EditorDocumentViewTests
 	{
 		return new DocumentSnapshot(
 			DocumentKey: key ?? new DocumentKey(Guid.NewGuid()),
-			DocumentId: "view-test.lua",
+			DocumentUri: TestDocumentUris.Of("view-test.lua"),
 			DisplayPath: "view-test.lua",
 			version,
 			PersistedVersion: version,

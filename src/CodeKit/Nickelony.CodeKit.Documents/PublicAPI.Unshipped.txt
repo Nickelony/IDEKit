@@ -359,13 +359,13 @@ Nickelony.CodeKit.Documents.DocumentReplaceRequest.FileFormat.init -> void
 Nickelony.CodeKit.Documents.DocumentReplaceRequest.Identity.get -> Nickelony.CodeKit.Documents.DocumentRequestIdentity
 Nickelony.CodeKit.Documents.DocumentReplaceRequest.Identity.init -> void
 Nickelony.CodeKit.Documents.DocumentRequestIdentity
-Nickelony.CodeKit.Documents.DocumentRequestIdentity.Deconstruct(out Nickelony.CodeKit.Documents.DocumentKey DocumentKey, out string! DocumentId, out long Version) -> void
-Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentId.get -> string!
-Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentId.init -> void
+Nickelony.CodeKit.Documents.DocumentRequestIdentity.Deconstruct(out Nickelony.CodeKit.Documents.DocumentKey DocumentKey, out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out long Version) -> void
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentKey.get -> Nickelony.CodeKit.Documents.DocumentKey
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentKey.init -> void
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentRequestIdentity() -> void
-Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentRequestIdentity(Nickelony.CodeKit.Documents.DocumentKey DocumentKey, string! DocumentId, long Version) -> void
+Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentRequestIdentity(Nickelony.CodeKit.Documents.DocumentKey DocumentKey, Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, long Version) -> void
+Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.DocumentRequestIdentity.DocumentUri.init -> void
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.Equals(Nickelony.CodeKit.Documents.DocumentRequestIdentity other) -> bool
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.Version.get -> long
 Nickelony.CodeKit.Documents.DocumentRequestIdentity.Version.init -> void
@@ -413,14 +413,14 @@ Nickelony.CodeKit.Documents.DocumentSaveAsResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot
 Nickelony.CodeKit.Documents.DocumentSnapshot.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentSnapshot!
 Nickelony.CodeKit.Documents.DocumentSnapshot.Content.get -> string!
-Nickelony.CodeKit.Documents.DocumentSnapshot.Deconstruct(out Nickelony.CodeKit.Documents.DocumentKey DocumentKey, out string! DocumentId, out string! DisplayPath, out long Version, out long PersistedVersion, out bool IsDirty, out Nickelony.CodeKit.Text.ITextSnapshot! Text, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, out Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
+Nickelony.CodeKit.Documents.DocumentSnapshot.Deconstruct(out Nickelony.CodeKit.Documents.DocumentKey DocumentKey, out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string! DisplayPath, out long Version, out long PersistedVersion, out bool IsDirty, out Nickelony.CodeKit.Text.ITextSnapshot! Text, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, out Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot.DisplayPath.get -> string!
 Nickelony.CodeKit.Documents.DocumentSnapshot.DisplayPath.init -> void
-Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentId.get -> string!
-Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentId.init -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentKey.get -> Nickelony.CodeKit.Documents.DocumentKey
 Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentKey.init -> void
-Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentSnapshot(Nickelony.CodeKit.Documents.DocumentKey DocumentKey, string! DocumentId, string! DisplayPath, long Version, long PersistedVersion, bool IsDirty, Nickelony.CodeKit.Text.ITextSnapshot! Text, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
+Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentSnapshot(Nickelony.CodeKit.Documents.DocumentKey DocumentKey, Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string! DisplayPath, long Version, long PersistedVersion, bool IsDirty, Nickelony.CodeKit.Text.ITextSnapshot! Text, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat FileFormat, Nickelony.CodeKit.Documents.FileSystem.FileStamp OnDiskStamp) -> void
+Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.DocumentSnapshot.DocumentUri.init -> void
 Nickelony.CodeKit.Documents.DocumentSnapshot.Equals(Nickelony.CodeKit.Documents.DocumentSnapshot? other) -> bool
 Nickelony.CodeKit.Documents.DocumentSnapshot.ExistsOnDisk.get -> bool
 Nickelony.CodeKit.Documents.DocumentSnapshot.FileFormat.get -> Nickelony.CodeKit.Documents.FileSystem.TextFileFormat
@@ -454,13 +454,13 @@ Nickelony.CodeKit.Documents.DocumentStore.RenameDirectoryAsync(Nickelony.CodeKit
 Nickelony.CodeKit.Documents.DocumentStore.Replace(Nickelony.CodeKit.Documents.DocumentReplaceRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.DocumentStore.ResolveExternalConflictAsync(Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentConflictResolutionResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.SaveAsAsync(Nickelony.CodeKit.Documents.DocumentSaveAsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentSaveAsResult!>!
-Nickelony.CodeKit.Documents.DocumentStore.TryGetSnapshot(string? filePath, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
+Nickelony.CodeKit.Documents.DocumentStore.TryGetSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.DocumentStoreOptions
 Nickelony.CodeKit.Documents.DocumentStoreOptions.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
+Nickelony.CodeKit.Documents.DocumentStoreOptions.DocumentIdentity.get -> Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy!
+Nickelony.CodeKit.Documents.DocumentStoreOptions.DocumentIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentStoreOptions.DocumentStoreOptions() -> void
 Nickelony.CodeKit.Documents.DocumentStoreOptions.Equals(Nickelony.CodeKit.Documents.DocumentStoreOptions? other) -> bool
-Nickelony.CodeKit.Documents.DocumentStoreOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
-Nickelony.CodeKit.Documents.DocumentStoreOptions.PathComparison.init -> void
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.<Clone>$() -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure!
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.Code.get -> string!
@@ -586,7 +586,7 @@ Nickelony.CodeKit.Documents.IDocumentReader
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshotsUnderDirectory(string? directoryPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.Options.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
-Nickelony.CodeKit.Documents.IDocumentReader.TryGetSnapshot(string? filePath, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
+Nickelony.CodeKit.Documents.IDocumentReader.TryGetSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.IDocumentStore
 Nickelony.CodeKit.Documents.IDocumentStore.CommitAsync(Nickelony.CodeKit.Documents.DocumentCommitRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentCommitResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.DeleteAsync(Nickelony.CodeKit.Documents.DocumentDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDeleteResult!>!
@@ -638,9 +638,9 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.BeforeContent.
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.BeforeContent.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.BeforeFileFormat.get -> Nickelony.CodeKit.Documents.FileSystem.TextFileFormat?
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.BeforeFileFormat.init -> void
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentId.get -> string!
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentId.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentReplacementChange() -> void
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentUri.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.Equals(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? other) -> bool
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges.DocumentChanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange!>!
@@ -654,14 +654,14 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.PartiallyAppl
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.ValidationFailed = 1 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.ChangedDocumentIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.ChangedDocumentUris.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Changes.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Outcome.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.PreparedOperationCount.get -> int
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.TargetResults.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>!
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.UnknownDocumentIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.UnknownDocumentUris.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.<Clone>$() -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.AfterContent.get -> string!
@@ -685,9 +685,9 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.<Clone>$() -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.ActualVersion.get -> long?
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.ActualVersion.init -> void
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.DocumentId.get -> string!
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.DocumentId.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.DocumentReplacementTargetResult() -> void
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.DocumentUri.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.Equals(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult? other) -> bool
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.ExpectedVersion.get -> long
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.ExpectedVersion.init -> void
@@ -903,7 +903,7 @@ static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.operato
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.operator ==(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? right) -> bool
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Canceled(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? failure = null, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Completed(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges! changes, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
-static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.PartiallyApplied(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, System.Collections.Generic.IReadOnlyList<string!>! unknownDocumentIds, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure! failure, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges! changes, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
+static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.PartiallyApplied(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>! unknownDocumentUris, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure! failure, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges! changes, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.ValidationFailed(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>! issues, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? failure = null, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.operator !=(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? right) -> bool
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.operator ==(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? right) -> bool

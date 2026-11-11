@@ -28,12 +28,12 @@ public sealed class DocumentStoreRoundTripTests
 		Assert.IsTrue(opened.FileFormat.HasBom);
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentId, opened.Version), "two", opened.FileFormat)
+			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "two", opened.FileFormat)
 		);
 
 		DocumentCommitResult committed = await store.CommitAsync(
 			new DocumentCommitRequest(
-				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentId, edited.Snapshot.Version),
+				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
 
@@ -87,14 +87,14 @@ public sealed class DocumentStoreRoundTripTests
 
 		string movedFirstId = Path.Combine(destinationDirectory, "one.lua");
 
-		Assert.IsFalse(store.TryGetSnapshot(firstPath, out _));
-		Assert.IsTrue(store.TryGetSnapshot(movedFirstId, out DocumentSnapshot? movedFirst));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(firstPath), out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(movedFirstId), out DocumentSnapshot? movedFirst));
 		Assert.AreEqual(first.DocumentKey, movedFirst!.DocumentKey);
 		Assert.AreEqual(first.Content, movedFirst.Content);
 
 		string movedSecondId = Path.Combine(destinationDirectory, "two.lua");
 
-		Assert.IsTrue(store.TryGetSnapshot(movedSecondId, out DocumentSnapshot? movedSecond));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(movedSecondId), out DocumentSnapshot? movedSecond));
 		Assert.AreEqual(second.DocumentKey, movedSecond!.DocumentKey);
 	}
 

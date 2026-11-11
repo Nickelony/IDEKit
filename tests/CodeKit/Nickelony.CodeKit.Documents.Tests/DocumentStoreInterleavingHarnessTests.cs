@@ -85,7 +85,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 		}
 
 		DocumentSnapshot target = tracked[random.Next(tracked.Count)];
-		var identity = new DocumentRequestIdentity(target.DocumentKey, target.DocumentId, target.Version);
+		var identity = new DocumentRequestIdentity(target.DocumentKey, target.DocumentUri, target.Version);
 
 		switch (action)
 		{
@@ -160,14 +160,14 @@ public sealed class DocumentStoreInterleavingHarnessTests
 		{
 			// An identity is tracked once and stays under the directory it was found in, and the lookup
 			// returns the same document the listing describes.
-			Assert.IsTrue(identities.Add(snapshot.DocumentId), $"'{snapshot.DocumentId}' is listed twice.");
+			Assert.IsTrue(identities.Add(snapshot.DocumentUri.LocalPath!), $"'{snapshot.DocumentUri}' is listed twice.");
 
 			Assert.IsTrue(
-				snapshot.DocumentId.StartsWith(root, StringComparison.Ordinal),
-				$"'{snapshot.DocumentId}' is listed under '{root}' but is not inside it."
+				snapshot.DocumentUri.LocalPath!.StartsWith(root, StringComparison.Ordinal),
+				$"'{snapshot.DocumentUri}' is listed under '{root}' but is not inside it."
 			);
 
-			Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? tracked));
+			Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? tracked));
 			Assert.AreEqual(snapshot.DocumentKey, tracked!.DocumentKey);
 			Assert.AreEqual(snapshot.Version, tracked.Version);
 			Assert.AreEqual(snapshot.PersistedVersion, tracked.PersistedVersion);
@@ -187,20 +187,20 @@ public sealed class DocumentStoreInterleavingHarnessTests
 			return false;
 
 		Assert.IsTrue(
-			File.Exists(snapshot.DocumentId),
-			$"The store reports '{snapshot.DocumentId}' as persisted but no file exists (step {step}, seed {seed})."
+			File.Exists(snapshot.DocumentUri.LocalPath!),
+			$"The store reports '{snapshot.DocumentUri}' as persisted but no file exists (step {step}, seed {seed})."
 		);
 
 		// The file is read by a second store that shares no state with the one under test, which is what
 		// makes the claim independent of the store's bookkeeping.
 		await using var reader = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentOpenResult reopened = await reader.OpenAsync(snapshot.DocumentId, s_openOptions);
+		DocumentOpenResult reopened = await reader.OpenAsync(snapshot.DocumentUri.LocalPath!, s_openOptions);
 
 		Assert.AreEqual(
 			DocumentOpenOutcome.Opened,
 			reopened.Outcome,
-			$"The persisted file of '{snapshot.DocumentId}' could not be opened (step {step}, seed {seed})."
+			$"The persisted file of '{snapshot.DocumentUri}' could not be opened (step {step}, seed {seed})."
 		);
 
 		Assert.AreEqual(snapshot.Content, reopened.Snapshot!.Content, $"Content mismatch at step {step}, seed {seed}.");

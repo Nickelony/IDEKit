@@ -33,7 +33,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/one.txt", @"documents/scripts/two.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, Script("one.txt"), Script("two.txt"));
 
 		Assert.AreSame(starter, hookThreads[0]);
 		AssertRanAfter(hookThreads[1], starter, earlierHookIsAsynchronous);
@@ -68,7 +68,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/conflict.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, Script("conflict.txt"));
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}
@@ -102,7 +102,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/conflict.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, Script("conflict.txt"));
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}
@@ -134,7 +134,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/failed.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, Script("failed.txt"));
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}

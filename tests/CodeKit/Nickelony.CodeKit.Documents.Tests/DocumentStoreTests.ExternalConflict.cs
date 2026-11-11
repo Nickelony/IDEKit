@@ -17,7 +17,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp externalStamp = new(Exists: true, Length: 3, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "disk");
@@ -26,7 +26,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				externalStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -52,7 +52,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp externalStamp = new(Exists: true, Length: 6, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "external");
@@ -62,7 +62,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				externalStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -88,14 +88,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Missing));
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				FileStamp.Missing,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -121,7 +121,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp committedStamp = new(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(2), ContentHash: "committed");
@@ -130,7 +130,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				FileStamp.Missing,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -155,14 +155,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.Directory));
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				FileStamp.Missing,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -187,7 +187,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp diskStamp = new(Exists: true, Length: 3, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "disk");
@@ -202,7 +202,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				diskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -226,7 +226,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp observedStamp = new(Exists: true, Length: 3, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "observed");
@@ -236,7 +236,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				observedStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -265,11 +265,11 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -280,7 +280,7 @@ public sealed partial class DocumentStoreTests
 		// delete is removing.
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -311,7 +311,7 @@ public sealed partial class DocumentStoreTests
 		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() =>
 			store.ResolveExternalConflictAsync(
 				new DocumentConflictResolutionRequest(
-					new(initial.DocumentKey, initial.DocumentId, initial.Version),
+					new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 					initial.OnDiskStamp,
 					(DocumentConflictResolutionMode)42
 				),
@@ -330,7 +330,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		var pendingRead = new TaskCompletionSource<FileReadResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -338,7 +338,7 @@ public sealed partial class DocumentStoreTests
 
 		Task<DocumentConflictResolutionResult> resolutionTask = store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -349,7 +349,7 @@ public sealed partial class DocumentStoreTests
 		await fileSystem.Reads.WhenReachedAsync(2);
 
 		DocumentMutationResult laterEdit = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version), "later logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot.Version), "later logical", initial.FileFormat)
 		);
 
 		pendingRead.SetResult(FileReadResult.FromContent("disk", s_defaultFormat, initial.OnDiskStamp));
@@ -374,7 +374,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp observedStamp = new(Exists: true, Length: 8, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "external");
@@ -382,7 +382,7 @@ public sealed partial class DocumentStoreTests
 		// The conditional replacement validates the observed stamp itself, so no capture is enqueued.
 		Task<DocumentConflictResolutionResult> resolutionTask = store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				observedStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -393,7 +393,7 @@ public sealed partial class DocumentStoreTests
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
 		DocumentMutationResult laterEdit = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version), "later logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot.Version), "later logical", initial.FileFormat)
 		);
 
 		pendingReplacement.SetResult(
@@ -421,7 +421,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp observedStamp = new(Exists: true, Length: 6, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "observed");
@@ -434,7 +434,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				observedStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -461,7 +461,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, TestPath("other.lua"), initial.Version),
+				new(initial.DocumentKey, TestDocumentUris.Of(TestPath("other.lua")), initial.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -484,7 +484,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version),
+				new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -510,7 +510,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -520,7 +520,7 @@ public sealed partial class DocumentStoreTests
 		// instead of racing the removal.
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -548,7 +548,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp observedStamp = new(Exists: true, Length: 8, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "external");
@@ -559,7 +559,7 @@ public sealed partial class DocumentStoreTests
 		// the caller can retry once the file system recovers.
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				observedStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -584,7 +584,7 @@ public sealed partial class DocumentStoreTests
 		TextFileFormat windows1252Format = new(TextEncoding.Windows1252, false, LineTerminatorStyle.None);
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "\u2603", windows1252Format)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "\u2603", windows1252Format)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
@@ -593,7 +593,7 @@ public sealed partial class DocumentStoreTests
 		// reports a write failure classified as an encoding problem and keeps the content dirty.
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -616,7 +616,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		// The replacement completes but reports no resulting stamp, and the re-capture fails: whether the
@@ -628,7 +628,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -653,7 +653,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		var pendingRead = new TaskCompletionSource<FileReadResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -663,7 +663,7 @@ public sealed partial class DocumentStoreTests
 
 		Task<DocumentConflictResolutionResult> resolutionTask = store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -690,14 +690,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		// The request carries the pre-edit version; the stale expectation is rejected by the
 		// operation preamble before any conflict work starts.
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -724,14 +724,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		using var cancellation = new CancellationTokenSource();
 
 		Task<DocumentConflictResolutionResult> resolutionTask = store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithLogical
 			),
@@ -762,7 +762,7 @@ public sealed partial class DocumentStoreTests
 		// path, so the host sees one permission vocabulary across read and write operations.
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),
@@ -772,7 +772,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ReadFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -785,7 +785,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), utf16Options, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(
-			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
 		FileStamp externalStamp = new(Exists: true, Length: 4, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "disk");
@@ -795,7 +795,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
+				new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
 				externalStamp,
 				DocumentConflictResolutionMode.ResolveWithDisk
 			),

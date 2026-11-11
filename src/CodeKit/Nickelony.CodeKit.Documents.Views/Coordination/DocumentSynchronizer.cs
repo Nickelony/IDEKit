@@ -1,14 +1,15 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Mirrors the documents that have an attached view to a synchronization target, such as a language server.</summary>
 /// <remarks>
 /// <para>
-/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes, saves when a commit
+/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its URI changes, saves when a commit
 /// writes its text to the file, and closes when its last view detaches or a delete or a stop closes it. The target therefore holds
-/// one copy however many views show the document. A rename from an included id to an excluded one closes the document,
+/// one copy however many views show the document. A rename from an included URI to an excluded one closes the document,
 /// and the reverse opens it. Each open, update and rename passes the store version of the text, so an edit the target answers with names the version
 /// <see cref="WorkspaceEditApplier"/> compares.
 /// </para>
@@ -21,21 +22,21 @@ public sealed class DocumentSynchronizer : IDisposable
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly IDocumentSynchronizationTarget _target;
-	private readonly Func<string, bool>? _includes;
+	private readonly Func<DocumentUri, bool>? _includes;
 
 	// The document key survives a rename, so a late change of a renamed document still finds the copy it belongs to.
-	private readonly Dictionary<DocumentKey, (string DocumentId, long Version)> _opened = [];
+	private readonly Dictionary<DocumentKey, (DocumentUri DocumentUri, long Version)> _opened = [];
 
 	private bool _isDisposed;
 
 	/// <param name="coordinator">The coordinator whose attached documents the target mirrors.</param>
 	/// <param name="target">The target that receives the documents.</param>
-	/// <param name="includes">Decides by document id whether the target takes a document, or <see langword="null"/> to take every document.</param>
+	/// <param name="includes">Decides by document URI whether the target takes a document, or <see langword="null"/> to take every document.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The documents that already have an attached view open on the target before the constructor returns.
 	/// </remarks>
-	public DocumentSynchronizer(IDocumentViewCoordinator coordinator, IDocumentSynchronizationTarget target, Func<string, bool>? includes = null)
+	public DocumentSynchronizer(IDocumentViewCoordinator coordinator, IDocumentSynchronizationTarget target, Func<DocumentUri, bool>? includes = null)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 		ArgumentNullException.ThrowIfNull(target);
@@ -46,7 +47,7 @@ public sealed class DocumentSynchronizer : IDisposable
 
 		coordinator.AttachedDocumentChanged += HandleAttachedDocumentChanged;
 
-		// The coordinator's own snapshots carry the document keys, so an id that a rename vacated and an open reused cannot open the wrong document. An
+		// The coordinator's own snapshots carry the document keys, so a URI that a rename vacated and an open reused cannot open the wrong document. An
 		// open the coordinator has not raised yet finds its document open already, and a change it has not raised yet is no newer than the snapshot.
 		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
 			Open(snapshot);
@@ -61,8 +62,8 @@ public sealed class DocumentSynchronizer : IDisposable
 		_isDisposed = true;
 		_coordinator.AttachedDocumentChanged -= HandleAttachedDocumentChanged;
 
-		foreach ((string documentId, _) in _opened.Values)
-			_target.CloseDocument(StoreDocumentUri.FromDocumentId(documentId));
+		foreach ((DocumentUri documentUri, _) in _opened.Values)
+			_target.CloseDocument(documentUri);
 
 		_opened.Clear();
 	}
@@ -96,37 +97,37 @@ public sealed class DocumentSynchronizer : IDisposable
 		}
 	}
 
-	private bool Includes(string documentId) => _includes?.Invoke(documentId) ?? true;
+	private bool Includes(DocumentUri documentUri) => _includes?.Invoke(documentUri) ?? true;
 
 	private void Open(DocumentSnapshot snapshot)
 	{
-		if (_opened.ContainsKey(snapshot.DocumentKey) || !Includes(snapshot.DocumentId))
+		if (_opened.ContainsKey(snapshot.DocumentKey) || !Includes(snapshot.DocumentUri))
 			return;
 
-		_target.OpenDocument(StoreDocumentUri.FromDocumentId(snapshot.DocumentId), snapshot.Content, snapshot.Version);
-		_opened.Add(snapshot.DocumentKey, (snapshot.DocumentId, snapshot.Version));
+		_target.OpenDocument(snapshot.DocumentUri, snapshot.Content, snapshot.Version);
+		_opened.Add(snapshot.DocumentKey, (snapshot.DocumentUri, snapshot.Version));
 	}
 
 	// A change no newer than the text the target holds arrived after the constructor read a newer snapshot, so it is skipped.
 	private void Update(DocumentSnapshot snapshot)
 	{
-		if (!_opened.TryGetValue(snapshot.DocumentKey, out (string DocumentId, long Version) opened) || snapshot.Version <= opened.Version)
+		if (!_opened.TryGetValue(snapshot.DocumentKey, out (DocumentUri DocumentUri, long Version) opened) || snapshot.Version <= opened.Version)
 			return;
 
-		_target.UpdateDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId), snapshot.Content, snapshot.Version);
-		_opened[snapshot.DocumentKey] = (opened.DocumentId, snapshot.Version);
+		_target.UpdateDocument(opened.DocumentUri, snapshot.Content, snapshot.Version);
+		_opened[snapshot.DocumentKey] = (opened.DocumentUri, snapshot.Version);
 	}
 
 	// The content change that announced the saved text came before the save, so the target holds that text.
 	private void Save(DocumentSnapshot snapshot)
 	{
-		if (_opened.TryGetValue(snapshot.DocumentKey, out (string DocumentId, long Version) opened))
-			_target.SaveDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId));
+		if (_opened.TryGetValue(snapshot.DocumentKey, out (DocumentUri DocumentUri, long Version) opened))
+			_target.SaveDocument(opened.DocumentUri);
 	}
 
 	private void Rename(DocumentSnapshot snapshot)
 	{
-		if (!_opened.TryGetValue(snapshot.DocumentKey, out (string DocumentId, long Version) opened))
+		if (!_opened.TryGetValue(snapshot.DocumentKey, out (DocumentUri DocumentUri, long Version) opened))
 		{
 			Open(snapshot);
 			return;
@@ -135,27 +136,27 @@ public sealed class DocumentSynchronizer : IDisposable
 		if (snapshot.Version <= opened.Version)
 			return;
 
-		if (Includes(snapshot.DocumentId))
+		if (Includes(snapshot.DocumentUri))
 		{
 			_target.RenameDocument(
-				oldDocumentUri: StoreDocumentUri.FromDocumentId(opened.DocumentId),
-				newDocumentUri: StoreDocumentUri.FromDocumentId(snapshot.DocumentId),
+				oldDocumentUri: opened.DocumentUri,
+				newDocumentUri: snapshot.DocumentUri,
 				documentText: snapshot.Content,
 				documentVersion: snapshot.Version
 			);
 
-			_opened[snapshot.DocumentKey] = (snapshot.DocumentId, snapshot.Version);
+			_opened[snapshot.DocumentKey] = (snapshot.DocumentUri, snapshot.Version);
 		}
 		else
 		{
 			_opened.Remove(snapshot.DocumentKey);
-			_target.CloseDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId));
+			_target.CloseDocument(opened.DocumentUri);
 		}
 	}
 
 	private void Close(DocumentKey documentKey)
 	{
-		if (_opened.Remove(documentKey, out (string DocumentId, long Version) opened))
-			_target.CloseDocument(StoreDocumentUri.FromDocumentId(opened.DocumentId));
+		if (_opened.Remove(documentKey, out (DocumentUri DocumentUri, long Version) opened))
+			_target.CloseDocument(opened.DocumentUri);
 	}
 }

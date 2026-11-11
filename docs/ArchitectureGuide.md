@@ -108,8 +108,8 @@ a higher one does:
 - A `Toolkit.KeyBindings` adapter references the key-binding package only, so key handling works in any
   application.
 - The quick-pick packages reference `Toolkit` packages only, and `Nickelony.Toolkit.QuickPick` takes
-  `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.AsyncCoordination` alone, so a command palette works in
-  any application with no editor and no `CodeKit` package.
+  `Nickelony.Toolkit.FuzzyMatching`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths` alone, so a
+  command palette works in any application with no editor and no `CodeKit` package.
 - A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination, the
   local-path rules or the LSP message types, references nothing.
 - The language-server client takes the protocol package, the async coordination, the local-path rules and the

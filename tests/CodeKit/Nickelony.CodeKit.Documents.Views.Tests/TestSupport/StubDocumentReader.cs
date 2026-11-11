@@ -9,14 +9,16 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 /// </summary>
 internal sealed class StubDocumentReader : IDocumentReader
 {
-	internal Dictionary<string, DocumentSnapshot> Snapshots { get; } = new(StringComparer.Ordinal);
+	internal Dictionary<DocumentUri, DocumentSnapshot> Snapshots { get; }
 
-	public DocumentStoreOptions Options { get; } = new() { PathComparison = LocalPathComparisonPolicy.CaseSensitive };
+	public DocumentStoreOptions Options { get; } = new() { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } };
 
-	public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
+	public StubDocumentReader() => Snapshots = new Dictionary<DocumentUri, DocumentSnapshot>(Options.DocumentIdentity.Comparer);
+
+	public bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 	{
 		snapshot = null;
-		return filePath is not null && Snapshots.TryGetValue(filePath, out snapshot);
+		return documentUri is not null && Snapshots.TryGetValue(documentUri, out snapshot);
 	}
 
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => [.. Snapshots.Values];

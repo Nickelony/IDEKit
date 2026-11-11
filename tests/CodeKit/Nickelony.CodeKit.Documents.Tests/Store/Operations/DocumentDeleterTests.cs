@@ -27,7 +27,7 @@ public sealed class DocumentDeleterTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.Outcome);
-		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(PathOf("a.txt"), out _)));
+		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("a.txt")), out _)));
 		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
 		Assert.IsEmpty(host.Stop());
 	}
@@ -45,7 +45,7 @@ public sealed class DocumentDeleterTests
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDeleteOutcome.ExternalFileConflict, result.Outcome);
-		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(PathOf("a.txt"), out _)));
+		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(TestDocumentUris.Of(PathOf("a.txt")), out _)));
 		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 	}

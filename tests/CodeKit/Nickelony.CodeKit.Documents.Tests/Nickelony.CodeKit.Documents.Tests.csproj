@@ -18,6 +18,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\TestSupport\TestSnapshots.cs" Link="TestSupport\TestSnapshots.cs" />
+		<Compile Include="..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />
 		<Compile Include="..\TestSupport\RecordingSoakLog.cs" Link="TestSupport\RecordingSoakLog.cs" />
 		<Compile Include="..\TestSupport\TestSoak.cs" Link="TestSupport\TestSoak.cs" />
 		<Compile Include="..\TestSupport\TestThreads.cs" Link="TestSupport\TestThreads.cs" />

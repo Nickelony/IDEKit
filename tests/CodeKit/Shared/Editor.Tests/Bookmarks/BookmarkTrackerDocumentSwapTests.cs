@@ -58,7 +58,7 @@ public sealed class BookmarkTrackerDocumentSwapTests
 		// The bookmarks mark lines of the old document, so they do not carry over to the new one.
 		Assert.IsEmpty(tracker.GetMarkedLineNumbers());
 		Assert.IsFalse(tracker.IsBoundToCurrentDocument);
-		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(new BookmarkSidecarStore(".bookmarks"), "unused"));
+		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.SaveTo(new BookmarkSidecarStore(".bookmarks"), TestDocumentUris.Of("unused")));
 		Assert.AreEqual(0, changedCount);
 
 		tracker.RestoreBookmarks([3]);

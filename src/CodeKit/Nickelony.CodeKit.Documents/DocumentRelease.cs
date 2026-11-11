@@ -1,7 +1,7 @@
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests that the store stop tracking a document.</summary>
-/// <param name="Identity">The document instance, id, and version expected by the caller.</param>
+/// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <remarks>
 /// The release drops the document and its text from memory and writes nothing to disk. The store releases only a document without unsaved changes,
 /// so the caller commits or discards them first.
@@ -41,7 +41,7 @@ public enum DocumentReleaseOutcome
 
 /// <summary>Contains the outcome of releasing a document.</summary>
 /// <param name="Outcome">The release outcome.</param>
-/// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
+/// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">
 /// The current tracked state; for a released document, the state immediately before removal. <see langword="null"/> when the document was not found.
 /// </param>

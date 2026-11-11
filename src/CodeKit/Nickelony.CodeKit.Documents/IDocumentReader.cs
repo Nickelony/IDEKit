@@ -1,24 +1,25 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Provides read access to tracked documents.</summary>
 /// <remarks>
 /// Consumers that only inspect document state can depend on this interface instead of the full <see cref="IDocumentStore"/>.
-/// Snapshot lookups are point-in-time and do not wait for in-flight operations. A <see langword="null"/>, blank, or unnormalizable path
-/// is invalid input, which a lookup reports as not tracked instead of throwing.
+/// Snapshot lookups are point-in-time and do not wait for in-flight operations. A <see langword="null"/> URI, and a blank
+/// or unnormalizable directory path, is invalid input, which a lookup reports as not tracked instead of throwing.
 /// </remarks>
 public interface IDocumentReader
 {
 	/// <summary>The document store options the document identities are resolved with.</summary>
 	/// <remarks>
-	/// Consumers that track the same documents, such as a reload coordinator, should use this value so a customized path comparison cannot drift
+	/// Consumers that track the same documents, such as a reload coordinator, should use this value so a customized identity policy cannot drift
 	/// between the store and its consumers.
 	/// </remarks>
 	DocumentStoreOptions Options { get; }
 
 	/// <summary>The snapshots of every tracked document, whatever its directory or volume.</summary>
-	/// <returns>The tracked snapshots ordered by normalized document id; otherwise, an empty list.</returns>
+	/// <returns>The tracked snapshots ordered by URI under the identity policy; otherwise, an empty list.</returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The list is a point-in-time copy, so a document that opens or closes afterwards is not in it. A host that sweeps the documents no view shows,
@@ -30,18 +31,20 @@ public interface IDocumentReader
 	/// <param name="directoryPath">
 	/// The directory path to inspect; a <see langword="null"/>, blank, or unnormalizable path returns an empty list.
 	/// </param>
-	/// <returns>The tracked snapshots at or below the directory ordered by normalized document id; otherwise, an empty list.</returns>
+	/// <returns>The tracked snapshots at or below the directory ordered by URI under the identity policy; otherwise, an empty list.</returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// A document tracked at the exact directory path is included, matching the subtree operations: a directory rename or delete reaches it too.
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath);
 
-	/// <param name="filePath">The path to look up; a <see langword="null"/>, blank, or unnormalizable path reports <see langword="false"/>.</param>
-	/// <param name="snapshot">The current snapshot when the path is tracked; otherwise, <see langword="null"/>.</param>
+	/// <param name="documentUri">
+	/// The URI to look up; a <see langword="null"/> URI, or one the store does not track, reports <see langword="false"/>.
+	/// </param>
+	/// <param name="snapshot">The current snapshot when the URI is tracked; otherwise, <see langword="null"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> and the current snapshot when the path is tracked; otherwise, <see langword="false"/> and <see langword="null"/>.
+	/// <see langword="true"/> and the current snapshot when the URI is tracked; otherwise, <see langword="false"/> and <see langword="null"/>.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
-	bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot);
+	bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot);
 }

@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -79,7 +80,7 @@ public sealed class WorkspaceEditPlannerTests
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(edit, store);
 
 		Assert.IsTrue(plan.Succeeded);
-		Assert.AreSequenceEqual([first, second], plan.Targets.Select(target => target.Identity.DocumentId));
+		Assert.AreSequenceEqual([first, second], plan.Targets.Select(target => target.Identity.DocumentUri.LocalPath));
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", plan.Targets[0].AfterContent);
 		Assert.AreEqual("return renamed", plan.Targets[1].AfterContent);
 
@@ -89,8 +90,8 @@ public sealed class WorkspaceEditPlannerTests
 		).ApplyAsync(plan.Targets, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(first, out DocumentSnapshot? firstSnapshot));
-		Assert.IsTrue(store.TryGetSnapshot(second, out DocumentSnapshot? secondSnapshot));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(first), out DocumentSnapshot? firstSnapshot));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(second), out DocumentSnapshot? secondSnapshot));
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", firstSnapshot?.Content);
 		Assert.AreEqual("return renamed", secondSnapshot?.Content);
 	}
@@ -109,11 +110,11 @@ public sealed class WorkspaceEditPlannerTests
 			store
 		);
 
-		Assert.IsTrue(store.TryGetSnapshot(first, out DocumentSnapshot? current));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(first), out DocumentSnapshot? current));
 
 		DocumentMutationResult typed = store.Replace(
 			new DocumentReplaceRequest(
-				new DocumentRequestIdentity(current!.DocumentKey, current.DocumentId, current.Version),
+				new DocumentRequestIdentity(current!.DocumentKey, current.DocumentUri, current.Version),
 				"typed meanwhile",
 				current.FileFormat
 			)
@@ -152,9 +153,9 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlanIssue issue = Assert.ContainsSingle(plan.Issues);
 
-		Assert.AreEqual(untracked, issue.DocumentId);
+		Assert.AreEqual(untracked, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentNotTracked, issue.Kind);
-		Assert.AreEqual(first, Assert.ContainsSingle(plan.Targets).Identity.DocumentId);
+		Assert.AreEqual(first, Assert.ContainsSingle(plan.Targets).Identity.DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -254,8 +255,8 @@ public sealed class WorkspaceEditPlannerTests
 		string first = documents.First;
 		string second = documents.Second;
 
-		Assert.IsTrue(store.TryGetSnapshot(first, out DocumentSnapshot? firstSnapshot));
-		var preparationIssue = new WorkspaceEditPlanIssue(second, WorkspaceEditPlanIssueKind.PendingEditsNotPublished);
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(first), out DocumentSnapshot? firstSnapshot));
+		var preparationIssue = new WorkspaceEditPlanIssue(TestDocumentUris.Of(second), WorkspaceEditPlanIssueKind.PendingEditsNotPublished);
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
 			edit: new WorkspaceEdit([
@@ -264,8 +265,8 @@ public sealed class WorkspaceEditPlannerTests
 			]),
 
 			documents: store,
-			preparationIssues: new Dictionary<string, WorkspaceEditPlanIssue> { [second] = preparationIssue },
-			publishedVersions: new Dictionary<string, long> { [first] = firstSnapshot.Version - 1 }
+			preparationIssues: new Dictionary<DocumentUri, WorkspaceEditPlanIssue> { [TestDocumentUris.Of(second)] = preparationIssue },
+			publishedVersions: new Dictionary<DocumentUri, long> { [TestDocumentUris.Of(first)] = firstSnapshot.Version - 1 }
 		);
 
 		Assert.IsEmpty(plan.Targets);

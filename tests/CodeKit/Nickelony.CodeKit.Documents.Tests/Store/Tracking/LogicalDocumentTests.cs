@@ -10,6 +10,9 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class LogicalDocumentTests
 {
+	private static readonly string s_documentPath = Path.Combine(Path.GetTempPath(), "logical-document-tests", "doc.lua");
+	private static readonly string s_movedPath = Path.Combine(Path.GetTempPath(), "logical-document-tests", "moved.lua");
+
 	private static readonly FileStamp s_stampA = StoreCollaboratorsTestHost.StampOf("a");
 	private static readonly FileStamp s_stampB = StoreCollaboratorsTestHost.StampOf("b");
 	private static readonly FileStamp s_stampC = StoreCollaboratorsTestHost.StampOf("c");
@@ -23,8 +26,8 @@ public sealed class LogicalDocumentTests
 			Document = new LogicalDocument(
 				SyncRoot,
 				documentKey: new DocumentKey(Guid.NewGuid()),
-				documentId: "doc",
-				displayPath: "doc",
+				documentUri: TestDocumentUris.Of(s_documentPath),
+				displayPath: s_documentPath,
 				content: "content",
 				fileFormat: TestSnapshots.FileFormat,
 				onDiskStamp: s_stampA,
@@ -215,11 +218,11 @@ public sealed class LogicalDocumentTests
 		host.Locked(document => document.ReplaceContent("changed", TestSnapshots.FileFormat));
 		DocumentKey key = host.Document.DocumentKey;
 
-		host.Locked(document => document.Retarget("moved", "moved path", s_stampB));
+		host.Locked(document => document.Retarget(TestDocumentUris.Of(s_movedPath), "moved path", s_stampB));
 
 		LogicalDocument document = host.Document;
 
-		Assert.AreEqual("moved", document.DocumentId);
+		Assert.AreEqual(s_movedPath, document.DocumentUri.LocalPath);
 		Assert.AreEqual("moved path", document.DisplayPath);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.AreEqual(2, document.Version);
@@ -263,7 +266,7 @@ public sealed class LogicalDocumentTests
 				() => document.InstallBaseline(content: "written", fileFormat: s_crlf, version: 0, onDiskStamp: s_stampB)
 			),
 
-			(nameof(LogicalDocument.Retarget), () => document.Retarget("moved", "moved", s_stampB)),
+			(nameof(LogicalDocument.Retarget), () => document.Retarget(TestDocumentUris.Of(s_movedPath), "moved", s_stampB)),
 			(nameof(LogicalDocument.ObserveOnDiskStamp), () => document.ObserveOnDiskStamp(s_stampB)),
 			(nameof(LogicalDocument.RestrictNoBomEncodings), () => document.RestrictNoBomEncodings(TextEncoding.Utf16LittleEndian)),
 		};
@@ -272,7 +275,7 @@ public sealed class LogicalDocumentTests
 		{
 			Assert.ThrowsExactly<InvalidOperationException>(run, $"{name} must require the store lock.");
 
-			Assert.AreEqual("doc", document.DocumentId, name);
+			Assert.AreSame(TestDocumentUris.Of(s_documentPath), document.DocumentUri, name);
 			Assert.AreEqual("content", document.Content, name);
 			Assert.AreEqual("content", document.PersistedContent, name);
 			Assert.AreEqual(TestSnapshots.FileFormat, document.FileFormat, name);
@@ -335,7 +338,7 @@ public sealed class LogicalDocumentTests
 					break;
 
 				case 4:
-					host.Locked(d => d.Retarget($"doc {random.Next(3)}", "path", stamp));
+					host.Locked(d => d.Retarget(TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "logical-document-tests", $"doc {random.Next(3)}.lua")), "path", stamp));
 					break;
 
 				default:

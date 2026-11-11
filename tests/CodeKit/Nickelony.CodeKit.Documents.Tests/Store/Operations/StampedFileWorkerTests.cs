@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class StampedFileWorkerTests
 {
-	private const string DocumentId = "document";
+	private const string FilePath = "document";
 
 	public required TestContext TestContext { get; set; }
 
@@ -31,7 +31,7 @@ public sealed class StampedFileWorkerTests
 		)
 		{
 			return Io.WriteReplacementAsync(
-				DocumentId,
+				FilePath,
 				content,
 				fileFormat: TestSnapshots.FileFormat,
 				expectedStamp: expectedStamp ?? FileStamp.Missing,
@@ -53,7 +53,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnRead = (_, _) => Task.FromResult(file);
 
-		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
+		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(FilePath, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreSame(file, outcome.File);
 		Assert.IsNull(outcome.Failure);
@@ -68,7 +68,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.Directory);
 
-		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
+		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(FilePath, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.IsNull(outcome.File);
 		Assert.AreEqual(DocumentOperationFailureCodes.IsDirectory, outcome.Failure?.Code);
@@ -82,7 +82,7 @@ public sealed class StampedFileWorkerTests
 
 		await cancellation.CancelAsync().ConfigureAwait(false);
 
-		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, cancellation.Token).ConfigureAwait(false);
+		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(FilePath, cancellation.Token).ConfigureAwait(false);
 
 		Assert.IsTrue(outcome.IsCanceled);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
@@ -95,7 +95,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.Lifetime.Cancel();
 
-		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
+		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(FilePath, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.IsTrue(outcome.IsCanceled);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
@@ -116,7 +116,7 @@ public sealed class StampedFileWorkerTests
 			return FileReadResult.Missing;
 		};
 
-		Task<DocumentReadResult> pending = fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None);
+		Task<DocumentReadResult> pending = fixture.Io.ReadDocumentFileAsync(FilePath, CancellationToken.None);
 
 		await started.Task.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
 		fixture.Lifetime.Cancel();
@@ -140,7 +140,7 @@ public sealed class StampedFileWorkerTests
 			return FileReadResult.Missing;
 		};
 
-		Task<DocumentReadResult> pending = fixture.Io.ReadDocumentFileAsync(DocumentId, cancellation.Token);
+		Task<DocumentReadResult> pending = fixture.Io.ReadDocumentFileAsync(FilePath, cancellation.Token);
 
 		await started.Task.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
 		await cancellation.CancelAsync().ConfigureAwait(false);
@@ -156,7 +156,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnRead = (_, _) => throw exception;
 
-		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
+		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(FilePath, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, outcome.Failure?.Code);
 		Assert.AreEqual("denied", outcome.Failure?.Message);
@@ -170,7 +170,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnRead = (_, _) => throw new IOException("broken");
 
-		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
+		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(FilePath, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentOperationFailureCodes.ReadFailed, outcome.Failure?.Code);
 	}
@@ -182,7 +182,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.Lifetime.Dispose();
 
-		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
+		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(FilePath, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentOperationFailureCodes.ReadFailed, outcome.Failure?.Code);
 		Assert.IsInstanceOfType<ObjectDisposedException>(outcome.Failure?.Exception);
@@ -385,7 +385,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnCaptureStamp = (_, _) => Task.FromResult(captured);
 
-		FileStamp resolved = await fixture.Io.ResolveMovedStampAsync(DocumentId, StampOf("expected"), CancellationToken.None).ConfigureAwait(false);
+		FileStamp resolved = await fixture.Io.ResolveMovedStampAsync(FilePath, StampOf("expected"), CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreEqual(captured, resolved);
 	}
@@ -398,11 +398,11 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnCaptureStamp = (_, _) => throw new IOException("unreadable");
 
-		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(DocumentId, expected, CancellationToken.None).ConfigureAwait(false));
+		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(FilePath, expected, CancellationToken.None).ConfigureAwait(false));
 
 		fixture.FileSystem.OnCaptureStamp = (_, _) => throw new OperationCanceledException();
 
-		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(DocumentId, expected, CancellationToken.None).ConfigureAwait(false));
+		Assert.AreEqual(expected, await fixture.Io.ResolveMovedStampAsync(FilePath, expected, CancellationToken.None).ConfigureAwait(false));
 	}
 
 	[TestMethod]
@@ -413,7 +413,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == "first" ? stamps[0] : stamps[1]);
 
-		(string DocumentId, FileStamp Stamp)? changed = await fixture
+		(string FilePath, FileStamp Stamp)? changed = await fixture
 			.Io.FindChangedDescendantStampAsync(["first", "second"], stamps, CancellationToken.None)
 			.ConfigureAwait(false);
 
@@ -429,7 +429,7 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == "second" ? changedStamp : StampOf("same"));
 
-		(string DocumentId, FileStamp Stamp)? changed = await fixture
+		(string FilePath, FileStamp Stamp)? changed = await fixture
 			.Io.FindChangedDescendantStampAsync(
 				["first", "second", "third"],
 				[StampOf("same"), StampOf("same"), StampOf("other")],
@@ -437,7 +437,7 @@ public sealed class StampedFileWorkerTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual("second", changed?.DocumentId);
+		Assert.AreEqual("second", changed?.FilePath);
 		Assert.AreEqual(changedStamp, changed?.Stamp);
 		Assert.AreSequenceEqual(["Capture:first", "Capture:second"], fixture.FileSystem.Calls);
 	}

@@ -1,11 +1,12 @@
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Captures the authoritative logical and persisted state of a document.</summary>
 /// <param name="DocumentKey">The stable identity of the document instance.</param>
-/// <param name="DocumentId">The normalized path that identifies the document.</param>
+/// <param name="DocumentUri">The <c>file</c> URI that identifies the document, built from its normalized path.</param>
 /// <param name="DisplayPath">The caller-supplied path, retained for display.</param>
 /// <param name="Version">The logical document version.</param>
 /// <param name="PersistedVersion">The logical version whose content and format the persisted baseline represents.</param>
@@ -20,7 +21,7 @@ namespace Nickelony.CodeKit.Documents;
 /// </remarks>
 public sealed record DocumentSnapshot(
 	DocumentKey DocumentKey,
-	string DocumentId,
+	DocumentUri DocumentUri,
 	string DisplayPath,
 	long Version,
 	long PersistedVersion,
@@ -34,7 +35,7 @@ public sealed record DocumentSnapshot(
 	public bool ExistsOnDisk => OnDiskStamp.Exists;
 
 	/// <summary>The identity a request for this version of the document carries, so the store rejects it once the document moved on.</summary>
-	public DocumentRequestIdentity Identity => new(DocumentKey, DocumentId, Version);
+	public DocumentRequestIdentity Identity => new(DocumentKey, DocumentUri, Version);
 
 	/// <summary>The complete logical document content represented by <see cref="Text"/>.</summary>
 	/// <remarks>

@@ -42,7 +42,7 @@ internal sealed class OperationGate
 	/// <param name="preGateCheck">A check that stops the operation before the gate is taken, such as a rename to the document's own path.</param>
 	/// <param name="postGateSetup">Runs under the lock once the gate is held, to publish the operation's reservation.</param>
 	/// <returns>The begun operation, or the outcome and the snapshot of the state that failed validation.</returns>
-	/// <exception cref="ArgumentException">The identity names no document id.</exception>
+	/// <exception cref="ArgumentNullException">The identity names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	/// <remarks>
 	/// A setup that throws releases the gate and completes the document's delete reservation before the exception propagates.
@@ -54,15 +54,16 @@ internal sealed class OperationGate
 		Action<LogicalDocument>? postGateSetup = null
 	)
 	{
-		// A null or blank id must not reach the dictionary lookup, which would throw with the
-		// misleading parameter name "key"; request ids are the normalized id from a snapshot.
-		ArgumentException.ThrowIfNullOrWhiteSpace(identity.DocumentId);
+		// A null URI must not reach the dictionary lookup, which would throw with the
+		// misleading parameter name "key"; request URIs come from a snapshot.
+		if (identity.DocumentUri is null)
+			throw new ArgumentNullException(nameof(identity), "The identity names no document URI.");
 
 		lock (_syncRoot)
 		{
 			_stopGate.ThrowIfStopping(_owner);
 
-			if (!_tracker.TryGetDocument(identity.DocumentId, out LogicalDocument? document))
+			if (!_tracker.TryGetDocument(identity.DocumentUri, out LogicalDocument? document))
 				return OperationBeginResult.NotFound();
 
 			if (document.DocumentKey != identity.DocumentKey)

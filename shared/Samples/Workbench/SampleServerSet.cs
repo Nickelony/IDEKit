@@ -7,6 +7,7 @@ using Nickelony.Lsp.Provider;
 using Nickelony.Lsp.Provider.Abstractions;
 using Nickelony.Lsp.Roslyn;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -281,7 +282,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		if (server is null)
 			return;
 
-		bool IsKind(string path) => SampleFiles.KindOf(path) == kind;
+		bool IsKind(DocumentUri documentUri) => documentUri.LocalPath is { } path && SampleFiles.KindOf(path) == kind;
 
 		_serverMirrors.Add(kind, _documents.SynchronizeServer(server, IsKind));
 		_statusBar.Report($"The {kind} server received {_documents.CountViewedDocuments(IsKind)} open document(s)");

@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -12,11 +13,11 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <see cref="DocumentReplacementOutcome.Canceled"/> when no document changed.
 /// </param>
 /// <param name="ViewSynchronization">
-/// The view synchronization of each document the coordinator replaced or its views blocked, keyed by document id: a blocked document names the views
+/// The view synchronization of each document the coordinator replaced or its views blocked, keyed by document URI: a blocked document names the views
 /// that held edits, and an unsynchronized one names the views that did not follow the replacement.
 /// </param>
 public sealed record WorkspaceEditApplyResult(
 	WorkspaceEditPlan Plan,
 	DocumentReplacementResult? Replacement,
-	IReadOnlyDictionary<string, DocumentViewSynchronizationResult> ViewSynchronization
+	IReadOnlyDictionary<DocumentUri, DocumentViewSynchronizationResult> ViewSynchronization
 );

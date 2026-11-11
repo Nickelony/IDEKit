@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -60,16 +61,16 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Open(opened);
 		view.ThrowOnReplace = true;
 
-		DocumentSnapshot renamed = TestSnapshots.Create(documentId: "renamed.lua", content: "print(2)", version: 1, documentKey: opened.DocumentKey);
+		DocumentSnapshot renamed = TestSnapshots.Create(document: "renamed.lua", content: "print(2)", version: 1, documentKey: opened.DocumentKey);
 
 		DocumentViewIdentityResult acknowledged = view.AcknowledgeIdentity(
-			new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, renamed)
+			new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentUri, renamed)
 		);
 
 		Assert.AreEqual(DocumentViewIdentityOutcome.Failed, acknowledged.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, acknowledged.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(acknowledged.Failure?.Exception);
-		Assert.AreEqual(DocumentId, view.DocumentId);
+		Assert.AreSame(TestDocumentUris.Of(DocumentName), view.DocumentUri);
 	}
 
 	[TestMethod]
@@ -168,8 +169,8 @@ public sealed partial class DocumentTextViewBaseTests
 		await host.Store.DisposeAsync();
 		view.Type("edited");
 
-		_ = await host.Coordinator.PublishPendingEditsAsync(DocumentIdOf(view), TestContext.CancellationToken);
-		_ = await host.Coordinator.PublishPendingEditsAsync(DocumentIdOf(view), TestContext.CancellationToken);
+		_ = await host.Coordinator.PublishPendingEditsAsync(DocumentUriOf(view), TestContext.CancellationToken);
+		_ = await host.Coordinator.PublishPendingEditsAsync(DocumentUriOf(view), TestContext.CancellationToken);
 
 		Assert.HasCount(2, published, "The publication whose apply threw does not hold the next one back.");
 		Assert.IsTrue(view.HasPendingEdits);
@@ -216,7 +217,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Type("edited");
 		rejectsNestedActions = true;
 
-		DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(path, TestContext.CancellationToken);
+		DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(path), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, published.ViewSynchronization.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewApplyFailed, published.ViewSynchronization.Issues.Single().Failure?.Code);
@@ -228,5 +229,6 @@ public sealed partial class DocumentTextViewBaseTests
 		}
 	}
 
-	private static string DocumentIdOf(TestTextView view) => view.DocumentId ?? throw new AssertFailedException("The view has no open document.");
+	private static DocumentUri DocumentUriOf(TestTextView view) =>
+		view.DocumentUri ?? throw new AssertFailedException("The view has no open document.");
 }

@@ -36,8 +36,8 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 - **View** - an open editor pane that implements `IDocumentView`. It owns only the buffer it renders, and it
   reports its relationship to the document through `DocumentKey`, `HasPendingEdits`, and `HasConflict`.
 - **Registration** - the coordinator's record of one view attached to one tracked document, identified by the
-  view's `ViewId`. The coordinator tracks membership with the store's own path-comparison policy
-  (`IDocumentReader.Options`), so the coordinator and the store agree on which paths are the same document.
+  view's `ViewId`. The coordinator tracks membership with the store's own identity policy
+  (`IDocumentReader.Options`), so the coordinator and the store agree on which URIs are the same document.
 - **Attach and detach** - `OpenWithViewAsync` opens the document when it is not tracked yet and attaches the view to
   it, which creates the registration. `DetachView` removes the registration and the event subscription, and it
   does not close the view.
@@ -268,7 +268,7 @@ The coordinator owns no thread or message loop. Every action that touches a view
 
 Members that return a task validate their own arguments before any work is dispatched: a `null` request or view
 throws from the call itself instead of faulting the returned task. A request is otherwise forwarded unchanged, so
-the store's argument errors (an empty document id, an unencodable replacement format, an undefined conflict-resolution
+the store's argument errors (a missing document URI, an unencodable replacement format, an undefined conflict-resolution
 choice) surface as failures of the returned task. `ReplaceAsync` and `DiscardAsync` take a cancellation token like
 the other operations; a token canceled before the store is reached ends the operation with `DocumentMutationOutcome.Canceled`.
 
@@ -312,7 +312,7 @@ Before an operation that must see the text the user sees, such as a save or a re
 each such view raises `ApplyRequested` with its text, and the call completes once the store applied it.
 
 ```csharp
-DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(path);
+DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(DocumentUri.FromLocalPath(path));
 
 // The publication moved the version on, so the commit takes the snapshot the final check read.
 if (published.Snapshot is { } snapshot)
@@ -341,7 +341,7 @@ A view cannot choose the encoding of its publication, so the host changes it thr
 holds pending edits blocks the replacement, so the host publishes first, and a save follows the replacement:
 
 ```csharp
-DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(path);
+DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(DocumentUri.FromLocalPath(path));
 
 if (published.Snapshot is { } snapshot)
 {
@@ -443,11 +443,11 @@ overlap from leaving a view on older text or on a document the store stopped tra
 
 `IDocumentViewCoordinator.Documents` returns the coordinator's own store as an `IDocumentReader`, so a
 consumer that only inspects document state reads snapshots through the coordinator's reader without taking the full
-store. Its `Options` carry the path comparison the coordinator uses to match views to documents; the
+store. Its `Options` carry the identity policy the coordinator uses to match views to documents; the
 [document store guide](DocumentStoreGuide.md#read-side-slice) describes the reader.
 
-`GetAttachedViews` lists the views attached to the document at a path, in the order they attached, for any spelling
-of the path, and `IsViewAttached` tells whether the coordinator tracks a view. Both read the coordinator's records
+`GetAttachedViews` lists the views attached to the document of a `DocumentUri`, in the order they attached, for any spelling
+the identity policy treats as the same document, and `IsViewAttached` tells whether the coordinator tracks a view. Both read the coordinator's records
 and no view member, and they return an empty list and `false` after a stop.
 
 ## Releasing documents
@@ -511,7 +511,7 @@ document. Each `WorkspaceEditPlanIssue` names a document and a `WorkspaceEditPla
 
 | Kind | The document |
 | --- | --- |
-| `DocumentNotTracked` | is not tracked; when the apply tried to open it, `OpenResult` carries the failed open. |
+| `DocumentNotTracked` | is not tracked; when the apply tried to open it, `OpenResult` carries the failed open, and a document that is no `file` URI is never opened, so its issue has no `OpenResult`. |
 | `InvalidRange` | has an edit whose range ends before it starts. |
 | `EditsConflict` | has edits that overlap. |
 | `PendingEditsNotPublished` | has a view that kept edits it could not publish, a conflict or a failed synchronization. |
@@ -556,7 +556,7 @@ coordinator's `AttachedDocumentChanged` event therefore reports documents, not v
 | --- | --- |
 | `Opened` | The first view of the document attaches. |
 | `ContentChanged` | An operation changes the text or the file format of the document, such as a publication, a reload, a discard or a new encoding. |
-| `Renamed` | A rename, a save-as or a directory rename gives the document another id; `OldDocumentId` names the old one, and the snapshot carries the current text, which can be new. |
+| `Renamed` | A rename, a save-as or a directory rename gives the document another URI; `OldDocumentUri` names the old one, and the snapshot carries the current text, which can be new. |
 | `Saved` | A commit, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a commit of a document without unsaved changes writes nothing and raises none, and a save-as raises `Renamed` and no `Saved`. |
 | `Closed` | The last view of the document detaches, or a delete or a stop closes it. |
 
@@ -574,12 +574,12 @@ language-server provider is:
 using var luaMirror = new DocumentSynchronizer(
     coordinator,
     luaServer,
-    includes: documentId => documentId.EndsWith(".lua", StringComparison.OrdinalIgnoreCase));
+    includes: documentUri => documentUri.LocalPath?.EndsWith(".lua", StringComparison.OrdinalIgnoreCase) == true);
 ```
 
 - The target holds one copy of a document however many views show it, so closing one of two views keeps it open.
-- A rename between two included ids renames the document on the target, a rename to an excluded id closes it, and
-  a rename back to an included id opens it.
+- A rename between two included URIs renames the document on the target, a rename to an excluded URI closes it, and
+  a rename back to an included URI opens it.
 - A commit that writes the file calls `SaveDocument` on the target after the update that carries the saved text, and
   a commit of a document without unsaved changes calls nothing. A host that writes a file another way than a commit
   calls `SaveDocument` itself.

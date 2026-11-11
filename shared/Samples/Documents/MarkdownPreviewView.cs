@@ -49,10 +49,10 @@ internal sealed class MarkdownPreviewView : IDocumentView
 	public bool HasConflict => false;
 
 	/// <summary>The path of the document the preview shows, or <see langword="null"/> before it opens.</summary>
-	internal string? DocumentId { get; private set; }
+	internal string? FilePath { get; private set; }
 
 	/// <summary>The text of the tab of the preview: the name of the file it shows.</summary>
-	internal string Title => DocumentId is { } id ? $"Preview {Path.GetFileName(id)}" : "Preview";
+	internal string Title => FilePath is { } path ? $"Preview {Path.GetFileName(path)}" : "Preview";
 
 	/// <summary>The control the window shows in the tab of the preview.</summary>
 	internal Border Content { get; } = new() { Padding = new Thickness(left: 12, top: 8, right: 12, bottom: 8) };
@@ -101,7 +101,7 @@ internal sealed class MarkdownPreviewView : IDocumentView
 	private void Show(DocumentSnapshot snapshot)
 	{
 		DocumentKey = snapshot.DocumentKey;
-		DocumentId = snapshot.DocumentId;
+		FilePath = snapshot.DocumentUri.LocalPath;
 
 		// A snapshot whose text did not change, such as the acknowledgment of a save, keeps the rendering and its scroll position.
 		string markdown = snapshot.Content;

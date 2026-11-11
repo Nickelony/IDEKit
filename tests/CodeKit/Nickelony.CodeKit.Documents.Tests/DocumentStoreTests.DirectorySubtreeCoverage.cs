@@ -26,10 +26,10 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
 		Assert.HasCount(2, result.Snapshots);
-		Assert.IsFalse(store.TryGetSnapshot(TestPath("folder"), out _));
-		Assert.IsTrue(store.TryGetSnapshot(TestPath("moved"), out DocumentSnapshot? rebasedAtDirectory));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("folder")), out _));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("moved")), out DocumentSnapshot? rebasedAtDirectory));
 		Assert.AreEqual(atDirectory.DocumentKey, rebasedAtDirectory!.DocumentKey);
-		Assert.IsTrue(store.TryGetSnapshot(TestPath("moved", "one.lua"), out DocumentSnapshot? rebasedDescendant));
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("moved", "one.lua")), out DocumentSnapshot? rebasedDescendant));
 		Assert.AreEqual(descendant.DocumentKey, rebasedDescendant!.DocumentKey);
 	}
 
@@ -52,8 +52,8 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
 		Assert.HasCount(2, result.Snapshots);
-		Assert.IsFalse(store.TryGetSnapshot(TestPath("folder"), out _));
-		Assert.IsFalse(store.TryGetSnapshot(TestPath("folder", "one.lua"), out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("folder")), out _));
+		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(TestPath("folder", "one.lua")), out _));
 	}
 
 	// An open whose path is exactly the source directory id is parked behind the in-flight rename like
@@ -93,7 +93,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(DocumentOpenOutcome.Opened, newcomer.Outcome);
-		Assert.AreEqual(TestPath("folder"), newcomer.Snapshot!.DocumentId);
+		Assert.AreEqual(TestPath("folder"), newcomer.Snapshot!.DocumentUri.LocalPath);
 		Assert.AreEqual(FileStamp.Missing, newcomer.Snapshot.OnDiskStamp);
 	}
 }

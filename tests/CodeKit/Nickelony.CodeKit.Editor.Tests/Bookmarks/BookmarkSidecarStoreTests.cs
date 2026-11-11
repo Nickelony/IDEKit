@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.CodeKit.Editor.Tests;
 
 [TestClass]
@@ -29,8 +31,8 @@ public sealed class BookmarkSidecarStoreTests
 
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsTrue(store.TrySave(documentPath, [2, 5, 9]));
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> restored));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), [2, 5, 9]));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.AreSequenceEqual([2, 5, 9], [.. restored]);
 	}
 
@@ -42,8 +44,8 @@ public sealed class BookmarkSidecarStoreTests
 
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsTrue(store.TrySave(documentPath, [5, 1, 5]));
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> restored));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), [5, 1, 5]));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.AreSequenceEqual([1, 5], [.. restored]);
 	}
 
@@ -55,7 +57,7 @@ public sealed class BookmarkSidecarStoreTests
 
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsTrue(store.TrySave(documentPath, [1]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), [1]));
 		Assert.IsTrue(File.Exists(documentPath + Extension), "The sidecar must sit next to the document.");
 	}
 
@@ -67,12 +69,12 @@ public sealed class BookmarkSidecarStoreTests
 
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsTrue(store.TrySave(documentPath, [4]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), [4]));
 		Assert.IsTrue(File.Exists(documentPath + Extension));
 
-		Assert.IsTrue(store.TrySave(documentPath, []));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), []));
 		Assert.IsFalse(File.Exists(documentPath + Extension), "An empty set deletes the sidecar.");
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> restored));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.IsEmpty(restored);
 	}
 
@@ -83,13 +85,13 @@ public sealed class BookmarkSidecarStoreTests
 		string documentPath = directory.GetFilePath("script.lua");
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsTrue(store.TrySave(documentPath, [1, 2]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), [1, 2]));
 
 		// Entries below one are ignored while at least one valid entry remains; a non-empty set whose
 		// entries are all ignored is a caller bug that must not delete the saved lines.
-		Assert.IsFalse(store.TrySave(documentPath, [0, -3]));
+		Assert.IsFalse(store.TrySave(TestDocumentUris.Of(documentPath), [0, -3]));
 		Assert.IsTrue(File.Exists(documentPath + Extension), "A rejected set must keep the existing sidecar.");
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> restored));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.AreSequenceEqual([1, 2], [.. restored]);
 	}
 
@@ -100,7 +102,7 @@ public sealed class BookmarkSidecarStoreTests
 		string documentPath = directory.GetFilePath("script.lua");
 		var store = new BookmarkSidecarStore(".markers");
 
-		Assert.IsTrue(store.TrySave(documentPath, [3]));
+		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), [3]));
 
 		Assert.IsTrue(File.Exists(documentPath + ".markers"));
 		Assert.IsFalse(File.Exists(documentPath + Extension));
@@ -118,10 +120,10 @@ public sealed class BookmarkSidecarStoreTests
 		string blockedDocumentPath = Path.Combine(blockerPath, "script.lua");
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsFalse(store.TrySave(blockedDocumentPath, [1]));
+		Assert.IsFalse(store.TrySave(TestDocumentUris.Of(blockedDocumentPath), [1]));
 
 		// No sidecar exists at the blocked path, so the load reports success with an empty list.
-		Assert.IsTrue(store.TryLoad(blockedDocumentPath, out IReadOnlyList<int> restored));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(blockedDocumentPath), out IReadOnlyList<int> restored));
 		Assert.IsEmpty(restored);
 	}
 
@@ -133,7 +135,7 @@ public sealed class BookmarkSidecarStoreTests
 
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> restored));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.IsEmpty(restored);
 	}
 
@@ -148,7 +150,7 @@ public sealed class BookmarkSidecarStoreTests
 		// non-integer, a duplicate, and unordered entries.
 		File.WriteAllLines(documentPath + Extension, ["7", "not-a-number", "3", "3", "1", "0"]);
 
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> restored));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.AreSequenceEqual([1, 3, 7], [.. restored]);
 	}
 
@@ -161,12 +163,12 @@ public sealed class BookmarkSidecarStoreTests
 
 		File.WriteAllText(documentPath + Extension, string.Empty);
 
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> emptyFile));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> emptyFile));
 		Assert.IsEmpty(emptyFile);
 
 		File.WriteAllLines(documentPath + Extension, ["0", string.Empty, "x"]);
 
-		Assert.IsTrue(store.TryLoad(documentPath, out IReadOnlyList<int> ignoredEntries));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> ignoredEntries));
 		Assert.IsEmpty(ignoredEntries);
 	}
 
@@ -180,7 +182,7 @@ public sealed class BookmarkSidecarStoreTests
 
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsFalse(store.TryLoad(documentPath, out IReadOnlyList<int> restored));
+		Assert.IsFalse(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.IsEmpty(restored);
 	}
 
@@ -190,7 +192,7 @@ public sealed class BookmarkSidecarStoreTests
 		var store = new BookmarkSidecarStore(Extension);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave(null!, [1]));
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave("file.lua", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave(TestDocumentUris.Of("untitled:file.lua"), null!));
 	}
 
 	[TestMethod]
@@ -209,13 +211,13 @@ public sealed class BookmarkSidecarStoreTests
 		string newPath = directory.GetFilePath("renamed.lua");
 
 		var store = new BookmarkSidecarStore(Extension);
-		store.TrySave(oldPath, [4, 2]);
+		store.TrySave(TestDocumentUris.Of(oldPath), [4, 2]);
 
-		Assert.IsTrue(store.TryRename(oldPath, newPath));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(oldPath), TestDocumentUris.Of(newPath)));
 
-		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> moved));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(newPath), out IReadOnlyList<int> moved));
 		Assert.AreSequenceEqual([2, 4], [.. moved]);
-		Assert.IsTrue(store.TryLoad(oldPath, out IReadOnlyList<int> old));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(oldPath), out IReadOnlyList<int> old));
 		Assert.IsEmpty(old);
 		Assert.IsFalse(File.Exists(oldPath + Extension));
 	}
@@ -230,11 +232,11 @@ public sealed class BookmarkSidecarStoreTests
 
 		// The document that had this sidecar was deleted and left the sidecar behind, so it is stale when another document takes the name.
 		var store = new BookmarkSidecarStore(Extension);
-		store.TrySave(newPath, [7]);
+		store.TrySave(TestDocumentUris.Of(newPath), [7]);
 
-		Assert.IsTrue(store.TryRename(oldPath, newPath));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(oldPath), TestDocumentUris.Of(newPath)));
 
-		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> cleared));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(newPath), out IReadOnlyList<int> cleared));
 		Assert.IsEmpty(cleared);
 		Assert.IsFalse(File.Exists(newPath + Extension));
 	}
@@ -249,22 +251,33 @@ public sealed class BookmarkSidecarStoreTests
 
 		var store = new BookmarkSidecarStore(Extension);
 
-		store.TrySave(oldPath, [1]);
-		store.TrySave(newPath, [8, 9]);
+		store.TrySave(TestDocumentUris.Of(oldPath), [1]);
+		store.TrySave(TestDocumentUris.Of(newPath), [8, 9]);
 
-		Assert.IsTrue(store.TryRename(oldPath, newPath));
+		Assert.IsTrue(store.TryRename(TestDocumentUris.Of(oldPath), TestDocumentUris.Of(newPath)));
 
-		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> replaced));
+		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(newPath), out IReadOnlyList<int> replaced));
 		Assert.AreSequenceEqual([1], [.. replaced]);
 	}
 
 	[TestMethod]
-	public void TryRename_BlankPath_ReportsFailure()
+	[DataRow("untitled:Untitled-1")]
+	[DataRow("git:/repo/script.lua?ref=HEAD")]
+	public void ADocumentWithoutAFile_ReportsFailureForEveryMember(string documentUri)
 	{
+		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.IsFalse(store.TryRename(" ", "renamed.lua"));
-		Assert.IsFalse(store.TryRename("script.lua", " "));
+		DocumentUri withoutFile = TestDocumentUris.Of(documentUri);
+		DocumentUri file = TestDocumentUris.Of(directory.GetFilePath("script.lua"));
+
+		Assert.IsFalse(store.TrySave(withoutFile, [1]));
+		Assert.IsFalse(store.TryLoad(withoutFile, out IReadOnlyList<int> loaded));
+		Assert.IsEmpty(loaded);
+		Assert.IsFalse(store.TryRename(withoutFile, file));
+		Assert.IsFalse(store.TryRename(file, withoutFile));
+		Assert.IsEmpty(Directory.GetFiles(directory.Path));
 	}
 
 	[TestMethod]
@@ -272,7 +285,7 @@ public sealed class BookmarkSidecarStoreTests
 	{
 		var store = new BookmarkSidecarStore(Extension);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename(null!, "renamed.lua"));
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename("script.lua", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename(null!, TestDocumentUris.Of("untitled:renamed.lua")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename(TestDocumentUris.Of("untitled:script.lua"), null!));
 	}
 }

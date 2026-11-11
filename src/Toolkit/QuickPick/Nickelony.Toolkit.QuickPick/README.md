@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references only `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.AsyncCoordination`, and it draws nothing, so a host with no editor, such as a 3D view, takes a command palette with `Nickelony.Toolkit.QuickPick.Commands` and a window package: `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`.
+The package references only `Nickelony.Toolkit.FuzzyMatching`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, and it draws nothing, so a host with no editor, such as a 3D view, takes a command palette with `Nickelony.Toolkit.QuickPick.Commands` and a window package: `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`.
 
 ## Getting started
 

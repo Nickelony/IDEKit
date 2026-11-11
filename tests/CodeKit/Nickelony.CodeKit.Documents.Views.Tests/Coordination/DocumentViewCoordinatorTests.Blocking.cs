@@ -21,7 +21,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasConflict = true;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> result = await fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -30,7 +30,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
 		Assert.IsTrue(File.Exists(destinationPath));
 		Assert.IsFalse(File.Exists(fixture.DocumentPath));
-		Assert.AreEqual(result.StoreResult.Snapshot!.DocumentId, fixture.View.DocumentId);
+		Assert.AreEqual(result.StoreResult.Snapshot!.DocumentUri, fixture.View.DocumentUri);
 	}
 
 	[TestMethod]
@@ -55,7 +55,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
 		Assert.IsTrue(Directory.Exists(destinationPath));
 		Assert.IsFalse(Directory.Exists(fixture.DirectoryPath));
-		Assert.AreEqual(result.StoreResult!.Snapshots[0].DocumentId, fixture.View.DocumentId);
+		Assert.AreEqual(result.StoreResult!.Snapshots[0].DocumentUri, fixture.View.DocumentUri);
 	}
 
 	[TestMethod]
@@ -98,7 +98,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		secondView.DeleteLeaseFailure = new DocumentOperationFailure("DeleteLeaseBlocked", "The second view refuses the lease.");
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -116,7 +116,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The failed release leaves both views unsynchronized, so the next destructive operation is
 		// rejected by the pre-check instead of running against views with unknown state.
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> retry = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -167,7 +167,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization.Outcome);
 		Assert.Contains(fixture.View.ViewId, ViewIdsOf(result.ViewSynchronization));
-		Assert.AreEqual(snapshot.DocumentId, fixture.View.DocumentId);
+		Assert.AreEqual(snapshot.DocumentUri, fixture.View.DocumentUri);
 		Assert.IsTrue(Directory.Exists(destinationPath));
 		Assert.IsFalse(Directory.Exists(fixture.DirectoryPath));
 	}
@@ -194,14 +194,14 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// The late view is matched by its document key and rekeyed to the moved identity instead of
 		// staying attached to the vacated id.
-		Assert.AreEqual(result.StoreResult!.Snapshots[0].DocumentId, lateView.DocumentId);
+		Assert.AreEqual(result.StoreResult!.Snapshots[0].DocumentUri, lateView.DocumentUri);
 
 		// It is reachable for later operations: a replacement refreshes it through the new identity.
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
 			new DocumentReplaceRequest(
 				new(
 					result.StoreResult!.Snapshots[0].DocumentKey,
-					result.StoreResult!.Snapshots[0].DocumentId,
+					result.StoreResult!.Snapshots[0].DocumentUri,
 					result.StoreResult!.Snapshots[0].Version
 				),
 
@@ -244,7 +244,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Task<DocumentViewCoordinatorOpenResult> attachTask = fixture.AttachViewDuringDeleteLease(lateView);
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -276,7 +276,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Task<DocumentViewCoordinatorOpenResult> attachTask = fixture.AttachViewDuringDeleteLease(lateView);
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -311,7 +311,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -319,7 +319,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(1, fixture.View.CloseCount);
 		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount);
 		Assert.IsFalse(File.Exists(fixture.DocumentPath));
-		Assert.IsFalse(fixture.Store.TryGetSnapshot(snapshot.DocumentId, out _));
+		Assert.IsFalse(fixture.Store.TryGetSnapshot(snapshot.DocumentUri, out _));
 	}
 
 	[TestMethod]
@@ -330,7 +330,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.ThrowOnClose = true;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -356,7 +356,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
 			fixture.Coordinator.DeleteAsync(
-				new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+				new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 				TestContext.CancellationToken
 			)
 		);
@@ -378,7 +378,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasConflict = hasConflict;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -406,7 +406,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasPendingEdits = true;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -428,7 +428,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.ThrowOnStateProbe = true;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -457,7 +457,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		File.WriteAllText(fixture.DocumentPath, "changed externally");
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -478,7 +478,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.ThrowOnDeleteLeaseEntry = true;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -506,7 +506,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		File.WriteAllText(fixture.DocumentPath, "changed externally");
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -579,7 +579,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
-			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 

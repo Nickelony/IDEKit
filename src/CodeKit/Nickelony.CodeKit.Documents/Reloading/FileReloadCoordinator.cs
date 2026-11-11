@@ -1,4 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Reloading;
 
@@ -27,7 +29,7 @@ public sealed class FileReloadCoordinator<TDecision>
 	private TaskCompletionSource? _pass;
 
 	/// <param name="documents">
-	/// The store whose documents the hooks reload; its path comparison decides which queued paths are duplicates, and it tells which paths it tracks.
+	/// The store whose documents the hooks reload; its identity policy decides which queued paths are duplicates, and it tells which paths it tracks.
 	/// </param>
 	/// <param name="hooks">Reload a document, decide and resolve a conflict, and report a failed reload.</param>
 	/// <exception cref="ArgumentNullException">
@@ -46,7 +48,7 @@ public sealed class FileReloadCoordinator<TDecision>
 
 		_hooks = hooks;
 		_documents = documents;
-		_queuedPaths = new HashSet<string>(documents.Options.PathComparison.Comparer);
+		_queuedPaths = new HashSet<string>(new FilePathComparer(documents.Options.DocumentIdentity.Comparer));
 	}
 
 	/// <summary>Whether a pass runs.</summary>
@@ -69,7 +71,7 @@ public sealed class FileReloadCoordinator<TDecision>
 		}
 	}
 
-	/// <summary>Queues files for a reload; blank paths and paths already queued under the store's path comparison are ignored.</summary>
+	/// <summary>Queues files for a reload; blank paths and paths already queued under the store's identity policy are ignored.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="filePaths"/> or one of its paths is <see langword="null"/>.</exception>
 	public void QueueFiles(IEnumerable<string> filePaths)
 	{
@@ -145,7 +147,11 @@ public sealed class FileReloadCoordinator<TDecision>
 
 				cancellationToken.ThrowIfCancellationRequested();
 
-				if (_documents.TryGetSnapshot(filePath, out _) && await ProcessFileAsync(filePath, cancellationToken).ConfigureAwait(false))
+				if (
+					DocumentFileConversion.TryCreate(filePath, out DocumentUri? documentUri)
+					&& _documents.TryGetSnapshot(documentUri, out _)
+					&& await ProcessFileAsync(filePath, cancellationToken).ConfigureAwait(false)
+				)
 				{
 					// A canceled reload stops the pass instead of being reported as a failure; a canceled token throws.
 					cancellationToken.ThrowIfCancellationRequested();
@@ -222,5 +228,27 @@ public sealed class FileReloadCoordinator<TDecision>
 			await reportReloadFailure(result, cancellationToken).ConfigureAwait(false);
 
 		return false;
+	}
+
+	// Two spellings of a path are one entry when they name one document under the identity policy; a path that names no document is
+	// compared as text, so it is still queued once.
+	private sealed class FilePathComparer(DocumentUriComparer comparer) : IEqualityComparer<string>
+	{
+		public bool Equals(string? x, string? y)
+		{
+			if (x is null || y is null)
+				return ReferenceEquals(x, y);
+
+			if (TryCreate(x, out DocumentUri? left) && TryCreate(y, out DocumentUri? right))
+				return comparer.Equals(left, right);
+
+			return string.Equals(x, y, StringComparison.Ordinal);
+		}
+
+		public int GetHashCode(string obj) =>
+			TryCreate(obj, out DocumentUri? uri) ? comparer.GetHashCode(uri) : StringComparer.Ordinal.GetHashCode(obj);
+
+		private static bool TryCreate(string path, [NotNullWhen(true)] out DocumentUri? documentUri) =>
+			DocumentFileConversion.TryCreate(path, out documentUri);
 	}
 }

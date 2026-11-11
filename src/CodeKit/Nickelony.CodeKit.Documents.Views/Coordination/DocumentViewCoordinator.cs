@@ -7,10 +7,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Coordinates view attachment, publication, and synchronization with the document store.</summary>
 /// <remarks>
-/// The coordinator tracks its registered views by normalized document id and records a failed view synchronization as unsynchronized,
-/// retaining the failure detail until a successful refresh or identity acknowledgment clears it. It never reads or invokes
-/// a view member while holding its own state lock, and a throwing view accessor is isolated: reads used for bookkeeping degrade to a safe default,
-/// and the operation reports the view as unsynchronized where it can report a result.
+/// The coordinator tracks its registered views by document URI and records a failed view synchronization as unsynchronized, retaining the failure
+/// detail until a successful refresh or identity acknowledgment clears it. It never reads or invokes a view member while holding its own state lock,
+/// and a throwing view accessor is isolated: reads used for bookkeeping degrade to a safe default, and the operation reports the view
+/// as unsynchronized where it can report a result.
 /// </remarks>
 public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 {
@@ -117,10 +117,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	public IReadOnlyList<DocumentSnapshot> AttachedDocuments => _views.GetAttachedDocuments();
 
 	/// <inheritdoc/>
-	public IReadOnlyList<IDocumentView> GetAttachedViews(string? filePath)
+	public IReadOnlyList<IDocumentView> GetAttachedViews(DocumentUri? documentUri)
 	{
-		// The views are registered under the normalized id of the document, so another spelling of the path reaches them too.
-		return LocalPath.TryNormalize(filePath, out string documentId) ? _views.GetPeers(documentId, sourceView: null) : [];
+		// The views are registered by the identity policy of the store, so another spelling of the URI reaches them too.
+		return documentUri is null ? [] : _views.GetPeers(documentUri, sourceView: null);
 	}
 
 	/// <inheritdoc/>
@@ -264,10 +264,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
-	public Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(string filePath, CancellationToken cancellationToken = default)
+	public Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(filePath);
-		return _publication.PublishPendingEditsAsync(filePath, cancellationToken);
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return _publication.PublishPendingEditsAsync(documentUri, cancellationToken);
 	}
 
 	/// <inheritdoc/>

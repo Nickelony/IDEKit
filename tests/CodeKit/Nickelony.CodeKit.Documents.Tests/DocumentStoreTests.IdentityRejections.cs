@@ -14,7 +14,7 @@ public sealed partial class DocumentStoreTests
 		string destinationPath = TestPath("renamed.lua");
 
 		DocumentRenameResult notFound = await store.RenameAsync(
-			new DocumentRenameRequest(new(new DocumentKey(Guid.NewGuid()), TestPath("absent.lua"), 0), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("absent.lua")), 0), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -22,7 +22,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentRenameResult staleInstance = await store.RenameAsync(
 			new DocumentRenameRequest(
-				new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version),
+				new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				destinationPath
 			),
@@ -33,13 +33,13 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentRenameOutcome.StaleDocumentInstance, staleInstance.Outcome);
 
 		DocumentRenameResult staleVersion = await store.RenameAsync(
-			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version + 1), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version + 1), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentRenameOutcome.StaleDocument, staleVersion.Outcome);
 
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		Assert.AreEqual(DocumentOpenOutcome.Opened, (await store.OpenAsync(destinationPath, s_openOptions, TestContext.CancellationToken)).Outcome);
 	}
@@ -54,7 +54,7 @@ public sealed partial class DocumentStoreTests
 		string destinationPath = TestPath("copy.lua");
 
 		DocumentSaveAsResult notFound = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(new DocumentKey(Guid.NewGuid()), TestPath("absent.lua"), 0), initial.OnDiskStamp, destinationPath),
+			new DocumentSaveAsRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("absent.lua")), 0), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -62,7 +62,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSaveAsResult staleInstance = await store.SaveAsAsync(
 			new DocumentSaveAsRequest(
-				new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version),
+				new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, initial.Version),
 				initial.OnDiskStamp,
 				destinationPath
 			),
@@ -73,13 +73,13 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentSaveAsOutcome.StaleDocumentInstance, staleInstance.Outcome);
 
 		DocumentSaveAsResult staleVersion = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version + 1), initial.OnDiskStamp, destinationPath),
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version + 1), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.StaleDocument, staleVersion.Outcome);
 
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 	}
 
@@ -92,27 +92,27 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult notFound = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(new DocumentKey(Guid.NewGuid()), TestPath("absent.lua"), 0), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("absent.lua")), 0), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.DocumentNotFound, notFound.Outcome);
 
 		DocumentDeleteResult staleInstance = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.StaleDocumentInstance, staleInstance.Outcome);
 
 		DocumentDeleteResult staleVersion = await store.DeleteAsync(
-			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version + 1), initial.OnDiskStamp),
+			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version + 1), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentDeleteOutcome.StaleDocument, staleVersion.Outcome);
 
-		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.Deletes.Count);
 	}
 }

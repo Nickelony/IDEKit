@@ -91,7 +91,7 @@ internal sealed class DocumentReloader
 		{
 			// A requested encoding asks for a re-decode that unsaved changes forbid, so the file is not touched for it.
 			FileStamp? observedStamp = request.Encoding is null
-				? await _fileSystem.CaptureStampAsync(capturedSnapshot.DocumentId, linkedCancellation.Token).ConfigureAwait(false)
+				? await _fileSystem.CaptureStampAsync(capturedSnapshot.DocumentUri.GetFilePath(), linkedCancellation.Token).ConfigureAwait(false)
 				: null;
 
 			lock (_syncRoot)
@@ -181,7 +181,7 @@ internal sealed class DocumentReloader
 	{
 		LogicalDocument document = operation.Document;
 
-		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentId, cancellationToken).ConfigureAwait(false);
+		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
 
 		if (read.IsCanceled)
 		{

@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -28,13 +29,13 @@ public sealed class WorkspaceEditPlan
 }
 
 /// <summary>Names a document whose part of a language-server edit cannot be applied, and why.</summary>
-/// <param name="DocumentId">The document id the edit named.</param>
+/// <param name="DocumentUri">The document URI the edit named.</param>
 /// <param name="Kind">Why the edit cannot be applied.</param>
 /// <param name="OpenResult">
 /// The failed open of a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> document that the applier tried to open,
 /// with its outcome and failure; otherwise, <see langword="null"/>.
 /// </param>
-public sealed record WorkspaceEditPlanIssue(string DocumentId, WorkspaceEditPlanIssueKind Kind, DocumentViewCoordinatorOpenResult? OpenResult = null);
+public sealed record WorkspaceEditPlanIssue(DocumentUri DocumentUri, WorkspaceEditPlanIssueKind Kind, DocumentViewCoordinatorOpenResult? OpenResult = null);
 
 /// <summary>Classifies why a document's part of a language-server edit cannot be applied.</summary>
 /// <remarks>
@@ -42,7 +43,7 @@ public sealed record WorkspaceEditPlanIssue(string DocumentId, WorkspaceEditPlan
 /// </remarks>
 public enum WorkspaceEditPlanIssueKind
 {
-	/// <summary>The store tracks no document for the id, so there is no text to change.</summary>
+	/// <summary>The store tracks no document for the URI, so there is no text to change.</summary>
 	DocumentNotTracked,
 
 	/// <summary>An edit's range ends before it starts.</summary>
