@@ -372,7 +372,12 @@ binding surface and a sample.
 
 - [x] **7.1 (AGENT-12, AGENT-14, AGENT-15)** The read-only query tool; progress with the approval wait; the
   shutdown grace. Status: `62f89de1b` (AGENT-12), `2e06449bb` (AGENT-14), `06b9ecc9d` (AGENT-15).
-- [ ] **7.2 (AGENT-1, AGENT-3)** The editor context snapshot; code editor commands for the bridge.
+- [x] **7.2 (AGENT-1, AGENT-3)** The editor context snapshot; code editor commands for the bridge. Status:
+  `9e5de2a83` (`EditorContextService` and the snapshot records in `Nickelony.CodeKit.Editor`,
+  `TextEditorContextDocument` per binding, `DiagnosticsContextSource` in the controllers package, and the new
+  package `Nickelony.CodeKit.Editor.Commands` with `editor.getContext`, `editor.openDocument`, `editor.goTo`,
+  `editor.select`, `editor.revealLine` and `editor.runCommand`; AGENT-3 keeps the diagnostics of files that
+  are not open, the symbols, the proposed change and the MCP client test).
 - [x] **7.3 (AGENT-2)** Review a proposed or external change (over the diff package of 5.4). Status: `6793cb1a3`
   (`ChangeReviewSession` and `ChangeReviewPanel`, `edit.proposeChange`, both samples driven live; the external
   write to a saved document and the inline presenter stay in AGENT-2).
