@@ -290,6 +290,11 @@ binding surface and a sample.
   scrolling the editor and a drag on the minimap).
 - [ ] **5.4 (V2-6, D8)** The diff and merge package, with an intra-line word diff.
 - [ ] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
+  Status: WS-56 is done in `203d13fe5` (`EditorDocumentView` in the new `Nickelony.CodeKit.Documents.Views.Wpf` and
+  `.Avalonia` adapter packages, because an editor binding must not reference the document store; the samples use
+  them). WS-24 is left open: every collaborator of the coordinator runs the views of one document in a single
+  dispatched action, so a dispatcher per view needs each of those sections partitioned by dispatcher and a
+  per-view serialization rule across about a dozen collaborators, which is a change of its own to the coordinator.
 - [ ] **5.6 (WS-49, WS-66)** Commit the unattached documents an apply changed; connect a file-change batch to
   the reload coordinator.
 - [x] **5.7 (WS-51, WS-52, WS-53, WS-54)** Quick open honors `.gitignore`, takes a host's editor history and a
