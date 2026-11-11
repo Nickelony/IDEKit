@@ -518,13 +518,6 @@ the right position, or the Roslyn profile converts positions where it does not.
 
 ## Nickelony.Lsp.Provider.Abstractions
 
-### ABS-2 - Formatting options extension
-**P3 · feature**
-
-`FormattingOptions` carries the same options as the wire payload (`TabSize`, `InsertSpaces`). Adding LSP's
-`trimTrailingWhitespace`/`insertFinalNewline`/`trimFinalNewlines` needs the `FormattingOptionsPayload` of
-`Nickelony.Lsp.Protocol` and a server that consumes them. They come as new init-only properties of `FormattingOptions` and `FormattingOptionsPayload`.
-
 ### ABS-3 - Rename validation seam
 **P3 · feature**
 

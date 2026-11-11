@@ -30,6 +30,28 @@ public sealed class FormattingProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetFormattingEditsAsync_SendsTheWhitespaceOptionsThatAreSet_AndOmitsTheOthers()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline();
+
+		await new FormattingProvider(pipeline).GetFormattingEditsAsync(
+			new FormattingRequest(
+				TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				Document,
+				new FormattingOptions { TrimTrailingWhitespace = true, InsertFinalNewline = false }
+			),
+
+			CancellationToken.None
+		);
+
+		JsonElement options = pipeline.SingleRequest.Parameters.GetProperty("options");
+
+		Assert.IsTrue(options.GetProperty("trimTrailingWhitespace").GetBoolean());
+		Assert.IsFalse(options.GetProperty("insertFinalNewline").GetBoolean());
+		Assert.IsFalse(options.TryGetProperty("trimFinalNewlines", out _));
+	}
+
+	[TestMethod]
 	[DataRow(0)]
 	[DataRow(-1)]
 	public async Task GetFormattingEditsAsync_NonPositiveTabSize_SendsTheDefaultTabSize(int tabSize)

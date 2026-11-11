@@ -64,6 +64,33 @@ public sealed class RequestPayloadSerializationTests
 	}
 
 	[TestMethod]
+	public void Serialize_FormattingOptionsPayload_LeavesTheOptionalOptionsOutWhenTheyAreNull()
+	{
+		JsonElement options = JsonSerializer.SerializeToElement(new FormattingOptionsPayload(TabSize: 4, InsertSpaces: true));
+
+		Assert.IsFalse(options.TryGetProperty("trimTrailingWhitespace", out _));
+		Assert.IsFalse(options.TryGetProperty("insertFinalNewline", out _));
+		Assert.IsFalse(options.TryGetProperty("trimFinalNewlines", out _));
+	}
+
+	[TestMethod]
+	public void Serialize_FormattingOptionsPayload_WritesTheOptionalOptionsThatAreSet()
+	{
+		JsonElement options = JsonSerializer.SerializeToElement(
+			new FormattingOptionsPayload(TabSize: 4, InsertSpaces: false)
+			{
+				TrimTrailingWhitespace = true,
+				InsertFinalNewline = false,
+				TrimFinalNewlines = true,
+			}
+		);
+
+		Assert.IsTrue(options.GetProperty("trimTrailingWhitespace").GetBoolean());
+		Assert.IsFalse(options.GetProperty("insertFinalNewline").GetBoolean());
+		Assert.IsTrue(options.GetProperty("trimFinalNewlines").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Serialize_ReferenceParams_UsesSpecPropertyNames()
 	{
 		JsonElement element = JsonSerializer.SerializeToElement(

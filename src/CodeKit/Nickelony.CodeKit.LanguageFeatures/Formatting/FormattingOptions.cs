@@ -1,9 +1,9 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 
-/// <summary>Specifies indentation preferences for document formatting.</summary>
+/// <summary>Specifies indentation and whitespace preferences for document formatting.</summary>
 /// <remarks>
-/// The record carries the indentation options the language-server client sends. Trimming trailing whitespace and inserting a final line terminator
-/// are not part of it.
+/// A provider that has no use for an option ignores it. A language-server provider sends the options that are set,
+/// and leaves the others out of its request.
 /// </remarks>
 public sealed record FormattingOptions
 {
@@ -24,4 +24,22 @@ public sealed record FormattingOptions
 
 	/// <summary><see langword="true"/> to indent with spaces; otherwise, tabs.</summary>
 	public bool InsertSpaces { get; init; } = true;
+
+	/// <summary>
+	/// <see langword="true"/> to trim trailing whitespace on each line, <see langword="false"/> to keep it, or <see langword="null"/> (the default)
+	/// to leave the choice to the provider.
+	/// </summary>
+	public bool? TrimTrailingWhitespace { get; init; }
+
+	/// <summary>
+	/// <see langword="true"/> to insert a final line terminator, <see langword="false"/> to keep the end of the file,
+	/// or <see langword="null"/> (the default) to leave the choice to the provider.
+	/// </summary>
+	public bool? InsertFinalNewline { get; init; }
+
+	/// <summary>
+	/// <see langword="true"/> to trim the line terminators
+	/// after the final one, <see langword="false"/> to keep them, or <see langword="null"/> (the default) to leave the choice to the provider.
+	/// </summary>
+	public bool? TrimFinalNewlines { get; init; }
 }

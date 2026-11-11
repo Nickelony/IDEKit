@@ -243,10 +243,16 @@ Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.FormattingOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.InsertFinalNewline.get -> bool?
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.InsertFinalNewline.init -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.InsertSpaces.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.InsertSpaces.init -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TabSize.get -> int
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TabSize.init -> void
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TrimFinalNewlines.get -> bool?
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TrimFinalNewlines.init -> void
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TrimTrailingWhitespace.get -> bool?
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TrimTrailingWhitespace.init -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.Applied = 1 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.Canceled = 5 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome

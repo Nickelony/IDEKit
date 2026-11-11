@@ -35,4 +35,21 @@ public sealed class FormattingOptionsTests
 		Assert.IsTrue(FormattingOptions.Default.InsertSpaces);
 		Assert.AreEqual(FormattingOptions.Default, new FormattingOptions());
 	}
+
+	[TestMethod]
+	public void Default_LeavesTheWhitespaceOptionsToTheProvider()
+	{
+		Assert.IsNull(FormattingOptions.Default.TrimTrailingWhitespace);
+		Assert.IsNull(FormattingOptions.Default.InsertFinalNewline);
+		Assert.IsNull(FormattingOptions.Default.TrimFinalNewlines);
+	}
+
+	[TestMethod]
+	public void WhitespaceOptions_ArePartOfTheValueEquality()
+	{
+		var trimming = new FormattingOptions { TrimTrailingWhitespace = true };
+
+		Assert.AreNotEqual(FormattingOptions.Default, trimming);
+		Assert.AreEqual(trimming, FormattingOptions.Default with { TrimTrailingWhitespace = true });
+	}
 }

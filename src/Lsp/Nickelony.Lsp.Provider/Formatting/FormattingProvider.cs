@@ -23,7 +23,13 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 					buildParameters: (textDocument, _, _) =>
 						new DocumentFormattingParams(
 							textDocument,
+
 							new FormattingOptionsPayload(request.Options.TabSize, request.Options.InsertSpaces)
+							{
+								TrimTrailingWhitespace = request.Options.TrimTrailingWhitespace,
+								InsertFinalNewline = request.Options.InsertFinalNewline,
+								TrimFinalNewlines = request.Options.TrimFinalNewlines,
+							}
 						),
 
 					parseResponse: (response, _) =>

@@ -468,10 +468,16 @@ Nickelony.Lsp.Protocol.FormattingOptionsPayload.Deconstruct(out int TabSize, out
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.Equals(Nickelony.Lsp.Protocol.FormattingOptionsPayload other) -> bool
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.FormattingOptionsPayload() -> void
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.FormattingOptionsPayload(int TabSize, bool InsertSpaces) -> void
+Nickelony.Lsp.Protocol.FormattingOptionsPayload.InsertFinalNewline.get -> bool?
+Nickelony.Lsp.Protocol.FormattingOptionsPayload.InsertFinalNewline.init -> void
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.InsertSpaces.get -> bool
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.InsertSpaces.init -> void
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.TabSize.get -> int
 Nickelony.Lsp.Protocol.FormattingOptionsPayload.TabSize.init -> void
+Nickelony.Lsp.Protocol.FormattingOptionsPayload.TrimFinalNewlines.get -> bool?
+Nickelony.Lsp.Protocol.FormattingOptionsPayload.TrimFinalNewlines.init -> void
+Nickelony.Lsp.Protocol.FormattingOptionsPayload.TrimTrailingWhitespace.get -> bool?
+Nickelony.Lsp.Protocol.FormattingOptionsPayload.TrimTrailingWhitespace.init -> void
 Nickelony.Lsp.Protocol.HoverResponse
 Nickelony.Lsp.Protocol.HoverResponse.Contents.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.MarkupContentPayload!>!
 Nickelony.Lsp.Protocol.HoverResponse.Contents.init -> void
