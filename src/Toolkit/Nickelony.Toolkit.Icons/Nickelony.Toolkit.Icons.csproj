@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Reads and replaces the application icon of a Windows executable in managed code on any platform, with no System.Drawing.Common reference: the icon images come back as the bytes of an ICO file, and a replacement rewrites the resource section of the PE image.</Description>
-		<PackageTags>icon;ico;pe;executable;resources;windows;nickelony</PackageTags>
+		<Description>Writes the icon of an application for Windows, macOS and Linux from any host, and looks up the icon the operating system shows for a file, with no System.Drawing.Common reference: it reads and replaces the icon group of a Windows executable, writes .ico and .icns files, a macOS bundle icon and a Linux icon theme tree from one image, and decodes, scales and encodes PNG images.</Description>
+		<PackageTags>icon;ico;icns;png;pe;executable;windows;macos;linux;icon-theme;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 

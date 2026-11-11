@@ -237,3 +237,45 @@ and `UpscaledSizes` list the sizes the source could not give and the sizes it ga
 | `Canceled` | The token canceled the write. |
 
 A host that switches over the outcome keeps a default branch, because the set can grow.
+
+## The icon of any file
+
+```csharp
+using Nickelony.Toolkit.Icons.Host;
+
+var icons = new FileIconService();
+
+FileIconResult result = icons.Get(@"C:\Docs\notes.txt", FileIconSizeKind.Jumbo);
+
+if (result.Outcome is FileIconOutcome.Found)
+    File.WriteAllBytes("notes.ico", result.ToIcoBytes());   // or result.Image.Data, the PNG
+```
+
+`FileIconService` asks the operating system for the icon it shows for a file or a folder and answers with image bytes,
+so a host turns them into the image type it already uses. The lookup is host work: it asks the machine it runs on, and
+`IsAvailable` tells a host before it asks. It sits in the `Nickelony.Toolkit.Icons.Host` namespace, apart from the
+writers, which only write files.
+
+| `FileIconSizeKind` | Nominal edge |
+| --- | --- |
+| `Small` | 16 pixels |
+| `Large` | 32 pixels |
+| `ExtraLarge` | 48 pixels |
+| `Jumbo` | 256 pixels |
+
+- **The image has the size the system gave.** `FileIconResult.Image` holds a PNG whose width and height state it, and the
+  size can differ from the nominal edge: an executable with no large icon gets a smaller one. A host compares the sizes
+  of two asks to find out whether the system has a larger icon at all.
+- **A `FileIconRequest` asks for a pixel size.** `PixelSize` replaces the shell size with an edge: Windows takes the
+  nearest shell size above it, macOS renders the size asked for, and Linux takes the nearest size of the icon theme.
+- **The outcome says why there is no icon.** `NotFound` means the path does not exist, `NoIcon` means the system knows no
+  icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Detail`.
+  A host that switches over `FileIconOutcome` keeps a default branch.
+
+### Windows
+
+The service asks the shell for the index of the icon of the path, opens the system image list of the size (`SHGetFileInfoW`
+and `SHGetImageList`), and reads the color and mask bitmaps of the icon handle (`GetIconInfo` and `GetDIBits`). It uses
+no `System.Drawing`. The icon comes without the overlays, and an icon without an alpha channel takes its transparency
+from the mask.
+

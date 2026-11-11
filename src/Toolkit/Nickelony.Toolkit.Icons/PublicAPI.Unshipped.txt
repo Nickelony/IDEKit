@@ -20,6 +20,49 @@ Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.FirstImageId.init -> void
 Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.GroupId.get -> int?
 Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.GroupId.init -> void
 Nickelony.Toolkit.Icons.ExecutableIconWriter
+Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconOutcome.Failed = 6 -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconOutcome.Found = 1 -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconOutcome.FoundVector = 2 -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconOutcome.NoIcon = 4 -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconOutcome.NotFound = 3 -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconOutcome.Unknown = 0 -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconOutcome.Unsupported = 5 -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconRequest
+Nickelony.Toolkit.Icons.Host.FileIconRequest.<Clone>$() -> Nickelony.Toolkit.Icons.Host.FileIconRequest!
+Nickelony.Toolkit.Icons.Host.FileIconRequest.AllowVector.get -> bool
+Nickelony.Toolkit.Icons.Host.FileIconRequest.AllowVector.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconRequest.Equals(Nickelony.Toolkit.Icons.Host.FileIconRequest? other) -> bool
+Nickelony.Toolkit.Icons.Host.FileIconRequest.FileIconRequest() -> void
+Nickelony.Toolkit.Icons.Host.FileIconRequest.FilePath.get -> string!
+Nickelony.Toolkit.Icons.Host.FileIconRequest.FilePath.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconRequest.PixelSize.get -> int?
+Nickelony.Toolkit.Icons.Host.FileIconRequest.PixelSize.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconRequest.Size.get -> Nickelony.Toolkit.Icons.Host.FileIconSizeKind
+Nickelony.Toolkit.Icons.Host.FileIconRequest.Size.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconResult
+Nickelony.Toolkit.Icons.Host.FileIconResult.<Clone>$() -> Nickelony.Toolkit.Icons.Host.FileIconResult!
+Nickelony.Toolkit.Icons.Host.FileIconResult.Detail.get -> string?
+Nickelony.Toolkit.Icons.Host.FileIconResult.Detail.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconResult.Equals(Nickelony.Toolkit.Icons.Host.FileIconResult? other) -> bool
+Nickelony.Toolkit.Icons.Host.FileIconResult.FileIconResult() -> void
+Nickelony.Toolkit.Icons.Host.FileIconResult.Image.get -> Nickelony.Toolkit.Icons.IconImage?
+Nickelony.Toolkit.Icons.Host.FileIconResult.Image.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconResult.Outcome.get -> Nickelony.Toolkit.Icons.Host.FileIconOutcome
+Nickelony.Toolkit.Icons.Host.FileIconResult.Outcome.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconResult.Svg.get -> System.ReadOnlyMemory<byte>?
+Nickelony.Toolkit.Icons.Host.FileIconResult.Svg.init -> void
+Nickelony.Toolkit.Icons.Host.FileIconResult.ToIcoBytes() -> byte[]!
+Nickelony.Toolkit.Icons.Host.FileIconService
+Nickelony.Toolkit.Icons.Host.FileIconService.FileIconService() -> void
+Nickelony.Toolkit.Icons.Host.FileIconService.Get(Nickelony.Toolkit.Icons.Host.FileIconRequest! request) -> Nickelony.Toolkit.Icons.Host.FileIconResult!
+Nickelony.Toolkit.Icons.Host.FileIconService.Get(string! filePath, Nickelony.Toolkit.Icons.Host.FileIconSizeKind size) -> Nickelony.Toolkit.Icons.Host.FileIconResult!
+Nickelony.Toolkit.Icons.Host.FileIconService.IsAvailable.get -> bool
+Nickelony.Toolkit.Icons.Host.FileIconSizeKind
+Nickelony.Toolkit.Icons.Host.FileIconSizeKind.ExtraLarge = 2 -> Nickelony.Toolkit.Icons.Host.FileIconSizeKind
+Nickelony.Toolkit.Icons.Host.FileIconSizeKind.Jumbo = 3 -> Nickelony.Toolkit.Icons.Host.FileIconSizeKind
+Nickelony.Toolkit.Icons.Host.FileIconSizeKind.Large = 1 -> Nickelony.Toolkit.Icons.Host.FileIconSizeKind
+Nickelony.Toolkit.Icons.Host.FileIconSizeKind.Small = 0 -> Nickelony.Toolkit.Icons.Host.FileIconSizeKind
 Nickelony.Toolkit.Icons.IcnsCodec
 Nickelony.Toolkit.Icons.IcnsDecodeResult
 Nickelony.Toolkit.Icons.IcnsDecodeResult.<Clone>$() -> Nickelony.Toolkit.Icons.IcnsDecodeResult!
@@ -121,6 +164,12 @@ override Nickelony.Toolkit.Icons.AppBundleIconOptions.ToString() -> string!
 override Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.ToString() -> string!
+override Nickelony.Toolkit.Icons.Host.FileIconRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Icons.Host.FileIconRequest.GetHashCode() -> int
+override Nickelony.Toolkit.Icons.Host.FileIconRequest.ToString() -> string!
+override Nickelony.Toolkit.Icons.Host.FileIconResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Icons.Host.FileIconResult.GetHashCode() -> int
+override Nickelony.Toolkit.Icons.Host.FileIconResult.ToString() -> string!
 override Nickelony.Toolkit.Icons.IcnsDecodeResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Icons.IcnsDecodeResult.GetHashCode() -> int
 override Nickelony.Toolkit.Icons.IcnsDecodeResult.ToString() -> string!
@@ -144,6 +193,10 @@ static Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.operator !=(Nickelony.
 static Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.operator ==(Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? left, Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? right) -> bool
 static Nickelony.Toolkit.Icons.ExecutableIconWriter.Replace(System.ReadOnlySpan<byte> image, Nickelony.Toolkit.Icons.IconImageSet! icon, Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? options = null) -> byte[]!
 static Nickelony.Toolkit.Icons.ExecutableIconWriter.ReplaceAsync(string! path, Nickelony.Toolkit.Icons.IconImageSet! icon, Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Nickelony.Toolkit.Icons.Host.FileIconRequest.operator !=(Nickelony.Toolkit.Icons.Host.FileIconRequest? left, Nickelony.Toolkit.Icons.Host.FileIconRequest? right) -> bool
+static Nickelony.Toolkit.Icons.Host.FileIconRequest.operator ==(Nickelony.Toolkit.Icons.Host.FileIconRequest? left, Nickelony.Toolkit.Icons.Host.FileIconRequest? right) -> bool
+static Nickelony.Toolkit.Icons.Host.FileIconResult.operator !=(Nickelony.Toolkit.Icons.Host.FileIconResult? left, Nickelony.Toolkit.Icons.Host.FileIconResult? right) -> bool
+static Nickelony.Toolkit.Icons.Host.FileIconResult.operator ==(Nickelony.Toolkit.Icons.Host.FileIconResult? left, Nickelony.Toolkit.Icons.Host.FileIconResult? right) -> bool
 static Nickelony.Toolkit.Icons.IcnsCodec.Decode(System.ReadOnlySpan<byte> icnsBytes) -> Nickelony.Toolkit.Icons.IcnsDecodeResult!
 static Nickelony.Toolkit.Icons.IcnsCodec.Encode(Nickelony.Toolkit.Icons.IconImageSet! images) -> byte[]!
 static Nickelony.Toolkit.Icons.IcnsCodec.SupportedSizes.get -> System.Collections.Generic.IReadOnlyList<int>!

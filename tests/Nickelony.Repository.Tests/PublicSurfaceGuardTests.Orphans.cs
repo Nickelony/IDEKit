@@ -138,6 +138,31 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Icons: FileIconService",
+			"scenario: A project manager shows the icon that the operating system gives a launcher executable, a document or a folder (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: FileIconRequest",
+			"scenario: A host asks for the icon of a file at a pixel size, or refuses an SVG answer because it draws raster images only (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: FileIconResult",
+			"scenario: A host turns the PNG bytes or the ICO bytes of a file icon into its own image type (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: FileIconOutcome",
+			"scenario: A host tells a path with no icon from an operating system that offers no lookup (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: FileIconSizeKind",
+			"scenario: A host asks for the small, large, extra large or jumbo icon of a file, as the Windows shell names the sizes (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.Icons: IconThemeOptions",
 			"scenario: A packaging tool chooses the sizes, the theme and the context folder of the icons it installs, and adds an SVG (ShellIntegrationGuide)."
 		),

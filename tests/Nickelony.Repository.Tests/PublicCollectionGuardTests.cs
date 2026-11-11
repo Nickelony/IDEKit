@@ -72,6 +72,11 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
+			"src/Toolkit/Nickelony.Toolkit.Icons/Host/FileIcon.cs: FileIconResult.ToIcoBytes",
+			"The method hands the caller the bytes of a new file in an array that the caller owns."
+		),
+
+		(
 			"shared/Editor/Highlighting/RegexHighlightingDefinition.cs: RegexHighlightingDefinition.BuildRules",
 			"An abstract hook that a host implements with yield returns the sequence it builds."
 		),

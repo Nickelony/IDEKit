@@ -63,6 +63,11 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The pattern of an .editorconfig section and the values of an .editorconfig file, named as the format names them, which no table word names.", "Glob", "Settings"),
 			.. Nouns("The line that opens a scope, named as sticky scroll pins it, which no table word names.", "Header"),
 			.. Nouns("The rows of pinned header lines that a text view shows over its first lines, named for what a person sees, which no table word names.", "Strip"),
+
+			.. Nouns(
+				"The Win32 structures that the shell lookup of a file icon fills or passes, named for the Windows structure: the file information of the shell, the icon information and the header of a bitmap.",
+				"Info"
+			),
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
 
