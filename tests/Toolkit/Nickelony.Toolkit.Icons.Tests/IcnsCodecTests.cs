@@ -241,6 +241,20 @@ public sealed class IcnsCodecTests
 	}
 
 	[TestMethod]
+	[DataRow(0x80000000u, 1u)]
+	[DataRow(0xFFFFFFFFu, 0xFFFFFFFFu)]
+	[DataRow(1u, 0x80000000u)]
+	public void Decode_APngEntryWhoseHeaderStatesAnImpossibleSize_IsReportedInsteadOfFailingTheFile(uint width, uint height)
+	{
+		byte[] file = IcnsTestHelpers.Build(("icp5", PngTestHelpers.HeaderOnly(width, height)), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))));
+
+		IcnsDecodeResult result = IcnsCodec.Decode(file);
+
+		Assert.HasCount(1, result.Images);
+		Assert.AreSequenceEqual(new[] { "icp5" }, result.SkippedTypes.ToArray());
+	}
+
+	[TestMethod]
 	public void Decode_APngEntryOfAnotherSizeThanItsType_IsReported()
 	{
 		byte[] file = IcnsTestHelpers.Build(("icp5", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))));

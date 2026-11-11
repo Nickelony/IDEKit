@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace Nickelony.Toolkit.Icons.Tests;
 
 /// <summary>Covers the ICO bytes the codec reads and writes.</summary>
@@ -54,6 +56,19 @@ public sealed class IconFileCodecTests
 	{
 		byte[] bytes = IconFileCodec.Encode(new IconImageSet([PeImageTestHelpers.Square(16, 1)]));
 		Assert.ThrowsExactly<InvalidDataException>(() => IconFileCodec.Decode(bytes.AsSpan(0, bytes.Length - 1)));
+	}
+
+	[TestMethod]
+	[DataRow(8, 0xFFFFFFFFu, "length")]
+	[DataRow(8, 0x80000000u, "length")]
+	[DataRow(12, 0xFFFFFFFFu, "offset")]
+	[DataRow(12, 0x80000000u, "offset")]
+	public void Decode_AnEntryWhoseLengthOrOffsetPassesTheSignedRange_ThrowsInvalidData(int fieldOffset, uint value, string field)
+	{
+		byte[] bytes = IconFileCodec.Encode(new IconImageSet([PeImageTestHelpers.Square(16, 1)]));
+		BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(6 + fieldOffset), value);
+
+		Assert.ThrowsExactly<InvalidDataException>(() => IconFileCodec.Decode(bytes), field);
 	}
 
 	[TestMethod]

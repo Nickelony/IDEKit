@@ -30,7 +30,7 @@ public static class ExecutableIconWriter
 	/// An image of <paramref name="icon"/> is wider or higher than <see cref="IconFileCodec.MaxImageSize"/> pixels, the image ids
 	/// from <see cref="ExecutableIconWriteOptions.FirstImageId"/> pass 65535, or an image id belongs to another group icon of the file.
 	/// </exception>
-	/// <exception cref="InvalidDataException">The bytes are no PE image, or its resources are malformed.</exception>
+	/// <exception cref="InvalidDataException">The bytes are no PE image, or its headers or resources are malformed.</exception>
 	/// <exception cref="NotSupportedException">The executable has no resource section.</exception>
 	public static byte[] Replace(ReadOnlySpan<byte> image, IconImageSet icon, ExecutableIconWriteOptions? options = null)
 	{
@@ -56,7 +56,7 @@ public static class ExecutableIconWriter
 	/// <paramref name="path"/> is blank, an image of <paramref name="icon"/> is wider or higher than <see cref="IconFileCodec.MaxImageSize"/> pixels,
 	/// the image ids from <see cref="ExecutableIconWriteOptions.FirstImageId"/> pass 65535, or an image id belongs to another group icon of the file.
 	/// </exception>
-	/// <exception cref="InvalidDataException">The file is no PE image, or its resources are malformed.</exception>
+	/// <exception cref="InvalidDataException">The file is no PE image, or its headers or resources are malformed.</exception>
 	/// <exception cref="NotSupportedException">The executable has no resource section.</exception>
 	/// <exception cref="IOException">The file cannot be read or replaced, such as when a running process holds it.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> canceled the write.</exception>

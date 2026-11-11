@@ -23,17 +23,19 @@ internal static class DibDecoder
 		if (data.Length < InfoHeaderLength)
 			throw new InvalidDataException("The bitmap of the icon image is shorter than its header.");
 
-		int headerLength = checked((int)BinaryPrimitives.ReadUInt32LittleEndian(data));
+		uint storedHeaderLength = BinaryPrimitives.ReadUInt32LittleEndian(data);
+
 		int width = BinaryPrimitives.ReadInt32LittleEndian(data[4..]);
 		int storedHeight = BinaryPrimitives.ReadInt32LittleEndian(data[8..]);
 		int depth = BinaryPrimitives.ReadUInt16LittleEndian(data[14..]);
-		int compression = checked((int)BinaryPrimitives.ReadUInt32LittleEndian(data[16..]));
-		int paletteLength = checked((int)BinaryPrimitives.ReadUInt32LittleEndian(data[32..]));
+
+		uint compression = BinaryPrimitives.ReadUInt32LittleEndian(data[16..]);
+		uint paletteLength = BinaryPrimitives.ReadUInt32LittleEndian(data[32..]);
 
 		bool topDown = storedHeight < 0;
-		int rows = Math.Abs(storedHeight);
+		long rows = Math.Abs((long)storedHeight);
 
-		if (headerLength < InfoHeaderLength || headerLength > data.Length)
+		if (storedHeaderLength < InfoHeaderLength || storedHeaderLength > data.Length)
 			throw new InvalidDataException("The bitmap of the icon image has a header that this decoder does not read.");
 
 		if (depth is not (1 or 4 or 8 or 16 or 24 or 32) || compression is not (Rgb or BitFields))
@@ -42,25 +44,27 @@ internal static class DibDecoder
 		if (width != expectedWidth)
 			throw new InvalidDataException("The bitmap of the icon image is not as wide as its directory entry says.");
 
-		bool hasMask = rows == expectedHeight * 2;
+		bool hasMask = rows == (long)expectedHeight * 2;
 
 		if (!hasMask && rows != expectedHeight)
 			throw new InvalidDataException("The bitmap of the icon image is not as high as its directory entry says.");
 
+		int headerLength = (int)storedHeaderLength;
 		int offset = headerLength;
-		uint[] masks = ReadMasks(data, headerLength, depth, compression, ref offset);
+
+		uint[] masks = ReadMasks(data, headerLength, depth, compression: (int)compression, ref offset);
 
 		byte[]? palette = null;
 
 		if (depth <= 8)
 		{
-			int entries = paletteLength != 0 ? paletteLength : 1 << depth;
+			uint entries = paletteLength != 0 ? paletteLength : 1u << depth;
 
-			if (entries > 1 << depth || data.Length < offset + (entries * 4))
+			if (entries > 1u << depth || data.Length < offset + (entries * 4L))
 				throw new InvalidDataException("The palette of the bitmap of the icon image is truncated.");
 
-			palette = data.Slice(offset, entries * 4).ToArray();
-			offset += entries * 4;
+			palette = data.Slice(offset, (int)entries * 4).ToArray();
+			offset += (int)entries * 4;
 		}
 
 		int stride = ((((width * depth) + 31) / 32)) * 4;

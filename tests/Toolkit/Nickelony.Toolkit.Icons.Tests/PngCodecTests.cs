@@ -132,6 +132,16 @@ public sealed class PngCodecTests
 	}
 
 	[TestMethod]
+	[DataRow(0x80000000u, 1u)]
+	[DataRow(0xFFFFFFFFu, 1u)]
+	[DataRow(1u, 0x80000000u)]
+	[DataRow(1u, 0xFFFFFFFFu)]
+	[DataRow(0u, 1u)]
+	[DataRow(1u, 0u)]
+	public void Decode_AHeaderWhoseSizeIsOutsideTheSupportedRange_ThrowsInvalidData(uint width, uint height) =>
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(PngTestHelpers.HeaderOnly(width, height)));
+
+	[TestMethod]
 	public void Decode_ATruncatedFile_ThrowsInvalidData()
 	{
 		byte[] png = PngCodec.Encode(new RasterImage(8, 8, new byte[256]));

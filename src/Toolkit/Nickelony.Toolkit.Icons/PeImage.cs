@@ -24,6 +24,10 @@ internal sealed class PeImage
 	private const int DebugDirectoryIndex = 6;
 	private const int ChecksumOffset = 64;
 
+	// The specification caps the file alignment at 64 KiB; the cap on the section alignment keeps every aligned address inside an int.
+	private const int MaxFileAlignment = 0x10000;
+	private const int MaxSectionAlignment = 0x10000000;
+
 	private const uint GapSectionCharacteristics = 0x40000080;
 
 	private static ReadOnlySpan<byte> GapSectionName => ".gap"u8;
@@ -77,8 +81,8 @@ internal sealed class PeImage
 		SectionHeader section = _headers.SectionHeaders[_resourceSection];
 		int start = section.PointerToRawData;
 
-		if (start < 0 || start > _bytes.Length)
-			throw new InvalidDataException("The resource section starts outside the file.");
+		if (start < 0 || start > _bytes.Length || section.SizeOfRawData < 0)
+			throw new InvalidDataException("The resource section lies outside the file.");
 
 		int length = Math.Min(section.SizeOfRawData, _bytes.Length - start);
 		int treeOffset = _peHeader.ResourceTableDirectory.RelativeVirtualAddress - section.VirtualAddress;
@@ -102,25 +106,37 @@ internal sealed class PeImage
 			throw new NotSupportedException("The resource directory does not start at the start of its section.");
 
 		int oldStart = section.PointerToRawData;
-		int oldEnd = checked(oldStart + section.SizeOfRawData);
 
-		if (oldStart <= 0 || oldEnd > _bytes.Length)
+		if (oldStart <= 0 || section.SizeOfRawData < 0 || oldStart > _bytes.Length - section.SizeOfRawData)
 			throw new InvalidDataException("The resource section lies outside the file.");
 
+		int oldEnd = oldStart + section.SizeOfRawData;
+
+		if (!IsAlignment(peHeader.FileAlignment, MaxFileAlignment) || !IsAlignment(peHeader.SectionAlignment, MaxSectionAlignment))
+			throw new InvalidDataException("The headers of the executable state an alignment that is no power of two within the range of a loader.");
+
 		int nextAddress = int.MaxValue;
-		int imageEnd = 0;
-		int rawEnd = oldEnd;
+
+		long imageEndSpan = 0;
+		long rawEndSpan = oldEnd;
 
 		foreach (SectionHeader other in _headers.SectionHeaders)
 		{
-			imageEnd = Math.Max(imageEnd, other.VirtualAddress + Math.Max(other.VirtualSize, other.SizeOfRawData));
+			imageEndSpan = Math.Max(imageEndSpan, (long)other.VirtualAddress + Math.Max(other.VirtualSize, other.SizeOfRawData));
 
 			if (other.SizeOfRawData > 0)
-				rawEnd = Math.Max(rawEnd, other.PointerToRawData + other.SizeOfRawData);
+				rawEndSpan = Math.Max(rawEndSpan, (long)other.PointerToRawData + other.SizeOfRawData);
 
 			if (other.VirtualAddress > section.VirtualAddress)
 				nextAddress = Math.Min(nextAddress, other.VirtualAddress);
 		}
+
+		if (imageEndSpan > int.MaxValue - MaxSectionAlignment)
+			throw new InvalidDataException("The sections of the executable reach beyond the 2 GiB that an image holds.");
+
+		// A section whose raw data is declared past the end of the file keeps the bytes the file has.
+		int imageEnd = (int)imageEndSpan;
+		int rawEnd = (int)Math.Min(rawEndSpan, _bytes.Length);
 
 		bool isLast = nextAddress == int.MaxValue;
 		byte[] tree = resources.Serialize((uint)section.VirtualAddress);
@@ -320,7 +336,19 @@ internal sealed class PeImage
 		return (uint)(sum + (ulong)bytes.Length);
 	}
 
-	private static int Align(int value, int alignment) => alignment <= 1 ? value : (int)(((long)value + alignment - 1) / alignment * alignment);
+	private static bool IsAlignment(int alignment, int max) => alignment >= 0 && alignment <= max && (alignment & (alignment - 1)) == 0;
+
+	private static int Align(int value, int alignment)
+	{
+		if (alignment <= 1)
+			return value;
+
+		long aligned = (((long)value + alignment - 1) / alignment) * alignment;
+
+		return aligned > int.MaxValue
+			? throw new InvalidDataException("The layout of the executable passes the 2 GiB that an image holds.")
+			: (int)aligned;
+	}
 
 	/// <summary>Where the rewritten resource section lies in the new image, and the new size of the image or 0 where it stays.</summary>
 	private readonly record struct ResourcePlacement(int VirtualSize, int RawSize, int Address, int RawStart, int ImageSize);

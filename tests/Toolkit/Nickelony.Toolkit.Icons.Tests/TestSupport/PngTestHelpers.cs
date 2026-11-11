@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
 
 namespace Nickelony.Toolkit.Icons.Tests;
@@ -88,6 +89,27 @@ internal static class PngTestHelpers
 			PngChunkOperations.WriteChunk(file, "tRNS", transparency);
 
 		PngChunkOperations.WriteChunk(file, "IDAT", compressed.ToArray());
+		PngChunkOperations.WriteChunk(file, "IEND", []);
+
+		return file.ToArray();
+	}
+
+	/// <summary>Builds a PNG that holds only its IHDR and IEND chunks, with the width and height the header states.</summary>
+	internal static byte[] HeaderOnly(uint width, uint height, int depth = 8, int colorType = 6)
+	{
+		using var file = new MemoryStream();
+
+		file.Write(PngChunkOperations.Signature);
+
+		byte[] header = new byte[13];
+
+		BinaryPrimitives.WriteUInt32BigEndian(header, width);
+		BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(4), height);
+
+		header[8] = (byte)depth;
+		header[9] = (byte)colorType;
+
+		PngChunkOperations.WriteChunk(file, "IHDR", header);
 		PngChunkOperations.WriteChunk(file, "IEND", []);
 
 		return file.ToArray();

@@ -276,7 +276,7 @@ and `UpscaledSizes` list the sizes the source could not give and the sizes it ga
 | `WrittenWithMissingSizes` | The icon was written, and `MissingSizes` lists the sizes the source lacked. |
 | `NoImages` | The source had no image for any requested size, and nothing was written. |
 | `TargetNotFound` | The executable, the bundle or the folder does not exist. |
-| `NotAnExecutable` | The file is no PE image, or its resources are malformed. |
+| `NotAnExecutable` | The file is no PE image, or its headers or resources are malformed. |
 | `NoResourceSection` | The executable has no resource section, and the writer adds none. |
 | `InfoPlistMissing` | The bundle has no `Contents/Info.plist`. |
 | `BinaryPropertyList` | The `Info.plist` is a binary list, which the writer does not edit. |

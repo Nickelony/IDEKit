@@ -112,8 +112,9 @@ internal static class PngDecoder
 		if (chunk.Length != HeaderLength)
 			throw new InvalidDataException("The IHDR chunk of a PNG file is 13 bytes long.");
 
-		int width = checked((int)BinaryPrimitives.ReadUInt32BigEndian(chunk));
-		int height = checked((int)BinaryPrimitives.ReadUInt32BigEndian(chunk[4..]));
+		uint width = BinaryPrimitives.ReadUInt32BigEndian(chunk);
+		uint height = BinaryPrimitives.ReadUInt32BigEndian(chunk[4..]);
+
 		int depth = chunk[8];
 		int colorType = chunk[9];
 
@@ -134,7 +135,7 @@ internal static class PngDecoder
 		if (chunk[10] != 0 || chunk[11] != 0 || chunk[12] > 1)
 			throw new InvalidDataException("The PNG file uses a compression, filter or interlace method that the specification does not define.");
 
-		return new PngLayout(width, height, depth, colorType, Interlaced: chunk[12] == 1);
+		return new PngLayout(Width: (int)width, Height: (int)height, depth, colorType, Interlaced: chunk[12] == 1);
 	}
 
 	private static byte[] ReadPalette(ReadOnlySpan<byte> chunk, PngLayout header)

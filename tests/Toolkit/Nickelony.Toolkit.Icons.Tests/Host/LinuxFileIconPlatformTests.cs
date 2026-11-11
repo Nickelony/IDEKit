@@ -124,6 +124,22 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 	}
 
 	[TestMethod]
+	[DataRow(0x80000000u, 1u)]
+	[DataRow(0xFFFFFFFFu, 0xFFFFFFFFu)]
+	public void Get_APngWhoseHeaderStatesAnImpossibleSize_IsSkippedForTheNextCandidate(uint width, uint height)
+	{
+		WriteMimeDatabase();
+		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "48x48/mimetypes|Fixed|48");
+		_tree.WriteBytes(Path.Combine("usr-share", "icons", "hicolor", "48x48", "mimetypes", "text-plain.png"), PngTestHelpers.HeaderOnly(width, height));
+		string generic = WritePng(theme: "hicolor", directory: "48x48/mimetypes", name: "text-x-generic", size: 48);
+
+		FileIconResult result = Get(_tree.Write("notes.txt", "hello"));
+
+		Assert.AreEqual(FileIconOutcome.Found, result.Outcome);
+		Assert.AreSequenceEqual(File.ReadAllBytes(generic), result.Image!.Data.ToArray());
+	}
+
+	[TestMethod]
 	public void Get_ATypeNoThemeHasAnIconFor_ReturnsNoIconNamingTheType()
 	{
 		WriteMimeDatabase();

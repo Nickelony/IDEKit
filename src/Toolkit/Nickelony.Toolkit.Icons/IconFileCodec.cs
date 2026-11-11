@@ -39,13 +39,13 @@ public static class IconFileCodec
 		{
 			ReadOnlySpan<byte> entry = icoBytes.Slice(HeaderLength + (i * EntryLength), EntryLength);
 
-			int length = checked((int)BinaryPrimitives.ReadUInt32LittleEndian(entry[8..]));
-			int offset = checked((int)BinaryPrimitives.ReadUInt32LittleEndian(entry[12..]));
+			uint length = BinaryPrimitives.ReadUInt32LittleEndian(entry[8..]);
+			uint offset = BinaryPrimitives.ReadUInt32LittleEndian(entry[12..]);
 
-			if (offset < 0 || length <= 0 || offset > icoBytes.Length - length)
+			if (length == 0 || offset > icoBytes.Length || length > icoBytes.Length - offset)
 				throw new InvalidDataException($"Image {i} of the icon file points outside the file.");
 
-			images.Add(IconImageFactory.Create(widthByte: entry[0], heightByte: entry[1], bitCount: BinaryPrimitives.ReadUInt16LittleEndian(entry[6..]), data: icoBytes.Slice(offset, length).ToArray()));
+			images.Add(IconImageFactory.Create(widthByte: entry[0], heightByte: entry[1], bitCount: BinaryPrimitives.ReadUInt16LittleEndian(entry[6..]), data: icoBytes.Slice((int)offset, (int)length).ToArray()));
 		}
 
 		return new IconImageSet(images);

@@ -46,6 +46,20 @@ public sealed class ExecutableIconReaderTests
 	}
 
 	[TestMethod]
+	public void Read_AnIconImageResourceWithNoData_ThrowsInvalidData()
+	{
+		ResourceDirectory tree = PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)]));
+		ResourceDirectory icons = tree.FindDirectory(ResourceKey.ForId(3))!;
+
+		var languages = new ResourceDirectory();
+
+		languages.Replace(new ResourceEntry(ResourceKey.ForId(0), new ResourceLeaf([], 0)));
+		icons.Replace(new ResourceEntry(icons.Entries[0].Key, languages));
+
+		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.Read(PeImageTestHelpers.Build(tree)));
+	}
+
+	[TestMethod]
 	public void Read_BytesThatAreNoPeImage_ThrowsInvalidData() =>
 		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.Read(new byte[] { 0x4D, 0x5A, 0, 0 }));
 

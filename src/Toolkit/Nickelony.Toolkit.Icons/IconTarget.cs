@@ -43,7 +43,7 @@ public enum IconTargetOutcome
 	/// <summary>The executable, the bundle or the folder that the icon was meant for does not exist.</summary>
 	TargetNotFound = 4,
 
-	/// <summary>The file is no PE image, or its resources are malformed.</summary>
+	/// <summary>The file is no PE image, or its headers or resources are malformed.</summary>
 	NotAnExecutable = 5,
 
 	/// <summary>The executable has no resource section, and the writer adds none.</summary>

@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace Nickelony.Toolkit.Icons.Tests;
 
 /// <summary>Covers the pixels an icon image stores: the bitmap depths and their transparency, and the conversion to and from a raster.</summary>
@@ -134,6 +136,31 @@ public sealed class IconImageTests
 		data[16] = 1;
 
 		Assert.ThrowsExactly<InvalidDataException>(() => Dib(data).Decode());
+	}
+
+	[TestMethod]
+	[DataRow(0, 0xFFFFFFFFu, "header length")]
+	[DataRow(0, 0x80000000u, "header length")]
+	[DataRow(8, 0x80000000u, "height")]
+	[DataRow(16, 0xFFFFFFFFu, "compression")]
+	[DataRow(16, 0x80000000u, "compression")]
+	[DataRow(32, 0xFFFFFFFFu, "palette length")]
+	[DataRow(32, 0x80000000u, "palette length")]
+	public void Decode_AnEightBitBitmapWithAHeaderFieldBeyondTheSignedRange_ThrowsInvalidData(int offset, uint value, string field)
+	{
+		byte[] data = DibTestHelpers.Build(width: Size, height: Size, depth: 8, pixel: (_, _) => 0u, palette: [0x000000]);
+		BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(offset), value);
+
+		Assert.ThrowsExactly<InvalidDataException>(() => Dib(data).Decode(), field);
+	}
+
+	[TestMethod]
+	public void Decode_A24BitBitmapWithAHugePaletteLength_IgnoresTheLength()
+	{
+		byte[] data = DibTestHelpers.Build(width: Size, height: Size, depth: 24, pixel: ColorOf);
+		BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(32), 0xFFFFFFFFu);
+
+		Assert.AreSequenceEqual(Rgba(ColorOf(2, 3), 255), Pixel(Dib(data).Decode(), 2, 3));
 	}
 
 	[TestMethod]
