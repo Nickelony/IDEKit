@@ -216,8 +216,8 @@ internal sealed class ReconciliationRunner
 		}
 	}
 
-	// The capture of this run published, so the tracked snapshot is a baseline now, and the gate of the baseline that did not publish no longer
-	// stands for the tracked snapshot. A newer start has replaced the gate by then, and its baseline stands.
+	// The capture of this run published, so the tracked snapshot is a baseline now, and the gate of the baseline that did not publish is cleared
+	// because it does not stand for the tracked snapshot. A newer start has replaced the gate by then, and its baseline stands.
 	private void AdoptCaptureAsBaseline(BaselineGate? gate)
 	{
 		lock (_state.SyncRoot)
