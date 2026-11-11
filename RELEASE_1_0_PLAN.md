@@ -274,7 +274,10 @@ binding surface and a sample.
 
 ### Phase 5 - The IDE surfaces around the editor
 
-- [ ] **5.1 (EDITOR-135)** The find controller and the find bar.
+- [x] **5.1 (EDITOR-135)** The find controller and the find bar. Status: `3389d58cd` (`FindController` in
+  `Nickelony.CodeKit.Editor`; a `FindBar` and a `FindMatchRenderer` in each binding over one shared body; the
+  samples show the bar in place of the find window, and a drive of both heads showed the highlights, the counter,
+  replace and the selection scope).
 - [ ] **5.2 (WS-50)** Find in files.
 - [ ] **5.3 (EDITOR-133, EDITOR-134)** The overview ruler and the minimap.
 - [ ] **5.4 (V2-6, D8)** The diff and merge package, with an intra-line word diff.
