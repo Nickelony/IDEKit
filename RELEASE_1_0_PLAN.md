@@ -250,9 +250,9 @@ binding surface and a sample.
   break the baseline rule RS0026).
 - [ ] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
   tags; symbols while a server loads.
-- [ ] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
-  enter. Status: EDITOR-24 landed as `76157356b`; EDITOR-139 is open, because the drive of the pointer over the
-  popup in both sample heads comes first.
+- [x] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
+  enter. Status: `76157356b` (EDITOR-24) and `a737cf2d5` (EDITOR-139; a drive of both sample heads showed the popup
+  closing when the pointer left the hovered range, so the popup holds a short grace for a crossing pointer).
 - [ ] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory.
 - [x] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
   terminator; `IdentifierSpanMode.Nearest`. Status: `ca9e6db9e` (EDITOR-131), `18b1ebabb` (EDITOR-132), `e7d286cb1`
