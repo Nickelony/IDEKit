@@ -27,17 +27,18 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 	/// <param name="store">The document store that owns document content and disk operations.</param>
 	/// <param name="dispatcher">
-	/// The dispatcher that runs actions touching a view's members where view access is legal, such as the dispatcher of the UI thread that owns
-	/// the views.
+	/// The dispatcher that runs the coordinator's own steps and the members of the views that carry no dispatcher
+	/// of their own, such as the dispatcher of the UI thread that owns the views.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The coordinator runs every action that touches a view member through <see cref="IUiDispatcher.InvokeAsync"/>, except the event subscription,
-	/// and never blocks while waiting. A view call that has not completed when its action returns is awaited, and the step
-	/// continues in a new dispatched action. A view fault is reported through the operation result where the operation reports one and is recorded
-	/// as unsynchronized view state otherwise; a fault raised by the dispatcher itself surfaces as a failure of the operation (the open path reports
-	/// it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+	/// The coordinator runs every action that touches its state or a view member through <see cref="IUiDispatcher.InvokeAsync"/>,
+	/// except the event subscription and the members of a view that implements <see cref="IDocumentDispatcherView"/> with another dispatcher,
+	/// which run on that dispatcher, and never blocks while waiting. A view call that has not completed when its action returns is awaited,
+	/// and the step continues in a new dispatched action. A view fault is reported through the operation result where the operation reports
+	/// one and is recorded as unsynchronized view state otherwise; a fault raised by the dispatcher itself surfaces as a failure of the operation
+	/// (the open path reports it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
 	/// </para>
 	/// <para>
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher">document views guide</see>
@@ -57,20 +58,23 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		StopGate<Task> stopGate = new(stateLock);
 
 		// A dispatcher that queues the action to a thread of its own may not flow the execution context, so
-		// the action carries the mark that tells a stop requested from inside it from one outside.
+		// the action carries the mark that tells a stop requested from inside it from one outside. A view that
+		// runs on a dispatcher of its own gets its calls through the same mark.
 		Task DispatchViewActionAsync(Action action) => dispatcher.InvokeAsync(stopGate.Carry(action));
+
+		var dispatch = new ViewDispatcher(DispatchViewActionAsync, dispatcher, stopGate.Carry);
 
 		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested);
 
-		var deleteLeases = new DeleteLeaseCoordinator(_views, DispatchViewActionAsync);
-		var synchronizer = new ViewSynchronizer(_views, DispatchViewActionAsync, _store);
+		var deleteLeases = new DeleteLeaseCoordinator(_views, dispatch);
+		var synchronizer = new ViewSynchronizer(_views, dispatch, _store);
 
-		_attacher = new ViewAttacher(views: _views, dispatchViewAction: DispatchViewActionAsync, documents: _store, synchronizer);
+		_attacher = new ViewAttacher(views: _views, dispatch, documents: _store, synchronizer);
 
 		_attachedChanges = new AttachedDocumentChangeForwarder(
 			syncRoot: stateLock,
 			views: _views,
-			dispatchViewAction: DispatchViewActionAsync,
+			dispatch,
 			sender: this,
 			readHandlers: () => AttachedDocumentChanged,
 			post: action => dispatcher.Post(action)
@@ -82,7 +86,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			syncRoot: stateLock,
 			stopGate,
 			views: _views,
-			dispatchViewAction: DispatchViewActionAsync,
+			dispatch,
 			attachedChanges: _attachedChanges
 		);
 
@@ -92,7 +96,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			synchronizer,
 			deleteLeases,
 			attacher: _attacher,
-			dispatchViewAction: DispatchViewActionAsync,
+			dispatch,
 			operations: _operations
 		);
 
@@ -103,7 +107,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			store: _store,
 			views: _views,
 			synchronizer,
-			dispatchViewAction: DispatchViewActionAsync,
+			dispatch,
 			operations: _operations
 		);
 	}

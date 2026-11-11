@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Enters and releases the delete lease that protects attached views from a file delete, a directory move, or a directory delete.</summary>
 /// <param name="viewTracker">The tracker that records a release failure as unsynchronized view state.</param>
-/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
+/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
 /// <remarks>
 /// <para>
 /// Every lease call reaches a view through the dispatcher. The entered leases are latched on live views and the caller owns them: every exit path
@@ -20,7 +20,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// is the barrier that holds once the entry completed, and the release runs after the store operation whatever the outcome of the entries.
 /// </para>
 /// </remarks>
-internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewActionDispatcher dispatchViewAction)
+internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispatcher dispatch)
 {
 	/// <summary>Runs a store operation between the entry and the release of the delete lease on the views it can destroy or move.</summary>
 	/// <typeparam name="TStoreResult">The result type of the store operation.</typeparam>
@@ -39,7 +39,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 		DeleteLeaseSet leases = new(this);
 		await using ConfiguredAsyncDisposable leasesDisposal = leases.ConfigureAwait(false);
 
-		List<DocumentViewSynchronizationIssue> blockingIssues = await EnterAsync(plan.Views, leases.EnteredLeases, plan.FindBlockingIssues)
+		List<DocumentViewSynchronizationIssue> blockingIssues = await EnterAsync(plan.Views, leases.EnteredLeases, plan.CollectBlockingIssues)
 			.ConfigureAwait(false);
 
 		if (blockingIssues.Count > 0)
@@ -61,7 +61,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 
 		await ViewSection
 			.RunAsync(
-				dispatchViewAction,
+				dispatch,
 
 				section =>
 				{
@@ -85,25 +85,28 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	/// </summary>
 	/// <param name="views">The views to lease.</param>
 	/// <param name="enteredLeases">Receives the leases that were entered.</param>
-	/// <param name="findBlockingIssues">
-	/// Finds the views whose state blocks the operation, or <see langword="null"/> for an operation that no view state blocks.
+	/// <param name="collectBlockingIssues">
+	/// Starts the checks of the state of the views and adds the views whose state blocks the operation to the list it receives,
+	/// or <see langword="null"/> for an operation that no view state blocks.
 	/// </param>
 	/// <remarks>
-	/// The check runs after every entry completed, in the dispatched action of the last entry, so typing that the dispatcher runs between two actions
-	/// cannot land between the entries and the check, and a lease that makes an editor read-only already holds when the check reads it. When any view
-	/// fails or blocks, the leases that were already entered are rolled back and the rollback's release failures join the returned issues.
+	/// The check starts after every entry completed, in the dispatched action of the last entry,
+	/// so typing that the dispatcher runs between two actions cannot land between the entries and the check, and a lease that makes an editor
+	/// read-only already holds when the check reads it. A view with a dispatcher of its own answers the check in a later action, and the lease keeps
+	/// it from changing until then. When any view fails or blocks, the leases that were already entered are rolled back and the rollback's release
+	/// failures join the returned issues.
 	/// </remarks>
 	internal async Task<List<DocumentViewSynchronizationIssue>> EnterAsync(
 		IEnumerable<IDocumentView> views,
 		List<IDocumentDeleteLeaseView> enteredLeases,
-		Func<List<DocumentViewSynchronizationIssue>>? findBlockingIssues = null
+		Action<ViewSection, List<DocumentViewSynchronizationIssue>>? collectBlockingIssues = null
 	)
 	{
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await ViewSection
 			.RunAsync(
-				dispatchViewAction,
+				dispatch,
 
 				section =>
 				{
@@ -121,11 +124,21 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 
 					section.Then(() =>
 						{
-							if (findBlockingIssues?.Invoke() is not { Count: > 0 } blockingIssues)
+							if (collectBlockingIssues is null)
 								return;
 
-							issues.AddRange(blockingIssues);
-							Release(section, enteredLeases, issues);
+							List<DocumentViewSynchronizationIssue> blockingIssues = [];
+							collectBlockingIssues(section, blockingIssues);
+
+							section.Then(() =>
+								{
+									if (blockingIssues.Count == 0)
+										return;
+
+									issues.AddRange(blockingIssues);
+									Release(section, enteredLeases, issues);
+								}
+							);
 						}
 					);
 				}
@@ -142,7 +155,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	/// Lease failures are recorded as unsynchronized view state by <see cref="Release"/> and reported as issues.
 	/// </remarks>
 	internal Task ReleaseAsync(List<IDocumentDeleteLeaseView> enteredLeases, List<DocumentViewSynchronizationIssue> failedViewIssues) =>
-		ViewSection.RunAsync(dispatchViewAction, section => Release(section, enteredLeases, failedViewIssues));
+		ViewSection.RunAsync(dispatch, section => Release(section, enteredLeases, failedViewIssues));
 
 	/// <summary>Releases the lease of every view; runs inside a dispatched action.</summary>
 	/// <param name="section">The section whose dispatched action runs the call, and which continues after a release that completes later.</param>
@@ -167,7 +180,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 			views.RemoveAt(0);
 
 			section.Call(
-				ReleaseLeaseAsync(view),
+				view,
+				() => ReleaseLeaseAsync(view),
 
 				release =>
 				{
@@ -197,7 +211,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 		{
 			await ViewSection
 				.RunAsync(
-					dispatchViewAction,
+					dispatch,
 
 					section =>
 					{
@@ -272,7 +286,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 				continue;
 
 			section.Call(
-				EnterLeaseAsync(leaseView),
+				leaseView,
+				() => EnterLeaseAsync(leaseView),
 
 				lease =>
 				{

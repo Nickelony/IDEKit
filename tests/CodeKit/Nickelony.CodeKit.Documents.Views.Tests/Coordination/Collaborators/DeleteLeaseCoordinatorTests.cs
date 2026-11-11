@@ -23,7 +23,7 @@ public sealed class DeleteLeaseCoordinatorTests
 				onApplyRequested: static (_, _) => { }
 			);
 
-			Leases = new DeleteLeaseCoordinator(Tracker, dispatch ?? Inline);
+			Leases = new DeleteLeaseCoordinator(Tracker, new ViewDispatcher(dispatch ?? Inline));
 		}
 
 		internal object SyncRoot { get; } = new();
@@ -193,7 +193,7 @@ public sealed class DeleteLeaseCoordinatorTests
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await ViewSection
-			.RunAsync(TestHost.Inline, section => fixture.Leases.Release(section, views: [view], failedViewIssues: issues, recordState: false))
+			.RunAsync(new ViewDispatcher(TestHost.Inline), section => fixture.Leases.Release(section, views: [view], failedViewIssues: issues, recordState: false))
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);

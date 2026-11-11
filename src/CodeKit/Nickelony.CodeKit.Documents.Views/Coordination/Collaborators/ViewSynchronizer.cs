@@ -8,23 +8,23 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Synchronizes attached views with the document store's state, reporting the views that stay out of sync.</summary>
 /// <remarks>
 /// A view that throws or faults from a probe, a refresh or an acknowledgment is recorded as unsynchronized and reported as an issue
-/// instead of faulting the operation. A member that starts a view access dispatches it through the delegate; a member that the coordinator
+/// instead of faulting the operation. A member that starts a view access dispatches it through the dispatch; a member that the coordinator
 /// calls from inside its own dispatched action says so, and one that takes a <see cref="ViewSection"/> starts view calls whose continuations run
 /// in that section. None reads a view while the coordinator's lock is held.
 /// </remarks>
 internal sealed class ViewSynchronizer
 {
 	private readonly ViewTracker _views;
-	private readonly ViewActionDispatcher _dispatchViewAction;
+	private readonly ViewDispatcher _dispatch;
 	private readonly IDocumentReader _documents;
 
 	/// <param name="views">The tracker of the attached views.</param>
-	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
+	/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
 	/// <param name="documents">The reader of the store whose newest snapshot a view follows after it acknowledges an identity change.</param>
-	internal ViewSynchronizer(ViewTracker views, ViewActionDispatcher dispatchViewAction, IDocumentReader documents)
+	internal ViewSynchronizer(ViewTracker views, ViewDispatcher dispatch, IDocumentReader documents)
 	{
 		_views = views;
-		_dispatchViewAction = dispatchViewAction;
+		_dispatch = dispatch;
 		_documents = documents;
 	}
 
@@ -77,42 +77,53 @@ internal sealed class ViewSynchronizer
 	// A view blocks a store operation when it is marked unsynchronized, still has pending edits or a conflict,
 	// or throws while reporting that state. The recovery operations (commit, reload, and conflict resolution)
 	// ignore the unsynchronized state, so a view whose only outstanding problem is a prior synchronization
-	// failure is retried instead of blocking the operation. The check must run through the dispatcher,
-	// and the returned issues are not normalized; callers normalize them when they compose a result. A recorded
-	// failure and a throwing probe carry their detail; pending edits or a conflict report none.
-	internal List<DocumentViewSynchronizationIssue> GetBlockingViewIssues(IEnumerable<IDocumentView> views, bool includeUnsynchronizedState)
+	// failure is retried instead of blocking the operation. The state of a view is read where its members may run,
+	// so a view with a dispatcher of its own answers in a later action of the section, and the issues are complete
+	// once the steps ordered after this call (Then) run. The issues are not normalized; callers normalize them when
+	// they compose a result. A recorded failure and a throwing probe carry their detail; pending edits or a conflict
+	// report none. Runs inside a dispatched action.
+	internal void CollectBlockingViewIssues(
+		ViewSection section,
+		IEnumerable<IDocumentView> views,
+		bool includeUnsynchronizedState,
+		List<DocumentViewSynchronizationIssue> blockingIssues
+	)
 	{
-		List<DocumentViewSynchronizationIssue> blockingIssues = [];
-
 		foreach (IDocumentView view in views)
 		{
-			DocumentOperationFailure? failure = null;
-			DocumentViewSynchronizationIssueKind? kind = null;
+			section.Call(
+				view,
+				() => ProbeUnpublishedStateAsync(view),
 
-			if (includeUnsynchronizedState && _views.TryGetUnsynchronized(view, out DocumentOperationFailure? unsynchronizedFailure))
-			{
-				kind = DocumentViewSynchronizationIssueKind.Failed;
-				failure = unsynchronizedFailure;
-			}
-
-			if (ProbeUnpublishedState(view, out DocumentOperationFailure? probeFailure) is { } stateKind)
-			{
-				kind = stateKind;
-
-				// A throwing state probe is a view failure like a failed refresh or acknowledgment, so the reported
-				// issue explains why the view blocked the operation instead of dropping the exception detail.
-				if (probeFailure is not null)
+				probe =>
 				{
-					failure = probeFailure;
-					_views.RecordFailure(view, failure);
+					DocumentOperationFailure? failure = null;
+					DocumentViewSynchronizationIssueKind? kind = null;
+
+					if (includeUnsynchronizedState && _views.TryGetUnsynchronized(view, out DocumentOperationFailure? unsynchronizedFailure))
+					{
+						kind = DocumentViewSynchronizationIssueKind.Failed;
+						failure = unsynchronizedFailure;
+					}
+
+					if (probe.Kind is { } stateKind)
+					{
+						kind = stateKind;
+
+						// A throwing state probe is a view failure like a failed refresh or acknowledgment, so the reported
+						// issue explains why the view blocked the operation instead of dropping the exception detail.
+						if (probe.Failure is not null)
+						{
+							failure = probe.Failure;
+							_views.RecordFailure(view, failure);
+						}
+					}
+
+					if (kind is { } blockingKind)
+						blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure) { Kind = blockingKind });
 				}
-			}
-
-			if (kind is { } blockingKind)
-				blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure) { Kind = blockingKind });
+			);
 		}
-
-		return blockingIssues;
 	}
 
 	// Runs through the dispatcher: returns the issues of the views that block a store
@@ -127,24 +138,13 @@ internal sealed class ViewSynchronizer
 		bool includeUnsynchronizedState = true
 	)
 	{
-		IReadOnlyList<DocumentViewSynchronizationIssue> blockingIssues = await QueryUnsynchronizedIssuesAsync(() =>
-				GetBlockingViewIssues(views, includeUnsynchronizedState)
-			)
+		List<DocumentViewSynchronizationIssue> blockingIssues = [];
+
+		await ViewSection
+			.RunAsync(_dispatch, section => CollectBlockingViewIssues(section, views, includeUnsynchronizedState, blockingIssues))
 			.ConfigureAwait(false);
 
 		return blockingIssues.Count > 0 ? blockingIssues : null;
-	}
-
-	// Runs a view query through the dispatcher and returns the captured result. The query runs
-	// inside the dispatched action, so every view access and mutation stays on the dispatch thread.
-	private async Task<IReadOnlyList<DocumentViewSynchronizationIssue>> QueryUnsynchronizedIssuesAsync(
-		Func<IReadOnlyList<DocumentViewSynchronizationIssue>> query
-	)
-	{
-		IReadOnlyList<DocumentViewSynchronizationIssue> issues = [];
-		await _dispatchViewAction(() => issues = query()).ConfigureAwait(false);
-
-		return issues;
 	}
 
 	// Refreshes the views that fell behind the snapshot or whose synchronization failed earlier, and collects
@@ -152,8 +152,9 @@ internal sealed class ViewSynchronizer
 	// earlier is retried even when its recorded version is current, because a successful refresh clears the
 	// unsynchronized state. A view that acquired pending edits or a conflict after the pre-check is skipped
 	// rather than handed the snapshot, which would overwrite its unpublished buffer, and is reported through the
-	// collector so the operation does not claim it synchronized. Runs inside a dispatched action, and the refresh of a view that completes
-	// later records its result in a later action of the section.
+	// collector so the operation does not claim it synchronized. The probe and the refresh of a view are one call where the view's members
+	// may run, so typing on the view's own thread cannot land between them. Runs inside a dispatched action, and the refresh of a view that
+	// completes later records its result in a later action of the section.
 	internal void RefreshPeerViews(
 		ViewSection section,
 		IEnumerable<IDocumentView> views,
@@ -166,22 +167,26 @@ internal sealed class ViewSynchronizer
 			if (!_views.IsBehind(view, snapshot) && !_views.IsMarkedUnsynchronized(view))
 				continue;
 
-			if (ProbeUnpublishedState(view, out DocumentOperationFailure? probeFailure) is { } stateKind)
-			{
-				// A probe failure is a view failure like a failed refresh; unpublished edits or a
-				// conflict carry no detail, because the host can inspect that state on the view itself.
-				if (probeFailure is not null)
-					_views.RecordFailure(view, probeFailure);
-
-				failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), probeFailure) { Kind = stateKind });
-				continue;
-			}
-
 			section.Call(
-				RefreshAsync(view, snapshot),
+				view,
+				() => ProbeAndRefreshAsync(view, snapshot),
 
-				refresh =>
+				attempt =>
 				{
+					if (attempt.Skipped is { } stateKind)
+					{
+						// A probe failure is a view failure like a failed refresh; unpublished edits or a
+						// conflict carry no detail, because the host can inspect that state on the view itself.
+						if (attempt.ProbeFailure is not null)
+							_views.RecordFailure(view, attempt.ProbeFailure);
+
+						failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), attempt.ProbeFailure) { Kind = stateKind });
+						return;
+					}
+
+					if (attempt.Refresh is not { } refresh)
+						return;
+
 					bool refreshed = refresh.Outcome == DocumentViewRefreshOutcome.Refreshed;
 
 					_views.RecordResult(view, synchronized: refreshed, failure: refresh.Failure, snapshot);
@@ -193,10 +198,35 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
+	// A view that holds unpublished state is skipped, and any other view is refreshed, in one call.
+	private static async ValueTask<ProbedRefreshResult> ProbeAndRefreshAsync(IDocumentView view, DocumentSnapshot snapshot)
+	{
+		if (ProbeUnpublishedState(view, out DocumentOperationFailure? probeFailure) is { } stateKind)
+			return new ProbedRefreshResult(stateKind, probeFailure, Refresh: null);
+
+		return new ProbedRefreshResult(Skipped: null, ProbeFailure: null, await RefreshAsync(view, snapshot).ConfigureAwait(false));
+	}
+
+	// What a view answered to a probe and a refresh: either the state that kept the refresh from running, or the result of the refresh.
+	private readonly record struct ProbedRefreshResult(
+		DocumentViewSynchronizationIssueKind? Skipped,
+		DocumentOperationFailure? ProbeFailure,
+		DocumentViewRefreshResult? Refresh
+	);
+
+	// What a view answered when asked for the state a refresh or an operation that destroys the document must not overwrite.
+	private readonly record struct UnpublishedProbe(DocumentViewSynchronizationIssueKind? Kind, DocumentOperationFailure? Failure);
+
+	private static ValueTask<UnpublishedProbe> ProbeUnpublishedStateAsync(IDocumentView view)
+	{
+		DocumentViewSynchronizationIssueKind? kind = ProbeUnpublishedState(view, out DocumentOperationFailure? failure);
+		return ValueTask.FromResult(new UnpublishedProbe(kind, failure));
+	}
+
 	// Names the state a view holds that the snapshot refresh must not overwrite - a conflict, or unpublished
 	// edits - or returns null when it holds none. A view that throws while reporting that state is treated as
-	// holding it, reported as Failed, and the probe failure is returned for the caller to record. Runs inside
-	// a dispatched action.
+	// holding it, reported as Failed, and the probe failure is returned for the caller to record. Runs where the
+	// members of the view may run.
 	private static DocumentViewSynchronizationIssueKind? ProbeUnpublishedState(IDocumentView view, out DocumentOperationFailure? failure)
 	{
 		try
@@ -226,19 +256,19 @@ internal sealed class ViewSynchronizer
 		DocumentSnapshot snapshot
 	)
 	{
-		IReadOnlyList<DocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		// The report is composed after the refreshes completed, so it covers the state the views reached.
 		await ViewSection
 			.RunAsync(
-				_dispatchViewAction,
+				_dispatch,
 
 				section =>
 				{
 					IDocumentView[] peers = _views.GetPeers(documentUri, sourceView: null);
 					RefreshPeerViews(section, views: peers, snapshot, failedViewIssues: null);
 
-					section.Then(() => issues = GetBlockingViewIssues(peers, includeUnsynchronizedState: true));
+					section.Then(() => CollectBlockingViewIssues(section, views: peers, includeUnsynchronizedState: true, blockingIssues: issues));
 				}
 			)
 			.ConfigureAwait(false);
@@ -249,8 +279,19 @@ internal sealed class ViewSynchronizer
 	// Collects the views that are not in sync with the document's current state when an operation did not
 	// reach its post-operation refresh, so a failed commit, reload, or conflict resolution still reports the
 	// views it left unsynchronized instead of claiming a clean result. Runs through the dispatcher.
-	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>> CollectUnsynchronizedIssuesAsync(DocumentUri documentUri) =>
-		QueryUnsynchronizedIssuesAsync(() => GetBlockingViewIssues(_views.GetPeers(documentUri, sourceView: null), includeUnsynchronizedState: true));
+	internal async Task<IReadOnlyList<DocumentViewSynchronizationIssue>> CollectUnsynchronizedIssuesAsync(DocumentUri documentUri)
+	{
+		List<DocumentViewSynchronizationIssue> issues = [];
+
+		await ViewSection
+			.RunAsync(
+				_dispatch,
+				section => CollectBlockingViewIssues(section, views: _views.GetPeers(documentUri, sourceView: null), includeUnsynchronizedState: true, blockingIssues: issues)
+			)
+			.ConfigureAwait(false);
+
+		return issues;
+	}
 
 	// Asks every peer view attached to the document to acknowledge the mutation through the dispatch
 	// delegate and returns the views that did not apply it, with the failure each reported. A failed
@@ -266,7 +307,7 @@ internal sealed class ViewSynchronizer
 
 		await ViewSection
 			.RunAsync(
-				_dispatchViewAction,
+				_dispatch,
 
 				section =>
 				{
@@ -294,7 +335,8 @@ internal sealed class ViewSynchronizer
 	)
 	{
 		section.Call(
-			AcknowledgeApplyAsync(view, result),
+			view,
+			() => AcknowledgeApplyAsync(view, result),
 
 			acknowledgment =>
 			{
@@ -317,7 +359,7 @@ internal sealed class ViewSynchronizer
 
 		await ViewSection
 			.RunAsync(
-				_dispatchViewAction,
+				_dispatch,
 
 				section =>
 				{
@@ -410,7 +452,7 @@ internal sealed class ViewSynchronizer
 
 		await ViewSection
 			.RunAsync(
-				_dispatchViewAction,
+				_dispatch,
 
 				section =>
 				{
@@ -470,21 +512,26 @@ internal sealed class ViewSynchronizer
 		// acknowledged the same way, so it does not stay attached to the vacated id.
 		foreach (IDocumentView view in _views.GetRegisteredViews())
 		{
-			if (
-				capturedViews.Contains(view)
-				|| !TryGetViewDocumentKey(view, out DocumentKey? viewDocumentKey)
-				|| !snapshotsByKey.TryGetValue(viewDocumentKey.Value, out DocumentSnapshot? lateSnapshot)
-			)
-			{
-				continue;
-			}
-
-			DocumentUri? lateDocumentUri = _views.GetDocumentUri(view);
-
-			if (lateDocumentUri is null)
+			if (capturedViews.Contains(view))
 				continue;
 
-			AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(viewDocumentKey.Value, lateDocumentUri, lateSnapshot), failedViewIssues);
+			section.Call(
+				view,
+				() => ValueTask.FromResult(TryGetViewDocumentKey(view, out DocumentKey? reported) ? reported : null),
+
+				viewDocumentKey =>
+				{
+					if (viewDocumentKey is not { } documentKey || !snapshotsByKey.TryGetValue(documentKey, out DocumentSnapshot? lateSnapshot))
+						return;
+
+					DocumentUri? lateDocumentUri = _views.GetDocumentUri(view);
+
+					if (lateDocumentUri is null)
+						return;
+
+					AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(documentKey, lateDocumentUri, lateSnapshot), failedViewIssues);
+				}
+			);
 		}
 	}
 
@@ -499,7 +546,8 @@ internal sealed class ViewSynchronizer
 	)
 	{
 		section.Call(
-			AcknowledgeIdentityAsync(view, change),
+			view,
+			() => AcknowledgeIdentityAsync(view, change),
 
 			acknowledgment =>
 			{

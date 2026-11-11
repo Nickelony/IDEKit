@@ -1,0 +1,163 @@
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
+namespace Nickelony.CodeKit.Documents.Views.Coordination;
+
+/// <summary>
+/// Routes the actions of a coordinator operation to the dispatcher that may run them: the coordinator's own steps to the coordinator's dispatcher,
+/// and a call to a view with a dispatcher of its own to that dispatcher.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A view that implements <see cref="IDocumentDispatcherView"/> and whose dispatcher is not the thread that runs the coordinator's step is remote.
+/// Every call to a remote view starts as one action on its dispatcher, and the task it returns completes after the view's own task completed,
+/// so <see cref="ViewSection"/> treats it as a call that completes later: the step continues in a new action of the coordinator's dispatcher.
+/// A call to any other view starts inline in the coordinator's action, as before.
+/// </para>
+/// <para>
+/// The coordinator's state is therefore read and changed only in actions of the coordinator's dispatcher, and a remote dispatcher runs
+/// nothing but view code.
+/// </para>
+/// </remarks>
+internal sealed class ViewDispatcher
+{
+	private readonly ViewActionDispatcher _onCoordinator;
+	private readonly IUiDispatcher? _coordinatorDispatcher;
+	private readonly Func<Action, Action> _carry;
+
+	/// <param name="onCoordinator">The delegate that runs an action on the coordinator's dispatcher.</param>
+	/// <param name="coordinatorDispatcher">
+	/// The coordinator's dispatcher, which a view that carries the same instance is called on without asking the instance for its thread,
+	/// or <see langword="null"/> when the dispatcher is not an instance.
+	/// </param>
+	/// <param name="carry">
+	/// Wraps an action so that it carries the stop mark of the operation that hands it to a dispatcher, or <see langword="null"/> to hand
+	/// it over as it is.
+	/// </param>
+	internal ViewDispatcher(ViewActionDispatcher onCoordinator, IUiDispatcher? coordinatorDispatcher = null, Func<Action, Action>? carry = null)
+	{
+		_onCoordinator = onCoordinator;
+		_coordinatorDispatcher = coordinatorDispatcher;
+		_carry = carry ?? (action => action);
+	}
+
+	/// <summary>Runs an action on the coordinator's dispatcher.</summary>
+	/// <param name="action">The action that reads or changes the coordinator's state.</param>
+	/// <returns>A task that completes after the action has run.</returns>
+	internal Task InvokeAsync(Action action) => _onCoordinator(action);
+
+	/// <summary>Starts a view call where the view's members may run.</summary>
+	/// <typeparam name="T">The result type of the call.</typeparam>
+	/// <param name="view">The view the call is for.</param>
+	/// <param name="call">The call, which touches only the members of <paramref name="view"/>.</param>
+	/// <returns>The task of the call, which is the task of an action on the view's dispatcher when the view is remote.</returns>
+	internal ValueTask<T> StartAsync<T>(IDocumentView view, Func<ValueTask<T>> call) =>
+		FindRemote(view) is { } remote ? new ValueTask<T>(StartRemoteAsync(remote, call)) : call();
+
+	/// <summary>Starts a view call that returns no result where the view's members may run.</summary>
+	/// <param name="view">The view the call is for.</param>
+	/// <param name="call">The call, which touches only the members of <paramref name="view"/>.</param>
+	/// <returns>The task of the call, which is the task of an action on the view's dispatcher when the view is remote.</returns>
+	internal ValueTask StartAsync(IDocumentView view, Func<ValueTask> call) =>
+		FindRemote(view) is { } remote ? new ValueTask(StartRemoteAsync(remote, () => CompleteAsync(call))) : call();
+
+	private static async ValueTask<bool> CompleteAsync(Func<ValueTask> call)
+	{
+		await call().ConfigureAwait(false);
+		return true;
+	}
+
+	// The call starts inline when the view has no dispatcher of its own, carries the coordinator's dispatcher, or owns the thread that runs the step.
+	private IUiDispatcher? FindRemote(IDocumentView view)
+	{
+		if (view is not IDocumentDispatcherView { Dispatcher: { } dispatcher } || ReferenceEquals(dispatcher, _coordinatorDispatcher))
+			return null;
+
+		return dispatcher.CheckAccess() ? null : dispatcher;
+	}
+
+	private Task<T> StartRemoteAsync<T>(IUiDispatcher remote, Func<ValueTask<T>> call)
+	{
+		var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+		Task invoked;
+
+		try
+		{
+			invoked = remote.InvokeAsync(_carry(() => Forward(call, completion)));
+		}
+		catch (Exception exception)
+		{
+			completion.TrySetException(exception);
+			return completion.Task;
+		}
+
+		// A dispatcher that never runs the action faults or cancels its task, and the call then ends the same way.
+		if (!invoked.IsCompletedSuccessfully)
+			_ = EndWithDispatcherAsync(invoked, completion);
+
+		return completion.Task;
+	}
+
+	private static async Task EndWithDispatcherAsync<T>(Task invoked, TaskCompletionSource<T> completion)
+	{
+		try
+		{
+			await invoked.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			completion.TrySetCanceled();
+		}
+		catch (Exception exception)
+		{
+			completion.TrySetException(exception);
+		}
+	}
+
+	// Runs on the dispatcher of the view: it starts the call, and a call that has not completed finishes the task from wherever it resumes.
+	private static void Forward<T>(Func<ValueTask<T>> call, TaskCompletionSource<T> completion)
+	{
+		ValueTask<T> started;
+
+		try
+		{
+			started = call();
+		}
+		catch (Exception exception)
+		{
+			completion.TrySetException(exception);
+			return;
+		}
+
+		if (started.IsCompleted)
+		{
+			Finish(started, completion);
+			return;
+		}
+
+		_ = FinishLaterAsync(started, completion);
+	}
+
+	private static void Finish<T>(ValueTask<T> call, TaskCompletionSource<T> completion)
+	{
+		try
+		{
+			completion.TrySetResult(call.GetAwaiter().GetResult());
+		}
+		catch (Exception exception)
+		{
+			completion.TrySetException(exception);
+		}
+	}
+
+	private static async Task FinishLaterAsync<T>(ValueTask<T> call, TaskCompletionSource<T> completion)
+	{
+		try
+		{
+			completion.TrySetResult(await call.ConfigureAwait(false));
+		}
+		catch (Exception exception)
+		{
+			completion.TrySetException(exception);
+		}
+	}
+}

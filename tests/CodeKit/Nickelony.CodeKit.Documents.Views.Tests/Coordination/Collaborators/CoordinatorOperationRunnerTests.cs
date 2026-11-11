@@ -27,14 +27,14 @@ public sealed class CoordinatorOperationRunnerTests
 			var changes = new AttachedDocumentChangeForwarder(
 				SyncRoot,
 				views: Tracker,
-				dispatchViewAction: Dispatch,
+				dispatch: new ViewDispatcher(Dispatch),
 				sender: this,
 				readHandlers: () => ChangeRaised,
 				post: static action => action()
 			);
 
 			Operations = new CoordinatorOperationRunner(owner: this, SyncRoot, stopGate: Gate, attachedChanges: changes);
-			Teardown = new CoordinatorTeardown(SyncRoot, stopGate: Gate, views: Tracker, dispatchViewAction: Dispatch, attachedChanges: changes);
+			Teardown = new CoordinatorTeardown(SyncRoot, stopGate: Gate, views: Tracker, dispatch: new ViewDispatcher(Dispatch), attachedChanges: changes);
 			ChangeRaised += (_, change) => Changes.Add(change);
 		}
 

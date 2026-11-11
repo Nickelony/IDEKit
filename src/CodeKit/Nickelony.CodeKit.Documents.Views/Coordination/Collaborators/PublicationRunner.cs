@@ -26,7 +26,7 @@ internal sealed class PublicationRunner
 	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewSynchronizer _synchronizer;
-	private readonly ViewActionDispatcher _dispatchViewAction;
+	private readonly ViewDispatcher _dispatch;
 	private readonly CoordinatorOperationRunner _operations;
 	private readonly InFlightApplyTracker _applies = new();
 
@@ -34,14 +34,14 @@ internal sealed class PublicationRunner
 		IDocumentStore store,
 		ViewTracker views,
 		ViewSynchronizer synchronizer,
-		ViewActionDispatcher dispatchViewAction,
+		ViewDispatcher dispatch,
 		CoordinatorOperationRunner operations
 	)
 	{
 		_store = store;
 		_views = views;
 		_synchronizer = synchronizer;
-		_dispatchViewAction = dispatchViewAction;
+		_dispatch = dispatch;
 		_operations = operations;
 	}
 
@@ -62,7 +62,7 @@ internal sealed class PublicationRunner
 				// A view raises ApplyRequested before its call completes, so every apply is tracked when the section ends, and the caller's token
 				// ends the wait for a view whose call completes later.
 				await ViewSection
-					.RunAsync(_dispatchViewAction, section => PublishPendingEdits(section, views, cancellationToken), cancellationToken)
+					.RunAsync(_dispatch, section => PublishPendingEdits(section, views, cancellationToken), cancellationToken)
 					.ConfigureAwait(false);
 
 				// A view that held a publication back raises it inside the acknowledgment of the earlier one, so the wait repeats until no apply of
@@ -79,18 +79,27 @@ internal sealed class PublicationRunner
 			if (cancellationToken.IsCancellationRequested)
 				return s_canceled;
 
-			// The snapshot is read in the action of the final check, so a publication that typing scheduled on the views' thread cannot land
-			// between them.
+			// The snapshot is read in the action that follows the final check, so a publication that typing scheduled on the views' thread cannot
+			// land between them. A view with a dispatcher of its own answers the check in a later action, and the snapshot is read after the answer.
 			List<DocumentViewSynchronizationIssue> blocking = [];
 			DocumentSnapshot? published = null;
 
-			await _dispatchViewAction(() =>
-				{
-					blocking = _synchronizer.GetBlockingViewIssues(views, includeUnsynchronizedState: true);
+			await ViewSection
+				.RunAsync(
+					_dispatch,
 
-					if (blocking.Count == 0 && _store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
-						published = snapshot;
-				})
+					section =>
+					{
+						_synchronizer.CollectBlockingViewIssues(section, views, includeUnsynchronizedState: true, blockingIssues: blocking);
+
+						section.Then(() =>
+							{
+								if (blocking.Count == 0 && _store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
+									published = snapshot;
+							}
+						);
+					}
+				)
 				.ConfigureAwait(false);
 
 			return blocking.Count == 0
@@ -118,7 +127,8 @@ internal sealed class PublicationRunner
 				continue;
 
 			section.Call(
-				PublishAsync(publishingView, cancellationToken),
+				publishingView,
+				() => PublishAsync(publishingView, cancellationToken),
 
 				failure =>
 				{
@@ -189,12 +199,18 @@ internal sealed class PublicationRunner
 	{
 		try
 		{
-			await _dispatchViewAction(() => view.EndLostPublication(request)).ConfigureAwait(false);
+			await ViewSection.RunAsync(_dispatch, section => section.Call(view, () => EndLostPublicationOnViewAsync(view, request), () => { })).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
 			_views.RecordFailure(view, new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewApplyFailed, exception.Message, exception));
 		}
+	}
+
+	private static ValueTask EndLostPublicationOnViewAsync(DocumentTextViewBase view, DocumentReplaceRequest request)
+	{
+		view.EndLostPublication(request);
+		return ValueTask.CompletedTask;
 	}
 
 	private Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> ReplaceCoreAsync(

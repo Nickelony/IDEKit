@@ -34,18 +34,18 @@ internal sealed class ViewAttacher
 	private const string DocumentUntrackedMessage = "The store stopped tracking the document before the view attached.";
 
 	private readonly ViewTracker _views;
-	private readonly ViewActionDispatcher _dispatchViewAction;
+	private readonly ViewDispatcher _dispatch;
 	private readonly IDocumentReader _documents;
 	private readonly ViewSynchronizer _synchronizer;
 
 	/// <param name="views">The tracker of the attached views.</param>
-	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
+	/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
 	/// <param name="documents">The document store that resolves the snapshot of a registered view's document.</param>
 	/// <param name="synchronizer">The synchronizer that refreshes a view that fell behind while it opened.</param>
-	internal ViewAttacher(ViewTracker views, ViewActionDispatcher dispatchViewAction, IDocumentReader documents, ViewSynchronizer synchronizer)
+	internal ViewAttacher(ViewTracker views, ViewDispatcher dispatch, IDocumentReader documents, ViewSynchronizer synchronizer)
 	{
 		_views = views;
-		_dispatchViewAction = dispatchViewAction;
+		_dispatch = dispatch;
 		_documents = documents;
 		_synchronizer = synchronizer;
 	}
@@ -61,55 +61,67 @@ internal sealed class ViewAttacher
 		DocumentViewCoordinatorOpenOutcome? rejection = null;
 		DocumentOperationFailure? failure = null;
 
-		await _dispatchViewAction(() =>
-			{
-				string viewId;
+		await ViewSection
+			.RunAsync(
+				_dispatch,
 
-				try
+				section =>
 				{
-					viewId = view.ViewId;
-				}
-				catch (Exception exception)
-				{
-					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
-					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
+					string viewId;
 
-					return;
-				}
-
-				if (string.IsNullOrWhiteSpace(viewId))
-				{
-					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
-					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, ViewIdUnreportedMessage);
-
-					return;
-				}
-
-				ViewTracker.Claim claim = _views.FindClaim(view, viewId);
-
-				if (claim == ViewTracker.Claim.ViewRegistered)
-				{
-					rejection = DocumentViewCoordinatorOpenOutcome.AlreadyOpen;
-					return;
-				}
-
-				if (claim == ViewTracker.Claim.ViewIdInUse)
-				{
-					rejection = DocumentViewCoordinatorOpenOutcome.ViewInUse;
-					return;
-				}
-
-				try
-				{
-					if (view.DocumentKey is not null || view.HasPendingEdits || view.HasConflict)
+					try
+					{
+						viewId = view.ViewId;
+					}
+					catch (Exception exception)
+					{
 						rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
+						failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
+
+						return;
+					}
+
+					if (string.IsNullOrWhiteSpace(viewId))
+					{
+						rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
+						failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, ViewIdUnreportedMessage);
+
+						return;
+					}
+
+					ViewTracker.Claim claim = _views.FindClaim(view, viewId);
+
+					if (claim == ViewTracker.Claim.ViewRegistered)
+					{
+						rejection = DocumentViewCoordinatorOpenOutcome.AlreadyOpen;
+						return;
+					}
+
+					if (claim == ViewTracker.Claim.ViewIdInUse)
+					{
+						rejection = DocumentViewCoordinatorOpenOutcome.ViewInUse;
+						return;
+					}
+
+					section.Call(
+						view,
+						() => ProbeOpenStateAsync(view),
+
+						probe =>
+						{
+							if (probe.Failure is { } exception)
+							{
+								rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
+								failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
+							}
+							else if (probe.HoldsState)
+							{
+								rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
+							}
+						}
+					);
 				}
-				catch (Exception exception)
-				{
-					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
-					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
-				}
-			})
+			)
 			.ConfigureAwait(false);
 
 		return rejection switch
@@ -371,7 +383,7 @@ internal sealed class ViewAttacher
 			{
 				await ViewSection
 					.RunAsync(
-						_dispatchViewAction,
+						_dispatch,
 
 						section =>
 						{
@@ -396,7 +408,7 @@ internal sealed class ViewAttacher
 								return;
 							}
 
-							section.Call(view.OpenAsync(attached), openResult => result = RegisterOpenedView(section, view, opened: attached, openResult));
+							section.Call(view, () => view.OpenAsync(attached), openResult => result = RegisterOpenedView(section, view, opened: attached, openResult));
 						},
 
 						cancellationToken
@@ -666,7 +678,8 @@ internal sealed class ViewAttacher
 		Detach(view);
 
 		section.Call(
-			CloseAsync(view),
+			view,
+			() => CloseAsync(view),
 
 			exception =>
 			{
@@ -723,8 +736,16 @@ internal sealed class ViewAttacher
 	{
 		foreach (IDocumentView view in _views.GetPeers(documentUri, sourceView: null))
 		{
-			if (TargetsDeletedInstance(view, deletedDocumentKey))
-				CloseDeletedView(section, view, failedViewIssues);
+			section.Call(
+				view,
+				() => ValueTask.FromResult(TargetsDeletedInstance(view, deletedDocumentKey)),
+
+				targetsDeletedInstance =>
+				{
+					if (targetsDeletedInstance)
+						CloseDeletedView(section, view, failedViewIssues);
+				}
+			);
 		}
 	}
 
@@ -741,6 +762,21 @@ internal sealed class ViewAttacher
 			return true;
 		}
 	}
+
+	// A view that holds a document, pending edits or a conflict is not free to open another document; a view whose state cannot be read is not either.
+	private static ValueTask<OpenStateProbe> ProbeOpenStateAsync(IDocumentView view)
+	{
+		try
+		{
+			return ValueTask.FromResult(new OpenStateProbe(view.DocumentKey is not null || view.HasPendingEdits || view.HasConflict, Failure: null));
+		}
+		catch (Exception exception)
+		{
+			return ValueTask.FromResult(new OpenStateProbe(HoldsState: true, exception));
+		}
+	}
+
+	private readonly record struct OpenStateProbe(bool HoldsState, Exception? Failure);
 
 	// Closes the view, answering the exception of a close that threw, synchronously or through its task.
 	private static async ValueTask<Exception?> CloseAsync(IDocumentView view)
@@ -760,7 +796,7 @@ internal sealed class ViewAttacher
 	{
 		try
 		{
-			await ViewSection.RunAsync(_dispatchViewAction, section => section.Call(view.CloseAsync(), () => { })).ConfigureAwait(false);
+			await ViewSection.RunAsync(_dispatch, section => section.Call(view, () => view.CloseAsync(), () => { })).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

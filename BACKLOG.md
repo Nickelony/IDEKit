@@ -495,14 +495,6 @@ caller's thread inside the same members, and the seam keeps its signatures and r
 `MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
 a plain change of those members with no option.
 
-### WS-24 - Per-view dispatch affinity
-**P3 · feature**
-
-The coordinator takes one `IUiDispatcher`, so a multi-window host whose views live on several UI threads must run one
-coordinator per store and thread (the constructor remarks document that the dispatcher hosts every thread-affinity
-decision and that one coordinator coordinates one store). An additive overload that asks a dispatcher per view can be
-considered if such a host adopts the package.
-
 ### WS-26 - Remaining peer-copy allocations
 **P4 · perf · trigger-gated**
 

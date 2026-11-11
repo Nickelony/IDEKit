@@ -729,6 +729,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: IDocumentDispatcherView",
+			"scenario: DocumentTextViewBase implements it, and a host view of its own in a window on another UI thread implements it too (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: IDocumentPublishingView",
 			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too (DocumentViewsGuide)."
 		),

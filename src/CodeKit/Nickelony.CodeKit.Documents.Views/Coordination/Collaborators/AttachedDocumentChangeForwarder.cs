@@ -18,7 +18,7 @@ internal sealed class AttachedDocumentChangeForwarder
 {
 	private readonly object _syncRoot;
 	private readonly ViewTracker _views;
-	private readonly ViewActionDispatcher _dispatchViewAction;
+	private readonly ViewDispatcher _dispatch;
 	private readonly object _sender;
 	private readonly Func<EventHandler<AttachedDocumentChangedEventArgs>?> _readHandlers;
 	private readonly Action<Action> _post;
@@ -27,14 +27,14 @@ internal sealed class AttachedDocumentChangeForwarder
 
 	/// <param name="syncRoot">The coordinator's lock, which the tracker queues its changes under.</param>
 	/// <param name="views">The tracker that queues the changes.</param>
-	/// <param name="dispatchViewAction">The delegate that runs actions on the dispatcher.</param>
+	/// <param name="dispatch">The dispatch that runs actions on the coordinator's dispatcher.</param>
 	/// <param name="sender">The coordinator, which each handler receives as the sender.</param>
 	/// <param name="readHandlers">Reads the coordinator's current handlers.</param>
 	/// <param name="post">Queues an action on the dispatcher without waiting for it, which rethrows a handler fault there.</param>
 	internal AttachedDocumentChangeForwarder(
 		object syncRoot,
 		ViewTracker views,
-		ViewActionDispatcher dispatchViewAction,
+		ViewDispatcher dispatch,
 		object sender,
 		Func<EventHandler<AttachedDocumentChangedEventArgs>?> readHandlers,
 		Action<Action> post
@@ -42,14 +42,14 @@ internal sealed class AttachedDocumentChangeForwarder
 	{
 		_syncRoot = syncRoot;
 		_views = views;
-		_dispatchViewAction = dispatchViewAction;
+		_dispatch = dispatch;
 		_sender = sender;
 		_readHandlers = readHandlers;
 		_post = post;
 	}
 
 	/// <summary>Raises the queued changes through the dispatcher, which is not invoked when the queue is empty.</summary>
-	internal Task RaisePendingAsync() => _views.HasPendingChanges ? _dispatchViewAction(RaisePending) : Task.CompletedTask;
+	internal Task RaisePendingAsync() => _views.HasPendingChanges ? _dispatch.InvokeAsync(RaisePending) : Task.CompletedTask;
 
 	private void RaisePending()
 	{

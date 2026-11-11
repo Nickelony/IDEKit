@@ -109,6 +109,10 @@ shows a complete editor view and its publish delay.
   coordinator step atomic; a view that completes later is awaited without blocking, and the
   [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-that-complete-later)
   states what the coordinator keeps closed meanwhile.
+- **A view in a window on another UI thread carries its own dispatcher.** A view that implements
+  `IDocumentDispatcherView`, as `DocumentTextViewBase` does, gets its calls on that dispatcher, and the
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-on-their-own-dispatcher)
+  states what stays closed across dispatchers.
 - **The dispatcher must serialize view access.** The dispatcher can be entered from arbitrary threads, concurrently, and again from inside a dispatched action, so a dispatcher whose views are not thread-safe or reentrancy-safe must serialize or queue the actions itself.
 - **The document store owns the draft.** A view owns only the interactive buffer it renders and its relationship members (`DocumentKey`, `HasPendingEdits`, `HasConflict`), and it publishes edits by raising `ApplyRequested`.
 - **Blocking is per operation.** The document-destroying operations and a host replacement report `Blocked` while a view holds state the operation would lose; the recovery operations ignore a prior synchronization failure so they can be retried; the identity-only operations never block on view state.

@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 /// a snapshot asynchronously does. Like <see cref="DocumentTextViewBase"/>, it ignores a snapshot older than the one it holds, keeps typed text
 /// a refresh meets, and refuses typing while a delete lease holds it.
 /// </remarks>
-internal sealed class GatedDocumentView(string viewId = "yielding") : IDocumentPublishingView, IDocumentDeleteLeaseView
+internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishingView, IDocumentDeleteLeaseView
 {
 	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
 

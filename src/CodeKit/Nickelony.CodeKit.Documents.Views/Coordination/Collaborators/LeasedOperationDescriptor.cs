@@ -11,10 +11,10 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	internal required IEnumerable<IDocumentView> Views { get; init; }
 
 	/// <summary>
-	/// Finds the views whose state blocks the operation; runs in the dispatched action that enters the leases, after they are entered.
-	/// <see langword="null"/> for an operation that no view state blocks.
+	/// Starts the checks of the views whose state may block the operation and adds each blocking view to the list; runs in the dispatched action
+	/// that enters the leases, after they are entered. <see langword="null"/> for an operation that no view state blocks.
 	/// </summary>
-	internal Func<List<DocumentViewSynchronizationIssue>>? FindBlockingIssues { get; init; }
+	internal Action<ViewSection, List<DocumentViewSynchronizationIssue>>? CollectBlockingIssues { get; init; }
 
 	/// <summary>Runs the store operation once every lease is entered.</summary>
 	internal required Func<Task<TStoreResult>> ExecuteStoreAsync { get; init; }

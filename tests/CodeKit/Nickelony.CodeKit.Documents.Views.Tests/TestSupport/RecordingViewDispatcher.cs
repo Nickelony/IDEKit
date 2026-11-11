@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Documents.Views.Coordination;
+
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>An inline dispatch delegate that records which view members were served outside a dispatched action.</summary>
@@ -17,9 +19,12 @@ internal sealed class RecordingViewDispatcher
 	/// <summary>The names of the view members that ran outside a dispatched action.</summary>
 	public List<string> MembersOutsideDispatch { get; } = [];
 
+	/// <summary>The dispatch of a coordinator step, which runs every action through <see cref="Run"/>.</summary>
+	public ViewDispatcher Dispatch => new(Run);
+
 	/// <summary>Runs the action inline and completes at once.</summary>
 	/// <param name="action">The action to run.</param>
-	public Task Dispatch(Action action)
+	public Task Run(Action action)
 	{
 		DispatchCount++;
 		_depth++;

@@ -18,8 +18,8 @@ through host code, such as a class derived from `DocumentTextViewBase`. The pack
 only a document store (a headless server, a tool, a service) adopts `Nickelony.CodeKit.Documents` without it.
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
-identity changes, views that complete later, reuse and closure, reading documents, applying a language-server edit
-and mirroring documents to a language server. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
+identity changes, views that complete later, views on their own dispatcher, reuse and closure, reading documents,
+applying a language-server edit and mirroring documents to a language server. The packages `Nickelony.CodeKit.Documents.Views.Wpf` and
 `Nickelony.CodeKit.Documents.Views.Avalonia` ship `EditorDocumentView`, the editor view over a `TextEditor` of their
 engine, and it derives from the base that [an editor view](#an-editor-view) describes.
 
@@ -262,8 +262,9 @@ A conflict and pending edits take precedence over a recorded failure in `Kind`.
 
 ## Dispatcher
 
-The coordinator owns no thread or message loop. Every action that touches a view member runs through
-`IUiDispatcher.InvokeAsync` of the dispatcher supplied to the constructor:
+The coordinator owns no thread or message loop. Every action that touches the coordinator's state or a view member
+runs through `IUiDispatcher.InvokeAsync` of the dispatcher supplied to the constructor, except the members of a view
+that carries a dispatcher of its own, which [the section on that case](#views-on-their-own-dispatcher) describes:
 
 - The dispatcher must run the action before its returned task completes and let the action's exceptions propagate;
   the task may complete asynchronously, because the coordinator awaits it instead of blocking.
@@ -485,6 +486,40 @@ One window stays open. A replacement checks the pending edits of the views and r
 and the same action starts the refresh of each view. A view whose refresh completes later can receive typing
 before it adopts the snapshot. `DocumentTextViewBase` keeps that typing and answers `MarkedStale`, which the
 result reports as an unsynchronized view, and any other view decides for itself.
+
+## Views on their own dispatcher
+
+A host with windows on several UI threads runs one coordinator, on the dispatcher it passes to the constructor, and
+each view carries the dispatcher of its own thread by implementing `IDocumentDispatcherView`. `DocumentTextViewBase`
+implements it with the dispatcher of its constructor, and `EditorDocumentView` passes the dispatcher of its editor,
+so a view in a second window needs no code of its own.
+
+The serialization rule is that the coordinator's own state belongs to the coordinator's dispatcher and each view's
+members belong to the view's dispatcher:
+
+| What | Runs |
+| --- | --- |
+| A registration, a claim, a store call and the order of a section's steps | In an action of the coordinator's dispatcher, one at a time. |
+| A call to a view, and a read of its `DocumentKey`, `HasPendingEdits` or `HasConflict` | As one action on the view's dispatcher, started from the coordinator's action. |
+| `ViewId`, `Dispatcher` and the `ApplyRequested` accessors | On any thread, so they must not depend on the thread. |
+
+A view whose dispatcher is the coordinator's, whose dispatcher owns the thread that runs the step, or that
+implements only `IDocumentView`, is called inline in the coordinator's action, as before.
+
+A call marshaled to another dispatcher is a call that [completes later](#views-that-complete-later): the section
+awaits it without blocking and continues in a new action of the coordinator's dispatcher. Each row of that table
+therefore holds across dispatchers, because the pending call is all it depends on, and a read of the state of a view
+is such a call too. The delete lease holds the barrier in the window of the view itself, so the check that follows
+the last entry reads a state that typing in any window cannot change.
+
+The window that stays open grows by one: a host replacement checks the state of each view and then calls the store,
+and typing in a window can land between the two, which no dispatcher can prevent because the check and the store
+call run on different threads. The refresh probes and refreshes a view in one action on its dispatcher, so the view
+keeps that typing, and the result reports it as an unsynchronized view with the kind `PendingEdits`.
+
+- A view raises `ApplyRequested` on its own thread, and the store mutation of the apply runs there.
+- A dispatcher that faults before it runs a view's action fails the operation, as a fault of the coordinator's
+  dispatcher does.
 
 ## Reuse and closure
 
@@ -777,6 +812,8 @@ member while it holds that lock. The coordinator validates its arguments and han
   so it never strips the handler of a later attach.
 - **`ViewSynchronizer`** probes, refreshes and acknowledges the views of a document through the dispatcher,
   records a failing view as unsynchronized and reports it as an issue.
+- **`ViewDispatcher`** runs the coordinator's actions on the coordinator's dispatcher and starts a call to a view that
+  carries another dispatcher on that dispatcher.
 - **`ViewSection`** runs one dispatched step. It starts the view calls inside the action, continues in the same
   action for a task that completed and in a new dispatched action for one that has not, and orders the steps
   that depend on those calls.

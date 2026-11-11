@@ -24,7 +24,7 @@ public sealed class ViewSynchronizerTests
 				onApplyRequested: static (_, _) => { }
 			);
 
-			Synchronizer = new ViewSynchronizer(Tracker, dispatch ?? Probe.Dispatch, Documents);
+			Synchronizer = new ViewSynchronizer(Tracker, dispatch is null ? Probe.Dispatch : new ViewDispatcher(dispatch), Documents);
 		}
 
 		internal object SyncRoot { get; } = new();

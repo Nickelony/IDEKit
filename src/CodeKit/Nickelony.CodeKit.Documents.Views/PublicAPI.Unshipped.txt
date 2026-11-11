@@ -189,6 +189,7 @@ Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ApplyRequested -> System.
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.CloseAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ConflictChanged -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DirtyChanged -> System.EventHandler?
+Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Dispose() -> void
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DocumentKey.get -> Nickelony.CodeKit.Documents.DocumentKey?
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.DocumentRenamed -> System.EventHandler?
@@ -291,6 +292,8 @@ Nickelony.CodeKit.Documents.Views.DocumentViewRefreshResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView
 Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.EnterDeleteLeaseAsync() -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
 Nickelony.CodeKit.Documents.Views.IDocumentDeleteLeaseView.ReleaseDeleteLeaseAsync() -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult!>
+Nickelony.CodeKit.Documents.Views.IDocumentDispatcherView
+Nickelony.CodeKit.Documents.Views.IDocumentDispatcherView.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
 Nickelony.CodeKit.Documents.Views.IDocumentPublishingView
 Nickelony.CodeKit.Documents.Views.IDocumentPublishingView.PublishPendingEditsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.IDocumentView

@@ -27,7 +27,7 @@ public sealed class ViewAttacherTests
 			);
 
 			Synchronizer = new ViewSynchronizer(Tracker, Probe.Dispatch, Documents);
-			Attacher = new ViewAttacher(views: Tracker, dispatchViewAction: Probe.Dispatch, Documents, Synchronizer);
+			Attacher = new ViewAttacher(views: Tracker, dispatch: Probe.Dispatch, Documents, Synchronizer);
 		}
 
 		internal object SyncRoot { get; } = new();

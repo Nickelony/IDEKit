@@ -17,26 +17,26 @@ internal sealed class CoordinatorTeardown
 	private readonly object _syncRoot;
 	private readonly StopGate<Task> _stopGate;
 	private readonly ViewTracker _views;
-	private readonly ViewActionDispatcher _dispatchViewAction;
+	private readonly ViewDispatcher _dispatch;
 	private readonly AttachedDocumentChangeForwarder _attachedChanges;
 
 	/// <param name="syncRoot">The coordinator's lock, which orders the stop gate and the view tracker.</param>
 	/// <param name="stopGate">The coordinator's stop gate, which tracks the active operations.</param>
 	/// <param name="views">The tracker of the registered views, which the teardown drains.</param>
-	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
+	/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
 	/// <param name="attachedChanges">The forwarder that raises the close of each attached document after its views closed.</param>
 	internal CoordinatorTeardown(
 		object syncRoot,
 		StopGate<Task> stopGate,
 		ViewTracker views,
-		ViewActionDispatcher dispatchViewAction,
+		ViewDispatcher dispatch,
 		AttachedDocumentChangeForwarder attachedChanges
 	)
 	{
 		_syncRoot = syncRoot;
 		_stopGate = stopGate;
 		_views = views;
-		_dispatchViewAction = dispatchViewAction;
+		_dispatch = dispatch;
 		_attachedChanges = attachedChanges;
 	}
 
@@ -89,7 +89,7 @@ internal sealed class CoordinatorTeardown
 			{
 				await ViewSection
 					.RunAsync(
-						_dispatchViewAction,
+						_dispatch,
 
 						section =>
 						{
@@ -105,7 +105,7 @@ internal sealed class CoordinatorTeardown
 									// teardown has no logger or result to report it through; the remaining views are still released.
 								}
 
-								section.Call(CloseContainedAsync(view), () => { });
+								section.Call(view, () => CloseContainedAsync(view), () => { });
 							}
 						}
 					)

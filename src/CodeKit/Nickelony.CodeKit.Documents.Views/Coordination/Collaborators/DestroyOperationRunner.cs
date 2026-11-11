@@ -21,7 +21,7 @@ internal sealed class DestroyOperationRunner
 	private readonly ViewSynchronizer _synchronizer;
 	private readonly DeleteLeaseCoordinator _deleteLeases;
 	private readonly ViewAttacher _attacher;
-	private readonly ViewActionDispatcher _dispatchViewAction;
+	private readonly ViewDispatcher _dispatch;
 	private readonly CoordinatorOperationRunner _operations;
 
 	internal DestroyOperationRunner(
@@ -30,7 +30,7 @@ internal sealed class DestroyOperationRunner
 		ViewSynchronizer synchronizer,
 		DeleteLeaseCoordinator deleteLeases,
 		ViewAttacher attacher,
-		ViewActionDispatcher dispatchViewAction,
+		ViewDispatcher dispatch,
 		CoordinatorOperationRunner operations
 	)
 	{
@@ -39,7 +39,7 @@ internal sealed class DestroyOperationRunner
 		_synchronizer = synchronizer;
 		_deleteLeases = deleteLeases;
 		_attacher = attacher;
-		_dispatchViewAction = dispatchViewAction;
+		_dispatch = dispatch;
 		_operations = operations;
 	}
 
@@ -67,30 +67,35 @@ internal sealed class DestroyOperationRunner
 				{
 					await ViewSection
 						.RunAsync(
-							_dispatchViewAction,
+							_dispatch,
 
 							section =>
 							{
 								peers = _views.GetPeers(request.Identity.DocumentUri, sourceView: null);
 
-								List<DocumentViewSynchronizationIssue> issues = _synchronizer.GetBlockingViewIssues(
-									peers,
-									includeUnsynchronizedState: false
+								List<DocumentViewSynchronizationIssue> issues = [];
+								_synchronizer.CollectBlockingViewIssues(section, views: peers, includeUnsynchronizedState: false, blockingIssues: issues);
+
+								// The store call follows the check in the same action when every view answers inside its call. A view with a dispatcher
+								// of its own answers in a later action, and typing on its thread can land before the store call; the refresh keeps that
+								// typing and the result reports the view as unsynchronized.
+								section.Then(() =>
+									{
+										if (issues.Count > 0)
+										{
+											blockingIssues = issues;
+											return;
+										}
+
+										peerIds = [.. peers.Select(ViewIdReader.Read)];
+										result = _store.Replace(request);
+
+										_views.ObserveSnapshot(result.Snapshot);
+
+										if (result is { Snapshot: { } snapshot, Applied: true })
+											_synchronizer.RefreshPeerViews(section, views: peers, snapshot, failedViewIssues);
+									}
 								);
-
-								if (issues.Count > 0)
-								{
-									blockingIssues = issues;
-									return;
-								}
-
-								peerIds = [.. peers.Select(ViewIdReader.Read)];
-								result = _store.Replace(request);
-
-								_views.ObserveSnapshot(result.Snapshot);
-
-								if (result is { Snapshot: { } snapshot, Applied: true })
-									_synchronizer.RefreshPeerViews(section, views: peers, snapshot, failedViewIssues);
 							}
 						)
 						.ConfigureAwait(false);
@@ -140,7 +145,7 @@ internal sealed class DestroyOperationRunner
 			DocumentReleaseResult? result = null;
 			DocumentViewSynchronizationIssue[]? attachedIssues = null;
 
-			await _dispatchViewAction(() =>
+			await _dispatch.InvokeAsync(() =>
 				{
 					IDocumentView[] attached = _views.GetPeersByDocumentKey(request.Identity.DocumentKey);
 
@@ -187,7 +192,7 @@ internal sealed class DestroyOperationRunner
 	{
 		try
 		{
-			await _dispatchViewAction(() =>
+			await _dispatch.InvokeAsync(() =>
 				{
 					if (_views.GetPeersByDocumentKey(created.DocumentKey).Length > 0)
 						return;
@@ -231,8 +236,8 @@ internal sealed class DestroyOperationRunner
 						// A view with pending edits, a conflict or an unsynchronized failure blocks the delete: the delete destroys the
 						// document whose unsaved state the view still holds. The check runs in the action that enters the leases, so typing
 						// cannot land between them.
-						FindBlockingIssues = () =>
-							_synchronizer.GetBlockingViewIssues(GetPeerViews(request.Identity.DocumentUri), includeUnsynchronizedState: true),
+						CollectBlockingIssues = (section, issues) =>
+							_synchronizer.CollectBlockingViewIssues(section, views: GetPeerViews(request.Identity.DocumentUri), includeUnsynchronizedState: true, blockingIssues: issues),
 
 						ExecuteStoreAsync = () => _store.DeleteAsync(request, cancellationToken),
 						// A document the store does not track is gone either way, so it closes its views like a
@@ -286,8 +291,8 @@ internal sealed class DestroyOperationRunner
 
 						// A view with pending edits, a conflict or an unsynchronized failure blocks the delete: the delete destroys the
 						// documents whose unsaved state the view still holds. The check runs in the action that enters the leases.
-						FindBlockingIssues = () =>
-							_synchronizer.GetBlockingViewIssues(GetStillRegisteredViews(pairs), includeUnsynchronizedState: true),
+						CollectBlockingIssues = (section, issues) =>
+							_synchronizer.CollectBlockingViewIssues(section, views: GetStillRegisteredViews(pairs), includeUnsynchronizedState: true, blockingIssues: issues),
 
 						ExecuteStoreAsync = () => _store.DeleteDirectoryAsync(request, cancellationToken),
 						IsApplied = result => result.Outcome == DocumentDirectoryDeleteOutcome.Deleted,

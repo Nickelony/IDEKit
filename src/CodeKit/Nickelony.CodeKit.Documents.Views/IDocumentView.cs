@@ -17,8 +17,8 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// Delete operations and directory moves ask views that implement <see cref="IDocumentDeleteLeaseView"/> to enter and always release a delete lease.
 /// </para>
 /// <para>
-/// A call returns a task
-/// so that a view whose editor applies a snapshot asynchronously need not block. The coordinator starts the call on the thread of its dispatcher
+/// A call returns a task so that a view whose editor applies a snapshot asynchronously need not block. The coordinator starts
+/// the call on the thread of its dispatcher, or on the dispatcher of a view that implements <see cref="IDocumentDispatcherView"/>,
 /// and awaits the task without blocking. A view that finishes inside the call returns a completed task, and the coordinator then treats the call
 /// as a synchronous one. The coordinator does not serialize the calls to one view: when operations overlap, it can start a call before an earlier
 /// call of that view completed, so a view that completes later orders its own calls and ignores a snapshot older than the one it holds.

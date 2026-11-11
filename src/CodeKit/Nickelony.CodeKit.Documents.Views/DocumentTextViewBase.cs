@@ -14,11 +14,11 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// The editor holds pending edits while its text differs from the last snapshot the view acknowledged, and a derived
 /// view calls <see cref="HandleTextChanged"/> after each change of that text. A publication carries the line terminator style of its text,
 /// so converting the terminators of the editor needs no call of the host, and a text without a line terminator keeps the style the document recorded.
-/// The coordinator calls every member through its dispatcher, and every member returns a completed task, so the coordinator treats
+/// The coordinator calls every member on <see cref="Dispatcher"/>, and every member returns a completed task, so the coordinator treats
 /// each call as a synchronous one. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable outcome
 /// of the call, with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
 /// </remarks>
-public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, ISavedTextSource, IDisposable
+public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, IDocumentDispatcherView, ISavedTextSource, IDisposable
 {
 	private const string NoDocumentMessage = "The view has no open document.";
 
@@ -38,7 +38,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	private bool _isDisposed;
 
 	/// <param name="viewId">The stable identifier of the view, which the coordinator reports in its results.</param>
-	/// <param name="dispatcher">The dispatcher of the thread that owns the editor, which runs a debounced publication.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher of the thread that owns the editor, which runs a debounced publication and every call of the coordinator that does not run
+	/// on that thread already.
+	/// </param>
 	/// <param name="publishDelay">
 	/// How long the text must stay unchanged before the view publishes it; <see cref="TimeSpan.Zero"/> publishes on each change,
 	/// and <see langword="null"/> publishes only when the coordinator asks through <see cref="PublishPendingEditsAsync"/>.
@@ -51,6 +54,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		ArgumentNullException.ThrowIfNull(dispatcher);
 
 		ViewId = viewId;
+		Dispatcher = dispatcher;
+
 		_leases = new DeleteLeaseCounter(() => IsReadOnly, value => IsReadOnly = value);
 
 		if (publishDelay is not { } delay)
@@ -88,6 +93,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	public string ViewId { get; }
+
+	/// <inheritdoc/>
+	public IUiDispatcher Dispatcher { get; }
 
 	/// <inheritdoc/>
 	/// <remarks>

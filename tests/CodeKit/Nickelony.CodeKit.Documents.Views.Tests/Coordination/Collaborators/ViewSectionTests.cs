@@ -14,7 +14,9 @@ public sealed class ViewSectionTests
 	{
 		internal int Actions { get; private set; }
 
-		internal Task Dispatch(Action action)
+		internal ViewDispatcher Dispatch => new(Run);
+
+		internal Task Run(Action action)
 		{
 			Actions++;
 			action();
