@@ -9,10 +9,12 @@ namespace Nickelony.Toolkit.UserPipes;
 
 /// <summary>Derives the per-user pipe of an application name and opens the server and client ends of it.</summary>
 /// <remarks>
-/// The server end admits the current user, and on Windows the owner of the process token
+/// The server end admits the current user, and on Windows the user of the process token
 /// while it denies network logons, because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open to a network logon of the same account.
 /// Elsewhere the pipe is a Unix socket, and the runtime closes each connection whose peer is another user. The name holds a tag of the current user,
-/// so users of one machine never share a pipe.
+/// so users of one machine never share a pipe. On Windows an elevated process owns the pipe as the Administrators group, which is the default
+/// owner of its token, and the client end refuses a pipe whose owner differs from its own default owner, so an elevated and an unelevated process
+/// of one user do not reach each other.
 /// </remarks>
 public static class UserPipe
 {
@@ -143,13 +145,17 @@ public static class UserPipe
 
 		using (var identity = WindowsIdentity.GetCurrent())
 		{
+			// The rule names the user and not the default owner of the token, because an elevated token owns what it creates as the
+			// Administrators group, and a rule for that group would admit every administrator. The owner is still the default owner, because
+			// the client end compares the owner of the pipe with its own default owner.
+			SecurityIdentifier user = identity.User!;
 			SecurityIdentifier owner = identity.Owner!;
 
 			security.AddAccessRule(
 				new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny)
 			);
 
-			security.AddAccessRule(new PipeAccessRule(owner, PipeAccessRights.FullControl, AccessControlType.Allow));
+			security.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.FullControl, AccessControlType.Allow));
 
 			security.SetOwner(owner);
 		}

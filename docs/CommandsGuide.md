@@ -794,11 +794,10 @@ of the samples does, and take an optional version so an edit fails when the docu
 
 ### Threat model
 
-- **Who can connect.** Processes that run as the current user, and on Windows, when the host is elevated, any
-  elevated administrator.
-  - On Windows the pipe allows the owner of the process token and denies network logons. The owner is the user, and
-    the Administrators group for an elevated administrator, so an elevated process of any administrator can connect
-    to such a pipe.
+- **Who can connect.** Processes that run as the current user.
+  - On Windows the pipe allows the user of the process token and denies network logons. The pipe is owned by the default
+    owner of the token, which is the Administrators group for an elevated administrator, so an elevated and an
+    unelevated process of one user do not reach each other, and another administrator has no rule to connect.
   - On Linux and macOS the runtime closes each connection whose peer is another user.
   - The relay checks the pipe's owner, so it refuses a pipe that another user created first.
 - **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers
@@ -814,8 +813,8 @@ of the samples does, and take an optional version so an edit fails when the docu
   ([Ask the person first](#ask-the-person-first)). The approval names a command and not a call, so it does not limit the
   arguments, and a client name is a claim: an approval is as good as the dialog's text and the person reading it.
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
-  machine cannot reach it. The pipe refuses other users (on Windows, apart from the Administrators group
-  when the host is elevated), and the bridge refuses interactive commands and presets.
+  machine cannot reach it. The pipe refuses other users, and on Windows an elevated host and an
+  unelevated client of the same user do not reach each other. The bridge refuses interactive commands and presets.
 - **What it does not stop.** A process of the same user, such as malware, can connect and run what an agent can, and
   a token would not change that, because the same user can read the file that holds it. An approval changes who decides
   but not who can connect: a person who approves a command for a malicious client allows it.

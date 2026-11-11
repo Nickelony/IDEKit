@@ -114,13 +114,16 @@ public sealed class UserPipeTests
 	private static void AssertDescriptor(NamedPipeClientStream pipe)
 	{
 		using var current = WindowsIdentity.GetCurrent();
-		SecurityIdentifier user = current.Owner!;
+
+		SecurityIdentifier user = current.User!;
+		SecurityIdentifier owner = current.Owner!;
+
 		var network = new SecurityIdentifier(WellKnownSidType.NetworkSid, null);
 
 		PipeSecurity security = pipe.GetAccessControl();
 		PipeAccessRule[] rules = [.. security.GetAccessRules(true, false, typeof(SecurityIdentifier)).Cast<PipeAccessRule>()];
 
-		Assert.AreEqual(user, security.GetOwner(typeof(SecurityIdentifier)), "The owner is the current user, which the client end checks.");
+		Assert.AreEqual(owner, security.GetOwner(typeof(SecurityIdentifier)), "The owner is the default owner of the token, which the client end checks.");
 		Assert.HasCount(2, rules, "The descriptor holds a rule for the user and one that denies the network, and none for anyone else.");
 
 		PipeAccessRule deny = rules.Single(rule => rule.AccessControlType == AccessControlType.Deny);
@@ -129,6 +132,6 @@ public sealed class UserPipeTests
 		Assert.AreEqual(PipeAccessRights.FullControl, deny.PipeAccessRights);
 
 		PipeAccessRule allow = rules.Single(rule => rule.AccessControlType == AccessControlType.Allow);
-		Assert.AreEqual(user, allow.IdentityReference);
+		Assert.AreEqual(user, allow.IdentityReference, "The rule names the user and not the default owner, which is the Administrators group when the token is elevated.");
 	}
 }

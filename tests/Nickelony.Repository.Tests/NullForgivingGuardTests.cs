@@ -115,6 +115,11 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
+			"src/Toolkit/Nickelony.Toolkit.UserPipes/UserPipe.cs: UserPipe.CreateWindowsServer: identity.User!",
+			"The identity of the current process always has a user security identifier."
+		),
+
+		(
 			"src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/CommandMcpSession.cs: CommandMcpSession.CreateOptions: context.Params!",
 			"The Model Context Protocol requires the parameters of a tool call."
 		),

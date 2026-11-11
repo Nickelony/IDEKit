@@ -30,7 +30,7 @@ await client.ConnectAsync(5000, cancellationToken);
 
 ## Remarks
 
-- **The pipe admits the current user alone.** On Windows the server end allows the owner of the process token and denies network logons, and elsewhere the pipe is a Unix socket that the runtime closes for another user.
+- **The pipe admits the current user alone.** On Windows the server end allows the user of the process token and denies network logons, and elsewhere the pipe is a Unix socket that the runtime closes for another user.
 - **The name holds a tag of the user.** Users of one machine never share a pipe, and the prefix keeps two features of one application apart.
 - **A name is short.** `MaxNameLength` keeps the socket path under the limit of macOS.
 
