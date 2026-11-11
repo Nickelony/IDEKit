@@ -145,3 +145,24 @@ RasterImage pixels = stored.Decode();          // reads a PNG or a bitmap of any
   `InvalidDataException`.
 - **`IconImage.FromBitmap` suits the small sizes.** Windows versions before Vista read only the bitmap form of an
   image in an ICO file, so keep PNG for the 256 pixel image.
+
+### Sizes of an icon
+
+One large image feeds every size a target wants:
+
+```csharp
+var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
+
+IconResizeResult sized = source.ResizeTo([16, 32, 64, 128, 256, 512, 1024]);
+
+byte[] icns = IcnsCodec.Encode(sized.Icon!);
+```
+
+- **An exact image wins.** A size that the icon holds keeps its stored bytes. Any other size scales the smallest larger
+  square image down, so the detail of a small image that was drawn by hand survives.
+- **A size the icon cannot give is reported, not invented.** `IconResizeResult.MissingSizes` lists it. Passing
+  `allowUpscaling: true` enlarges the largest image instead and lists the size in `UpscaledSizes`.
+- **`IcnsCodec` converts to and from an `.icns` file.** The encoder writes the PNG entries `icp4` to `icp6`, `ic07` to
+  `ic10`, and `ic11` to `ic14`, which hold the retina variants of the half sizes with the same pixels. The decoder also
+  reads the run-length coded RGB entries with their masks and the `ARGB` entries, and lists the types it cannot read,
+  such as a JPEG 2000 image, in `IcnsDecodeResult.SkippedTypes`.

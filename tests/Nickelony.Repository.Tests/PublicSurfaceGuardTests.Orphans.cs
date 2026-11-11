@@ -133,6 +133,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Icons: IconResizeResult",
+			"scenario: A build tool turns one large image into the sizes a platform wants and tells the user which sizes it could not produce (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IcnsCodec",
+			"scenario: A build tool writes the .icns file of a macOS application, or reads one to convert its images (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IcnsDecodeResult",
+			"scenario: A build tool lists the entries of an .icns file that it could not convert (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.FileAssociation: FileAssociationOutcome",
 			"scenario: A settings page tells an applied association from one that macOS declares in the bundle at build time (ShellIntegrationGuide)."
 		),

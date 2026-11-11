@@ -53,6 +53,40 @@ public sealed class IconImageSet : IReadOnlyList<IconImage>
 		return best;
 	}
 
+	/// <summary>Builds an icon with one square image for each size, from the images of this icon.</summary>
+	/// <param name="sizes">The edges of the images to produce, in pixels.</param>
+	/// <param name="allowUpscaling">
+	/// Whether a size above the largest square image may be produced by enlarging that image; the default is <see langword="false"/>,
+	/// which reports such a size as missing.
+	/// </param>
+	/// <returns>The new icon, the sizes that could not be produced and the sizes that were enlarged.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="sizes"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="sizes"/> is empty.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">A size is outside the range from 1 to <see cref="RasterImage.MaxSize"/>.</exception>
+	/// <exception cref="InvalidDataException">An image that has to be scaled holds damaged data.</exception>
+	/// <remarks>
+	/// A size takes the image of exactly that size when this icon has one, with its stored bytes unchanged. Otherwise, it takes the smallest
+	/// larger square image, scaled down with <see cref="RasterImage.Resize"/>, which keeps the detail of a small image that was drawn by hand.
+	/// A non-square image feeds no size. Of several images of one size, the deepest one is used.
+	/// </remarks>
+	public IconResizeResult ResizeTo(IEnumerable<int> sizes, bool allowUpscaling = false)
+	{
+		ArgumentNullException.ThrowIfNull(sizes);
+
+		int[] wanted = [.. sizes];
+
+		if (wanted.Length == 0)
+			throw new ArgumentException("At least one size is needed.", nameof(sizes));
+
+		foreach (int size in wanted)
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThan(size, 1, nameof(sizes));
+			ArgumentOutOfRangeException.ThrowIfGreaterThan(size, RasterImage.MaxSize, nameof(sizes));
+		}
+
+		return IconSizeResolver.Resolve(this, wanted, allowUpscaling);
+	}
+
 	/// <inheritdoc/>
 	public IEnumerator<IconImage> GetEnumerator() => ((IEnumerable<IconImage>)_images).GetEnumerator();
 

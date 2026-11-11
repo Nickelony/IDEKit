@@ -1,6 +1,16 @@
 ﻿#nullable enable
 Nickelony.Toolkit.Icons.ExecutableIconReader
 Nickelony.Toolkit.Icons.ExecutableIconWriter
+Nickelony.Toolkit.Icons.IcnsCodec
+Nickelony.Toolkit.Icons.IcnsDecodeResult
+Nickelony.Toolkit.Icons.IcnsDecodeResult.<Clone>$() -> Nickelony.Toolkit.Icons.IcnsDecodeResult!
+Nickelony.Toolkit.Icons.IcnsDecodeResult.Deconstruct(out Nickelony.Toolkit.Icons.IconImageSet! Images, out System.Collections.Generic.IReadOnlyList<string!>! SkippedTypes) -> void
+Nickelony.Toolkit.Icons.IcnsDecodeResult.Equals(Nickelony.Toolkit.Icons.IcnsDecodeResult? other) -> bool
+Nickelony.Toolkit.Icons.IcnsDecodeResult.IcnsDecodeResult(Nickelony.Toolkit.Icons.IconImageSet! Images, System.Collections.Generic.IReadOnlyList<string!>! SkippedTypes) -> void
+Nickelony.Toolkit.Icons.IcnsDecodeResult.Images.get -> Nickelony.Toolkit.Icons.IconImageSet!
+Nickelony.Toolkit.Icons.IcnsDecodeResult.Images.init -> void
+Nickelony.Toolkit.Icons.IcnsDecodeResult.SkippedTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Icons.IcnsDecodeResult.SkippedTypes.init -> void
 Nickelony.Toolkit.Icons.IconFileCodec
 Nickelony.Toolkit.Icons.IconImage
 Nickelony.Toolkit.Icons.IconImage.BitsPerPixel.get -> int
@@ -15,7 +25,19 @@ Nickelony.Toolkit.Icons.IconImageSet.Count.get -> int
 Nickelony.Toolkit.Icons.IconImageSet.FindBestFit(int size) -> Nickelony.Toolkit.Icons.IconImage!
 Nickelony.Toolkit.Icons.IconImageSet.GetEnumerator() -> System.Collections.Generic.IEnumerator<Nickelony.Toolkit.Icons.IconImage!>!
 Nickelony.Toolkit.Icons.IconImageSet.IconImageSet(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.Icons.IconImage!>! images) -> void
+Nickelony.Toolkit.Icons.IconImageSet.ResizeTo(System.Collections.Generic.IEnumerable<int>! sizes, bool allowUpscaling = false) -> Nickelony.Toolkit.Icons.IconResizeResult!
 Nickelony.Toolkit.Icons.IconImageSet.this[int index].get -> Nickelony.Toolkit.Icons.IconImage!
+Nickelony.Toolkit.Icons.IconResizeResult
+Nickelony.Toolkit.Icons.IconResizeResult.<Clone>$() -> Nickelony.Toolkit.Icons.IconResizeResult!
+Nickelony.Toolkit.Icons.IconResizeResult.Deconstruct(out Nickelony.Toolkit.Icons.IconImageSet? Icon, out System.Collections.Generic.IReadOnlyList<int>! MissingSizes, out System.Collections.Generic.IReadOnlyList<int>! UpscaledSizes) -> void
+Nickelony.Toolkit.Icons.IconResizeResult.Equals(Nickelony.Toolkit.Icons.IconResizeResult? other) -> bool
+Nickelony.Toolkit.Icons.IconResizeResult.Icon.get -> Nickelony.Toolkit.Icons.IconImageSet?
+Nickelony.Toolkit.Icons.IconResizeResult.Icon.init -> void
+Nickelony.Toolkit.Icons.IconResizeResult.IconResizeResult(Nickelony.Toolkit.Icons.IconImageSet? Icon, System.Collections.Generic.IReadOnlyList<int>! MissingSizes, System.Collections.Generic.IReadOnlyList<int>! UpscaledSizes) -> void
+Nickelony.Toolkit.Icons.IconResizeResult.MissingSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.Icons.IconResizeResult.MissingSizes.init -> void
+Nickelony.Toolkit.Icons.IconResizeResult.UpscaledSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.Icons.IconResizeResult.UpscaledSizes.init -> void
 Nickelony.Toolkit.Icons.PngCodec
 Nickelony.Toolkit.Icons.RasterImage
 Nickelony.Toolkit.Icons.RasterImage.Height.get -> int
@@ -23,16 +45,29 @@ Nickelony.Toolkit.Icons.RasterImage.Pixels.get -> System.ReadOnlyMemory<byte>
 Nickelony.Toolkit.Icons.RasterImage.RasterImage(int width, int height, System.ReadOnlyMemory<byte> pixels) -> void
 Nickelony.Toolkit.Icons.RasterImage.Resize(int width, int height) -> Nickelony.Toolkit.Icons.RasterImage!
 Nickelony.Toolkit.Icons.RasterImage.Width.get -> int
+override Nickelony.Toolkit.Icons.IcnsDecodeResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Icons.IcnsDecodeResult.GetHashCode() -> int
+override Nickelony.Toolkit.Icons.IcnsDecodeResult.ToString() -> string!
+override Nickelony.Toolkit.Icons.IconResizeResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Icons.IconResizeResult.GetHashCode() -> int
+override Nickelony.Toolkit.Icons.IconResizeResult.ToString() -> string!
 static Nickelony.Toolkit.Icons.ExecutableIconReader.Read(System.ReadOnlySpan<byte> image) -> Nickelony.Toolkit.Icons.IconImageSet?
 static Nickelony.Toolkit.Icons.ExecutableIconReader.Read(string! path) -> Nickelony.Toolkit.Icons.IconImageSet?
 static Nickelony.Toolkit.Icons.ExecutableIconWriter.Replace(System.ReadOnlySpan<byte> image, Nickelony.Toolkit.Icons.IconImageSet! icon) -> byte[]!
 static Nickelony.Toolkit.Icons.ExecutableIconWriter.ReplaceAsync(string! path, Nickelony.Toolkit.Icons.IconImageSet! icon, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Nickelony.Toolkit.Icons.IcnsCodec.Decode(System.ReadOnlySpan<byte> icnsBytes) -> Nickelony.Toolkit.Icons.IcnsDecodeResult!
+static Nickelony.Toolkit.Icons.IcnsCodec.Encode(Nickelony.Toolkit.Icons.IconImageSet! images) -> byte[]!
+static Nickelony.Toolkit.Icons.IcnsCodec.SupportedSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+static Nickelony.Toolkit.Icons.IcnsDecodeResult.operator !=(Nickelony.Toolkit.Icons.IcnsDecodeResult? left, Nickelony.Toolkit.Icons.IcnsDecodeResult? right) -> bool
+static Nickelony.Toolkit.Icons.IcnsDecodeResult.operator ==(Nickelony.Toolkit.Icons.IcnsDecodeResult? left, Nickelony.Toolkit.Icons.IcnsDecodeResult? right) -> bool
 static Nickelony.Toolkit.Icons.IconFileCodec.Decode(System.ReadOnlySpan<byte> icoBytes) -> Nickelony.Toolkit.Icons.IconImageSet!
 static Nickelony.Toolkit.Icons.IconFileCodec.Encode(Nickelony.Toolkit.Icons.IconImageSet! images) -> byte[]!
 static Nickelony.Toolkit.Icons.IconFileCodec.MaxImageSize.get -> int
 static Nickelony.Toolkit.Icons.IconImage.FromBitmap(Nickelony.Toolkit.Icons.RasterImage! image) -> Nickelony.Toolkit.Icons.IconImage!
 static Nickelony.Toolkit.Icons.IconImage.FromPng(Nickelony.Toolkit.Icons.RasterImage! image) -> Nickelony.Toolkit.Icons.IconImage!
 static Nickelony.Toolkit.Icons.IconImageSet.MaxCount.get -> int
+static Nickelony.Toolkit.Icons.IconResizeResult.operator !=(Nickelony.Toolkit.Icons.IconResizeResult? left, Nickelony.Toolkit.Icons.IconResizeResult? right) -> bool
+static Nickelony.Toolkit.Icons.IconResizeResult.operator ==(Nickelony.Toolkit.Icons.IconResizeResult? left, Nickelony.Toolkit.Icons.IconResizeResult? right) -> bool
 static Nickelony.Toolkit.Icons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes) -> Nickelony.Toolkit.Icons.RasterImage!
 static Nickelony.Toolkit.Icons.PngCodec.Encode(Nickelony.Toolkit.Icons.RasterImage! image) -> byte[]!
 static Nickelony.Toolkit.Icons.RasterImage.MaxSize.get -> int
