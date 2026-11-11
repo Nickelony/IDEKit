@@ -229,6 +229,47 @@ fixed and are not theme properties.
 Every table cell draws its border on all four sides, because a WPF `Table` cannot collapse borders and both
 bindings render one layout plan, so an interior grid line reads twice as thick as an outer edge.
 
+## Streaming transcript
+
+`ChatTranscript` models a conversation that grows while an answer streams, and `ChatTranscriptView` of
+`Nickelony.CodeKit.Markdown.Wpf` and `Nickelony.CodeKit.Markdown.Avalonia` shows it. The renderers build a
+whole document from its text, so a streamed answer would render again from its first character for every
+chunk; the transcript renders only the part that changed.
+
+```csharp
+var transcript = new ChatTranscript();
+var view = new ChatTranscriptView { Transcript = transcript, MarkdownTheme = theme, CodeBlockHooks = new ChatCodeBlockHooks { Insert = InsertAtCaret } };
+
+ChatMessage answer = transcript.BeginAnswer();
+
+await foreach (string chunk in agent.StreamAsync(prompt, cancellationToken))
+    transcript.Append(answer, chunk);
+
+transcript.Complete(answer);
+```
+
+- **The model is the host's to drive.** `AddMessage`, `BeginAnswer`, `Append`, `Complete`, `Fail` and `Cancel`
+  change the transcript, and `MessagesChanged` says what changed. The person acts through the view, which raises
+  `CancelRequested` and `ToolCallDecided`, and the host answers them. A message that is not streaming takes no
+  more chunks, so the host stops its stream before it cancels the message.
+- **A block renders once.** `StreamedMarkdown` splits the text into blocks as it arrives. A block closes when
+  a later line proves it ended, such as a blank line followed by a line that starts a new block, and a closed
+  block never changes. The view renders it once and renders the block that still grows again at most once for
+  each turn of the dispatcher, however many chunks arrived.
+- **A code block streams as plain text.** While a fenced block grows, the view shows its code in a monospace
+  block, and the highlighted editor replaces it when the closing fence arrives.
+- **A code block offers actions.** `ChatCodeBlockHooks` gives the view the callbacks for insert and propose,
+  and copy goes to the clipboard unless the host gives its own. The view shows a button for each callback the
+  host gives.
+- **A tool call waits for the person.** `AddToolCall` with `requiresApproval` shows Approve and Deny buttons,
+  which call `Approve` and `Deny` and raise `ToolCallDecided`. The host moves the call on with
+  `SetToolCallState`.
+- **The end stays in view.** While the transcript grows, the view scrolls to its end until the person scrolls
+  up, and follows the end again when the person scrolls back down, sends a message or calls `ScrollToEnd`.
+- **A long transcript renders the messages in view.** A message that scrolls out of view drops its elements
+  and builds them again from the model when it scrolls back.
+- **The words are replaceable.** `ChatTranscriptLabels` holds the English defaults of the names and buttons.
+
 ## Wide content
 
 Text wraps at the width it is given, and a table wraps the text of each cell inside its column, so most content

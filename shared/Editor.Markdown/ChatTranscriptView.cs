@@ -1,0 +1,377 @@
+using System.Collections.ObjectModel;
+using Nickelony.CodeKit.Markdown;
+using Nickelony.CodeKit.Markdown.Transcripts;
+#if AVALONIAEDIT
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+#else
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.Markdown.Avalonia;
+
+#else
+
+namespace Nickelony.CodeKit.Markdown.Wpf;
+
+#endif
+
+/// <summary>
+/// Shows a <see cref="ChatTranscript"/>: its messages in a list that renders only the messages in view, with each answer as Markdown that grows
+/// while it streams.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The view renders the Markdown of an answer block by block: a block that closed is rendered once, and the block that still grows is rendered
+/// again at most once for each turn of the dispatcher, however many chunks arrived in it. A message that scrolls out of view loses its elements
+/// and builds them again from the model when it scrolls back, so the cost of a long transcript follows the messages in view.
+/// </para>
+/// <para>
+/// The view keeps the end of the list in view while the answer grows, until the person scrolls up, and follows the end again when the person scrolls
+/// back down or sends a message. The view belongs to the thread of the elements, as does the transcript it shows.
+/// </para>
+/// </remarks>
+public sealed class ChatTranscriptView : UserControl
+{
+	private static readonly MarkdownRenderOptions s_defaultRenderOptions = new()
+	{
+		AllowScrolling = false,
+		AllowContentInteraction = true,
+		AllowCodeBlockSelection = true,
+	};
+
+	private readonly ObservableCollection<ChatMessage> _messages = [];
+	private readonly Dictionary<ChatMessage, ChatMessageElement> _realized = [];
+	private readonly HashSet<ChatMessage> _dirty = [];
+	private readonly ScrollTailFollower _follower = new();
+#if AVALONIAEDIT
+	private readonly ItemsControl _items = new();
+#else
+	private readonly MessageList _items = new();
+#endif
+	private readonly ScrollViewer _scroll;
+
+	private ChatTranscript? _transcript;
+	private MarkdownRenderTheme _theme = MarkdownRenderTheme.Default;
+	private MarkdownRenderOptions _renderOptions = s_defaultRenderOptions;
+	private ChatCodeBlockHooks _codeBlockHooks = new();
+	private ChatTranscriptLabels _labels = ChatTranscriptLabels.Default;
+
+	private bool _isFlushScheduled;
+	private bool _isScrollScheduled;
+
+	public ChatTranscriptView()
+	{
+		_items.ItemsSource = _messages;
+
+#if AVALONIAEDIT
+		_items.ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel());
+		_items.ItemTemplate = new FuncDataTemplate<ChatMessage>((_, _) => new ChatMessageElement(), supportsRecycling: false);
+
+		_scroll = new ScrollViewer { Content = _items };
+
+		Content = _scroll;
+		_scroll.ScrollChanged += (_, e) => HandleScrollChanged(offset: _scroll.Offset.Y, viewport: _scroll.Viewport.Height, extent: _scroll.Extent.Height, extentChange: e.ExtentDelta.Y);
+#else
+		var scrollFactory = new FrameworkElementFactory(typeof(ScrollViewer), "PART_Scroll");
+
+		scrollFactory.SetValue(ScrollViewer.CanContentScrollProperty, true);
+		scrollFactory.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled);
+		scrollFactory.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
+		scrollFactory.SetValue(FocusableProperty, false);
+
+		scrollFactory.AppendChild(new FrameworkElementFactory(typeof(ItemsPresenter)));
+
+		_items.Template = new ControlTemplate(typeof(ItemsControl)) { VisualTree = scrollFactory };
+		_items.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
+
+		VirtualizingPanel.SetIsVirtualizing(_items, true);
+		VirtualizingPanel.SetScrollUnit(_items, ScrollUnit.Pixel);
+
+		_items.ApplyTemplate();
+		Content = _items;
+
+		_scroll = (ScrollViewer)_items.Template.FindName("PART_Scroll", _items);
+		_scroll.ScrollChanged += (_, e) => HandleScrollChanged(offset: _scroll.VerticalOffset, viewport: _scroll.ViewportHeight, extent: _scroll.ExtentHeight, extentChange: e.ExtentHeightChange);
+#endif // AVALONIAEDIT
+
+	}
+
+	/// <summary>The transcript the view shows, or <see langword="null"/> to show none.</summary>
+	public ChatTranscript? Transcript
+	{
+		get => _transcript;
+		set
+		{
+			if (ReferenceEquals(_transcript, value))
+				return;
+
+			if (_transcript is not null)
+				_transcript.MessagesChanged -= HandleChanged;
+
+			_transcript = value;
+
+			_messages.Clear();
+			_dirty.Clear();
+
+			_follower.Follow();
+
+			if (value is null)
+				return;
+
+			value.MessagesChanged += HandleChanged;
+
+			foreach (ChatMessage message in value.Messages)
+				_messages.Add(message);
+
+			ScheduleScrollToEnd();
+		}
+	}
+
+	/// <summary>The theme the Markdown and the elements around it use.</summary>
+	/// <exception cref="ArgumentNullException">The assigned theme is <see langword="null"/>.</exception>
+	public MarkdownRenderTheme MarkdownTheme
+	{
+		get => _theme;
+		set
+		{
+			_theme = value ?? throw new ArgumentNullException(nameof(value));
+			RebuildElements();
+		}
+	}
+
+	/// <summary>The options the Markdown renders with; the default shows a block at its full height and lets the text be selected.</summary>
+	/// <exception cref="ArgumentNullException">The assigned options are <see langword="null"/>.</exception>
+	public MarkdownRenderOptions RenderOptions
+	{
+		get => _renderOptions;
+		set
+		{
+			_renderOptions = value ?? throw new ArgumentNullException(nameof(value));
+			RebuildElements();
+		}
+	}
+
+	/// <summary>The actions offered on every code block of an answer; the default offers copy only.</summary>
+	/// <exception cref="ArgumentNullException">The assigned hooks are <see langword="null"/>.</exception>
+	public ChatCodeBlockHooks CodeBlockHooks
+	{
+		get => _codeBlockHooks;
+		set
+		{
+			_codeBlockHooks = value ?? throw new ArgumentNullException(nameof(value));
+			RebuildElements();
+		}
+	}
+
+	/// <summary>The words the view shows around the messages.</summary>
+	/// <exception cref="ArgumentNullException">The assigned labels are <see langword="null"/>.</exception>
+	public ChatTranscriptLabels Labels
+	{
+		get => _labels;
+		set
+		{
+			_labels = value ?? throw new ArgumentNullException(nameof(value));
+			RebuildElements();
+		}
+	}
+
+	/// <summary>Whether the view keeps the end of the transcript in view while it grows.</summary>
+	public bool IsFollowingTail => _follower.IsFollowing;
+
+	/// <summary>The number of blocks that were rendered when they closed, which is once for each closed block in view.</summary>
+	internal int ClosedBlockRenderCount { get; private set; }
+
+	/// <summary>The number of times the block that still grows was rendered.</summary>
+	internal int OpenBlockRenderCount { get; private set; }
+
+	/// <summary>The messages whose elements exist now.</summary>
+	internal IReadOnlyDictionary<ChatMessage, ChatMessageElement> RealizedElements => _realized;
+
+	/// <summary>Whether the end of the transcript is in view now.</summary>
+	internal bool IsAtEnd =>
+#if AVALONIAEDIT
+		_scroll.Offset.Y + _scroll.Viewport.Height >= _scroll.Extent.Height - 2.0;
+#else
+		_scroll.VerticalOffset + _scroll.ViewportHeight >= _scroll.ExtentHeight - 2.0;
+#endif
+
+	internal MarkdownThemeResources ThemeResources => MarkdownThemeResources.Resolve(_theme);
+
+	/// <summary>Scrolls to the end of the transcript and keeps it in view while the transcript grows.</summary>
+	public void ScrollToEnd()
+	{
+		_follower.Follow();
+		_scroll.ScrollToEnd();
+	}
+
+	/// <summary>Scrolls to the start of the transcript, as the person does by dragging the scroll bar up.</summary>
+	internal void ScrollUp()
+	{
+#if AVALONIAEDIT
+		_scroll.ScrollToHome();
+#else
+		_scroll.ScrollToTop();
+#endif
+	}
+
+	/// <summary>
+	/// Brings the elements up to date with the changes that arrived, which the view otherwise does on the next turn of the dispatcher.
+	/// </summary>
+	internal void FlushPendingUpdates()
+	{
+		_isFlushScheduled = false;
+
+		foreach (ChatMessage message in _dirty)
+		{
+			if (_realized.TryGetValue(message, out ChatMessageElement? element))
+				element.Refresh();
+		}
+
+		_dirty.Clear();
+	}
+
+	internal void Register(ChatMessage message, ChatMessageElement element) => _realized[message] = element;
+
+	internal void Unregister(ChatMessage message, ChatMessageElement element)
+	{
+		if (_realized.TryGetValue(message, out ChatMessageElement? current) && ReferenceEquals(current, element))
+			_realized.Remove(message);
+	}
+
+	internal void CountRender(bool isClosed)
+	{
+		if (isClosed)
+			ClosedBlockRenderCount++;
+		else
+			OpenBlockRenderCount++;
+	}
+
+	internal void Copy(ChatCodeBlock codeBlock)
+	{
+		if (_codeBlockHooks.Copy is { } copy)
+		{
+			copy(codeBlock);
+			return;
+		}
+
+#if AVALONIAEDIT
+		_ = TopLevel.GetTopLevel(this)?.Clipboard?.SetValueAsync(DataFormat.Text, codeBlock.Code);
+#else
+		try
+		{
+			Clipboard.SetText(codeBlock.Code);
+		}
+		catch (ExternalException)
+		{
+			// Another process holds the clipboard, and the person can press the button again.
+		}
+#endif // AVALONIAEDIT
+	}
+
+	private void HandleChanged(object? sender, MessagesChangedEventArgs e)
+	{
+		if (e.Kind == ChatTranscriptChangeKind.Cleared)
+		{
+			_messages.Clear();
+			_dirty.Clear();
+
+			_follower.Follow();
+
+			return;
+		}
+
+		if (e.Message is not { } message)
+			return;
+
+		if (e.Kind == ChatTranscriptChangeKind.MessageAdded)
+		{
+			_messages.Add(message);
+
+			if (message.Role == ChatRole.User)
+				_follower.Follow();
+
+			ScheduleScrollToEnd();
+
+			return;
+		}
+
+		_dirty.Add(message);
+		ScheduleFlush();
+	}
+
+	private void HandleScrollChanged(double offset, double viewport, double extent, double extentChange)
+	{
+		if (_follower.Update(offset, viewport, extent, extentChange))
+			ScheduleScrollToEnd();
+	}
+
+	private void RebuildElements()
+	{
+		foreach (ChatMessageElement element in _realized.Values.ToList())
+			element.Rebuild();
+	}
+
+	private void ScheduleFlush()
+	{
+		if (_isFlushScheduled)
+			return;
+
+		_isFlushScheduled = true;
+
+		Post(FlushPendingUpdates);
+	}
+
+	private void ScheduleScrollToEnd()
+	{
+		if (_isScrollScheduled)
+			return;
+
+		_isScrollScheduled = true;
+
+		Post(() =>
+		{
+			_isScrollScheduled = false;
+
+			if (_follower.IsFollowing)
+				_scroll.ScrollToEnd();
+		});
+	}
+
+#if !AVALONIAEDIT
+	// The list creates an element for each message in view and hands it the message as its data context, so the element needs no template.
+	private sealed class MessageList : ItemsControl
+	{
+		protected override DependencyObject GetContainerForItemOverride() => new ChatMessageElement();
+
+		protected override bool IsItemItsOwnContainerOverride(object item) => item is ChatMessageElement;
+
+		protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+		{
+			base.PrepareContainerForItemOverride(element, item);
+
+			if (element is FrameworkElement container)
+				container.DataContext = item;
+		}
+	}
+#endif // !AVALONIAEDIT
+
+	private void Post(Action action)
+	{
+#if AVALONIAEDIT
+		Dispatcher.UIThread.Post(action, DispatcherPriority.Background);
+#else
+		Dispatcher.BeginInvoke(DispatcherPriority.Background, action);
+#endif
+	}
+}

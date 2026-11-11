@@ -296,6 +296,9 @@ public sealed class TypeNameGuardTests
 	// A non-flags enum whose last word is none of the classifying words, keyed by the enum name.
 	private static readonly AllowList s_enumNames = new(
 		"enum names",
+		("ChatMessageState", "A State word of the table: how far one message of a transcript has come, which is its condition and not a classification."),
+		("ChatRole", "Names the property the value sets: who wrote a message."),
+		("ChatToolCallState", "A State word of the table: where one tool call stands, from the approval of the person to its result."),
 		("AbortReason", "Names the property the value sets: why an operation stopped."),
 		("Claim", "Names the property the value sets: whether a view or its id is already registered."),
 		("CompletionInsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),

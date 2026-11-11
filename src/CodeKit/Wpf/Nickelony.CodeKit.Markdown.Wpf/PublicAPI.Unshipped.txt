@@ -6,3 +6,17 @@ static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateContent(string! con
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateContentTree(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> System.Windows.Documents.FlowDocument!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreatePlainTextContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null) -> System.Windows.Controls.ScrollViewer!
 virtual Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller.Invoke(ICSharpCode.AvalonEdit.TextEditor! editor, string? language) -> bool
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.ChatTranscriptView() -> void
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.CodeBlockHooks.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatCodeBlockHooks!
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.CodeBlockHooks.set -> void
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.IsFollowingTail.get -> bool
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Labels.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatTranscriptLabels!
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Labels.set -> void
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.RenderOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.RenderOptions.set -> void
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.ScrollToEnd() -> void
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Transcript.get -> Nickelony.CodeKit.Markdown.Transcripts.ChatTranscript?
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.Transcript.set -> void
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.MarkdownTheme.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
+Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.MarkdownTheme.set -> void

@@ -66,6 +66,7 @@ internal static class SampleCommandIds
 	internal const string ProposeChange = "edit.proposeChange";
 	internal const string Undo = "edit.undo";
 	internal const string SetSelection = "selection.set";
+	internal const string StreamAnswer = "chat.streamAnswer";
 	internal const string StartAgentBridge = "agent.startBridge";
 	internal const string StopAgentBridge = "agent.stopBridge";
 }

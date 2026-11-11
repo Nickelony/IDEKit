@@ -15,6 +15,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.Markdown.Avalonia;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands.Surface.Avalonia;
 using Nickelony.Toolkit.MessageBox;
@@ -43,6 +44,7 @@ internal sealed class SampleWindow : Window
 	private readonly GridSplitter _groupSplitter = new() { ResizeDirection = GridResizeDirection.Columns, IsVisible = false };
 	private readonly Grid _groups = new() { ColumnDefinitions = new ColumnDefinitions("*,0,0") };
 	private readonly TabControl _lists = new();
+	private readonly ChatTranscriptView _chat = new();
 
 	private readonly TreeListView _explorer;
 	private readonly TreeListView _models;
@@ -111,7 +113,12 @@ internal sealed class SampleWindow : Window
 		_lists.Items.Add(new TabItem { Header = "References", Content = _references });
 		_lists.Items.Add(new TabItem { Header = "Search results", Content = _searchResults });
 		_lists.Items.Add(new TabItem { Header = "Output", Content = _output });
+		_lists.Items.Add(new TabItem { Header = "Chat", Content = _chat });
 		_lists.Items.Add(new TabItem { Header = "Asset bins", Content = CreateAssetBins() });
+
+		_chat.Transcript = Workbench.Chat.Transcript;
+		_chat.CodeBlockHooks = Workbench.Chat.Hooks;
+		_chat.MarkdownTheme = SampleChat.ThemeFor(Workbench.Tabs.Theme);
 
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
@@ -230,8 +237,11 @@ internal sealed class SampleWindow : Window
 
 		Workbench.Commands.KeyBindings.BindingsChanged += (_, _) => ShowShortcuts();
 
+		Workbench.Chat.Started += (_, _) => _lists.SelectedIndex = _lists.Items.Cast<TabItem>().ToList().FindIndex(tab => tab.Content == _chat);
+
 		Workbench.Tabs.ThemeChanged += (_, _) =>
 		{
+			_chat.MarkdownTheme = SampleChat.ThemeFor(Workbench.Tabs.Theme);
 			ApplyThemeVariant();
 			Workbench.Commands.QuickPick.ApplyTheme(Workbench.Tabs.Theme);
 		};

@@ -67,6 +67,23 @@ internal sealed class SampleReviews
 		);
 	}
 
+	/// <summary>Reviews the text of the active document with a code block inserted at its caret, hunk by hunk.</summary>
+	/// <param name="code">The code to insert.</param>
+	/// <returns>What the person decided.</returns>
+	/// <exception cref="CommandUnavailableException">No document is active, or the review cannot start.</exception>
+	internal async Task<ProposedChangeResult> ProposeInsertionAsync(string code)
+	{
+		SamplePane pane = _tabs.RequirePane();
+
+		await _documents.PublishAsync(pane.FilePath);
+
+		string text = pane.Editor.Text;
+		int caret = Math.Clamp(pane.Editor.CaretOffset, 0, text.Length);
+		string proposed = text.Insert(caret, ToDocumentTerminators(pane.FilePath, code + "\n"));
+
+		return await ReviewAsync([(pane.FilePath, proposed)], title: $"Review the code block inserted into {pane.Title}", CancellationToken.None);
+	}
+
 	private static string ToLineFeeds(string text) => LineTerminatorNormalizer.NormalizeToLineFeeds(text);
 
 	private async Task<ProposedChangeResult> ProposeAsync(ProposeChangeArguments arguments, CancellationToken cancellationToken)

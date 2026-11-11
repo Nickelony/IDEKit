@@ -65,6 +65,16 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns("The part of an operating system that a file association is written for, which the package selects by the platform the host runs on.", "Platform"),
+
+			.. Nouns(
+				"The parts of a chat transcript, named as a conversation with an assistant is: the conversation, who wrote a message, a request of the assistant to run a tool, and the Markdown text that streams into the answer.",
+				"Call",
+				"Markdown",
+				"Role",
+				"Transcript"
+			),
+
+			.. Nouns("The decision that keeps the end of a scrolled list in view while it grows, which no table word names.", "Follower"),
 			.. Nouns("What a command that reads the editor answers, named for the act of reading the state that a caller with no screen cannot see, which no table word names.", "Reading"),
 			.. Nouns("The row of segments that shows the symbol path of a caret, named as an editor's breadcrumb bar is, which no table word names.", "Bar"),
 			.. Nouns("The pattern of an .editorconfig section and the values of an .editorconfig file, named as the format names them, which no table word names.", "Glob", "Settings"),

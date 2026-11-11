@@ -1148,17 +1148,6 @@ edit has finished.
 Done when an MCP client test lists the commands, reads the diagnostics of a file that is not open, and proposes a change
 that a fake review accepts; and a live drive connects an MCP-capable agent CLI to both sample heads.
 
-### AGENT-4 - Streaming chat transcript
-**P3 · feature**
-
-A chat panel renders a Markdown answer that grows chunk by chunk, and the Markdown renderers build a whole document
-from its text, so a streamed answer is rendered again for every chunk. Add an append path that renders only the
-last open block again, and code-block actions through hooks (copy, insert at the caret, propose as a change through
-AGENT-2), in both bindings. The panel, the agent connection and the conversation store stay host code.
-
-Done when appending 2,000 chunks to a transcript renders only the open block again (measured), the code-block hooks
-fire in both bindings, and the sample shows a scripted transcript.
-
 ## Ideas for 2.0
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf

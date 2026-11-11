@@ -39,6 +39,7 @@ internal sealed partial class SampleCommands : IDisposable
 	private readonly SampleServerSet _servers;
 	private readonly SampleEntries _entries;
 	private readonly SampleAgentBridge _agentBridge;
+	private readonly SampleChat _chat;
 
 	/// <param name="files">The files of the sample, which the key bindings and the palette store beside.</param>
 	/// <param name="logger">Receives the contained failures of the commands, the key bindings and the palette.</param>
@@ -55,6 +56,7 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="agentBridge">Starts and stops the bridge that serves the commands to an agent.</param>
 	/// <param name="queries">Reads the state that a caller with no screen cannot see.</param>
 	/// <param name="reviews">Offers the command that proposes a change for the person to review.</param>
+	/// <param name="chat">Streams the scripted answer of the chat panel.</param>
 	/// <param name="editorContext">Offers the commands that read the editor context and move around the open documents.</param>
 	internal SampleCommands(
 		SampleFiles files,
@@ -72,7 +74,8 @@ internal sealed partial class SampleCommands : IDisposable
 		SampleAgentBridge agentBridge,
 		SampleQueries queries,
 		SampleReviews reviews,
-		SampleEditorContext editorContext
+		SampleEditorContext editorContext,
+		SampleChat chat
 	)
 	{
 		_files = files;
@@ -87,6 +90,7 @@ internal sealed partial class SampleCommands : IDisposable
 		_servers = servers;
 		_entries = entries;
 		_agentBridge = agentBridge;
+		_chat = chat;
 
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
@@ -934,11 +938,20 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command(
+				id: SampleCommandIds.StreamAnswer,
+				caption: "Stream a scripted ans_wer",
+				menu: "_Run",
+				run: _chat.Start,
+				beginsGroup: true,
+				runsAnywhere: true,
+				description: "Streams a scripted answer into the chat panel: Markdown that grows chunk by chunk, a code block and a tool call that waits for approval. No model is called."
+			),
+
+			Command(
 				id: SampleCommandIds.StartAgentBridge,
 				caption: "Start the _agent bridge",
 				menu: "_Run",
 				run: () => _agentBridge.Start(Runner),
-				beginsGroup: true,
 				runsAnywhere: true
 			),
 

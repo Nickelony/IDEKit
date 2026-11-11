@@ -237,11 +237,11 @@ serves two audiences or holds more than 30 public types, because one namespace t
 import the types of the others; `PublicTypeBoundGuardTests` counts the public types of every namespace.
 
 `Documents.Views` keeps its view contract and its failure codes in `Nickelony.CodeKit.Documents.Views`, the
-coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`, and the review of a proposed change sits in
-`Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing
-options, theme and pipeline in `Nickelony.CodeKit.Markdown`, the content model in
-`Nickelony.CodeKit.Markdown.Model`, and the render plan that the emitters read in
-`Nickelony.CodeKit.Markdown.Planning`.
+coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`, and the review of a
+proposed change sits in `Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing options,
+theme and pipeline in `Nickelony.CodeKit.Markdown`, the content model in `Nickelony.CodeKit.Markdown.Model`,
+the render plan that the emitters read in `Nickelony.CodeKit.Markdown.Planning`, and the chat transcript with
+its streamed blocks in `Nickelony.CodeKit.Markdown.Transcripts`.
 
 A folder of a `CodeKit` package or of a shared editor home whose files declare only internal types keeps the
 namespace of its parent folder. Folder-derived namespaces and the one-direction rule below would otherwise give the machinery behind a

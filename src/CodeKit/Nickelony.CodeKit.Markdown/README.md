@@ -55,6 +55,9 @@ foreach (MarkdownBlock block in model.Blocks)
   `MarkdownRenderOptions` holds the interaction switches, the hyperlink openers, and the logger. Neither
   names a toolkit type, so a host that targets both bindings builds each once.
 
+- `ChatTranscript` models a conversation whose answer streams in chunks, and `StreamedMarkdown` splits the
+  streamed text into blocks so a view renders a closed block once and only the last block again.
+
 The [Markdown guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md) owns the
 rendering behavior.
 

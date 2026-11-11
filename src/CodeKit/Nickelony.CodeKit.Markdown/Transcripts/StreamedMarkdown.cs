@@ -1,0 +1,326 @@
+using System.Text;
+
+namespace Nickelony.CodeKit.Markdown.Transcripts;
+
+/// <summary>Splits a Markdown text that arrives in chunks into blocks, so a view renders each block once and only the last one again.</summary>
+/// <remarks>
+/// <para>
+/// A block closes only when a later line proves it ended: a blank line followed by a line that starts a new block, the line that opens
+/// a fenced code block, or the closing fence of the code block. A closed block never changes, so a view renders it once. The open block holds
+/// the lines that arrived since, including a last line that has no terminator yet, and it changes with every chunk.
+/// </para>
+/// <para>
+/// A line that is indented by two spaces or a tab continues the block before it even after a blank line, and so does a list item after a blank
+/// line in a block that is a list, so a loose list and the continuation of an item stay in one block. Appending the same text in any chunking gives
+/// the same blocks, and every character is scanned once, so the cost of a chunk follows its length and not the length of the text.
+/// </para>
+/// <para>
+/// The text is not validated as Markdown: an unterminated code fence keeps the rest of the text as code until <see cref="Complete"/>.
+/// The class belongs to one thread.
+/// </para>
+/// </remarks>
+public sealed class StreamedMarkdown
+{
+	private readonly List<StreamedMarkdownBlock> _closed = [];
+
+	private readonly StringBuilder _partialLine = new();
+	private readonly StringBuilder _lines = new();
+
+	private BlockKind _state;
+	private bool _blockIsList;
+	private int _heldBlankLines;
+	private char _fenceCharacter;
+	private int _fenceLength;
+	private string? _language;
+	private bool _isComplete;
+
+	/// <summary>The blocks that ended, in order. A closed block never changes after it joined this list.</summary>
+	public IReadOnlyList<StreamedMarkdownBlock> ClosedBlocks => _closed;
+
+	/// <summary>The block that grows with the next chunk, or <see langword="null"/> when no text has arrived since the last block closed.</summary>
+	public StreamedMarkdownBlock? OpenBlock
+	{
+		get
+		{
+			if (_state == BlockKind.Code)
+			{
+				string code = _lines.ToString();
+
+				code = _partialLine.Length == 0 ? code.TrimEnd('\n') : code + _partialLine;
+
+				return new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, code, _language);
+			}
+
+			if (_state == BlockKind.Text)
+			{
+				string text = _lines.ToString().TrimEnd('\n');
+
+				if (_partialLine.Length > 0)
+					text += new string('\n', _heldBlankLines + 1) + _partialLine;
+
+				return new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, text);
+			}
+
+			return _partialLine.Length == 0 ? null : new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, _partialLine.ToString());
+		}
+	}
+
+	/// <summary>Whether <see cref="Complete"/> ended the text.</summary>
+	public bool IsComplete => _isComplete;
+
+	/// <summary>The number of characters the splitter has looked at, which grows by one for each appended character.</summary>
+	internal long ScannedCharacterCount { get; private set; }
+
+	/// <summary>Adds the next chunk of the text.</summary>
+	/// <param name="chunk">The chunk, which may end anywhere, even between the two characters of a line terminator.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="chunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException"><see cref="Complete"/> ended the text.</exception>
+	public void Append(string chunk)
+	{
+		ArgumentNullException.ThrowIfNull(chunk);
+
+		if (_isComplete)
+			throw new InvalidOperationException("The text is complete, so it takes no more chunks.");
+
+		foreach (char character in chunk)
+		{
+			ScannedCharacterCount++;
+
+			if (character == '\r')
+				continue;
+
+			if (character != '\n')
+			{
+				_partialLine.Append(character);
+
+				// The first characters of the line after a blank line say whether it starts a new block, so the block before it closes now
+				// and not when the line ends, which for a paragraph is when the paragraph ends.
+				if (_state == BlockKind.Text && _heldBlankLines > 0 && !char.IsWhiteSpace(character) && ClassifyPartialLineKind() == PartialLineKind.StartsBlock)
+					CloseText();
+
+				continue;
+			}
+
+			string line = _partialLine.ToString();
+
+			_partialLine.Clear();
+			ProcessLine(line);
+		}
+	}
+
+	/// <summary>Ends the text: the last line counts as a whole line, and the open block closes.</summary>
+	/// <remarks>
+	/// A text that ends inside a code fence closes the code block as it is. Completing twice does nothing.
+	/// </remarks>
+	public void Complete()
+	{
+		if (_isComplete)
+			return;
+
+		if (_partialLine.Length > 0)
+		{
+			string line = _partialLine.ToString();
+
+			_partialLine.Clear();
+			ProcessLine(line);
+		}
+
+		if (_state == BlockKind.Code)
+			CloseCode();
+		else
+			CloseText();
+
+		_isComplete = true;
+	}
+
+	private static bool TryReadOpeningFence(string line, out char character, out int length, out string? language)
+	{
+		character = '\0';
+		length = 0;
+		language = null;
+
+		int indent = CountLeadingSpaces(line);
+
+		if (indent > 3 || indent >= line.Length || line[indent] is not ('`' or '~'))
+			return false;
+
+		character = line[indent];
+
+		int index = indent;
+
+		while (index < line.Length && line[index] == character)
+			index++;
+
+		length = index - indent;
+
+		if (length < 3)
+			return false;
+
+		string info = line[index..].Trim();
+
+		// An info string of backticks would end the fence on its own line, which makes it inline code and no fence.
+		if (character == '`' && info.Contains('`', StringComparison.Ordinal))
+			return false;
+
+		int space = info.IndexOfAny([' ', '\t']);
+
+		language = info.Length == 0 ? null : space < 0 ? info : info[..space];
+
+		return true;
+	}
+
+	private static bool IsClosingFence(string line, char character, int length)
+	{
+		int indent = CountLeadingSpaces(line);
+
+		if (indent > 3)
+			return false;
+
+		int index = indent;
+
+		while (index < line.Length && line[index] == character)
+			index++;
+
+		return index - indent >= length && string.IsNullOrWhiteSpace(line[index..]);
+	}
+
+	private static bool IsListItem(string line)
+	{
+		int indent = CountLeadingSpaces(line);
+
+		if (indent > 3 || indent >= line.Length)
+			return false;
+
+		char first = line[indent];
+
+		if (first is '-' or '*' or '+')
+			return indent + 1 < line.Length && line[indent + 1] == ' ';
+
+		int digits = indent;
+
+		while (digits < line.Length && char.IsAsciiDigit(line[digits]))
+			digits++;
+
+		return digits > indent && digits - indent <= 9 && digits + 1 < line.Length && line[digits] is '.' or ')' && line[digits + 1] == ' ';
+	}
+
+	private static int CountLeadingSpaces(string line)
+	{
+		int count = 0;
+
+		while (count < line.Length && line[count] == ' ')
+			count++;
+
+		return count;
+	}
+
+	private void ProcessLine(string line)
+	{
+		if (_state == BlockKind.Code)
+		{
+			if (IsClosingFence(line, _fenceCharacter, _fenceLength))
+				CloseCode();
+			else
+				_lines.Append(line).Append('\n');
+
+			return;
+		}
+
+		if (TryReadOpeningFence(line, character: out char fenceCharacter, length: out int fenceLength, out string? language))
+		{
+			CloseText();
+
+			_state = BlockKind.Code;
+			_fenceCharacter = fenceCharacter;
+			_fenceLength = fenceLength;
+			_language = language;
+
+			return;
+		}
+
+		if (string.IsNullOrWhiteSpace(line))
+		{
+			if (_state == BlockKind.Text)
+				_heldBlankLines++;
+
+			return;
+		}
+
+		if (_state == BlockKind.Text && _heldBlankLines > 0 && !ContinuesBlock(line))
+			CloseText();
+
+		if (_state == BlockKind.None)
+		{
+			_state = BlockKind.Text;
+			_blockIsList = IsListItem(line);
+		}
+
+		_lines.Append('\n', _heldBlankLines).Append(line).Append('\n');
+		_heldBlankLines = 0;
+	}
+
+	private PartialLineKind ClassifyPartialLineKind()
+	{
+		string line = _partialLine.ToString();
+
+		if (ContinuesBlock(line))
+			return PartialLineKind.Continues;
+
+		string rest = line.TrimStart(' ');
+
+		return _blockIsList && IsListItemPrefix(rest) ? PartialLineKind.Undecided : PartialLineKind.StartsBlock;
+	}
+
+	private static bool IsListItemPrefix(string text)
+	{
+		if (text.Length == 1 && text[0] is '-' or '*' or '+')
+			return true;
+
+		int digits = text.Length > 0 && text[^1] is '.' or ')' ? text.Length - 1 : text.Length;
+
+		return digits is > 0 and <= 9 && text.AsSpan(0, digits).IndexOfAnyExceptInRange('0', '9') < 0;
+	}
+
+	private bool ContinuesBlock(string line) =>
+		line.StartsWith("  ", StringComparison.Ordinal) || line[0] == '\t' || (_blockIsList && IsListItem(line));
+
+	private void CloseText()
+	{
+		if (_state == BlockKind.Text)
+		{
+			string text = _lines.ToString().TrimEnd('\n');
+
+			if (text.Length > 0)
+				_closed.Add(new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Text, text));
+		}
+
+		_lines.Clear();
+
+		_heldBlankLines = 0;
+		_state = BlockKind.None;
+	}
+
+	private void CloseCode()
+	{
+		_closed.Add(new StreamedMarkdownBlock(StreamedMarkdownBlockKind.Code, _lines.ToString().TrimEnd('\n'), _language));
+
+		_lines.Clear();
+
+		_language = null;
+		_state = BlockKind.None;
+	}
+
+	private enum PartialLineKind
+	{
+		Continues,
+		StartsBlock,
+		Undecided,
+	}
+
+	private enum BlockKind
+	{
+		None,
+		Text,
+		Code,
+	}
+}
