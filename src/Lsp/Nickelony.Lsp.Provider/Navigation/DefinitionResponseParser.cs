@@ -26,26 +26,40 @@ internal static class DefinitionResponseParser
 
 		for (int i = 0; i < targets.Count; i++)
 		{
-			DefinitionTargetPayload target = targets[i];
-
-			if (
-				!DocumentUri.TryParse(target.Uri, authority, out DocumentUri? documentUri)
-				|| !ProtocolRangeConversion.TryGetTextPositionRange(target.TargetRange, out TextPositionRange targetRange)
-			)
-			{
-				continue;
-			}
-
-			TextPositionRange? selectionRange = ProtocolRangeConversion.TryGetTextPositionRange(
-				target.SelectionRange,
-				out TextPositionRange selection
-			)
-				? selection
-				: null;
-
-			return new(targetRange, documentUri, selectionRange);
+			if (ToLocation(targets[i], authority) is { } location)
+				return location;
 		}
 
 		return null;
+	}
+
+	/// <summary>Parses every usable location from an LSP definition response.</summary>
+	/// <returns>The usable locations in the order the server sent them, which is empty for a missing response.</returns>
+	/// <remarks>
+	/// A target that <see cref="Parse"/> skips is left out, and the others stay.
+	/// </remarks>
+	internal static IReadOnlyList<DefinitionLocation> ParseAll(DefinitionResponse? response, FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly)
+	{
+		if (response is null)
+			return [];
+
+		return [.. response.Targets.Select(target => ToLocation(target, authority)).OfType<DefinitionLocation>()];
+	}
+
+	private static DefinitionLocation? ToLocation(DefinitionTargetPayload target, FileUriAuthorityPolicy authority)
+	{
+		if (
+			!DocumentUri.TryParse(target.Uri, authority, out DocumentUri? documentUri)
+			|| !ProtocolRangeConversion.TryGetTextPositionRange(target.TargetRange, out TextPositionRange targetRange)
+		)
+		{
+			return null;
+		}
+
+		TextPositionRange? selectionRange = ProtocolRangeConversion.TryGetTextPositionRange(target.SelectionRange, out TextPositionRange selection)
+			? selection
+			: null;
+
+		return new DefinitionLocation(targetRange, documentUri, selectionRange);
 	}
 }

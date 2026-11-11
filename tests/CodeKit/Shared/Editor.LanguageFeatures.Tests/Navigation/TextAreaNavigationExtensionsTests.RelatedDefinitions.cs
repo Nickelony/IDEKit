@@ -1,0 +1,223 @@
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
+#if AVALONIAEDIT
+using AvaloniaEdit;
+using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+public sealed partial class TextAreaNavigationExtensionsTests
+{
+	[TestMethod]
+	public async Task GoToTypeDefinitionAsync_SendsTheNameAndTheOffsetAndMovesTheCaret()
+	{
+		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
+		var provider = new RelatedProvider(single: LocationAt(3, 8, DocumentUri));
+		int offset = DocumentText.IndexOf("bravo", StringComparison.Ordinal) + 2;
+
+		using (hostWindow)
+		{
+			bool navigated = await editor.TextArea.GoToTypeDefinitionAsync(
+				DocumentUri,
+				provider,
+				offset,
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			Assert.IsTrue(navigated);
+			Assert.AreEqual(DocumentText.IndexOf("charlie", StringComparison.Ordinal), editor.CaretOffset);
+		}
+
+		Assert.IsNotNull(provider.LastRequest);
+		Assert.AreEqual("bravo", provider.LastRequest.SymbolName);
+		Assert.AreEqual(offset, provider.LastRequest.SymbolOffset);
+		Assert.AreEqual("typeDefinition", provider.LastKind);
+	}
+
+	[TestMethod]
+	public async Task GoToDeclarationAsync_ALocationInAnotherDocument_ReachesTheCallback()
+	{
+		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
+		DefinitionLocation? reported = null;
+		DefinitionLocation location = LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"));
+
+		using (hostWindow)
+		{
+			bool navigated = await editor.TextArea.GoToDeclarationAsync(
+				DocumentUri,
+				provider: new RelatedProvider(single: location),
+				offset: 0,
+
+				tryNavigateCrossFileDefinitionAsync: (found, _) =>
+				{
+					reported = found;
+					return Task.FromResult(true);
+				},
+
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			Assert.IsTrue(navigated);
+		}
+
+		Assert.AreSame(location, reported);
+	}
+
+	[TestMethod]
+	public async Task GoToTypeDefinitionAsync_WithoutALocation_ReportsNotNavigatedAndKeepsTheCaret()
+	{
+		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
+		editor.CaretOffset = 5;
+
+		using (hostWindow)
+		{
+			Assert.IsFalse(
+				await editor.TextArea.GoToTypeDefinitionAsync(
+					DocumentUri,
+					provider: new RelatedProvider(single: null),
+					offset: 0,
+					cancellationToken: TestContext.CancellationToken
+				)
+			);
+
+			Assert.AreEqual(5, editor.CaretOffset);
+		}
+	}
+
+	[TestMethod]
+	public async Task GoToImplementationAsync_ExactlyOneLocation_MovesTheCaretAndReturnsIt()
+	{
+		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
+		DefinitionLocation location = LocationAt(3, 8, DocumentUri);
+
+		using (hostWindow)
+		{
+			IReadOnlyList<DefinitionLocation> locations = await editor.TextArea.GoToImplementationAsync(
+				DocumentUri,
+				provider: new RelatedProvider(many: [location]),
+				offset: 0,
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			Assert.AreSequenceEqual([location], [.. locations]);
+			Assert.AreEqual(DocumentText.IndexOf("charlie", StringComparison.Ordinal), editor.CaretOffset);
+		}
+	}
+
+	[TestMethod]
+	public async Task GoToImplementationAsync_SeveralLocations_ReturnsThemWithoutMovingTheCaret()
+	{
+		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
+		editor.CaretOffset = 3;
+
+		DefinitionLocation[] found = [LocationAt(2, documentUri: DocumentUri), LocationAt(3, documentUri: TestDocumentUris.Of("other.txt"))];
+		bool callbackCalled = false;
+
+		using (hostWindow)
+		{
+			IReadOnlyList<DefinitionLocation> locations = await editor.TextArea.GoToImplementationAsync(
+				DocumentUri,
+				provider: new RelatedProvider(many: found),
+				offset: 0,
+
+				tryNavigateCrossFileDefinitionAsync: (_, _) =>
+				{
+					callbackCalled = true;
+					return Task.FromResult(true);
+				},
+
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			Assert.AreSequenceEqual(found, [.. locations]);
+			Assert.AreEqual(3, editor.CaretOffset);
+			Assert.IsFalse(callbackCalled);
+		}
+	}
+
+	[TestMethod]
+	public async Task GoToImplementationAsync_WithoutLocationsOrADocument_ReturnsAnEmptyList()
+	{
+		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
+
+		using (hostWindow)
+		{
+			Assert.IsEmpty(
+				await editor.TextArea.GoToImplementationAsync(
+					DocumentUri,
+					provider: new RelatedProvider(many: []),
+					offset: 0,
+					cancellationToken: TestContext.CancellationToken
+				)
+			);
+		}
+
+		Assert.IsEmpty(
+			await new TextArea().GoToImplementationAsync(
+				DocumentUri,
+				provider: new RelatedProvider(many: [LocationAt(1)]),
+				offset: 0,
+				cancellationToken: TestContext.CancellationToken
+			)
+		);
+	}
+
+	[TestMethod]
+	public async Task TheRelatedEntryPoints_RejectMissingArguments()
+	{
+		var textArea = new TextArea();
+		var provider = new RelatedProvider(single: null);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToTypeDefinitionAsync(DocumentUri, null!, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToDeclarationAsync(DocumentUri, null!, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToImplementationAsync(DocumentUri, null!, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToTypeDefinitionAsync(null!, provider, offset: 0));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => textArea.GoToImplementationAsync(null!, provider, offset: 0));
+	}
+
+	private sealed class RelatedProvider(DefinitionLocation? single = null, IReadOnlyList<DefinitionLocation>? many = null)
+		: ITypeDefinitionProvider,
+			IDeclarationProvider,
+			IImplementationProvider
+	{
+		public DefinitionRequest? LastRequest { get; private set; }
+
+		public string? LastKind { get; private set; }
+
+		public Task<DefinitionLocation?> GetTypeDefinitionAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+		{
+			Record(request, "typeDefinition");
+			return Task.FromResult(single);
+		}
+
+		public Task<DefinitionLocation?> GetDeclarationAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+		{
+			Record(request, "declaration");
+			return Task.FromResult(single);
+		}
+
+		public Task<IReadOnlyList<DefinitionLocation>> GetImplementationsAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+		{
+			Record(request, "implementation");
+			return Task.FromResult(many ?? []);
+		}
+
+		private void Record(DefinitionRequest request, string kind)
+		{
+			LastRequest = request;
+			LastKind = kind;
+		}
+	}
+}

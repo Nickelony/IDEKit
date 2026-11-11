@@ -146,6 +146,10 @@ public static class LanguageServerClientCapabilitiesBuilder
 
 			["hover"] = new JsonObject { ["contentFormat"] = new JsonArray("markdown", "plaintext") },
 			["definition"] = new JsonObject { ["linkSupport"] = true },
+			// The type definition, declaration and implementation requests return the locations of a definition, which the provider reads alike.
+			["typeDefinition"] = new JsonObject { ["linkSupport"] = true },
+			["declaration"] = new JsonObject { ["linkSupport"] = true },
+			["implementation"] = new JsonObject { ["linkSupport"] = true },
 
 			// The provider consumes the hierarchical DocumentSymbol shape, so the server may skip the flat form, and it maps every kind the protocol defines.
 			["documentSymbol"] = new JsonObject

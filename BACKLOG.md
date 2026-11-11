@@ -737,17 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-43 - Go to type definition, declaration and implementation
-**P2 · feature**
-
-The provider sends `textDocument/definition` only, so a host cannot jump to a symbol's type, its declaration or its
-implementations. `textDocument/typeDefinition`, `textDocument/declaration` and `textDocument/implementation` take the
-same parameters and return the same locations as a definition, so each reuses the definition payloads, the provider
-mapping and the navigation UI of the bindings. Additive: a sibling interface of `IDefinitionProvider` or a kind
-argument on a new member, an init-only capability flag as ABS-5 describes, and new commands.
-
-Done when a host reaches each of them through the provider and the sample binds a command to each.
-
 ### INTEL-44 - Range and on-type formatting
 **P2 · feature**
 

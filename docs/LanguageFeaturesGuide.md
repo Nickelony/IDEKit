@@ -401,6 +401,11 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   under the pointer.
 - `DefinitionRequest` names the symbol and carries its `SymbolOffset` when the caller has one, so a language server
   resolves by position and a name-catalog provider resolves by name.
+- `ITypeDefinitionProvider`, `IDeclarationProvider` and `IImplementationProvider` take a `DefinitionRequest` and answer
+  `DefinitionLocation` values, a single one for the first two and a list for the implementations. A provider that
+  answers by name only does not implement them.
+- `DefinitionResolver.ResolveManyAtOffsetAsync` resolves a list of locations the way `ResolveAtOffsetAsync` resolves
+  one, and leaves out a location in the requested document that the snapshot cannot hold.
 
 ### Semantic tokens
 

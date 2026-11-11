@@ -47,6 +47,9 @@ internal static class SampleCommandIds
 	internal const string GoToWorkspaceSymbol = "navigate.goToWorkspaceSymbol";
 	internal const string GoToDefinition = "navigate.definition";
 	internal const string FindReferences = "navigate.references";
+	internal const string GoToTypeDefinition = "navigate.typeDefinition";
+	internal const string GoToDeclaration = "navigate.declaration";
+	internal const string GoToImplementation = "navigate.implementation";
 	internal const string NextProblem = "navigate.nextProblem";
 	internal const string Split = "view.split";
 	internal const string Preview = "view.preview";

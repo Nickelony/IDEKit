@@ -138,6 +138,15 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/definition</c>.</summary>
 	public bool SupportsDefinition { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/typeDefinition</c>.</summary>
+	public bool SupportsTypeDefinition { get; init; }
+
+	/// <summary>Indicates whether the server supports <c>textDocument/declaration</c>.</summary>
+	public bool SupportsDeclaration { get; init; }
+
+	/// <summary>Indicates whether the server supports <c>textDocument/implementation</c>.</summary>
+	public bool SupportsImplementation { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/signatureHelp</c>.</summary>
 	public bool SupportsSignatureHelp { get; init; }
 
@@ -226,6 +235,9 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsFormatting == other.SupportsFormatting
 			&& SupportsHover == other.SupportsHover
 			&& SupportsDefinition == other.SupportsDefinition
+			&& SupportsTypeDefinition == other.SupportsTypeDefinition
+			&& SupportsDeclaration == other.SupportsDeclaration
+			&& SupportsImplementation == other.SupportsImplementation
 			&& SupportsSignatureHelp == other.SupportsSignatureHelp
 			&& SignatureHelpTriggerCharacters.SequenceEqual(other.SignatureHelpTriggerCharacters)
 			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters)
@@ -276,6 +288,9 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsFormatting);
 		hash.Add(SupportsHover);
 		hash.Add(SupportsDefinition);
+		hash.Add(SupportsTypeDefinition);
+		hash.Add(SupportsDeclaration);
+		hash.Add(SupportsImplementation);
 		hash.Add(SupportsSignatureHelp);
 
 		AddItems(ref hash, SignatureHelpTriggerCharacters);

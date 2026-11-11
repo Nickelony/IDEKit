@@ -16,6 +16,9 @@ public sealed class ServerCapabilitiesTests
 			  "completionProvider": { "resolveProvider": true, "triggerCharacters": ["."] },
 			  "hoverProvider": true,
 			  "definitionProvider": { "workDoneProgress": true },
+			  "typeDefinitionProvider": true,
+			  "declarationProvider": { "workDoneProgress": true },
+			  "implementationProvider": { "documentSelector": null },
 			  "documentSymbolProvider": true,
 			  "codeActionProvider": { "resolveProvider": false },
 			  "referencesProvider": true,
@@ -34,6 +37,9 @@ public sealed class ServerCapabilitiesTests
 		Assert.IsTrue(capabilities.CompletionProvider?.ResolveProvider);
 		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
 		Assert.IsTrue(capabilities.DefinitionProvider?.IsSupported);
+		Assert.IsTrue(capabilities.TypeDefinitionProvider?.IsSupported);
+		Assert.IsTrue(capabilities.DeclarationProvider?.IsSupported);
+		Assert.IsTrue(capabilities.ImplementationProvider?.IsSupported);
 		Assert.IsTrue(capabilities.DocumentSymbolProvider?.IsSupported);
 		Assert.AreEqual(new CodeActionProviderCapability(IsSupported: true, ResolveProvider: false), capabilities.CodeActionProvider);
 		Assert.IsTrue(capabilities.ReferencesProvider?.IsSupported);

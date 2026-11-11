@@ -235,6 +235,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			{
 				SupportsHover = negotiated.SupportsHover,
 				SupportsDefinition = negotiated.SupportsDefinition,
+				SupportsTypeDefinition = negotiated.SupportsTypeDefinition,
+				SupportsDeclaration = negotiated.SupportsDeclaration,
+				SupportsImplementation = negotiated.SupportsImplementation,
 				SupportsSignatureHelp = negotiated.SupportsSignatureHelp,
 				SupportsReferences = negotiated.SupportsReferences,
 				SupportsRename = negotiated.SupportsRename,

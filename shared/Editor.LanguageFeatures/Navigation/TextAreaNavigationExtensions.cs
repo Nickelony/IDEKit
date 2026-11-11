@@ -151,6 +151,218 @@ public static class TextAreaNavigationExtensions
 			.ConfigureAwait(true);
 	}
 
+	/// <summary>Resolves the type of the symbol at the specified offset through a type definition provider and navigates to it.</summary>
+	/// <param name="textArea">The text area to navigate.</param>
+	/// <param name="documentUri">The URI of the document the text area shows; the request carries it.</param>
+	/// <param name="provider">The provider that resolves the type definition, for example a language-server provider.</param>
+	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="tryNavigateCrossFileDefinitionAsync">
+	/// An optional callback that navigates to a location in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
+	/// location is reported.
+	/// </param>
+	/// <param name="documentUriComparer">
+	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
+	/// <returns><see langword="true"/> when the provider answered a location and navigation succeeded; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, or <paramref name="provider"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
+	/// a <see langword="null"/> task.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
+	/// <remarks>
+	/// The request, the thread marshaling and the staleness check are those of <see cref="GoToDefinitionAsync"/>.
+	/// </remarks>
+	public static async Task<bool> GoToTypeDefinitionAsync(
+		this TextArea textArea,
+		DocumentUri documentUri,
+		ITypeDefinitionProvider provider,
+		int offset,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(textArea);
+		ArgumentNullException.ThrowIfNull(provider);
+
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		return await GoToLocationAsync(
+				textArea,
+				documentUri,
+				resolverAsync: (request, token) => provider.GetTypeDefinitionAsync(request, token),
+				offset,
+				tryNavigateCrossFileDefinitionAsync,
+				documentUriComparer,
+				cancellationToken
+			)
+			.ConfigureAwait(true);
+	}
+
+	/// <summary>Resolves the declaration of the symbol at the specified offset through a declaration provider and navigates to it.</summary>
+	/// <param name="textArea">The text area to navigate.</param>
+	/// <param name="documentUri">The URI of the document the text area shows; the request carries it.</param>
+	/// <param name="provider">The provider that resolves the declaration, for example a language-server provider.</param>
+	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="tryNavigateCrossFileDefinitionAsync">
+	/// An optional callback that navigates to a location in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
+	/// location is reported.
+	/// </param>
+	/// <param name="documentUriComparer">
+	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
+	/// <returns><see langword="true"/> when the provider answered a location and navigation succeeded; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, or <paramref name="provider"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
+	/// a <see langword="null"/> task.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
+	/// <remarks>
+	/// The request, the thread marshaling and the staleness check are those of <see cref="GoToDefinitionAsync"/>.
+	/// </remarks>
+	public static async Task<bool> GoToDeclarationAsync(
+		this TextArea textArea,
+		DocumentUri documentUri,
+		IDeclarationProvider provider,
+		int offset,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(textArea);
+		ArgumentNullException.ThrowIfNull(provider);
+
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		return await GoToLocationAsync(
+				textArea,
+				documentUri,
+				resolverAsync: (request, token) => provider.GetDeclarationAsync(request, token),
+				offset,
+				tryNavigateCrossFileDefinitionAsync,
+				documentUriComparer,
+				cancellationToken
+			)
+			.ConfigureAwait(true);
+	}
+
+	/// <summary>Resolves the implementations of the symbol at the specified offset and navigates to the one there is.</summary>
+	/// <param name="textArea">The text area to navigate.</param>
+	/// <param name="documentUri">The URI of the document the text area shows; the request carries it.</param>
+	/// <param name="provider">The provider that resolves the implementations, for example a language-server provider.</param>
+	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="tryNavigateCrossFileDefinitionAsync">
+	/// An optional callback that navigates to a location in another file; see <see cref="TextAreaNavigationExtensions"/> for how a cross-file
+	/// location is reported.
+	/// </param>
+	/// <param name="documentUriComparer">
+	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
+	/// <returns>
+	/// The applicable implementation locations, which is empty when the provider answered none. The text area navigates
+	/// only when there is exactly one, so the host shows the list when it holds more.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, or <paramref name="provider"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
+	/// a <see langword="null"/> task.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
+	/// <remarks>
+	/// The request, the thread marshaling and the staleness check are those of <see cref="GoToDefinitionAsync"/>. A location whose in-document
+	/// position the snapshot cannot hold is left out of the list.
+	/// </remarks>
+	public static async Task<IReadOnlyList<DefinitionLocation>> GoToImplementationAsync(
+		this TextArea textArea,
+		DocumentUri documentUri,
+		IImplementationProvider provider,
+		int offset,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(textArea);
+		ArgumentNullException.ThrowIfNull(provider);
+
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		textArea.Dispatcher.VerifyAccess();
+		cancellationToken.ThrowIfCancellationRequested();
+
+		TextDocument? document = textArea.Document;
+
+		if (document is null)
+			return [];
+
+		var snapshot = new TextDocumentSnapshot(document);
+		ITextSourceVersion version = document.Version;
+
+		IReadOnlyList<DefinitionNavigationTarget> targets = await DefinitionResolver
+			.ResolveManyAtOffsetAsync(
+				locationsResolverAsync: (request, token) =>
+					UiDispatcher.From(textArea.Dispatcher).Invoke(() => provider.GetImplementationsAsync(request, token)),
+
+				documentUri,
+				snapshot,
+				offset,
+				documentUriComparer,
+				cancellationToken
+			)
+			.ConfigureAwait(true);
+
+		if (targets.Count == 1)
+			await ApplyTargetAsync(textArea, document, version, target: targets[0], tryNavigateCrossFileDefinitionAsync, cancellationToken).ConfigureAwait(true);
+
+		return [.. targets.Select(target => target.Location)];
+	}
+
+	private static async Task<bool> GoToLocationAsync(
+		TextArea textArea,
+		DocumentUri documentUri,
+		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> resolverAsync,
+		int offset,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
+		IEqualityComparer<DocumentUri>? documentUriComparer,
+		CancellationToken cancellationToken
+	)
+	{
+		return await NavigateToDefinitionAsync(
+				textArea,
+
+				resolveAsync: (snapshot, token) =>
+					DefinitionResolver.ResolveAtOffsetAsync(
+						definitionResolverAsync: (request, resolverToken) =>
+							UiDispatcher.From(textArea.Dispatcher).Invoke(() => resolverAsync(request, resolverToken)),
+
+						documentUri,
+						snapshot,
+						offset,
+						documentUriComparer,
+						cancellationToken: token
+					),
+
+				tryNavigateCrossFileDefinitionAsync,
+				cancellationToken
+			)
+			.ConfigureAwait(true);
+	}
+
 	/// <summary>Resolves the symbol at the specified offset through an asynchronous hover resolver and navigates to its definition.</summary>
 	/// <param name="textArea">The text area to navigate.</param>
 	/// <param name="documentUri">The URI of the document the text area shows; the resolver requests carry it.</param>

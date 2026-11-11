@@ -1,4 +1,5 @@
 #nullable enable
+
 Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
 Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind.AfterDelay = 2 -> Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
 Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind.FocusOut = 3 -> Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
@@ -50,6 +51,8 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCodeActions.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCompletion.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCompletion.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDeclaration.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDeclaration.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDefinition.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDefinition.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentSymbols.get -> bool
@@ -60,6 +63,8 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsFormatting.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsHover.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsHover.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsImplementation.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsImplementation.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsPrepareRename.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsPrepareRename.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsReferences.get -> bool
@@ -70,6 +75,8 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSemanticTokens.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSignatureHelp.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSignatureHelp.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsTypeDefinition.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsTypeDefinition.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsWorkspaceSymbols.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsWorkspaceSymbols.init -> void
 Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes

@@ -246,6 +246,9 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 				  "textDocumentSync": 2,
 				  "hoverProvider": true,
 				  "definitionProvider": true,
+				  "typeDefinitionProvider": true,
+				  "declarationProvider": true,
+				  "implementationProvider": true,
 				  "referencesProvider": true,
 				  "renameProvider": true,
 				  "documentSymbolProvider": true,
@@ -266,6 +269,9 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsFoldingRanges);
 		Assert.IsTrue(negotiated.SupportsHover);
 		Assert.IsTrue(negotiated.SupportsDefinition);
+		Assert.IsTrue(negotiated.SupportsTypeDefinition);
+		Assert.IsTrue(negotiated.SupportsDeclaration);
+		Assert.IsTrue(negotiated.SupportsImplementation);
 		Assert.IsTrue(negotiated.SupportsReferences);
 		Assert.IsTrue(negotiated.SupportsRename);
 		Assert.IsTrue(negotiated.SupportsDocumentSymbols);

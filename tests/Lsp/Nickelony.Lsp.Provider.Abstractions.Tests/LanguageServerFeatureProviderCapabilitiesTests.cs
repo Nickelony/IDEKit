@@ -7,6 +7,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 	{
 		SupportsHover = true,
 		SupportsDefinition = true,
+		SupportsTypeDefinition = true,
+		SupportsDeclaration = true,
+		SupportsImplementation = true,
 		SupportsSignatureHelp = true,
 		SupportsReferences = true,
 		SupportsRename = true,
@@ -27,6 +30,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 
 		Assert.IsFalse(none.SupportsHover);
 		Assert.IsFalse(none.SupportsDefinition);
+		Assert.IsFalse(none.SupportsTypeDefinition);
+		Assert.IsFalse(none.SupportsDeclaration);
+		Assert.IsFalse(none.SupportsImplementation);
 		Assert.IsFalse(none.SupportsSignatureHelp);
 		Assert.IsFalse(none.SupportsReferences);
 		Assert.IsFalse(none.SupportsRename);
@@ -67,6 +73,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsHover = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDefinition = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsTypeDefinition = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsDeclaration = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsImplementation = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsSignatureHelp = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsReferences = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsRename = false });
@@ -114,6 +123,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		{
 			SupportsHover = true,
 			SupportsDefinition = true,
+			SupportsTypeDefinition = true,
+			SupportsDeclaration = true,
+			SupportsImplementation = true,
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
 			SupportsRename = true,

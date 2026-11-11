@@ -105,7 +105,17 @@ internal sealed class SampleLanguageSession : IDisposable
 			? null
 			: new SampleSemanticTokens(editor, source: features.SemanticTokens, documentUri: _documentUri, theme);
 
-		Definitions = new SampleDefinitionNavigation(editor, provider: features.Definitions, documentUri: _documentUri, navigateToDocumentAsync, logger);
+		Definitions = new SampleDefinitionNavigation(
+			editor,
+			provider: features.Definitions,
+			typeDefinitions: features.TypeDefinitions,
+			declarations: features.Declarations,
+			implementations: features.Implementations,
+			documentUri: _documentUri,
+			navigateToDocumentAsync,
+			logger
+		);
+
 		References = new SampleReferenceSearch(editor, features.References, _documentUri);
 		Outline = new SampleOutline(editor, features.DocumentSymbols, _documentUri);
 
@@ -150,7 +160,9 @@ internal sealed class SampleLanguageSession : IDisposable
 
 	internal SampleOutline Outline { get; }
 
-	/// <summary>The symbols that the breadcrumbs and the sticky scroll share, or <see langword="null"/> when the features answer no symbols.</summary>
+	/// <summary>
+	/// The symbols that the breadcrumbs and the sticky scroll share, or <see langword="null"/> when the features answer no symbols.
+	/// </summary>
 	private DocumentSymbolController? Symbols { get; }
 
 	/// <summary>The bar of the symbol path above the editor, or <see langword="null"/> when the features answer no symbols.</summary>

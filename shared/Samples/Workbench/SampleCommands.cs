@@ -832,6 +832,30 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command<DocumentArguments, SelectionReading>(
+				id: SampleCommandIds.GoToTypeDefinition,
+				caption: "Go to _type definition",
+				menu: "_Navigate",
+				run: _navigation.GoToTypeDefinitionAsync,
+				description: "Moves the caret of a document to the definition of the type of the symbol at the caret, when the language server finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no type definition, and a document with no language server, are unavailable."
+			),
+
+			Command<DocumentArguments, SelectionReading>(
+				id: SampleCommandIds.GoToDeclaration,
+				caption: "Go to d_eclaration",
+				menu: "_Navigate",
+				run: _navigation.GoToDeclarationAsync,
+				description: "Moves the caret of a document to the declaration of the symbol at the caret, when the language server finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no declaration, and a document with no language server, are unavailable."
+			),
+
+			Command<FindReferencesArguments, LocationsReading>(
+				id: SampleCommandIds.GoToImplementation,
+				caption: "Go to _implementations",
+				menu: "_Navigate",
+				run: _navigation.FindImplementationsAsync,
+				description: "Lists the implementations of the symbol at the caret of a document in the references panel of the window, moves the caret there when the language server names exactly one, and answers the locations with their files, positions and lines. Offsets are zero-based UTF-16 code units. A symbol with no implementation, and a document with no language server, are unavailable."
+			),
+
+			Command<DocumentArguments, SelectionReading>(
 				id: SampleCommandIds.NextProblem,
 				caption: "Next _problem",
 				menu: "_Navigate",

@@ -110,6 +110,70 @@ public static class DefinitionResolver
 		if (!IsOffsetInSnapshot(snapshot, offset))
 			return null;
 
+		DefinitionLocation? location = await definitionResolverAsync(CreateOffsetRequest(documentUri, snapshot, offset), cancellationToken)
+			.ConfigureAwait(false);
+
+		return CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer);
+	}
+
+	/// <summary>Resolves every location of the symbol at an offset through an asynchronous resolver that answers a list.</summary>
+	/// <param name="locationsResolverAsync">
+	/// The callback that resolves the locations asynchronously, typically <see cref="IImplementationProvider.GetImplementationsAsync"/>.
+	/// </param>
+	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
+	/// <param name="snapshot">The document snapshot the offset addresses.</param>
+	/// <param name="offset">
+	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
+	/// </param>
+	/// <param name="documentUriComparer">
+	/// Decides whether a location names <paramref name="documentUri"/>, or <see langword="null"/> to use the comparer
+	/// of the default <see cref="DocumentIdentityPolicy"/>. A host passes the <see cref="DocumentIdentityPolicy.Comparer"/> of its own policy.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
+	/// <returns>
+	/// One target for each applicable location, in the resolver's order, which is empty when the offset is outside the snapshot or the resolver
+	/// resolves no applicable location.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="locationsResolverAsync"/>, <paramref name="documentUri"/>, or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
+	/// <remarks>
+	/// The request is the one of <see cref="ResolveAtOffsetAsync"/>. A location in this document whose position the snapshot cannot hold
+	/// is left out, as <see cref="ResolveAtOffsetAsync"/> reports it as no navigation.
+	/// </remarks>
+	public static async Task<IReadOnlyList<DefinitionNavigationTarget>> ResolveManyAtOffsetAsync(
+		Func<DefinitionRequest, CancellationToken, Task<IReadOnlyList<DefinitionLocation>>> locationsResolverAsync,
+		DocumentUri documentUri,
+		ITextSnapshot snapshot,
+		int offset,
+		IEqualityComparer<DocumentUri>? documentUriComparer = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(locationsResolverAsync);
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(snapshot);
+
+		cancellationToken.ThrowIfCancellationRequested();
+
+		if (!IsOffsetInSnapshot(snapshot, offset))
+			return [];
+
+		IReadOnlyList<DefinitionLocation> locations = await locationsResolverAsync(CreateOffsetRequest(documentUri, snapshot, offset), cancellationToken)
+			.ConfigureAwait(false);
+
+		return
+		[
+			.. locations
+				.Select(location => CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer))
+				.OfType<DefinitionNavigationTarget>(),
+		];
+	}
+
+	// The request carries the identifier that contains the offset, or the one that ends at it, and the offset itself.
+	private static DefinitionRequest CreateOffsetRequest(DocumentUri documentUri, ITextSnapshot snapshot, int offset)
+	{
 		string documentText = GetSnapshotText(snapshot);
 
 		TextRange? name = IdentifierOperations.FindTokenSpan(
@@ -119,19 +183,12 @@ public static class DefinitionResolver
 			mode: IdentifierSpanMode.Containing
 		);
 
-		DefinitionLocation? location = await definitionResolverAsync(
-				new DefinitionRequest(
-					documentUri,
-					documentText,
-					symbolName: name is { } span ? documentText.Substring(span.Offset, span.Length) : string.Empty,
-					symbolOffset: offset
-				),
-
-				cancellationToken
-			)
-			.ConfigureAwait(false);
-
-		return CreateTarget(snapshot, location, requestDocumentUri: documentUri, documentUriComparer);
+		return new DefinitionRequest(
+			documentUri,
+			documentText,
+			symbolName: name is { } span ? documentText.Substring(span.Offset, span.Length) : string.Empty,
+			symbolOffset: offset
+		);
 	}
 
 	// A location names the requesting document either by no URI or by the request's own URI, which a language server returns for a

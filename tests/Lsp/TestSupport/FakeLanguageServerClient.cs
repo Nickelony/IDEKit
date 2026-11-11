@@ -196,6 +196,12 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsDefinition { get; set; }
 
+	public bool SupportsTypeDefinition { get; set; }
+
+	public bool SupportsDeclaration { get; set; }
+
+	public bool SupportsImplementation { get; set; }
+
 	public bool SupportsSignatureHelp { get; set; }
 
 	public bool SupportsFoldingRanges { get; set; }
@@ -246,6 +252,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsFormatting = SupportsFormatting,
 			SupportsHover = SupportsHover,
 			SupportsDefinition = SupportsDefinition,
+			SupportsTypeDefinition = SupportsTypeDefinition,
+			SupportsDeclaration = SupportsDeclaration,
+			SupportsImplementation = SupportsImplementation,
 			SupportsSignatureHelp = SupportsSignatureHelp,
 			SupportsFoldingRanges = SupportsFoldingRanges,
 			SupportsSemanticTokensFull = SupportsSemanticTokensFull,
@@ -473,6 +482,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsFormatting = false;
 		SupportsHover = false;
 		SupportsDefinition = false;
+		SupportsTypeDefinition = false;
+		SupportsDeclaration = false;
+		SupportsImplementation = false;
 		SupportsSignatureHelp = false;
 		SupportsFoldingRanges = false;
 		SupportsSemanticTokensFull = false;

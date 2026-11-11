@@ -26,6 +26,9 @@ namespace Nickelony.Samples;
 /// <param name="Formatting">Answers formatting requests.</param>
 /// <param name="Rename">Answers rename requests.</param>
 /// <param name="Definitions">Answers definition requests.</param>
+/// <param name="TypeDefinitions">Answers type definition requests.</param>
+/// <param name="Declarations">Answers declaration requests.</param>
+/// <param name="Implementations">Answers implementation requests.</param>
 /// <param name="References">Answers reference requests.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
 /// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
@@ -40,6 +43,9 @@ internal sealed record SampleLanguageFeatures(
 	IFormattingProvider? Formatting = null,
 	IRenameProvider? Rename = null,
 	IDefinitionProvider? Definitions = null,
+	ITypeDefinitionProvider? TypeDefinitions = null,
+	IDeclarationProvider? Declarations = null,
+	IImplementationProvider? Implementations = null,
 	IReferenceProvider? References = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
 	IFoldingRangeProvider? Folding = null
@@ -89,6 +95,9 @@ internal sealed record SampleLanguageFeatures(
 			Formatting: server,
 			Rename: server,
 			Definitions: server,
+			TypeDefinitions: server,
+			Declarations: server,
+			Implementations: server,
 			References: server,
 			DocumentSymbols: server,
 			Folding: server

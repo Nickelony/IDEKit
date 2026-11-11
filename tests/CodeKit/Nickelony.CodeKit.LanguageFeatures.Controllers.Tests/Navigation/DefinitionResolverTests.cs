@@ -324,6 +324,81 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
+	public async Task ResolveManyAtOffsetAsync_ReturnsATargetForEachApplicableLocationInOrder()
+	{
+		DefinitionRequest? definitionRequest = null;
+		int offset = DocumentText.IndexOf("bravo", StringComparison.Ordinal);
+
+		IReadOnlyList<DefinitionNavigationTarget> targets = await DefinitionResolver.ResolveManyAtOffsetAsync(
+			locationsResolverAsync: (request, _) =>
+			{
+				definitionRequest = request;
+
+				return Task.FromResult<IReadOnlyList<DefinitionLocation>>([
+					LocationAt(3, 8, ScriptUri),
+					LocationAt(99),
+					LocationAt(1, documentUri: TestDocumentUris.Of("other.txt")),
+					LocationAt(1),
+				]);
+			},
+
+			documentUri: ScriptUri,
+			snapshot: CreateSnapshot(),
+			offset,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(definitionRequest);
+		Assert.AreEqual("bravo", definitionRequest.SymbolName);
+		Assert.AreEqual(offset, definitionRequest.SymbolOffset);
+
+		// The location past the end of the snapshot is left out, and the others keep the order of the resolver.
+		Assert.HasCount(3, targets);
+		Assert.AreEqual(new TextPosition(2, 7), targets[0].DocumentStart);
+		Assert.IsNull(targets[1].DocumentStart);
+		Assert.AreEqual(new TextPosition(0, 0), targets[2].DocumentStart);
+	}
+
+	[TestMethod]
+	public async Task ResolveManyAtOffsetAsync_OffsetOutsideTheSnapshot_ReturnsNothingWithoutCallingTheResolver()
+	{
+		bool resolverCalled = false;
+
+		IReadOnlyList<DefinitionNavigationTarget> targets = await DefinitionResolver.ResolveManyAtOffsetAsync(
+			locationsResolverAsync: (_, _) =>
+			{
+				resolverCalled = true;
+				return Task.FromResult<IReadOnlyList<DefinitionLocation>>([LocationAt(1)]);
+			},
+
+			documentUri: ScriptUri,
+			snapshot: CreateSnapshot(),
+			offset: DocumentText.Length + 1,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsEmpty(targets);
+		Assert.IsFalse(resolverCalled);
+	}
+
+	[TestMethod]
+	public async Task ResolveManyAtOffsetAsync_ACanceledToken_ThrowsBeforeCallingTheResolver()
+	{
+		using var canceled = new CancellationTokenSource();
+		await canceled.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
+			await DefinitionResolver.ResolveManyAtOffsetAsync(
+				locationsResolverAsync: (_, _) => throw new InvalidOperationException("The resolver must not run."),
+				documentUri: ScriptUri,
+				snapshot: CreateSnapshot(),
+				offset: 0,
+				cancellationToken: canceled.Token
+			)
+		);
+	}
+
+	[TestMethod]
 	public async Task ResolveAtOffsetAsync_OffsetOutsideTheSnapshot_ReturnsNullWithoutCallingTheResolver()
 	{
 		bool resolverCalled = false;

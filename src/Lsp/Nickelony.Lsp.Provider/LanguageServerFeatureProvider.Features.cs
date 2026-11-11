@@ -73,6 +73,37 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>typeDefinitionProvider</c>, and resolves by position like <see cref="GetDefinitionAsync"/>.
+	/// </remarks>
+	public Task<DefinitionLocation?> GetTypeDefinitionAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.RelatedDefinitions.GetTypeDefinitionAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>declarationProvider</c>, and resolves by position like <see cref="GetDefinitionAsync"/>.
+	/// </remarks>
+	public Task<DefinitionLocation?> GetDeclarationAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.RelatedDefinitions.GetDeclarationAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>implementationProvider</c>, and resolves by position like <see cref="GetDefinitionAsync"/>.
+	/// A location in the requested document carries no URI, as a definition does.
+	/// </remarks>
+	public Task<IReadOnlyList<DefinitionLocation>> GetImplementationsAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.RelatedDefinitions.GetImplementationsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
 	public Task<IReadOnlyList<ReferenceLocation>> GetReferencesAsync(ReferenceRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);

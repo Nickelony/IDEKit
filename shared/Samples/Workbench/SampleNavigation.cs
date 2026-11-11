@@ -67,18 +67,55 @@ internal sealed class SampleNavigation
 		return changed;
 	}
 
-	internal async Task<SelectionReading> GoToDefinitionAsync(DocumentArguments arguments)
+	internal Task<SelectionReading> GoToDefinitionAsync(DocumentArguments arguments) =>
+		GoToAsync(arguments, "definition", static definitions => definitions.GoToDefinitionAsync());
+
+	internal Task<SelectionReading> GoToTypeDefinitionAsync(DocumentArguments arguments) =>
+		GoToAsync(arguments, "type definition", static definitions => definitions.GoToTypeDefinitionAsync());
+
+	internal Task<SelectionReading> GoToDeclarationAsync(DocumentArguments arguments) =>
+		GoToAsync(arguments, "declaration", static definitions => definitions.GoToDeclarationAsync());
+
+	/// <summary>Lists the implementations of the symbol at the caret in the references panel, and moves the caret when there is one.</summary>
+	/// <exception cref="CommandUnavailableException">The language provider finds no implementation.</exception>
+	internal async Task<LocationsReading> FindImplementationsAsync(FindReferencesArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
+
+		_tabs.NavigatedPane = null;
+
+		IReadOnlyList<DefinitionLocation> implementations = await pane.Session.Language.Definitions.GoToImplementationAsync();
+
+		if (implementations.Count == 0)
+			throw new CommandUnavailableException($"No implementation was found at the caret of {pane.Title}.");
+
+		DocumentUri paneUri = SampleDocuments.UriOf(pane.FilePath);
+
+		// A location in the requested document names no URI.
+		IReadOnlyList<ReferenceLocation> locations =
+		[
+			.. implementations.Select(location => new ReferenceLocation(location.DocumentUri ?? paneUri, location.SelectionRange ?? location.TargetRange)),
+		];
+
+		_panels.ShowReferences(locations, _tabs.Panes.ReadText);
+		_statusBar.Report(implementations.Count == 1 ? "Moved to the implementation" : $"{implementations.Count} implementation(s)");
+
+		return SampleQueries.ReadLocations(_panels.References, _panels.ReferenceLines, arguments.MaxCount);
+	}
+
+	private async Task<SelectionReading> GoToAsync(DocumentArguments arguments, string target, Func<SampleDefinitionNavigation, Task<bool>> goToAsync)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 
 		_tabs.NavigatedPane = null;
 
-		if (!await pane.Session.Language.Definitions.GoToDefinitionAsync())
-			throw new CommandUnavailableException($"No definition was found at the caret of {pane.Title}.");
+		if (!await goToAsync(pane.Session.Language.Definitions))
+			throw new CommandUnavailableException($"No {target} was found at the caret of {pane.Title}.");
 
-		_statusBar.Report("Moved to the definition");
+		_statusBar.Report($"Moved to the {target}");
 
-		// A definition in another document opens or activates its tab, so the caret is in the tab that the navigation reached last.
+		// A target in another document opens or activates its tab, so the caret is in the tab that the navigation reached last.
 		return _queries.ReadSelection(new ReadSelectionArguments((_tabs.NavigatedPane ?? pane).FilePath));
 	}
 

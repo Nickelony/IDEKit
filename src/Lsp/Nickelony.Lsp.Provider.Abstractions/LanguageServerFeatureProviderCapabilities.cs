@@ -33,6 +33,15 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises definition lookup.</summary>
 	public bool SupportsDefinition { get; init; }
 
+	/// <summary>Indicates whether the server advertises type definition lookup.</summary>
+	public bool SupportsTypeDefinition { get; init; }
+
+	/// <summary>Indicates whether the server advertises declaration lookup.</summary>
+	public bool SupportsDeclaration { get; init; }
+
+	/// <summary>Indicates whether the server advertises implementation lookup.</summary>
+	public bool SupportsImplementation { get; init; }
+
 	/// <summary>Indicates whether the server advertises signature help.</summary>
 	public bool SupportsSignatureHelp { get; init; }
 
@@ -94,6 +103,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 
 		return SupportsHover == other.SupportsHover
 			&& SupportsDefinition == other.SupportsDefinition
+			&& SupportsTypeDefinition == other.SupportsTypeDefinition
+			&& SupportsDeclaration == other.SupportsDeclaration
+			&& SupportsImplementation == other.SupportsImplementation
 			&& SupportsSignatureHelp == other.SupportsSignatureHelp
 			&& SupportsReferences == other.SupportsReferences
 			&& SupportsRename == other.SupportsRename
@@ -117,6 +129,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 
 		hash.Add(SupportsHover);
 		hash.Add(SupportsDefinition);
+		hash.Add(SupportsTypeDefinition);
+		hash.Add(SupportsDeclaration);
+		hash.Add(SupportsImplementation);
 		hash.Add(SupportsSignatureHelp);
 		hash.Add(SupportsReferences);
 		hash.Add(SupportsRename);

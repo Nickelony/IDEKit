@@ -66,6 +66,30 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.TypeDefinition,
+			ClientGroup: "textDocument",
+			ClientCapability: "typeDefinition",
+			ServerProperty: "typeDefinitionProvider",
+			Overlay: static (target, overlay) => target with { TypeDefinitionProvider = overlay.TypeDefinitionProvider }
+		),
+
+		new(
+			Method: LspMethodNames.Declaration,
+			ClientGroup: "textDocument",
+			ClientCapability: "declaration",
+			ServerProperty: "declarationProvider",
+			Overlay: static (target, overlay) => target with { DeclarationProvider = overlay.DeclarationProvider }
+		),
+
+		new(
+			Method: LspMethodNames.Implementation,
+			ClientGroup: "textDocument",
+			ClientCapability: "implementation",
+			ServerProperty: "implementationProvider",
+			Overlay: static (target, overlay) => target with { ImplementationProvider = overlay.ImplementationProvider }
+		),
+
+		new(
 			Method: LspMethodNames.References,
 			ClientGroup: "textDocument",
 			ClientCapability: "references",

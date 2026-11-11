@@ -760,6 +760,108 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task GoToTypeDefinition_AndGoToDeclaration_MoveTheCaret_AndWithoutAProviderAreUnavailable()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+				pane.Editor.Text = Script;
+
+				// The in-process provider of the sample language answers neither request.
+				pane.Editor.CaretOffset = Script.LastIndexOf("greet", StringComparison.Ordinal) + 2;
+
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.GoToTypeDefinition, new DocumentArguments(pane.FilePath)), "No type definition");
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.GoToDeclaration, new DocumentArguments(pane.FilePath)), "No declaration");
+
+				// A location of line 5, column 7 (one-based) is where `count` is declared.
+				var location = new DefinitionLocation(new(new(4, 6), new(4, 11)));
+
+				pane.Session.ReplaceLanguage(
+					SampleLanguageFeatures.CreateLua(openDocuments: () => []) with
+					{
+						TypeDefinitions = new StubRelatedDefinitionProvider(single: location),
+						Declarations = new StubRelatedDefinitionProvider(single: location),
+					}
+				);
+
+				workbench.Tabs.ActivePane = pane;
+
+				SelectionReading moved = Read<SelectionReading>(
+					await RunAsync(workbench, SampleCommandIds.GoToTypeDefinition, new DocumentArguments(pane.FilePath))
+				);
+
+				Assert.AreEqual(Script.IndexOf("count", StringComparison.Ordinal), moved.CaretOffset);
+
+				pane.Editor.CaretOffset = 0;
+
+				moved = Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.GoToDeclaration, new DocumentArguments(pane.FilePath)));
+
+				Assert.AreEqual(Script.IndexOf("count", StringComparison.Ordinal), moved.CaretOffset);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GoToImplementation_OneLocationMovesTheCaret_SeveralFillTheReferencesPanel_NoneIsUnavailable()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = Script;
+				pane.Editor.CaretOffset = 0;
+
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.GoToImplementation, new FindReferencesArguments(pane.FilePath)), "No implementation");
+
+				var first = new DefinitionLocation(new(new(4, 6), new(4, 11)));
+				var second = new DefinitionLocation(new(new(5, 6), new(5, 11)));
+
+				pane.Session.ReplaceLanguage(
+					SampleLanguageFeatures.CreateLua(openDocuments: () => []) with
+					{
+						Implementations = new StubRelatedDefinitionProvider(many: [first]),
+					}
+				);
+
+				workbench.Tabs.ActivePane = pane;
+
+				LocationsReading one = Read<LocationsReading>(
+					await RunAsync(workbench, SampleCommandIds.GoToImplementation, new FindReferencesArguments(pane.FilePath))
+				);
+
+				Assert.AreEqual(1, one.Total);
+				Assert.AreEqual(Script.IndexOf("count", StringComparison.Ordinal), pane.Editor.CaretOffset);
+
+				pane.Editor.CaretOffset = 0;
+
+				pane.Session.ReplaceLanguage(
+					SampleLanguageFeatures.CreateLua(openDocuments: () => []) with
+					{
+						Implementations = new StubRelatedDefinitionProvider(many: [first, second]),
+					}
+				);
+
+				LocationsReading both = Read<LocationsReading>(
+					await RunAsync(workbench, SampleCommandIds.GoToImplementation, new FindReferencesArguments(pane.FilePath))
+				);
+
+				Assert.AreEqual(2, both.Total);
+				Assert.AreEqual(0, pane.Editor.CaretOffset, "Several implementations leave the caret where it is.");
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task GoToDefinition_IntoAnotherDocument_AnswersTheSelectionOfThatDocument()
 	{
 		using var directory = new TemporaryDirectory("sample-");

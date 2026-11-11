@@ -345,10 +345,16 @@ Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest.DocumentUri.get 
 Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest.SymbolName.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest.SymbolOffset.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Navigation.IDeclarationProvider
+Nickelony.CodeKit.LanguageFeatures.Navigation.IDeclarationProvider.GetDeclarationAsync(Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation?>!
 Nickelony.CodeKit.LanguageFeatures.Navigation.IDefinitionProvider
 Nickelony.CodeKit.LanguageFeatures.Navigation.IDefinitionProvider.GetDefinitionAsync(Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation?>!
+Nickelony.CodeKit.LanguageFeatures.Navigation.IImplementationProvider
+Nickelony.CodeKit.LanguageFeatures.Navigation.IImplementationProvider.GetImplementationsAsync(Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation!>!>!
 Nickelony.CodeKit.LanguageFeatures.Navigation.IReferenceProvider
 Nickelony.CodeKit.LanguageFeatures.Navigation.IReferenceProvider.GetReferencesAsync(Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceLocation!>!>!
+Nickelony.CodeKit.LanguageFeatures.Navigation.ITypeDefinitionProvider
+Nickelony.CodeKit.LanguageFeatures.Navigation.ITypeDefinitionProvider.GetTypeDefinitionAsync(Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation?>!
 Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceLocation
 Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceLocation.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceLocation!
 Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceLocation.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!

@@ -24,6 +24,9 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			IsReady = false,
 			SupportsHover = true,
 			SupportsDefinition = true,
+			SupportsTypeDefinition = true,
+			SupportsDeclaration = true,
+			SupportsImplementation = true,
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
 			SupportsRename = true,
@@ -62,6 +65,44 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	{
 		var request = new DefinitionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, symbolName: "a", symbolOffset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetDefinitionAsync(request), LspMethodNames.Definition);
+	}
+
+	[TestMethod]
+	public async Task GetTypeDefinitionAsync_SendsATypeDefinitionRequest()
+	{
+		var request = new DefinitionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, symbolName: "a", symbolOffset: 0);
+		await AssertReachesTheServerAsync(provider => provider.GetTypeDefinitionAsync(request), LspMethodNames.TypeDefinition);
+	}
+
+	[TestMethod]
+	public async Task GetDeclarationAsync_SendsADeclarationRequest()
+	{
+		var request = new DefinitionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, symbolName: "a", symbolOffset: 0);
+		await AssertReachesTheServerAsync(provider => provider.GetDeclarationAsync(request), LspMethodNames.Declaration);
+	}
+
+	[TestMethod]
+	public async Task GetImplementationsAsync_SendsAnImplementationRequest()
+	{
+		var request = new DefinitionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, symbolName: "a", symbolOffset: 0);
+		await AssertReachesTheServerAsync(provider => provider.GetImplementationsAsync(request), LspMethodNames.Implementation);
+	}
+
+	[TestMethod]
+	public async Task TheDefinitionRelatives_AgainstAServerThatAdvertisesNone_SendNothing()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsDefinition = true };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var request = new DefinitionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, symbolName: "a", symbolOffset: 0);
+
+		Assert.IsNull(await provider.GetTypeDefinitionAsync(request));
+		Assert.IsNull(await provider.GetDeclarationAsync(request));
+		Assert.IsEmpty(await provider.GetImplementationsAsync(request));
+
+		Assert.DoesNotContain(LspMethodNames.TypeDefinition, client.GetSentMethodNames());
+		Assert.DoesNotContain(LspMethodNames.Declaration, client.GetSentMethodNames());
+		Assert.DoesNotContain(LspMethodNames.Implementation, client.GetSentMethodNames());
 	}
 
 	[TestMethod]
@@ -144,6 +185,9 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetCompletionItemsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetHoverAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDefinitionAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetTypeDefinitionAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDeclarationAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetImplementationsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetReferencesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));

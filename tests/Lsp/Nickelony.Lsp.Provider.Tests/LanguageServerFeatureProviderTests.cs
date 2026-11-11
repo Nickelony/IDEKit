@@ -852,6 +852,9 @@ public sealed class LanguageServerFeatureProviderTests
 			SupportsRename = true,
 			SupportsHover = true,
 			SupportsDefinition = true,
+			SupportsTypeDefinition = true,
+			SupportsDeclaration = true,
+			SupportsImplementation = true,
 			SupportsSignatureHelp = true,
 		};
 
@@ -867,6 +870,9 @@ public sealed class LanguageServerFeatureProviderTests
 			{
 				SupportsHover = true,
 				SupportsDefinition = true,
+				SupportsTypeDefinition = true,
+				SupportsDeclaration = true,
+				SupportsImplementation = true,
 				SupportsSignatureHelp = true,
 				SupportsReferences = true,
 				SupportsRename = true,

@@ -1035,6 +1035,12 @@ using IDisposable pointerNavigation = editor.TextArea.AttachPointerNavigation(do
 - `GoToDefinitionByHoverAsync` serves a provider whose hover names the symbol, and `GoToDefinitionBySymbolAsync`
   serves a name catalog that resolves without a position. Neither navigates against a language server, because
   its hover names no symbol and it resolves by position only.
+- `GoToTypeDefinitionAsync` and `GoToDeclarationAsync` take an `ITypeDefinitionProvider` and an `IDeclarationProvider`
+  and navigate the way `GoToDefinitionAsync` does, because the three requests carry one parameter set and answer
+  with locations of one shape.
+- `GoToImplementationAsync` takes an `IImplementationProvider` and answers the list of locations. It navigates only
+  when the list holds exactly one location, so a host shows a longer list itself, as the sample does in its
+  references panel.
 
 Every entry point shares these rules:
 

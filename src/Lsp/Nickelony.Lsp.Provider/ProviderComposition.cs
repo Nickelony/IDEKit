@@ -170,6 +170,7 @@ internal sealed class ProviderComposition
 		Completion = new CompletionProvider(RequestPipeline, new CompletionItemResolver(Context, RequestRunner));
 		Hover = new HoverProvider(RequestPipeline);
 		Definition = new DefinitionProvider(RequestPipeline, Context);
+		RelatedDefinitions = new RelatedDefinitionProvider(RequestPipeline, Context);
 		References = new ReferenceProvider(RequestPipeline, Context);
 		Rename = new RenameProvider(RequestPipeline, Context);
 		Formatting = new FormattingProvider(RequestPipeline);
@@ -268,6 +269,9 @@ internal sealed class ProviderComposition
 	internal HoverProvider Hover { get; }
 
 	internal DefinitionProvider Definition { get; }
+
+	/// <summary>The provider of the type definition, declaration and implementation requests.</summary>
+	internal RelatedDefinitionProvider RelatedDefinitions { get; }
 
 	internal ReferenceProvider References { get; }
 

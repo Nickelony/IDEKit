@@ -26,6 +26,35 @@ public sealed class DynamicRegistrationTests
 		new(id, method, optionsJson is null ? null : JsonDocument.Parse(optionsJson).RootElement.Clone());
 
 	[TestMethod]
+	public void TryRegisterCapabilities_TheDefinitionRelatives_ReachTheirOwnFlags()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsTrue(
+			state.TryRegisterCapabilities(
+				1,
+
+				[
+					Registration("1", "textDocument/typeDefinition"),
+					Registration("2", "textDocument/declaration"),
+					Registration("3", "textDocument/implementation", """{ "documentSelector": null }"""),
+				]
+			)
+		);
+
+		Assert.IsTrue(state.Capabilities.SupportsTypeDefinition);
+		Assert.IsTrue(state.Capabilities.SupportsDeclaration);
+		Assert.IsTrue(state.Capabilities.SupportsImplementation);
+		Assert.IsFalse(state.Capabilities.SupportsDefinition);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1", "2", "3"]));
+
+		Assert.IsFalse(state.Capabilities.SupportsTypeDefinition);
+		Assert.IsFalse(state.Capabilities.SupportsDeclaration);
+		Assert.IsFalse(state.Capabilities.SupportsImplementation);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_AFlagCapability_ReachesTheNegotiatedCapabilities()
 	{
 		ConnectionState state = ReadyState();

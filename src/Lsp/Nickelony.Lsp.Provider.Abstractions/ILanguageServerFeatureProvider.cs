@@ -19,7 +19,8 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <para>
 /// The provider implements each language-feature
 /// contract listed here, so a consumer of one feature depends on that feature's interface and mocks it alone: <see cref="ICompletionProvider"/>,
-/// <see cref="IHoverProvider"/>, <see cref="IDefinitionProvider"/>, <see cref="ISignatureHelpProvider"/>, <see cref="ICodeActionProvider"/>,
+/// <see cref="IHoverProvider"/>, <see cref="IDefinitionProvider"/>, <see cref="ITypeDefinitionProvider"/>, <see cref="IDeclarationProvider"/>,
+/// <see cref="IImplementationProvider"/>, <see cref="ISignatureHelpProvider"/>, <see cref="ICodeActionProvider"/>,
 /// <see cref="IDocumentSymbolProvider"/>, <see cref="IWorkspaceSymbolProvider"/>, <see cref="IReferenceProvider"/>, <see cref="IRenameProvider"/>,
 /// <see cref="IFormattingProvider"/> and <see cref="IFoldingRangeProvider"/>. Diagnostics and semantic tokens are sources, because the server
 /// pushes them (<see cref="IDiagnosticsSource"/>, <see cref="ISemanticTokensSource"/>), and <see cref="ILanguageServerCapabilitiesSource"/> publishes
@@ -43,6 +44,9 @@ public interface ILanguageServerFeatureProvider
 		ICompletionProvider,
 		IHoverProvider,
 		IDefinitionProvider,
+		ITypeDefinitionProvider,
+		IDeclarationProvider,
+		IImplementationProvider,
 		ISignatureHelpProvider,
 		ICodeActionProvider,
 		IDocumentSymbolProvider,

@@ -74,6 +74,9 @@ public static class LspMethodNames
 	public const string Formatting = "textDocument/formatting";
 	public const string Hover = "textDocument/hover";
 	public const string Definition = "textDocument/definition";
+	public const string TypeDefinition = "textDocument/typeDefinition";
+	public const string Declaration = "textDocument/declaration";
+	public const string Implementation = "textDocument/implementation";
 	public const string References = "textDocument/references";
 	public const string PrepareRename = "textDocument/prepareRename";
 	public const string Rename = "textDocument/rename";

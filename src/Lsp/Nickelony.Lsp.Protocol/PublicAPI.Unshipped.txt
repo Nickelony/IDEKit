@@ -2132,3 +2132,15 @@ override Nickelony.Lsp.Protocol.ClientInfoPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ClientInfoPayload.ToString() -> string!
 static Nickelony.Lsp.Protocol.ClientInfoPayload.operator !=(Nickelony.Lsp.Protocol.ClientInfoPayload? left, Nickelony.Lsp.Protocol.ClientInfoPayload? right) -> bool
 static Nickelony.Lsp.Protocol.ClientInfoPayload.operator ==(Nickelony.Lsp.Protocol.ClientInfoPayload? left, Nickelony.Lsp.Protocol.ClientInfoPayload? right) -> bool
+Nickelony.Lsp.Protocol.ServerCapabilities.DeclarationProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.DeclarationProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.ImplementationProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.ImplementationProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.TypeDefinitionProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.TypeDefinitionProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.Declaration = "textDocument/declaration" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.Implementation = "textDocument/implementation" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.TypeDefinition = "textDocument/typeDefinition" -> string!
+
+
+

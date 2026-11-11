@@ -24,6 +24,9 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(ICompletionProvider)],
 			[typeof(IHoverProvider)],
 			[typeof(IDefinitionProvider)],
+			[typeof(ITypeDefinitionProvider)],
+			[typeof(IDeclarationProvider)],
+			[typeof(IImplementationProvider)],
 			[typeof(ISignatureHelpProvider)],
 			[typeof(ICodeActionProvider)],
 			[typeof(IDocumentSymbolProvider)],
@@ -63,6 +66,9 @@ public sealed class LanguageServerFeatureProviderContractTests
 		ICompletionProvider completion = provider;
 		IHoverProvider hover = provider;
 		IDefinitionProvider definition = provider;
+		ITypeDefinitionProvider typeDefinition = provider;
+		IDeclarationProvider declaration = provider;
+		IImplementationProvider implementation = provider;
 		ISignatureHelpProvider signatureHelp = provider;
 		ICodeActionProvider codeActions = provider;
 		IDocumentSymbolProvider documentSymbols = provider;
@@ -79,6 +85,9 @@ public sealed class LanguageServerFeatureProviderContractTests
 			completion,
 			hover,
 			definition,
+			typeDefinition,
+			declaration,
+			implementation,
 			signatureHelp,
 			codeActions,
 			documentSymbols,

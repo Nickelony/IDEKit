@@ -27,6 +27,9 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsFormatting);
 		Assert.IsFalse(none.SupportsHover);
 		Assert.IsFalse(none.SupportsDefinition);
+		Assert.IsFalse(none.SupportsTypeDefinition);
+		Assert.IsFalse(none.SupportsDeclaration);
+		Assert.IsFalse(none.SupportsImplementation);
 		Assert.IsFalse(none.SupportsSignatureHelp);
 		Assert.IsFalse(none.SupportsFoldingRanges);
 		Assert.IsFalse(none.SupportsSemanticTokensFull);
@@ -68,6 +71,9 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsFormatting = true,
 			SupportsHover = true,
 			SupportsDefinition = true,
+			SupportsTypeDefinition = true,
+			SupportsDeclaration = true,
+			SupportsImplementation = true,
 			SupportsSignatureHelp = true,
 			SignatureHelpTriggerCharacters = ["("],
 			SignatureHelpRetriggerCharacters = [","],
@@ -218,6 +224,21 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsDefinition = false,
+			},
+
+			baseline with
+			{
+				SupportsTypeDefinition = false,
+			},
+
+			baseline with
+			{
+				SupportsDeclaration = false,
+			},
+
+			baseline with
+			{
+				SupportsImplementation = false,
 			},
 
 			baseline with

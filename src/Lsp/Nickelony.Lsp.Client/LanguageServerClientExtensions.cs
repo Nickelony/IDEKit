@@ -269,6 +269,54 @@ public static class LanguageServerClientExtensions
 		return client.SendRequestAsync<DefinitionResponse?>(LspMethodNames.Definition, parameters, cancellationToken);
 	}
 
+	/// <summary>Sends <c>textDocument/typeDefinition</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to resolve.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The type definition targets, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<DefinitionResponse?> RequestTypeDefinitionAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<DefinitionResponse?>(LspMethodNames.TypeDefinition, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/declaration</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to resolve.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The declaration targets, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<DefinitionResponse?> RequestDeclarationAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<DefinitionResponse?>(LspMethodNames.Declaration, parameters, cancellationToken);
+	}
+
+	/// <summary>Sends <c>textDocument/implementation</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position to resolve.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The implementation targets, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<DefinitionResponse?> RequestImplementationAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<DefinitionResponse?>(LspMethodNames.Implementation, parameters, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/references</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the position and whether to include the declaration.</param>
