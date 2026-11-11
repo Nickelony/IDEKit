@@ -381,7 +381,10 @@ binding surface and a sample.
 - [x] **7.3 (AGENT-2)** Review a proposed or external change (over the diff package of 5.4). Status: `6793cb1a3`
   (`ChangeReviewSession` and `ChangeReviewPanel`, `edit.proposeChange`, both samples driven live; the external
   write to a saved document and the inline presenter stay in AGENT-2).
-- [ ] **7.4 (AGENT-4)** The streaming chat transcript.
+- [x] **7.4 (AGENT-4)** The streaming chat transcript. Status: `ff9c23357` (`ChatTranscript`,
+  `StreamedMarkdown` and the labels and hooks in `Nickelony.CodeKit.Markdown.Transcripts`,
+  `ChatTranscriptView` in both Markdown bindings from one shared source, and a Chat tab in both samples with a
+  scripted stream; both samples driven live).
 - [x] **7.5 (AGENT-7, AGENT-8, AGENT-10, AGENT-11)** Lua over the catalog; answers and multi-command
   descriptions; bridge events; `JsonTypeInfo` overloads. Status: `65083bd79` (AGENT-8, AGENT-10, AGENT-11),
   `b091f4c91` (AGENT-7, the `Commands.Mcp.Lua` package).
