@@ -43,8 +43,9 @@ the data and the controller never changes it.
   exception to the `reportFault` callback of the controller, and collapsing and expanding the item tries again.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
-  focus follow. The controller keeps the state of every key that survives a reload and moves a focus whose item vanished
-  to the nearest row.
+  focus follow. A source whose keys below the item change with it, such as paths, passes a key map, so the state of the
+  items below follows too. The controller keeps the state of every key that survives a reload and moves a focus whose
+  item vanished to the nearest row.
 - **A change from another thread is handed over.** A source may raise a change on any thread, such as the pool thread
   that finished a file operation. The controller applies it on the thread of the `IUiDispatcher` it was given, so a
   window passes its dispatcher, and without one the change is applied on the thread that raised it.
@@ -134,7 +135,8 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
   tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
-  same path does. A watcher that fails while it runs is replaced after a short pause, the whole tree reloads because
+  same path does. A moved or renamed item keeps its expanded and selected items below it, because `Follow` reports the
+  move as a `Replaced` change with a key map before it reloads. A watcher that fails while it runs is replaced after a short pause, the whole tree reloads because
   the failed watcher dropped its changes, and `WatcherFailed` is raised.
 - **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file, both
   slashes separate on every system, a trailing slash makes the last segment a folder, and a leading slash, a segment
@@ -182,7 +184,8 @@ shared source, so both answer the same way. The view is a `Border` that a host p
   decide, and hands back one effect. A frame timer calls `Tick` while a drag is over the view, which expands a hovered
   folder and scrolls near the edges.
 - **The preview follows the pointer on Windows.** The system owns the pointer during a drag, so the view reads the cursor
-  position on a timer; on other systems the drop indicator and its text carry the feedback.
+  position on a timer. On other systems it follows the pointer over the window of the list, and the drop indicator and
+  its text carry the feedback elsewhere.
 
 The WPF and Avalonia [samples](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) show the explorer
 over a real folder, with nested creation, inline rename, undo and a conflict question, and two lists of different item

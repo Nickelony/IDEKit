@@ -172,7 +172,8 @@ Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.CreatedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.DeletedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.FolderPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.FoldersChangedEventArgs(System.Collections.Generic.IReadOnlyList<string!>! folderPaths, System.Collections.Generic.IReadOnlyList<string!>! createdPaths, System.Collections.Generic.IReadOnlyList<string!>! deletedPaths) -> void
+Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.FoldersChangedEventArgs(System.Collections.Generic.IReadOnlyList<string!>! folderPaths, System.Collections.Generic.IReadOnlyList<string!>! createdPaths, System.Collections.Generic.IReadOnlyList<string!>! deletedPaths, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileOperationStep!>! steps) -> void
+Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.Steps.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileOperationStep!>!
 Nickelony.Toolkit.TreeList.Files.IFileConflictResolver
 Nickelony.Toolkit.TreeList.Files.IFileConflictResolver.ResolveAsync(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileConflict!>! conflicts, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileConflictPolicy>!>!
 Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant

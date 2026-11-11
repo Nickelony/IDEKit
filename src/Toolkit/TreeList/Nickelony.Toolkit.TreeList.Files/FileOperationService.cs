@@ -187,6 +187,9 @@ public sealed class FileOperationService
 			}
 		}
 
-		FoldersChanged?.Invoke(this, new FoldersChangedEventArgs(result.ChangedFolders, created, deleted));
+		FoldersChanged?.Invoke(
+			this,
+			new FoldersChangedEventArgs(folderPaths: result.ChangedFolders, createdPaths: created, deletedPaths: deleted, steps: result.CompletedSteps)
+		);
 	}
 }

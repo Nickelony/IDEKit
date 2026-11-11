@@ -267,13 +267,25 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	}
 
 	/// <summary>Selects the items with these keys, focuses the last and clears the rest of the selection.</summary>
-	/// <param name="keys">The keys; a key that has no row yet stays selected and shows as soon as its row appears.</param>
+	/// <param name="keys">
+	/// The keys; a key that has no row yet stays selected and shows as soon as its row appears. A tree that selects one item keeps the last key,
+	/// and a tree that selects none keeps no key.
+	/// </param>
 	public void SelectKeys(IEnumerable<TKey> keys)
 	{
 		ArgumentNullException.ThrowIfNull(keys);
 
 		TKey[] list = [.. keys];
-		_selection.SelectRange(_options.SelectionMode == TreeListSelectionMode.None ? [] : list, additive: false);
+
+		// The mode limits the selection: none takes no key, a single item takes the last one, which is also the focus.
+		TKey[] selected = _options.SelectionMode switch
+		{
+			TreeListSelectionMode.None => [],
+			TreeListSelectionMode.SingleItem => list.Length > 0 ? [list[^1]] : [],
+			_ => list,
+		};
+
+		_selection.SelectRange(selected, additive: false);
 
 		if (list.Length > 0)
 		{
@@ -898,8 +910,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 				break;
 
 			case TreeListChangeKind.Replaced:
-				_selection.Rekey(change.Key, change.NewKey);
-				_nodes.Replace(change.Key, change.NewKey);
+				Func<TKey, TKey> map = change.KeyMap ?? (key => _source.KeyComparer.Equals(key, change.Key) ? change.NewKey : key);
+
+				_selection.Rekey(map);
+				_nodes.Replace(change.Key, map);
 				break;
 		}
 	}

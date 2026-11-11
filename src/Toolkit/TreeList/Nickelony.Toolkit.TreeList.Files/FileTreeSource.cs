@@ -257,7 +257,17 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	{
 		ArgumentNullException.ThrowIfNull(service);
 
-		void Forward(object? sender, FoldersChangedEventArgs e) => NotifyFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
+		void Forward(object? sender, FoldersChangedEventArgs e)
+		{
+			// A moved item keeps its state under its new path, so the tree hears of the move before it reloads the folders.
+			foreach (FileOperationStep step in e.Steps)
+			{
+				if (step is { Kind: FileOperationKind.Move, SourcePath: { } source })
+					RaiseMoved(source, step.Path);
+			}
+
+			NotifyFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
+		}
 
 		service.FoldersChanged += Forward;
 		return new Subscription(() => service.FoldersChanged -= Forward);
@@ -346,6 +356,23 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		InvalidateFolders(folders);
 		return Task.CompletedTask;
+	}
+
+	// The keys below a moved folder are paths, so they all change with it, and the map tells the tree which new key each old key became.
+	private void RaiseMoved(string oldPath, string newPath)
+	{
+		string Map(string key)
+		{
+			if (KeyComparer.Equals(key, oldPath))
+				return newPath;
+
+			if (!LocalPath.IsDirectoryOrDescendant(key, oldPath, _options.PathComparison))
+				return key;
+
+			return LocalPath.Normalize(Path.Combine(newPath, key[oldPath.Length..].TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)));
+		}
+
+		ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>(oldPath, newPath, Map));
 	}
 
 	private void InvalidateFolders(IEnumerable<string> folders)

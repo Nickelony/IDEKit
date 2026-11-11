@@ -69,6 +69,23 @@ internal static class TreeListSeam
 
 	internal static (double X, double Y) GetDragThreshold() => (DragThreshold, DragThreshold);
 
+	// Avalonia reports the pointer of a drag only to the controls that accept a drop, so the preview follows the positions that the window
+	// of its list sees while the drag passes over it.
+	internal static IDisposable TrackPointer(Element owner, Action<double, double> moved)
+	{
+		if (TopLevel.GetTopLevel(owner) is not { } top)
+			return new Subscription(() => { });
+
+		void Handle(object? sender, DragEventArgs e)
+		{
+			PixelPoint onScreen = top.PointToScreen(e.GetPosition(top));
+			moved(onScreen.X, onScreen.Y);
+		}
+
+		top.AddHandler(DragDrop.DragOverEvent, Handle, handledEventsToo: true);
+		return new Subscription(() => top.RemoveHandler(DragDrop.DragOverEvent, Handle));
+	}
+
 	internal static void CapturePointer(Element element, object? source)
 	{
 		if (source is PointerEventArgs args)
@@ -249,12 +266,19 @@ internal static class TreeListSeam
 			WindowStartupLocation = WindowStartupLocation.Manual,
 		};
 
-		window.Show();
 		return window;
 	}
 
-	internal static void MovePreview(object handle, double screenX, double screenY) =>
-		((Window)handle).Position = new PixelPoint((int)(screenX + PreviewOffset), (int)(screenY + PreviewOffset));
+	// The window opens at its first position, because a window shown before it has one flashes at the corner of the screen.
+	internal static void MovePreview(object handle, double screenX, double screenY)
+	{
+		Window window = (Window)handle;
+
+		window.Position = new PixelPoint((int)(screenX + PreviewOffset), (int)(screenY + PreviewOffset));
+
+		if (!window.IsVisible)
+			window.Show();
+	}
 
 	internal static void ClosePreview(object handle) => ((Window)handle).Close();
 
@@ -283,7 +307,7 @@ internal static class TreeListSeam
 			}
 		}
 
-		return new TreeListDropInput(DescriptorText: descriptor, files, text, X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers), AllowedEffects: TransferEffects.Move | TransferEffects.Copy | TransferEffects.Link);
+		return new TreeListDropInput(DescriptorText: descriptor, files, text, X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers), AllowedEffects: ToTransferEffects(e.DragEffects));
 	}
 
 	private static TreeListPointerInput ReadPointer(PointerEventArgs e, Element surface, bool isPrimary, int clickCount)
@@ -369,5 +393,10 @@ internal static class TreeListSeam
 	private sealed class TimerHandle(DispatcherTimer timer) : IDisposable
 	{
 		public void Dispose() => timer.Stop();
+	}
+
+	private sealed class Subscription(Action detach) : IDisposable
+	{
+		public void Dispose() => detach();
 	}
 }

@@ -253,6 +253,54 @@ public sealed class TreeListControllerExpansionTests
 		}
 	}
 
+	[TestMethod]
+	public async Task AReplacedKeyWithAKeyMap_KeepsTheExpandedAndSelectedItemsBelowIt()
+	{
+		FakeNode inner = TreeListTestHost.Folder("R/s/t", TreeListTestHost.File("R/s/t/f"));
+		FakeNode middle = TreeListTestHost.Folder("R/s", inner);
+
+		using TreeListTestHost host = new([TreeListTestHost.Folder("R", middle), TreeListTestHost.File("Z")]);
+
+		await host.Controller.ExpandAsync("R");
+		await host.Controller.ExpandAsync("R/s");
+		await host.Controller.ExpandAsync("R/s/t");
+
+		host.Controller.SelectKeys(["R/s/t/f"]);
+
+		// The folder is renamed, and the keys of everything below it follow its path.
+		middle.Name = "R/q";
+		inner.Name = "R/q/t";
+		inner.Children[0].Name = "R/q/t/f";
+
+		host.Source.RaiseChanged(
+			new ItemsChangedEventArgs<string>(oldKey: "R/s", newKey: "R/q", mapKey: key => key.StartsWith("R/s", StringComparison.Ordinal) ? "R/q" + key[3..] : key)
+		);
+
+		CollectionAssert.AreEqual(new[] { "R", "  R/q", "    R/q/t", "      R/q/t/f", "Z" }, host.Layout());
+		CollectionAssert.AreEqual(new[] { "R/q/t/f" }, host.Controller.SelectedKeys.ToArray());
+	}
+
+	[TestMethod]
+	public async Task AReplacedKeyWithoutAKeyMap_MovesOnlyTheStateOfThatKey()
+	{
+		FakeNode inner = TreeListTestHost.Folder("R/s/t", TreeListTestHost.File("R/s/t/f"));
+		FakeNode middle = TreeListTestHost.Folder("R/s", inner);
+
+		using TreeListTestHost host = new([TreeListTestHost.Folder("R", middle)]);
+
+		await host.Controller.ExpandAsync("R");
+		await host.Controller.ExpandAsync("R/s");
+		await host.Controller.ExpandAsync("R/s/t");
+
+		middle.Name = "R/q";
+		inner.Name = "R/q/t";
+		inner.Children[0].Name = "R/q/t/f";
+
+		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("R/s", "R/q"));
+
+		CollectionAssert.AreEqual(new[] { "R", "  R/q", "    R/q/t" }, host.Layout());
+	}
+
 	private static FakeNode BuildFolder(string name, int depth)
 	{
 		return depth == 0

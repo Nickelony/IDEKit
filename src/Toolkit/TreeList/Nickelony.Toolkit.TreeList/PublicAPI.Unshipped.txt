@@ -89,8 +89,9 @@ Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>.Keys.get -> System.Coll
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.ItemsChangedEventArgs() -> void
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.ItemsChangedEventArgs(TKey invalidatedKey) -> void
-Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.ItemsChangedEventArgs(TKey oldKey, TKey newKey) -> void
+Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.ItemsChangedEventArgs(TKey oldKey, TKey newKey, System.Func<TKey, TKey>? mapKey = null) -> void
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.Key.get -> TKey
+Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.KeyMap.get -> System.Func<TKey, TKey>?
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.Kind.get -> Nickelony.Toolkit.TreeList.TreeListChangeKind
 Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>.NewKey.get -> TKey
 Nickelony.Toolkit.TreeList.ITreeListAncestorSource<TKey>

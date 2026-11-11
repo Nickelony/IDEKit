@@ -59,6 +59,35 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
+	public async Task ARenamedFolder_KeepsItsExpandedSubfoldersAndItsSelectionBelow()
+	{
+		using FileTreeTestHost host = new();
+
+		_ = host.Tree.AddFile("r/s/t/f.txt");
+		_ = host.Tree.AddFile("r/s/g.txt");
+
+		host.Source.Refresh();
+
+		await host.WaitForRowsAsync("r");
+
+		await host.Controller.ExpandAsync(host.Tree.PathOf("r"));
+		await host.Controller.ExpandAsync(host.Tree.PathOf("r/s"));
+		await host.Controller.ExpandAsync(host.Tree.PathOf("r/s/t"));
+
+		await host.WaitForRowsAsync("r", "s", "t", "f.txt", "g.txt");
+
+		host.Controller.SelectKeys([host.Tree.PathOf("r/s/t/f.txt")]);
+
+		FileOperationResult result = await host.Service.RenameAsync(host.Tree.PathOf("r/s"), "q", CancellationToken.None);
+
+		Assert.IsTrue(result.Succeeded);
+
+		await host.WaitForRowsAsync("r", "q", "t", "f.txt", "g.txt");
+
+		CollectionAssert.AreEqual(new[] { host.Tree.PathOf("r/q/t/f.txt") }, host.Controller.SelectedKeys.ToArray());
+	}
+
+	[TestMethod]
 	public void Validate_OfARenameToAnExistingName_ShowsAnIssue()
 	{
 		using FileTreeTestHost host = new();

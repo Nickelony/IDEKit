@@ -66,6 +66,9 @@ internal static class TreeListSeam
 	internal static (double X, double Y) GetDragThreshold() =>
 		(SystemParameters.MinimumHorizontalDragDistance, SystemParameters.MinimumVerticalDragDistance);
 
+	// WPF runs on Windows only, where the cursor interop reads the position during a drag, so no event has to be followed.
+	internal static IDisposable TrackPointer(Element owner, Action<double, double> moved) => new Subscription();
+
 	internal static void CapturePointer(Element element, object? source) => _ = element.CaptureMouse();
 
 	internal static void ReleasePointer(Element element, object? source)
@@ -340,5 +343,10 @@ internal static class TreeListSeam
 	private sealed class TimerHandle(DispatcherTimer timer) : IDisposable
 	{
 		public void Dispose() => timer.Stop();
+	}
+
+	private sealed class Subscription : IDisposable
+	{
+		public void Dispose() { }
 	}
 }

@@ -7,18 +7,27 @@ public sealed class FoldersChangedEventArgs : EventArgs
 	/// <param name="folderPaths">The folders whose content changed.</param>
 	/// <param name="createdPaths">The items that appeared, which the watcher of the tree can expect to hear about as created.</param>
 	/// <param name="deletedPaths">The items that disappeared, which the watcher of the tree can expect to hear about as deleted.</param>
+	/// <param name="steps">The steps that ran, from which the tree learns which items moved to which paths.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/> is <see langword="null"/>.
+	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/>, <paramref name="deletedPaths"/> or <paramref name="steps"/>
+	/// is <see langword="null"/>.
 	/// </exception>
-	public FoldersChangedEventArgs(IReadOnlyList<string> folderPaths, IReadOnlyList<string> createdPaths, IReadOnlyList<string> deletedPaths)
+	public FoldersChangedEventArgs(
+		IReadOnlyList<string> folderPaths,
+		IReadOnlyList<string> createdPaths,
+		IReadOnlyList<string> deletedPaths,
+		IReadOnlyList<FileOperationStep> steps
+	)
 	{
 		ArgumentNullException.ThrowIfNull(folderPaths);
 		ArgumentNullException.ThrowIfNull(createdPaths);
 		ArgumentNullException.ThrowIfNull(deletedPaths);
+		ArgumentNullException.ThrowIfNull(steps);
 
 		FolderPaths = folderPaths;
 		CreatedPaths = createdPaths;
 		DeletedPaths = deletedPaths;
+		Steps = steps;
 	}
 
 	/// <summary>The folders whose content changed.</summary>
@@ -29,4 +38,7 @@ public sealed class FoldersChangedEventArgs : EventArgs
 
 	/// <summary>The items that were deleted, or that a move took from their path.</summary>
 	public IReadOnlyList<string> DeletedPaths { get; }
+
+	/// <summary>The steps that ran, in order.</summary>
+	public IReadOnlyList<FileOperationStep> Steps { get; }
 }

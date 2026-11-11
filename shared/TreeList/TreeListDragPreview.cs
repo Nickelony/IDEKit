@@ -25,19 +25,27 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// <summary>A small window that shows what is dragged and follows the pointer, also outside the window of the list.</summary>
 /// <remarks>
 /// The drag of the operating system owns the pointer, so the preview follows it by polling the cursor position on a timer. Only Windows reports
-/// the position outside the application, so elsewhere the preview stays at the place where the drag started, and the drop indicator and its text
-/// carry the feedback.
+/// the position outside the application. Elsewhere the preview follows the positions that the window of the list sees, and outside that window
+/// it stays where the pointer left, so the drop indicator and its text carry the feedback.
 /// </remarks>
 internal sealed class TreeListDragPreview
 {
 	private object? _handle;
+
 	private IDisposable? _timer;
+	private IDisposable? _tracking;
+
+	private bool _hasSeenPointer;
+
+	private double _seenX;
+	private double _seenY;
 
 	internal void Show(Element owner, string text, TreeListTheme theme)
 	{
 		Close();
 
 		_handle = TreeListSeam.CreatePreview(owner, text, background: theme.PreviewBackground, foreground: theme.PreviewForeground);
+		_tracking = TreeListSeam.TrackPointer(owner, HandleSeen);
 		_timer = TreeListSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
 
 		Move();
@@ -48,15 +56,34 @@ internal sealed class TreeListDragPreview
 		_timer?.Dispose();
 		_timer = null;
 
+		_tracking?.Dispose();
+		_tracking = null;
+
+		_hasSeenPointer = false;
+
 		if (_handle is not null)
 			TreeListSeam.ClosePreview(_handle);
 
 		_handle = null;
 	}
 
+	private void HandleSeen(double x, double y)
+	{
+		_seenX = x;
+		_seenY = y;
+		_hasSeenPointer = true;
+
+		Move();
+	}
+
 	private void Move()
 	{
-		if (_handle is not null && TreeListCursorInterop.TryGetPosition(out double x, out double y))
+		if (_handle is null)
+			return;
+
+		if (TreeListCursorInterop.TryGetPosition(out double x, out double y))
 			TreeListSeam.MovePreview(_handle, x, y);
+		else if (_hasSeenPointer)
+			TreeListSeam.MovePreview(_handle, _seenX, _seenY);
 	}
 }

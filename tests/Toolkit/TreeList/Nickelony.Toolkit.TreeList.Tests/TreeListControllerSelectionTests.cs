@@ -102,6 +102,18 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
+	public void SelectKeys_InSingleMode_KeepsTheLastKeyOnly()
+	{
+		using TreeListTestHost host = CreateHost(TreeListSelectionMode.SingleItem);
+
+		host.Controller.SelectKeys(["c", "d"]);
+		CollectionAssert.AreEqual(new[] { "d" }, host.Controller.SelectedKeys.ToArray());
+
+		host.Controller.SelectTransferred(["d", "e"]);
+		CollectionAssert.AreEqual(new[] { "e" }, host.Controller.SelectedKeys.ToArray());
+	}
+
+	[TestMethod]
 	public void SelectRow_WithoutSelection_OnlyMovesTheFocus()
 	{
 		using TreeListTestHost host = CreateHost(TreeListSelectionMode.None);

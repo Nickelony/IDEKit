@@ -120,11 +120,18 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			StartLoad(node, showLoading: false);
 	}
 
-	/// <summary>Moves the expand state of a replaced key to its new key and reloads the parent.</summary>
-	internal void Replace(TKey oldKey, TKey newKey)
+	/// <summary>
+	/// Moves the expand state to the keys that a map gives, which maps a key that did not change to itself, and reloads the parent.
+	/// </summary>
+	internal void Replace(TKey oldKey, Func<TKey, TKey> map)
 	{
-		if (_expanded.Remove(oldKey))
-			_ = _expanded.Add(newKey);
+		TKey[] moved = [.. _expanded.Where(key => !_source.KeyComparer.Equals(map(key), key))];
+
+		foreach (TKey key in moved)
+			_ = _expanded.Remove(key);
+
+		foreach (TKey key in moved)
+			_ = _expanded.Add(map(key));
 
 		if (_nodes.TryGetValue(oldKey, out RowNode<TItem, TKey>? node) && node.Parent is { } parent)
 			Invalidate(parent);
