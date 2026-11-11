@@ -251,7 +251,7 @@ binding surface and a sample.
 - [ ] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
   tags; symbols while a server loads.
 - [ ] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
-  enter.
+  enter. Status: EDITOR-24 landed as `76157356b`; EDITOR-139 is open (the pointer-over-popup drive of both heads first).
 - [ ] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory.
 - [x] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
   terminator; `IdentifierSpanMode.Nearest`. Status: `ca9e6db9e` (EDITOR-131), `18b1ebabb` (EDITOR-132), `e7d286cb1`
