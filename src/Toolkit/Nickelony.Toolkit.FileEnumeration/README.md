@@ -25,12 +25,24 @@ foreach (string file in FileTreeWalker.List(root, root, filter, cancellationToke
     Console.WriteLine(file);
 ```
 
+A walk can also leave out what the `.gitignore` files of the root and of its subfolders name, and it can read a file system of the host in place of the local disk:
+
+```csharp
+IFileTreeFileSystem fileSystem = LocalFileTreeFileSystem.Instance;   // or a file system of your own
+var gitIgnore = new GitIgnoreFilter(root, fileSystem, LocalPathComparisonPolicy.ForCurrentPlatform);
+
+foreach (string file in FileTreeWalker.List(root, root, filter, fileSystem, gitIgnore, cancellationToken))
+    Console.WriteLine(file);
+```
+
 ## Remarks
 
 - **Names and paths.** A glob without a slash matches the name of an entry at any depth. A glob with a slash before its last name, or at its start, is anchored at the root and matches segment by segment, and its `**` segment spans folders.
 - **Folders.** A folder that matches is skipped with everything below it, and `ExcludesPath` tests each folder of a path.
 - **Case.** The `LocalPathComparisonPolicy` decides whether casing matters, and the walk uses the same policy to place an entry below the root.
 - **Links.** The walk includes hidden files and skips every entry that carries the reparse-point attribute, such as a symbolic link or a junction.
+- **The `.gitignore` files.** `GitIgnoreFilter` follows the pattern format of Git: anchoring, `**`, a trailing slash for folders, `!` to include again, and a deeper file overriding a shallower one. It caches what it read, so create one for each walk.
+- **A file system of your own.** `IFileTreeFileSystem` reads the folders, the attributes and the text of a file, so a host with a virtual or remote file system lists its own files with the same walk.
 
 ## License
 

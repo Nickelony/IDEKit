@@ -16,6 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\TestSupport\FakeFileTree.cs" Link="TestSupport\FakeFileTree.cs" />
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 	</ItemGroup>
 

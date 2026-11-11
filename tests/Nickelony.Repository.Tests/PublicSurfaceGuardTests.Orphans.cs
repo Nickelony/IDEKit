@@ -33,6 +33,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.FileEnumeration: FileTreeEntry",
+			"scenario: A host with a virtual file system returns the files and folders of a folder from its IFileTreeFileSystem (QuickPickGuide)."
+		),
+
+		(
 			"Toolkit.ExecutableIcons: ExecutableIconReader",
 			"scenario: A launcher tool shows the icon of a game executable by reading its images from the file (ShellIntegrationGuide)."
 		),

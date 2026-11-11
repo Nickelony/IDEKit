@@ -52,3 +52,13 @@ static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.operator !=(Nickel
 static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.operator ==(Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? left, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? right) -> bool
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpensToSide.get -> bool
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpensToSide.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.HonorGitIgnore.get -> bool
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetHistoryPaths.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!>?
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.HonorGitIgnore.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Logger.get -> Microsoft.Extensions.Logging.ILogger?
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Logger.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetHistoryPaths.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.get -> Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem?
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.CreateWatcher.get -> Nickelony.Toolkit.FileWatching.FileWatcherFactory?
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.CreateWatcher.init -> void

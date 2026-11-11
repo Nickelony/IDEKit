@@ -151,7 +151,12 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 			? []
 			: CallbackContainment.Invoke<IReadOnlyList<OpenTabDescriptor>>(_listOpenTabs, [], _reportFault) ?? [];
 
-		return GetItemsCoreAsync(request.RecentKeys, tabs, cancellationToken);
+		// The history of the host belongs to the UI thread as well.
+		IReadOnlyList<string> history = _options.GetHistoryPaths is null
+			? []
+			: CallbackContainment.Invoke<IReadOnlyList<string>>(_options.GetHistoryPaths, [], _reportFault) ?? [];
+
+		return GetItemsCoreAsync(recentKeys: request.RecentKeys, historyPaths: history, tabs, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -179,21 +184,29 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		Action<Exception> reportFault
 	)
 	{
+		IFileTreeFileSystem fileSystem = options.FileSystem ?? LocalFileTreeFileSystem.Instance;
+
 		return new FileListTracker(
 			rootPaths,
 			filter: new PathGlobFilter(options.ExcludeGlobs, pathComparison),
 			maxFileCount: options.MaxFileCount,
 
-			createWatcher: (root, dispatchAsync, onWatcherFailed) =>
-				new FileWatcher(
-					rootFolderPath: root,
-					dispatchAsync,
-					watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
-					onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
-					pathComparison
-				),
+			createWatcher: options.CreateWatcher
+				?? ((root, dispatchAsync, onWatcherFailed) =>
+					new FileWatcher(
+						rootFolderPath: root,
+						dispatchAsync,
+						watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
+						onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
+						pathComparison,
+						logger: options.Logger
+					)),
 
-			enumerate: FileTreeWalker.List,
+			enumerate: (directory, root, filter, gitIgnore, cancellationToken) =>
+				FileTreeWalker.List(directory, root, filter, fileSystem, gitIgnore, cancellationToken),
+
+			fileSystem,
+			honorsGitIgnore: options.HonorGitIgnore,
 			pathComparison,
 			fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1),
 			timeProvider: TimeProvider.System,
@@ -230,6 +243,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 	private async Task<IReadOnlyList<QuickPickItem>> GetItemsCoreAsync(
 		IReadOnlyList<string> recentKeys,
+		IReadOnlyList<string> historyPaths,
 		IReadOnlyList<OpenTabDescriptor> tabs,
 		CancellationToken cancellationToken
 	)
@@ -238,7 +252,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 		// The wait ends on the dispatcher thread when the first walk is over already, so the work on the whole list moves to a pool thread.
 		IReadOnlyList<QuickPickItem> items = await Task.Run(
-				() => Arrange(snapshot: _tracker.Capture(), recentKeys, tabs, cancellationToken),
+				() => Arrange(snapshot: _tracker.Capture(), recentKeys, historyPaths, tabs, cancellationToken),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -248,10 +262,12 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		return items;
 	}
 
-	// Puts the recently picked files and the open documents first, as their own group, and leaves the other files in the order of the list.
+	// Puts the recently picked files, the history of the host and the open documents first, as their own group, and leaves the other files in the
+	// order of the list.
 	private IReadOnlyList<QuickPickItem> Arrange(
 		FileListSnapshot snapshot,
 		IReadOnlyList<string> recentKeys,
+		IReadOnlyList<string> historyPaths,
 		IReadOnlyList<OpenTabDescriptor> tabs,
 		CancellationToken cancellationToken
 	)
@@ -293,6 +309,13 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 		foreach (string key in recentKeys)
 			AddRecent(Normalize(key));
+
+		// The hook lists from the oldest to the newest, and the group lists the newest first.
+		for (int index = historyPaths.Count - 1; index >= 0; index--)
+		{
+			if (historyPaths[index] is { } path)
+				AddRecent(Normalize(path));
+		}
 
 		foreach (OpenTabDescriptor tab in tabs)
 		{

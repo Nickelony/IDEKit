@@ -565,55 +565,6 @@ Done when a test searches a folder with an unsaved open document, an excluded fo
 results, cancels a long search, and replaces across two files, and a live drive of both sample heads searches the
 sample folder.
 
-### WS-51 - Honor `.gitignore` in the quick-open file list
-**P3 · feature**
-
-The file list leaves out the folders and files that `ExcludeGlobs` names and the reparse points, and nothing else, so a folder that a repository ignores, such as
-`node_modules`, lists unless the host repeats its `.gitignore` as globs. Read the `.gitignore` files of the roots, the nested ones included,
-with their negation and directory-only patterns, behind an option that is off by default, and apply them in the walk and in the watcher
-reports. Additive.
-
-Done when a test with a root `.gitignore`, a nested one, a negation and a directory-only pattern keeps the ignored files out of the list
-after the walk and after a watcher report, and the option off lists them.
-
-### WS-52 - A host-supplied editor history for the recently opened files
-**P3 · feature**
-
-The `recently opened` group of the files mode holds the files the user accepted in the mode and the open documents. The quick open of VS Code
-also lists the files the user opened another way. Add a hook to the options that returns the paths the host opened recently, from the
-oldest to the newest, and merge them into the group in the order of use. Additive.
-
-Done when a test with a hook that returns two paths lists them in the group after the accepted files in the order of use, drops a deleted
-one, and lists nothing extra when the hook is `null`.
-
-### WS-53 - A logger for the file watcher of the quick-open file list
-**P3 · diagnosability**
-
-The tracker creates its `FileWatcher` without a logger, so an overflow, a dropped event or a restart of a watcher leaves only the fault that
-reaches `reportFault`. Take an `ILoggerFactory` as an init-only property of `FileQuickPickOptions`, hand it to each watcher, and
-keep `reportFault` for the failures the provider contains itself.
-
-Done when a test with a recording logger sees the watcher start and the failure of a watcher that cannot start, and a provider without a
-logger behaves as before.
-
-### WS-54 - The quick-open file list over `IDocumentFileSystem`
-**P3 · feature**
-
-The file list reads the local disk through `FileWalker` (a `FileSystemEnumerable` walk), `Directory.Exists`, `File.GetAttributes` in `FileListTracker` and a `FileWatcher`, while the document store reads through
-`IDocumentFileSystem`. A host with a virtual or remote file system lists nothing. `IDocumentFileSystem` has no enumeration or watch
-member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`.
-
-So define
-enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IDocumentFileSystem`
-implementation also implements. Let the provider take one through an init-only property of `FileQuickPickOptions`, use it for the
-enumeration, the existence checks and the watcher, and keep the local disk as the default.
-
-The file list shares no directory walk and no watcher supervisor with `Nickelony.Toolkit.FileWatching`,
-because the snapshot tracker there fingerprints content while the file list needs names only.
-`Nickelony.Toolkit.FileEnumeration` is the seam that can be shared.
-
-Done when a test lists, follows and opens files of an in-memory `IDocumentFileSystem`, and the default behavior is unchanged.
-
 ### WS-56 - An editor-backed document view in each binding
 **P3 · feature**
 

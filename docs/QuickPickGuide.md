@@ -409,6 +409,22 @@ the casing of a glob.
   holds it.
 - **Open to the side.** Ctrl+Enter in the window of a presenter accepts with `QuickPickAcceptRequest.OpensToSide`,
   which the provider copies to `FileOpenRequest.OpensToSide`. The host maps it to its second group or window.
+- **The `.gitignore` files.** With `FileQuickPickOptions.HonorGitIgnore`, the walk and each report of the watcher
+  leave out what the `.gitignore` files of the roots and of their subfolders name, and the list is built again when
+  one of them changes. The option is off by default, and `ExcludeGlobs` applies as well. The
+  `GitIgnoreFilter` of `Nickelony.Toolkit.FileEnumeration` reads the patterns, so a host takes it for a walk of its own.
+- **The history of the host.** `FileQuickPickOptions.GetHistoryPaths` returns the files the host opened by other
+  means, from the oldest to the newest. The recently opened group lists the accepted files first, then these files
+  from the newest to the oldest, then the open documents, and it leaves out a path that no file or open document
+  holds.
+- **The logger.** `FileQuickPickOptions.Logger` receives the diagnostics of the file watchers that the provider
+  creates, such as a start, a root that cannot be watched and a replacement after a failure.
+- **A file system of the host.** `FileQuickPickOptions.FileSystem` takes an `IFileTreeFileSystem` of
+  `Nickelony.Toolkit.FileEnumeration` that lists the `FileTreeEntry` values of a folder and reads the attributes and
+  the `.gitignore` files, and
+  `FileQuickPickOptions.CreateWatcher` takes the `FileWatcherFactory` that watches them. A host with a virtual or
+  remote file system implements both over the files of its document store. Without them, the provider reads and
+  watches the local disk.
 - **The globs.**
   - A glob without a slash, such as `bin` or `*.tmp`, matches the name of a file or a folder at any depth, and a
     trailing slash, as in `bin/`, changes nothing.

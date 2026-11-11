@@ -17,7 +17,13 @@ internal sealed class FileListTestHost : IDisposable
 {
 	private readonly List<FileListTracker> _trackers = [];
 
-	public FileListTestHost() => Root = Folder.Path;
+	public FileListTestHost()
+	{
+		Root = Folder.Path;
+
+		Enumerator = (directory, root, filter, gitIgnore, cancellationToken) =>
+			FileTreeWalker.List(directory, root, filter, FileSystem, gitIgnore, cancellationToken);
+	}
 
 	public static LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
@@ -38,7 +44,13 @@ internal sealed class FileListTestHost : IDisposable
 	public List<Exception> Faults { get; } = [];
 
 	/// <summary>Enumerates the files below a folder; defaults to the real walk, and a test wraps it to count or hold the walk.</summary>
-	public FileEnumerator Enumerator { get; set; } = FileTreeWalker.List;
+	public FileEnumerator Enumerator { get; set; }
+
+	/// <summary>Reads the folders and the attributes behind the list; defaults to the local disk.</summary>
+	public IFileTreeFileSystem FileSystem { get; set; } = LocalFileTreeFileSystem.Instance;
+
+	/// <summary>Whether the trackers of the host read the .gitignore files.</summary>
+	public bool HonorsGitIgnore { get; set; }
 
 	/// <summary>Gets the full path of a path below the folder, written with slashes.</summary>
 	public string PathOf(string relativePath) => System.IO.Path.GetFullPath(System.IO.Path.Combine(Root, relativePath));
@@ -67,7 +79,9 @@ internal sealed class FileListTestHost : IDisposable
 			filter: new PathGlobFilter(excludeGlobs ?? [], Comparison),
 			maxFileCount,
 			createWatcher: Watchers.Factory,
-			enumerate: (directory, root, filter, cancellationToken) => Enumerator(directory, root, filter, cancellationToken),
+			enumerate: (directory, root, filter, gitIgnore, cancellationToken) => Enumerator(directory, root, filter, gitIgnore, cancellationToken),
+			FileSystem,
+			HonorsGitIgnore,
 			pathComparison: Comparison,
 			fileGroup: fileGroup ?? FileGroup,
 			timeProvider: Clock,
@@ -94,6 +108,8 @@ internal sealed class FileListTestHost : IDisposable
 	)
 	{
 		options ??= new FileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFileCount = maxFileCount };
+
+		HonorsGitIgnore = options.HonorGitIgnore;
 
 		return new(
 			tracker: CreateTracker(

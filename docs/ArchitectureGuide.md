@@ -363,8 +363,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   [shell integration guide](ShellIntegrationGuide.md) owns both. They are two packages because a host that sets an
   association takes no PE parser, and a host that replaces an icon takes no registry or desktop-entry code.
 - The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
-  `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`). The quick-open file list walks with
-  it, and a host that scans a folder for another job takes the package alone.
+  `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`), with the `.gitignore` reader
+  (`GitIgnoreFilter`) and the contract over the files it reads (`IFileTreeFileSystem`). The quick-open file list walks
+  with it, and a host that scans a folder for another job takes the package alone. The contract lives in this leaf and
+  not in `Nickelony.CodeKit.Documents`, because a `Toolkit` package never references a `CodeKit` one, so a host with a
+  virtual file system implements it beside `IDocumentFileSystem`.
 - The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process, is in
   `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`), over the Windows job
   object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract. The language-server

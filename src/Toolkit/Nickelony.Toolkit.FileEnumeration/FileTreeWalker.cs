@@ -1,27 +1,19 @@
-using System.IO.Enumeration;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration;
 
 /// <summary>Enumerates the files below a folder of a root folder, skipping the folders and files that a path glob filter excludes.</summary>
 /// <remarks>
-/// The walk includes hidden and system files, and skips every entry that carries the reparse-point attribute, such as a symbolic
-/// link or a junction, so it cannot leave the root or loop. On Windows the attribute can also mark a cloud-sync placeholder or a deduplicated file,
-/// which the skip also excludes. A folder that cannot be read, or that vanishes while the walk runs, contributes no files and does not stop the walk.
-/// Each folder is read whole before its files are returned, and its subfolders are walked afterwards, so the files of one folder come out together.
-/// The comparison of the filter decides whether an entry lies below the root, so the walk agrees with the caller that built the filter.
-/// An entry that does not lie below the root is skipped, because the filter cannot place it and the root bounds the list.
+/// The walk includes hidden and system files, and skips every entry that links elsewhere, such as a symbolic link or a junction, so it cannot leave
+/// the root or loop; <see cref="LocalFileTreeFileSystem"/> describes what it counts as a link. A folder that cannot be read, or that vanishes
+/// while the walk runs, contributes no files and does not stop the walk. Each folder is read whole before its files are returned, and its subfolders
+/// are walked afterwards, so the files of one folder come out together. The comparison of the filter decides whether an entry lies below the root,
+/// so the walk agrees with the caller that built the filter. An entry that does not lie below the root is skipped, because the filter cannot place
+/// it and the root bounds the list.
 /// </remarks>
 public static class FileTreeWalker
 {
-	private static readonly EnumerationOptions s_options = new()
-	{
-		IgnoreInaccessible = true,
-		ReturnSpecialDirectories = false,
-		AttributesToSkip = FileAttributes.ReparsePoint,
-	};
-
-	/// <summary>Lists the files below a folder.</summary>
+	/// <summary>Lists the files below a folder of the local disk.</summary>
 	/// <param name="directory">The folder to list.</param>
 	/// <param name="root">The root folder that the filter measures paths from.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
@@ -30,16 +22,50 @@ public static class FileTreeWalker
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="directory"/>, <paramref name="root"/> or <paramref name="filter"/> is <see langword="null"/>.
 	/// </exception>
-	public static IEnumerable<string> List(string directory, string root, PathGlobFilter filter, CancellationToken cancellationToken)
+	public static IEnumerable<string> List(string directory, string root, PathGlobFilter filter, CancellationToken cancellationToken) =>
+		List(directory, root, filter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, cancellationToken);
+
+	/// <summary>Lists the files below a folder of a file system, leaving out what the globs and the <c>.gitignore</c> files exclude.</summary>
+	/// <param name="directory">The folder to list.</param>
+	/// <param name="root">The root folder that the filter measures paths from.</param>
+	/// <param name="filter">Decides which files and folders stay out of the list.</param>
+	/// <param name="fileSystem">Reads the folders.</param>
+	/// <param name="gitIgnore">
+	/// Excludes the entries that the <c>.gitignore</c> files of the root name, or <see langword="null"/> to read none.
+	/// </param>
+	/// <param name="cancellationToken">A token that stops the enumeration.</param>
+	/// <returns>The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="directory"/>, <paramref name="root"/>, <paramref name="filter"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// A folder that a glob or the <c>.gitignore</c> files exclude is not entered, so a walk of a large ignored folder reads none of it.
+	/// </remarks>
+	public static IEnumerable<string> List(
+		string directory,
+		string root,
+		PathGlobFilter filter,
+		IFileTreeFileSystem fileSystem,
+		GitIgnoreFilter? gitIgnore,
+		CancellationToken cancellationToken
+	)
 	{
 		ArgumentNullException.ThrowIfNull(directory);
 		ArgumentNullException.ThrowIfNull(root);
 		ArgumentNullException.ThrowIfNull(filter);
+		ArgumentNullException.ThrowIfNull(fileSystem);
 
-		return ListCore(directory, root, filter, cancellationToken);
+		return ListCore(directory, root, filter, fileSystem, gitIgnore, cancellationToken);
 	}
 
-	private static IEnumerable<string> ListCore(string directory, string root, PathGlobFilter filter, CancellationToken cancellationToken)
+	private static IEnumerable<string> ListCore(
+		string directory,
+		string root,
+		PathGlobFilter filter,
+		IFileTreeFileSystem fileSystem,
+		GitIgnoreFilter? gitIgnore,
+		CancellationToken cancellationToken
+	)
 	{
 		Stack<string> folders = new();
 
@@ -49,11 +75,11 @@ public static class FileTreeWalker
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			foreach ((string path, string name, bool isDirectory) in ReadEntries(folders.Pop()))
+			foreach (FileTreeEntry entry in ReadEntries(fileSystem, folders.Pop()))
 			{
 				if (
 					!LocalPath.TryGetRelativePathWithSlashes(
-						normalizedPath: path,
+						normalizedPath: entry.Path,
 						normalizedDirectory: root,
 						comparison: filter.PathComparison,
 						out string relativePath
@@ -63,29 +89,22 @@ public static class FileTreeWalker
 					continue;
 				}
 
-				if (filter.Excludes(name, relativePath))
+				if (filter.Excludes(entry.Name, relativePath) || gitIgnore?.Excludes(entry.Path, entry.IsDirectory) == true)
 					continue;
 
-				if (isDirectory)
-					folders.Push(path);
+				if (entry.IsDirectory)
+					folders.Push(entry.Path);
 				else
-					yield return path;
+					yield return entry.Path;
 			}
 		}
 	}
 
-	private static List<(string Path, string Name, bool IsDirectory)> ReadEntries(string folder)
+	private static IReadOnlyList<FileTreeEntry> ReadEntries(IFileTreeFileSystem fileSystem, string folder)
 	{
 		try
 		{
-			return
-			[
-				.. new FileSystemEnumerable<(string Path, string Name, bool IsDirectory)>(
-					folder,
-					static (ref FileSystemEntry entry) => (entry.ToFullPath(), entry.FileName.ToString(), entry.IsDirectory),
-					s_options
-				),
-			];
+			return fileSystem.ReadFolder(folder);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

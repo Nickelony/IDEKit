@@ -30,6 +30,8 @@ internal sealed class FileListTracker : IDisposable
 	private readonly PathGlobFilter _filter;
 	private readonly int _maxFileCount;
 	private readonly FileEnumerator _enumerate;
+	private readonly IFileTreeFileSystem _fileSystem;
+	private readonly bool _honorsGitIgnore;
 	private readonly QuickPickGroup _fileGroup;
 	private readonly Action<Exception> _reportFault;
 	private readonly CancellationTokenSource _lifetime = new();
@@ -46,7 +48,10 @@ internal sealed class FileListTracker : IDisposable
 	private HashSet<string>? _pending;
 	private FileListSnapshot? _snapshot;
 	private Task? _ready;
+
 	private bool _isDisposed;
+	private bool _isRescanRequested;
+
 	private int _walkCount;
 
 	/// <param name="rootPaths">The root folders, as absolute paths.</param>
@@ -54,6 +59,8 @@ internal sealed class FileListTracker : IDisposable
 	/// <param name="maxFileCount">The largest number of files the list holds.</param>
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
 	/// <param name="enumerate">Enumerates the files below a folder.</param>
+	/// <param name="fileSystem">Answers what is at a path, which decides what a report of the watcher changes.</param>
+	/// <param name="honorsGitIgnore">Whether the <c>.gitignore</c> files of the roots keep files out of the list.</param>
 	/// <param name="pathComparison">The comparison that decides which paths are one file.</param>
 	/// <param name="fileGroup">The group of the items of the files.</param>
 	/// <param name="timeProvider">The clock that measures the retry interval of a watcher.</param>
@@ -65,6 +72,8 @@ internal sealed class FileListTracker : IDisposable
 		int maxFileCount,
 		FileWatcherFactory createWatcher,
 		FileEnumerator enumerate,
+		IFileTreeFileSystem fileSystem,
+		bool honorsGitIgnore,
 		LocalPathComparisonPolicy pathComparison,
 		QuickPickGroup fileGroup,
 		TimeProvider timeProvider,
@@ -77,6 +86,8 @@ internal sealed class FileListTracker : IDisposable
 		_filter = filter;
 		_maxFileCount = maxFileCount;
 		_enumerate = enumerate;
+		_fileSystem = fileSystem;
+		_honorsGitIgnore = honorsGitIgnore;
 		_fileGroup = fileGroup;
 		_reportFault = reportFault;
 		_lifetimeToken = _lifetime.Token;
@@ -88,6 +99,7 @@ internal sealed class FileListTracker : IDisposable
 			handleBatch: HandleBatchAsync,
 			rescan: () => Walk(isRescan: true),
 			rootMissing: DropRoot,
+			directoryExists: fileSystem.DirectoryExists,
 			reportFault
 		);
 
@@ -239,6 +251,7 @@ internal sealed class FileListTracker : IDisposable
 			}
 
 			bool changed;
+			bool rescans;
 
 			lock (_reconcileLock)
 			{
@@ -256,6 +269,9 @@ internal sealed class FileListTracker : IDisposable
 					_snapshot = null;
 					_pending = null;
 					_walkCount++;
+
+					rescans = _isRescanRequested;
+					_isRescanRequested = false;
 				}
 
 				changed = Reconcile(held);
@@ -263,8 +279,32 @@ internal sealed class FileListTracker : IDisposable
 
 			if (isRescan || changed)
 				RaiseChanged();
+
+			// A .gitignore changed while this walk ran, so the walk may have read the old patterns.
+			if (rescans)
+				StartRescan();
 		}
 	}
+
+	private void StartRescan() => _ = Task.Run(RescanAfterGitIgnoreChange);
+
+	private void RescanAfterGitIgnoreChange()
+	{
+		try
+		{
+			Walk(isRescan: true);
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			_reportFault(exception);
+		}
+	}
+
+	// One filter per root serves a whole batch of changes, so the .gitignore files are read once for it.
+	private GitIgnoreFilter? GitIgnoreOf(GitIgnoreFilter?[] gitIgnores, int index) =>
+		_honorsGitIgnore ? gitIgnores[index] ??= CreateGitIgnore(_roots[index]) : null;
+
+	private GitIgnoreFilter? CreateGitIgnore(string root) => _honorsGitIgnore ? new GitIgnoreFilter(root, _fileSystem, PathComparison) : null;
 
 	private void WalkRoot(int index, Dictionary<string, QuickPickItem> items, HashSet<string> folders)
 	{
@@ -275,7 +315,7 @@ internal sealed class FileListTracker : IDisposable
 
 		try
 		{
-			foreach (string path in _enumerate(root, root, _filter, _lifetimeToken))
+			foreach (string path in _enumerate(root, root, _filter, CreateGitIgnore(root), _lifetimeToken))
 			{
 				if (items.Count >= _maxFileCount)
 					return;
@@ -337,6 +377,9 @@ internal sealed class FileListTracker : IDisposable
 	{
 		bool changed;
 
+		// Any change of a .gitignore, its content included, can include or exclude files anywhere below its folder, so the list is built again.
+		bool changesPatterns = _honorsGitIgnore && batch.Entries.Any(static change => IsGitIgnoreFile(change.FilePath));
+
 		lock (_reconcileLock)
 		{
 			lock (_stateLock)
@@ -350,6 +393,8 @@ internal sealed class FileListTracker : IDisposable
 					foreach (FileChange change in batch.Entries.Where(static change => change.Kind != FileChangeKind.Changed))
 						_pending.Add(change.FilePath);
 
+					_isRescanRequested |= changesPatterns;
+
 					return Task.CompletedTask;
 				}
 			}
@@ -360,18 +405,25 @@ internal sealed class FileListTracker : IDisposable
 		if (changed)
 			RaiseChanged();
 
+		if (changesPatterns)
+			StartRescan();
+
 		return Task.CompletedTask;
 	}
+
+	private static bool IsGitIgnoreFile(string path) =>
+		string.Equals(Path.GetFileName(path), GitIgnoreFilter.FileName, StringComparison.OrdinalIgnoreCase);
 
 	private bool Reconcile(IEnumerable<string> paths)
 	{
 		bool changed = false;
+		GitIgnoreFilter?[] gitIgnores = new GitIgnoreFilter?[_roots.Length];
 
 		foreach (string path in paths)
 		{
 			try
 			{
-				changed |= ReconcilePath(path);
+				changed |= ReconcilePath(path, gitIgnores);
 			}
 			catch (Exception exception) when (exception is not OperationCanceledException)
 			{
@@ -384,7 +436,7 @@ internal sealed class FileListTracker : IDisposable
 	}
 
 	// Brings the list in line with what the file system holds at one path now.
-	private bool ReconcilePath(string path)
+	private bool ReconcilePath(string path, GitIgnoreFilter?[] gitIgnores)
 	{
 		int index = IndexOfRoot(path);
 
@@ -406,7 +458,7 @@ internal sealed class FileListTracker : IDisposable
 
 		try
 		{
-			attributes = File.GetAttributes(path);
+			attributes = _fileSystem.GetAttributes(path);
 		}
 		catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
 		{
@@ -422,9 +474,15 @@ internal sealed class FileListTracker : IDisposable
 		if ((attributes & FileAttributes.ReparsePoint) != 0)
 			return Remove(path);
 
+		bool isDirectory = (attributes & FileAttributes.Directory) != 0;
+
+		// A path that the patterns now exclude leaves the list, as the walk would have left it out.
+		if (GitIgnoreOf(gitIgnores, index)?.Excludes(path, isDirectory) == true)
+			return Remove(path);
+
 		string actual = ToSpellingOnDisk(path);
 
-		return (attributes & FileAttributes.Directory) != 0 ? AddTree(index, actual) : Add(index, actual);
+		return isDirectory ? AddTree(index, actual) : Add(index, actual);
 	}
 
 	// A report spells the path as the change named it, which after a rename that only changed the casing is the old spelling, so the name on disk wins.
@@ -441,7 +499,7 @@ internal sealed class FileListTracker : IDisposable
 		if (parent is null || name.Length == 0)
 			return path;
 
-		return LocalPathResolver.Uncached.ResolveEntry(parent, name);
+		return _fileSystem.GetPathOnDisk(parent, name);
 	}
 
 	private bool AddTree(int index, string folder)
@@ -450,7 +508,7 @@ internal sealed class FileListTracker : IDisposable
 
 		try
 		{
-			foreach (string path in _enumerate(folder, _roots[index], _filter, _lifetimeToken))
+			foreach (string path in _enumerate(folder, _roots[index], _filter, CreateGitIgnore(_roots[index]), _lifetimeToken))
 				added |= Add(index, path);
 		}
 		catch (OperationCanceledException)

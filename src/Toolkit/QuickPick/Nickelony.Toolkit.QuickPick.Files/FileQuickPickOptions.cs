@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Logging;
+using Nickelony.Toolkit.FileEnumeration;
+using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
@@ -61,6 +64,64 @@ public sealed record FileQuickPickOptions
 			_excludeGlobs = [.. value];
 		}
 	}
+
+	/// <summary>
+	/// Whether the <c>.gitignore</c> files of the roots and of their subfolders keep files and folders out of the list;
+	/// defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// The list reads the patterns with <see cref="GitIgnoreFilter"/>, applies them in the walk and to each change
+	/// the watchers report, and builds the list again when a <c>.gitignore</c> changes. <see cref="ExcludeGlobs"/> applies as well, so a file stays
+	/// out when either excludes it.
+	/// </remarks>
+	public bool HonorGitIgnore { get; init; }
+
+	/// <summary>
+	/// Returns the paths of the files the host opened recently, from the oldest to the newest,
+	/// or <see langword="null"/> to list none; defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The recently opened group lists the files the user accepted in the mode first, then these files from the newest to the oldest,
+	/// then the open documents. A path that names a file the list does not hold, and no open document, is left out, so a deleted file never shows.
+	/// A path may repeat one of the other sources, and the file is listed once, at its first place.
+	/// </para>
+	/// <para>
+	/// The hook runs on the dispatcher thread each time the mode lists, like the callback that lists the open documents, and a failure is reported
+	/// and lists no history.
+	/// </para>
+	/// </remarks>
+	public Func<IReadOnlyList<string>>? GetHistoryPaths { get; init; }
+
+	/// <summary>
+	/// Receives the diagnostics of the file watchers that the list creates,
+	/// or <see langword="null"/> to log none; defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// The logger goes to each watcher of the default factory, which logs its start, a root it cannot watch and the failures
+	/// it recovers from. A host that sets <see cref="CreateWatcher"/> passes a logger to its own watchers. The failures the provider contains
+	/// itself still go to the <c>reportFault</c> callback of the provider.
+	/// </remarks>
+	public ILogger? Logger { get; init; }
+
+	/// <summary>
+	/// Reads the folders, the attributes and the <c>.gitignore</c> files of the list, or <see langword="null"/> to read the local disk.
+	/// </summary>
+	/// <remarks>
+	/// A host with a virtual or remote file system implements <see cref="IFileTreeFileSystem"/> over the same files as its document store and sets
+	/// <see cref="CreateWatcher"/> to watch them. The roots then name folders of that file system.
+	/// </remarks>
+	public IFileTreeFileSystem? FileSystem { get; init; }
+
+	/// <summary>
+	/// Creates the watcher of a root folder, or <see langword="null"/> to watch the local disk with a <see cref="FileWatcher"/>;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// A host that sets <see cref="FileSystem"/> to something other than the local disk sets this too, because the default watcher listens
+	/// to the operating system. The factory returns an unstarted watcher, as <see cref="FileWatcherFactory"/> describes.
+	/// </remarks>
+	public FileWatcherFactory? CreateWatcher { get; init; }
 
 	/// <summary>The largest number of files the list holds across all roots; the default is 50,000.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>

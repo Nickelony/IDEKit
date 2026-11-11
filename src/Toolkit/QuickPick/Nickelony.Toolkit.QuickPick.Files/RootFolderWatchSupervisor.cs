@@ -31,6 +31,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 	private readonly Func<FileChangeBatch, Task> _handleBatch;
 	private readonly Action _rescan;
 	private readonly Action<int> _rootMissing;
+	private readonly Func<string, bool> _directoryExists;
 	private readonly Action<Exception> _reportFault;
 	private readonly object _syncRoot = new();
 	private readonly IFileWatcher?[] _watchers;
@@ -46,6 +47,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 	/// <param name="handleBatch">Receives the batches of changes that the watchers report.</param>
 	/// <param name="rescan">Walks the roots again after a replacement watcher started.</param>
 	/// <param name="rootMissing">Receives the index of a root that does not exist and has no watcher.</param>
+	/// <param name="directoryExists">Tells whether a root folder exists, which decides between a missing root and a watcher that failed.</param>
 	/// <param name="reportFault">Receives each failure the supervisor contained.</param>
 	internal RootFolderWatchSupervisor(
 		IReadOnlyList<string> roots,
@@ -54,6 +56,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		Func<FileChangeBatch, Task> handleBatch,
 		Action rescan,
 		Action<int> rootMissing,
+		Func<string, bool> directoryExists,
 		Action<Exception> reportFault
 	)
 	{
@@ -63,6 +66,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		_handleBatch = handleBatch;
 		_rescan = rescan;
 		_rootMissing = rootMissing;
+		_directoryExists = directoryExists;
 		_reportFault = reportFault;
 		_watchers = new IFileWatcher?[_roots.Length];
 		_isRecovering = new bool[_roots.Length];
@@ -253,7 +257,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		{
 			if (TryStart(index))
 				_rescan();
-			else if (!Directory.Exists(_roots[index]))
+			else if (!_directoryExists(_roots[index]))
 				_rootMissing(index);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
