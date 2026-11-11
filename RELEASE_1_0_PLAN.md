@@ -310,6 +310,13 @@ binding surface and a sample.
   in the bundle with `CFBundleIconFile` on macOS, one PNG per size in the `hicolor` theme and the `.desktop`
   `Icon=` on Linux); an `.icns` encoder and a PNG encoder beside the `.ico` codec. A parity table against
   `IconUtilities` is the acceptance check.
+- [ ] **6.12 new (owner, 2026-11-12)** The `TreeList` family: `Nickelony.Toolkit.TreeList` (a generic tree and
+  list model for any items: expand state, selection, keyboard, inline edit, drag-and-drop plans across trees,
+  windows and the OS, undo), `TreeList.Files` (the file source: JetBrains-style `a/b/c.txt` creation, name
+  validation, watcher echo, compact folders, a file-system seam that a document store can implement) and
+  `TreeList.Wpf` / `.Avalonia` (a virtualized row list, the inline rename box, the drag preview and drop
+  indicator). An Opus study of gong-wpf-dragdrop and Avalonia's drag-and-drop comes first; the samples'
+  explorer moves onto it, and moving nodes between trees (WadTool) is a tested case.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
