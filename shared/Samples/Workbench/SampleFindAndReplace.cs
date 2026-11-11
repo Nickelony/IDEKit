@@ -1,11 +1,12 @@
 using System.IO;
-using System.Text.RegularExpressions;
+using System.Runtime.CompilerServices;
+using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;
 
-/// <summary>Finds and replaces text in the active document and in the files of the folder, with the options of the find and replace window.</summary>
+/// <summary>Finds and replaces text in the active document and in the files of the folder, with the options of the find bar.</summary>
 internal sealed class SampleFindAndReplace
 {
 	private readonly SampleFiles _files;
@@ -14,6 +15,7 @@ internal sealed class SampleFindAndReplace
 	private readonly SampleStatusBar _statusBar;
 	private readonly SampleEdits _edits;
 	private readonly SampleQueries _queries;
+	private readonly ConditionalWeakTable<SamplePane, object> _followed = new();
 
 	/// <param name="files">The open folder that a search over the files covers, without its state folder.</param>
 	/// <param name="tabs">Holds the document a search runs in and the text of the open ones.</param>
@@ -36,13 +38,19 @@ internal sealed class SampleFindAndReplace
 		_statusBar = statusBar;
 		_edits = edits;
 		_queries = queries;
+
+		// A pane that opens later brings a find bar of its own, which edits the search every command takes.
+		tabs.TabsChanged += (_, _) => FollowBars();
 	}
 
-	/// <summary>What the find commands look for when a run names no search, which the find and replace window edits.</summary>
+	/// <summary>What the find commands look for when a run names no search, which the find bar of a pane edits.</summary>
 	internal SampleSearchOptions Search { get; set; } = new(string.Empty);
 
 	/// <summary>The text that replaces every match when a run names none.</summary>
 	internal string ReplaceText { get; set; } = string.Empty;
+
+	/// <summary>Opens the find bar of the active pane on <see cref="Search"/>, and shows its replace box for a replacement.</summary>
+	internal void OpenBar(bool showReplace) => _tabs.RequirePane().Session.Search.OpenBar(Search, ReplaceText, showReplace);
 
 	/// <summary>Selects the next match of <see cref="Search"/> in the active pane and reports whether one exists.</summary>
 	internal bool FindNext() => _tabs.ActivePane is { } pane && SelectMatch(pane, Search, forward: true);
@@ -61,7 +69,7 @@ internal sealed class SampleFindAndReplace
 	internal void FindInFiles()
 	{
 		if (Search.FindText.Length == 0)
-			_statusBar.Report("Type what to find in the find and replace window first");
+			_statusBar.Report("Type what to find in the find bar first");
 		else
 			ListMatchesInFiles(Search);
 	}
@@ -71,6 +79,22 @@ internal sealed class SampleFindAndReplace
 	{
 		if (_tabs.ActivePane is { } pane)
 			ReplaceMatches(pane, Search, ReplaceText);
+	}
+
+	private void FollowBars()
+	{
+		foreach (SamplePane pane in _tabs.Panes.Where(pane => _followed.TryAdd(pane, pane)))
+		{
+			var bar = pane.Session.Search.Bar;
+
+			bar.InputChanged += (_, _) =>
+			{
+				FindQuery query = bar.Query;
+
+				Search = new SampleSearchOptions(FindText: query.Text, UseRegex: query.UseRegex, MatchCase: query.MatchCase, MatchWholeWord: query.MatchWholeWord);
+				ReplaceText = bar.ReplaceText;
+			};
+		}
 	}
 
 	internal SelectionReading FindNext(FindArguments arguments) => SelectMatch(arguments, forward: true);
@@ -84,7 +108,7 @@ internal sealed class SampleFindAndReplace
 
 		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
 
-		return SampleQueries.ReadLocations(Searching(() => ListMatches(pane, search)), _panels.SearchResultLines, arguments.MaxCount);
+		return SampleQueries.ReadLocations(ListMatches(pane, search), _panels.SearchResultLines, arguments.MaxCount);
 	}
 
 	internal LocationsReading FindInFiles(FindInFilesArguments arguments)
@@ -92,7 +116,7 @@ internal sealed class SampleFindAndReplace
 		SampleSearchOptions search = RequireSearch(arguments.Search);
 		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
 
-		return SampleQueries.ReadLocations(Searching(() => ListMatchesInFiles(search)), _panels.SearchResultLines, arguments.MaxCount);
+		return SampleQueries.ReadLocations(ListMatchesInFiles(search), _panels.SearchResultLines, arguments.MaxCount);
 	}
 
 	internal async Task<ReplacedText> ReplaceAllAsync(ReplaceAllArguments arguments)
@@ -101,7 +125,7 @@ internal sealed class SampleFindAndReplace
 		SampleSearchOptions search = RequireSearch(arguments.Search);
 		string replacement = arguments.ReplacementText ?? ReplaceText;
 
-		int count = Searching(() => ReplaceMatches(pane, search, replacement));
+		int count = ReplaceMatches(pane, search, replacement);
 		ChangedDocument changed = await _edits.PublishChangeAsync(pane);
 
 		return new ReplacedText(Path: changed.Path, Replacements: count, Version: changed.Version, TextLength: changed.TextLength);
@@ -112,7 +136,7 @@ internal sealed class SampleFindAndReplace
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 		SampleSearchOptions search = RequireSearch(arguments.Search);
 
-		if (!Searching(() => SelectMatch(pane, search, forward)))
+		if (!SelectMatch(pane, search, forward))
 			throw new CommandUnavailableException($"No match for '{search.FindText}' in {pane.Title}.");
 
 		return _queries.ReadSelection(new ReadSelectionArguments(pane.FilePath));
@@ -172,28 +196,15 @@ internal sealed class SampleFindAndReplace
 		return count;
 	}
 
-	// A run that names no search takes the one of the find and replace window, and a search for no text finds nothing, so it is refused.
+	// A run that names no search takes the one of the find bar, and a search for no text finds nothing, so it is refused.
 	private SampleSearchOptions RequireSearch(SampleSearchOptions? requested)
 	{
 		SampleSearchOptions search = requested ?? Search;
 
 		if (search.FindText.Length == 0)
-			throw new CommandUnavailableException("There is nothing to find. Pass search.findText, or type the text in the find and replace window.");
+			throw new CommandUnavailableException("There is nothing to find. Pass search.findText, or type the text in the find bar.");
 
 		return search;
-	}
-
-	// A pattern that backtracks past the timeout of the search ends the run as unavailable with the reason, and not as a fault of the sample.
-	private static T Searching<T>(Func<T> search)
-	{
-		try
-		{
-			return search();
-		}
-		catch (RegexMatchTimeoutException)
-		{
-			throw new CommandUnavailableException("The search took too long. Use a simpler pattern.");
-		}
 	}
 
 	private static bool IsSearchable(string path) =>

@@ -246,6 +246,50 @@ Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.UnderlineGeometryO
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind.Squiggle = 0 -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
 Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind.Straight = 1 -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
+Nickelony.CodeKit.Editor.FindReplace.FindController
+Nickelony.CodeKit.Editor.FindReplace.FindController.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.FindReplace.FindController.CurrentIndex.get -> int
+Nickelony.CodeKit.Editor.FindReplace.FindController.CurrentMatch.get -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.Editor.FindReplace.FindController.FailureKind.get -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
+Nickelony.CodeKit.Editor.FindReplace.FindController.FailureMessage.get -> string?
+Nickelony.CodeKit.Editor.FindReplace.FindController.FindController() -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.GetReplaceAllEdits() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+Nickelony.CodeKit.Editor.FindReplace.FindController.GetReplaceCurrentEdit() -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit?
+Nickelony.CodeKit.Editor.FindReplace.FindController.HasMoreMatches.get -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindController.MatchTimeout.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.FindReplace.FindController.MatchTimeout.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.Matches.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!
+Nickelony.CodeKit.Editor.FindReplace.FindController.MoveToNearest(int offset) -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.Editor.FindReplace.FindController.MoveToNext(Nickelony.CodeKit.Text.TextRange selection) -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.Editor.FindReplace.FindController.MoveToPrevious(Nickelony.CodeKit.Text.TextRange selection) -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.Editor.FindReplace.FindController.PreserveCase.get -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindController.PreserveCase.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.Query.get -> Nickelony.CodeKit.Editor.FindReplace.FindQuery
+Nickelony.CodeKit.Editor.FindReplace.FindController.Query.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.ReplaceText.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindController.ReplaceText.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.Scope.get -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.Editor.FindReplace.FindController.Scope.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.Text.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindController.Text.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.UpdateSelection(Nickelony.CodeKit.Text.TextRange selection) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
+Nickelony.CodeKit.Editor.FindReplace.FindFailureKind.InvalidPattern = 1 -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
+Nickelony.CodeKit.Editor.FindReplace.FindFailureKind.None = 0 -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
+Nickelony.CodeKit.Editor.FindReplace.FindFailureKind.TimedOut = 2 -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
+Nickelony.CodeKit.Editor.FindReplace.FindQuery
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.Deconstruct(out string! Text, out bool MatchCase, out bool MatchWholeWord, out bool UseRegex) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.Equals(Nickelony.CodeKit.Editor.FindReplace.FindQuery other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.FindQuery() -> void
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.FindQuery(string! Text, bool MatchCase = false, bool MatchWholeWord = false, bool UseRegex = false) -> void
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.MatchCase.get -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.MatchCase.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.MatchWholeWord.get -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.MatchWholeWord.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.Text.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.Text.init -> void
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.UseRegex.get -> bool
+Nickelony.CodeKit.Editor.FindReplace.FindQuery.UseRegex.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations
 Nickelony.CodeKit.Editor.FindReplace.SearchQuery
 Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Deconstruct(out string! Pattern, out System.Text.RegularExpressions.RegexOptions Options, out System.TimeSpan MatchTimeout) -> void
@@ -542,6 +586,7 @@ override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.GetHashCode() -> i
 override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.FindReplace.FindQuery.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.GetHashCode() -> int
@@ -619,6 +664,10 @@ static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Default.get
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.DefaultShapeOf(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity severity) -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator !=(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator ==(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindController.MaxMatchCount.get -> int
+static Nickelony.CodeKit.Editor.FindReplace.FindQuery.Empty.get -> Nickelony.CodeKit.Editor.FindReplace.FindQuery
+static Nickelony.CodeKit.Editor.FindReplace.FindQuery.operator !=(Nickelony.CodeKit.Editor.FindReplace.FindQuery left, Nickelony.CodeKit.Editor.FindReplace.FindQuery right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindQuery.operator ==(Nickelony.CodeKit.Editor.FindReplace.FindQuery left, Nickelony.CodeKit.Editor.FindReplace.FindQuery right) -> bool
 static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildPattern(string! findText, bool useRegex, bool matchWholeWord) -> string!
 static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildRegexOptions(bool caseSensitive) -> System.Text.RegularExpressions.RegexOptions
 static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.CountMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> int
@@ -732,6 +781,8 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.ToString() -> string
+~override Nickelony.CodeKit.Editor.FindReplace.FindQuery.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.FindReplace.FindQuery.ToString() -> string
 ~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Indentation.EnterAction.Equals(object obj) -> bool

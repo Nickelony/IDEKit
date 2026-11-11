@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Editor.FindReplace;
 
 namespace Nickelony.Samples;
@@ -10,12 +9,5 @@ namespace Nickelony.Samples;
 /// <param name="MatchWholeWord">Whether a match must be a whole word.</param>
 internal sealed record SampleSearchOptions(string FindText, bool UseRegex = false, bool MatchCase = false, bool MatchWholeWord = false)
 {
-	internal SearchQuery ToQuery()
-	{
-		return new SearchQuery(
-			FindReplaceOperations.BuildPattern(FindText, UseRegex, MatchWholeWord),
-			FindReplaceOperations.BuildRegexOptions(MatchCase),
-			TimeSpan.FromSeconds(1)
-		);
-	}
+	internal FindQuery ToFindQuery() => new(Text: FindText, MatchCase, MatchWholeWord, UseRegex);
 }

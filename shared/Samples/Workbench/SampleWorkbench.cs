@@ -123,7 +123,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>The encoding, the line terminators and the indentation of the active document.</summary>
 	internal SampleDocumentFormat Format { get; }
 
-	/// <summary>Finds and replaces text with the options of the find and replace window.</summary>
+	/// <summary>Finds and replaces text with the options of the find bar.</summary>
 	internal SampleFindAndReplace FindAndReplace { get; }
 
 	/// <summary>Goes to definitions, references and problems, and renames symbols.</summary>

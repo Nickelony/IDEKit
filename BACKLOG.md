@@ -704,27 +704,6 @@ past a stated line count paints uncolored blocks.
 Done when both bindings paint the minimap with TextMate colors, an edit repaints only the lines it touched, and a test pins
 the run model and the incremental repaint.
 
-### EDITOR-135 - A find controller and a find bar
-**P3 · feature**
-
-`Editor.FindReplace` matches a `SearchQuery` over a string, and everything above that is host code. The samples'
-`SampleSearch` writes next and previous with wrap-around, the list of every match and replace-all by hand, and a host that
-wants match highlights in the editor, an "n of m" counter or replace-current writes those too. Its replace-all goes
-through `ReplaceContent`, which applies one edit per changed run of lines and not one per match.
-
-- **Controller.** Add an engine-free find controller that holds the query, the scope (the document or the selection), the
-  current match and the counter, and does next and previous with wrap, replace-current, and replace-all as one change of
-  one edit per match (C15).
-- **Pattern cache.** The controller reuses `RegexCache`, so typing does not recompile the pattern.
-- **Bindings.** Each binding gets a renderer that highlights every match and marks the current one, and a skinnable find
-  bar with one body under `shared/Editor/`.
-- **Find bar.** The item decides between that bar and a skin of the engines' own `SearchPanel`, which ignores the
-  query model and the theme, and states the choice.
-- **Matching.** Find matches exactly, as a replace must change what was matched, so it takes no fuzzy matcher.
-
-Done when both bindings ship the bar and the highlights, `SampleSearch` is wiring only, and tests pin the wrap, the
-selection scope and a replace-all that keeps an anchor and undoes in one step.
-
 ### EDITOR-29 - Optional document cache
 **P4 · perf · measurement-gated**
 

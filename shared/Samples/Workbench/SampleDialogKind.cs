@@ -3,9 +3,6 @@ namespace Nickelony.Samples;
 /// <summary>A child window that a command asks the window to open, because only the window knows its toolkit.</summary>
 internal enum SampleDialogKind
 {
-	/// <summary>The find and replace window, which stays open beside the editor.</summary>
-	FindAndReplace,
-
 	/// <summary>The prompt for the new name of the symbol at the caret.</summary>
 	Rename,
 

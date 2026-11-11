@@ -159,6 +159,28 @@ signatures do not show:
 - **`FindPreviousMatch` rescans from the start of the text on every call**, so a host that steps through many
   matches enumerates `FindAllMatches` once instead.
 
+`FindController` holds the state of a find box over a text, so a host writes no navigation or counter code of its
+own:
+
+- **A query matches exactly.** `FindQuery` carries the text and the case, whole-word and regular-expression
+  switches, and the controller has no fuzzy matcher because a replacement must change what was matched.
+- **A find that cannot run is reported, not thrown.** A malformed or runaway pattern sets `FailureKind` and
+  `FailureMessage` and leaves `Matches` empty.
+- **The match list is bounded.** `Matches` holds at most `MaxMatchCount` matches and `HasMoreMatches` says the text
+  holds more; `GetReplaceAllEdits` still covers every match.
+- **`MoveToNext` and `MoveToPrevious` wrap and leave the current match behind.** They take the editor selection, so
+  repeated calls walk through the matches, and a zero-width match at the caret is skipped once it is current.
+- **A replacement is a batch of one edit per match.** `GetReplaceAllEdits` and `GetReplaceCurrentEdit` build
+  `TextIncrementalEdit` values, and the host applies them as one batch, so the replacement is one undo step and
+  anchors move per match. In a regular-expression query the replacement text is a substitution pattern, and
+  `PreserveCase` gives a replacement the case shape of its match.
+- **`Scope` limits the matches to a range**, such as the selection, and a match that crosses its end is left out.
+
+Each binding ships a `FindMatchRenderer`, which paints the matches of the visible lines and marks the current one
+below the selection, and a `FindBar` over one shared body. The host places the bar over the editor; it handles
+Ctrl+F, Ctrl+H, F3 and Shift+F3 itself unless `HandlesEditorKeys` is off for a host that routes strokes through a
+key binding service. An `EditorVisualPalette` colors both.
+
 ## Indentation
 
 `IndentationOperations` builds indentation text, `WhitespaceOperations` converts between spaces and tabs,

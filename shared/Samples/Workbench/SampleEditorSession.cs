@@ -62,7 +62,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0 };
 		Editing = new SampleEditingFeatures(editor, Kind);
-		Search = new SampleSearch(editor);
+		Search = new SampleSearch(editor, theme);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
 		IndentationGuides = new SampleIndentationGuides(editor);
 		BracketPairs = new SampleBracketPairs(editor, Kind);
@@ -199,6 +199,7 @@ internal sealed class SampleEditorSession : IDisposable
 		Editor.TextArea.SelectionBrush = theme.Selection.ToBrush();
 
 		LineStatus.ApplyTheme(theme);
+		Search.ApplyTheme(theme);
 		IndentationGuides.ApplyTheme(theme);
 		BracketPairs.ApplyTheme(theme);
 	}

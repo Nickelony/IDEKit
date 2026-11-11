@@ -41,6 +41,35 @@ public sealed class SampleWindowSearchTests
 	}
 
 	[TestMethod]
+	public async Task OpenBar_ShowsTheFindBarOfTheActivePaneOnTheSearchOfTheWorkbench()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			window =>
+			{
+				SamplePane pane = window.Workbench.LuaPane();
+
+				pane.Editor.Text = Script;
+				window.Workbench.FindAndReplace.Search = new SampleSearchOptions("total", MatchCase: true);
+				window.Workbench.FindAndReplace.ReplaceText = "sum";
+
+				window.Workbench.FindAndReplace.OpenBar(showReplace: true);
+
+				Assert.IsTrue(pane.Session.Search.Bar.IsOpen);
+				Assert.AreEqual("total", pane.Session.Search.Bar.Query.Text);
+				Assert.IsTrue(pane.Session.Search.Bar.Query.MatchCase);
+				Assert.AreEqual("sum", pane.Session.Search.Bar.ReplaceText);
+				Assert.HasCount(2, pane.Session.Search.Bar.Controller.Matches);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task FindAll_MatchingCase_LeavesOutTheOtherCase()
 	{
 		using var directory = new TemporaryDirectory("sample-");

@@ -1,28 +1,34 @@
 #if AVALONIAEDIT
 using Avalonia.Media;
+using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
+using Nickelony.CodeKit.Editor.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.Brackets;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
+using Nickelony.CodeKit.Editor.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
@@ -50,6 +56,37 @@ public abstract class EditorVisualPaletteTestsBase
 		Assert.AreSame(palette.WarningPen, renderer.WarningPen);
 		Assert.AreSame(palette.InformationPen, renderer.InformationPen);
 		Assert.AreSame(palette.HintPen, renderer.HintPen);
+	}
+
+	[TestMethod]
+	public void Apply_ToAFindMatchRenderer_AssignsTheMatchBrushes()
+	{
+		EditorVisualPalette palette = new() { FindMatchBrush = new SolidColorBrush(Colors.Gold), CurrentFindMatchBrush = new SolidColorBrush(Colors.Orange) };
+		var renderer = new FindMatchRenderer(new FindController(), new TextView());
+
+		palette.Apply(renderer);
+
+		Assert.AreSame(palette.FindMatchBrush, renderer.MatchBrush);
+		Assert.AreSame(palette.CurrentFindMatchBrush, renderer.CurrentMatchBrush);
+	}
+
+	[TestMethod]
+	public void Apply_ToAFindBar_AssignsTheBarBrushes()
+	{
+		EditorVisualPalette palette = new()
+		{
+			FindBarBackground = new SolidColorBrush(Colors.Black),
+			FindBarForeground = new SolidColorBrush(Colors.White),
+			FindBarBorderBrush = new SolidColorBrush(Colors.Gray),
+		};
+
+		var bar = new FindBar(new TextEditor());
+
+		palette.Apply(bar);
+
+		Assert.AreSame(palette.FindBarBackground, bar.Background);
+		Assert.AreSame(palette.FindBarForeground, bar.Foreground);
+		Assert.AreSame(palette.FindBarBorderBrush, bar.BorderBrush);
 	}
 
 	[TestMethod]

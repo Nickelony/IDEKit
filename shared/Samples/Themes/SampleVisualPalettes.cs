@@ -41,6 +41,12 @@ internal static class SampleVisualPalettes
 			UnmatchedBracketBrush = theme.Error.ToBrush(),
 			// The background sits between the text and the editor background, so the pair reads as marked in either theme.
 			MatchedBracketBackground = ArgbColor.Blend(theme.Background, theme.Foreground, 0.25).ToBrush(),
+			// A find match tints the editor background with the warning color, and the current match takes it fuller.
+			FindMatchBrush = ArgbColor.Blend(theme.Background, theme.Warning, 0.35).ToBrush(),
+			CurrentFindMatchBrush = ArgbColor.Blend(theme.Background, theme.Warning, 0.7).ToBrush(),
+			FindBarBackground = theme.Surface.ToBrush(),
+			FindBarForeground = theme.Foreground.ToBrush(),
+			FindBarBorderBrush = theme.Border.ToBrush(),
 		};
 	}
 }

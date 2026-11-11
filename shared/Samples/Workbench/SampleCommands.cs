@@ -693,12 +693,19 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command(
-				id: SampleCommandIds.FindAndReplace,
-				caption: "_Find and replace...",
+				id: SampleCommandIds.OpenFind,
+				caption: "_Find...",
 				menu: "_Search",
-				run: () => RequestDialog(SampleDialogKind.FindAndReplace),
-				kind: CommandKind.Interactive,
-				runsAnywhere: true
+				run: () => _find.OpenBar(showReplace: false),
+				kind: CommandKind.Interactive
+			),
+
+			Command(
+				id: SampleCommandIds.OpenReplace,
+				caption: "_Replace...",
+				menu: "_Search",
+				run: () => _find.OpenBar(showReplace: true),
+				kind: CommandKind.Interactive
 			),
 
 			Command<FindArguments, SelectionReading>(
@@ -706,7 +713,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Find _next",
 				menu: "_Search",
 				run: arguments => Task.FromResult(_find.FindNext(arguments)),
-				description: "Selects the next match of a search in a document, wrapping to the start of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find and replace window. A search with no match is unavailable.",
+				description: "Selects the next match of a search in a document, wrapping to the start of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find bar. A search with no match is unavailable.",
 				beginsGroup: true
 			),
 
@@ -715,7 +722,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Find _previous",
 				menu: "_Search",
 				run: arguments => Task.FromResult(_find.FindPrevious(arguments)),
-				description: "Selects the previous match of a search in a document, wrapping to the end of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find and replace window. A search with no match is unavailable."
+				description: "Selects the previous match of a search in a document, wrapping to the end of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find bar. A search with no match is unavailable."
 			),
 
 			Command<FindAllArguments, LocationsReading>(
@@ -723,7 +730,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Find _all",
 				menu: "_Search",
 				run: arguments => Task.FromResult(_find.FindAll(arguments)),
-				description: "Lists every match of a search in a document in the search results panel of the window, and answers the matches with their positions and lines. Pass search, or omit it to use the text and the options of the find and replace window. Offsets are zero-based UTF-16 code units."
+				description: "Lists every match of a search in a document in the search results panel of the window, and answers the matches with their positions and lines. Pass search, or omit it to use the text and the options of the find bar. Offsets are zero-based UTF-16 code units."
 			),
 
 			Command<FindInFilesArguments, LocationsReading>(
@@ -731,7 +738,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Find in f_iles",
 				menu: "_Search",
 				run: arguments => Task.FromResult(_find.FindInFiles(arguments)),
-				description: "Lists every match of a search in every file of the open folder in the search results panel of the window, and answers the matches with their files, positions and lines. Pass search, or omit it to use the text and the options of the find and replace window. Offsets are zero-based UTF-16 code units.",
+				description: "Lists every match of a search in every file of the open folder in the search results panel of the window, and answers the matches with their files, positions and lines. Pass search, or omit it to use the text and the options of the find bar. Offsets are zero-based UTF-16 code units.",
 				runsAnywhere: true
 			),
 
@@ -740,7 +747,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "_Replace all",
 				menu: "_Search",
 				run: _find.ReplaceAllAsync,
-				description: "Replaces every match of a search in a document with the replacement text as one undo step, leaves the file unsaved, and answers how many matches it replaced and the document after the change. Pass search and replacementText, or omit them to use the find and replace window. Prefer edit.replaceText for one known edit."
+				description: "Replaces every match of a search in a document with the replacement text as one undo step, leaves the file unsaved, and answers how many matches it replaced and the document after the change. Pass search and replacementText, or omit them to use the find bar. Prefer edit.replaceText for one known edit."
 			),
 
 			Command(

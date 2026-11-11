@@ -32,7 +32,8 @@ internal static class SampleCommandIds
 	internal const string Rename = "edit.rename";
 	internal const string RenameTo = "edit.renameTo";
 	internal const string ToggleBookmark = "edit.toggleBookmark";
-	internal const string FindAndReplace = "find.dialog";
+	internal const string OpenFind = "find.open";
+	internal const string OpenReplace = "find.replace";
 	internal const string FindNext = "find.next";
 	internal const string FindPrevious = "find.previous";
 	internal const string FindAll = "find.all";

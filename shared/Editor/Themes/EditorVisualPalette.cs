@@ -2,6 +2,7 @@
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
@@ -11,6 +12,7 @@ using Pen = Avalonia.Media.IPen;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.Brackets;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
@@ -70,6 +72,21 @@ public sealed record EditorVisualPalette
 
 	/// <summary>The background of the bracket at the caret and its partner, or <see langword="null"/> to keep the colorizer's brush.</summary>
 	public Brush? MatchedBracketBackground { get; init; }
+
+	/// <summary>The fill of every find match, or <see langword="null"/> to keep the renderer's brush.</summary>
+	public Brush? FindMatchBrush { get; init; }
+
+	/// <summary>The fill of the current find match, or <see langword="null"/> to keep the renderer's brush.</summary>
+	public Brush? CurrentFindMatchBrush { get; init; }
+
+	/// <summary>The background of the find bar, or <see langword="null"/> to keep the bar's brush.</summary>
+	public Brush? FindBarBackground { get; init; }
+
+	/// <summary>The text brush of the find bar, or <see langword="null"/> to keep the bar's brush.</summary>
+	public Brush? FindBarForeground { get; init; }
+
+	/// <summary>The border of the find bar, or <see langword="null"/> to keep the bar's brush.</summary>
+	public Brush? FindBarBorderBrush { get; init; }
 
 	/// <summary>Assigns each pen of the palette that is set to the matching pen property of the renderer.</summary>
 	/// <param name="renderer">The renderer whose pens the palette sets.</param>
@@ -163,5 +180,43 @@ public sealed record EditorVisualPalette
 
 		if (ChangeMarkerBrush is { } brush)
 			margin.MarkerBrush = brush;
+	}
+
+	/// <summary>
+	/// Assigns <see cref="FindMatchBrush"/> and <see cref="CurrentFindMatchBrush"/> to the brushes of the renderer when they are set.
+	/// </summary>
+	/// <param name="renderer">The renderer whose brushes the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="renderer"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The renderer does not redraw when a brush changes, so a host invalidates the text view afterwards.
+	/// </remarks>
+	public void Apply(FindMatchRenderer renderer)
+	{
+		ArgumentNullException.ThrowIfNull(renderer);
+
+		if (FindMatchBrush is { } matchBrush)
+			renderer.MatchBrush = matchBrush;
+
+		if (CurrentFindMatchBrush is { } currentBrush)
+			renderer.CurrentMatchBrush = currentBrush;
+	}
+
+	/// <summary>
+	/// Assigns <see cref="FindBarBackground"/>, <see cref="FindBarForeground"/> and <see cref="FindBarBorderBrush"/> to the bar when they are set.
+	/// </summary>
+	/// <param name="bar">The find bar whose brushes the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="bar"/> is <see langword="null"/>.</exception>
+	public void Apply(FindBar bar)
+	{
+		ArgumentNullException.ThrowIfNull(bar);
+
+		if (FindBarBackground is { } background)
+			bar.Background = background;
+
+		if (FindBarForeground is { } foreground)
+			bar.Foreground = foreground;
+
+		if (FindBarBorderBrush is { } border)
+			bar.BorderBrush = border;
 	}
 }

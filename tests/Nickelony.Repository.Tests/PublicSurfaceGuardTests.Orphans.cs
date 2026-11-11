@@ -8,6 +8,16 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"CodeKit.Editor: FindReplaceOperations",
+			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
+		),
+
+		(
+			"CodeKit.Editor: SearchQuery",
+			"adopter: tomb-gate4 FindReplaceService describes its searches with a SearchQuery."
+		),
+
+		(
 			"Toolkit.KeyBindings.Wpf: KeyChordRecorderExtensions",
 			"extension: A WPF shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
 		),
@@ -489,11 +499,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Editor.Wpf: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 
 		(
-			"CodeKit.Editor.Wpf: TextEditorEditTarget",
-			"adopter: tomb-gate4 TextEditorWorkspaceView builds one over its AvalonEdit editor, and ITextEditorHost.GetTextEditTarget builds one for an editor with no workspace target."
-		),
-
-		(
 			"CodeKit.LanguageFeatures.Avalonia: IndicatorPressedEventArgs",
 			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesGuide)."
 		),
@@ -534,12 +539,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
-
-		(
-			"CodeKit.Editor.Avalonia: TextEditorEditTarget",
-			"scenario: An Avalonia host that edits an AvaloniaEdit document with no document store uses it as its ITextEditTarget, as the editing extensions do by default (EditorUsageGuide)."
-		),
-
 		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
 		("CodeKit.Editor: CommentKind", "scenario: A host that scans comments reads it from a CommentSpan (EditorGuide)."),
 

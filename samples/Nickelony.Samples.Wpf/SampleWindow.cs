@@ -72,7 +72,6 @@ internal sealed class SampleWindow : Window
 	private readonly Dictionary<object, TabItem> _tabItems = [];
 	private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
 
-	private SampleFindWindow? _findWindow;
 	private IDisposable? _chordCancellation;
 	private bool _isClosing;
 
@@ -157,10 +156,7 @@ internal sealed class SampleWindow : Window
 			closes = await Workbench.Persister.ConfirmCloseAsync();
 
 			if (closes)
-			{
-				_findWindow?.Close();
 				await Workbench.DisposeAsync();
-			}
 		}
 		finally
 		{
@@ -488,7 +484,7 @@ internal sealed class SampleWindow : Window
 		_groups.ColumnDefinitions[2].Width = isShown ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
 	}
 
-	// The bar of the symbol path sits above the editor, and it is hidden while the pane has no symbols.
+	// The bar of the symbol path sits above the editor, and it is hidden while the pane has no symbols. The find bar sits over the editor.
 	private static DockPanel CreatePaneContent(SamplePane pane)
 	{
 		var content = new DockPanel();
@@ -496,7 +492,14 @@ internal sealed class SampleWindow : Window
 		DockPanel.SetDock(pane.Session.Breadcrumbs, Dock.Top);
 
 		content.Children.Add(pane.Session.Breadcrumbs);
-		content.Children.Add(pane.Editor);
+
+		// The find bar floats over the top-right corner of the editor, so it hides nothing while it is closed.
+		var editorArea = new Grid();
+
+		editorArea.Children.Add(pane.Editor);
+		editorArea.Children.Add(pane.Session.Search.Bar);
+
+		content.Children.Add(editorArea);
 
 		return content;
 	}
@@ -987,19 +990,6 @@ internal sealed class SampleWindow : Window
 	{
 		switch (dialog)
 		{
-			case SampleDialogKind.FindAndReplace:
-				if (_findWindow is null)
-				{
-					_findWindow = new SampleFindWindow(Workbench) { Owner = this };
-					_findWindow.Closed += (_, _) => _findWindow = null;
-
-					_findWindow.Show();
-				}
-
-				_findWindow.Prefill(Workbench.Tabs.ActivePane?.Editor.SelectedText ?? string.Empty);
-				_findWindow.Activate();
-				break;
-
 			case SampleDialogKind.Rename when Workbench.Tabs.ActivePane is { } pane:
 				if (
 					new SampleInputWindow(
