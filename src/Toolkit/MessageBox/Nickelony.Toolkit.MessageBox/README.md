@@ -27,8 +27,10 @@ foreach (MessageBoxButton<MessageBoxOutcome> button in buttons)
 // No -> No None
 // Cancel -> Cancel Cancel
 
-// A host translates the texts once, and marks an access key with an underscore.
-var options = MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = "_Ja", No = "_Nein" } };
+// A host translates the texts, and marks an access key with an underscore.
+var labels = MessageBoxLabels.Default with { Yes = "_Ja", No = "_Nein" };
+
+buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNo, labels: labels);
 ```
 
 ## Remarks
@@ -36,6 +38,7 @@ var options = MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.D
 - **Escape and the close button answer the cancel button.** A set of a single OK button answers `OK`, a set with a Cancel button answers `Cancel`, and Yes/No and Abort/Retry/Ignore have none, so closing the window answers `MessageBoxOutcome.None`.
 - **A host's own buttons answer the host's own enum.** `MessageBoxButton<TOutcome>` takes any enum, and a closed window answers the outcome of the button with the cancel role, or the default value of the enum when none has it.
 - **The names are those of the Windows message box**: `MessageBoxButtons`, `MessageBoxIcon` and `MessageBoxDefaultButton`. The answer is a `MessageBoxOutcome`.
+- **The look of a window is not here.** `MessageBoxWindowOptions` lives in the WPF and Avalonia packages, because its sizes, brushes and alignments are types of those toolkits.
 
 The [message box guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md) owns the rest.
 

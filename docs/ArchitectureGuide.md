@@ -340,8 +340,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   neither the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
   `Nickelony.Toolkit.Commands.Surface.Avalonia` is one source that both compile.
 - The outcomes, button sets and button roles of a message box are in `Nickelony.Toolkit.MessageBox`, which references no UI
-  framework. The `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia` is one
-  source that both compile, so both windows answer by the same roles.
+  framework. The `MessageBoxWindowOptions` of `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia`
+  is one source that both compile, because its sizes, brushes and alignments are toolkit types, and so is the shared half of
+  `MessageBoxWindow`, so both windows answer by the same roles and read the same options.
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
