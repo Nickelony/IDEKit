@@ -391,7 +391,7 @@ public sealed class FileTreeSourceTests
 
 		StubFileWatcher first = factory.GetActiveWatcher(_tree.Root)!;
 		List<TreeListChangeKind> changes = [];
-		ErrorEventArgs? failure = null;
+		WatcherFailedEventArgs? failure = null;
 
 		source.ItemsChanged += (_, e) => changes.Add(e.Kind);
 		source.WatcherFailed += (_, e) => failure = e;
@@ -404,7 +404,7 @@ public sealed class FileTreeSourceTests
 		_clock.Advance(TimeSpan.FromSeconds(2));
 		await TestPolling.UntilAsync(() => failure is not null, TestPolling.DefaultTimeout);
 
-		Assert.AreEqual("buffer overflow", failure!.GetException().Message);
+		Assert.AreEqual("buffer overflow", failure!.Error.Message);
 		Assert.HasCount(2, factory.CreationsFor(_tree.Root));
 		Assert.IsTrue(first.IsDisposed);
 		Assert.IsNotNull(factory.GetActiveWatcher(_tree.Root));

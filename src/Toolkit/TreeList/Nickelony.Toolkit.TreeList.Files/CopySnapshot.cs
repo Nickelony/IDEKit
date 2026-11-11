@@ -4,19 +4,19 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// What a copy brought into existence: each file with its length and write time and each folder with the entries it holds, so the undo of the copy
 /// can tell that the user edited or added to it since.
 /// </summary>
-internal sealed class CopyFingerprint
+internal sealed class CopySnapshot
 {
 	private readonly string _rootPath;
 	private readonly Dictionary<string, (long Length, DateTime WriteTime)> _files = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, HashSet<string>> _folders = new(StringComparer.Ordinal);
 
-	private CopyFingerprint(string rootPath) => _rootPath = rootPath;
+	private CopySnapshot(string rootPath) => _rootPath = rootPath;
 
-	/// <summary>Records the fingerprints of the copies among the steps that ran.</summary>
-	/// <returns>The fingerprint of each copy by the path of the copy, or <see langword="null"/> when a copy cannot be read back.</returns>
-	internal static Dictionary<string, CopyFingerprint>? CaptureCopies(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<FileOperationStep> steps)
+	/// <summary>Takes the snapshots of the copies among the steps that ran.</summary>
+	/// <returns>The snapshot of each copy by the path of the copy, or <see langword="null"/> when a copy cannot be read back.</returns>
+	internal static Dictionary<string, CopySnapshot>? CaptureCopies(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<FileOperationStep> steps)
 	{
-		Dictionary<string, CopyFingerprint> copies = new(StringComparer.Ordinal);
+		Dictionary<string, CopySnapshot> copies = new(StringComparer.Ordinal);
 
 		try
 		{
@@ -25,9 +25,9 @@ internal sealed class CopyFingerprint
 				if (step.Kind != FileOperationKind.Copy)
 					continue;
 
-				CopyFingerprint fingerprint = new(step.Path);
-				fingerprint.Add(fileSystem, step.Path);
-				copies[step.Path] = fingerprint;
+				CopySnapshot snapshot = new(step.Path);
+				snapshot.Add(fileSystem, step.Path);
+				copies[step.Path] = snapshot;
 			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

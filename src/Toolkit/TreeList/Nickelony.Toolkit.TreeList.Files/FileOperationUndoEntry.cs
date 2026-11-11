@@ -14,7 +14,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	private readonly Action<FileOperationResult> _changed;
 	private readonly IEqualityComparer<string> _pathComparer;
 
-	private Dictionary<string, CopyFingerprint> _copies;
+	private Dictionary<string, CopySnapshot> _copies;
 
 	internal FileOperationUndoEntry(
 		FileOperationPlan forward,
@@ -23,7 +23,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 		IWritableFileTreeFileSystem fileSystem,
 		Action<FileOperationResult> changed,
 		IEqualityComparer<string> pathComparer,
-		Dictionary<string, CopyFingerprint> copies
+		Dictionary<string, CopySnapshot> copies
 	)
 	{
 		_forward = forward;
@@ -100,14 +100,14 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	{
 		await RunAsync(_forward, cancellationToken).ConfigureAwait(false);
 
-		// The redone copy is a new set of files, so it is fingerprinted again; a copy that cannot be read back has no fingerprint, and its undo is refused.
-		_copies = CopyFingerprint.CaptureCopies(_fileSystem, _forward.Steps) ?? [];
+		// The redone copy is a new set of files, so it is captured again; a copy that cannot be read back has no snapshot, and its undo is refused.
+		_copies = CopySnapshot.CaptureCopies(_fileSystem, _forward.Steps) ?? [];
 	}
 
-	// The undo of a copy deletes it, so it needs the fingerprint of the copy to show that nobody added to it or edited it.
+	// The undo of a copy deletes it, so it needs the snapshot of the copy to show that nobody added to it or edited it.
 	private string? GetCopyProblem(string copyPath)
 	{
-		if (!_copies.TryGetValue(copyPath, out CopyFingerprint? copy))
+		if (!_copies.TryGetValue(copyPath, out CopySnapshot? copy))
 			return $"\"{Path.GetFileName(copyPath)}\" cannot be checked for changes since it was copied.";
 
 		return copy.FindChange(_fileSystem) is null ? null : $"\"{Path.GetFileName(copyPath)}\" changed after it was copied.";

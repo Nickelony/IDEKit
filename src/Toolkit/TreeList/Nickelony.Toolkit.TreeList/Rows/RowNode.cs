@@ -29,7 +29,7 @@ internal sealed class RowNode<TItem, TKey>
 
 	/// <summary>
 	/// Whether the node left the tree. A detached node keeps its parent and index, so a change of its rows is never counted in the ancestors,
-	/// whose sizes no longer include it.
+	/// whose sizes do not include it.
 	/// </summary>
 	internal bool IsDetached { get; set; }
 

@@ -177,14 +177,14 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			// Only the copy that this call started is removed, because the destination did not exist before it.
-			TryDelete(destinationPath);
+			RemovePartialCopy(destinationPath);
 			throw;
 		}
 
 		Directory.Delete(sourcePath, recursive: true);
 	}
 
-	private static void TryDelete(string folderPath)
+	private static void RemovePartialCopy(string folderPath)
 	{
 		try
 		{

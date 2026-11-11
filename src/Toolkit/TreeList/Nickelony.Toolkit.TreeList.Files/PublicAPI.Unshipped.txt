@@ -151,7 +151,7 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootFolderPath.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootItem.get -> Nickelony.Toolkit.TreeList.Files.FileTreeItem!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.StartWatching() -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.TryGetChildren(Nickelony.Toolkit.TreeList.Files.FileTreeItem! item, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>! children) -> bool
-Nickelony.Toolkit.TreeList.Files.FileTreeSource.WatcherFailed -> System.EventHandler<System.IO.ErrorEventArgs!>?
+Nickelony.Toolkit.TreeList.Files.FileTreeSource.WatcherFailed -> System.EventHandler<Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs!>?
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions!
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CompactFolders.get -> bool
@@ -202,6 +202,9 @@ Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.GetPathOnDisk(s
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.LocalWritableFileTreeFileSystem() -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
+Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs
+Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs.Error.get -> System.Exception!
+Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs.WatcherFailedEventArgs(System.Exception! error) -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
 override Nickelony.Toolkit.TreeList.Files.FileConflict.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.Files.FileConflict.GetHashCode() -> int

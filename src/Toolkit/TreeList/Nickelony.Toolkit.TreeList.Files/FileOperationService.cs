@@ -135,7 +135,7 @@ public sealed class FileOperationService
 	private void RecordHistory(FileOperationPlan plan, FileOperationResult result)
 	{
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps) : null;
-		Dictionary<string, CopyFingerprint>? copies = inverse is null ? null : CopyFingerprint.CaptureCopies(_fileSystem, result.CompletedSteps);
+		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
 
 		if (inverse is null || copies is null)
 		{

@@ -35,7 +35,7 @@ foreach (TreeListRow row in controller.GetRows(0, controller.RowCount))
 internal sealed record Item(string Name, IReadOnlyList<Item> Children);
 ```
 
-A window asks for the rows of its viewport when `StateChanged` is raised and reports the clicks and keys through `ITreeListController`. A change in the data reaches the controller through `ITreeListSource.Changed`, and the expand state, the selection and the focus follow the keys that survive.
+A window asks for the rows of its viewport when `StateChanged` is raised and reports the clicks and keys through `ITreeListController`. A change in the data reaches the controller through `ITreeListSource.ItemsChanged`, and the expand state, the selection and the focus follow the keys that survive.
 
 ## Remarks
 

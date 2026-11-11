@@ -45,7 +45,13 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	/// <paramref name="rootFolderPath"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
 	public FileTreeSource(string rootFolderPath, IFileTreeFileSystem fileSystem, FileTreeSourceOptions? options = null, TimeProvider? timeProvider = null)
-		: this(rootFolderPath, fileSystem, options, timeProvider, watcherFactory: null) { }
+		: this(
+			rootFolderPath: rootFolderPath ?? throw new ArgumentNullException(nameof(rootFolderPath)),
+			fileSystem: fileSystem ?? throw new ArgumentNullException(nameof(fileSystem)),
+			options,
+			timeProvider,
+			watcherFactory: null
+		) { }
 
 	// The factory lets a test script the watcher of the source; a null factory creates the watcher of the file system of the disk.
 	internal FileTreeSource(
@@ -56,9 +62,6 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		FileWatcherFactory? watcherFactory
 	)
 	{
-		ArgumentNullException.ThrowIfNull(rootFolderPath);
-		ArgumentNullException.ThrowIfNull(fileSystem);
-
 		_fileSystem = fileSystem;
 		_options = options ?? FileTreeSourceOptions.Default;
 		_timeProvider = timeProvider ?? TimeProvider.System;
@@ -83,7 +86,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	/// <remarks>
 	/// The event may be raised on any thread. A host that finds the tree without live updates afterwards calls <see cref="StartWatching"/> again.
 	/// </remarks>
-	public event EventHandler<ErrorEventArgs>? WatcherFailed;
+	public event EventHandler<WatcherFailedEventArgs>? WatcherFailed;
 
 	/// <summary>The normalized path of the root folder.</summary>
 	public string RootFolderPath { get; }
@@ -310,7 +313,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		// The failed watcher dropped the changes that came after the failure, and nothing reports them, so everything reloads.
 		Refresh();
-		WatcherFailed?.Invoke(this, new ErrorEventArgs(error ?? new IOException("The file watcher of the tree stopped.")));
+		WatcherFailed?.Invoke(this, new WatcherFailedEventArgs(error ?? new IOException("The file watcher of the tree stopped.")));
 	}
 
 	private FileWatcher CreateFileWatcher(

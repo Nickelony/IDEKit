@@ -51,6 +51,8 @@ internal sealed class SampleExplorer : IDisposable
 		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver);
 		_follow = Source.Follow(Service);
 
+		Source.WatcherFailed += HandleWatcherFailed;
+
 		var policy = new FileTreePolicy(Service, Source);
 
 		Controller = new TreeListController<FileTreeItem, string>(
@@ -194,11 +196,17 @@ internal sealed class SampleExplorer : IDisposable
 		}
 	}
 
+	// The workbench reloads the tree itself when its workspace watcher reports a change, so a failure of the watcher of the source needs no recovery
+	// here; it is reported like any other contained fault.
+	private void HandleWatcherFailed(object? sender, WatcherFailedEventArgs e) => _reportFault(e.Error);
+
 	private static string Describe(string verb, UndoResult result) =>
 		result.Outcome == UndoOutcome.Applied ? $"{verb}: {result.Label}" : $"{verb}: {result.Message ?? "nothing to do"}";
 
 	public void Dispose()
 	{
+		Source.WatcherFailed -= HandleWatcherFailed;
+
 		_follow.Dispose();
 		Coordinator.Dispose();
 		Controller.Dispose();

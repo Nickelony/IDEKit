@@ -66,7 +66,7 @@ thousand children costs one splice and no rebuild.
   press may start a drag of all of them, and `CompletePress` then selects the row alone.
 - **The keyboard model is a method.** `HandleKey` takes a `TreeListKeyKind` and answers whether the controller used
   it: arrows, page and edge keys move the focus, Shift extends the selection, Control moves the focus alone, left and
-  right collapse, expand and walk the levels, and Enter, Delete and F2 raise `Activated` and `DeleteRequested` or begin the
+  right collapse, expand and walk the levels, and Enter, Delete and F2 raise `ItemsActivated` and `DeleteRequested` or begin the
   rename. `HandleTextInput` jumps to the next row whose label starts with the typed text, and a pause ends the text.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.

@@ -17,6 +17,7 @@ dotnet add package Nickelony.Toolkit.TreeList.Files --prerelease
 One folder, one service for its operations, and a controller over both:
 
 ```csharp
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
@@ -27,10 +28,12 @@ var policy = new FileTreePolicy(service, source);
 
 using IDisposable follow = source.Follow(service);
 
+// Created on the UI thread: the source raises its changes on a pool thread, and the dispatcher brings them back.
 var controller = new TreeListController<FileTreeItem, string>(
     source,
     new TreeListControllerHooks<FileTreeItem> { DescribeItem = item => item.Describe() },
-    policy);
+    policy,
+    dispatcher: new SynchronizationContextDispatcher());
 
 source.StartWatching();
 
