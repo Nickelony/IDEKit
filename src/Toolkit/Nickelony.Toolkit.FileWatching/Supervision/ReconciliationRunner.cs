@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <para>
 /// A run first waits for the baseline capture of the latest start, because the tracked snapshot holds nothing before it publishes and a delta
 /// against nothing reports every file as created. A baseline that ended without publishing leaves nothing to compare with, so the run captures
-/// the root and dispatches nothing.
+/// the root and dispatches nothing, and that capture is the baseline of the runs after it.
 /// </para>
 /// <para>
 /// The latest run owns the delta: an earlier run that finishes its capture later dispatches nothing. A latest run whose capture did not publish hands
@@ -73,11 +73,10 @@ internal sealed class ReconciliationRunner
 		using var reconciliation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _context.LifetimeToken);
 
 		bool baselinePublished = true;
+		BaselineGate? baseline;
 
 		try
 		{
-			BaselineGate? baseline;
-
 			lock (_state.SyncRoot)
 				baseline = _state.Baseline;
 
@@ -117,6 +116,9 @@ internal sealed class ReconciliationRunner
 		}
 
 		EndCapture(generation);
+
+		if (!baselinePublished)
+			AdoptCaptureAsBaseline(baseline);
 
 		if (previousSnapshot is null || IsOver() || !OwnsDelta(generation))
 			return;
@@ -211,6 +213,17 @@ internal sealed class ReconciliationRunner
 				_state.ComparingReconciliations.Add(generation);
 
 			return (generation, previousSnapshot, introduced);
+		}
+	}
+
+	// The capture of this run published, so the tracked snapshot is a baseline now, and the gate of the baseline that did not publish no longer
+	// stands for the tracked snapshot. A newer start has replaced the gate by then, and its baseline stands.
+	private void AdoptCaptureAsBaseline(BaselineGate? gate)
+	{
+		lock (_state.SyncRoot)
+		{
+			if (ReferenceEquals(_state.Baseline, gate))
+				_state.Baseline = null;
 		}
 	}
 

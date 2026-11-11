@@ -280,6 +280,43 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task RescanAsync_AfterTheBaselineCaptureFaulted_TakesItsFirstCaptureAsTheBaselineAndReportsTheChangesAfterIt()
+	{
+		using var fixture = new TestHost();
+
+		string path = TestPaths.Script("changed.test");
+
+		fixture.Tracker.PublishesCaptures = true;
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [path] = s_entry };
+
+		fixture.Tracker.ExistingPaths.Add(path);
+
+		int captures = 0;
+
+		fixture.Tracker.OnCapture = () =>
+		{
+			if (Interlocked.Increment(ref captures) == 1)
+				throw new IOException("The baseline capture failed.");
+		};
+
+		fixture.EnqueueWatcher();
+
+		await Assert.ThrowsAsync<IOException>(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken));
+
+		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsEmpty(fixture.Dispatches, "The first rescan has nothing to compare with, so its capture becomes the baseline.");
+
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [path] = s_entry with { LastWriteUtcTicks = 2 } };
+
+		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
+
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Entries]);
+	}
+
+	[TestMethod]
 	public async Task RescanAsync_WhileTheBaselineGateRuns_WaitsForTheBaselineBeforeItCapturesAgain()
 	{
 		using var fixture = new TestHost();
