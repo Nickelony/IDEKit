@@ -184,6 +184,31 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
+	public Task<DocumentViewCoordinatorOpenResult> AttachViewAsync(DocumentUri documentUri, IDocumentView view, CancellationToken cancellationToken = default)
+	{
+		// Validated before dispatch, as OpenWithViewAsync does, so a missing argument throws synchronously.
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(view);
+
+		return _operations.RunAsync(() =>
+			_attacher.OpenWithViewAsync(
+				view,
+
+				() =>
+				{
+					cancellationToken.ThrowIfCancellationRequested();
+
+					return Task.FromResult(
+						_store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot)
+							? new DocumentOpenResult(DocumentOpenOutcome.AlreadyOpen, snapshot)
+							: new DocumentOpenResult(DocumentOpenOutcome.NotFound, null)
+					);
+				}
+			)
+		);
+	}
+
+	/// <inheritdoc/>
 	public void DetachView(IDocumentView view)
 	{
 		ArgumentNullException.ThrowIfNull(view);

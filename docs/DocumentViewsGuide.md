@@ -40,7 +40,9 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
   (`IDocumentReader.Options`), so the coordinator and the store agree on which URIs are the same document.
 - **Attach and detach** - `OpenWithViewAsync` opens the document when it is not tracked yet and attaches the view to
   it, which creates the registration, and `CreateUntitledWithViewAsync` does the same for a new untitled document.
-  `DetachView` removes the registration and the event subscription, and it does not close the view.
+  `AttachViewAsync` attaches a further view to a document the store already tracks, named by its `DocumentUri`, which
+  is how a split view or a preview joins an untitled document. `DetachView` removes the registration and the event
+  subscription, and it does not close the view.
 - **Draft** - the unsaved logical content of a document, which the store keeps beside the persisted baseline.
 - **Draft ownership** - the document store owns the draft: `DocumentSnapshot` reports the content
   with the dirty flag and the version pair, and a view publishes edits by raising `ApplyRequested`. The coordinator

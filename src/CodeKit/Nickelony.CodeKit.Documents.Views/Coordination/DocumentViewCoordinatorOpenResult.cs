@@ -75,8 +75,9 @@ public enum DocumentViewCoordinatorOpenOutcome
 	InvalidPath = 6,
 
 	/// <summary>
-	/// The path does not exist and the open options did not allow creating a new document
-	/// (<see cref="DocumentOpenOptions.CreateIfMissing"/> is <see langword="false"/>).
+	/// The path does not exist and the open options did not allow creating
+	/// a new document (<see cref="DocumentOpenOptions.CreateIfMissing"/> is <see langword="false"/>), or the store tracks no document for the URI
+	/// that <see cref="IDocumentViewCoordinator.AttachViewAsync"/> was given.
 	/// </summary>
 	NotFound = 7,
 

@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -247,5 +248,116 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
 		Assert.IsEmpty(fixture.Store.GetSnapshots());
 		Assert.AreSequenceEqual(["Opened untitled:Untitled-1", "Closed untitled:Untitled-1"], changes);
+	}
+
+	[TestMethod]
+	public async Task AttachView_ASecondViewOfAnUntitledDocument_ShowsItAndFollowsItsSaveAs()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var second = new FakeCoordinatorView(fixture, "second-view");
+
+		string path = Path.Combine(fixture.DirectoryPath, "saved.txt");
+
+		DocumentSnapshot snapshot = (
+			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, second, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
+		Assert.AreEqual(snapshot.DocumentKey, attached.Snapshot?.DocumentKey);
+		Assert.AreEqual("typed", second.Text);
+		Assert.AreEqual(snapshot.DocumentKey, second.DocumentKey);
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(second));
+		Assert.HasCount(2, fixture.Coordinator.GetAttachedViews(snapshot.DocumentUri));
+		Assert.ContainsSingle(fixture.Coordinator.AttachedDocuments);
+
+		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await fixture.Coordinator.SaveAsAsync(
+			new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, path),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, saved.ViewSynchronization.Outcome);
+		Assert.AreEqual(path, second.DocumentUri?.LocalPath);
+		Assert.AreEqual(path, fixture.View.DocumentUri?.LocalPath);
+		Assert.HasCount(2, fixture.Coordinator.GetAttachedViews(saved.StoreResult.Snapshot!.DocumentUri));
+	}
+
+	[TestMethod]
+	public async Task AttachView_AFileDocument_AttachesTheViewToTheTrackedDocument()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var second = new FakeCoordinatorView(fixture, "second-view");
+
+		string path = Path.Combine(fixture.DirectoryPath, "existing.txt");
+
+		await File.WriteAllTextAsync(path, "on disk", TestContext.CancellationToken);
+
+		DocumentSnapshot snapshot = (await fixture.Coordinator.OpenWithViewAsync(filePath: path, options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)).Snapshot!;
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, second, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
+		Assert.AreEqual("on disk", second.Text);
+		Assert.HasCount(2, fixture.Coordinator.GetAttachedViews(snapshot.DocumentUri));
+	}
+
+	[TestMethod]
+	public async Task AttachView_AnUntrackedUri_ReportsNotFoundAndAttachesNothing()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(DocumentUri.Untitled("Untitled-7"), fixture.View, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, attached.Outcome);
+		Assert.IsNull(attached.Snapshot);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(fixture.View));
+		Assert.AreEqual(0, fixture.View.OpenCount);
+	}
+
+	[TestMethod]
+	public async Task AttachView_AViewThatIsRegisteredOrInUse_IsNotAttachedAgain()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var sameId = new FakeCoordinatorView(fixture, "test-view");
+
+		DocumentSnapshot snapshot = (
+			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, fixture.View, TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult inUse = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, sameId, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, again.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewInUse, inUse.Outcome);
+		Assert.AreSame(fixture.View, Assert.ContainsSingle(fixture.Coordinator.GetAttachedViews(snapshot.DocumentUri)));
+	}
+
+	[TestMethod]
+	public async Task AttachView_ACanceledToken_ReportsCanceled()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		DocumentSnapshot snapshot = (
+			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		var second = new FakeCoordinatorView(fixture, "second-view");
+
+		await cancellation.CancelAsync();
+
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, second, cancellation.Token);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, attached.Outcome);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(second));
+	}
+
+	[TestMethod]
+	public async Task AttachView_NullArguments_ThrowSynchronously()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.Coordinator.AttachViewAsync(null!, fixture.View, TestContext.CancellationToken));
+		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.Coordinator.AttachViewAsync(DocumentUri.Untitled("Untitled-1"), null!, TestContext.CancellationToken));
 	}
 }

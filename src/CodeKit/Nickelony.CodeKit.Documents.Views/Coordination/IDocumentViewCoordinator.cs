@@ -125,6 +125,24 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 		CancellationToken cancellationToken = default
 	);
 
+	/// <summary>Attaches a view to a document that is already tracked.</summary>
+	/// <param name="documentUri">
+	/// The URI of the tracked document; any spelling that the identity policy of the store treats as the same document reaches it.
+	/// </param>
+	/// <param name="view">The view to attach to the document.</param>
+	/// <param name="cancellationToken">A token that can cancel the attachment.</param>
+	/// <returns>
+	/// The open outcome with the snapshot the view adopted, or <see cref="DocumentViewCoordinatorOpenOutcome.NotFound"/> when the store tracks
+	/// no document for the URI.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="view"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
+	/// <remarks>
+	/// A second view of an untitled document attaches through this member, because <see cref="OpenWithViewAsync"/> takes a path. The view is checked
+	/// as <see cref="OpenWithViewAsync"/> checks it, so a view that is registered, in use or unavailable is not attached.
+	/// </remarks>
+	Task<DocumentViewCoordinatorOpenResult> AttachViewAsync(DocumentUri documentUri, IDocumentView view, CancellationToken cancellationToken = default);
+
 	/// <summary>Resolves an external change conflict for a tracked document and refreshes attached views when possible.</summary>
 	/// <param name="request">The conflict-resolution request.</param>
 	/// <param name="cancellationToken">A token that can cancel the resolution.</param>
