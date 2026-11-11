@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
@@ -267,7 +268,7 @@ public sealed class FileQuickPickProviderTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
 		FileQuickPickProvider provider = host.CreateProvider();
@@ -809,7 +810,7 @@ public sealed class FileQuickPickProviderTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileTreeWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
 		using FileQuickPickProvider provider = host.CreateProvider();

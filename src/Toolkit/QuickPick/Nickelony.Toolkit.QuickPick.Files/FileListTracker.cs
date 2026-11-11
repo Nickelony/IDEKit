@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
@@ -26,7 +27,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 internal sealed class FileListTracker : IDisposable
 {
 	private readonly string[] _roots;
-	private readonly FileFilter _filter;
+	private readonly PathGlobFilter _filter;
 	private readonly int _maxFileCount;
 	private readonly FileEnumerator _enumerate;
 	private readonly QuickPickGroup _fileGroup;
@@ -60,7 +61,7 @@ internal sealed class FileListTracker : IDisposable
 	/// <exception cref="ArgumentException">A root is <see langword="null"/>, empty, relative or listed twice.</exception>
 	internal FileListTracker(
 		IReadOnlyList<string> rootPaths,
-		FileFilter filter,
+		PathGlobFilter filter,
 		int maxFileCount,
 		FileWatcherFactory createWatcher,
 		FileEnumerator enumerate,

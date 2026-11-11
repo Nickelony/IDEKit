@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.FileEnumeration;
+
 namespace Nickelony.Toolkit.QuickPick.Files;
 
 /// <summary>Enumerates the files below a folder of a root folder.</summary>
@@ -9,4 +11,4 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// This is the seam that substitutes the file system for the tracker of the file list, so a test controls the thread and the pace of the walk.
 /// The enumeration is lazy and runs on the thread that consumes it.
 /// </remarks>
-internal delegate IEnumerable<string> FileEnumerator(string directory, string root, FileFilter filter, CancellationToken cancellationToken);
+internal delegate IEnumerable<string> FileEnumerator(string directory, string root, PathGlobFilter filter, CancellationToken cancellationToken);

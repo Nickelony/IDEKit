@@ -1,21 +1,21 @@
 using System.Diagnostics;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.Toolkit.QuickPick.Files.Tests;
+namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
 /// <summary>Covers the walk of a root: which files it returns, what it skips, and how it ends on a missing folder or a canceled token.</summary>
 [TestClass]
-public sealed class FileWalkerTests
+public sealed class FileTreeWalkerTests
 {
-	private static string[] Walk(FileListTestHost host, params string[] excludeGlobs)
+	private static string[] Walk(FolderTestHost host, params string[] excludeGlobs)
 	{
 		return
 		[
-			.. FileWalker
+			.. FileTreeWalker
 				.List(
 					directory: host.Root,
 					root: host.Root,
-					filter: new FileFilter(excludeGlobs, FileListTestHost.Comparison),
+					filter: new PathGlobFilter(excludeGlobs, FolderTestHost.Comparison),
 					cancellationToken: CancellationToken.None
 				)
 				.Order(StringComparer.Ordinal),
@@ -23,9 +23,19 @@ public sealed class FileWalkerTests
 	}
 
 	[TestMethod]
+	public void List_ANullArgument_ThrowsBeforeTheEnumerationStarts()
+	{
+		var filter = new PathGlobFilter([], FolderTestHost.Comparison);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeWalker.List(directory: null!, root: "root", filter, cancellationToken: CancellationToken.None));
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeWalker.List(directory: "directory", root: null!, filter, cancellationToken: CancellationToken.None));
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeWalker.List(directory: "directory", root: "root", filter: null!, cancellationToken: CancellationToken.None));
+	}
+
+	[TestMethod]
 	public void List_ReturnsEveryFileBelowTheFolder()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		string[] expected = [host.Write("a.txt"), host.Write("sub/b.txt"), host.Write("sub/deep/c.txt")];
 
@@ -35,7 +45,7 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_IncludesHiddenFiles()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 		string path = host.Write(".hidden");
 
 		File.SetAttributes(path, FileAttributes.Hidden);
@@ -46,7 +56,7 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_ANameGlob_SkipsTheFolderAndEverythingBelowIt()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		host.Write("bin/a.dll");
 		host.Write("src/bin/deep/b.dll");
@@ -59,7 +69,7 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_AFileGlob_SkipsMatchingFilesOnly()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		host.Write("a.tmp");
 		host.Write("sub/b.tmp");
@@ -72,7 +82,7 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_APathGlob_SkipsThatFolderOnly()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		host.Write("docs/build/a.html");
 		string[] kept = [host.Write("build/b.html"), host.Write("docs/c.md")];
@@ -87,7 +97,7 @@ public sealed class FileWalkerTests
 	[DataRow("bin", "keep.cs|obj/d.dll|src/docs/build/e.html|src/obj/c.dll|docs/build/f.html")]
 	public void List_AGlobWithTheAnyDepthSegment_SkipsTheFoldersItNames(string glob, string expectedList)
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 		string[] files = ["bin/a.dll", "src/bin/b.dll", "src/obj/c.dll", "obj/d.dll", "src/docs/build/e.html", "docs/build/f.html", "keep.cs"];
 
 		foreach (string file in files)
@@ -101,17 +111,17 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_AFolderBelowTheRoot_ListsOnlyItsFiles()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		host.Write("a.txt");
 		string inner = host.Write("sub/b.txt");
 
 		string[] files =
 		[
-			.. FileWalker.List(
+			.. FileTreeWalker.List(
 				directory: host.PathOf("sub"),
 				root: host.Root,
-				filter: new FileFilter([], FileListTestHost.Comparison),
+				filter: new PathGlobFilter([], FolderTestHost.Comparison),
 				cancellationToken: CancellationToken.None
 			),
 		];
@@ -122,13 +132,13 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_AFolderThatDoesNotExist_ListsNothing()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		Assert.IsEmpty(
-			FileWalker.List(
+			FileTreeWalker.List(
 				directory: host.PathOf("missing"),
 				root: host.Root,
-				filter: new FileFilter([], FileListTestHost.Comparison),
+				filter: new PathGlobFilter([], FolderTestHost.Comparison),
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -137,16 +147,16 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_AFilterThatIgnoresCase_PlacesTheFilesBelowARootSpelledInAnotherCase()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		string path = host.Write("sub/a.txt");
 
 		string[] files =
 		[
-			.. FileWalker.List(
+			.. FileTreeWalker.List(
 				directory: host.Root,
 				root: host.Root.ToUpperInvariant(),
-				filter: new FileFilter([], LocalPathComparisonPolicy.CaseInsensitive),
+				filter: new PathGlobFilter([], LocalPathComparisonPolicy.CaseInsensitive),
 				cancellationToken: CancellationToken.None
 			),
 		];
@@ -157,15 +167,15 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_AFilterThatKeepsCase_SkipsTheFilesOfAFolderItCannotPlaceBelowTheRootWithoutThrowing()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 
 		host.Write("sub/a.txt");
 
 		Assert.IsEmpty(
-			FileWalker.List(
+			FileTreeWalker.List(
 				directory: host.Root,
 				root: host.Root.ToUpperInvariant(),
-				filter: new FileFilter([], LocalPathComparisonPolicy.CaseSensitive),
+				filter: new PathGlobFilter([], LocalPathComparisonPolicy.CaseSensitive),
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -174,15 +184,15 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_ACanceledToken_Throws()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 		using var source = new CancellationTokenSource();
 
 		host.Write("a.txt");
 		source.Cancel();
 
 		Assert.ThrowsExactly<OperationCanceledException>(() =>
-			FileWalker
-				.List(directory: host.Root, root: host.Root, filter: new FileFilter([], FileListTestHost.Comparison), cancellationToken: source.Token)
+			FileTreeWalker
+				.List(directory: host.Root, root: host.Root, filter: new PathGlobFilter([], FolderTestHost.Comparison), cancellationToken: source.Token)
 				.ToList()
 		);
 	}
@@ -190,7 +200,7 @@ public sealed class FileWalkerTests
 	[TestMethod]
 	public void List_ALinkToAFolder_IsNotEntered()
 	{
-		using var host = new FileListTestHost();
+		using var host = new FolderTestHost();
 		string target = host.Write("real/a.txt");
 
 		if (!TryCreateFolderLink(host.PathOf("link"), Path.GetDirectoryName(target)!))

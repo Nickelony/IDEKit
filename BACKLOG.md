@@ -856,8 +856,8 @@ implementation also implements. Let the provider take one through an init-only p
 enumeration, the existence checks and the watcher, and keep the local disk as the default.
 
 The file list shares no directory walk and no watcher supervisor with `Nickelony.Toolkit.FileWatching`,
-because the snapshot tracker there fingerprints content while the file list needs names only. GLOB-1 is the
-seam that can be shared.
+because the snapshot tracker there fingerprints content while the file list needs names only.
+`Nickelony.Toolkit.FileEnumeration` is the seam that can be shared.
 
 Done when a test lists, follows and opens files of an in-memory `IDocumentFileSystem`, and the default behavior is unchanged.
 
@@ -1954,21 +1954,6 @@ backslash on the Linux leg of the CI job. Additive.
 Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
 
 ## New Toolkit packages
-
-### GLOB-1 - Share the glob filter and the file walk
-**P3 · feature**
-
-`Nickelony.Toolkit.QuickPick.Files` keeps `FileFilter` and `FileWalker` as internal types, and its
-`FileQuickPickOptions.ExcludeGlobs` is the only public use of the grammar. A second consumer would copy them:
-find in files (WS-50), ignore files (WS-51), a file-system seam (WS-54), or a project walk in a language
-package. Move the two types into a standalone leaf `Nickelony.Toolkit.FileEnumeration` that references only
-`Nickelony.Toolkit.LocalPaths`. Expose a path glob filter and a tree walker with the members of today's
-internal types, take the new package from `QuickPick.Files`, and leave `ExcludeGlobs` as it is. WS-51
-adds ignore-file rules as a separate option, so the grammar of `ExcludeGlobs` does not change. Trigger: the second
-consumer. Additive.
-
-Done when `QuickPick.Files` lists the same files through the leaf, a test in the leaf covers the anchoring,
-`**` and case rules, and the second consumer calls it without a copy.
 
 ### SET-1 - A JSON settings store with a rejected-file rule
 **P2 · feature**

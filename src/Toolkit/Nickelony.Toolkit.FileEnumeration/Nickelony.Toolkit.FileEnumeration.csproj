@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>A path glob filter and a file-tree walk for any application: exclude files and folders by gitignore-like globs, and list the files below a root folder without following links.</Description>
+		<PackageTags>glob;file-system;file-walk;exclude;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+	</ItemGroup>
+</Project>

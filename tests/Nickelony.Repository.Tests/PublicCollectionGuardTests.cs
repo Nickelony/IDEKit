@@ -87,6 +87,11 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
+			"src/Toolkit/Nickelony.Toolkit.FileEnumeration/FileTreeWalker.cs: FileTreeWalker.List",
+			"The walk streams the files of a tree one folder at a time, which a list would only delay until the whole tree was read."
+		),
+
+		(
 			"src/Toolkit/Nickelony.Toolkit.TextFiles/TextFileCodec.cs: TextFileCodec.Encode",
 			"The method returns the bytes of a file, which no host reads as a payload collection."
 		),

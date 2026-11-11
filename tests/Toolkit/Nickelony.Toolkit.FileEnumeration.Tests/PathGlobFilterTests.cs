@@ -1,14 +1,26 @@
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.Toolkit.QuickPick.Files.Tests;
+namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
-/// <summary>
-/// Covers the globs that keep files and folders out of the file list: what a glob with and without a slash matches, and the casing.
-/// </summary>
+/// <summary>Covers the globs that keep files and folders out of a walk: what a glob with and without a slash matches, and the casing.</summary>
 [TestClass]
-public sealed class FileFilterTests
+public sealed class PathGlobFilterTests
 {
-	private static FileFilter FilterOf(string[] globs, bool ignoreCase = true) => new(globs, new LocalPathComparisonPolicy(ignoreCase));
+	private static PathGlobFilter FilterOf(string[] globs, bool ignoreCase = true) => new(globs, new LocalPathComparisonPolicy(ignoreCase));
+
+	[TestMethod]
+	public void Constructor_NullGlobs_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new PathGlobFilter(null!, LocalPathComparisonPolicy.CaseSensitive));
+
+	[TestMethod]
+	public void Excludes_ANullArgument_Throws()
+	{
+		PathGlobFilter filter = FilterOf(["bin"]);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => filter.Excludes(null!, "bin"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => filter.Excludes("bin", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => filter.ExcludesPath(null!));
+	}
 
 	[TestMethod]
 	public void ExcludesPath_NoGlobs_ExcludesNothing() => Assert.IsFalse(FilterOf([]).ExcludesPath("bin/debug/a.dll"));
@@ -16,7 +28,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void ExcludesPath_AGlobWithoutASlash_MatchesTheNameOfAFolderOrAFileAtAnyDepth()
 	{
-		FileFilter filter = FilterOf(["bin", "*.tmp"]);
+		PathGlobFilter filter = FilterOf(["bin", "*.tmp"]);
 
 		Assert.IsTrue(filter.ExcludesPath("bin"));
 		Assert.IsTrue(filter.ExcludesPath("bin/a.dll"));
@@ -29,7 +41,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void ExcludesPath_AGlobWithASlash_MatchesThePathFromTheRootAndEverythingBelowIt()
 	{
-		FileFilter filter = FilterOf(["docs/build", "src/*/generated"]);
+		PathGlobFilter filter = FilterOf(["docs/build", "src/*/generated"]);
 
 		Assert.IsTrue(filter.ExcludesPath("docs/build"));
 		Assert.IsTrue(filter.ExcludesPath("docs/build/a.html"));
@@ -57,7 +69,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void ExcludesPath_ATrailingSlashAlone_StaysAnyDepth()
 	{
-		FileFilter filter = FilterOf(["bin/"]);
+		PathGlobFilter filter = FilterOf(["bin/"]);
 
 		Assert.IsTrue(filter.ExcludesPath("bin/a.dll"));
 		Assert.IsTrue(filter.ExcludesPath("src/bin"));
@@ -68,7 +80,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void Excludes_ALeadingSlash_ComparesThePathOfTheEntry()
 	{
-		FileFilter filter = FilterOf(["/bin"]);
+		PathGlobFilter filter = FilterOf(["/bin"]);
 
 		Assert.IsTrue(filter.Excludes("bin", "bin"));
 		Assert.IsFalse(filter.Excludes("bin", "src/bin"));
@@ -77,7 +89,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void ExcludesPath_ALeadingAnyDepthMark_IsTheSameAsTheGlobWithoutIt()
 	{
-		FileFilter filter = FilterOf(["**/obj", "**/**/.git/"]);
+		PathGlobFilter filter = FilterOf(["**/obj", "**/**/.git/"]);
 
 		Assert.IsTrue(filter.ExcludesPath("obj/a.cs"));
 		Assert.IsTrue(filter.ExcludesPath("src/obj/a.cs"));
@@ -118,7 +130,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void ExcludesPath_AStarInAPathGlob_StaysInsideOneSegment()
 	{
-		FileFilter filter = FilterOf(["src/*/generated"]);
+		PathGlobFilter filter = FilterOf(["src/*/generated"]);
 
 		Assert.IsTrue(filter.ExcludesPath("src/app/generated/a.cs"));
 		Assert.IsFalse(filter.ExcludesPath("src/app/deep/generated/a.cs"));
@@ -139,7 +151,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void Excludes_ChecksOnlyTheEntryItself()
 	{
-		FileFilter filter = FilterOf(["bin"]);
+		PathGlobFilter filter = FilterOf(["bin"]);
 
 		Assert.IsTrue(filter.Excludes("bin", "src/bin"));
 		Assert.IsFalse(filter.Excludes("a.dll", "src/bin/a.dll"));
@@ -148,7 +160,7 @@ public sealed class FileFilterTests
 	[TestMethod]
 	public void Constructor_BlankAndSlashOnlyGlobs_AreIgnored()
 	{
-		FileFilter filter = FilterOf(["  ", "/", " \\ "]);
+		PathGlobFilter filter = FilterOf(["  ", "/", " \\ "]);
 		Assert.IsFalse(filter.ExcludesPath("a/b.cs"));
 	}
 }

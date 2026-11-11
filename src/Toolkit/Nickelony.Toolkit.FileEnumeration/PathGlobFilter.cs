@@ -1,9 +1,9 @@
 using System.IO.Enumeration;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.Toolkit.QuickPick.Files;
+namespace Nickelony.Toolkit.FileEnumeration;
 
-/// <summary>Decides which files and folders below a root folder stay out of the file list, by the globs of the options.</summary>
+/// <summary>Decides which files and folders below a root folder a walk leaves out, by a list of path globs.</summary>
 /// <remarks>
 /// <para>
 /// A glob without a slash is matched against the name of an entry at any depth, and a trailing slash alone does not change that. A glob with a slash
@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// The filter is immutable, so any thread can call it.
 /// </para>
 /// </remarks>
-internal sealed class FileFilter
+public sealed class PathGlobFilter
 {
 	private const string AnyDepthSegment = "**";
 
@@ -23,10 +23,13 @@ internal sealed class FileFilter
 	private readonly string[][] _pathGlobs;
 	private readonly bool _ignoreCase;
 
-	/// <param name="globs">The globs of the options.</param>
+	/// <param name="globs">The globs to exclude, in the grammar the type describes.</param>
 	/// <param name="pathComparison">The comparison that decides whether casing matters.</param>
-	internal FileFilter(IReadOnlyList<string> globs, LocalPathComparisonPolicy pathComparison)
+	/// <exception cref="ArgumentNullException"><paramref name="globs"/> is <see langword="null"/>.</exception>
+	public PathGlobFilter(IReadOnlyList<string> globs, LocalPathComparisonPolicy pathComparison)
 	{
+		ArgumentNullException.ThrowIfNull(globs);
+
 		List<string> names = [];
 		List<string[]> paths = [];
 
@@ -54,13 +57,16 @@ internal sealed class FileFilter
 	}
 
 	/// <summary>The comparison that decides whether casing matters, which a walk also uses to place a folder below its root.</summary>
-	internal LocalPathComparisonPolicy PathComparison { get; }
+	public LocalPathComparisonPolicy PathComparison { get; }
 
 	/// <summary>Tells whether one file or folder is excluded, without looking at the folders above it.</summary>
 	/// <param name="name">The name of the entry.</param>
 	/// <param name="relativePath">The path of the entry below the root, written with slashes.</param>
-	internal bool Excludes(string name, string relativePath)
+	public bool Excludes(string name, string relativePath)
 	{
+		ArgumentNullException.ThrowIfNull(name);
+		ArgumentNullException.ThrowIfNull(relativePath);
+
 		foreach (string glob in _nameGlobs)
 		{
 			if (FileSystemName.MatchesSimpleExpression(glob, name, _ignoreCase))
@@ -78,8 +84,10 @@ internal sealed class FileFilter
 
 	/// <summary>Tells whether a path is excluded itself or lies below an excluded folder.</summary>
 	/// <param name="relativePath">The path below the root, written with slashes.</param>
-	internal bool ExcludesPath(string relativePath)
+	public bool ExcludesPath(string relativePath)
 	{
+		ArgumentNullException.ThrowIfNull(relativePath);
+
 		if (_nameGlobs.Length == 0 && _pathGlobs.Length == 0)
 			return false;
 

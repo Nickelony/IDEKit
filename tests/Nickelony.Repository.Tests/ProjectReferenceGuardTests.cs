@@ -45,7 +45,7 @@ public sealed class ProjectReferenceGuardTests
 		("CodeKit.Markdown", ["CodeKit.Text", "CodeKit.Editor"]),
 		("CodeKit.TextMate", ["CodeKit.Editor"]),
 		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
-		("Toolkit.QuickPick.Files", ["Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("Toolkit.QuickPick.Files", ["Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
 
 		(
@@ -57,6 +57,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.Subprocess.Windows", []),
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
+		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths"]),
 

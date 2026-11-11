@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
@@ -37,7 +38,7 @@ internal sealed class FileListTestHost : IDisposable
 	public List<Exception> Faults { get; } = [];
 
 	/// <summary>Enumerates the files below a folder; defaults to the real walk, and a test wraps it to count or hold the walk.</summary>
-	public FileEnumerator Enumerator { get; set; } = FileWalker.List;
+	public FileEnumerator Enumerator { get; set; } = FileTreeWalker.List;
 
 	/// <summary>Gets the full path of a path below the folder, written with slashes.</summary>
 	public string PathOf(string relativePath) => System.IO.Path.GetFullPath(System.IO.Path.Combine(Root, relativePath));
@@ -63,7 +64,7 @@ internal sealed class FileListTestHost : IDisposable
 	{
 		var tracker = new FileListTracker(
 			rootPaths: roots ?? [Root],
-			filter: new FileFilter(excludeGlobs ?? [], Comparison),
+			filter: new PathGlobFilter(excludeGlobs ?? [], Comparison),
 			maxFileCount,
 			createWatcher: Watchers.Factory,
 			enumerate: (directory, root, filter, cancellationToken) => Enumerator(directory, root, filter, cancellationToken),

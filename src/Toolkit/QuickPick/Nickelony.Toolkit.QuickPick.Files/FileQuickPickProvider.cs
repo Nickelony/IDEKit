@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
@@ -177,7 +178,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	{
 		return new FileListTracker(
 			rootPaths,
-			filter: new FileFilter(options.ExcludeGlobs, pathComparison),
+			filter: new PathGlobFilter(options.ExcludeGlobs, pathComparison),
 			maxFileCount: options.MaxFileCount,
 
 			createWatcher: (root, dispatchAsync, onWatcherFailed) =>
@@ -189,7 +190,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 					pathComparison
 				),
 
-			enumerate: FileWalker.List,
+			enumerate: FileTreeWalker.List,
 			pathComparison,
 			fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1),
 			timeProvider: TimeProvider.System,

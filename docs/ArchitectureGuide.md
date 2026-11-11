@@ -335,6 +335,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
   and `Nickelony.Toolkit.AsyncCoordination.Avalonia`. The editor bindings that need a dispatcher reference them, and a
   host with no code editor takes them alone, so the adapter exists once.
+- The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
+  `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`). The quick-open file list walks with
+  it, and a host that scans a folder for another job takes the package alone.
 - The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process, is in
   `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`), over the Windows job
   object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract. The language-server
