@@ -524,20 +524,6 @@ that the target encoding cannot hold, because the documented failure order puts 
 destination first. Encoding the content ahead of the captures saves no hash and spends an encode in the cases the
 captures reject, so only cheaper captures shorten that path.
 
-### WS-49 - Commit the unattached documents an apply changed
-**P3 · feature**
-
-An edit that `WorkspaceEditApplier` applies to a document no view shows leaves the change in the store and nowhere a user
-sees it, so every host saves those documents itself, as the sample's `SampleDocuments.ApplyEditAsync` does. Add an
-init-only option of `WorkspaceEditApplierOptions`, off by default, that commits each unattached document the apply changed,
-and an init-only property of `WorkspaceEditApplyResult`, which gains no positional parameter, that lists the documents it
-committed, apart from the ones it changed. A committed document
-is clean, so the host releases it through `IDocumentViewCoordinator.ReleaseAsync`, which takes the identity in the
-snapshot that the list carries.
-
-Done when the option commits only the unattached documents the apply changed, the result names them, a failed commit is
-reported without undoing the other replacements, and each case has a test.
-
 ### WS-60 - Run the file-link tests of the document store and the atomic writer
 **P3 · test**
 
@@ -564,17 +550,6 @@ the typing path asks it for each change. Measure the cost on a large document, a
 lengths first, if it shows.
 
 Done when a measurement on a large document decides whether the check needs a dirty flag.
-
-### WS-66 - A helper that connects a file-change batch to the reload coordinator
-**P3 · feature**
-
-The reload coordinator of `Nickelony.CodeKit.Documents` takes paths and no batch, so every host that watches files writes
-the same loop from a `FileChangeBatch` to the coordinator, as `docs/FileWatchingGuide.md` shows. Add an optional helper in
-a package that references both, and decide which, that takes the batch and the coordinator and reloads each changed path.
-Additive: the coordinator keeps its members.
-
-Done when a test drives a batch through the helper into a coordinator over an in-memory file system, and the sample uses it
-in place of its own loop.
 
 ### WS-67 - Walk the cloud placeholders of a synced folder
 **P3 · platform**

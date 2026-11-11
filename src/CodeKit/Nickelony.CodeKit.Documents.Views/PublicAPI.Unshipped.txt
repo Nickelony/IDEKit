@@ -397,3 +397,9 @@ abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsReadOnly.get -
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsReadOnly.set -> void
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReadText() -> string!
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReplaceText(string! text) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.CommitsUnattachedDocuments.get -> bool
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.CommitsUnattachedDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.CommittedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.CommittedDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.FailedCommits.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.DocumentCommitResult!>!
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.FailedCommits.init -> void

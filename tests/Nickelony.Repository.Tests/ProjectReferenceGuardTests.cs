@@ -44,7 +44,7 @@ public sealed class ProjectReferenceGuardTests
 
 		("CodeKit.Markdown", ["CodeKit.Text", "CodeKit.Editor"]),
 		("CodeKit.TextMate", ["CodeKit.Editor"]),
-		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
+		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
 		("Toolkit.QuickPick.Files", ["Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
 

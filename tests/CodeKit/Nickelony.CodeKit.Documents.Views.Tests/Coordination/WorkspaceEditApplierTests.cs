@@ -828,6 +828,83 @@ public sealed class WorkspaceEditApplierTests
 		);
 	}
 
+	[TestMethod]
+	public async Task ApplyAsync_CommittingUnattachedDocuments_WritesOnlyTheChangedDocumentsThatNoViewShows()
+	{
+		await using var host = new TestHost();
+		TextView shown = await host.AttachAsync(host.First, "shown");
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+		);
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(2, result.Replacement!.ChangedDocumentUris.Count);
+
+		// The document a view shows keeps its change unsaved, and the other one reached its file.
+		Assert.AreEqual("local renamed = 1\nprint(renamed)", shown.Text);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual("return renamed", File.ReadAllText(host.Second));
+
+		DocumentSnapshot committed = result.CommittedDocuments.Single();
+
+		Assert.AreEqual(host.Second, committed.DocumentUri.LocalPath);
+		Assert.IsFalse(committed.IsDirty);
+		Assert.IsEmpty(result.FailedCommits);
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ByDefault_CommitsNothingAndListsNoCommittedDocument()
+	{
+		await using var host = new TestHost();
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.IsEmpty(result.CommittedDocuments);
+		Assert.IsEmpty(result.FailedCommits);
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ACommitThatFails_IsReportedWithoutUndoingTheOtherReplacements()
+	{
+		await using var host = new TestHost();
+
+		File.SetAttributes(host.Second, FileAttributes.ReadOnly);
+
+		try
+		{
+			var applier = new WorkspaceEditApplier(
+				host.Coordinator,
+				new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+			);
+
+			WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+			Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+
+			// Both replacements stay in the store, the first document reached its file, and the second is reported with its failure.
+			Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
+			Assert.AreEqual("return renamed", host.ContentOf(host.Second));
+			Assert.AreEqual("local renamed = 1\nprint(renamed)", File.ReadAllText(host.First));
+			Assert.AreEqual(host.First, result.CommittedDocuments.Single().DocumentUri.LocalPath);
+
+			DocumentCommitResult failed = result.FailedCommits[TestDocumentUris.Of(host.Second)];
+
+			Assert.AreNotEqual(DocumentCommitOutcome.Committed, failed.Outcome);
+			Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+		}
+		finally
+		{
+			File.SetAttributes(host.Second, FileAttributes.Normal);
+		}
+	}
+
 	// Two Lua files and a coordinator whose dispatcher runs each action inline on the calling thread.
 	private sealed class TestHost : IAsyncDisposable
 	{

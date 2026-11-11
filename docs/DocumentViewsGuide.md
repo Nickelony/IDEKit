@@ -632,6 +632,13 @@ reached or the views blocked to its view synchronization, so a host sees a view 
 Either way an earlier document keeps its confirmed change. The [change-set applier](DocumentStoreGuide.md#the-document-change-set-applier)
 owns the replacement rules, from version chaining to cancellation.
 
+A replaced document that no view shows has its change in the store and nowhere a user sees it. The option
+`CommitsUnattachedDocuments`, off by default, makes the apply commit each such document after its replacement, so the change
+reaches the file. The result lists the committed documents as `CommittedDocuments`, each as the clean snapshot the commit left,
+which the host releases through `ReleaseAsync` with the identity in the snapshot, and it reports a commit that did not write its file
+in `FailedCommits`, keyed by document. A failed commit leaves its document changed and unsaved, and it undoes no replacement and no
+other commit. A document that a view shows is never committed, because the person who sees it decides whether to save.
+
 A canceled token never throws. A cancellation before the plan returns a plan with no target and no issue and a
 `Canceled` replacement result, so the host reads the same outcome as after the first replacement, and no document
 changed. From the first replacement on, a cancellation, a stop or a dispatcher that rejects a replacement ends the

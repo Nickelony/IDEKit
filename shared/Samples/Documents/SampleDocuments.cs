@@ -56,7 +56,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		// An edit that names a missing file is an issue, so a save never brings the file into existence.
 		_edits = new WorkspaceEditApplier(
 			_coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false } }
+			new WorkspaceEditApplierOptions { OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false }, CommitsUnattachedDocuments = true }
 		);
 
 		_runOnUiThread = runOnUiThread;
@@ -374,8 +374,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <returns>The number of documents the edit changed.</returns>
 	/// <exception cref="InvalidOperationException">The edit cannot be applied as asked, or the store refused a replacement.</exception>
 	/// <remarks>
-	/// The applier opens a document that no view shows, and the sample saves
-	/// each one the edit changed, so the edit does not leave a change nobody can see, and then releases it, so the store does not keep its text.
+	/// The applier opens a document that no view shows and commits
+	/// each one the edit changed, so the edit does not leave a change nobody can see, and the sample then releases it, so the store does not keep its text.
 	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue, such as an invalid range or a view
 	/// that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it.
 	/// </remarks>
@@ -390,14 +390,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			throw new InvalidOperationException($"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(PathOf(issue.DocumentUri))}.");
 		}
 
-		foreach (DocumentUri changed in replaced.ChangedDocumentUris.Where(changed => _coordinator.GetAttachedViews(changed).Count == 0))
-		{
-			string path = PathOf(changed);
-
-			// A document whose save failed keeps its text, so the release happens only after a write.
-			if (await SaveAsync(path) is not null)
-				await ReleaseAsync(path);
-		}
+		// A committed document is clean, so the store need not keep it; a document whose commit failed keeps its text.
+		foreach (DocumentSnapshot committed in applied.CommittedDocuments)
+			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(committed.Identity));
 
 		if (replaced.Outcome != DocumentReplacementOutcome.Completed)
 		{

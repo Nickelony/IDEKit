@@ -313,7 +313,7 @@ CodeKit packages:
   CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   CodeKit.Markdown                      -> CodeKit.Text, CodeKit.Editor, Markdig, Logging
   CodeKit.TextMate                      -> CodeKit.Editor, Logging
-  CodeKit.Documents                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.LocalPaths, Toolkit.TextFiles
+  CodeKit.Documents                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.FileWatching, Toolkit.LocalPaths, Toolkit.TextFiles
   CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):

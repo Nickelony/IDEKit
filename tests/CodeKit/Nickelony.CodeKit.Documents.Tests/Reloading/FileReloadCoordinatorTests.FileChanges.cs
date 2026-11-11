@@ -1,0 +1,54 @@
+using Nickelony.CodeKit.Documents.Reloading;
+using Nickelony.Toolkit.FileWatching;
+
+namespace Nickelony.CodeKit.Documents.Tests;
+
+public sealed partial class FileReloadCoordinatorTests
+{
+	[TestMethod]
+	public async Task ReloadFileChangesAsync_ABatchOfCreatedChangedAndDeletedFiles_ReloadsTheCreatedAndChangedOnes()
+	{
+		var reloadedPaths = new List<string>();
+
+		FileReloadCoordinator<string> coordinator = CreateCoordinator(
+			CreateHooks(filePath =>
+			{
+				reloadedPaths.Add(filePath);
+				return CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded);
+			})
+		);
+
+		var batch = new FileChangeBatch([
+			new FileChange(Script("created.txt"), FileChangeKind.Created),
+			new FileChange(Script("changed.txt"), FileChangeKind.Changed),
+			new FileChange(Script("deleted.txt"), FileChangeKind.Deleted),
+		]);
+
+		await coordinator.ReloadFileChangesAsync(batch, TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual([Script("created.txt"), Script("changed.txt")], [.. reloadedPaths]);
+	}
+
+	[TestMethod]
+	public void QueueFileChanges_ABatch_QueuesWithoutStartingAPassAndCountsTheQueuedPaths()
+	{
+		FileReloadCoordinator<string> coordinator = CreateCoordinator(CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded)));
+
+		int queued = coordinator.QueueFileChanges(
+			new FileChangeBatch([new FileChange(Script("a.txt"), FileChangeKind.Changed), new FileChange(Script("b.txt"), FileChangeKind.Deleted)])
+		);
+
+		Assert.AreEqual(1, queued);
+		Assert.AreEqual(1, coordinator.PendingFileCount);
+		Assert.IsFalse(coordinator.IsRunning);
+	}
+
+	[TestMethod]
+	public void QueueFileChanges_ANullArgument_Throws()
+	{
+		FileReloadCoordinator<string> coordinator = CreateCoordinator(CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded)));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => coordinator.QueueFileChanges(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileReloadCoordinatorExtensions.QueueFileChanges<string>(null!, new FileChangeBatch([])));
+	}
+}

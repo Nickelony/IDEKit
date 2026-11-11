@@ -20,6 +20,7 @@ public sealed class WorkspaceEditApplier
 	private readonly DocumentOpenOptions? _openOptions;
 	private readonly bool _checksDocumentVersions;
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
+	private readonly bool _commitsUnattachedDocuments;
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
 	/// <param name="options">
@@ -37,6 +38,7 @@ public sealed class WorkspaceEditApplier
 		_openOptions = options.OpenOptions;
 		_checksDocumentVersions = options.ChecksDocumentVersions;
 		_replacementOptions = options.Replacement;
+		_commitsUnattachedDocuments = options.CommitsUnattachedDocuments;
 	}
 
 	/// <summary>Applies the edit when every document it names can be changed as asked.</summary>
@@ -145,7 +147,42 @@ public sealed class WorkspaceEditApplier
 
 		DocumentReplacementResult replacement = await applier.ApplyAsync(plan.Targets, replacements.Token).ConfigureAwait(false);
 
-		return new WorkspaceEditApplyResult(plan, replacement, viewSynchronization);
+		WorkspaceEditApplyResult applied = new(plan, replacement, viewSynchronization);
+
+		return _commitsUnattachedDocuments ? await CommitUnattachedDocumentsAsync(applied, replacement, documents, cancellationToken).ConfigureAwait(false) : applied;
+	}
+
+	// Each changed document that no view shows is committed on its own, and a failed commit is reported without touching the others: the
+	// replacement already reached the store, and a document that a view shows is left for the person who sees it to save.
+	private async Task<WorkspaceEditApplyResult> CommitUnattachedDocumentsAsync(
+		WorkspaceEditApplyResult applied,
+		DocumentReplacementResult replacement,
+		IDocumentReader documents,
+		CancellationToken cancellationToken
+	)
+	{
+		if (cancellationToken.IsCancellationRequested)
+			return applied;
+
+		List<DocumentSnapshot> committed = [];
+		Dictionary<DocumentUri, DocumentCommitResult> failed = new(documents.Options.DocumentIdentity.Comparer);
+
+		foreach (DocumentUri changed in replacement.ChangedDocumentUris)
+		{
+			if (_coordinator.GetAttachedViews(changed).Count > 0 || !documents.TryGetSnapshot(changed, out DocumentSnapshot? current))
+				continue;
+
+			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> result = await _coordinator
+				.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+				.ConfigureAwait(false);
+
+			if (result.StoreResult is { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written })
+				committed.Add(written);
+			else if (result.StoreResult is { } rejected)
+				failed[changed] = rejected;
+		}
+
+		return applied with { CommittedDocuments = committed, FailedCommits = failed };
 	}
 
 	// A cancellation before the plan reports what a cancellation before the first replacement does: a canceled replacement result, here with no

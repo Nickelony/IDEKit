@@ -282,8 +282,8 @@ changes that reconcile them.
 
 ## Reloading changed files
 
-A host that reloads documents queues the created and the changed files of a `FileChangeBatch` on a
-`FileReloadCoordinator<TDecision>` of `Nickelony.CodeKit.Documents`, and skips the entries of kind `Deleted`. The dispatch
+A host that reloads documents passes a `FileChangeBatch` to `QueueFileChanges` of `Nickelony.CodeKit.Documents`, which queues the
+created and the changed files on a `FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`. The dispatch
 queues the paths and starts a pass without awaiting it: a conflict prompt would stall the watcher, and an exception
 from the pass would count as a failed dispatch, which the watcher retries and then drops with its batch.
 
@@ -306,7 +306,7 @@ var supervisor = new FileWatchSupervisor(
         ReportFailure = failure => ShowStatus($"{failure.Code}: changes on disk are not reloaded."),
         DispatchAsync = (owner, batch, _) =>
         {
-            reloads.QueueFiles(batch.Entries.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath));
+            reloads.QueueFileChanges(batch);
             _ = reloads.ProcessQueuedFilesAsync(lifetime);
             owner.ApplyTrackedChanges(batch.Entries);
 

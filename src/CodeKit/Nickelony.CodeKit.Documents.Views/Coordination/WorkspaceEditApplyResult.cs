@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -20,4 +21,23 @@ public sealed record WorkspaceEditApplyResult(
 	WorkspaceEditPlan Plan,
 	DocumentReplacementResult? Replacement,
 	IReadOnlyDictionary<DocumentUri, DocumentViewSynchronizationResult> ViewSynchronization
-);
+)
+{
+	/// <summary>
+	/// The documents that <see cref="WorkspaceEditApplierOptions.CommitsUnattachedDocuments"/> committed, in the order of their replacement,
+	/// each as the snapshot the commit left; empty when the option is off or no document was committed.
+	/// </summary>
+	/// <remarks>
+	/// These are the changed documents that no view showed, apart from <see cref="Replacement"/>, which lists every document the apply changed.
+	/// A committed document is clean, so the host releases it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/> with the identity
+	/// in its snapshot.
+	/// </remarks>
+	public IReadOnlyList<DocumentSnapshot> CommittedDocuments { get; init; } = [];
+
+	/// <summary>The commits that did not write their file, keyed by document URI; empty when the option is off or every commit succeeded.</summary>
+	/// <remarks>
+	/// A failed commit leaves its replacement in the store, so the document stays changed and unsaved, and it does not undo the replacement
+	/// or the commit of any other document.
+	/// </remarks>
+	public IReadOnlyDictionary<DocumentUri, DocumentCommitResult> FailedCommits { get; init; } = new Dictionary<DocumentUri, DocumentCommitResult>();
+}

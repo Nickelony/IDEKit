@@ -37,6 +37,17 @@ public sealed record WorkspaceEditApplierOptions
 	/// </remarks>
 	public DocumentOpenOptions? OpenOptions { get; init; }
 
+	/// <summary>
+	/// Whether the apply commits each document that no view shows and that the replacement changed, so the change reaches the file;
+	/// <see langword="false"/> by default, which leaves such a document changed in the store and unsaved.
+	/// </summary>
+	/// <remarks>
+	/// A document that a view shows keeps its change unsaved, because the person who sees it decides whether to save.
+	/// The result names the documents that were committed and the commits that failed, and a committed document is clean, so the host releases
+	/// it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>.
+	/// </remarks>
+	public bool CommitsUnattachedDocuments { get; init; }
+
 	/// <summary>The choices of the replacement, such as whether it continues past a document that is not replaced.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DocumentReplacementApplierOptions Replacement
