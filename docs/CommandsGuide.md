@@ -74,7 +74,7 @@ Every surface builds a `CommandRunRequest` and gives it to the runner:
 | Key, menu, palette | The id of a preset: `rooms.rotateClockwise`. |
 | Agent | The id `rooms.rotate` and the arguments as a JSON object. |
 | Text | The id, a space and the arguments on one line: `rooms.rotate {"rooms":[12,13],"quarterTurns":-1}`. |
-| Script | A script host, such as a Lua one, can build the same request from a table. The package ships no script binding. |
+| Script | A script host, such as a Lua one, can build the same request from a table. The package ships no script binding, and the [script tool](#batch-commands-with-a-script) of the agent bridge builds the request from a Lua table. |
 
 ```csharp
 using System.Text.Json;
@@ -771,6 +771,36 @@ The callback runs on a bridge thread, so a host that shows a dialog marshals to 
 `ClientName` as the claim of the client and never as proof of who asks: the client chooses it, and the bridge only cuts
 it to one short line.
 
+### Add a tool
+
+`CommandMcpServerOptions.ExtraTools` takes `CommandMcpToolDescriptor` values: a name, a description and an input schema
+that an agent reads, and a handler. The bridge lists them after its own tools, and a bridge without one lists the tools
+it always listed. The handler receives a `CommandMcpToolRequest` with the arguments of the call, the commands the agent
+can reach (`GetCommands`), and `RunCommandAsync`, which runs a command through the policy of `run_command`: the rule that
+exposes it, the refusal of interactive commands and presets, the approval of the person, and the turn of the actions. The
+answer is a `CommandMcpToolResult`, which carries text and an error flag. The attachments of a run do not reach the handler.
+
+### Batch commands with a script
+
+An agent that needs forty commands makes forty calls, each of which costs a round trip and some context.
+`Nickelony.Toolkit.Commands.Mcp.Lua` adds a `run_script` tool that takes a Lua script instead:
+
+```csharp
+new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()] }
+```
+
+The script sees the table `commands`, which holds a function for each command the agent can reach, keyed by its id:
+`commands["rooms.list"]({ level = 1 })` returns the answer as a Lua value, and a failure raises an error that starts with
+its outcome and that `pcall` catches. The script returns its result with `return`, and the tool sends it as JSON. A table
+with only the keys 1 to n is a JSON array, any other table is an object, and an empty table is an empty object.
+
+- **Each call is a run.** It raises `CommandRunner.Ran`, asks the approval of the person, and waits for its turn among
+  the actions, so a script cannot do what `run_command` could not.
+- **The interpreter is sandboxed.** It opens the basic, string, table, math and bit libraries and removes `print`,
+  `dofile`, `loadfile` and `require`.
+- **A script is bounded.** `LuaScriptToolOptions.Timeout` and `MaxCommandCount` cap its time and its commands, and the
+  tool cancels the commands in flight when the time ends.
+
 ### Connecting an agent
 
 An agent starts an MCP server as a process and speaks to it over standard input and output, and a running desktop
@@ -843,7 +873,7 @@ of the samples does, and take an optional version so an edit fails when the docu
   repository guard keeps it, as the [architecture guide](ArchitectureGuide.md#families) lists. Agents and scripts have
   no keyboard, and a host may run commands of its own. The
   [key bindings guide](KeyBindingsGuide.md#connecting-to-the-commands) shows the one line that connects them.
-- The package ships no agent bridge, no script binding and no undo history. The dispatcher and the undo factory of
+- The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo factory of
   `CommandRunnerOptions` are the seams where the host supplies the thread and the history, and
   [`Nickelony.Toolkit.Commands.Mcp`](#the-agent-bridge) is the agent bridge.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the

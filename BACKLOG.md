@@ -1410,21 +1410,6 @@ AGENT-2), in both bindings. The panel, the agent connection and the conversation
 Done when appending 2,000 chunks to a transcript renders only the open block again (measured), the code-block hooks
 fire in both bindings, and the sample shows a scripted transcript.
 
-### AGENT-7 - Lua over the command catalog
-**P3 · feature**
-
-Generate Lua bindings for the commands of a catalog, and offer a `run_script` tool so an agent can batch edits in one
-call. It changes no command: a script runs each command through the runner. Tomb Editor has no Lua runtime in any
-project file today, so the tool lives in a separate package and not in `Nickelony.Toolkit.Commands.Mcp`, which takes
-no Lua dependency and no flag for it.
-
-The package plugs into an extra-tool seam of `CommandMcpServerOptions`: an
-init-only list of tools that a host adds to the bridge, each with its definition and its handler. The seam is
-generic, so any other extra tool uses it too.
-
-Done when a test runs a script that calls two commands of a catalog through the runner and returns the answer of the
-second, and each of the two calls raises `Ran`, and a bridge without an extra tool lists the tools it listed before.
-
 ## Ideas for 2.0
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf

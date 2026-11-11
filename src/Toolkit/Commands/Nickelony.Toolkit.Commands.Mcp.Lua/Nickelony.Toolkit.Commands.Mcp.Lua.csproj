@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>A run_script tool for the agent bridge of Nickelony.Toolkit.Commands.Mcp: an agent batches many commands of the application in one call with a sandboxed Lua script, and each command runs through the runner and the policy of the bridge.</Description>
+		<PackageTags>mcp;model-context-protocol;agents;commands;lua;scripting;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<!-- The bridge package needs a newer logging abstraction than the central pin of that package holds, so each project that references it turns transitive pinning off. -->
+		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="LuaCSharp" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Commands.Mcp.Lua.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.Commands.Mcp\Nickelony.Toolkit.Commands.Mcp.csproj" />
+	</ItemGroup>
+</Project>

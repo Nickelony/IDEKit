@@ -54,6 +54,7 @@ public sealed class FolderCycleGuardTests
 		("Nickelony.Lsp.Lua", "The language package holds its source at the package root."),
 		("Nickelony.Toolkit.Commands", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.Commands.Mcp", "The package holds its source at the package root."),
+		("Nickelony.Toolkit.Commands.Mcp.Lua", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.Commands.Surface", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.Commands.Surface.Wpf", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.Commands.Surface.Avalonia", "The adapter holds its source at the package root."),

@@ -70,7 +70,7 @@ internal sealed class CommandMcpSession(
 
 			Handlers = new McpServerHandlers
 			{
-				ListToolsHandler = (_, _) => ValueTask.FromResult(CommandMcpToolSet.ListTools()),
+				ListToolsHandler = (_, _) => ValueTask.FromResult(tools.ListTools()),
 
 				CallToolHandler = async (context, requestToken) =>
 				{

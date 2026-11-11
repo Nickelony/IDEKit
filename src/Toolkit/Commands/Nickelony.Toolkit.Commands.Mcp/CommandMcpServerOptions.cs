@@ -17,6 +17,8 @@ public sealed record CommandMcpServerOptions
 
 	private int? _maxAttachmentBytes = DefaultMaxAttachmentBytes;
 
+	private IReadOnlyList<CommandMcpToolDescriptor> _extraTools = [];
+
 	private TimeSpan _approvalTimeout = s_defaultApprovalTimeout;
 	private TimeSpan _shutdownGrace = s_defaultShutdownGrace;
 
@@ -31,6 +33,34 @@ public sealed record CommandMcpServerOptions
 	/// The server appends it to its own instructions about the tools, which every agent receives when it connects.
 	/// </remarks>
 	public string? Instructions { get; init; }
+
+	/// <summary>The tools that the host adds to the bridge beside the built-in ones; empty by default.</summary>
+	/// <exception cref="ArgumentNullException">The assigned list, or an entry of it, is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">Two entries share a name, or an entry takes the name of a built-in tool.</exception>
+	/// <remarks>
+	/// Each tool is listed to every agent after the built-in tools, and its handler receives a <see cref="CommandMcpToolRequest"/> that runs commands
+	/// through the policy of the bridge. A package such as a script runner plugs in here, so the bridge takes no dependency for it.
+	/// </remarks>
+	public IReadOnlyList<CommandMcpToolDescriptor> ExtraTools
+	{
+		get => _extraTools;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			HashSet<string> names = new(StringComparer.Ordinal);
+
+			foreach (CommandMcpToolDescriptor tool in value)
+			{
+				ArgumentNullException.ThrowIfNull(tool);
+
+				if (CommandMcpToolSet.IsBuiltInTool(tool.Name) || !names.Add(tool.Name))
+					throw new ArgumentException($"The tool name '{tool.Name}' is already taken.", nameof(value));
+			}
+
+			_extraTools = [.. value];
+		}
+	}
 
 	/// <summary>
 	/// Asks the host whether an agent may run a command, or <see langword="null"/> to run every command that the rule exposes without a question.

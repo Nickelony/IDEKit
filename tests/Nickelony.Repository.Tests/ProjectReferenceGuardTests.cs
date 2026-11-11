@@ -60,6 +60,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination", "Toolkit.Operations"]),
 		("Toolkit.Operations", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands", "Toolkit.UserPipes"]),
+		("Toolkit.Commands.Mcp.Lua", ["Toolkit.Commands", "Toolkit.Commands.Mcp"]),
 		("Toolkit.Commands.Surface", ["Toolkit.Commands"]),
 		("Toolkit.Commands.Surface.{Engine}", ["Toolkit.Commands.Surface"]),
 		("Toolkit.UserPipes", []),

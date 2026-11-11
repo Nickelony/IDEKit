@@ -354,6 +354,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The state of the long operations an application runs, with their progress and cancel requests, is in
   `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per run, and a
   host that shows progress for work of its own takes the package alone.
+- The Lua script tool of the agent bridge is in `Nickelony.Toolkit.Commands.Mcp.Lua`, which plugs into the extra-tool seam
+  of `Nickelony.Toolkit.Commands.Mcp` (`CommandMcpServerOptions.ExtraTools`). It is a package of its own because the
+  bridge takes no Lua dependency, and a host that wants no scripting takes no interpreter.
 - The per-user named pipe, whose name holds a tag of the user and whose server end admits the current user alone, is in
   `Nickelony.Toolkit.UserPipes` (`UserPipe`). The agent bridge of `Nickelony.Toolkit.Commands.Mcp` and the
   [single-instance gate](SingleInstanceGuide.md) of `Nickelony.Toolkit.SingleInstance` build their pipes with it, so the

@@ -33,6 +33,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Commands.Mcp.Lua: LuaScriptToolFactory",
+			"scenario: A host lets an agent batch many commands in one call by adding the script tool to the bridge (CommandsGuide)."
+		),
+
+		(
+			"Toolkit.Commands.Mcp.Lua: LuaScriptToolOptions",
+			"scenario: A host bounds the run time and the command count of the scripts an agent sends (CommandsGuide)."
+		),
+
+		(
 			"Toolkit.Commands.Mcp: AgentConnectedEventArgs",
 			"scenario: A host shows that an agent is attached to the bridge and reads the number of its session (CommandsGuide)."
 		),

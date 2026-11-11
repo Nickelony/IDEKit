@@ -39,6 +39,8 @@
 		<PackageVersion Include="Markdig" Version="[1.4.0,2.0.0)" />
 		<!-- StreamJsonRpc brings MessagePack transitively; the pin holds a release that fixes GHSA-qhrr-8q5h-9q3h. -->
 		<PackageVersion Include="MessagePack" Version="2.5.307" />
+		<!-- Only Nickelony.Toolkit.Commands.Mcp.Lua references it: a Lua interpreter written in C#, which needs no native library. -->
+		<PackageVersion Include="LuaCSharp" Version="0.5.8" />
 		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
 		<!--
 			Only Nickelony.Toolkit.Commands.Mcp references it. The package needs a newer logging abstraction than the pin above holds, so that

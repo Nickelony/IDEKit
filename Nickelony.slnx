@@ -61,6 +61,7 @@
 	<Folder Name="/src/Toolkit/Commands/">
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands/Nickelony.Toolkit.Commands.csproj" />
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/Nickelony.Toolkit.Commands.Mcp.csproj" />
+		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Lua/Nickelony.Toolkit.Commands.Mcp.Lua.csproj" />
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Avalonia/Nickelony.Toolkit.Commands.Surface.Avalonia.csproj" />
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Wpf/Nickelony.Toolkit.Commands.Surface.Wpf.csproj" />
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface/Nickelony.Toolkit.Commands.Surface.csproj" />
@@ -171,6 +172,7 @@
 
 	<Folder Name="/tests/Toolkit/Commands/">
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests/Nickelony.Toolkit.Commands.Mcp.Tests.csproj" />
+		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Lua.Tests/Nickelony.Toolkit.Commands.Mcp.Lua.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Avalonia.Tests/Nickelony.Toolkit.Commands.Surface.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Tests/Nickelony.Toolkit.Commands.Surface.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Surface.Wpf.Tests/Nickelony.Toolkit.Commands.Surface.Wpf.Tests.csproj" />

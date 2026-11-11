@@ -1,0 +1,18 @@
+#nullable enable
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions
+override Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.ToString() -> string!
+static Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.operator !=(Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions? left, Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions? right) -> bool
+static Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.operator ==(Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions? left, Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions? right) -> bool
+override Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.Equals(object? obj) -> bool
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.Equals(Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions? other) -> bool
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions!
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.LuaScriptToolOptions() -> void
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolFactory
+static Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolFactory.ToolName.get -> string!
+static Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.Default.get -> Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions!
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.Timeout.init -> void
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.Timeout.get -> System.TimeSpan
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxCommandCount.get -> int
+Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions.MaxCommandCount.init -> void
+static Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolFactory.Create(Nickelony.Toolkit.Commands.Mcp.Lua.LuaScriptToolOptions? options = null) -> Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor!

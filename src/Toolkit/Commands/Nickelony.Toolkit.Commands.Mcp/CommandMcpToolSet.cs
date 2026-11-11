@@ -136,8 +136,29 @@ internal sealed class CommandMcpToolSet(
 		};
 	}
 
-	/// <summary>Lists the tools.</summary>
-	internal static ListToolsResult ListTools() => new() { Tools = CreateTools() };
+	/// <summary>Tells whether a name is the name of a built-in tool.</summary>
+	internal static bool IsBuiltInTool(string name) => name is ListCommandsName or DescribeCommandName or RunCommandName or QueryCommandName;
+
+	/// <summary>Lists the built-in tools, and then the tools that the host added.</summary>
+	internal ListToolsResult ListTools()
+	{
+		IList<Tool> tools = CreateTools();
+
+		foreach (CommandMcpToolDescriptor extra in options.ExtraTools)
+		{
+			tools.Add(
+				new Tool
+				{
+					Name = extra.Name,
+					Description = extra.Description,
+					InputSchema = extra.InputSchema,
+					Annotations = new ToolAnnotations { ReadOnlyHint = extra.IsReadOnly, OpenWorldHint = false },
+				}
+			);
+		}
+
+		return new ListToolsResult { Tools = tools };
+	}
 
 	/// <summary>Releases the turn of the actions, once no session can call a tool any more.</summary>
 	public void Dispose() => _actionGate.Dispose();
@@ -167,7 +188,7 @@ internal sealed class CommandMcpToolSet(
 				DescribeCommandName => DescribeCommand(arguments),
 				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: false, progress, cancellationToken).ConfigureAwait(false),
 				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, progress, cancellationToken).ConfigureAwait(false),
-				_ => throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams),
+				_ => await CallExtraToolAsync(request, arguments, approvals, clientName, cancellationToken).ConfigureAwait(false),
 			};
 		}
 		catch (Exception exception) when (exception is not (OperationCanceledException or McpProtocolException))
@@ -176,6 +197,54 @@ internal sealed class CommandMcpToolSet(
 			logger.LogError(exception, "The tool '{Tool}' of the agent bridge failed.", request.Name);
 			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.Failed), exception.Message);
 		}
+	}
+
+	// A tool the host added runs its handler, which reaches the commands through the same policy as run_command does.
+	private async ValueTask<CallToolResult> CallExtraToolAsync(
+		CallToolRequestParams request,
+		IDictionary<string, JsonElement> arguments,
+		CommandMcpApprovalGate approvals,
+		string clientName,
+		CancellationToken cancellationToken
+	)
+	{
+		CommandMcpToolDescriptor? tool = options.ExtraTools.FirstOrDefault(extra => string.Equals(extra.Name, request.Name, StringComparison.Ordinal));
+
+		if (tool is null)
+			throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams);
+
+		JsonElement argumentsObject = JsonSerializer.SerializeToElement(arguments);
+
+		var toolRequest = new CommandMcpToolRequest(
+			argumentsObject,
+			listCommands: () => [.. runner.Catalog.Descriptors.Where(IsOffered)],
+
+			runCommandAsync: async (id, commandArguments, token) =>
+			{
+				var nested = new Dictionary<string, JsonElement> { ["id"] = JsonSerializer.SerializeToElement(id) };
+
+				if (commandArguments is { } given)
+					nested["arguments"] = given;
+
+				CallToolResult result = await RunCommandAsync(
+						arguments: nested,
+						approvals,
+						clientName,
+						queriesOnly: false,
+						progress: null,
+						cancellationToken: token
+					)
+					.ConfigureAwait(false);
+
+				return new CommandMcpToolResult(string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text)), result.IsError == true);
+			}
+		);
+
+		CommandMcpToolResult answer = await tool.CallAsync(toolRequest, cancellationToken).ConfigureAwait(false);
+
+		return answer.IsError
+			? new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = answer.Text }] }
+			: CommandMcpToolResultFactory.CreateText(answer.Text);
 	}
 
 	private CallToolResult ListCommands(IDictionary<string, JsonElement> arguments)
