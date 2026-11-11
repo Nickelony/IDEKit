@@ -257,7 +257,8 @@ binding surface and a sample.
   follow of the saved text of a document view, which `DocumentTextViewBase` reports from its snapshots) and
   `a86c5802c` (EDITOR-13; the sample keeps its synchronous save, because a rename with a save in flight
   would store under the old name).
-- [ ] **4.17 (CORE-35, CORE-24)** The `.editorconfig` reader; a dedicated-thread dispatcher.
+- [x] **4.17 (CORE-35, CORE-24)** The `.editorconfig` reader; a dedicated-thread dispatcher. Status: `792a84339` (CORE-35, in
+  `Nickelony.Toolkit.TextFiles`, so an application with no editor takes it) and `bc4a3df05` (CORE-24).
 - [ ] **4.18** Phase gate and Opus review.
 
 ### Phase 5 - The IDE surfaces around the editor
