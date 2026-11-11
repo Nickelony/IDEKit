@@ -1,5 +1,13 @@
 ﻿#nullable enable
 Nickelony.Toolkit.Icons.ExecutableIconReader
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.<Clone>$() -> Nickelony.Toolkit.Icons.ExecutableIconWriteOptions!
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.Equals(Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? other) -> bool
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.ExecutableIconWriteOptions() -> void
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.FirstImageId.get -> int?
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.FirstImageId.init -> void
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.GroupId.get -> int?
+Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.GroupId.init -> void
 Nickelony.Toolkit.Icons.ExecutableIconWriter
 Nickelony.Toolkit.Icons.IcnsCodec
 Nickelony.Toolkit.Icons.IcnsDecodeResult
@@ -45,6 +53,9 @@ Nickelony.Toolkit.Icons.RasterImage.Pixels.get -> System.ReadOnlyMemory<byte>
 Nickelony.Toolkit.Icons.RasterImage.RasterImage(int width, int height, System.ReadOnlyMemory<byte> pixels) -> void
 Nickelony.Toolkit.Icons.RasterImage.Resize(int width, int height) -> Nickelony.Toolkit.Icons.RasterImage!
 Nickelony.Toolkit.Icons.RasterImage.Width.get -> int
+override Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.ToString() -> string!
 override Nickelony.Toolkit.Icons.IcnsDecodeResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Icons.IcnsDecodeResult.GetHashCode() -> int
 override Nickelony.Toolkit.Icons.IcnsDecodeResult.ToString() -> string!
@@ -53,8 +64,11 @@ override Nickelony.Toolkit.Icons.IconResizeResult.GetHashCode() -> int
 override Nickelony.Toolkit.Icons.IconResizeResult.ToString() -> string!
 static Nickelony.Toolkit.Icons.ExecutableIconReader.Read(System.ReadOnlySpan<byte> image) -> Nickelony.Toolkit.Icons.IconImageSet?
 static Nickelony.Toolkit.Icons.ExecutableIconReader.Read(string! path) -> Nickelony.Toolkit.Icons.IconImageSet?
-static Nickelony.Toolkit.Icons.ExecutableIconWriter.Replace(System.ReadOnlySpan<byte> image, Nickelony.Toolkit.Icons.IconImageSet! icon) -> byte[]!
-static Nickelony.Toolkit.Icons.ExecutableIconWriter.ReplaceAsync(string! path, Nickelony.Toolkit.Icons.IconImageSet! icon, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.Default.get -> Nickelony.Toolkit.Icons.ExecutableIconWriteOptions!
+static Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.operator !=(Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? left, Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? right) -> bool
+static Nickelony.Toolkit.Icons.ExecutableIconWriteOptions.operator ==(Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? left, Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? right) -> bool
+static Nickelony.Toolkit.Icons.ExecutableIconWriter.Replace(System.ReadOnlySpan<byte> image, Nickelony.Toolkit.Icons.IconImageSet! icon, Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? options = null) -> byte[]!
+static Nickelony.Toolkit.Icons.ExecutableIconWriter.ReplaceAsync(string! path, Nickelony.Toolkit.Icons.IconImageSet! icon, Nickelony.Toolkit.Icons.ExecutableIconWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Nickelony.Toolkit.Icons.IcnsCodec.Decode(System.ReadOnlySpan<byte> icnsBytes) -> Nickelony.Toolkit.Icons.IcnsDecodeResult!
 static Nickelony.Toolkit.Icons.IcnsCodec.Encode(Nickelony.Toolkit.Icons.IconImageSet! images) -> byte[]!
 static Nickelony.Toolkit.Icons.IcnsCodec.SupportedSizes.get -> System.Collections.Generic.IReadOnlyList<int>!

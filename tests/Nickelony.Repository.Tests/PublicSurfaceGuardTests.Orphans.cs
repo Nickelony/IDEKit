@@ -123,6 +123,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Icons: ExecutableIconWriteOptions",
+			"scenario: A build tool writes the icon of a launcher under the group id and image ids that its own tooling expects (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.Icons: RasterImage",
 			"scenario: A host reads the pixels of an icon image for its own imaging library, or scales one large image to the sizes a platform wants (ShellIntegrationGuide)."
 		),

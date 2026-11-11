@@ -205,7 +205,7 @@ public sealed class ExecutableIconWriterTests
 
 		try
 		{
-			await ExecutableIconWriter.ReplaceAsync(path, Icon(PeImageTestHelpers.Square(64, 5)), TestContext.CancellationToken);
+			await ExecutableIconWriter.ReplaceAsync(path, Icon(PeImageTestHelpers.Square(64, 5)), cancellationToken: TestContext.CancellationToken);
 
 			IconImageSet? read = ExecutableIconReader.Read(path);
 
@@ -223,6 +223,6 @@ public sealed class ExecutableIconWriterTests
 	public async Task ReplaceAsync_AMissingFile_ThrowsIOException()
 	{
 		string path = Path.Combine(Path.GetTempPath(), $"icons-{Guid.NewGuid():N}.exe");
-		await Assert.ThrowsAsync<FileNotFoundException>(() => ExecutableIconWriter.ReplaceAsync(path, SmallIcon(), TestContext.CancellationToken));
+		await Assert.ThrowsAsync<FileNotFoundException>(() => ExecutableIconWriter.ReplaceAsync(path, SmallIcon(), cancellationToken: TestContext.CancellationToken));
 	}
 }

@@ -166,11 +166,34 @@ internal static class PeImageTestHelpers
 	{
 		var tree = new ResourceDirectory();
 
-		IconResources.Replace(tree, icon);
+		IconResources.Replace(tree, icon, ExecutableIconWriteOptions.Default);
 		tree.GetOrAddDirectory(ResourceKey.ForId(16)).Replace(new ResourceEntry(ResourceKey.ForId(1), VersionLanguages()));
 
 		return tree;
 	}
+
+	/// <summary>Lists, for each group icon of the image, the id of its language and the ids of the icon resources its directory names.</summary>
+	internal static SortedDictionary<int, (int Language, int[] ImageIds)> Groups(byte[] image)
+	{
+		SortedDictionary<int, (int Language, int[] ImageIds)> groups = [];
+
+		ResourceDirectory? directory = PeImage.Open(image).ReadResources().FindDirectory(ResourceKey.ForId(14));
+
+		foreach (ResourceEntry group in directory?.Entries ?? [])
+		{
+			ResourceEntry language = group.Directory!.Entries[0];
+			byte[] data = language.Leaf!.Data;
+			int count = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(4));
+
+			groups[group.Key.Id] = (language.Key.Id, [.. Enumerable.Range(0, count).Select(i => (int)BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6 + (i * 14) + 12)))]);
+		}
+
+		return groups;
+	}
+
+	/// <summary>Lists the ids of the icon resources of the image.</summary>
+	internal static int[] IconIds(byte[] image) =>
+		[.. PeImage.Open(image).ReadResources().FindDirectory(ResourceKey.ForId(3))?.Entries.Select(entry => entry.Key.Id) ?? []];
 
 	internal static IconImage Square(int size, byte fill, int bitsPerPixel = 32) =>
 		new(width: size, height: size, bitsPerPixel, data: Enumerable.Repeat(fill, 40 + (size * 4)).ToArray());

@@ -110,7 +110,7 @@ public sealed class SystemExecutableIconTests
 
 			try
 			{
-				await ExecutableIconWriter.ReplaceAsync(copy, icon, TestContext.CancellationToken);
+				await ExecutableIconWriter.ReplaceAsync(copy, icon, cancellationToken: TestContext.CancellationToken);
 			}
 			catch (NotSupportedException)
 			{

@@ -107,6 +107,10 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 
 - **The application icon is the first group icon of the file.** The reader returns it, and a replacement changes it
   and leaves the other groups.
+- **`ExecutableIconWriteOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
+  group that has it, and `FirstImageId` numbers the images from there. The shell shows the group with the lowest
+  number, so a lower `GroupId` than the existing ones makes the new icon the application icon. An image id that
+  another group of the file uses throws `ArgumentException`.
 - **The writer rebuilds the resource section.** It keeps every other resource, such as the manifest and the version,
   and recomputes the checksum when the file had one.
 - **Every other section keeps its address.** The new resource section stays in place when it is the last section or

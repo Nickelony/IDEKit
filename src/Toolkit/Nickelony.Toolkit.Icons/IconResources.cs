@@ -49,23 +49,48 @@ internal static class IconResources
 		return images.Count == 0 ? null : new IconImageSet(images);
 	}
 
-	/// <summary>Replaces the images of the first group icon, or adds a group icon when the tree has none.</summary>
-	internal static void Replace(ResourceDirectory root, IconImageSet images)
+	/// <summary>Replaces the images of one group icon, or adds the group icon when the tree has none of that id.</summary>
+	/// <exception cref="ArgumentException">The image ids pass 65535 or belong to another group.</exception>
+	/// <remarks>
+	/// The group is the first one of the tree unless the options name an id. A new group takes the language of the first existing one, and a replaced
+	/// group keeps its own.
+	/// </remarks>
+	internal static void Replace(ResourceDirectory root, IconImageSet images, ExecutableIconWriteOptions options)
 	{
 		IconFileCodec.EnsureFits(images);
 
 		ResourceDirectory icons = root.GetOrAddDirectory(ResourceKey.ForId(IconResourceType));
 		ResourceDirectory groups = root.GetOrAddDirectory(ResourceKey.ForId(GroupIconResourceType));
 
-		ResourceKey groupKey = groups.Entries.Count > 0 ? groups.Entries[0].Key : ResourceKey.ForId(1);
-		int language = FirstLanguage(groups.FindDirectory(groupKey)) ?? NeutralLanguage;
+		ResourceKey groupKey =
+			options.GroupId is { } groupId ? ResourceKey.ForId(groupId)
+			: groups.Entries.Count > 0 ? groups.Entries[0].Key
+			: ResourceKey.ForId(1);
+
+		int language =
+			FirstLanguage(groups.FindDirectory(groupKey)) ?? FirstLanguage(groups.Entries.Count > 0 ? groups.Entries[0].Directory : null) ?? NeutralLanguage;
 
 		HashSet<int> replacedIds = ReferencedIconIds(groups.FindDirectory(groupKey));
+		HashSet<int> otherIds = [];
 
 		foreach (ResourceEntry other in groups.Entries)
 		{
 			if (other.Key != groupKey)
-				replacedIds.ExceptWith(ReferencedIconIds(other.Directory));
+				otherIds.UnionWith(ReferencedIconIds(other.Directory));
+		}
+
+		replacedIds.ExceptWith(otherIds);
+
+		if (options.FirstImageId is { } firstId)
+		{
+			if (firstId + images.Count - 1 > ushort.MaxValue)
+				throw new ArgumentException($"The image ids from {firstId} pass {ushort.MaxValue}.", nameof(options));
+
+			foreach (int id in Enumerable.Range(firstId, images.Count))
+			{
+				if (otherIds.Contains(id))
+					throw new ArgumentException($"The image id {id} belongs to another group icon of the file.", nameof(options));
+			}
 		}
 
 		foreach (int id in replacedIds)
@@ -82,9 +107,16 @@ internal static class IconResources
 		{
 			IconImage image = images[i];
 
-			do
-				nextId++;
-			while (icons.Find(ResourceKey.ForId(nextId)) is not null);
+			if (options.FirstImageId is { } first)
+			{
+				nextId = first + i;
+			}
+			else
+			{
+				do
+					nextId++;
+				while (icons.Find(ResourceKey.ForId(nextId)) is not null);
+			}
 
 			var languages = new ResourceDirectory();
 
