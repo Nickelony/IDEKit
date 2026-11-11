@@ -173,6 +173,7 @@ internal sealed class ProviderComposition
 		RelatedDefinitions = new RelatedDefinitionProvider(RequestPipeline, Context);
 		References = new ReferenceProvider(RequestPipeline, Context);
 		DocumentHighlights = new DocumentHighlightProvider(RequestPipeline);
+		SelectionRanges = new SelectionRangeProvider(RequestPipeline);
 		Rename = new RenameProvider(RequestPipeline, Context);
 		Formatting = new FormattingProvider(RequestPipeline);
 		WillSave = new WillSaveProvider(RequestPipeline, Context);
@@ -278,6 +279,9 @@ internal sealed class ProviderComposition
 
 	/// <summary>The provider of the document highlight requests.</summary>
 	internal DocumentHighlightProvider DocumentHighlights { get; }
+
+	/// <summary>The provider of the selection range requests.</summary>
+	internal SelectionRangeProvider SelectionRanges { get; }
 
 	internal RenameProvider Rename { get; }
 

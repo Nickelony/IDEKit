@@ -55,6 +55,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_SelectionRange_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsSelectionRange);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/selectionRange")]));
+		Assert.IsTrue(state.Capabilities.SupportsSelectionRange);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsSelectionRange);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

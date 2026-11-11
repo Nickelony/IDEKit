@@ -188,6 +188,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsDocumentHighlight { get; set; }
 
+	public bool SupportsSelectionRange { get; set; }
+
 	public bool SupportsRename { get; set; }
 
 	public bool SupportsPrepareRename { get; set; }
@@ -256,6 +258,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsCodeActionResolve = SupportsCodeActionResolve,
 			SupportsReferences = SupportsReferences,
 			SupportsDocumentHighlight = SupportsDocumentHighlight,
+			SupportsSelectionRange = SupportsSelectionRange,
 			SupportsRename = SupportsRename,
 			SupportsPrepareRename = SupportsPrepareRename,
 			SupportsFormatting = SupportsFormatting,
@@ -490,6 +493,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsCodeActionResolve = false;
 		SupportsReferences = false;
 		SupportsDocumentHighlight = false;
+		SupportsSelectionRange = false;
 		SupportsRename = false;
 		SupportsPrepareRename = false;
 		SupportsFormatting = false;

@@ -240,6 +240,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsReferences.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsReferences.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsRename.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsRename.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSelectionRange.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSelectionRange.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSemanticTokensDelta.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSemanticTokensDelta.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSemanticTokensFull.get -> bool
@@ -363,6 +365,7 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestOnTypeFormatti
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestRangeFormattingAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.DocumentRangeFormattingParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestReferencesAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.ReferenceParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.LocationPayload>?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestRenameAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.RenameParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.WorkspaceEditPayload?>!
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestSelectionRangesAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.SelectionRangeParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.SelectionRangePayload!>?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestSemanticTokensAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.SemanticTokensParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.SemanticTokensResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestSemanticTokensDeltaAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.SemanticTokensDeltaParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.SemanticTokensDeltaResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestSemanticTokensRangeAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.SemanticTokensRangeParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.SemanticTokensResponse?>!

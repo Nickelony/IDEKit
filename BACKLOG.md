@@ -737,15 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-47 - Expand and shrink selection
-**P3 · feature**
-
-`textDocument/selectionRange` returns, for a position, the chain of enclosing syntax ranges, so an editor grows or
-shrinks the selection one syntactic step at a time. It needs a contract, the stepping state in a controller, and a
-command pair in each binding. Additive.
-
-Done when the sample grows a selection through a chain of ranges and shrinks it back.
-
 ### INTEL-48 - Document links
 **P3 · feature**
 

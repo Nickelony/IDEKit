@@ -424,6 +424,56 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task ExpandSelection_GrowsAlongTheRangesOfTheProvider_ShrinkGoesBack_AndWithoutAProviderBothAreUnavailable()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = Script;
+				pane.Editor.CaretOffset = Script.IndexOf("count", StringComparison.Ordinal) + 2;
+
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ExpandSelection, new DocumentArguments(pane.FilePath)), "No language server answers selection ranges");
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)), "No language server answers selection ranges");
+
+				int word = Script.IndexOf("count", StringComparison.Ordinal);
+				int line = Script.IndexOf("local count", StringComparison.Ordinal);
+
+				pane.Session.ReplaceLanguage(
+					SampleLanguageFeatures.CreateLua(openDocuments: () => []) with
+					{
+						SelectionRanges = new FakeSelectionRangeProvider(new TextRange(word, 5), new TextRange(line, "local count = 1".Length)),
+					}
+				);
+
+				pane.Editor.CaretOffset = word + 2;
+
+				SelectionReading grown = Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.ExpandSelection, new DocumentArguments(pane.FilePath)));
+
+				Assert.AreEqual(word, pane.Editor.SelectionStart);
+				Assert.AreEqual(5, pane.Editor.SelectionLength);
+				Assert.AreEqual(pane.FilePath, grown.Path);
+
+				Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.ExpandSelection, new DocumentArguments(pane.FilePath)));
+				Assert.AreEqual("local count = 1".Length, pane.Editor.SelectionLength);
+
+				Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)));
+				Assert.AreEqual(5, pane.Editor.SelectionLength);
+
+				Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)));
+				Assert.AreEqual(0, pane.Editor.SelectionLength);
+
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)), "no expansion to undo");
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task FormatSelection_WithAProviderAndASelection_FormatsOnlyTheSelectedLines()
 	{
 		using var directory = new TemporaryDirectory("sample-");

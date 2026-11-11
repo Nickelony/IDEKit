@@ -4,8 +4,10 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -142,6 +144,17 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.DocumentHighlights.GetDocumentHighlightsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>selectionRangeProvider</c>, and answers the chain of the server for the requested offset
+	/// with the steps that do not hold the one before them left out.
+	/// </remarks>
+	public Task<IReadOnlyList<TextRange>> GetSelectionRangesAsync(SelectionRangeRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.SelectionRanges.GetSelectionRangesAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

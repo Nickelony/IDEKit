@@ -189,6 +189,25 @@ public static class LanguageServerClientExtensions
 			.ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/selectionRange</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the positions to answer a chain of enclosing ranges for.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>One chain for each position, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<SelectionRangePayload>?> RequestSelectionRangesAsync(
+		this ILanguageServerClient client,
+		SelectionRangeParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<SelectionRangePayload[]?>(LspMethodNames.SelectionRange, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

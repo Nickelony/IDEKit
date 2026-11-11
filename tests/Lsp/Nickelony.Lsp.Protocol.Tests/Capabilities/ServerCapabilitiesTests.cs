@@ -19,6 +19,7 @@ public sealed class ServerCapabilitiesTests
 			  "documentRangeFormattingProvider": true,
 			  "documentOnTypeFormattingProvider": { "firstTriggerCharacter": "}", "moreTriggerCharacter": [";", "\n"] },
 			  "documentHighlightProvider": true,
+			  "selectionRangeProvider": true,
 			  "typeDefinitionProvider": true,
 			  "declarationProvider": { "workDoneProgress": true },
 			  "implementationProvider": { "documentSelector": null },
@@ -44,6 +45,7 @@ public sealed class ServerCapabilitiesTests
 		Assert.AreEqual("}", capabilities.DocumentOnTypeFormattingProvider?.FirstTriggerCharacter);
 		Assert.AreSequenceEqual([";", "\n"], capabilities.DocumentOnTypeFormattingProvider?.MoreTriggerCharacter);
 		Assert.IsTrue(capabilities.DocumentHighlightProvider?.IsSupported);
+		Assert.IsTrue(capabilities.SelectionRangeProvider?.IsSupported);
 		Assert.IsTrue(capabilities.TypeDefinitionProvider?.IsSupported);
 		Assert.IsTrue(capabilities.DeclarationProvider?.IsSupported);
 		Assert.IsTrue(capabilities.ImplementationProvider?.IsSupported);

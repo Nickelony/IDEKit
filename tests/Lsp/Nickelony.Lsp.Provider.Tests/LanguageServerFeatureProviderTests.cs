@@ -821,6 +821,7 @@ public sealed class LanguageServerFeatureProviderTests
 			IsReady = false,
 			SupportsReferences = true,
 			SupportsDocumentHighlight = true,
+			SupportsSelectionRange = true,
 			SupportsHover = true,
 		};
 
@@ -851,6 +852,7 @@ public sealed class LanguageServerFeatureProviderTests
 			IsReady = false,
 			SupportsReferences = true,
 			SupportsDocumentHighlight = true,
+			SupportsSelectionRange = true,
 			SupportsRename = true,
 			SupportsHover = true,
 			SupportsDefinition = true,
@@ -884,6 +886,7 @@ public sealed class LanguageServerFeatureProviderTests
 				SupportsSignatureHelp = true,
 				SupportsReferences = true,
 				SupportsDocumentHighlight = true,
+				SupportsSelectionRange = true,
 				SupportsRename = true,
 			},
 

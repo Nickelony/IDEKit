@@ -127,6 +127,40 @@ internal sealed class SampleNavigation
 		return SampleQueries.ReadLocations(await ShowReferencesAsync(pane), _panels.ReferenceLines, arguments.MaxCount);
 	}
 
+	/// <summary>Grows the selection of a document to the next enclosing syntax range of the language provider.</summary>
+	/// <exception cref="CommandUnavailableException">The language has no selection range provider, or no larger range encloses the selection.</exception>
+	internal async Task<SelectionReading> ExpandSelectionAsync(DocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (pane.Session.Language.Selection is not { } selection)
+			throw new CommandUnavailableException($"No language server answers selection ranges for {pane.Title}.");
+
+		if (!await selection.ExpandAsync())
+			throw new CommandUnavailableException($"No larger syntax range encloses the selection of {pane.Title}.");
+
+		_statusBar.Report("Expanded the selection");
+
+		return _queries.ReadSelection(new ReadSelectionArguments(pane.FilePath));
+	}
+
+	/// <summary>Restores the selection of a document before its last expansion.</summary>
+	/// <exception cref="CommandUnavailableException">The language has no selection range provider, or the selection did not grow by a step.</exception>
+	internal SelectionReading ShrinkSelection(DocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (pane.Session.Language.Selection is not { } selection)
+			throw new CommandUnavailableException($"No language server answers selection ranges for {pane.Title}.");
+
+		if (!selection.Shrink())
+			throw new CommandUnavailableException($"The selection of {pane.Title} has no expansion to undo.");
+
+		_statusBar.Report("Shrank the selection");
+
+		return _queries.ReadSelection(new ReadSelectionArguments(pane.FilePath));
+	}
+
 	internal SelectionReading GoToNextProblem(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);

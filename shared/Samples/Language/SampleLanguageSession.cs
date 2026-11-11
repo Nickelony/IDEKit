@@ -133,6 +133,7 @@ internal sealed class SampleLanguageSession : IDisposable
 
 		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, theme, logger);
 		Highlights = features.DocumentHighlights is null ? null : new SampleDocumentHighlights(editor, provider: features.DocumentHighlights, documentUri: _documentUri, logger);
+		Selection = features.SelectionRanges is null ? null : new SampleSelectionRanges(editor, features.SelectionRanges, _documentUri);
 
 		Formatting = new SampleFormatting(editor, provider: features.Formatting, rangeProvider: features.RangeFormatting, onTypeProvider: features.OnTypeFormatting, documentUri: _documentUri);
 		Rename = new SampleRename(editor, features.Rename, _documentUri);
@@ -177,6 +178,9 @@ internal sealed class SampleLanguageSession : IDisposable
 
 	/// <summary>The marks of the symbol at the caret, or <see langword="null"/> when the features answer no highlights.</summary>
 	internal SampleDocumentHighlights? Highlights { get; }
+
+	/// <summary>The growing and shrinking of the selection, or <see langword="null"/> when the features answer no selection ranges.</summary>
+	internal SampleSelectionRanges? Selection { get; }
 
 	internal SampleFormatting Formatting { get; }
 
@@ -233,6 +237,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Symbols?.Dispose();
 		Folding?.Dispose();
 		Highlights?.Dispose();
+		Selection?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
 		Formatting.Dispose();

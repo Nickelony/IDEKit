@@ -616,6 +616,24 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickPr
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.OpenEditorsQuickPickProvider(System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>! listOpenTabs, System.Action<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>! activate, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? options = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Placeholder.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Prefix.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.CanShrink.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.ExpandAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.SelectionRangeController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.SelectionRanges.ISelectionRangeProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks! hooks) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController.Shrink() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.GetSelection.get -> System.Func<Nickelony.CodeKit.Text.TextRange>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.GetSelection.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.SelectionRangeControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.SetSelection.get -> System.Action<Nickelony.CodeKit.Text.TextRange>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerHooks.SetSelection.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensSourceExtensions
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.CancelInFlightRequest() -> void

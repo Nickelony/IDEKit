@@ -8,6 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.Lsp.Provider.Abstractions;
@@ -34,6 +35,7 @@ namespace Nickelony.Samples;
 /// <param name="Implementations">Answers implementation requests.</param>
 /// <param name="References">Answers reference requests.</param>
 /// <param name="DocumentHighlights">Answers document highlight requests.</param>
+/// <param name="SelectionRanges">Answers selection range requests, which grow and shrink the selection.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
 /// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
 internal sealed record SampleLanguageFeatures(
@@ -54,6 +56,7 @@ internal sealed record SampleLanguageFeatures(
 	IImplementationProvider? Implementations = null,
 	IReferenceProvider? References = null,
 	IDocumentHighlightProvider? DocumentHighlights = null,
+	ISelectionRangeProvider? SelectionRanges = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
 	IFoldingRangeProvider? Folding = null
 )
@@ -109,6 +112,7 @@ internal sealed record SampleLanguageFeatures(
 			Implementations: server,
 			References: server,
 			DocumentHighlights: server,
+			SelectionRanges: server,
 			DocumentSymbols: server,
 			Folding: server
 		);

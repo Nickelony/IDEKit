@@ -364,6 +364,15 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [highlight controller](EditorLanguageFeaturesGuide.md#document-highlights) asks once the caret rests, and the
   capability snapshot has `SupportsDocumentHighlight`, so a host can hide the marks of a server that has none.
 
+### Selection ranges
+
+- `ISelectionRangeProvider` answers the ranges that enclose a document offset as a list of `TextRange` values, from the
+  innermost outward, and an empty list says that the provider has no range for the offset.
+- Each range of an answer holds the one before it. The language-server provider leaves out a step that repeats the one before it
+  or does not hold it, and it ends the chain at a step without a usable range.
+- The [selection range controller](EditorLanguageFeaturesGuide.md#selection-ranges) steps along the chain, and the capability
+  snapshot has `SupportsSelectionRange`, so a host can hide the commands of a server that has none.
+
 ### Workspace symbols
 
 - `IWorkspaceSymbolProvider` answers a query with the symbols of a whole workspace. The provider owns the matching

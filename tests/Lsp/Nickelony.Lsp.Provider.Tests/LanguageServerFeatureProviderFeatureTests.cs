@@ -5,6 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
@@ -33,6 +34,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
 			SupportsDocumentHighlight = true,
+			SupportsSelectionRange = true,
 			SupportsRename = true,
 			SupportsFormatting = true,
 			SupportsRangeFormatting = true,
@@ -116,6 +118,13 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	{
 		var request = new DocumentHighlightRequest(TestDocumentUris.Of(s_filePath), Content, caretOffset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetDocumentHighlightsAsync(request), LspMethodNames.DocumentHighlight);
+	}
+
+	[TestMethod]
+	public async Task GetSelectionRangesAsync_SendsASelectionRangeRequest()
+	{
+		var request = new SelectionRangeRequest(TestDocumentUris.Of(s_filePath), Content, offset: 0);
+		await AssertReachesTheServerAsync(provider => provider.GetSelectionRangesAsync(request), LspMethodNames.SelectionRange);
 	}
 
 	[TestMethod]
@@ -231,6 +240,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetImplementationsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetReferencesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentHighlightsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetSelectionRangesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));

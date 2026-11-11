@@ -463,6 +463,15 @@ Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.Equals(Nickelony.CodeKit
 Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.NewName.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.RenameRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int symbolOffset, string! newName) -> void
 Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.SymbolOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.ISelectionRangeProvider
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.ISelectionRangeProvider.GetSelectionRangesAsync(Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!>!
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest!
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.Equals(Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.Offset.get -> int
+Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.SelectionRangeRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int offset) -> void
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource.GetSemanticTokens(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!
 Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource.GetSemanticTokensVersion(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> int
@@ -724,6 +733,9 @@ override Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreviewDocument.ToStrin
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.GetHashCode() -> int
@@ -875,6 +887,8 @@ static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreviewDocument.operator 
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreviewDocument.operator ==(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreviewDocument? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreviewDocument? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest? left, Nickelony.CodeKit.LanguageFeatures.SelectionRanges.SelectionRangeRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.operator !=(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? left, Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken.operator ==(Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? left, Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.At(int index) -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection

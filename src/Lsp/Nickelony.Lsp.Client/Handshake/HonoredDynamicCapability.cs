@@ -74,6 +74,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.SelectionRange,
+			ClientGroup: "textDocument",
+			ClientCapability: "selectionRange",
+			ServerProperty: "selectionRangeProvider",
+			Overlay: static (target, overlay) => target with { SelectionRangeProvider = overlay.SelectionRangeProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",

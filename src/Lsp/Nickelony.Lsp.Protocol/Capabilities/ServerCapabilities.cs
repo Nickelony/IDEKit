@@ -20,6 +20,9 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("documentHighlightProvider")]
 	public SupportedCapability? DocumentHighlightProvider { get; init; }
 
+	[JsonPropertyName("selectionRangeProvider")]
+	public SupportedCapability? SelectionRangeProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

@@ -895,6 +895,35 @@ using DocumentHighlightController highlights = DocumentHighlightControllerFactor
 - A host with its own editor drives `DocumentHighlightController` directly: it supplies the text, the caret and the
   display through `DocumentHighlightControllerHooks` and reports each move and each edit.
 
+## Selection ranges
+
+`SelectionRangeControllerFactory.Create` grows and shrinks the selection of a text editor one syntactic step at a time.
+`ExpandAsync` asks an `ISelectionRangeProvider` for the ranges that enclose the selection and selects the smallest one
+that is larger, and `Shrink` restores the selection before each expansion. A language server's provider answers from
+`textDocument/selectionRange`.
+
+```csharp
+using SelectionRangeController selection = SelectionRangeControllerFactory.Create(editor, documentUri, languageServerProvider);
+
+// Shift+Alt+Right grows the selection, and Shift+Alt+Left shrinks it back.
+await selection.ExpandAsync();
+selection.Shrink();
+```
+
+- The controller keeps the chain of the first expansion, so the expansions that follow step along it without another
+  request. The chain asks about the start of the selection, and the provider answers the ranges from the innermost
+  outward, each holding the one before it.
+- `Shrink` restores the selections in the reverse order of the expansions, and the first selection is the one the user made.
+- A selection that the user changed ends the steps, because the kept chain describes a selection that is gone. `CanShrink` tells
+  whether a shrink would restore a selection.
+- An edit ends the steps too, which the factory reports through the text change of the document. An answer that arrives
+  after the text or the selection changed selects nothing and reports `false`.
+- `ExpandAsync` reports `false` and changes nothing when the provider has no range that holds the selection, and when
+  the selection is the outermost range. A fault of the provider reaches the caller of `ExpandAsync`.
+- `ExpandAsync` resumes on the editor's thread, because it selects after the provider answered. When the editor
+  replaces its document, the controller selects nothing more, so a host recreates it, as the
+  [document rule](#one-controller-per-document) says.
+
 ## Document symbols and breadcrumbs
 
 `DocumentSymbolControllerFactory.Create` keeps the symbols of one document current. It asks an

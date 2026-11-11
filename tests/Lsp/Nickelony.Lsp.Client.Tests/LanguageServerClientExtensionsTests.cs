@@ -8,6 +8,7 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly TextDocumentIdentifier s_document = new("file:///a.ext");
 	private static readonly PositionPayload s_position = new(1, 2);
 	private static readonly RangePayload s_range = new(new PositionPayload(0, 0), new PositionPayload(0, 3));
+	private static readonly SelectionRangeParams s_selectionRangeParams = new(s_document, [s_position]);
 
 	private static readonly CodeActionParams s_codeActionParams = new(s_document, s_range, new CodeActionContextPayload([]));
 
@@ -99,6 +100,13 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.Definition,
 				new TextDocumentPositionParams(s_document, s_position),
 				(c, t) => c.RequestDefinitionAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"selection range",
+				LspMethodNames.SelectionRange,
+				s_selectionRangeParams,
+				(c, t) => c.RequestSelectionRangesAsync(s_selectionRangeParams, t)
 			),
 
 			(

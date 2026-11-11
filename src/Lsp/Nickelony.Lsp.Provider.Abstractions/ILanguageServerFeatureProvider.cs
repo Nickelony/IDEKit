@@ -8,6 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
@@ -23,7 +24,7 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <see cref="ITypeDefinitionProvider"/>, <see cref="IDeclarationProvider"/>, <see cref="IImplementationProvider"/>,
 /// <see cref="ISignatureHelpProvider"/>, <see cref="ICodeActionProvider"/>, <see cref="IDocumentSymbolProvider"/>,
 /// <see cref="IWorkspaceSymbolProvider"/>, <see cref="IReferenceProvider"/>, <see cref="IDocumentHighlightProvider"/>,
-/// <see cref="IRenameProvider"/>, <see cref="IFormattingProvider"/>, <see cref="IRangeFormattingProvider"/>,
+/// <see cref="ISelectionRangeProvider"/>, <see cref="IRenameProvider"/>, <see cref="IFormattingProvider"/>, <see cref="IRangeFormattingProvider"/>,
 /// <see cref="IOnTypeFormattingProvider"/> and <see cref="IFoldingRangeProvider"/>. Diagnostics and semantic tokens are sources, because the server
 /// pushes them (<see cref="IDiagnosticsSource"/>, <see cref="ISemanticTokensSource"/>), and <see cref="ILanguageServerCapabilitiesSource"/> publishes
 /// the advertised capabilities. The documents a host mirrors to the server arrive through <see cref="IDocumentSynchronizationTarget"/>.
@@ -55,6 +56,7 @@ public interface ILanguageServerFeatureProvider
 		IWorkspaceSymbolProvider,
 		IReferenceProvider,
 		IDocumentHighlightProvider,
+		ISelectionRangeProvider,
 		IRenameProvider,
 		IFormattingProvider,
 		IRangeFormattingProvider,

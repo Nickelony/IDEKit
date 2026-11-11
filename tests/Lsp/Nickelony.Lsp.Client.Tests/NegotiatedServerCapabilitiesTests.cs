@@ -23,6 +23,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsEmpty(none.ExecuteCommands);
 		Assert.IsFalse(none.SupportsReferences);
 		Assert.IsFalse(none.SupportsDocumentHighlight);
+		Assert.IsFalse(none.SupportsSelectionRange);
 		Assert.IsFalse(none.SupportsRename);
 		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsFormatting);
@@ -71,6 +72,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			ExecuteCommands = ["lua.run"],
 			SupportsReferences = true,
 			SupportsDocumentHighlight = true,
+			SupportsSelectionRange = true,
 			SupportsRename = true,
 			SupportsPrepareRename = true,
 			SupportsFormatting = true,
@@ -212,6 +214,11 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsDocumentHighlight = false,
+			},
+
+			baseline with
+			{
+				SupportsSelectionRange = false,
 			},
 
 			baseline with

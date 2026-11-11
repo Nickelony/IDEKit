@@ -592,6 +592,23 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Formats a document with the formatting provider of its language, and answers the document after the change. A language with no provider has its trailing whitespace trimmed instead. A formatting that applied no edit because the document changed meanwhile, or because the edits conflict, is unavailable."
 			),
 
+			Command<DocumentArguments, SelectionReading>(
+				id: SampleCommandIds.ExpandSelection,
+				caption: "E_xpand selection",
+				menu: "_Edit",
+				run: _navigation.ExpandSelectionAsync,
+				description: "Grows the selection of a document to the next syntax range that encloses it, from the ranges of the language server, and answers the selection. Each call grows it one step. A document with no language server, and a selection that is the outermost range, are unavailable.",
+				beginsGroup: true
+			),
+
+			Command<DocumentArguments, SelectionReading>(
+				id: SampleCommandIds.ShrinkSelection,
+				caption: "S_hrink selection",
+				menu: "_Edit",
+				run: arguments => Task.FromResult(_navigation.ShrinkSelection(arguments)),
+				description: "Restores the selection of a document before its last expansion, one step back at a time, and answers the selection. A selection that the expansion did not make is unavailable."
+			),
+
 			Command<DocumentArguments, ChangedDocument>(
 				id: SampleCommandIds.FormatSelection,
 				caption: "Format _selection",

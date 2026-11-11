@@ -2213,3 +2213,34 @@ static Nickelony.Lsp.Protocol.DocumentHighlightPayload.operator !=(Nickelony.Lsp
 static Nickelony.Lsp.Protocol.DocumentHighlightPayload.operator ==(Nickelony.Lsp.Protocol.DocumentHighlightPayload left, Nickelony.Lsp.Protocol.DocumentHighlightPayload right) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentHighlightPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentHighlightPayload.ToString() -> string
+Nickelony.Lsp.Protocol.SelectionRangeParams
+Nickelony.Lsp.Protocol.SelectionRangeParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.PositionPayload>! Positions) -> void
+Nickelony.Lsp.Protocol.SelectionRangeParams.Equals(Nickelony.Lsp.Protocol.SelectionRangeParams other) -> bool
+Nickelony.Lsp.Protocol.SelectionRangeParams.Positions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.PositionPayload>!
+Nickelony.Lsp.Protocol.SelectionRangeParams.Positions.init -> void
+Nickelony.Lsp.Protocol.SelectionRangeParams.SelectionRangeParams() -> void
+Nickelony.Lsp.Protocol.SelectionRangeParams.SelectionRangeParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.PositionPayload>! Positions) -> void
+Nickelony.Lsp.Protocol.SelectionRangeParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.SelectionRangeParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.SelectionRangePayload
+Nickelony.Lsp.Protocol.SelectionRangePayload.<Clone>$() -> Nickelony.Lsp.Protocol.SelectionRangePayload!
+Nickelony.Lsp.Protocol.SelectionRangePayload.Deconstruct(out Nickelony.Lsp.Protocol.RangePayload? Range, out Nickelony.Lsp.Protocol.SelectionRangePayload? Parent) -> void
+Nickelony.Lsp.Protocol.SelectionRangePayload.Equals(Nickelony.Lsp.Protocol.SelectionRangePayload? other) -> bool
+Nickelony.Lsp.Protocol.SelectionRangePayload.Parent.get -> Nickelony.Lsp.Protocol.SelectionRangePayload?
+Nickelony.Lsp.Protocol.SelectionRangePayload.Parent.init -> void
+Nickelony.Lsp.Protocol.SelectionRangePayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.SelectionRangePayload.Range.init -> void
+Nickelony.Lsp.Protocol.SelectionRangePayload.SelectionRangePayload(Nickelony.Lsp.Protocol.RangePayload? Range, Nickelony.Lsp.Protocol.SelectionRangePayload? Parent = null) -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.SelectionRangeProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.SelectionRangeProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.SelectionRange = "textDocument/selectionRange" -> string!
+override Nickelony.Lsp.Protocol.SelectionRangeParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SelectionRangePayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.SelectionRangePayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SelectionRangePayload.ToString() -> string!
+static Nickelony.Lsp.Protocol.SelectionRangeParams.operator !=(Nickelony.Lsp.Protocol.SelectionRangeParams left, Nickelony.Lsp.Protocol.SelectionRangeParams right) -> bool
+static Nickelony.Lsp.Protocol.SelectionRangeParams.operator ==(Nickelony.Lsp.Protocol.SelectionRangeParams left, Nickelony.Lsp.Protocol.SelectionRangeParams right) -> bool
+static Nickelony.Lsp.Protocol.SelectionRangePayload.operator !=(Nickelony.Lsp.Protocol.SelectionRangePayload? left, Nickelony.Lsp.Protocol.SelectionRangePayload? right) -> bool
+static Nickelony.Lsp.Protocol.SelectionRangePayload.operator ==(Nickelony.Lsp.Protocol.SelectionRangePayload? left, Nickelony.Lsp.Protocol.SelectionRangePayload? right) -> bool
+~override Nickelony.Lsp.Protocol.SelectionRangeParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.SelectionRangeParams.ToString() -> string
