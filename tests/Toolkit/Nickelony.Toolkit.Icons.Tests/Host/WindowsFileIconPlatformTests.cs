@@ -10,21 +10,6 @@ public sealed class WindowsFileIconPlatformTests
 
 	public required TestContext TestContext { get; set; }
 
-	private static RasterImage Solid(int edge, byte red, byte green, byte blue)
-	{
-		byte[] pixels = new byte[edge * edge * 4];
-
-		for (int i = 0; i < pixels.Length; i += 4)
-		{
-			pixels[i] = red;
-			pixels[i + 1] = green;
-			pixels[i + 2] = blue;
-			pixels[i + 3] = 255;
-		}
-
-		return new RasterImage(edge, edge, pixels);
-	}
-
 	private static void RequireWindows()
 	{
 		if (!OperatingSystem.IsWindows())
@@ -99,7 +84,7 @@ public sealed class WindowsFileIconPlatformTests
 		RequireWindows();
 
 		using var directory = new TemporaryDirectory("icons-shell-");
-		string path = await ShellTestExecutables.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(Solid(edge: 32, red: 220, green: 30, blue: 90))]), TestContext.CancellationToken);
+		string path = await ShellTestExecutables.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(ShellTestExecutables.Solid(edge: 32, red: 220, green: 30, blue: 90))]), TestContext.CancellationToken);
 
 		var service = new FileIconService();
 
@@ -118,7 +103,7 @@ public sealed class WindowsFileIconPlatformTests
 		RequireWindows();
 
 		using var directory = new TemporaryDirectory("icons-shell-");
-		var icon = new IconImageSet([IconImage.FromBitmap(Solid(edge: 32, red: 220, green: 30, blue: 90)), IconImage.FromPng(Solid(edge: 256, red: 20, green: 200, blue: 90))]);
+		var icon = new IconImageSet([IconImage.FromBitmap(ShellTestExecutables.Solid(edge: 32, red: 220, green: 30, blue: 90)), IconImage.FromPng(ShellTestExecutables.Solid(edge: 256, red: 20, green: 200, blue: 90))]);
 
 		string path = await ShellTestExecutables.CopyWithIconAsync(directory, icon, TestContext.CancellationToken);
 

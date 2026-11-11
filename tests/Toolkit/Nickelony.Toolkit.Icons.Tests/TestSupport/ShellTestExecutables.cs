@@ -47,6 +47,22 @@ internal static class ShellTestExecutables
 	/// <summary>Counts the icons that <c>ExtractIconEx</c> finds in the file.</summary>
 	internal static int CountIcons(string path) => (int)ExtractIconExW(file: path, index: -1, large: null, small: null, count: 0);
 
+	/// <summary>Makes an opaque square image of one color.</summary>
+	internal static RasterImage Solid(int edge, byte red, byte green, byte blue)
+	{
+		byte[] pixels = new byte[edge * edge * 4];
+
+		for (int i = 0; i < pixels.Length; i += 4)
+		{
+			pixels[i] = red;
+			pixels[i + 1] = green;
+			pixels[i + 2] = blue;
+			pixels[i + 3] = 255;
+		}
+
+		return new RasterImage(edge, edge, pixels);
+	}
+
 	/// <summary>Reads the center pixel of an image.</summary>
 	internal static (byte Red, byte Green, byte Blue, byte Alpha) Center(RasterImage image)
 	{
