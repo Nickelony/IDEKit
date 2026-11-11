@@ -55,14 +55,27 @@ public sealed class MergeResult
 	public MergeResult Decide(int segmentIndex, MergeDecision decision)
 	{
 		ArgumentNullException.ThrowIfNull(decision);
-
-		if (segmentIndex < 0 || segmentIndex >= Segments.Count || !Segments[segmentIndex].IsConflict)
-			throw new ArgumentOutOfRangeException(nameof(segmentIndex), segmentIndex, "The index names a conflict.");
+		ThrowUnlessConflict(segmentIndex);
 
 		var decisions = Decisions.ToDictionary(pair => pair.Key, pair => pair.Value);
 		decisions[segmentIndex] = decision;
 
 		return new MergeResult(Segments, decisions: decisions.ToFrozenDictionary(), lineTerminator: _lineTerminator, HitTimeout);
+	}
+
+	/// <summary>Returns a result in which the conflict at <paramref name="segmentIndex"/> has no decision.</summary>
+	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of a conflict.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no conflict of this result.</exception>
+	public MergeResult Undecide(int segmentIndex)
+	{
+		ThrowUnlessConflict(segmentIndex);
+
+		if (!Decisions.ContainsKey(segmentIndex))
+			return this;
+
+		var decisions = Decisions.Where(pair => pair.Key != segmentIndex).ToFrozenDictionary();
+
+		return new MergeResult(Segments, decisions: decisions, lineTerminator: _lineTerminator, HitTimeout);
 	}
 
 	/// <summary>Returns a result in which <paramref name="decision"/> settles every conflict, whether it had a decision or not.</summary>
@@ -85,27 +98,21 @@ public sealed class MergeResult
 		var lines = new List<string>();
 
 		foreach (MergeSegment segment in Segments)
-		{
-			switch (segment.Kind)
-			{
-				case MergeSegmentKind.Unchanged:
-					lines.AddRange(segment.BaseLines);
-					break;
+			AddSegment(lines, segment);
 
-				case MergeSegmentKind.ChangedByOurs:
-				case MergeSegmentKind.ChangedByBoth:
-					lines.AddRange(segment.OurLines);
-					break;
+		return lines;
+	}
 
-				case MergeSegmentKind.ChangedByTheirs:
-					lines.AddRange(segment.TheirLines);
-					break;
+	/// <summary>Returns the merged lines of one segment, with conflict markers around a conflict that has no decision.</summary>
+	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of any segment.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no segment of this result.</exception>
+	public IReadOnlyList<string> GetSegmentLines(int segmentIndex)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(segmentIndex);
+		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(segmentIndex, Segments.Count);
 
-				default:
-					AddConflict(lines, segment);
-					break;
-			}
-		}
+		var lines = new List<string>();
+		AddSegment(lines, Segments[segmentIndex]);
 
 		return lines;
 	}
@@ -119,6 +126,35 @@ public sealed class MergeResult
 			builder.Append(line);
 
 		return builder.ToString();
+	}
+
+	private void ThrowUnlessConflict(int segmentIndex)
+	{
+		if (segmentIndex < 0 || segmentIndex >= Segments.Count || !Segments[segmentIndex].IsConflict)
+			throw new ArgumentOutOfRangeException(nameof(segmentIndex), segmentIndex, "The index names a conflict.");
+	}
+
+	private void AddSegment(List<string> lines, MergeSegment segment)
+	{
+		switch (segment.Kind)
+		{
+			case MergeSegmentKind.Unchanged:
+				lines.AddRange(segment.BaseLines);
+				break;
+
+			case MergeSegmentKind.ChangedByOurs:
+			case MergeSegmentKind.ChangedByBoth:
+				lines.AddRange(segment.OurLines);
+				break;
+
+			case MergeSegmentKind.ChangedByTheirs:
+				lines.AddRange(segment.TheirLines);
+				break;
+
+			default:
+				AddConflict(lines, segment);
+				break;
+		}
 	}
 
 	private void AddConflict(List<string> lines, MergeSegment segment)

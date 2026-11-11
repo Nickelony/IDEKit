@@ -157,6 +157,40 @@ public sealed class ThreeWayMergerTests
 	}
 
 	[TestMethod]
+	public void Undecide_AfterADecision_ReopensTheConflict_AndLeavesTheOthersDecided()
+	{
+		MergeResult merged = ThreeWayMerger.Merge("a\nb\nc\nd\ne\n", "a\nX\nc\nY\ne\n", "a\nP\nc\nQ\ne\n");
+		MergeResult decided = merged.DecideAll(MergeDecision.Ours);
+
+		MergeResult reopened = decided.Undecide(merged.Conflicts[0].Index);
+
+		Assert.IsFalse(reopened.IsResolved);
+		Assert.HasCount(1, reopened.Decisions);
+		Assert.IsTrue(decided.IsResolved);
+		Assert.StartsWith("a\n<<<<<<< ours\nX\n=======\nP\n>>>>>>> theirs\nc\nY\n", reopened.GetText());
+
+		Assert.AreSame(merged, merged.Undecide(merged.Conflicts[0].Index));
+		Assert.Throws<ArgumentOutOfRangeException>(() => merged.Undecide(0));
+	}
+
+	[TestMethod]
+	public void GetSegmentLines_RendersOneSegmentTheWayGetLinesDoes()
+	{
+		MergeResult merged = ThreeWayMerger.Merge("a\nb\nc\n", "a\nours\nc\n", "a\ntheirs\nc\n");
+
+		Assert.AreSequenceEqual(["a\n"], [.. merged.GetSegmentLines(0)]);
+		Assert.AreSequenceEqual(["<<<<<<< ours\n", "ours\n", "=======\n", "theirs\n", ">>>>>>> theirs\n"], [.. merged.GetSegmentLines(1)]);
+
+		MergeResult decided = merged.Decide(1, MergeDecision.Theirs);
+
+		Assert.AreSequenceEqual(["theirs\n"], [.. decided.GetSegmentLines(1)]);
+		Assert.AreEqual(string.Concat(Enumerable.Range(0, decided.Segments.Count).SelectMany(index => decided.GetSegmentLines(index))), decided.GetText());
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => merged.GetSegmentLines(-1));
+		Assert.Throws<ArgumentOutOfRangeException>(() => merged.GetSegmentLines(merged.Segments.Count));
+	}
+
+	[TestMethod]
 	public void Merge_IdenticalSides_ReturnTheSameText()
 	{
 		MergeResult result = ThreeWayMerger.Merge("a\nb\n", "a\nb\n", "a\nb\n");

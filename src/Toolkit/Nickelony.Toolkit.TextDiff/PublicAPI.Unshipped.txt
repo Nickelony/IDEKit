@@ -206,3 +206,5 @@ static Nickelony.Toolkit.TextDiff.ThreeWayMerger.Merge(System.Collections.Generi
 ~override Nickelony.Toolkit.TextDiff.LineSpan.ToString() -> string
 ~override Nickelony.Toolkit.TextDiff.MovedBlock.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.TextDiff.MovedBlock.ToString() -> string
+Nickelony.Toolkit.TextDiff.MergeResult.GetSegmentLines(int segmentIndex) -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TextDiff.MergeResult.Undecide(int segmentIndex) -> Nickelony.Toolkit.TextDiff.MergeResult!

@@ -68,11 +68,12 @@ applying the edits of every hunk still reproduces each text. The inline search s
 - **Segments.** `Segments` lists every run in text order as a `MergeSegment` with a `MergeSegmentKind`: unchanged,
   changed by one side, changed alike by both, or a `Conflict`. A conflict is a region that both sides changed to
   different lines. Neighboring changes of one side form one hunk, so two sides that edit adjacent lines conflict.
-- **Decisions.** `Decide` and `DecideAll` return a new result in which a `MergeDecision` settles a conflict. Its
-  `MergeDecisionKind` says which lines it takes: our lines, their lines, both (ours first), or lines the user wrote
-  with `MergeDecision.Edit`.
-- **Text.** `GetText` and `GetLines` render the merge. A conflict without a decision renders as the `<<<<<<<`,
-  `=======` and `>>>>>>>` markers of a text merge, with the line terminator of the text.
+- **Decisions.** `Decide` and `DecideAll` return a new result in which a `MergeDecision` settles a conflict, and
+  `Undecide` returns one in which the conflict is open again. Its `MergeDecisionKind` says which lines it takes: our
+  lines, their lines, both (ours first), or lines the user wrote with `MergeDecision.Edit`.
+- **Text.** `GetText` and `GetLines` render the merge, and `GetSegmentLines` renders one segment, which tells a
+  host where a segment sits in the merged text. A conflict without a decision renders as the `<<<<<<<`, `=======`
+  and `>>>>>>>` markers of a text merge, with the line terminator of the text.
 
 The merge compares lines exactly, because a merged text keeps the whitespace of each side.
 
