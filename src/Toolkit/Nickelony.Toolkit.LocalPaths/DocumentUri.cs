@@ -64,8 +64,8 @@ public sealed class DocumentUri
 	/// A <c>file</c> URI is read through <see cref="FileUriConversion.TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>, so the same text
 	/// is rejected here: a remote authority under <see cref="FileUriAuthorityPolicy.LocalOnly"/>, a stream name, or a device on Windows.
 	/// Any other URI needs a scheme of letters, digits, plus signs, hyphens and dots that opens with a letter, followed by a colon and a non-empty
-	/// remainder without a space or a control character. The authority has no effect on a scheme other than <c>file</c>. Leading whitespace makes
-	/// the text no URI.
+	/// remainder without a space, a backslash or a control character. A single-letter scheme followed by a slash or a backslash is the drive
+	/// of a Windows path and no URI. The authority has no effect on a scheme other than <c>file</c>. Leading whitespace makes the text no URI.
 	/// </remarks>
 	public static bool TryParse(string? text, FileUriAuthorityPolicy authority, [NotNullWhen(true)] out DocumentUri? documentUri)
 	{
@@ -81,6 +81,10 @@ public sealed class DocumentUri
 
 		if (text.AsSpan(0, colon).Equals(FileScheme, StringComparison.OrdinalIgnoreCase))
 			return TryParseFile(text, authority, out documentUri);
+
+		// A single letter followed by a separator is a drive of a Windows path such as C:\a.cs or C:/a.cs, which no scheme of a document uses.
+		if (colon == 1 && text[2] is '\\' or '/')
+			return false;
 
 		if (!IsOpaqueText(text.AsSpan(colon + 1)))
 			return false;
@@ -144,12 +148,12 @@ public sealed class DocumentUri
 		return true;
 	}
 
-	// The remainder is opaque, so only what no URI contains is rejected: a space and the control characters.
+	// The remainder is opaque, so only what no URI contains is rejected: a space, a backslash and the control characters.
 	private static bool IsOpaqueText(ReadOnlySpan<char> remainder)
 	{
 		foreach (char character in remainder)
 		{
-			if (character <= ' ' || character == '\u007F')
+			if (character <= ' ' || character == '\u007F' || character == '\\')
 				return false;
 		}
 

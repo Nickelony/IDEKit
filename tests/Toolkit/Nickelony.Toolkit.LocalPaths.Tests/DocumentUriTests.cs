@@ -162,6 +162,10 @@ public sealed class DocumentUriTests
 	[DataRow("git:/a\u007Fb")]
 	[DataRow(" git:/a")]
 	[DataRow("file:")]
+	[DataRow(@"C:\Work\a.cs", DisplayName = "A Windows path is no URI with the scheme c")]
+	[DataRow("c:/Work/a.cs", DisplayName = "A drive path with slashes is no URI with the scheme c")]
+	[DataRow(@"\\server\share\a.cs")]
+	[DataRow(@"git:/repo\A.cs", DisplayName = "A backslash is no URI character")]
 	public void TryParse_TextThatIsNoDocumentUri_ReturnsFalse(string? text)
 	{
 		Assert.IsFalse(DocumentUri.TryParse(text, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? uri));
