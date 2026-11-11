@@ -124,7 +124,9 @@ Lsp:
   the comparer answers which paths lie under a directory, so a case-only rename, the directory operations of
   the store and the case-only move of the file system follow the volume that holds each path, and the open
   editors and workspace symbol modes take the `DocumentIdentity` of the host; the watchers keep `FileDefault`,
-  see PROVIDER-64). C7 and C8 are open.
+  see PROVIDER-64), and C7 (`071d9f72`: the store creates an untitled document with `CreateUntitled`, a save-as
+  gives it a file and keeps its key, the operations that need a file report `NotOnDisk`, and the view coordinator
+  creates one with a view through `CreateUntitledWithViewAsync`). C8 is open.
 - [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
 - [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
   seam.
