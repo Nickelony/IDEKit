@@ -235,7 +235,7 @@ public sealed class CommandMcpServerListingTests
 		CallToolResult result = await client.CallAsync("describe_command", """{"id":"rooms.list","name":"x"}""");
 
 		Assert.AreEqual(true, result.IsError);
-		Assert.AreEqual("InvalidArguments: The tool 'describe_command' has no argument 'name'. It takes: id.", result.Text());
+		Assert.AreEqual("InvalidArguments: The tool 'describe_command' has no argument 'name'. It takes: id, ids.", result.Text());
 	}
 
 	[TestMethod]

@@ -46,7 +46,7 @@ internal sealed class CommandMcpToolSet(
 	/// <summary>The text that orients an agent before it calls a tool.</summary>
 	internal const string Instructions =
 		"This application exposes its commands through tools. Call list_commands to find a command and read what it does, describe_command to read "
-		+ "the whole description and the arguments of one, and run_command to run it. A command of kind query reads state and an action changes it, so run "
+		+ "the whole description, the arguments and the answer of one or several, and run_command to run it. A command of kind query reads state and an action changes it, so run "
 		+ "a query after an action to check the result. query_command runs a command of kind query and nothing else, so prefer it to read state.";
 
 	/// <summary>Describes the approval policy to an agent, for a server whose host asks the person before a command runs.</summary>
@@ -64,8 +64,11 @@ internal sealed class CommandMcpToolSet(
 		""";
 
 	private const string DescribeSchema = """
-		{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."}},"required":["id"],"additionalProperties":false}
+		{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."},"ids":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":50,"description":"The ids of several commands, to read them in one call. Give id or ids, not both."}},"additionalProperties":false}
 		""";
+
+	/// <summary>The most ids one <c>describe_command</c> call takes, which the schema repeats as <c>maxItems</c>.</summary>
+	internal const int MaxDescribedIds = 50;
 
 	private const string RunSchema = """
 		{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."},"arguments":{"type":"object","description":"The arguments of the command, matching the schema from describe_command. Omit to send none."}},"required":["id"],"additionalProperties":false}
@@ -90,7 +93,10 @@ internal sealed class CommandMcpToolSet(
 
 			Define(
 				name: DescribeCommandName,
-				description: "Returns the kind, the title, the category, the whole description and the JSON Schema of the arguments of one command.",
+
+				description: "Returns the kind, the title, the category, the whole description, the JSON Schema of the arguments and, for a command that answers with data, "
+					+ "the JSON Schema of the answer. Pass id for one command, or ids for up to 50 and read the descriptions in one JSON array, where an id that cannot be described has an error member.",
+
 				schema: DescribeSchema,
 				readOnly: true
 			),
@@ -224,42 +230,131 @@ internal sealed class CommandMcpToolSet(
 
 	private CallToolResult DescribeCommand(IDictionary<string, JsonElement> arguments)
 	{
-		if (
-			!TryGetKnownKeys(arguments, tool: DescribeCommandName, allowed: ["id"], out string? problem)
-			|| !TryGetId(arguments, out string? id, out problem)
-		)
-		{
+		if (!TryGetKnownKeys(arguments, tool: DescribeCommandName, allowed: ["id", "ids"], out string? problem))
 			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
+
+		bool givesIds = arguments.TryGetValue("ids", out JsonElement ids) && ids.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined);
+		bool givesId = arguments.TryGetValue("id", out JsonElement id) && id.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined);
+
+		if (givesIds && givesId)
+		{
+			return CommandMcpToolResultFactory.CreateError(
+				nameof(CommandRunOutcome.InvalidArguments),
+				"Give 'id' for one command or 'ids' for several, not both."
+			);
 		}
 
-		if (!TryFind(id, out CommandDescriptor? descriptor))
-			return NotFound(id);
+		if (givesIds)
+			return DescribeCommands(ids);
+
+		if (!TryGetId(arguments, out string? singleId, out problem))
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
+
+		if (!TryFind(singleId, out CommandDescriptor? descriptor))
+			return NotFound(singleId);
 
 		if (RefusalReason(descriptor) is { } reason)
 			return Refuse(descriptor, reason);
 
+		return CommandMcpToolResultFactory.CreateText(CommandMcpToolResultFactory.ToJson(writer => WriteDescription(writer, descriptor)));
+	}
+
+	// One entry for each id, in order, so a missing or refused command does not hide the others.
+	private CallToolResult DescribeCommands(JsonElement ids)
+	{
+		if (ids.ValueKind != JsonValueKind.Array)
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), "'ids' must be an array of command ids.");
+
+		int count = ids.GetArrayLength();
+
+		if (count is 0 or > MaxDescribedIds)
+		{
+			return CommandMcpToolResultFactory.CreateError(
+				nameof(CommandRunOutcome.InvalidArguments),
+				$"'ids' must hold from 1 to {MaxDescribedIds} command ids, and this holds {count}."
+			);
+		}
+
+		string[] requested = new string[count];
+		int index = 0;
+
+		foreach (JsonElement element in ids.EnumerateArray())
+		{
+			if (!TryGetId(new Dictionary<string, JsonElement> { ["id"] = element }, out string? id, out string? problem))
+				return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), $"In 'ids': {problem}");
+
+			requested[index++] = id;
+		}
+
 		return CommandMcpToolResultFactory.CreateText(
 			CommandMcpToolResultFactory.ToJson(writer =>
 			{
-				writer.WriteStartObject();
+				writer.WriteStartArray();
 
-				writer.WriteString("id", descriptor.Id);
-				writer.WriteString("kind", KindName(descriptor.Kind));
+				foreach (string id in requested)
+					WriteDescriptionOrFailure(writer, id);
 
-				if (descriptor.Title is not null)
-					writer.WriteString("title", descriptor.Title);
-
-				if (descriptor.Category is not null)
-					writer.WriteString("category", descriptor.Category);
-
-				if (descriptor.Description is not null)
-					writer.WriteString("description", descriptor.Description);
-
-				writer.WritePropertyName("arguments");
-				descriptor.ParameterSchema.WriteTo(writer);
-				writer.WriteEndObject();
+				writer.WriteEndArray();
 			})
 		);
+	}
+
+	private void WriteDescriptionOrFailure(Utf8JsonWriter writer, string id)
+	{
+		if (!TryFind(id, out CommandDescriptor? descriptor))
+		{
+			WriteFailure(writer, id, error: nameof(CommandRunOutcome.NotFound), message: $"No command has the id '{id}'. Use list_commands to find an id.");
+			return;
+		}
+
+		if (RefusalReason(descriptor) is { } reason)
+		{
+			logger.LogWarning("An agent asked for the command '{CommandId}', which the agent bridge refuses: {Reason}", descriptor.Id, reason);
+			WriteFailure(writer, id, error: CommandMcpToolResultFactory.Refused, message: $"The command '{descriptor.Id}' {reason}");
+
+			return;
+		}
+
+		WriteDescription(writer, descriptor);
+	}
+
+	private static void WriteFailure(Utf8JsonWriter writer, string id, string error, string message)
+	{
+		writer.WriteStartObject();
+
+		writer.WriteString("id", id);
+		writer.WriteString("error", error);
+		writer.WriteString("message", message);
+
+		writer.WriteEndObject();
+	}
+
+	private static void WriteDescription(Utf8JsonWriter writer, CommandDescriptor descriptor)
+	{
+		writer.WriteStartObject();
+
+		writer.WriteString("id", descriptor.Id);
+		writer.WriteString("kind", KindName(descriptor.Kind));
+
+		if (descriptor.Title is not null)
+			writer.WriteString("title", descriptor.Title);
+
+		if (descriptor.Category is not null)
+			writer.WriteString("category", descriptor.Category);
+
+		if (descriptor.Description is not null)
+			writer.WriteString("description", descriptor.Description);
+
+		writer.WritePropertyName("arguments");
+		descriptor.ParameterSchema.WriteTo(writer);
+
+		if (descriptor.ResultSchema is { } resultSchema)
+		{
+			writer.WritePropertyName("result");
+			resultSchema.WriteTo(writer);
+		}
+
+		writer.WriteEndObject();
 	}
 
 	private async ValueTask<CallToolResult> RunCommandAsync(

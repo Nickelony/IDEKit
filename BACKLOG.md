@@ -1425,41 +1425,6 @@ generic, so any other extra tool uses it too.
 Done when a test runs a script that calls two commands of a catalog through the runner and returns the answer of the
 second, and each of the two calls raises `Ran`, and a bridge without an extra tool lists the tools it listed before.
 
-### AGENT-8 - The answer of a command, and several commands, in one description
-**P3 · feature**
-
-`describe_command` returns the schema of the arguments and nothing about the answer, so an agent learns the shape of a
-result only by running the command, and it reads ten commands in ten calls. Add a `ResultSchema` to `CommandDescriptor`,
-generated from the result type as `ParameterSchema` is, with a `result` member in the `describe_command` answer, and let
-the tool take several ids beside the single `id`, which stays valid. Additive.
-
-Done when a test describes a typed command and reads a `result` schema that matches the type, a command without a
-result has no `result` member, and a call with two ids answers both, with an unknown id answering `NotFound` and not
-hiding the other.
-
-### AGENT-10 - Bridge events for connected agents and a stopped accept loop
-**P3 · feature**
-
-`CommandMcpServer` raises no event, so a host cannot show that an agent is attached or tell the user when one
-connects or leaves. The audit trail of the runs is `CommandRunner.Ran`. The host cannot learn either that the
-accept loop ended after an unexpected error: the loop logs the error, and the server object stays disposable
-and looks running while no agent can connect. Add an event of the server for a session that opens, one for a
-session that ends and one for an accept loop that ended without a disposal, and say in the documentation of
-each on which thread it runs. Additive.
-
-Done when a test connects and disconnects an MCP client and reads one event for each, and a test makes the
-accept loop fail and reads the third event.
-
-### AGENT-11 - `JsonTypeInfo` overloads for native AOT
-**P4 · feature**
-
-The schema and the argument binding of `CommandDescriptor.Create` read the argument and result types by reflection, which
-native AOT trims. Add overloads that take a `JsonTypeInfo<TArguments>` and a `JsonTypeInfo<TResult>` from a
-source-generated context. Additive.
-
-Done when a test creates and runs a command through a source-generated context, and its schema equals the one that the
-reflection overload produces for the same type.
-
 ## Ideas for 2.0
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf

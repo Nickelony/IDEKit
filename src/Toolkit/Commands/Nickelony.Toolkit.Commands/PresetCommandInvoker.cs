@@ -14,6 +14,8 @@ internal sealed class PresetCommandInvoker(string targetId, CommandInvoker targe
 
 	internal override JsonElement ParameterSchema => s_schema.Value;
 
+	internal override JsonElement? ResultSchema => target.ResultSchema;
+
 	internal override bool TryBindArguments(JsonElement? json, out object? arguments, out string? error)
 	{
 		arguments = presetArguments;

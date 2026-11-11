@@ -452,9 +452,17 @@ drift from the code:
 - A command with no arguments and a preset give an object with no members.
 - A member with a converter of its own reads as an unconstrained schema that keeps its description.
 
-The package binds through reflection, so it does not trim or run under native AOT. It depends on a newer
-`System.Text.Json` than the `net8.0` runtime ships, because the schema generator is not in that runtime, and no other
-package of the repository takes the dependency.
+`ResultSchema` is the same kind of schema for the answer of a command, generated from its result type, and it is
+`null` for a command that answers with nothing. A preset has the schemas of its target.
+
+The package binds through reflection by default, so that path does not trim or run under native AOT. The overloads of
+`CommandDescriptor.Create` that take a `JsonTypeInfo<TArguments>` and a `JsonTypeInfo<TResult>` from a source-generated
+`JsonSerializerContext` bind, serialize and generate the schemas through that context instead. The options of the
+context then decide the rules, so it sets the ones the reflection path sets: camel-case names that match without
+regard to case, strict numbers, an error for an unmapped member, nullable annotations, required constructor
+parameters and string enums with camel-case names. The package depends on a newer `System.Text.Json` than the `net8.0`
+runtime ships, because the schema generator is not in that runtime, and no other package of the repository takes the
+dependency.
 
 ## Threads and the dispatcher
 
@@ -618,7 +626,7 @@ the user turns it on.
 | Tool | What it does |
 | --- | --- |
 | `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands whose text, description included, holds every word, and `offset` reads the next page. |
-| `describe_command` | Returns the kind, the title, the category, the whole description and the JSON Schema of the arguments of one command. |
+| `describe_command` | Returns the kind, the title, the category, the whole description, the JSON Schema of the arguments and, for a command that answers with data, the JSON Schema of the answer under `result`. `id` reads one command. `ids` reads up to 50 and answers a JSON array in the order asked, where an id that is unknown or refused has `error` and `message` members in place of the description. |
 | `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
 | `query_command` | Runs the command `id` the same way, but only when its kind is `Query`. The tool is annotated read-only, so a client can allow it without allowing `run_command`. An `Action` answers `Refused` and names `run_command`. |
 
@@ -698,6 +706,15 @@ before the answer, so it knows that the command works and a client that gives up
 - **The order.** Every notification leaves before the answer of the call.
 
 A client that sends no progress token gets no notification.
+
+### Watch the agents
+
+The server raises three events, each on a thread-pool thread, so a handler that shows anything marshals to its UI thread.
+`AgentConnected` and `AgentDisconnected` carry the number of the session in an `AgentConnectedEventArgs` and an
+`AgentDisconnectedEventArgs`, the same number in both, so a host shows that an agent is attached and tells the user when it
+leaves. `AcceptLoopStopped` carries the exception in an `AcceptLoopStoppedEventArgs` when the accept loop ended after an
+unexpected error and not by a disposal. The server object then still looks running and is disposable, but no agent can
+connect, so a host disposes it and starts another. The audit trail of the runs stays `CommandRunner.Ran`.
 
 ### One action at a time
 

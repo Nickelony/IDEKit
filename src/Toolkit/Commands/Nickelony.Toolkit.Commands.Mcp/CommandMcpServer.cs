@@ -20,6 +20,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 	private readonly CommandMcpServerOptions _options;
 
+	// The pipe is created through a function so a test can make the accept loop fail.
+	private readonly Func<string, bool, NamedPipeServerStream> _createPipe;
+
 	private readonly CommandMcpToolSet _tools;
 	private readonly ILogger _logger;
 	private readonly CancellationTokenSource _lifetime = new();
@@ -38,9 +41,11 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		CommandRunner runner,
 		Func<CommandDescriptor, bool> isExposed,
 		CommandMcpServerOptions options,
-		ILogger? logger
+		ILogger? logger,
+		Func<string, bool, NamedPipeServerStream> createPipe
 	)
 	{
+		_createPipe = createPipe;
 		_lifetimeToken = _lifetime.Token;
 		_name = name;
 		_pipeName = CommandMcpPipe.PipeName(name);
@@ -93,7 +98,20 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		UserPipe.ValidateName(name, nameof(name));
 
-		var server = new CommandMcpServer(name, runner, isExposed, options: options ?? CommandMcpServerOptions.Default, logger);
+		return StartCore(name, runner, isExposed, options, logger, createPipe: UserPipe.CreateServer);
+	}
+
+	/// <summary>Starts a server whose pipes come from a function, so a test makes the accept loop fail.</summary>
+	internal static CommandMcpServer StartCore(
+		string name,
+		CommandRunner runner,
+		Func<CommandDescriptor, bool> isExposed,
+		CommandMcpServerOptions? options,
+		ILogger? logger,
+		Func<string, bool, NamedPipeServerStream> createPipe
+	)
+	{
+		var server = new CommandMcpServer(name, runner, isExposed, options: options ?? CommandMcpServerOptions.Default, logger, createPipe);
 
 		try
 		{
@@ -109,6 +127,28 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		return server;
 	}
+
+	/// <summary>Raised when an agent connects and its session opens, before the agent finishes its handshake.</summary>
+	/// <remarks>
+	/// The event runs on a thread-pool thread, the one that serves the session, so a handler that shows anything marshals to its UI thread first.
+	/// A handler that throws is logged and the session goes on.
+	/// </remarks>
+	public event EventHandler<AgentConnectedEventArgs>? AgentConnected;
+
+	/// <summary>Raised after the session of an agent ended, whether the agent left or the server stopped it.</summary>
+	/// <remarks>
+	/// The event runs on the thread-pool thread that served the session, after its pipe is closed, and is raised
+	/// once for each <see cref="AgentConnected"/>. A server that is disposed raises it for the sessions it ends. A handler that throws is logged.
+	/// </remarks>
+	public event EventHandler<AgentDisconnectedEventArgs>? AgentDisconnected;
+
+	/// <summary>Raised when the accept loop stopped after an unexpected error and the server was not disposed.</summary>
+	/// <remarks>
+	/// No agent can connect after that, although the server object is still disposable and the pipe name stays served until it is disposed.
+	/// A host that wants agents again disposes the server and starts another. The event runs once, on the thread-pool thread of the loop,
+	/// and the sessions that are open go on. A handler that throws is logged.
+	/// </remarks>
+	public event EventHandler<AcceptLoopStoppedEventArgs>? AcceptLoopStopped;
 
 	/// <summary>
 	/// Stops accepting agents, ends the sessions that are open and waits up to <see cref="CommandMcpServerOptions.ShutdownGrace"/> for their handlers
@@ -153,7 +193,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		try
 		{
 			_slots.Wait();
-			first = UserPipe.CreateServer(_pipeName, isFirstInstance: true);
+			first = _createPipe(_pipeName, true);
 		}
 		catch (UnauthorizedAccessException exception)
 		{
@@ -196,7 +236,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 				try
 				{
-					current = UserPipe.CreateServer(_pipeName, isFirstInstance: false);
+					current = _createPipe(_pipeName, false);
 				}
 				catch
 				{
@@ -212,6 +252,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		catch (Exception exception)
 		{
 			_logger.LogError(exception, "The agent bridge '{Name}' stopped accepting agents.", _name);
+
+			if (!_lifetimeToken.IsCancellationRequested)
+				Raise(AcceptLoopStopped, new AcceptLoopStoppedEventArgs(exception));
 		}
 		finally
 		{
@@ -220,6 +263,19 @@ public sealed class CommandMcpServer : IAsyncDisposable
 				await current.DisposeAsync().ConfigureAwait(false);
 				_slots.Release();
 			}
+		}
+	}
+
+	// A handler of the host runs on a thread of the server, so a failure of it must not end the session or the loop.
+	private void Raise<TEventArgs>(EventHandler<TEventArgs>? handler, TEventArgs e)
+	{
+		try
+		{
+			handler?.Invoke(this, e);
+		}
+		catch (Exception exception)
+		{
+			_logger.LogWarning(exception, "A handler of an event of the agent bridge '{Name}' threw.", _name);
 		}
 	}
 
@@ -258,6 +314,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private async Task RunSessionAsync(long id, NamedPipeServerStream pipe)
 	{
 		_logger.LogInformation("An agent connected to the agent bridge '{Name}'.", _name);
+		Raise(AgentConnected, new AgentConnectedEventArgs(id));
 
 		try
 		{
@@ -279,6 +336,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 			_sessions.TryRemove(id, out _);
 			_slots.Release();
 			_logger.LogInformation("An agent disconnected from the agent bridge '{Name}'.", _name);
+			Raise(AgentDisconnected, new AgentDisconnectedEventArgs(id));
 		}
 	}
 

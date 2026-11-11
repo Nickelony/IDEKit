@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Nickelony.Toolkit.Commands;
 
@@ -131,6 +132,15 @@ public sealed class CommandDescriptor
 	/// </remarks>
 	public JsonElement ParameterSchema => _invoker.ParameterSchema;
 
+	/// <summary>
+	/// The JSON schema of the answer, generated from the result type on first use, or <see langword="null"/> when the command answers with nothing.
+	/// </summary>
+	/// <remarks>
+	/// The schema follows the rules of <see cref="ParameterSchema"/>, so a <see cref="System.ComponentModel.DescriptionAttribute"/> on a member
+	/// becomes a <c>description</c>. A preset has the schema of its target.
+	/// </remarks>
+	public JsonElement? ResultSchema => _invoker.ResultSchema;
+
 	/// <summary>Creates a command that takes an arguments record and answers with data.</summary>
 	/// <typeparam name="TArguments">The arguments record, bound from the JSON of the request. It serializes as a JSON object.</typeparam>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
@@ -155,6 +165,87 @@ public sealed class CommandDescriptor
 			throw new ArgumentException($"The arguments type {typeof(TArguments).Name} must serialize as a JSON object, so a request can bind it.");
 
 		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handler));
+	}
+
+	/// <summary>Creates a command that takes an arguments record and answers with data, reading both types from a source-generated context.</summary>
+	/// <typeparam name="TArguments">The arguments record, bound from the JSON of the request. It serializes as a JSON object.</typeparam>
+	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
+	/// <param name="id">The id of the command.</param>
+	/// <param name="kind">What the command does to the host.</param>
+	/// <param name="argumentsInfo">
+	/// The type information of <typeparamref name="TArguments"/>, from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.
+	/// </param>
+	/// <param name="resultInfo">The type information of <typeparamref name="TResult"/>, from the same or another context.</param>
+	/// <param name="handler">Runs the command.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="argumentsInfo"/>, <paramref name="resultInfo"/> or <paramref name="handler"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="kind"/> is not a defined value,
+	/// or <paramref name="argumentsInfo"/> does not serialize as a JSON object, so no request could bind it.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The overload binds, serializes and generates the schemas without reflection
+	/// over the two types, so it works under native AOT. The options of the contexts decide the rules, so a context that reads what the reflection
+	/// overload reads sets camel-case names, case-insensitive names, strict numbers, an error for an unmapped member, nullable annotations,
+	/// required constructor parameters and string enums with camel-case names.
+	/// </para>
+	/// <para>
+	/// The schemas read the <see cref="System.ComponentModel.DescriptionAttribute"/> of a member through the attribute provider
+	/// of the type information.
+	/// </para>
+	/// </remarks>
+	public static CommandDescriptor Create<TArguments, TResult>(
+		string id,
+		CommandKind kind,
+		JsonTypeInfo<TArguments> argumentsInfo,
+		JsonTypeInfo<TResult> resultInfo,
+		Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handler
+	)
+	{
+		ArgumentNullException.ThrowIfNull(argumentsInfo);
+		ArgumentNullException.ThrowIfNull(resultInfo);
+		ArgumentNullException.ThrowIfNull(handler);
+
+		if (!CommandJson.IsObject(argumentsInfo))
+			throw new ArgumentException($"The arguments type {typeof(TArguments).Name} must serialize as a JSON object, so a request can bind it.");
+
+		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handler, argumentsInfo, resultInfo));
+	}
+
+	/// <summary>Creates a command that takes no arguments and answers with data, reading the answer from a source-generated context.</summary>
+	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
+	/// <param name="id">The id of the command.</param>
+	/// <param name="kind">What the command does to the host.</param>
+	/// <param name="resultInfo">
+	/// The type information of <typeparamref name="TResult"/>, from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.
+	/// </param>
+	/// <param name="handler">Runs the command.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="resultInfo"/> or <paramref name="handler"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="id"/> is empty or holds whitespace or a control character, or <paramref name="kind"/> is not a defined value.
+	/// </exception>
+	/// <remarks>
+	/// The overload serializes the answer without reflection over its type. The remarks of
+	/// <see cref="Create{TArguments, TResult}(string, CommandKind, JsonTypeInfo{TArguments}, JsonTypeInfo{TResult}, Func{TArguments, CommandContext, CancellationToken, Task{TResult}})"/>
+	/// say which options the context sets.
+	/// </remarks>
+	public static CommandDescriptor Create<TResult>(
+		string id,
+		CommandKind kind,
+		JsonTypeInfo<TResult> resultInfo,
+		Func<CommandContext, CancellationToken, Task<TResult>> handler
+	)
+	{
+		ArgumentNullException.ThrowIfNull(resultInfo);
+		ArgumentNullException.ThrowIfNull(handler);
+
+		return Build(
+			id,
+			kind,
+			new TypedCommandInvoker<NoArguments, TResult>((_, context, cancellationToken) => handler(context, cancellationToken), resultInfo: resultInfo)
+		);
 	}
 
 	/// <summary>Creates a command that takes no arguments and answers with data.</summary>

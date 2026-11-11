@@ -15,6 +15,9 @@ internal abstract class CommandInvoker
 
 	internal abstract JsonElement ParameterSchema { get; }
 
+	/// <summary>The schema of the answer, or <see langword="null"/> when the command answers with nothing.</summary>
+	internal abstract JsonElement? ResultSchema { get; }
+
 	internal abstract bool TryBindArguments(JsonElement? json, out object? arguments, out string? error);
 
 	internal abstract Task<object?> InvokeAsync(object? arguments, CommandContext context, CancellationToken cancellationToken);

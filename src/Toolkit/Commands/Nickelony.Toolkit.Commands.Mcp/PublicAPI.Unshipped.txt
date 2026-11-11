@@ -40,3 +40,15 @@ static Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(string! name, Nicke
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Default.get -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions!
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.operator !=(Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? right) -> bool
 static Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.operator ==(Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? left, Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? right) -> bool
+Nickelony.Toolkit.Commands.Mcp.AcceptLoopStoppedEventArgs
+Nickelony.Toolkit.Commands.Mcp.AgentDisconnectedEventArgs
+Nickelony.Toolkit.Commands.Mcp.AgentConnectedEventArgs
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.AgentConnected -> System.EventHandler<Nickelony.Toolkit.Commands.Mcp.AgentConnectedEventArgs!>?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.AgentDisconnected -> System.EventHandler<Nickelony.Toolkit.Commands.Mcp.AgentDisconnectedEventArgs!>?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.AcceptLoopStopped -> System.EventHandler<Nickelony.Toolkit.Commands.Mcp.AcceptLoopStoppedEventArgs!>?
+Nickelony.Toolkit.Commands.Mcp.AgentDisconnectedEventArgs.AgentDisconnectedEventArgs(long sessionId) -> void
+Nickelony.Toolkit.Commands.Mcp.AcceptLoopStoppedEventArgs.AcceptLoopStoppedEventArgs(System.Exception! exception) -> void
+Nickelony.Toolkit.Commands.Mcp.AgentDisconnectedEventArgs.SessionId.get -> long
+Nickelony.Toolkit.Commands.Mcp.AcceptLoopStoppedEventArgs.Exception.get -> System.Exception!
+Nickelony.Toolkit.Commands.Mcp.AgentConnectedEventArgs.AgentConnectedEventArgs(long sessionId) -> void
+Nickelony.Toolkit.Commands.Mcp.AgentConnectedEventArgs.SessionId.get -> long

@@ -30,8 +30,17 @@ internal static class CommandJson
 
 	internal static JsonElement ToElement<TValue>(TValue value) => JsonSerializer.SerializeToElement(value, s_options);
 
+	/// <summary>Serializes an answer with the type information of a source-generated context.</summary>
+	internal static JsonElement ToElement(object? value, JsonTypeInfo typeInfo) => JsonSerializer.SerializeToElement(value, typeInfo);
+
 	internal static JsonElement CreateSchema(Type argumentsType) =>
 		JsonSerializer.SerializeToElement(s_options.GetJsonSchemaAsNode(argumentsType, s_schemaOptions));
+
+	/// <summary>
+	/// Generates a schema from the type information of a source-generated context, with the rules of <see cref="CreateSchema(Type)"/>.
+	/// </summary>
+	internal static JsonElement CreateSchema(JsonTypeInfo typeInfo) =>
+		JsonSerializer.SerializeToElement(JsonSchemaExporter.GetJsonSchemaAsNode(typeInfo, s_schemaOptions));
 
 	/// <summary>Reads an answer into a type with the rules that wrote it.</summary>
 	internal static TValue? Read<TValue>(JsonElement element) => element.Deserialize<TValue>(s_options);
@@ -39,8 +48,15 @@ internal static class CommandJson
 	/// <summary>Whether a type serializes as a JSON object, which is the only shape a request can bind arguments to.</summary>
 	internal static bool IsObject(Type argumentsType) => s_options.GetTypeInfo(argumentsType).Kind == JsonTypeInfoKind.Object;
 
+	/// <summary>Whether type information serializes as a JSON object.</summary>
+	internal static bool IsObject(JsonTypeInfo typeInfo) => typeInfo.Kind == JsonTypeInfoKind.Object;
+
 	/// <summary>Binds a JSON object to the arguments record; a failure names the field at fault.</summary>
-	internal static bool TryBind<TArguments>(JsonElement? json, out TArguments? arguments, out string? error)
+	internal static bool TryBind<TArguments>(JsonElement? json, out TArguments? arguments, out string? error) =>
+		TryBind(json, typeInfo: (JsonTypeInfo<TArguments>)s_options.GetTypeInfo(typeof(TArguments)), out arguments, out error);
+
+	/// <summary>Binds a JSON object to the arguments record with the type information of a source-generated context.</summary>
+	internal static bool TryBind<TArguments>(JsonElement? json, JsonTypeInfo<TArguments> typeInfo, out TArguments? arguments, out string? error)
 	{
 		arguments = default;
 		error = null;
@@ -55,7 +71,7 @@ internal static class CommandJson
 
 		try
 		{
-			arguments = element.Deserialize<TArguments>(s_options);
+			arguments = element.Deserialize(typeInfo);
 			return true;
 		}
 		catch (JsonException exception)

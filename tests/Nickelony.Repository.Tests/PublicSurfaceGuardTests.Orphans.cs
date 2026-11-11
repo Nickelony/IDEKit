@@ -33,6 +33,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Commands.Mcp: AgentConnectedEventArgs",
+			"scenario: A host shows that an agent is attached to the bridge and reads the number of its session (CommandsGuide)."
+		),
+
+		(
+			"Toolkit.Commands.Mcp: AgentDisconnectedEventArgs",
+			"scenario: A host tells the user that an agent left the bridge and reads the number of its session (CommandsGuide)."
+		),
+
+		(
+			"Toolkit.Commands.Mcp: AcceptLoopStoppedEventArgs",
+			"scenario: A host that learns the accept loop stopped reads the failure and starts the bridge again (CommandsGuide)."
+		),
+
+		(
 			"Toolkit.FileEnumeration: FileTreeEntry",
 			"scenario: A host with a virtual file system returns the files and folders of a folder from its IFileTreeFileSystem (QuickPickGuide)."
 		),
