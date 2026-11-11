@@ -49,14 +49,23 @@ public sealed partial class AwaitContextGuardTests
 			"The controllers resume on the editor thread, and the sessions, resolvers and sources they drive do not."
 		),
 
-		("Nickelony.Toolkit.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not.")
+		("Nickelony.Toolkit.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not."),
+
+		("Nickelony.Toolkit.TreeList", "The tree list controller resumes on its creating thread after the load of children, a commit or a drop, and the row structure and the history do not.")
 	);
 
 	// An await in a binding that does not end in ConfigureAwait(true), keyed "{path}: {type}.{member}".
 	private static readonly AllowList s_unmarkedBindingAwaits = new("binding awaits without ConfigureAwait(true)");
 
 	// An await in a mixed project that states no ConfigureAwait, keyed "{path}: {type}.{member}".
-	private static readonly AllowList s_bareAwaits = new("awaits that state no ConfigureAwait");
+	private static readonly AllowList s_bareAwaits = new(
+		"awaits that state no ConfigureAwait",
+
+		(
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList/Transfer/TreeListDragCoordinator.cs: TreeListDragCoordinator.RunDropAsync",
+			"Task.Yield returns an awaiter that has no ConfigureAwait, and the yield resumes through the captured context, so the work of a drop starts after the drop callback of the system returned."
+		)
+	);
 
 	// A library await that ends in ConfigureAwait(true), keyed "{path}: {type}.{member}".
 	private static readonly AllowList s_capturingLibraryAwaits = new("library awaits that resume on the captured context");

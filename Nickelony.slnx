@@ -103,6 +103,10 @@
 		<Project Path="src/Toolkit/Settings/Nickelony.Toolkit.Settings/Nickelony.Toolkit.Settings.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/TreeList/">
+		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList/Nickelony.Toolkit.TreeList.csproj" />
+	</Folder>
+
 	<Folder Name="/benchmarks/">
 		<Project Path="benchmarks/Nickelony.Benchmarks/Nickelony.Benchmarks.csproj" />
 	</Folder>
@@ -218,6 +222,10 @@
 		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings.Tests/Nickelony.Toolkit.Settings.KeyBindings.Tests.csproj" />
 		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick.Tests/Nickelony.Toolkit.Settings.QuickPick.Tests.csproj" />
 		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.Tests/Nickelony.Toolkit.Settings.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/TreeList/">
+		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests/Nickelony.Toolkit.TreeList.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Samples/">

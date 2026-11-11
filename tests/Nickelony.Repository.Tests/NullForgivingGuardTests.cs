@@ -110,6 +110,11 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList/Rows/RowTree.cs: RowTree..ctor: default!",
+			"The invisible root of the row structure holds no item and no key, and no member reads either of them."
+		),
+
+		(
 			"src/Toolkit/Nickelony.Toolkit.UserPipes/UserPipe.cs: UserPipe.CreateWindowsServer: identity.Owner!",
 			"The identity of the current process always has an owner security identifier."
 		),

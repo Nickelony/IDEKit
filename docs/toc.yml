@@ -42,6 +42,8 @@
       href: MessageBoxGuide.md
     - name: Spaced panels
       href: SpacedPanelsGuide.md
+    - name: Tree list
+      href: TreeListGuide.md
     - name: Localization
       href: LocalizationGuide.md
     - name: Operations and progress

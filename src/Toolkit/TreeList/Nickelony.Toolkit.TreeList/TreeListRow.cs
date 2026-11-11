@@ -1,0 +1,25 @@
+namespace Nickelony.Toolkit.TreeList;
+
+/// <summary>One visible row of the flattened list, as an adapter draws it.</summary>
+/// <param name="Index">The zero-based index of the row.</param>
+/// <param name="Key">
+/// The key of the item the row belongs to; a loading, error or placeholder row holds the key of its parent,
+/// and <see langword="null"/> when the parent is the top level.
+/// </param>
+/// <param name="Kind">What the row stands for.</param>
+/// <param name="Depth">The number of ancestors, which the adapter turns into an indent.</param>
+/// <param name="Descriptor">What the row shows.</param>
+public sealed record TreeListRow(int Index, object? Key, TreeListRowKind Kind, int Depth, TreeListItemDescriptor Descriptor)
+{
+	/// <summary>Whether the row shows an expander.</summary>
+	public bool IsExpandable { get; init; }
+
+	/// <summary>Whether the row is expanded.</summary>
+	public bool IsExpanded { get; init; }
+
+	/// <summary>Whether the row is selected.</summary>
+	public bool IsSelected { get; init; }
+
+	/// <summary>Whether the row holds the focus.</summary>
+	public bool IsFocused { get; init; }
+}

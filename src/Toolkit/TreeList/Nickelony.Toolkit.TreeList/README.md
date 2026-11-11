@@ -1,0 +1,52 @@
+# Nickelony.Toolkit.TreeList
+
+**A UI-framework-neutral tree and list model** for items of any type: the flattened rows, the expand state, the selection, the keyboard, the inline rename, and the drag-and-drop decisions between trees, windows and the operating system, with undo.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TreeList.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TreeList)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package references only `Nickelony.Toolkit.AsyncCoordination` and draws nothing. A window package shows the rows: `Nickelony.Toolkit.TreeList.Wpf` or `Nickelony.Toolkit.TreeList.Avalonia`. A tree of files takes `Nickelony.Toolkit.TreeList.Files`. A flat list is a tree whose items have no children, so one model serves a file explorer, a list of objects and a settings tree.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.TreeList --prerelease
+```
+
+A source supplies the items, and the controller flattens the expanded ones into rows:
+
+```csharp
+using Nickelony.Toolkit.TreeList;
+
+Item[] roots = [new("src", [new("main.cs", [])]), new("README.md", [])];
+
+var source = new DelegateTreeListSource<Item, string>(item => item.Name, () => roots, item => item.Children);
+
+using var controller = new TreeListController<Item, string>(
+    source,
+    new TreeListControllerHooks<Item> { DescribeItem = item => new TreeListItemDescriptor(item.Name) });
+
+await controller.ExpandAsync("src");
+
+foreach (TreeListRow row in controller.GetRows(0, controller.RowCount))
+    Console.WriteLine($"{new string(' ', row.Depth * 2)}{row.Descriptor.Label}");
+
+internal sealed record Item(string Name, IReadOnlyList<Item> Children);
+```
+
+A window asks for the rows of its viewport when `StateChanged` is raised and reports the clicks and keys through `ITreeListController`. A change in the data reaches the controller through `ITreeListSource.Changed`, and the expand state, the selection and the focus follow the keys that survive.
+
+## Remarks
+
+- **Keys, not indexes, identify an item.** A key is unique in the tree and stable across reloads, and a `Replaced` change moves the state of a renamed item to its new key.
+- **A tree that accepts drops names its rules in a policy.** `ITreeListDropPolicy` decides and carries out a drop, so a tree of one item type can take the items of another, and the target reports the keys to select.
+- **A `TreeListDragHub` is an instance a host shares among the trees that exchange items.** No static state decides who can drop on whom.
+- **A drop returns exactly one effect** to the operating system, because the system applies its own modifier rules to a set of several.
+- **The controller belongs to the thread that created it.** A source may load children on another thread, and the answer comes back through the captured synchronization context.
+
+The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the source contract, the drag-and-drop model and the undo history.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

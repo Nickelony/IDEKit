@@ -1,0 +1,47 @@
+namespace Nickelony.Toolkit.TreeList.Tests;
+
+/// <summary>A source whose children arrive when the test releases them, so a test controls the order of the answers.</summary>
+internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
+{
+	private readonly List<FakeNode> _roots;
+	private readonly Dictionary<string, Queue<TaskCompletionSource<IReadOnlyList<FakeNode>>>> _pending = new(StringComparer.Ordinal);
+
+	public GatedTreeListSource(IEnumerable<FakeNode> roots) => _roots = [.. roots];
+
+	public IEqualityComparer<string> KeyComparer { get; } = StringComparer.Ordinal;
+
+	public event EventHandler<ItemsChangedEventArgs<string>>? ItemsChanged;
+
+	public int LoadCount { get; private set; }
+
+	public string GetKey(FakeNode item) => item.Name;
+
+	public IReadOnlyList<FakeNode> GetRoots() => _roots;
+
+	public bool HasChildren(FakeNode item) => item.IsFolder;
+
+	public bool TryGetChildren(FakeNode item, out IReadOnlyList<FakeNode> children)
+	{
+		children = [];
+		return false;
+	}
+
+	public ValueTask<IReadOnlyList<FakeNode>> GetChildrenAsync(FakeNode item, CancellationToken cancellationToken)
+	{
+		LoadCount++;
+		TaskCompletionSource<IReadOnlyList<FakeNode>> source = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		if (!_pending.TryGetValue(item.Name, out Queue<TaskCompletionSource<IReadOnlyList<FakeNode>>>? queue))
+			_pending[item.Name] = queue = new Queue<TaskCompletionSource<IReadOnlyList<FakeNode>>>();
+
+		queue.Enqueue(source);
+		return new ValueTask<IReadOnlyList<FakeNode>>(source.Task);
+	}
+
+	/// <summary>Answers the oldest outstanding load of an item with its current children.</summary>
+	public void Release(FakeNode item) => _pending[item.Name].Dequeue().SetResult(item.Children);
+
+	public void Fail(FakeNode item, Exception exception) => _pending[item.Name].Dequeue().SetException(exception);
+
+	public void RaiseChanged(ItemsChangedEventArgs<string> change) => ItemsChanged?.Invoke(this, change);
+}

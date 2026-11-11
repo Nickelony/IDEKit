@@ -75,6 +75,14 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
+			.. Nouns(
+				"The parts of a tree list that no table word names: the flags of what a drop does, the history of operations to undo, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, and the trees of rows and of sizes that the names state.",
+				"Effects",
+				"History",
+				"Hit",
+				"Hub",
+				"Tree"
+			),
 
 			.. Nouns(
 				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, and the keys a button answers.",

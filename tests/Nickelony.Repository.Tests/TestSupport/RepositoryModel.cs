@@ -18,6 +18,7 @@ internal static class RepositoryModel
 	[
 		"src/Lsp/",
 		"src/Toolkit/Commands/",
+		"src/Toolkit/TreeList/",
 		"src/Toolkit/KeyBindings/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",

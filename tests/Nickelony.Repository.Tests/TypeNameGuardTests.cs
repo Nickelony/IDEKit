@@ -62,6 +62,11 @@ public sealed class TypeNameGuardTests
 	private static readonly AllowList s_roleTypes = new(
 		"role-suffix types",
 		("AutoClosingService", "Applies the auto-closing operation of the Editor package to an engine editor."),
+
+		(
+			"TreeListDragCoordinator",
+			"Sequences the controller, the drag and drop policies and the hub through the flow of one drag, and decides which placement, effect and indicator apply."
+		),
 		("ClientLifetime", "Owns the cancellation token and the disposed state of one client."),
 		("ClientTeardown", "Runs the ordered shutdown of the collaborators of one client."),
 		("CommandMcpApprovalGate", "Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."),

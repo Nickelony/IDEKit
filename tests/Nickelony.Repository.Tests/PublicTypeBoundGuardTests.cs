@@ -29,6 +29,11 @@ public sealed class PublicTypeBoundGuardTests
 		("Nickelony.Lsp.Protocol", "The wire model: the records of the specification, which the protocol names flat and no host imports by audience."),
 
 		(
+			"Nickelony.Toolkit.TreeList",
+			"The host-facing surface of a tree list: its source, controller, edit and drag policies and their records and enums, which a host wires together with one import."
+		),
+
+		(
 			"Nickelony.Toolkit.KeyBindings",
 			"The host-facing surface of the key bindings: the service, its results and its helpers, which one import serves, while the entries of the override document already sit in a namespace of their own."
 		)

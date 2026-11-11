@@ -1,0 +1,97 @@
+namespace Nickelony.Toolkit.TreeList;
+
+/// <summary>The part of a tree list controller that an adapter drives, with no item or key type, so the adapters stay free of generics.</summary>
+/// <remarks>
+/// An adapter reads the rows of its viewport with <see cref="GetRows"/> when <see cref="StateChanged"/> is raised, and reports the input of the user
+/// through the other members. Every member belongs to the thread that created the controller.
+/// </remarks>
+public interface ITreeListController
+{
+	/// <summary>Raised after the rows, the selection, the focus or the edit changed.</summary>
+	event EventHandler? StateChanged;
+
+	/// <summary>A number that grows with each change, so an adapter can tell that its rows are stale.</summary>
+	int Version { get; }
+
+	/// <summary>The number of visible rows.</summary>
+	int RowCount { get; }
+
+	/// <summary>The index of the focused row, or -1.</summary>
+	int FocusIndex { get; }
+
+	/// <summary>The number of selected items.</summary>
+	int SelectedCount { get; }
+
+	/// <summary>The inline edit in progress, or <see langword="null"/>.</summary>
+	TreeListEditState? Edit { get; }
+
+	/// <summary>Gets the rows of a window of the list.</summary>
+	/// <param name="start">The index of the first row.</param>
+	/// <param name="count">The number of rows; fewer are returned at the end of the list.</param>
+	IReadOnlyList<TreeListRow> GetRows(int start, int count);
+
+	/// <summary>Selects the row that a click or a tap landed on, as the modifier keys say.</summary>
+	/// <param name="rowIndex">The index of the row.</param>
+	/// <param name="modifiers">The modifier keys held down.</param>
+	void SelectRow(int rowIndex, InputModifiers modifiers);
+
+	/// <summary>Handles the press of a pointer button on a row.</summary>
+	/// <param name="rowIndex">The index of the row.</param>
+	/// <param name="modifiers">The modifier keys held down.</param>
+	/// <returns>
+	/// <see langword="true"/> when the press landed on one of several selected rows, so the selection stays until the release, because the press
+	/// may start a drag of all of them; otherwise, <see langword="false"/> and the selection changed already.
+	/// </returns>
+	bool BeginPress(int rowIndex, InputModifiers modifiers);
+
+	/// <summary>Handles the release of a pointer button that started no drag.</summary>
+	/// <param name="rowIndex">The index of the row.</param>
+	/// <param name="modifiers">The modifier keys held down.</param>
+	void CompletePress(int rowIndex, InputModifiers modifiers);
+
+	/// <summary>Drops the selection that the press of a drag deferred, because the drag carries it.</summary>
+	void CancelPress();
+
+	/// <summary>Clears the selection, as a click on empty space does.</summary>
+	void ClearSelection();
+
+	/// <summary>Expands or collapses a row, as a click on its expander does.</summary>
+	/// <param name="rowIndex">The index of the row.</param>
+	void ToggleRow(int rowIndex);
+
+	/// <summary>Activates a row, as a double click does.</summary>
+	/// <param name="rowIndex">The index of the row.</param>
+	void ActivateRow(int rowIndex);
+
+	/// <summary>Handles a key of the keyboard model.</summary>
+	/// <param name="key">The key.</param>
+	/// <param name="modifiers">The modifier keys held down.</param>
+	/// <param name="pageSize">The number of rows a page holds.</param>
+	/// <returns><see langword="true"/> when the controller used the key.</returns>
+	bool HandleKey(TreeListKeyKind key, InputModifiers modifiers, int pageSize);
+
+	/// <summary>Handles typed text, which jumps to the next row that starts with the text typed so far.</summary>
+	/// <param name="text">The typed text.</param>
+	/// <returns><see langword="true"/> when a row matched.</returns>
+	bool HandleTextInput(string text);
+
+	/// <summary>Starts the rename of the focused row.</summary>
+	/// <returns><see langword="true"/> when the row can be renamed.</returns>
+	bool BeginRename();
+
+	/// <summary>Tells the controller the text that the inline box holds, which validates it.</summary>
+	/// <param name="text">The text.</param>
+	void SetEditText(string text);
+
+	/// <summary>Moves the selection of the inline box to the next part of the name.</summary>
+	void CycleEditSelection();
+
+	/// <summary>Commits the text of the inline box.</summary>
+	/// <param name="text">The text.</param>
+	/// <param name="cancellationToken">A token that can cancel the commit.</param>
+	/// <returns>How the commit ended; the box stays open unless the outcome is committed or canceled.</returns>
+	Task<TreeListEditOutcome> CommitEditAsync(string text, CancellationToken cancellationToken = default);
+
+	/// <summary>Ends the inline edit without a commit.</summary>
+	void CancelEdit();
+}

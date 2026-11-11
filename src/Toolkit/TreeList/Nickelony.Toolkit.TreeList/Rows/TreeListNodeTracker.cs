@@ -1,0 +1,307 @@
+namespace Nickelony.Toolkit.TreeList;
+
+/// <summary>
+/// Holds the nodes of a tree list by key, loads their children from the source and keeps the expand state across reloads, so a change of the source
+/// moves no expanded node, selection or focus that survives it.
+/// </summary>
+internal sealed class TreeListNodeTracker<TItem, TKey>
+	where TKey : notnull
+{
+	private readonly ITreeListSource<TItem, TKey> _source;
+	private readonly Comparer<TItem>? _sort;
+	private readonly Dictionary<TKey, RowNode<TItem, TKey>> _nodes;
+	private readonly HashSet<TKey> _expanded;
+	private readonly Action _changed;
+	private readonly Action<IReadOnlyList<TKey>> _removed;
+	private readonly Action<Exception> _reportFault;
+	private readonly CancellationToken _cancellationToken;
+
+	internal TreeListNodeTracker(
+		ITreeListSource<TItem, TKey> source,
+		Comparison<TItem>? sort,
+		Action changed,
+		Action<IReadOnlyList<TKey>> removed,
+		Action<Exception> reportFault,
+		CancellationToken cancellationToken
+	)
+	{
+		_source = source;
+		_sort = sort is null ? null : Comparer<TItem>.Create(sort);
+		_nodes = new Dictionary<TKey, RowNode<TItem, TKey>>(source.KeyComparer);
+		_expanded = new HashSet<TKey>(source.KeyComparer);
+		_changed = changed;
+		_removed = removed;
+		_reportFault = reportFault;
+		_cancellationToken = cancellationToken;
+	}
+
+	internal RowTree<TItem, TKey> Tree { get; } = new();
+
+	internal RowNode<TItem, TKey>? FindNode(TKey key) => _nodes.GetValueOrDefault(key);
+
+	internal bool IsNode(TKey key) => _nodes.ContainsKey(key);
+
+	internal bool WasExpanded(TKey key) => _expanded.Contains(key);
+
+	/// <summary>Reads the roots from the source and keeps the state of the keys that survive.</summary>
+	internal void Reset() => ApplyChildren(Tree.Root, _source.GetRoots());
+
+	internal Task ExpandAsync(RowNode<TItem, TKey> node)
+	{
+		if (!node.IsExpandable || node.Kind != TreeListRowKind.Item)
+			return Task.CompletedTask;
+
+		_ = _expanded.Add(node.Key);
+
+		if (!node.AreChildrenLoaded && !node.IsLoading)
+		{
+			if (_source.TryGetChildren(node.Item, out IReadOnlyList<TItem> items))
+				ApplyChildren(node, items);
+			else
+				StartLoad(node, showLoading: true);
+		}
+
+		RowTree<TItem, TKey>.SetExpanded(node, true);
+		_changed();
+
+		return node.LoadTask;
+	}
+
+	internal void Collapse(RowNode<TItem, TKey> node)
+	{
+		if (node.Kind != TreeListRowKind.Item)
+			return;
+
+		_ = _expanded.Remove(node.Key);
+		RowTree<TItem, TKey>.SetExpanded(node, false);
+		_changed();
+	}
+
+	/// <summary>Expands a node and every expandable node below it, loading what is not loaded.</summary>
+	internal async Task ExpandSubtreeAsync(RowNode<TItem, TKey> node)
+	{
+		await ExpandAsync(node).ConfigureAwait(true);
+
+		foreach (RowNode<TItem, TKey> child in node.Children.ToList())
+		{
+			if (child.Kind == TreeListRowKind.Item && child.IsExpandable && !_cancellationToken.IsCancellationRequested)
+				await ExpandSubtreeAsync(child).ConfigureAwait(true);
+		}
+	}
+
+	/// <summary>Reloads the children of one node and keeps the state of the keys that survive.</summary>
+	internal void Invalidate(RowNode<TItem, TKey> node)
+	{
+		if (node.IsRoot)
+		{
+			Reset();
+			return;
+		}
+
+		node.IsExpandable = _source.HasChildren(node.Item);
+
+		if (!node.IsExpanded)
+		{
+			Forget(node);
+			_changed();
+
+			return;
+		}
+
+		if (_source.TryGetChildren(node.Item, out IReadOnlyList<TItem> items))
+			ApplyChildren(node, items);
+		else
+			StartLoad(node, showLoading: false);
+	}
+
+	/// <summary>Moves the expand state of a replaced key to its new key and reloads the parent.</summary>
+	internal void Replace(TKey oldKey, TKey newKey)
+	{
+		if (_expanded.Remove(oldKey))
+			_ = _expanded.Add(newKey);
+
+		if (_nodes.TryGetValue(oldKey, out RowNode<TItem, TKey>? node) && node.Parent is { } parent)
+			Invalidate(parent);
+	}
+
+	/// <summary>Inserts the row of a new item as the first child of a node whose children are loaded.</summary>
+	internal RowNode<TItem, TKey> InsertPlaceholder(RowNode<TItem, TKey> parent)
+	{
+		RowNode<TItem, TKey> placeholder = new(item: parent.Item, key: parent.Key, parent, kind: TreeListRowKind.Placeholder);
+		RowTree<TItem, TKey>.InsertChild(parent, 0, placeholder);
+		_changed();
+
+		return placeholder;
+	}
+
+	internal void RemovePlaceholder(RowNode<TItem, TKey> placeholder)
+	{
+		if (placeholder.Parent is { } parent)
+			RowTree<TItem, TKey>.RemoveChild(parent, placeholder);
+
+		_changed();
+	}
+
+	// Replaces the children of a node by the items of the source. A child whose key survives keeps its node, so its expanded subtree stays.
+	private void ApplyChildren(RowNode<TItem, TKey> parent, IReadOnlyList<TItem> items)
+	{
+		Dictionary<TKey, RowNode<TItem, TKey>> previous = new(_source.KeyComparer);
+		RowNode<TItem, TKey>? placeholder = null;
+
+		foreach (RowNode<TItem, TKey> child in parent.Children)
+		{
+			if (child.Kind == TreeListRowKind.Item)
+				previous[child.Key] = child;
+			else if (child.Kind == TreeListRowKind.Placeholder)
+				placeholder = child;
+		}
+
+		IEnumerable<TItem> ordered = _sort is null ? items : items.OrderBy(item => item, _sort);
+
+		List<RowNode<TItem, TKey>> children = [];
+		List<RowNode<TItem, TKey>> toExpand = [];
+
+		HashSet<TKey> seen = new(_source.KeyComparer);
+
+		foreach (TItem item in ordered)
+		{
+			TKey key = _source.GetKey(item);
+
+			if (!seen.Add(key))
+				continue;
+
+			bool expandable = _source.HasChildren(item);
+
+			if (previous.Remove(key, out RowNode<TItem, TKey>? existing))
+			{
+				existing.Item = item;
+				existing.IsExpandable = expandable;
+
+				if (!expandable)
+					RowTree<TItem, TKey>.SetExpanded(existing, false);
+
+				children.Add(existing);
+				continue;
+			}
+
+			RowNode<TItem, TKey> created = new(item, key, parent, kind: TreeListRowKind.Item)
+			{
+				IsExpandable = expandable,
+				IsExpanded = false,
+			};
+
+			_nodes[key] = created;
+			children.Add(created);
+
+			if (expandable && _expanded.Contains(key))
+				toExpand.Add(created);
+		}
+
+		List<TKey> removedKeys = [];
+
+		foreach (RowNode<TItem, TKey> gone in previous.Values)
+			Drop(gone, removedKeys);
+
+		if (placeholder is not null)
+			children.Insert(0, placeholder);
+
+		RowTree<TItem, TKey>.SetChildren(parent, children);
+
+		parent.IsLoading = false;
+		parent.ErrorText = null;
+
+		foreach (RowNode<TItem, TKey> node in toExpand)
+			_ = ExpandAsync(node);
+
+		if (removedKeys.Count > 0)
+			_removed(removedKeys);
+
+		_changed();
+	}
+
+	private void StartLoad(RowNode<TItem, TKey> node, bool showLoading)
+	{
+		int version = ++node.LoadVersion;
+
+		node.IsLoading = true;
+		node.ErrorText = null;
+
+		if (showLoading)
+			ReplaceWithSynthetic(node, TreeListRowKind.Loading);
+
+		node.LoadTask = LoadAsync(node, version);
+	}
+
+	private async Task LoadAsync(RowNode<TItem, TKey> node, int version)
+	{
+		try
+		{
+			IReadOnlyList<TItem> items = await _source.GetChildrenAsync(node.Item, _cancellationToken).ConfigureAwait(true);
+
+			if (node.LoadVersion == version)
+				ApplyChildren(node, items);
+		}
+		catch (OperationCanceledException)
+		{
+			// The controller was disposed while the children loaded, so nothing waits for them.
+		}
+		catch (Exception exception)
+		{
+			_reportFault(exception);
+
+			// A newer load owns the node, so the failure of an older one changes no row.
+			if (node.LoadVersion != version)
+				return;
+
+			node.IsLoading = false;
+			node.ErrorText = exception.Message;
+
+			ReplaceWithSynthetic(node, TreeListRowKind.Error);
+			_changed();
+		}
+	}
+
+	private void ReplaceWithSynthetic(RowNode<TItem, TKey> node, TreeListRowKind kind)
+	{
+		List<RowNode<TItem, TKey>> real = node.Children.Where(child => child.Kind == TreeListRowKind.Item).ToList();
+		List<TKey> removedKeys = [];
+
+		foreach (RowNode<TItem, TKey> child in real)
+			Drop(child, removedKeys);
+
+		RowTree<TItem, TKey>.SetChildren(node, [new RowNode<TItem, TKey>(item: node.Item, key: node.Key, parent: node, kind)]);
+		node.AreChildrenLoaded = false;
+
+		if (removedKeys.Count > 0)
+			_removed(removedKeys);
+	}
+
+	// Drops the loaded children of a collapsed node without reporting them removed, because they may still exist in the source.
+	private void Forget(RowNode<TItem, TKey> node)
+	{
+		List<TKey> ignored = [];
+
+		foreach (RowNode<TItem, TKey> child in node.Children)
+			Drop(child, ignored);
+
+		node.LoadVersion++;
+		node.IsLoading = false;
+
+		RowTree<TItem, TKey>.ClearChildren(node);
+	}
+
+	// Removes a node and its subtree from the lookup, unless another node has taken over a key, as a move does.
+	private void Drop(RowNode<TItem, TKey> node, List<TKey> removedKeys)
+	{
+		node.LoadVersion++;
+
+		foreach (RowNode<TItem, TKey> child in node.Children)
+			Drop(child, removedKeys);
+
+		if (node.Kind == TreeListRowKind.Item && _nodes.TryGetValue(node.Key, out RowNode<TItem, TKey>? current) && current == node)
+		{
+			_ = _nodes.Remove(node.Key);
+			removedKeys.Add(node.Key);
+		}
+	}
+}

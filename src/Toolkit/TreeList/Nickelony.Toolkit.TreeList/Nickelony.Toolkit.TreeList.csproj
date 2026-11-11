@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral model of a tree or list of any items: expand state, selection, keyboard navigation, inline editing, drag-and-drop decisions across trees, windows and the operating system, and undo.</Description>
+		<PackageTags>tree;list;treeview;drag-and-drop;selection;nickelony</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The test suite reaches the internal collaborators of the controller: the row structure, the selection model and the zone calculator. -->
+		<InternalsVisibleTo Include="Nickelony.Toolkit.TreeList.Tests" />
+	</ItemGroup>
+</Project>

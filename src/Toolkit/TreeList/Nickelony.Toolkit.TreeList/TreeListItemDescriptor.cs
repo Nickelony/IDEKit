@@ -1,0 +1,27 @@
+namespace Nickelony.Toolkit.TreeList;
+
+/// <summary>What a row shows of an item.</summary>
+/// <param name="Label">The text of the row; the inline edit box starts from it.</param>
+public sealed record TreeListItemDescriptor(string Label)
+{
+	/// <summary>The key of the icon, which the host maps to an image, or <see langword="null"/> for no icon.</summary>
+	public string? IconKey { get; init; }
+
+	/// <summary>The tooltip, or <see langword="null"/> for none.</summary>
+	public string? Tooltip { get; init; }
+
+	/// <summary>
+	/// The labels of the segments of a compact row, which shows a chain of folders as one row; empty for an ordinary row. The adapter reports
+	/// the segment under the pointer, and the drop policy maps it to the folder it stands for.
+	/// </summary>
+	public IReadOnlyList<string> Segments { get; init; } = [];
+
+	/// <summary>Whether the row is the dimmed row of an item the user cannot change.</summary>
+	public bool IsReadOnly { get; init; }
+
+	/// <summary>
+	/// Whether the item can hold other items even when it has none now, such as an empty folder. A container takes a drop inside it and selects
+	/// its whole name when it is renamed.
+	/// </summary>
+	public bool IsContainer { get; init; }
+}

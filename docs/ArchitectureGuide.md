@@ -347,6 +347,8 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `MessageBoxWindow`, so both windows answer by the same roles and read the same options.
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
+- The rows, the selection, the keyboard, the inline edit, the drag-and-drop decisions and the undo history of a tree or a list
+  are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes only the async coordination.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes
