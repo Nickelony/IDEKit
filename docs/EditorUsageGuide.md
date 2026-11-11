@@ -423,8 +423,16 @@ editor.ConvertLineTerminators(LineTerminatorStyle.Lf);
   `false`. `Mixed` and `None` name no single terminator, so they throw an `ArgumentException`.
 - The engine inserts the terminator of the caret's line when the user presses Enter, or of the line before it on the
   last line, so a converted document gets the new style for its new lines.
-- A document without any line terminator gets `Environment.NewLine` for its first new line, whichever style the host
-  recorded for it.
+- A document without any line terminator has nothing to convert, so the engine inserts `Environment.NewLine` for its
+  first new line, whichever style the host recorded for it. `UseLineTerminator` chooses that style instead:
+
+  ```csharp
+  using IDisposable choice = editor.UseLineTerminator(LineTerminatorStyle.Lf);
+  ```
+
+  The Enter key and a paste that bring line breaks into a text with no terminator then insert the chosen style, and
+  the replacement runs inside the undo step of the input. The choice lasts as long as the editor, until the handle is
+  disposed or another call for the editor replaces it, and it leaves a text that has a terminator alone.
 - The conversion changes the text only. A host with a [document view](DocumentViewsGuide.md#an-editor-view) needs
   no other call, because the view publishes the style of the text it holds; `GetDisplayName` of
   `LineTerminatorStyle` gives the label for a status bar.

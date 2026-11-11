@@ -203,10 +203,18 @@ public sealed class SampleFormatTests
 				var messages = new List<string>();
 				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.Format.UseLineTerminatorAsync(Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf);
+				LineTerminatorStyle chosen = Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
 
-				Assert.Contains($"The text has no line terminator yet; the editor inserts {s_platformLabel} for the first new line", messages);
+				await workbench.Format.UseLineTerminatorAsync(chosen);
+
+				Assert.Contains($"The text has no line terminator yet; the editor inserts {chosen.GetDisplayName()} for the first new line", messages);
 				Assert.IsFalse(pane.View.IsDirty);
+
+				// The first new line takes the chosen style, which the engine would not give a text without a terminator.
+				pane.Editor.CaretOffset = pane.Editor.Text.Length;
+				pane.Editor.TextArea.PerformTextInput("\n");
+
+				Assert.AreEqual("one line" + (chosen == LineTerminatorStyle.CrLf ? "\r\n" : "\n"), pane.Editor.Text);
 			}
 		);
 	}

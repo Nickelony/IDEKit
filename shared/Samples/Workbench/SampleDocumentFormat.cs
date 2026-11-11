@@ -74,7 +74,7 @@ internal sealed class SampleDocumentFormat
 			: format.LineTerminatorStyle switch
 			{
 				LineTerminatorStyle.None =>
-					$"The text has no line terminator yet, so the editor inserts {format.LineTerminatorStyle.GetDisplayName()} for the first new line",
+					$"The text has no line terminator yet, so the editor inserts {format.LineTerminatorStyle.GetDisplayName()} for the first new line, or the style chosen in this menu",
 
 				LineTerminatorStyle.Mixed => "The line terminators differ: click to convert them to one style",
 				_ => $"{format.LineTerminatorStyle.GetDisplayName()}: click to convert the line terminators",
@@ -165,9 +165,9 @@ internal sealed class SampleDocumentFormat
 		}
 		else if (pane.Editor.Document.LineCount == 1)
 		{
-			_statusBar.Report(
-				$"The text has no line terminator yet; the editor inserts {LineTerminatorStyle.None.GetDisplayName()} for the first new line"
-			);
+			// The choice lasts as long as the editor, so the handle needs no owner.
+			_ = pane.Editor.UseLineTerminator(style);
+			_statusBar.Report($"The text has no line terminator yet; the editor inserts {label} for the first new line");
 		}
 		else
 		{

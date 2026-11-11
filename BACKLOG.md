@@ -841,21 +841,6 @@ binding, built from a `CommentSyntax` over a `TextDocument`, so a host passes it
 Done when both bindings ship the tracker, the sample uses it in place of its own, and a test pins a comment, a string and
 a block comment that opened on an earlier line.
 
-### EDITOR-132 - A chosen line terminator for a text without one
-**P4 · feature**
-
-The AvalonEdit and AvaloniaEdit engines insert the terminator of the caret's line for Enter and for a pasted line break, or
-`Environment.NewLine` when the document has no line terminator at all, so `ConvertLineTerminators` cannot steer the first new line
-of an empty or one-line text. A host that records another style for such a text, for example LF on Windows, sees the engine insert
-the platform's terminator, and the view then publishes the style of the text.
-
-Add a binding call that makes the editor use a given
-style for the line breaks it inserts into a text with no terminator, by replacing the inserted terminator inside the undo step of
-the Enter or the paste, and state how long it lasts with the editor.
-
-Done when Enter and a paste in an empty document insert the chosen terminator in both bindings as one undo step, covered by a test
-in the shared editor test tree.
-
 ### EDITOR-133 - An overview ruler beside the vertical scrollbar
 **P3 · feature**
 

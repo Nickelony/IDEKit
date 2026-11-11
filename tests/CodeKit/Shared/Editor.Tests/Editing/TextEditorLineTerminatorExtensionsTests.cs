@@ -381,4 +381,166 @@ public sealed class TextEditorLineTerminatorExtensionsTests
 
 		Assert.AreEqual("one line" + Environment.NewLine, editor.Text);
 	}
+
+	// A style that differs from the platform's, so the test fails when the engine's terminator stays.
+	private static LineTerminatorStyle OtherThanThePlatform => Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
+
+	[TestMethod]
+	public void UseLineTerminator_EnterInTextWithoutAnyTerminator_InsertsTheChosenTerminator()
+	{
+		TextEditor editor = CreateEditor("one line");
+		LineTerminatorStyle style = OtherThanThePlatform;
+
+		using IDisposable choice = editor.UseLineTerminator(style);
+
+		editor.CaretOffset = editor.Text.Length;
+		editor.TextArea.PerformTextInput("\n");
+
+		Assert.AreEqual("one line" + TerminatorOf(style), editor.Text);
+		Assert.AreEqual(editor.Text.Length, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_EnterInAnEmptyDocument_InsertsTheChosenTerminator()
+	{
+		TextEditor editor = CreateEditor(string.Empty);
+		LineTerminatorStyle style = OtherThanThePlatform;
+
+		using IDisposable choice = editor.UseLineTerminator(style);
+
+		editor.TextArea.PerformTextInput("\n");
+
+		Assert.AreEqual(TerminatorOf(style), editor.Text);
+		Assert.AreEqual(editor.Text.Length, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_EnterAndItsReplacementAreOneUndoStep()
+	{
+		TextEditor editor = CreateEditor("one line");
+
+		using IDisposable choice = editor.UseLineTerminator(OtherThanThePlatform);
+
+		editor.CaretOffset = editor.Text.Length;
+		editor.TextArea.PerformTextInput("\n");
+		editor.Document.UndoStack.Undo();
+
+		Assert.AreEqual("one line", editor.Text);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+
+		editor.Document.UndoStack.Redo();
+
+		Assert.AreEqual("one line" + TerminatorOf(OtherThanThePlatform), editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_ATextInputWithLineBreaks_TakesTheChosenTerminatorForEachOne()
+	{
+		TextEditor editor = CreateEditor("ab");
+		LineTerminatorStyle style = OtherThanThePlatform;
+		string terminator = TerminatorOf(style);
+
+		using IDisposable choice = editor.UseLineTerminator(style);
+
+		editor.CaretOffset = 1;
+		editor.TextArea.PerformTextInput("x\ny\nz");
+
+		Assert.AreEqual($"ax{terminator}y{terminator}zb", editor.Text);
+		Assert.AreEqual(editor.Text.Length - 1, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_EnterOverASelection_ReplacesTheSelectionWithTheChosenTerminator()
+	{
+		TextEditor editor = CreateEditor("abc");
+		LineTerminatorStyle style = OtherThanThePlatform;
+
+		using IDisposable choice = editor.UseLineTerminator(style);
+
+		editor.Select(0, 3);
+		editor.TextArea.PerformTextInput("\n");
+
+		Assert.AreEqual(TerminatorOf(style), editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_TextThatHasATerminator_KeepsTheTerminatorOfTheCaretLine()
+	{
+		TextEditor editor = CreateEditor("a\r\nb");
+
+		using IDisposable choice = editor.UseLineTerminator(LineTerminatorStyle.Lf);
+
+		editor.CaretOffset = editor.Text.Length;
+		editor.TextArea.PerformTextInput("\n");
+
+		Assert.AreEqual("a\r\nb\r\n", editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_PlainTextInput_ChangesNothing()
+	{
+		TextEditor editor = CreateEditor("ab");
+
+		using IDisposable choice = editor.UseLineTerminator(OtherThanThePlatform);
+
+		editor.CaretOffset = 1;
+		editor.TextArea.PerformTextInput("xyz");
+
+		Assert.AreEqual("axyzb", editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_DisposingTheChoice_LeavesTheEngineTerminator()
+	{
+		TextEditor editor = CreateEditor("one line");
+		IDisposable choice = editor.UseLineTerminator(OtherThanThePlatform);
+
+		choice.Dispose();
+		choice.Dispose();
+
+		editor.CaretOffset = editor.Text.Length;
+		editor.TextArea.PerformTextInput("\n");
+
+		Assert.AreEqual("one line" + Environment.NewLine, editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_ASecondCallForTheEditor_ReplacesTheFirst()
+	{
+		TextEditor editor = CreateEditor("one line");
+		LineTerminatorStyle style = OtherThanThePlatform;
+
+		IDisposable first = editor.UseLineTerminator(LineTerminatorStyle.Cr);
+
+		using IDisposable second = editor.UseLineTerminator(style);
+
+		editor.CaretOffset = editor.Text.Length;
+		editor.TextArea.PerformTextInput("\n");
+
+		Assert.AreEqual("one line" + TerminatorOf(style), editor.Text);
+
+		// Ending the replaced choice does not end the current one.
+		first.Dispose();
+		editor.Document.UndoStack.ClearAll();
+
+		editor.Document.Text = "again";
+		editor.CaretOffset = editor.Text.Length;
+
+		editor.TextArea.PerformTextInput("\n");
+
+		Assert.AreEqual("again" + TerminatorOf(style), editor.Text);
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_ChoiceOfNoSingleTerminator_Throws()
+	{
+		TextEditor editor = CreateEditor("a");
+
+		Assert.ThrowsExactly<ArgumentException>(() => editor.UseLineTerminator(LineTerminatorStyle.Mixed));
+		Assert.ThrowsExactly<ArgumentException>(() => editor.UseLineTerminator(LineTerminatorStyle.None));
+	}
+
+	[TestMethod]
+	public void UseLineTerminator_NullEditor_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((TextEditor)null!).UseLineTerminator(LineTerminatorStyle.Lf));
 }
