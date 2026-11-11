@@ -24,6 +24,25 @@ Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreBookmarks(Sys
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.ToggleBookmark(int documentOffset) -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.BracketPairColorizer(AvaloniaEdit.Editing.TextArea! textArea) -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Comments.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Comments.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.IsMatchHighlightEnabled.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.IsMatchHighlightEnabled.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.IsPairColoringEnabled.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.IsPairColoringEnabled.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MatchBackground.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MatchBackground.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextLength.get -> int
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextLength.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.PairBrushes.get -> System.Collections.Generic.IReadOnlyList<Avalonia.Media.IBrush!>!
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.PairBrushes.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Pairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketPair>!
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Pairs.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.UnmatchedBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.UnmatchedBrush.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Comments.ILineCommentService
 Nickelony.CodeKit.Editor.Avalonia.Comments.ILineCommentService.ApplyEdit(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 Nickelony.CodeKit.Editor.Avalonia.Comments.ILineCommentService.TryCreateEdit(AvaloniaEdit.Document.TextDocument! document, Nickelony.CodeKit.Text.TextRange selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing, out Nickelony.CodeKit.Editor.Comments.LineCommentEdit edit) -> bool
@@ -169,12 +188,15 @@ Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.TextLength.get -> in
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.<Clone>$() -> Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette!
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin! margin) -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer! colorizer) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer! renderer) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin! margin) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer! renderer) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin! margin) -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BookmarkBrush.get -> Avalonia.Media.IBrush?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BookmarkBrush.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BracketPairBrushes.get -> System.Collections.Generic.IReadOnlyList<Avalonia.Media.IBrush!>?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.BracketPairBrushes.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ChangeMarkerBrush.get -> Avalonia.Media.IBrush?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.ChangeMarkerBrush.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.EditorVisualPalette() -> void
@@ -189,6 +211,10 @@ Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.IndentationGuidePen
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.IndentationGuidePen.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.get -> Avalonia.Media.IPen?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.InformationPen.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.MatchedBracketBackground.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.MatchedBracketBackground.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.UnmatchedBracketBrush.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.UnmatchedBracketBrush.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.get -> Avalonia.Media.IPen?
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.WarningPen.init -> void
 override Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!

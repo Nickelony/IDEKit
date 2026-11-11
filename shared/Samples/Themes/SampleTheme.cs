@@ -19,6 +19,7 @@ namespace Nickelony.Samples;
 /// <param name="Function">The color of function names, which the semantic tokens apply.</param>
 /// <param name="Error">The color of the underline of an error diagnostic.</param>
 /// <param name="Warning">The color of the underline of a warning diagnostic.</param>
+/// <param name="BracketPairs">The colors of the bracket nesting depths in turn, which repeat when the nesting is deeper.</param>
 /// <param name="TokenTheme">The TextMate rules that color the document.</param>
 /// <param name="MarkdownTheme">The theme the hover and signature-help popups render Markdown with.</param>
 internal sealed record SampleTheme(
@@ -36,6 +37,7 @@ internal sealed record SampleTheme(
 	ArgbColor Function,
 	ArgbColor Error,
 	ArgbColor Warning,
+	IReadOnlyList<ArgbColor> BracketPairs,
 	TextMateTokenTheme TokenTheme,
 	MarkdownRenderTheme MarkdownTheme
 );

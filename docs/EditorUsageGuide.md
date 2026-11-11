@@ -26,12 +26,14 @@ serves a WPF host that uses the features of this guide, and an Avalonia host wri
 ```csharp
 global using Nickelony.CodeKit.Editor.AutoClosing;
 global using Nickelony.CodeKit.Editor.Bookmarks;
+global using Nickelony.CodeKit.Editor.Brackets;
 global using Nickelony.CodeKit.Editor.Highlighting;
 global using Nickelony.CodeKit.Editor.Indentation;
 global using Nickelony.CodeKit.Editor.LineEditing;
 global using Nickelony.CodeKit.Editor.LineStatus;
 global using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 global using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
+global using Nickelony.CodeKit.Editor.Wpf.Brackets;
 global using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 global using Nickelony.CodeKit.Editor.Wpf.Editing;
 global using Nickelony.CodeKit.Editor.Wpf.Highlighting;
@@ -267,8 +269,8 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 
 ## Theming the visuals
 
-`BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `DiagnosticsRenderer` and
-`IndentationGuideRenderer` start with sample colors, so they show without configuration.
+`BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `DiagnosticsRenderer`,
+`IndentationGuideRenderer` and `BracketPairColorizer` start with sample colors, so they show without configuration.
 `EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes` (`...Avalonia.Themes` for Avalonia) holds
 the brushes and pens of a host's theme, and each `Apply` overload assigns them to one visual through the
 setters that the visual already has (`LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush`,
@@ -349,6 +351,34 @@ editor.TextArea.TextView.BackgroundRenderers.Add(guides);
   for example with `TextView.Redraw()`, because a new pen does not redraw by itself. An `EditorVisualPalette`
   assigns the pen of a theme in one call.
 - The guides draw in the background layer, so the text and the selection cover them.
+
+## Bracket pair colors
+
+`BracketPairColorizer` colors the brackets of a text view by nesting depth, marks the ones without a partner, and
+highlights the bracket at the caret together with its partner. Both features start off:
+
+```csharp
+var colorizer = new BracketPairColorizer(editor.TextArea)
+{
+    Comments = luaSyntax,
+    IsPairColoringEnabled = true,
+    IsMatchHighlightEnabled = true,
+};
+```
+
+- The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added
+  earlier and its foreground wins over theirs. A transformer added later wins over it; remove and add the
+  colorizer again to run it last. `Dispose` removes it and clears its colors.
+- Set `Comments` to the [comment syntax](EditorGuide.md#brackets) of the language, or a bracket inside a string or a
+  comment takes a color.
+- `Pairs` names the kinds of bracket, the round, square and curly ones by default, so a host adds `<` and `>` with
+  `new BracketPair('<', '>')`.
+- `PairBrushes` are used in turn by depth and repeat from the first when the nesting is deeper, `UnmatchedBrush`
+  paints a bracket without a partner, and `MatchBackground` paints the bracket pair at the caret. The brushes
+  start with sample colors, and an `EditorVisualPalette` assigns those of a theme in one call.
+- The scan runs once per document version, and an edit that changes no bracket's depth or partnership redraws
+  the edited line only. A document longer than `MaxTextLength` shows no bracket colors.
+- Use the colorizer on the thread of its text view.
 
 ## Line commands
 

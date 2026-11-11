@@ -1,7 +1,9 @@
 #if AVALONIAEDIT
 using Avalonia.Media;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
+using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
@@ -12,8 +14,10 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
+using Nickelony.CodeKit.Editor.Wpf.Brackets;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
@@ -57,6 +61,40 @@ public abstract class EditorVisualPaletteTestsBase
 		palette.Apply(renderer);
 
 		Assert.AreSame(palette.IndentationGuidePen, renderer.Pen);
+	}
+
+	[TestMethod]
+	public void Apply_ToABracketPairColorizer_AssignsTheBracketBrushes()
+	{
+		var depthBrushes = new[] { new SolidColorBrush(Colors.Gold), new SolidColorBrush(Colors.Orchid) };
+
+		EditorVisualPalette palette = new()
+		{
+			BracketPairBrushes = depthBrushes,
+			UnmatchedBracketBrush = new SolidColorBrush(Colors.Red),
+			MatchedBracketBackground = new SolidColorBrush(Colors.Gray),
+		};
+
+		using var colorizer = new BracketPairColorizer(new TextArea());
+
+		palette.Apply(colorizer);
+
+		CollectionAssert.AreEqual(depthBrushes, colorizer.PairBrushes.ToArray());
+
+		Assert.AreSame(palette.UnmatchedBracketBrush, colorizer.UnmatchedBrush);
+		Assert.AreSame(palette.MatchedBracketBackground, colorizer.MatchBackground);
+	}
+
+	[TestMethod]
+	public void Apply_AnEmptyPalette_LeavesTheBracketBrushesOfAColorizer()
+	{
+		using var colorizer = new BracketPairColorizer(new TextArea());
+
+		var before = colorizer.PairBrushes;
+
+		new EditorVisualPalette().Apply(colorizer);
+
+		Assert.AreSame(before, colorizer.PairBrushes);
 	}
 
 	[TestMethod]

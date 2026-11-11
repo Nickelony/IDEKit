@@ -1,5 +1,6 @@
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
+using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
@@ -8,6 +9,7 @@ using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
+using Nickelony.CodeKit.Editor.Wpf.Brackets;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
@@ -57,6 +59,15 @@ public sealed record EditorVisualPalette
 	/// <summary>The brush for the change markers, or <see langword="null"/> to keep the margin's brush.</summary>
 	public Brush? ChangeMarkerBrush { get; init; }
 
+	/// <summary>The brushes of the bracket nesting depths in turn, or <see langword="null"/> to keep the colorizer's brushes.</summary>
+	public IReadOnlyList<Brush>? BracketPairBrushes { get; init; }
+
+	/// <summary>The brush for a bracket without a partner, or <see langword="null"/> to keep the colorizer's brush.</summary>
+	public Brush? UnmatchedBracketBrush { get; init; }
+
+	/// <summary>The background of the bracket at the caret and its partner, or <see langword="null"/> to keep the colorizer's brush.</summary>
+	public Brush? MatchedBracketBackground { get; init; }
+
 	/// <summary>Assigns each pen of the palette that is set to the matching pen property of the renderer.</summary>
 	/// <param name="renderer">The renderer whose pens the palette sets.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="renderer"/> is <see langword="null"/>.</exception>
@@ -89,6 +100,27 @@ public sealed record EditorVisualPalette
 
 		if (IndentationGuidePen is { } guidePen)
 			renderer.Pen = guidePen;
+	}
+
+	/// <summary>
+	/// Assigns <see cref="BracketPairBrushes"/>, <see cref="UnmatchedBracketBrush"/> and <see cref="MatchedBracketBackground"/> to the matching
+	/// properties of the colorizer when they are set.
+	/// </summary>
+	/// <param name="colorizer">The colorizer whose brushes the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="colorizer"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><see cref="BracketPairBrushes"/> is set and empty, or holds a <see langword="null"/> brush.</exception>
+	public void Apply(BracketPairColorizer colorizer)
+	{
+		ArgumentNullException.ThrowIfNull(colorizer);
+
+		if (BracketPairBrushes is { } pairBrushes)
+			colorizer.PairBrushes = pairBrushes;
+
+		if (UnmatchedBracketBrush is { } unmatched)
+			colorizer.UnmatchedBrush = unmatched;
+
+		if (MatchedBracketBackground is { } match)
+			colorizer.MatchBackground = match;
 	}
 
 	/// <summary>Assigns <see cref="FoldingChevronPen"/> to <see cref="FoldingChevronMargin.ChevronPen"/> of the margin when it is set.</summary>

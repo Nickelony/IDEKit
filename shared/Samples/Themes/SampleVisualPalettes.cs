@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Editor.Media;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Wpf.Media;
@@ -34,6 +35,10 @@ internal static class SampleVisualPalettes
 			IndentationGuidePen = new Pen(ArgbColor.Blend(theme.LineNumber, theme.Background, 0.55).ToBrush(), 1.0),
 			// The chevron is a glyph rather than a rule, so it takes the line-number color undimmed.
 			FoldingChevronPen = new Pen(theme.LineNumber.ToBrush(), 1.4),
+			BracketPairBrushes = [.. theme.BracketPairs.Select(color => (Brush)color.ToBrush())],
+			UnmatchedBracketBrush = theme.Error.ToBrush(),
+			// The background sits between the text and the editor background, so the pair reads as marked in either theme.
+			MatchedBracketBackground = ArgbColor.Blend(theme.Background, theme.Foreground, 0.25).ToBrush(),
 		};
 	}
 }

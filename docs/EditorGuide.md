@@ -180,6 +180,22 @@ indentation, as the [editor conventions](#editor-conventions) state.
 - A line pair that aligns after a comma does not vote unless the default is spaces of that size, because the
   alignment says nothing about the size of a level.
 
+## Brackets
+
+`BracketOperations.Scan` finds the round, square and curly brackets of a text in one pass and pairs them. Each
+`BracketToken` carries its offset, its nesting depth and the offset of its partner.
+
+- **A string or a comment holds no brackets.** The scan reads the text through the `CommentSyntax` it is given, and
+  a `default` syntax skips nothing.
+- **Every kind of bracket nests with the others.** The depth counts all the brackets around one, and a bracket
+  and its partner share a depth.
+- **A bracket can lack a partner.** A closer with no opener of its kind above it is unmatched, an opener that
+  nothing closes is unmatched, and a closer that reaches past an opener of another kind leaves that opener unmatched.
+  An unmatched bracket has a `PartnerOffset` of `-1`.
+- **A caret touches the bracket after it, or else the one before it.** `FindAtCaret` follows that rule, and
+  `FindFirstAtOrAfter` finds the first bracket of a line by a binary search, so a colorizer visits only the
+  brackets of the line it paints.
+
 ## Line commands
 
 `LineEditPlanner.TryPlan` plans the duplicate, move, join and delete line commands over a snapshot, the selection

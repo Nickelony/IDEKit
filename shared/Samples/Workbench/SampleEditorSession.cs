@@ -62,6 +62,7 @@ internal sealed class SampleEditorSession : IDisposable
 		Search = new SampleSearch(editor);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
 		IndentationGuides = new SampleIndentationGuides(editor);
+		BracketPairs = new SampleBracketPairs(editor, Kind);
 		Language = CreateLanguage(features);
 
 		ApplyEditorColors(theme);
@@ -84,6 +85,8 @@ internal sealed class SampleEditorSession : IDisposable
 	internal SampleLineStatus LineStatus { get; }
 
 	internal SampleIndentationGuides IndentationGuides { get; }
+
+	internal SampleBracketPairs BracketPairs { get; }
 
 	internal SampleLanguageSession Language { get; private set; }
 
@@ -114,10 +117,13 @@ internal sealed class SampleEditorSession : IDisposable
 			Kind = kind;
 			_highlighting?.Dispose();
 			_highlighting = CreateHighlighter(Editor, kind, _theme);
+
 			Editing.ApplyKind(kind);
+			BracketPairs.ApplyKind(kind);
 		}
 
 		ReplaceLanguage(features);
+		BracketPairs.MoveToEnd();
 	}
 
 	/// <summary>Applies a new hover delay to the hover alone, so the other features of the session keep running.</summary>
@@ -145,6 +151,7 @@ internal sealed class SampleEditorSession : IDisposable
 		Language.Dispose();
 		LineStatus.Dispose();
 		IndentationGuides.Dispose();
+		BracketPairs.Dispose();
 		_highlighting?.Dispose();
 	}
 
@@ -186,5 +193,6 @@ internal sealed class SampleEditorSession : IDisposable
 
 		LineStatus.ApplyTheme(theme);
 		IndentationGuides.ApplyTheme(theme);
+		BracketPairs.ApplyTheme(theme);
 	}
 }

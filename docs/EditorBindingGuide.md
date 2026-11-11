@@ -116,6 +116,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Auto-closing** (`Editor.AutoClosing`): `AutoClosingPlanner`.
 - **Comment and string scanning** (`Editor.Scanning`): `CommentOperations`.
 - **Line comments** (`Editor.Comments`): `LineCommentPlanner`.
+- **Brackets** (`Editor.Brackets`): `BracketOperations`.
 - **Line commands** (`Editor.LineEditing`): `LineEditPlanner`.
 - **Navigation identity** (`Editor.Navigation`): `NavigationLocation`.
 - **Line-status contracts** (`Editor.LineStatus`): `ILineStatusSource`.
@@ -208,6 +209,7 @@ binding is free to arrange them differently.
 | Indentation conversion and detected options | `TextEditorIndentationExtensions` (base) | `IndentationPlanner`, `IndentationDetector` (`Editor.Indentation`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Line terminator conversion | `TextEditorLineTerminatorExtensions` (base) | `LineTerminatorPlanner`, `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Line commands | `TextEditorLineEditingExtensions` (base) | `LineEditPlanner` (`Editor.LineEditing`), `TextEditKernel` (`CodeKit.Text.Editing`) |
+| Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |
 | Provider-backed formatting | `FormattingService` (language features) | `IFormattingProvider` (`LanguageFeatures.Formatting`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Navigation helpers | `TextAreaExtensions` (base) | `NavigationLocation` (`Editor.Navigation`) |
 | Definition-navigation glue | `TextAreaNavigationExtensions` (language features) | `DefinitionResolver` (`Controllers.Navigation`), `HoverDefinitionResolver` (`Controllers.Hover`) |
