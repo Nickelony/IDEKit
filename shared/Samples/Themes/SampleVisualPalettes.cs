@@ -47,6 +47,10 @@ internal static class SampleVisualPalettes
 			FindBarBackground = theme.Surface.ToBrush(),
 			FindBarForeground = theme.Foreground.ToBrush(),
 			FindBarBorderBrush = theme.Border.ToBrush(),
+			// The ruler sits beside the editor, so it takes the editor background a step toward the text, and its viewport band is a veil of the text color.
+			OverviewRulerBackground = ArgbColor.Blend(theme.Background, theme.Foreground, 0.06).ToBrush(),
+			OverviewViewportBrush = new ArgbColor(A: 48, R: theme.Foreground.R, G: theme.Foreground.G, B: theme.Foreground.B).ToBrush(),
+			OverviewCaretBrush = ArgbColor.Blend(theme.Background, theme.Foreground, 0.55).ToBrush(),
 		};
 	}
 }

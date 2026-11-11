@@ -181,6 +181,29 @@ below the selection, and a `FindBar` over one shared body. The host places the b
 Ctrl+F, Ctrl+H, F3 and Shift+F3 itself unless `HandlesEditorKeys` is off for a host that routes strokes through a
 key binding service. An `EditorVisualPalette` colors both.
 
+## Overview ruler and minimap
+
+`OverviewRuler` is a control that a host places in a column beside an editor, because neither engine has a margin
+collection to the right of the text. It shows the whole document in a narrow strip and scrolls the editor on a click or a
+drag. The facts the signatures do not show:
+
+- **A mark sits at the fraction of the document its line has.** The ruler reads the visual top of a line from the text
+  view, so a folded line takes the top of its fold and the folded height counts out, and a wrapped line needs no rule.
+  `OverviewRulerOperations` holds the mapping, and it merges marks that touch, so ten thousand marks draw no more bands
+  than the ruler fits.
+- **The strip has lanes.** Tracks added with `AddTrack` mark the left lane and take any `ILineStatusSource`, such as the
+  change and bookmark trackers; `FindMatches` marks the middle lane from a `FindController`; and `ApplyDiagnostics` marks
+  the right lane by severity. The caret line marks the strip across its width.
+- **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the segments again after the
+  text changed enough to move them, as it does for a diagnostics renderer.
+- **The minimap is off until `IsMinimapShown` is set.** It paints one block for each character, one pixel wide, and its window
+  follows the scroll proportionally, so the cost follows the lines of the window and not the document.
+  `MinimapSurface` repaints only the lines that a scroll, an edit or a recolor touched, and `MinimapOptions` bounds it: a
+  document with more lines than `MaxColoredLineCount` paints in one color and never asks for colors.
+- **A color source colors the minimap.** `ILineColorSource` answers the runs of a line, and `TextMateHighlightingSession`
+  implements it over the tokens of its model, so the minimap shows the colors of every line and not only the lines on screen;
+  a line the tokenizer has not reached paints in the plain color until `LineColorsChanged` repaints it.
+
 ## Indentation
 
 `IndentationOperations` builds indentation text, `WhitespaceOperations` converts between spaces and tabs,

@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.Editor.Overview;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -44,6 +46,61 @@ public sealed class TextMateHighlightingSessionTests
 			WaitForTokenization(session.Model, lineIndex: 0);
 
 			Assert.AreEqual(editor.Document.LineCount, session.LineList.GetNumberOfLines());
+		}
+		finally
+		{
+			session.Dispose();
+		}
+	}
+
+	[TestMethod]
+	public void GetLineColors_OfATokenizedLine_ReturnsTheRunsOfTheThemeColors()
+	{
+		var editor = new TextEditor { Document = new TextDocument("local value = 1\n") };
+
+		var session = TextMateHighlightingSession.Start(
+			editor.TextArea.TextView,
+			CreateGrammar("lua"),
+			CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#123456" })
+		);
+
+		try
+		{
+			WaitForTokenization(session.Model, lineIndex: 0);
+
+			IReadOnlyList<LineColorRun>? runs = session.GetLineColors(0);
+
+			Assert.IsNotNull(runs);
+			Assert.AreEqual(new LineColorRun(0, 5, new ArgbColor(A: 255, R: 0x12, G: 0x34, B: 0x56)), runs[0], "The keyword local is the first run.");
+			Assert.IsNull(session.GetLineColors(5), "A line past the end of the document has no colors.");
+			Assert.IsNull(session.GetLineColors(-1));
+		}
+		finally
+		{
+			session.Dispose();
+		}
+	}
+
+	[TestMethod]
+	public void LinesChanged_AfterATokenizerPass_NamesTheLinesItReached()
+	{
+		var editor = new TextEditor { Document = new TextDocument("local a = 1\nlocal b = 2\n") };
+		var changed = new List<LineColorsChangedEventArgs>();
+		var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, CreateGrammar("lua"), new TextMateTokenTheme());
+
+		try
+		{
+			session.LineColorsChanged += (_, e) =>
+			{
+				lock (changed)
+					changed.Add(e);
+			};
+
+			editor.Document.Insert(0, "-- note\n");
+			WaitForTokenization(session.Model, lineIndex: 2);
+
+			lock (changed)
+				Assert.IsNotEmpty(changed);
 		}
 		finally
 		{

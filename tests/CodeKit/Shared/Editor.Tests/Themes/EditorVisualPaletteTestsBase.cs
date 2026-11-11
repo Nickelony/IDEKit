@@ -10,6 +10,7 @@ using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Overview;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Nickelony.CodeKit.Editor.FindReplace;
 
@@ -27,6 +28,7 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+using Nickelony.CodeKit.Editor.Wpf.Overview;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using Nickelony.CodeKit.Editor.FindReplace;
 
@@ -68,6 +70,31 @@ public abstract class EditorVisualPaletteTestsBase
 
 		Assert.AreSame(palette.FindMatchBrush, renderer.MatchBrush);
 		Assert.AreSame(palette.CurrentFindMatchBrush, renderer.CurrentMatchBrush);
+	}
+
+	[TestMethod]
+	public void Apply_ToAnOverviewRuler_AssignsTheDiagnosticBrushesAndTheOverviewBrushes()
+	{
+		EditorVisualPalette palette = new()
+		{
+			ErrorPen = CreatePen(Colors.Red),
+			WarningPen = CreatePen(Colors.Orange),
+			OverviewRulerBackground = new SolidColorBrush(Colors.Black),
+			OverviewViewportBrush = new SolidColorBrush(Colors.Gray),
+			OverviewCaretBrush = new SolidColorBrush(Colors.White),
+			CurrentFindMatchBrush = new SolidColorBrush(Colors.Gold),
+		};
+
+		var ruler = new OverviewRuler(new TextEditor());
+
+		palette.Apply(ruler);
+
+		Assert.AreSame(palette.ErrorPen.Brush, ruler.ErrorBrush);
+		Assert.AreSame(palette.WarningPen.Brush, ruler.WarningBrush);
+		Assert.AreSame(palette.OverviewRulerBackground, ruler.Background);
+		Assert.AreSame(palette.OverviewViewportBrush, ruler.ViewportBrush);
+		Assert.AreSame(palette.OverviewCaretBrush, ruler.CaretBrush);
+		Assert.AreSame(palette.CurrentFindMatchBrush, ruler.FindMatchBrush);
 	}
 
 	[TestMethod]

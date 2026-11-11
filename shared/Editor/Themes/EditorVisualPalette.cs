@@ -6,6 +6,7 @@ using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Overview;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
@@ -16,6 +17,7 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+using Nickelony.CodeKit.Editor.Wpf.Overview;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
 #endif // AVALONIAEDIT
@@ -87,6 +89,17 @@ public sealed record EditorVisualPalette
 
 	/// <summary>The border of the find bar, or <see langword="null"/> to keep the bar's brush.</summary>
 	public Brush? FindBarBorderBrush { get; init; }
+
+	/// <summary>The background of the overview ruler, or <see langword="null"/> to keep the ruler's brush.</summary>
+	public Brush? OverviewRulerBackground { get; init; }
+
+	/// <summary>
+	/// The band that shows the viewport on the overview ruler and its minimap, or <see langword="null"/> to keep the ruler's brush.
+	/// </summary>
+	public Brush? OverviewViewportBrush { get; init; }
+
+	/// <summary>The mark of the caret line on the overview ruler, or <see langword="null"/> to keep the ruler's brush.</summary>
+	public Brush? OverviewCaretBrush { get; init; }
 
 	/// <summary>Assigns each pen of the palette that is set to the matching pen property of the renderer.</summary>
 	/// <param name="renderer">The renderer whose pens the palette sets.</param>
@@ -218,5 +231,40 @@ public sealed record EditorVisualPalette
 
 		if (FindBarBorderBrush is { } border)
 			bar.BorderBrush = border;
+	}
+
+	/// <summary>
+	/// Assigns the brushes of the diagnostic pens, <see cref="CurrentFindMatchBrush"/> and the overview brushes of the palette to the ruler
+	/// when they are set.
+	/// </summary>
+	/// <param name="ruler">The overview ruler whose brushes the palette sets.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="ruler"/> is <see langword="null"/>.</exception>
+	public void Apply(OverviewRuler ruler)
+	{
+		ArgumentNullException.ThrowIfNull(ruler);
+
+		if (OverviewRulerBackground is { } background)
+			ruler.Background = background;
+
+		if (OverviewViewportBrush is { } viewport)
+			ruler.ViewportBrush = viewport;
+
+		if (OverviewCaretBrush is { } caret)
+			ruler.CaretBrush = caret;
+
+		if (CurrentFindMatchBrush is { } findMatch)
+			ruler.FindMatchBrush = findMatch;
+
+		if (ErrorPen?.Brush is { } error)
+			ruler.ErrorBrush = error;
+
+		if (WarningPen?.Brush is { } warning)
+			ruler.WarningBrush = warning;
+
+		if (InformationPen?.Brush is { } information)
+			ruler.InformationBrush = information;
+
+		if (HintPen?.Brush is { } hint)
+			ruler.HintBrush = hint;
 	}
 }

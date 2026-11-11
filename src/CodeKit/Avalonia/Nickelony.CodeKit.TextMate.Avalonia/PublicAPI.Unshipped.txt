@@ -4,3 +4,5 @@ Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Dispose() -> voi
 Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Theme.get -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
 Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Theme.set -> void
 static Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Start(AvaloniaEdit.Rendering.TextView! textView, TextMateSharp.Grammars.IGrammar! grammar, Nickelony.CodeKit.TextMate.TextMateTokenTheme! theme, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession!
+Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.GetLineColors(int lineIndex) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Overview.LineColorRun>?
+Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.LineColorsChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs!>?

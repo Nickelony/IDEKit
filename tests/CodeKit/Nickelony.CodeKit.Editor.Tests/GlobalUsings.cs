@@ -11,6 +11,7 @@ global using Nickelony.CodeKit.Editor.LineStatus;
 global using Nickelony.CodeKit.Editor.Media;
 global using Nickelony.CodeKit.Editor.Navigation;
 global using Nickelony.CodeKit.Editor.Notifications;
+global using Nickelony.CodeKit.Editor.Overview;
 global using Nickelony.CodeKit.Editor.Scanning;
 global using Nickelony.CodeKit.Editor.Themes;
 global using Nickelony.CodeKit.Text;

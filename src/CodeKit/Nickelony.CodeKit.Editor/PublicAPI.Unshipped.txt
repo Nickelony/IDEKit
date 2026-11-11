@@ -812,3 +812,79 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.ToString() -> string
 ~static Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.operator !=(Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> left, Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> right) -> bool
 ~static Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.operator ==(Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> left, Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> right) -> bool
+Nickelony.CodeKit.Editor.Overview.ILineColorSource
+Nickelony.CodeKit.Editor.Overview.ILineColorSource.GetLineColors(int lineIndex) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Overview.LineColorRun>?
+Nickelony.CodeKit.Editor.Overview.ILineColorSource.LineColorsChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs!>?
+Nickelony.CodeKit.Editor.Overview.LineColorRun
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Color.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Color.init -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Deconstruct(out int StartColumn, out int Length, out Nickelony.CodeKit.Editor.Media.ArgbColor Color) -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Equals(Nickelony.CodeKit.Editor.Overview.LineColorRun other) -> bool
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Length.get -> int
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Length.init -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun() -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun(int StartColumn, int Length, Nickelony.CodeKit.Editor.Media.ArgbColor Color) -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.StartColumn.get -> int
+Nickelony.CodeKit.Editor.Overview.LineColorRun.StartColumn.init -> void
+Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs
+Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs.FirstLineIndex.get -> int
+Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs.LastLineIndex.get -> int
+Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs.LineColorsChangedEventArgs(int firstLineIndex, int lastLineIndex) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Overview.MinimapOptions!
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Equals(Nickelony.CodeKit.Editor.Overview.MinimapOptions? other) -> bool
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.LineHeight.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.LineHeight.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColoredLineCount.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColoredLineCount.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColumns.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColumns.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.MinimapOptions() -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.FirstLineIndex.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.Height.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.InvalidateAll() -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.InvalidateLines(int firstLineIndex, int lastLineIndex) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.MinimapSurface(Nickelony.CodeKit.Editor.Overview.MinimapOptions! options) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.PaintedLineCount.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.Resize(int windowLineCount) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.ScrollTo(int firstLineIndex) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.TakeDirtyRows() -> (int FirstRow, int RowCount)?
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.Width.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.WindowLineCount.get -> int
+Nickelony.CodeKit.Editor.Overview.OverviewBand
+Nickelony.CodeKit.Editor.Overview.OverviewBand.Bottom.get -> double
+Nickelony.CodeKit.Editor.Overview.OverviewBand.Deconstruct(out double Top, out double Height) -> void
+Nickelony.CodeKit.Editor.Overview.OverviewBand.Equals(Nickelony.CodeKit.Editor.Overview.OverviewBand other) -> bool
+Nickelony.CodeKit.Editor.Overview.OverviewBand.Height.get -> double
+Nickelony.CodeKit.Editor.Overview.OverviewBand.Height.init -> void
+Nickelony.CodeKit.Editor.Overview.OverviewBand.OverviewBand() -> void
+Nickelony.CodeKit.Editor.Overview.OverviewBand.OverviewBand(double Top, double Height) -> void
+Nickelony.CodeKit.Editor.Overview.OverviewBand.Top.get -> double
+Nickelony.CodeKit.Editor.Overview.OverviewBand.Top.init -> void
+Nickelony.CodeKit.Editor.Overview.OverviewRulerOperations
+override Nickelony.CodeKit.Editor.Overview.LineColorRun.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Overview.MinimapOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Overview.MinimapOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Overview.MinimapOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.Overview.OverviewBand.GetHashCode() -> int
+static Nickelony.CodeKit.Editor.Overview.LineColorRun.operator !=(Nickelony.CodeKit.Editor.Overview.LineColorRun left, Nickelony.CodeKit.Editor.Overview.LineColorRun right) -> bool
+static Nickelony.CodeKit.Editor.Overview.LineColorRun.operator ==(Nickelony.CodeKit.Editor.Overview.LineColorRun left, Nickelony.CodeKit.Editor.Overview.LineColorRun right) -> bool
+static Nickelony.CodeKit.Editor.Overview.MinimapOptions.Default.get -> Nickelony.CodeKit.Editor.Overview.MinimapOptions!
+static Nickelony.CodeKit.Editor.Overview.MinimapOptions.operator !=(Nickelony.CodeKit.Editor.Overview.MinimapOptions? left, Nickelony.CodeKit.Editor.Overview.MinimapOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Overview.MinimapOptions.operator ==(Nickelony.CodeKit.Editor.Overview.MinimapOptions? left, Nickelony.CodeKit.Editor.Overview.MinimapOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Overview.OverviewBand.operator !=(Nickelony.CodeKit.Editor.Overview.OverviewBand left, Nickelony.CodeKit.Editor.Overview.OverviewBand right) -> bool
+static Nickelony.CodeKit.Editor.Overview.OverviewBand.operator ==(Nickelony.CodeKit.Editor.Overview.OverviewBand left, Nickelony.CodeKit.Editor.Overview.OverviewBand right) -> bool
+static Nickelony.CodeKit.Editor.Overview.OverviewRulerOperations.GetMinimapFirstLine(double scrollFraction, int lineCount, int windowLineCount) -> int
+static Nickelony.CodeKit.Editor.Overview.OverviewRulerOperations.GetScrollOffset(double rulerY, double viewportHeight, double documentHeight, double rulerHeight) -> double
+static Nickelony.CodeKit.Editor.Overview.OverviewRulerOperations.GetViewportBand(double scrollOffset, double viewportHeight, double documentHeight, double rulerHeight, double minBandHeight) -> Nickelony.CodeKit.Editor.Overview.OverviewBand
+static Nickelony.CodeKit.Editor.Overview.OverviewRulerOperations.MapMarks(System.Collections.Generic.IReadOnlyList<int>! lineNumbers, int lineCount, System.Func<int, double>! getVisualTop, double documentHeight, double rulerHeight, double minMarkHeight) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Overview.OverviewBand>!
+~override Nickelony.CodeKit.Editor.Overview.LineColorRun.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Overview.LineColorRun.ToString() -> string
+~override Nickelony.CodeKit.Editor.Overview.OverviewBand.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Overview.OverviewBand.ToString() -> string
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.Render(int documentLineCount, System.Func<int, string!>! getLineText, Nickelony.CodeKit.Editor.Overview.ILineColorSource? colors) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.CopyRows(int firstRow, int rowCount) -> uint[]!
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.GetPixel(int column, int row) -> uint

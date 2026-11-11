@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.CodeKit.Editor.LineStatus;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
@@ -46,6 +47,12 @@ internal sealed class SampleLineStatus : IDisposable
 
 	/// <summary>The one-based numbers of the lines that differ from the saved baseline.</summary>
 	internal IReadOnlyList<int> ChangedLines => _unsavedChanges.GetMarkedLineNumbers();
+
+	/// <summary>The source of the changed lines, which the overview ruler marks.</summary>
+	internal ILineStatusSource ChangeSource => _unsavedChanges;
+
+	/// <summary>The source of the bookmarked lines, which the overview ruler marks.</summary>
+	internal ILineStatusSource BookmarkSource => _bookmarks;
 
 	/// <summary>The one-based numbers of the bookmarked lines.</summary>
 	internal IReadOnlyList<int> BookmarkedLines => _bookmarks.GetMarkedLineNumbers();

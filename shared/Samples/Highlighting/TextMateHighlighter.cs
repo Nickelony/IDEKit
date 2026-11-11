@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Nickelony.CodeKit.Editor.Overview;
 using TextMateSharp.Grammars;
 using TextMateSharp.Registry;
 #if AVALONIAEDIT
@@ -24,6 +25,9 @@ internal sealed class TextMateHighlighter : ISampleHighlighter
 	/// <param name="theme">The theme whose token rules color the text.</param>
 	internal TextMateHighlighter(TextEditor editor, string languageId, SampleTheme theme) =>
 		_session = TextMateHighlightingSession.Start(editor.TextArea.TextView, s_grammars.GetOrAdd(languageId, LoadGrammar), theme.TokenTheme);
+
+	/// <summary>The colors of every line, which the minimap paints.</summary>
+	internal ILineColorSource ColorSource => _session;
 
 	public void ApplyTheme(SampleTheme theme) => _session.Theme = theme.TokenTheme;
 

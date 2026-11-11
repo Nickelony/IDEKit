@@ -360,3 +360,41 @@ Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.PreserveCase.set -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.Query.set -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceText.get -> string!
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceText.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, System.Windows.Media.Brush! brush) -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ApplyDiagnostics(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.Background.get -> System.Windows.Media.Brush?
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.Background.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.CaretBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.CaretBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ColorSource.get -> Nickelony.CodeKit.Editor.Overview.ILineColorSource?
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ColorSource.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ErrorBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ErrorBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.FindMatchBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.FindMatchBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.FindMatches.get -> Nickelony.CodeKit.Editor.FindReplace.FindController?
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.FindMatches.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.HintBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.HintBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.InformationBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.InformationBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.IsMinimapShown.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.IsMinimapShown.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.MinimapOptions.get -> Nickelony.CodeKit.Editor.Overview.MinimapOptions!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.MinimapOptions.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.OverviewRuler(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ViewportBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ViewportBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.WarningBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.WarningBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler! ruler) -> void
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewCaretBrush.get -> System.Windows.Media.Brush?
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewCaretBrush.init -> void
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewRulerBackground.get -> System.Windows.Media.Brush?
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewRulerBackground.init -> void
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewViewportBrush.get -> System.Windows.Media.Brush?
+Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewViewportBrush.init -> void
+override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.MeasureOverride(System.Windows.Size availableSize) -> System.Windows.Size
+override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ClearTracks() -> void

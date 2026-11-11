@@ -64,9 +64,13 @@ internal sealed class SampleEditorSession : IDisposable
 		Editing = new SampleEditingFeatures(editor, Kind);
 		Search = new SampleSearch(editor, theme);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
+		Overview = new SampleOverview(editor, theme, LineStatus, Search);
 		IndentationGuides = new SampleIndentationGuides(editor);
 		BracketPairs = new SampleBracketPairs(editor, Kind);
 		Language = CreateLanguage(features);
+
+		Overview.FollowDiagnostics(Language.Diagnostics);
+		Overview.FollowColors(_highlighting);
 
 		ApplyEditorColors(theme);
 	}
@@ -87,6 +91,9 @@ internal sealed class SampleEditorSession : IDisposable
 
 	internal SampleLineStatus LineStatus { get; }
 
+	/// <summary>The overview ruler and the minimap, which the window puts beside the editor.</summary>
+	internal SampleOverview Overview { get; }
+
 	internal SampleIndentationGuides IndentationGuides { get; }
 
 	internal SampleBracketPairs BracketPairs { get; }
@@ -104,6 +111,9 @@ internal sealed class SampleEditorSession : IDisposable
 	{
 		Language.Dispose();
 		Language = CreateLanguage(features);
+
+		Overview.FollowDiagnostics(Language.Diagnostics);
+
 		LanguageReplaced?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -123,6 +133,7 @@ internal sealed class SampleEditorSession : IDisposable
 			Kind = kind;
 			_highlighting?.Dispose();
 			_highlighting = CreateHighlighter(Editor, kind, _theme);
+			Overview.FollowColors(_highlighting);
 
 			Editing.ApplyKind(kind);
 			BracketPairs.ApplyKind(kind);
@@ -200,6 +211,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 		LineStatus.ApplyTheme(theme);
 		Search.ApplyTheme(theme);
+		Overview.ApplyTheme(theme);
 		IndentationGuides.ApplyTheme(theme);
 		BracketPairs.ApplyTheme(theme);
 	}

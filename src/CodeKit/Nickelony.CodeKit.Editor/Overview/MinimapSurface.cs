@@ -1,0 +1,265 @@
+using Nickelony.CodeKit.Editor.Media;
+
+namespace Nickelony.CodeKit.Editor.Overview;
+
+/// <summary>Paints the lines of a window of a document into a pixel buffer that an editor binding shows as a code minimap.</summary>
+/// <remarks>
+/// <para>
+/// The surface holds the rows of the lines in its window. <see cref="ScrollTo"/> moves the window and keeps the rows that both windows share,
+/// <see cref="InvalidateLines"/> marks lines whose text or colors changed, and <see cref="Render"/> paints only the lines that are marked.
+/// A binding copies the rows that <see cref="TakeDirtyRows"/> reports into its bitmap.
+/// </para>
+/// <para>
+/// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>;
+/// white space paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/>
+/// is left out. A pixel is a <c>uint</c> of the layout <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not thread-safe.
+/// </para>
+/// </remarks>
+public sealed class MinimapSurface
+{
+	private const int TabColumns = 4;
+
+	private readonly MinimapOptions _options;
+
+	private uint[] _pixels = [];
+	private bool[] _dirtyLines = [];
+
+	private int _dirtyFirstRow = int.MaxValue;
+	private int _dirtyLastRow = -1;
+
+	/// <param name="options">The scale and the cost bounds of the minimap.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+	public MinimapSurface(MinimapOptions options)
+	{
+		ArgumentNullException.ThrowIfNull(options);
+		_options = options;
+	}
+
+	/// <summary>The width of the surface in pixels, which is <see cref="MinimapOptions.MaxColumns"/>.</summary>
+	public int Width => _options.MaxColumns;
+
+	/// <summary>The height of the surface in pixels.</summary>
+	public int Height => WindowLineCount * _options.LineHeight;
+
+	/// <summary>The number of lines the window holds.</summary>
+	public int WindowLineCount { get; private set; }
+
+	/// <summary>The zero-based index of the first line of the window.</summary>
+	public int FirstLineIndex { get; private set; }
+
+	/// <summary>Returns one pixel of the surface.</summary>
+	/// <param name="column">The zero-based column, left to right.</param>
+	/// <param name="row">The zero-based row, top to bottom.</param>
+	/// <returns>The pixel, which is zero where nothing was painted.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">The column or the row lies outside the surface.</exception>
+	public uint GetPixel(int column, int row)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(column);
+		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, Width);
+		ArgumentOutOfRangeException.ThrowIfNegative(row);
+		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Height);
+
+		return _pixels[(row * Width) + column];
+	}
+
+	/// <summary>Copies rows of the surface, which a binding writes into its bitmap.</summary>
+	/// <param name="firstRow">The zero-based index of the first row.</param>
+	/// <param name="rowCount">The number of rows.</param>
+	/// <returns>The pixels of the rows, row by row, <see cref="Width"/> pixels each; the caller owns the array.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">The rows reach outside the surface.</exception>
+	public uint[] CopyRows(int firstRow, int rowCount)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(firstRow);
+		ArgumentOutOfRangeException.ThrowIfNegative(rowCount);
+
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(firstRow + rowCount, Height);
+
+		return _pixels.AsSpan(firstRow * Width, rowCount * Width).ToArray();
+	}
+
+	/// <summary>The number of line paints since the surface was created, which shows how much a scroll, an edit or a recolor cost.</summary>
+	public int PaintedLineCount { get; private set; }
+
+	/// <summary>Sets how many lines the window holds, and marks every line of the new window.</summary>
+	/// <param name="windowLineCount">The number of lines, at least zero.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="windowLineCount"/> is negative.</exception>
+	public void Resize(int windowLineCount)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(windowLineCount);
+
+		if (windowLineCount == WindowLineCount)
+			return;
+
+		WindowLineCount = windowLineCount;
+
+		_pixels = new uint[Width * Height];
+		_dirtyLines = new bool[windowLineCount];
+
+		InvalidateAll();
+	}
+
+	/// <summary>Moves the window to start at a line, keeping the painted rows that the old and the new window share.</summary>
+	/// <param name="firstLineIndex">The zero-based index of the first line of the window.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="firstLineIndex"/> is negative.</exception>
+	public void ScrollTo(int firstLineIndex)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(firstLineIndex);
+
+		int delta = firstLineIndex - FirstLineIndex;
+
+		if (delta == 0)
+			return;
+
+		FirstLineIndex = firstLineIndex;
+
+		if (Math.Abs(delta) >= WindowLineCount)
+		{
+			InvalidateAll();
+			return;
+		}
+
+		int width = Width;
+		int shiftedLines = WindowLineCount - Math.Abs(delta);
+		int movedRows = Math.Abs(delta) * _options.LineHeight;
+		int keptRows = shiftedLines * _options.LineHeight;
+
+		// A scroll down moves the kept rows up and a scroll up moves them down, and the lines the move leaves behind are the new ones.
+		if (delta > 0)
+			Array.Copy(sourceArray: _pixels, sourceIndex: movedRows * width, destinationArray: _pixels, destinationIndex: 0, length: keptRows * width);
+		else
+			Array.Copy(sourceArray: _pixels, sourceIndex: 0, destinationArray: _pixels, destinationIndex: movedRows * width, length: keptRows * width);
+
+		Array.Copy(sourceArray: _dirtyLines, sourceIndex: Math.Max(delta, 0), destinationArray: _dirtyLines, destinationIndex: Math.Max(-delta, 0), length: shiftedLines);
+
+		int firstNewLine = delta > 0 ? WindowLineCount - delta : 0;
+
+		for (int line = firstNewLine; line < firstNewLine + Math.Abs(delta); line++)
+			MarkDirty(line);
+
+		// The kept rows moved on screen too, so the bitmap copy covers the whole window.
+		_dirtyFirstRow = 0;
+		_dirtyLastRow = Height - 1;
+	}
+
+	/// <summary>Marks lines whose text or colors changed, so the next <see cref="Render"/> paints them again.</summary>
+	/// <param name="firstLineIndex">The zero-based index of the first line.</param>
+	/// <param name="lastLineIndex">The zero-based index of the last line; lines outside the window are ignored.</param>
+	public void InvalidateLines(int firstLineIndex, int lastLineIndex)
+	{
+		int first = Math.Max(firstLineIndex, FirstLineIndex);
+		int last = Math.Min(lastLineIndex, FirstLineIndex + WindowLineCount - 1);
+
+		for (int line = first; line <= last; line++)
+			MarkDirty(line - FirstLineIndex);
+	}
+
+	/// <summary>Marks every line of the window.</summary>
+	public void InvalidateAll()
+	{
+		for (int line = 0; line < WindowLineCount; line++)
+			MarkDirty(line);
+	}
+
+	/// <summary>Paints the marked lines from the text of the document and the colors of a source.</summary>
+	/// <param name="documentLineCount">The number of lines of the document.</param>
+	/// <param name="getLineText">Returns the text of a line, without its line terminator, from its zero-based index.</param>
+	/// <param name="colors">The colors of the lines, or <see langword="null"/> to paint every line in the plain color.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="getLineText"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A line past the end of the document paints nothing. A document with more lines than <see cref="MinimapOptions.MaxColoredLineCount"/>
+	/// ignores <paramref name="colors"/>.
+	/// </remarks>
+	public void Render(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors)
+	{
+		ArgumentNullException.ThrowIfNull(getLineText);
+
+		ILineColorSource? usableColors = documentLineCount > _options.MaxColoredLineCount ? null : colors;
+
+		for (int windowLine = 0; windowLine < WindowLineCount; windowLine++)
+		{
+			if (!_dirtyLines[windowLine])
+				continue;
+
+			_dirtyLines[windowLine] = false;
+
+			PaintLine(documentLineCount, getLineText, colors: usableColors, lineIndex: FirstLineIndex + windowLine, windowLine);
+		}
+	}
+
+	/// <summary>Reports the pixel rows that changed since the last call, and forgets them.</summary>
+	/// <returns>The first row and the number of rows, or <see langword="null"/> when nothing changed.</returns>
+	public (int FirstRow, int RowCount)? TakeDirtyRows()
+	{
+		if (_dirtyLastRow < _dirtyFirstRow)
+			return null;
+
+		(int FirstRow, int RowCount) rows = (_dirtyFirstRow, _dirtyLastRow - _dirtyFirstRow + 1);
+
+		_dirtyFirstRow = int.MaxValue;
+		_dirtyLastRow = -1;
+
+		return rows;
+	}
+
+	private void MarkDirty(int windowLine)
+	{
+		_dirtyLines[windowLine] = true;
+
+		_dirtyFirstRow = Math.Min(_dirtyFirstRow, windowLine * _options.LineHeight);
+		_dirtyLastRow = Math.Max(_dirtyLastRow, ((windowLine + 1) * _options.LineHeight) - 1);
+	}
+
+	private void PaintLine(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors, int lineIndex, int windowLine)
+	{
+		int width = Width;
+		int firstRow = windowLine * _options.LineHeight;
+
+		Array.Clear(_pixels, firstRow * width, _options.LineHeight * width);
+
+		if (lineIndex >= documentLineCount)
+			return;
+
+		PaintedLineCount++;
+
+		string text = getLineText(lineIndex);
+		IReadOnlyList<LineColorRun>? runs = colors?.GetLineColors(lineIndex);
+
+		uint plain = ToPixel(_options.PlainColor);
+
+		int glyphRows = _options.LineHeight - 1;
+		int runIndex = 0;
+		int column = 0;
+
+		for (int index = 0; index < text.Length && column < width; index++)
+		{
+			char character = text[index];
+
+			if (character == '\t')
+			{
+				column += TabColumns;
+				continue;
+			}
+
+			if (!char.IsWhiteSpace(character))
+			{
+				uint pixel = plain;
+
+				if (runs is not null)
+				{
+					while (runIndex < runs.Count && runs[runIndex].StartColumn + runs[runIndex].Length <= index)
+						runIndex++;
+
+					if (runIndex < runs.Count && runs[runIndex].StartColumn <= index)
+						pixel = ToPixel(runs[runIndex].Color);
+				}
+
+				for (int row = 0; row < glyphRows; row++)
+					_pixels[((firstRow + row) * width) + column] = pixel;
+			}
+
+			column++;
+		}
+	}
+
+	private static uint ToPixel(ArgbColor color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+}

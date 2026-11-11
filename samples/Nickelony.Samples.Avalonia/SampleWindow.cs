@@ -489,11 +489,14 @@ internal sealed class SampleWindow : Window
 
 		content.Children.Add(pane.Session.Breadcrumbs);
 
-		// The find bar floats over the top-right corner of the editor, so it hides nothing while it is closed.
-		var editorArea = new Grid();
+		// The find bar floats over the top-right corner of the editor, so it hides nothing while it is closed, and the overview ruler sits beside the editor.
+		var editorArea = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
 
 		editorArea.Children.Add(pane.Editor);
 		editorArea.Children.Add(pane.Session.Search.Bar);
+		editorArea.Children.Add(pane.Session.Overview.Ruler);
+
+		Grid.SetColumn(pane.Session.Overview.Ruler, 1);
 
 		content.Children.Add(editorArea);
 

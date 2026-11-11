@@ -1,0 +1,483 @@
+using Nickelony.CodeKit.Editor.FindReplace;
+using Nickelony.CodeKit.Editor.LineStatus;
+using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.CodeKit.Editor.Overview;
+using Nickelony.CodeKit.Text.Diagnostics;
+#if AVALONIAEDIT
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Brush = Avalonia.Media.IBrush;
+#else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Brush = System.Windows.Media.Brush;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
+
+#else
+
+namespace Nickelony.CodeKit.Editor.Wpf.Overview;
+
+#endif
+
+/// <summary>
+/// A strip beside an editor that shows the whole document at once: marks for diagnostics, find matches, the caret line and the lines
+/// of line-status sources, a band for the viewport, and optionally a code minimap. A click or a drag scrolls the editor.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The host places the ruler in a column beside the editor, because neither engine has a margin collection to the right of the text.
+/// The ruler is as wide as its content: a narrow strip of marks, and the minimap in front of it when <see cref="IsMinimapShown"/> is set,
+/// which it is not by default. A mark sits at the fraction of the document that its line has, measured by the visual top
+/// of the line in the text view, so folded and wrapped lines need no rule of their own. The strip has three lanes: line-status tracks on the left,
+/// find matches in the middle, and diagnostics on the right.
+/// </para>
+/// <para>
+/// A minimap shows one line of the document as one block row, colored from <see cref="ColorSource"/>,
+/// and its window follows the scroll of the editor proportionally. It paints only the rows that a scroll, an edit or a recolor touched,
+/// and a document longer than <see cref="MinimapOptions.MaxColoredLineCount"/> paints in one color. The ruler subscribes to the editor and lives
+/// as long as it. The members run on the thread that owns the editor.
+/// </para>
+/// </remarks>
+public partial class OverviewRuler
+{
+	private const double MinMarkHeight = 2.0;
+	private const double StripWidth = 14.0;
+	private const double MinBandHeight = 6.0;
+
+	private readonly TextEditor _editor;
+	private readonly List<LineStatusTrack> _tracks = [];
+	private readonly HashSet<ILineStatusSource> _notifyingSources = [];
+
+	private MinimapOptions _minimapOptions = MinimapOptions.Default;
+	private MinimapSurface _surface = new(MinimapOptions.Default);
+	private ILineColorSource? _colorSource;
+	private FindController? _findMatches;
+	private IReadOnlyList<DiagnosticSegment> _diagnostics = [];
+	private bool _isMinimapShown;
+	private TextDocument? _document;
+	private int _lastLineCount;
+
+	// The line numbers of the diagnostics and the find matches, which a change of their source or of the text discards.
+	private IReadOnlyDictionary<DiagnosticSeverity, List<int>>? _diagnosticLines;
+	private List<int>? _findLines;
+
+	// The first line of the minimap window while a drag runs, so the window does not move under the pointer.
+	private int? _dragFirstLine;
+
+	/// <param name="editor">The editor the ruler shows and scrolls.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	public OverviewRuler(TextEditor editor)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+
+		_editor = editor;
+
+		TextView textView = editor.TextArea.TextView;
+
+		textView.ScrollOffsetChanged += (_, _) => RequestRender();
+		textView.VisualLinesChanged += (_, _) => RequestRender();
+		editor.TextArea.Caret.PositionChanged += (_, _) => RequestRender();
+		editor.DocumentChanged += (_, _) => HandleDocumentSwapped();
+
+		InitializeVisual();
+		HandleDocumentSwapped();
+	}
+
+	/// <summary>Whether the code minimap shows in front of the strip of marks; the default is <see langword="false"/>.</summary>
+	public bool IsMinimapShown
+	{
+		get => _isMinimapShown;
+		set
+		{
+			if (value == _isMinimapShown)
+				return;
+
+			_isMinimapShown = value;
+
+			_surface.InvalidateAll();
+			RequestMeasure();
+		}
+	}
+
+	/// <summary>The scale and the cost bounds of the minimap.</summary>
+	/// <exception cref="ArgumentNullException">The assigned options are <see langword="null"/>.</exception>
+	public MinimapOptions MinimapOptions
+	{
+		get => _minimapOptions;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			_minimapOptions = value;
+			_surface = new MinimapSurface(value);
+
+			ReleaseBitmap();
+			RequestMeasure();
+		}
+	}
+
+	/// <summary>The source of the colors of the minimap, such as a syntax highlighter; without one the minimap paints in its plain color.</summary>
+	public ILineColorSource? ColorSource
+	{
+		get => _colorSource;
+		set
+		{
+			if (ReferenceEquals(value, _colorSource))
+				return;
+
+			if (_colorSource is not null)
+				_colorSource.LineColorsChanged -= HandleColorsChanged;
+
+			_colorSource = value;
+
+			if (value is not null)
+				value.LineColorsChanged += HandleColorsChanged;
+
+			_surface.InvalidateAll();
+			RequestRender();
+		}
+	}
+
+	/// <summary>The find controller whose matches the middle lane marks, or <see langword="null"/> to mark none.</summary>
+	public FindController? FindMatches
+	{
+		get => _findMatches;
+		set
+		{
+			if (ReferenceEquals(value, _findMatches))
+				return;
+
+			if (_findMatches is not null)
+				_findMatches.Changed -= HandleFindMatchesChanged;
+
+			_findMatches = value;
+			_findLines = null;
+
+			if (value is not null)
+				value.Changed += HandleFindMatchesChanged;
+
+			RequestRender();
+		}
+	}
+
+	/// <summary>Replaces the diagnostics the right lane marks.</summary>
+	/// <param name="segments">The diagnostic segments of the document as it is now, the list the host also gives a diagnostics renderer.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The ruler copies the list and reads the lines of the segments from the document when it draws, so a host applies the segments
+	/// again after the text changed enough to move them.
+	/// </remarks>
+	public void ApplyDiagnostics(IReadOnlyList<DiagnosticSegment> segments)
+	{
+		ArgumentNullException.ThrowIfNull(segments);
+
+		_diagnostics = [.. segments];
+		_diagnosticLines = null;
+
+		RequestRender();
+	}
+
+	/// <summary>Adds a track that marks the lines of a source in the left lane.</summary>
+	/// <param name="source">The source whose marked lines the track draws; the change and bookmark trackers are such sources.</param>
+	/// <param name="brush">The brush of the marks.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="brush"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A source that raises <see cref="IChangeNotificationSource.Changed"/> redraws the ruler on its own.
+	/// </remarks>
+	public void AddTrack(ILineStatusSource source, Brush brush)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+		ArgumentNullException.ThrowIfNull(brush);
+
+		_tracks.Add(new LineStatusTrack(source, brush));
+
+		if (source is IChangeNotificationSource notifying && _notifyingSources.Add(source))
+			notifying.Changed += (_, _) => PostRender();
+
+		RequestRender();
+	}
+
+	/// <summary>Removes every track, so a host that changes its theme adds them again with new brushes.</summary>
+	/// <remarks>
+	/// A source that raised <see cref="IChangeNotificationSource.Changed"/> keeps its subscription, which only redraws the ruler.
+	/// </remarks>
+	public void ClearTracks()
+	{
+		_tracks.Clear();
+		RequestRender();
+	}
+
+	/// <summary>The marks and the geometry of the minimap that one render pass draws.</summary>
+	internal sealed class RulerFrame
+	{
+		internal List<RulerMark> Marks { get; } = [];
+
+		internal OverviewBand Viewport { get; set; }
+
+		internal double StripLeft { get; set; }
+
+		internal double MinimapWidth { get; set; }
+
+		internal OverviewBand MinimapSlider { get; set; }
+
+		internal bool ShowsMinimap { get; set; }
+	}
+
+	internal readonly record struct RulerMark(OverviewBand Band, int Lane, Brush Brush);
+
+	private readonly record struct LineStatusTrack(ILineStatusSource Source, Brush Brush);
+
+	private TextView TextView => _editor.TextArea.TextView;
+
+	/// <summary>The width the ruler takes: the strip, and the minimap in front of it when it shows.</summary>
+	private double ContentWidth => StripWidth + (_isMinimapShown ? _minimapOptions.MaxColumns : 0);
+
+	internal RulerFrame BuildFrame(double height)
+	{
+		var frame = new RulerFrame { StripLeft = _isMinimapShown ? _minimapOptions.MaxColumns : 0.0, ShowsMinimap = _isMinimapShown };
+
+		TextView textView = TextView;
+		TextDocument? document = textView.Document;
+
+		if (document is null || height <= 0.0)
+			return frame;
+
+		double documentHeight = textView.DocumentHeight;
+		double viewportHeight = ViewportHeight;
+		double scrollOffset = textView.ScrollOffset.Y;
+
+		int lineCount = document.LineCount;
+
+		frame.Viewport = OverviewRulerOperations.GetViewportBand(scrollOffset, viewportHeight, documentHeight, rulerHeight: height, MinBandHeight);
+
+		foreach (LineStatusTrack track in _tracks)
+			AddMarks(frame, lineNumbers: track.Source.GetMarkedLineNumbers(), lane: 0, brush: track.Brush, lineCount, documentHeight, height);
+
+		if (_findMatches is not null)
+			AddMarks(frame, lineNumbers: GetFindLines(document), lane: 1, brush: FindMatchBrush, lineCount, documentHeight, height);
+
+		IReadOnlyDictionary<DiagnosticSeverity, List<int>> diagnostics = GetDiagnosticLines(document);
+
+		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Hint], lane: 2, brush: HintBrush, lineCount, documentHeight, height);
+		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Information], lane: 2, brush: InformationBrush, lineCount, documentHeight, height);
+		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Warning], lane: 2, brush: WarningBrush, lineCount, documentHeight, height);
+		AddMarks(frame, lineNumbers: diagnostics[DiagnosticSeverity.Error], lane: 2, brush: ErrorBrush, lineCount, documentHeight, height);
+		AddMarks(frame, lineNumbers: [_editor.TextArea.Caret.Line], lane: 3, brush: CaretBrush, lineCount, documentHeight, height);
+
+		if (_isMinimapShown)
+			ShapeMinimap(frame, document, textView, height, scrollOffset, viewportHeight, documentHeight);
+
+		return frame;
+	}
+
+	private void AddMarks(RulerFrame frame, IReadOnlyList<int> lineNumbers, int lane, Brush brush, int lineCount, double documentHeight, double height)
+	{
+		if (lineNumbers.Count == 0)
+			return;
+
+		foreach (OverviewBand band in OverviewRulerOperations.MapMarks(lineNumbers, lineCount, GetVisualTop, documentHeight, rulerHeight: height, MinMarkHeight))
+			frame.Marks.Add(new RulerMark(band, lane, brush));
+	}
+
+	private double GetVisualTop(int lineNumber) => TextView.GetVisualTopByDocumentLine(lineNumber);
+
+	private void ShapeMinimap(RulerFrame frame, TextDocument document, TextView textView, double height, double scrollOffset, double viewportHeight, double documentHeight)
+	{
+		int lineHeight = _minimapOptions.LineHeight;
+		int windowLineCount = Math.Max(0, (int)(height / lineHeight));
+
+		double scrollRange = documentHeight - viewportHeight;
+		double scrollFraction = scrollRange > 0.0 ? scrollOffset / scrollRange : 0.0;
+
+		_surface.Resize(windowLineCount);
+		_surface.ScrollTo(_dragFirstLine ?? OverviewRulerOperations.GetMinimapFirstLine(scrollFraction, document.LineCount, windowLineCount));
+
+		frame.MinimapWidth = _minimapOptions.MaxColumns;
+
+		DocumentLine? firstVisible = textView.GetDocumentLineByVisualTop(scrollOffset);
+		DocumentLine? lastVisible = textView.GetDocumentLineByVisualTop(scrollOffset + viewportHeight);
+
+		if (firstVisible is null)
+			return;
+
+		int firstIndex = firstVisible.LineNumber - 1;
+		int lastIndex = (lastVisible?.LineNumber ?? document.LineCount) - 1;
+
+		double top = Math.Clamp((firstIndex - _surface.FirstLineIndex) * lineHeight, 0.0, height);
+		double bottom = Math.Clamp((lastIndex - _surface.FirstLineIndex + 1) * lineHeight, top, height);
+
+		frame.MinimapSlider = new OverviewBand(top, Math.Max(bottom - top, MinMarkHeight));
+	}
+
+	/// <summary>Paints the lines of the minimap window that changed since the last render and returns the rows that the bitmap must take.</summary>
+	private (int FirstRow, int RowCount)? RenderMinimapRows()
+	{
+		TextDocument? document = TextView.Document;
+
+		if (document is null)
+			return null;
+
+		_surface.Render(document.LineCount, lineIndex => GetLineText(document, lineIndex), _colorSource);
+
+		return _surface.TakeDirtyRows();
+	}
+
+	private string GetLineText(TextDocument document, int lineIndex)
+	{
+		DocumentLine line = document.GetLineByNumber(lineIndex + 1);
+		return document.GetText(line.Offset, Math.Min(line.Length, _minimapOptions.MaxColumns * 4));
+	}
+
+	private List<int> GetFindLines(TextDocument document)
+	{
+		if (_findLines is not null)
+			return _findLines;
+
+		List<int> lines = [];
+		int previous = 0;
+
+		foreach (Nickelony.CodeKit.Text.TextRange match in _findMatches?.Matches ?? [])
+		{
+			int lineNumber = document.GetLineByOffset(Math.Min(match.Offset, document.TextLength)).LineNumber;
+
+			if (lineNumber != previous)
+				lines.Add(lineNumber);
+
+			previous = lineNumber;
+		}
+
+		_findLines = lines;
+
+		return lines;
+	}
+
+	private IReadOnlyDictionary<DiagnosticSeverity, List<int>> GetDiagnosticLines(TextDocument document)
+	{
+		if (_diagnosticLines is not null)
+			return _diagnosticLines;
+
+		var lines = new Dictionary<DiagnosticSeverity, List<int>>
+		{
+			[DiagnosticSeverity.Error] = [],
+			[DiagnosticSeverity.Warning] = [],
+			[DiagnosticSeverity.Information] = [],
+			[DiagnosticSeverity.Hint] = [],
+		};
+
+		foreach (DiagnosticSegment segment in _diagnostics)
+		{
+			if (lines.TryGetValue(segment.Severity, out List<int>? severityLines))
+				severityLines.Add(document.GetLineByOffset(Math.Min(segment.Range.Offset, document.TextLength)).LineNumber);
+		}
+
+		_diagnosticLines = lines;
+
+		return lines;
+	}
+
+	private void HandleDocumentSwapped()
+	{
+		if (_document is not null)
+			_document.Changed -= HandleDocumentChanged;
+
+		_document = _editor.Document;
+		_lastLineCount = _document?.LineCount ?? 0;
+		_diagnosticLines = null;
+		_findLines = null;
+
+		if (_document is not null)
+			_document.Changed += HandleDocumentChanged;
+
+		_surface.InvalidateAll();
+		RequestRender();
+	}
+
+	private void HandleDocumentChanged(object? sender, DocumentChangeEventArgs e)
+	{
+		if (_document is not { } document)
+			return;
+
+		int lineCount = document.LineCount;
+		int firstLine = document.GetLineByOffset(Math.Min(e.Offset, document.TextLength)).LineNumber - 1;
+
+		// Marks of earlier lines stay, so only the lines of the diagnostics and the matches below an edit that moved lines are stale, and the
+		// next set of the host or the controller replaces them.
+		_diagnosticLines = null;
+		_findLines = null;
+
+		if (lineCount == _lastLineCount)
+		{
+			int lastLine = document.GetLineByOffset(Math.Min(e.Offset + e.InsertionLength, document.TextLength)).LineNumber - 1;
+			_surface.InvalidateLines(firstLine, lastLine);
+		}
+		else
+		{
+			// Lines moved, so every line from the edit down shows other text.
+			_surface.InvalidateLines(firstLine, int.MaxValue - 1);
+		}
+
+		_lastLineCount = lineCount;
+
+		RequestRender();
+	}
+
+	private void HandleColorsChanged(object? sender, LineColorsChangedEventArgs e)
+	{
+		PostAction(() =>
+	{
+		_surface.InvalidateLines(e.FirstLineIndex, e.LastLineIndex);
+		RequestRender();
+	});
+	}
+
+	private void HandleFindMatchesChanged(object? sender, EventArgs e)
+	{
+		_findLines = null;
+		RequestRender();
+	}
+
+	private void PostRender() => PostAction(RequestRender);
+
+	/// <summary>Scrolls the editor to where a press or a drag at a point of the ruler points.</summary>
+	/// <param name="x">The distance from the left edge of the ruler.</param>
+	/// <param name="y">The distance from the top of the ruler.</param>
+	/// <param name="height">The height of the ruler.</param>
+	/// <param name="isStart"><see langword="true"/> for the press that starts a drag.</param>
+	internal void ScrollToPoint(double x, double y, double height, bool isStart)
+	{
+		TextView textView = TextView;
+
+		if (textView.Document is null || height <= 0.0)
+			return;
+
+		double viewportHeight = ViewportHeight;
+		double documentHeight = textView.DocumentHeight;
+		double offset;
+
+		if (_isMinimapShown && (x < _minimapOptions.MaxColumns || _dragFirstLine is not null))
+		{
+			if (isStart)
+				_dragFirstLine = _surface.FirstLineIndex;
+
+			int lineIndex = Math.Clamp((_dragFirstLine ?? _surface.FirstLineIndex) + (int)(y / _minimapOptions.LineHeight), 0, textView.Document.LineCount - 1);
+
+			offset = Math.Clamp(GetVisualTop(lineIndex + 1) - (viewportHeight / 2.0), 0.0, Math.Max(0.0, documentHeight - viewportHeight));
+		}
+		else
+		{
+			offset = OverviewRulerOperations.GetScrollOffset(rulerY: y, viewportHeight, documentHeight, rulerHeight: height);
+		}
+
+		ScrollOffsetRestorer.Restore(_editor, textView.ScrollOffset.X, offset);
+	}
+
+	internal void EndDrag() => _dragFirstLine = null;
+}

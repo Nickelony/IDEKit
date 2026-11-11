@@ -1,16 +1,24 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.TextMate;
 using TextMateSharp.Grammars;
 using TextMateSharp.Model;
+using ModelRange = TextMateSharp.Model.Range;
 #if AVALONIAEDIT
+using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+using SolidBrush = Avalonia.Media.ISolidColorBrush;
 #else
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
+using SolidBrush = System.Windows.Media.SolidColorBrush;
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -41,8 +49,13 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// <see cref="Dispose"/> is idempotent.
 /// </para>
 /// </remarks>
-public sealed class TextMateHighlightingSession : IDisposable
+public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource, IModelTokensChangedListener
 {
+	// A token ends where the next one starts, and the last one runs to the end of its line, which the run length stands for.
+	private const int LastRunLength = 100_000;
+
+	private readonly ConditionalWeakTable<List<TMToken>, LineColorRun[]> _lineColors = [];
+
 	private readonly TextView _textView;
 	private readonly ILogger? _logger;
 
@@ -68,6 +81,13 @@ public sealed class TextMateHighlightingSession : IDisposable
 		StyleResolver = styleResolver;
 		Colorizer = colorizer;
 	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// Raised from the tokenizer thread of the model when it tokenizes lines, and from the thread of the view when a new theme recolors every line,
+	/// so a subscriber that touches thread-affine state marshals to its own thread.
+	/// </remarks>
+	public event EventHandler<LineColorsChangedEventArgs>? LineColorsChanged;
 
 	/// <summary>The incremental line list that feeds the model and tracks the session's document.</summary>
 	internal TextMateDocumentLineList LineList { get; }
@@ -96,7 +116,11 @@ public sealed class TextMateHighlightingSession : IDisposable
 			StyleResolver = styleResolver;
 
 			Colorizer.ApplyStyleResolver(styleResolver);
+			_lineColors.Clear();
 			_textView.Redraw();
+
+			// The tokens stay, so only the colors of every line changed.
+			LineColorsChanged?.Invoke(this, new LineColorsChangedEventArgs(0, int.MaxValue - 1));
 		}
 	}
 
@@ -164,7 +188,11 @@ public sealed class TextMateHighlightingSession : IDisposable
 			model.SetGrammar(grammar);
 			textView.LineTransformers.Insert(0, colorizer);
 
-			return new TextMateHighlightingSession(textView, lineList, model, theme, styleResolver, colorizer, logger);
+			var session = new TextMateHighlightingSession(textView, lineList, model, theme, styleResolver, colorizer, logger);
+
+			model.AddModelTokensChangedListener(session);
+
+			return session;
 		}
 		catch
 		{
@@ -183,6 +211,69 @@ public sealed class TextMateHighlightingSession : IDisposable
 		}
 	}
 
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The runs come from the tokens of the model, which tokenizes every line in the background and not only the lines on screen,
+	/// and from the foreground colors of <see cref="Theme"/>. A token without a solid foreground color has no run.
+	/// </remarks>
+	public IReadOnlyList<LineColorRun>? GetLineColors(int lineIndex)
+	{
+		if (Volatile.Read(ref _isDisposed) != 0 || lineIndex < 0 || lineIndex >= LineList.GetNumberOfLines())
+			return null;
+
+		List<TMToken>? tokens = Model.GetLineTokens(lineIndex);
+
+		// A line the tokenizer has not reached yet has no colors, and its notification redraws the minimap once it has.
+		if (tokens is null || Model.IsLineInvalid(lineIndex))
+			return null;
+
+		if (_lineColors.TryGetValue(tokens, out LineColorRun[]? cached))
+			return cached;
+
+		List<LineColorRun> runs = new(tokens.Count);
+
+		for (int i = 0; i < tokens.Count; i++)
+		{
+			int start = tokens[i].StartIndex;
+			int length = i + 1 < tokens.Count ? tokens[i + 1].StartIndex - start : LastRunLength;
+
+			if (length > 0 && StyleResolver.Resolve(tokens[i].Scopes).Foreground is SolidBrush { Color: var color })
+				runs.Add(new LineColorRun(start, length, new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B)));
+		}
+
+		LineColorRun[] result = [.. runs];
+
+		_lineColors.Add(tokens, result);
+
+		return result;
+	}
+
+	void IModelTokensChangedListener.ModelTokensChanged(ModelTokensChangedEvent e)
+	{
+		if (Volatile.Read(ref _isDisposed) != 0 || LineColorsChanged is not { } handler)
+			return;
+
+		int firstLineIndex = int.MaxValue;
+		int lastLineIndex = 0;
+
+		// A notification without ranges, or with a zero-based one that TextMateSharp emits while it switches grammars, covers the whole document.
+		if (e.Ranges is not { Count: > 0 } ranges || ranges.Any(range => range.FromLineNumber < 1))
+		{
+			firstLineIndex = 0;
+			lastLineIndex = int.MaxValue - 1;
+		}
+		else
+		{
+			foreach (ModelRange range in ranges)
+			{
+				firstLineIndex = Math.Min(firstLineIndex, range.FromLineNumber - 1);
+				lastLineIndex = Math.Max(lastLineIndex, range.ToLineNumber - 1);
+			}
+		}
+
+		handler(this, new LineColorsChangedEventArgs(firstLineIndex, Math.Max(firstLineIndex, lastLineIndex)));
+	}
+
 	/// <summary>Stops tokenization and removes the session's colors from the view.</summary>
 	public void Dispose()
 	{
@@ -190,6 +281,7 @@ public sealed class TextMateHighlightingSession : IDisposable
 			return;
 
 		Colorizer.Dispose();
+		Model.RemoveModelTokensChangedListener(this);
 		Model.Dispose();
 
 		// The line transformers belong to the view's thread, which a host may dispose the session off.

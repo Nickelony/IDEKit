@@ -670,40 +670,6 @@ Done when a set that arrives after further typing paints at the right offsets, a
 dropped, a theme switch needs no `Rebuild()`, and a set that changes one line redraws only that line, covered
 by binding tests in both engines.
 
-### EDITOR-133 - An overview ruler beside the vertical scrollbar
-**P3 · feature**
-
-A host sees diagnostics, unsaved changes, bookmarks and search hits only for the lines on screen. Add an overview ruler that
-draws a mark for each marked line over the height of the whole document and a band for the viewport, and scrolls the editor on
-a click or a drag to an exact offset, as `ScrollOffsetRestorer` does.
-
-The ruler reads its marks from `ILineStatusSource`, so the change and
-bookmark trackers feed it unchanged, and diagnostics and find results each need an adapter onto that contract. The line to
-pixel mapping comes from the engine's `TextView` (the visual top of a document line over the document height), so folding and
-word wrap need no rule of their own.
-
-Keep the mapping and the mark merge engine-free in a shared body, with a thin drawing half
-per binding, as the line-status margins are built. Neither engine has a right-hand margin collection, so the item decides
-between a control the host places beside the editor and a template that puts it next to the scrollbar, and states the choice.
-
-Done when both bindings ship the ruler with a mark color per source, the samples show it, and a test in the shared editor
-test tree pins the line to pixel mapping with a folded region and the scroll a click produces.
-
-### EDITOR-134 - A code minimap on the overview ruler
-**P4 · feature**
-
-VS Code's minimap draws the document in miniature so a reader can spot its shape and jump to a region. Add it as an option of
-the overview ruler of EDITOR-133: an engine-free model turns each line into colored runs, and each binding paints them into
-a cached `WriteableBitmap` and repaints only the lines an edit or a retokenization touches.
-
-The TextMate colorizer colors only
-the visible lines, so the colors come from the tokens of the session's internal TextMate model for every line, and a document
-without a grammar paints its text in one color. State the cost bound on the option: the paint is incremental, and a document
-past a stated line count paints uncolored blocks.
-
-Done when both bindings paint the minimap with TextMate colors, an edit repaints only the lines it touched, and a test pins
-the run model and the incremental repaint.
-
 ### EDITOR-29 - Optional document cache
 **P4 · perf · measurement-gated**
 

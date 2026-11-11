@@ -360,3 +360,41 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.PreserveCase.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Query.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceText.get -> string!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceText.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, Avalonia.Media.IBrush! brush) -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ApplyDiagnostics(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Background.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Background.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.CaretBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.CaretBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ColorSource.get -> Nickelony.CodeKit.Editor.Overview.ILineColorSource?
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ColorSource.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ErrorBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ErrorBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatchBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatchBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatches.get -> Nickelony.CodeKit.Editor.FindReplace.FindController?
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatches.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.HintBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.HintBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.InformationBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.InformationBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.IsMinimapShown.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.IsMinimapShown.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.MinimapOptions.get -> Nickelony.CodeKit.Editor.Overview.MinimapOptions!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.MinimapOptions.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.OverviewRuler(AvaloniaEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ViewportBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ViewportBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.WarningBrush.get -> Avalonia.Media.IBrush!
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.WarningBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler! ruler) -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.OverviewCaretBrush.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.OverviewCaretBrush.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.OverviewRulerBackground.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.OverviewRulerBackground.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.OverviewViewportBrush.get -> Avalonia.Media.IBrush?
+Nickelony.CodeKit.Editor.Avalonia.Themes.EditorVisualPalette.OverviewViewportBrush.init -> void
+override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.MeasureOverride(Avalonia.Size availableSize) -> Avalonia.Size
+override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Render(Avalonia.Media.DrawingContext! context) -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ClearTracks() -> void

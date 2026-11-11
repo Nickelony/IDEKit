@@ -1,0 +1,209 @@
+using Nickelony.CodeKit.Editor.FindReplace;
+using Nickelony.CodeKit.Editor.Overview;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+#if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Controls.Primitives;
+using Avalonia.Media;
+using Avalonia.Threading;
+using AvaloniaEdit;
+using AvaloniaEdit.Folding;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Overview;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows.Media;
+using System.Windows.Threading;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Folding;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Overview;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>
+/// Covers the overview ruler over a hosted editor: where its marks sit with a fold in the text, and what a click or a drag scrolls to.
+/// </summary>
+[STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class OverviewRulerTests
+{
+	private const double RulerHeight = 400.0;
+
+	private static string Lines(int count) => string.Join("\r\n", Enumerable.Range(1, count).Select(line => $"line {line}"));
+
+	private static double ViewportHeightOf(TextEditor editor) =>
+#if AVALONIAEDIT
+		editor.TextArea.TextView.Bounds.Height;
+#else
+		editor.TextArea.TextView.ActualHeight;
+#endif
+
+	private static void Settle(TextEditor editor, HostWindow hostWindow)
+	{
+		editor.UpdateLayout();
+		editor.TextArea.TextView.EnsureVisualLines();
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+	}
+
+	private static TextRange LineRange(TextEditor editor, int lineNumber) => new(editor.Document.GetLineByNumber(lineNumber).Offset, 1);
+
+	[TestMethod]
+	public void BuildFrame_MarksADiagnosticInAFoldedRegionAtTheTopOfTheFoldAndCountsTheFoldedHeightOut()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(40));
+		using HostWindow _ = hostWindow;
+
+		FoldingManager manager = FoldingManager.Install(editor.TextArea);
+
+		// Lines 12 to 30 are folded into line 11.
+		int foldStart = editor.Document.GetLineByNumber(11).EndOffset;
+		int foldEnd = editor.Document.GetLineByNumber(30).EndOffset;
+
+		manager.UpdateFoldings([new NewFolding(foldStart, foldEnd) { DefaultClosed = true }], firstErrorOffset: -1);
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor);
+
+		ruler.ApplyDiagnostics(
+			[
+				new DiagnosticSegment(LineRange(editor, 20), DiagnosticSeverity.Error),
+				new DiagnosticSegment(LineRange(editor, 35), DiagnosticSeverity.Error),
+			]
+		);
+
+		TextView textView = editor.TextArea.TextView;
+		double documentHeight = textView.DocumentHeight;
+
+		var marks = ruler.BuildFrame(RulerHeight).Marks.Where(mark => mark.Lane == 2).ToList();
+
+		Assert.AreEqual(textView.GetVisualTopByDocumentLine(12), textView.GetVisualTopByDocumentLine(20), "A folded line has the top of its fold.");
+		Assert.IsLessThan(40 * textView.DefaultLineHeight, documentHeight, "The folded lines take no height.");
+		Assert.HasCount(2, marks);
+		Assert.AreEqual(textView.GetVisualTopByDocumentLine(20) / documentHeight * RulerHeight, marks[0].Band.Top, 0.001);
+		Assert.AreEqual(textView.GetVisualTopByDocumentLine(35) / documentHeight * RulerHeight, marks[1].Band.Top, 0.001);
+		Assert.IsLessThan(marks[1].Band.Top, marks[0].Band.Top);
+	}
+
+	[TestMethod]
+	public void BuildFrame_PutsEachSourceInItsLane()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(100));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor);
+		var controller = new FindController { Text = editor.Text, Query = new FindQuery("line 5") };
+
+		ruler.AddTrack(new StubLineStatusSource(() => editor.Document, [10, 60], notifiesChanges: false), Brushes.Green);
+		ruler.FindMatches = controller;
+		ruler.ApplyDiagnostics([new DiagnosticSegment(LineRange(editor, 80), DiagnosticSeverity.Warning)]);
+		editor.TextArea.Caret.Line = 3;
+
+		IReadOnlyList<int> lanes = [.. ruler.BuildFrame(RulerHeight).Marks.Select(mark => mark.Lane)];
+
+		Assert.AreEqual(2, lanes.Count(lane => lane == 0), "The track marks two lines in the left lane.");
+		Assert.IsGreaterThanOrEqualTo(1, lanes.Count(lane => lane == 1), "The find matches mark the middle lane.");
+		Assert.AreEqual(1, lanes.Count(lane => lane == 2), "The warning marks the right lane.");
+		Assert.AreEqual(1, lanes.Count(lane => lane == 3), "The caret line has a mark of its own.");
+	}
+
+	[TestMethod]
+	public void BuildFrame_PutsTheViewportBandWhereTheScrollIs()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		TextView textView = editor.TextArea.TextView;
+		var ruler = new OverviewRuler(editor);
+		OverviewBand atTop = ruler.BuildFrame(RulerHeight).Viewport;
+
+		ScrollOffsetTo(editor, textView.DocumentHeight / 2.0);
+		Settle(editor, hostWindow);
+
+		OverviewBand atMiddle = ruler.BuildFrame(RulerHeight).Viewport;
+
+		Assert.AreEqual(0.0, atTop.Top, 0.5);
+		Assert.IsGreaterThan(RulerHeight / 3.0, atMiddle.Top);
+		Assert.AreEqual(atTop.Height, atMiddle.Height, 0.5);
+	}
+
+	[TestMethod]
+	public void ScrollToPoint_OnTheStrip_CentersTheViewportOnThePointOfTheDocument()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		TextView textView = editor.TextArea.TextView;
+		var ruler = new OverviewRuler(editor);
+		double expected = OverviewRulerOperations.GetScrollOffset(rulerY: RulerHeight / 2.0, viewportHeight: ViewportHeightOf(editor), documentHeight: textView.DocumentHeight, RulerHeight);
+
+		ruler.ScrollToPoint(x: 5.0, y: RulerHeight / 2.0, height: RulerHeight, isStart: true);
+		ruler.EndDrag();
+		Settle(editor, hostWindow);
+
+		Assert.IsGreaterThan(0.0, expected);
+		Assert.AreEqual(expected, textView.ScrollOffset.Y, 1.0);
+	}
+
+	[TestMethod]
+	public void ScrollToPoint_OnTheMinimap_CentersTheViewportOnTheLineUnderThePoint()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		TextView textView = editor.TextArea.TextView;
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+		int lineHeight = MinimapOptions.Default.LineHeight;
+
+		// The window is built first, because the point maps through the first line it shows.
+		ruler.BuildFrame(RulerHeight);
+
+		double expected = Math.Clamp(textView.GetVisualTopByDocumentLine(51) - (ViewportHeightOf(editor) / 2.0), 0.0, textView.DocumentHeight - ViewportHeightOf(editor));
+
+		ruler.ScrollToPoint(x: 10.0, y: 50 * lineHeight, height: RulerHeight, isStart: true);
+		ruler.EndDrag();
+		Settle(editor, hostWindow);
+
+		Assert.IsGreaterThan(0.0, expected);
+		Assert.AreEqual(expected, textView.ScrollOffset.Y, 1.0);
+	}
+
+	[TestMethod]
+	public void IsMinimapShown_IsOffByDefaultAndWidensTheRulerWhenSet()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10));
+		using HostWindow _ = hostWindow;
+
+		var ruler = new OverviewRuler(editor);
+
+		Assert.IsFalse(ruler.IsMinimapShown);
+		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimap);
+
+		ruler.IsMinimapShown = true;
+
+		Assert.IsTrue(ruler.BuildFrame(RulerHeight).ShowsMinimap);
+		Assert.AreEqual(MinimapOptions.Default.MaxColumns, ruler.BuildFrame(RulerHeight).StripLeft);
+	}
+
+	private static void ScrollOffsetTo(TextEditor editor, double verticalOffset) =>
+#if AVALONIAEDIT
+		((IScrollable)editor.TextArea.TextView).Offset = new Vector(0.0, verticalOffset);
+#else
+		editor.ScrollToVerticalOffset(verticalOffset);
+#endif
+}

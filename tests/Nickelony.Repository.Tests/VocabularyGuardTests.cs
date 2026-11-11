@@ -62,6 +62,10 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The row of segments that shows the symbol path of a caret, named as an editor's breadcrumb bar is, which no table word names.", "Bar"),
 			.. Nouns("The pattern of an .editorconfig section and the values of an .editorconfig file, named as the format names them, which no table word names.", "Glob", "Settings"),
 			.. Nouns("The line that opens a scope, named as sticky scroll pins it, which no table word names.", "Header"),
+			.. Nouns("The strip beside an editor that shows the whole document in miniature, named as VS Code names its overview ruler, which no table word names.", "Ruler"),
+			.. Nouns("A vertical band of an overview ruler, and the marks and the lines of line-status sources that the ruler draws in bands, which no table word names.", "Band", "Mark", "Track"),
+			.. Nouns("A run of characters of one line that a code minimap paints in one color, named as a syntax highlighter names the stretches of a line, which no table word names.", "Run"),
+			.. Nouns("The marks and the geometry of the minimap that one render pass of an overview ruler draws, which no table word names.", "Frame"),
 			.. Nouns("The rows of pinned header lines that a text view shows over its first lines, named for what a person sees, which no table word names.", "Strip"),
 
 			.. Nouns(
