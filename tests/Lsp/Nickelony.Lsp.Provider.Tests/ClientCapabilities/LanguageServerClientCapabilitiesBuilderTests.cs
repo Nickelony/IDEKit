@@ -60,6 +60,13 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseTheColorProvider()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("colorProvider").GetProperty("dynamicRegistration").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheSharedBaselineOnly()
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);

@@ -429,6 +429,44 @@ public static class LanguageServerClientExtensions
 		return client.SendRequestAsync<InlineCompletionResponse?>(LspMethodNames.InlineCompletion, parameters, cancellationToken);
 	}
 
+	/// <summary>Sends <c>textDocument/documentColor</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document to list the colors of.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The colors of the document, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<ColorInformationPayload>?> RequestDocumentColorsAsync(
+		this ILanguageServerClient client,
+		DocumentColorParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<ColorInformationPayload[]?>(LspMethodNames.DocumentColor, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>textDocument/colorPresentation</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the color to present and the range of the text that stands for the color.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The presentations of the color, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<ColorPresentationPayload>?> RequestColorPresentationsAsync(
+		this ILanguageServerClient client,
+		ColorPresentationParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<ColorPresentationPayload[]?>(LspMethodNames.ColorPresentation, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

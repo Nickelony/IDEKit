@@ -158,6 +158,9 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public bool SupportsCodeLensResolve { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/documentColor</c> and <c>textDocument/colorPresentation</c>.</summary>
+	public bool SupportsDocumentColors { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -295,6 +298,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsInlineCompletion == other.SupportsInlineCompletion
 			&& SupportsCodeLenses == other.SupportsCodeLenses
 			&& SupportsCodeLensResolve == other.SupportsCodeLensResolve
+			&& SupportsDocumentColors == other.SupportsDocumentColors
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
@@ -362,6 +366,7 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsInlineCompletion);
 		hash.Add(SupportsCodeLenses);
 		hash.Add(SupportsCodeLensResolve);
+		hash.Add(SupportsDocumentColors);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);

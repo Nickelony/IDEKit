@@ -2139,9 +2139,6 @@ Nickelony.Lsp.Protocol.ServerCapabilities.TypeDefinitionProvider.init -> void
 const Nickelony.Lsp.Protocol.LspMethodNames.Declaration = "textDocument/declaration" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.Implementation = "textDocument/implementation" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.TypeDefinition = "textDocument/typeDefinition" -> string!
-
-
-
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Character.get -> string!
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Character.init -> void
@@ -2571,3 +2568,82 @@ Nickelony.Lsp.Protocol.WorkspaceSymbolParams.Deconstruct(out string! Query, out 
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.PartialResultToken.get -> string?
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.PartialResultToken.init -> void
 Nickelony.Lsp.Protocol.WorkspaceSymbolParams.WorkspaceSymbolParams(string! Query, string? PartialResultToken = null) -> void
+Nickelony.Lsp.Protocol.ColorInformationPayload
+Nickelony.Lsp.Protocol.ColorInformationPayload.Color.get -> Nickelony.Lsp.Protocol.ColorPayload?
+Nickelony.Lsp.Protocol.ColorInformationPayload.Color.init -> void
+Nickelony.Lsp.Protocol.ColorInformationPayload.ColorInformationPayload() -> void
+Nickelony.Lsp.Protocol.ColorInformationPayload.ColorInformationPayload(Nickelony.Lsp.Protocol.RangePayload? Range, Nickelony.Lsp.Protocol.ColorPayload? Color) -> void
+Nickelony.Lsp.Protocol.ColorInformationPayload.Deconstruct(out Nickelony.Lsp.Protocol.RangePayload? Range, out Nickelony.Lsp.Protocol.ColorPayload? Color) -> void
+Nickelony.Lsp.Protocol.ColorInformationPayload.Equals(Nickelony.Lsp.Protocol.ColorInformationPayload other) -> bool
+Nickelony.Lsp.Protocol.ColorInformationPayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.ColorInformationPayload.Range.init -> void
+Nickelony.Lsp.Protocol.ColorPayload
+Nickelony.Lsp.Protocol.ColorPayload.Alpha.get -> double?
+Nickelony.Lsp.Protocol.ColorPayload.Alpha.init -> void
+Nickelony.Lsp.Protocol.ColorPayload.Blue.get -> double?
+Nickelony.Lsp.Protocol.ColorPayload.Blue.init -> void
+Nickelony.Lsp.Protocol.ColorPayload.ColorPayload() -> void
+Nickelony.Lsp.Protocol.ColorPayload.ColorPayload(double? Red, double? Green, double? Blue, double? Alpha) -> void
+Nickelony.Lsp.Protocol.ColorPayload.Deconstruct(out double? Red, out double? Green, out double? Blue, out double? Alpha) -> void
+Nickelony.Lsp.Protocol.ColorPayload.Equals(Nickelony.Lsp.Protocol.ColorPayload other) -> bool
+Nickelony.Lsp.Protocol.ColorPayload.Green.get -> double?
+Nickelony.Lsp.Protocol.ColorPayload.Green.init -> void
+Nickelony.Lsp.Protocol.ColorPayload.Red.get -> double?
+Nickelony.Lsp.Protocol.ColorPayload.Red.init -> void
+Nickelony.Lsp.Protocol.ColorPresentationParams
+Nickelony.Lsp.Protocol.ColorPresentationParams.Color.get -> Nickelony.Lsp.Protocol.ColorPayload
+Nickelony.Lsp.Protocol.ColorPresentationParams.Color.init -> void
+Nickelony.Lsp.Protocol.ColorPresentationParams.ColorPresentationParams() -> void
+Nickelony.Lsp.Protocol.ColorPresentationParams.ColorPresentationParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.ColorPayload Color, Nickelony.Lsp.Protocol.RangePayload Range) -> void
+Nickelony.Lsp.Protocol.ColorPresentationParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.ColorPayload Color, out Nickelony.Lsp.Protocol.RangePayload Range) -> void
+Nickelony.Lsp.Protocol.ColorPresentationParams.Equals(Nickelony.Lsp.Protocol.ColorPresentationParams other) -> bool
+Nickelony.Lsp.Protocol.ColorPresentationParams.Range.get -> Nickelony.Lsp.Protocol.RangePayload
+Nickelony.Lsp.Protocol.ColorPresentationParams.Range.init -> void
+Nickelony.Lsp.Protocol.ColorPresentationParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.ColorPresentationParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.ColorPresentationPayload
+Nickelony.Lsp.Protocol.ColorPresentationPayload.<Clone>$() -> Nickelony.Lsp.Protocol.ColorPresentationPayload!
+Nickelony.Lsp.Protocol.ColorPresentationPayload.AdditionalTextEdits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>?
+Nickelony.Lsp.Protocol.ColorPresentationPayload.AdditionalTextEdits.init -> void
+Nickelony.Lsp.Protocol.ColorPresentationPayload.ColorPresentationPayload() -> void
+Nickelony.Lsp.Protocol.ColorPresentationPayload.Equals(Nickelony.Lsp.Protocol.ColorPresentationPayload? other) -> bool
+Nickelony.Lsp.Protocol.ColorPresentationPayload.Label.get -> string?
+Nickelony.Lsp.Protocol.ColorPresentationPayload.Label.init -> void
+Nickelony.Lsp.Protocol.ColorPresentationPayload.TextEdit.get -> Nickelony.Lsp.Protocol.TextEditPayload?
+Nickelony.Lsp.Protocol.ColorPresentationPayload.TextEdit.init -> void
+Nickelony.Lsp.Protocol.DocumentColorParams
+Nickelony.Lsp.Protocol.DocumentColorParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.DocumentColorParams.DocumentColorParams() -> void
+Nickelony.Lsp.Protocol.DocumentColorParams.DocumentColorParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.DocumentColorParams.Equals(Nickelony.Lsp.Protocol.DocumentColorParams other) -> bool
+Nickelony.Lsp.Protocol.DocumentColorParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.DocumentColorParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.ColorProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.ColorProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.ColorPresentation = "textDocument/colorPresentation" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.DocumentColor = "textDocument/documentColor" -> string!
+override Nickelony.Lsp.Protocol.ColorInformationPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.ColorPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.ColorPresentationParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.ColorPresentationPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.ColorPresentationPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.ColorPresentationPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.DocumentColorParams.GetHashCode() -> int
+static Nickelony.Lsp.Protocol.ColorInformationPayload.operator !=(Nickelony.Lsp.Protocol.ColorInformationPayload left, Nickelony.Lsp.Protocol.ColorInformationPayload right) -> bool
+static Nickelony.Lsp.Protocol.ColorInformationPayload.operator ==(Nickelony.Lsp.Protocol.ColorInformationPayload left, Nickelony.Lsp.Protocol.ColorInformationPayload right) -> bool
+static Nickelony.Lsp.Protocol.ColorPayload.operator !=(Nickelony.Lsp.Protocol.ColorPayload left, Nickelony.Lsp.Protocol.ColorPayload right) -> bool
+static Nickelony.Lsp.Protocol.ColorPayload.operator ==(Nickelony.Lsp.Protocol.ColorPayload left, Nickelony.Lsp.Protocol.ColorPayload right) -> bool
+static Nickelony.Lsp.Protocol.ColorPresentationParams.operator !=(Nickelony.Lsp.Protocol.ColorPresentationParams left, Nickelony.Lsp.Protocol.ColorPresentationParams right) -> bool
+static Nickelony.Lsp.Protocol.ColorPresentationParams.operator ==(Nickelony.Lsp.Protocol.ColorPresentationParams left, Nickelony.Lsp.Protocol.ColorPresentationParams right) -> bool
+static Nickelony.Lsp.Protocol.ColorPresentationPayload.operator !=(Nickelony.Lsp.Protocol.ColorPresentationPayload? left, Nickelony.Lsp.Protocol.ColorPresentationPayload? right) -> bool
+static Nickelony.Lsp.Protocol.ColorPresentationPayload.operator ==(Nickelony.Lsp.Protocol.ColorPresentationPayload? left, Nickelony.Lsp.Protocol.ColorPresentationPayload? right) -> bool
+static Nickelony.Lsp.Protocol.DocumentColorParams.operator !=(Nickelony.Lsp.Protocol.DocumentColorParams left, Nickelony.Lsp.Protocol.DocumentColorParams right) -> bool
+static Nickelony.Lsp.Protocol.DocumentColorParams.operator ==(Nickelony.Lsp.Protocol.DocumentColorParams left, Nickelony.Lsp.Protocol.DocumentColorParams right) -> bool
+~override Nickelony.Lsp.Protocol.ColorInformationPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.ColorInformationPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.ColorPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.ColorPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.ColorPresentationParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.ColorPresentationParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.DocumentColorParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DocumentColorParams.ToString() -> string

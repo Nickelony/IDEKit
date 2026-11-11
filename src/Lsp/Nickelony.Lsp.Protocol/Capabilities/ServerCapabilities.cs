@@ -47,6 +47,10 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("typeHierarchyProvider")]
 	public SupportedCapability? TypeHierarchyProvider { get; init; }
 
+	/// <summary>Whether the server supports <c>textDocument/documentColor</c> and <c>textDocument/colorPresentation</c>.</summary>
+	[JsonPropertyName("colorProvider")]
+	public SupportedCapability? ColorProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

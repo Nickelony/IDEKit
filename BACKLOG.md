@@ -654,9 +654,9 @@ intern non-well-known results if profiling justifies it.
 ### INTEL-52 - The remaining language features of LSP 3.17
 **P4 · feature · trigger-gated**
 
-`textDocument/documentColor` with `colorPresentation`, `textDocument/linkedEditingRange`, `textDocument/moniker`,
-`textDocument/inlineValue` with its refresh, and the `notebookDocument/*` synchronization have no host that asks for
-them. Each takes the additive form of the entries above. Add one when a host or an adopted server needs it.
+`textDocument/linkedEditingRange`, `textDocument/moniker`, `textDocument/inlineValue` with its refresh, and the
+`notebookDocument/*` synchronization have no host that asks for them. Each takes the additive form of the entries above.
+Add one when a host or an adopted server needs it.
 
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 

@@ -31,6 +31,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 	private bool _inlayHintsEnabled = true;
 	private bool _inlineCompletionsEnabled = true;
+	private bool _documentColorsEnabled = true;
 
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="documentId">The identity of the document: its local file path, whose extension selects the highlighting.</param>
@@ -112,6 +113,19 @@ internal sealed class SampleEditorSession : IDisposable
 
 			if (Language.InlineCompletions is { } completions)
 				completions.IsEnabled = value;
+		}
+	}
+
+	/// <summary>Whether the swatches in front of the colors are drawn, which the next language session of the editor keeps.</summary>
+	internal bool DocumentColorsEnabled
+	{
+		get => _documentColorsEnabled;
+		set
+		{
+			_documentColorsEnabled = value;
+
+			if (Language.Colors is { } colors)
+				colors.IsEnabled = value;
 		}
 	}
 
@@ -248,6 +262,8 @@ internal sealed class SampleEditorSession : IDisposable
 
 		if (language.InlineCompletions is { } completions)
 			completions.IsEnabled = _inlineCompletionsEnabled;
+		if (language.Colors is { } colors)
+			colors.IsEnabled = _documentColorsEnabled;
 
 		return language;
 	}

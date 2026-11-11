@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
@@ -32,6 +33,8 @@ public sealed partial class LanguageServerFeatureProvider
 		IInlineCompletionProvider,
 		ICodeLensProvider,
 		ICodeLensResolver,
+		IDocumentColorProvider,
+		IColorPresentationProvider,
 		ICallHierarchyProvider,
 		ITypeHierarchyProvider,
 		IFeatureRefreshSource,
@@ -257,6 +260,28 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(lens);
 		return Composition.CodeLenses.ResolveAsync(lens, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>colorProvider</c>. An entry without a usable range or color is left out, and a channel
+	/// beyond the range from 0 to 1 is clamped into it.
+	/// </remarks>
+	public Task<IReadOnlyList<DocumentColor>?> GetDocumentColorsAsync(DocumentColorRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.DocumentColors.GetDocumentColorsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>colorProvider</c>. A presentation without a label, or with an edit it cannot place,
+	/// is left out, and a presentation without an edit replaces the range of the request with its label.
+	/// </remarks>
+	public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(ColorPresentationRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.DocumentColors.GetColorPresentationsAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

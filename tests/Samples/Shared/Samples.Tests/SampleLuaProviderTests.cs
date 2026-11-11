@@ -1,6 +1,7 @@
 using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
@@ -10,6 +11,7 @@ using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -446,6 +448,53 @@ public sealed class SampleLuaProviderTests
 		)!;
 
 		Assert.IsGreaterThan(5, all.Count);
+	}
+
+	[TestMethod]
+	public async Task HexColors_AreTheQuotedHexadecimalStrings_WithTheirChannels()
+	{
+		const string script = "local a = \"#ff8000\"\nlocal b = '#0f0'\nlocal c = \"#00000080\"\nlocal d = \"#ff800\"\nlocal e = \"#ff8000'\nlocal f = #ff8000";
+
+		IReadOnlyList<DocumentColor>? colors = await new HexColorProvider().GetDocumentColorsAsync(
+			new DocumentColorRequest(TestDocumentUris.Of("colors.lua"), script),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(colors);
+		Assert.HasCount(3, colors);
+
+		Assert.AreEqual(new TextRange(script.IndexOf("#ff8000", StringComparison.Ordinal), 7), colors[0].Range);
+		Assert.AreEqual(RgbaColor.FromBytes(255, 128, 0), colors[0].Color);
+
+		Assert.AreEqual("#0f0", colors[1].Range.GetText(script));
+		Assert.AreEqual(RgbaColor.FromBytes(0, 255, 0), colors[1].Color);
+
+		Assert.AreEqual("#00000080", colors[2].Range.GetText(script));
+		Assert.AreEqual(RgbaColor.FromBytes(red: 0, green: 0, blue: 0, alpha: 128), colors[2].Color);
+	}
+
+	[TestMethod]
+	public async Task HexColors_Presentations_WriteTheHexadecimalFormAndAnRgbCall_WithTheAlphaOnlyWhenTheColorIsNotOpaque()
+	{
+		const string script = "local a = \"#ff8000\"";
+
+		var documentUri = TestDocumentUris.Of("colors.lua");
+		var range = new TextRange(11, 7);
+
+		IReadOnlyList<ColorPresentation> opaque = await new HexColorProvider().GetColorPresentationsAsync(
+			new ColorPresentationRequest(documentUri, documentText: script, range, color: RgbaColor.FromBytes(255, 128, 0)),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreSequenceEqual(["#ff8000", "rgb(255, 128, 0)"], opaque.Select(presentation => presentation.Label));
+		Assert.AreEqual(new TextIncrementalEdit(range, "rgb(255, 128, 0)"), opaque[1].Edit);
+
+		IReadOnlyList<ColorPresentation> translucent = await new HexColorProvider().GetColorPresentationsAsync(
+			new ColorPresentationRequest(documentUri, documentText: script, range, color: RgbaColor.FromBytes(red: 255, green: 128, blue: 0, alpha: 204)),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreSequenceEqual(["#ff8000cc", "rgba(255, 128, 0, 0.80)"], translucent.Select(presentation => presentation.Label));
 	}
 
 	public TestContext TestContext { get; set; } = null!;

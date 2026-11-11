@@ -327,6 +327,20 @@ internal sealed class SampleTabs
 		_statusBar.Report(InlayHintsEnabled ? "Inlay hints on" : "Inlay hints off");
 	}
 
+	/// <summary>Whether the editors draw a swatch in front of each color of their language.</summary>
+	internal bool DocumentColorsEnabled { get; private set; } = true;
+
+	/// <summary>Shows or hides the color swatches of every editor, and of the editors that open later.</summary>
+	internal void ToggleDocumentColors()
+	{
+		DocumentColorsEnabled = !DocumentColorsEnabled;
+
+		foreach (SamplePane pane in Panes)
+			pane.Session.DocumentColorsEnabled = DocumentColorsEnabled;
+
+		_statusBar.Report(DocumentColorsEnabled ? "Color swatches on" : "Color swatches off");
+	}
+
 	/// <summary>Switches to the other theme of the catalog.</summary>
 	internal void ToggleTheme()
 	{
@@ -522,6 +536,7 @@ internal sealed class SampleTabs
 
 		session.InlayHintsEnabled = InlayHintsEnabled;
 		session.InlineCompletionsEnabled = InlineCompletionsEnabled;
+		session.DocumentColorsEnabled = DocumentColorsEnabled;
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);

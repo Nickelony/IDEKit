@@ -250,6 +250,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				SupportsInlayHints = negotiated.SupportsInlayHints,
 				SupportsInlineCompletion = negotiated.SupportsInlineCompletion,
 				SupportsCodeLenses = negotiated.SupportsCodeLenses,
+				SupportsDocumentColors = negotiated.SupportsDocumentColors,
 				SupportsCallHierarchy = negotiated.SupportsCallHierarchy,
 				SupportsTypeHierarchy = negotiated.SupportsTypeHierarchy,
 				SupportsRename = negotiated.SupportsRename,

@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.QuickPick;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -527,6 +528,107 @@ public sealed class SampleDocumentCommandTests
 				Assert.AreEqual(2, opened.Rows[1].Start.LineIndex);
 
 				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(9)), "no row 9");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ChangeColor_ListsTheWaysToWriteTheColorAtTheCaretInTheQuickPick_AndWritesTheOneTheUserAccepts()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				workbench.Tabs.ActivePane = pane;
+				pane.Editor.Text = "local c = \"#ff8000\"\nprint(c)";
+
+				SampleColors colors = pane.Session.Language.Colors ?? throw new InvalidOperationException("The Lua pane shows no colors.");
+
+				await SampleTestHost.WaitUntilAsync(() => colors.Current is [{ Range.Offset: 11 }], "The color of the string did not arrive.");
+
+				pane.Editor.CaretOffset = 0;
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)), "is not in a color");
+
+				pane.Editor.CaretOffset = 13;
+
+				ColorReading opened = Read<ColorReading>(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)));
+
+				Assert.AreEqual("#ff8000", opened.Text);
+				Assert.AreEqual(11, opened.Offset);
+				Assert.IsFalse(opened.Applied);
+				Assert.AreSequenceEqual(["#ff8000", "rgb(255, 128, 0)"], opened.Presentations);
+
+				QuickPickController quickPick = workbench.Commands.QuickPick.Controller;
+
+				Assert.AreEqual("~", quickPick.State.Text);
+
+				int row = quickPick.State.Rows.ToList().FindIndex(candidate => candidate.Item is QuickPickItem { Label: "rgb(255, 128, 0)" });
+
+				Assert.IsTrue(quickPick.SetActiveRow(row));
+				Assert.IsTrue(await quickPick.AcceptAsync());
+
+				Assert.AreEqual("local c = \"rgb(255, 128, 0)\"\nprint(c)", pane.Editor.Text);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ChangeColor_WithAPresentationIndex_WritesItAsOneUndoStep_AndRefusesAnIndexThatDoesNotExist()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				workbench.Tabs.ActivePane = pane;
+				pane.Editor.Text = "local c = \"#ff8800cc\"\nprint(c)";
+
+				SampleColors colors = pane.Session.Language.Colors ?? throw new InvalidOperationException("The Lua pane shows no colors.");
+
+				await SampleTestHost.WaitUntilAsync(() => colors.Current is [{ Range.Offset: 11 }], "The color of the string did not arrive.");
+
+				pane.Editor.CaretOffset = 12;
+
+				Assert.AreEqual(CommandRunOutcome.InvalidArguments, (await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath, Presentation: 9))).Outcome);
+
+				pane.Editor.CaretOffset = 12;
+
+				ColorReading written = Read<ColorReading>(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath, Presentation: 1)));
+
+				Assert.IsTrue(written.Applied);
+				Assert.AreEqual("local c = \"rgba(255, 136, 0, 0.80)\"\nprint(c)", pane.Editor.Text);
+
+				pane.Editor.Undo();
+
+				Assert.AreEqual("local c = \"#ff8800cc\"\nprint(c)", pane.Editor.Text);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task ChangeColor_ForADocumentWithoutAColorProvider_IsUnavailable()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Session.ReplaceLanguage(SampleLanguageFeatures.None);
+
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)), "No language provider answers colors");
 			}
 		);
 	}

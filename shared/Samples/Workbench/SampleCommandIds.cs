@@ -30,6 +30,7 @@ internal static class SampleCommandIds
 	internal const string FormatSelection = "edit.formatSelection";
 	internal const string ExpandSelection = "edit.expandSelection";
 	internal const string ShrinkSelection = "edit.shrinkSelection";
+	internal const string ChangeColor = "edit.changeColor";
 	internal const string ConvertIndentationToSpaces = "edit.convertIndentationToSpaces";
 	internal const string ConvertIndentationToTabs = "edit.convertIndentationToTabs";
 	internal const string ReindentSpaces = "edit.reindentSpaces";
@@ -64,6 +65,7 @@ internal static class SampleCommandIds
 	internal const string ToggleInlayHints = "view.toggleInlayHints";
 	internal const string ToggleInlineCompletions = "view.toggleInlineCompletions";
 	internal const string TriggerInlineCompletion = "edit.triggerInlineCompletion";
+	internal const string ToggleDocumentColors = "view.toggleDocumentColors";
 	internal const string CommandPalette = "view.commandPalette";
 	internal const string KeyBindings = "view.keyBindings";
 	internal const string StartLuaServer = "language.startLuaServer";

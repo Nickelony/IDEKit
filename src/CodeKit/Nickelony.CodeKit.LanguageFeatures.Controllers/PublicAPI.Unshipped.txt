@@ -1292,3 +1292,42 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQ
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.InitialActiveKey.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.InterimInterval.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.InterimInterval.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.DocumentColorController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.DocumentColors.IDocumentColorProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.GetPresentationsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor color, Nickelony.CodeKit.LanguageFeatures.DocumentColors.RgbaColor? replacement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentation!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.IsEnabled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.IsEnabled.set -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorController.TryApplyPresentation(Nickelony.CodeKit.LanguageFeatures.DocumentColors.ColorPresentation! presentation) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.ApplyEdits.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.ApplyEdits.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor>!>! ShowColors, out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!>? ApplyEdits, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.DocumentColorControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.DocumentColorControllerHooks(System.Func<string!>! GetText, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor>!>! ShowColors, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!>? ApplyEdits = null, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.ShowColors.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentColors.DocumentColor>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.ShowColors.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.DocumentColorControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.SettleDelay.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerOptions? right) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors.DocumentColorControllerHooks.ToString() -> string

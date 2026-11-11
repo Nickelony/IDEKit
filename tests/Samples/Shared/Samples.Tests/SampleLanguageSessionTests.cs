@@ -317,6 +317,53 @@ public sealed class SampleLanguageSessionTests
 	}
 
 	[TestMethod]
+	public void FromServer_TakesTheDocumentColorsFromTheServerProvider_AsASiblingContract()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).DocumentColors);
+		Assert.IsInstanceOfType<HexColorProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).DocumentColors);
+		Assert.IsNull(SampleLanguageFeatures.None.DocumentColors);
+	}
+
+	[TestMethod]
+	public async Task Colors_OfASession_DrawTheAnswer_AndCanBeTurnedOffAndOn()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "local c = \"#ff8000\"" };
+
+			using var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.None with { DocumentColors = new HexColorProvider() },
+				documentId: TempFile("colors.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			SampleColors colors = session.Colors ?? throw new InvalidOperationException("The session shows no colors.");
+
+			Assert.IsTrue(colors.IsEnabled);
+			await SampleTestHost.WaitUntilAsync(() => colors.Current.Count == 1, "The color of the string did not arrive.");
+
+			colors.IsEnabled = false;
+
+			Assert.IsFalse(colors.IsEnabled);
+			Assert.IsEmpty(colors.Current);
+
+			colors.IsEnabled = true;
+
+			await SampleTestHost.WaitUntilAsync(() => colors.Current.Count == 1, "The color did not come back.");
+		});
+	}
+
+	[TestMethod]
 	public void FromServer_TakesTheInlayHintsFromTheServerProvider_AsASiblingContract()
 	{
 		using var server = new LanguageServerFeatureProvider(

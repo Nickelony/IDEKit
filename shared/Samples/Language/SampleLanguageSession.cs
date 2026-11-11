@@ -132,6 +132,10 @@ internal sealed class SampleLanguageSession : IDisposable
 			? null
 			: new SampleCodeLenses(editor, provider: features.CodeLenses, documentUri: _documentUri, runCommand: runCommand ?? (static _ => { }), logger);
 
+		Colors = features.DocumentColors is null
+			? null
+			: new SampleColors(editor, provider: features.DocumentColors, documentUri: _documentUri, runCommand: runCommand ?? (static _ => { }), logger);
+
 		Definitions = new SampleDefinitionNavigation(
 			editor,
 			provider: features.Definitions,
@@ -226,6 +230,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The lines of text above the declarations, or <see langword="null"/> when the features answer no code lenses.</summary>
 	internal SampleCodeLenses? Lenses { get; }
 
+	/// <summary>The swatches in front of the colors, or <see langword="null"/> when the features answer no document colors.</summary>
+	internal SampleColors? Colors { get; }
+
 	internal SampleFormatting Formatting { get; }
 
 	internal SampleRename Rename { get; }
@@ -288,6 +295,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Hints?.Dispose();
 		InlineCompletions?.Dispose();
 		Lenses?.Dispose();
+		Colors?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
 		Formatting.Dispose();

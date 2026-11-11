@@ -2,6 +2,7 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
@@ -320,6 +321,43 @@ internal sealed partial class SampleCommands : IDisposable
 			);
 	}
 
+	// The color is the one whose swatch the user pressed, or else the one that holds the caret. The list opens in the quick pick unless the
+	// arguments name a presentation, which an agent without a screen writes directly.
+	private async Task<ColorReading> ChangeColorAsync(ChangeColorArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (pane.Session.Language.Colors is not { } colors)
+			throw new CommandUnavailableException($"No language provider answers colors for {pane.Title}.");
+
+		if (colors.TakePressedOrAtCaret() is not { } color)
+			throw new CommandUnavailableException($"The caret of {pane.Title} is not in a color.");
+
+		string text = color.Range.GetText(pane.Editor.Text);
+		IReadOnlyList<ColorPresentation> presentations = await colors.GetPresentationsAsync(color);
+
+		if (presentations.Count == 0)
+			throw new CommandUnavailableException($"Nothing can write the color {text} of {pane.Title} another way.");
+
+		IReadOnlyList<string> labels = [.. presentations.Select(presentation => presentation.Label)];
+
+		if (arguments.Presentation is not { } index)
+		{
+			QuickPick.OpenColorPresentations(presentations, colors.TryApply);
+			return new ColorReading(Path: pane.FilePath, Offset: color.Range.Offset, Length: color.Range.Length, text, Presentations: labels, Applied: false);
+		}
+
+		if (index < 0 || index >= presentations.Count)
+			throw new CommandInvalidArgumentsException($"presentation must be between 0 and {presentations.Count - 1}.");
+
+		if (!colors.TryApply(presentations[index]))
+			throw new CommandUnavailableException($"The document {pane.Title} changed before the color could be written.");
+
+		_statusBar.Report($"Wrote the color as {labels[index]}");
+
+		return new ColorReading(Path: pane.FilePath, Offset: color.Range.Offset, Length: color.Range.Length, text, Presentations: labels, Applied: true);
+	}
+
 	// The command that shows a file in a tab. It takes the file as an argument, so a key or the palette cannot run it, and the menu runs the
 	// preset of it that names the settings file. The explorer and the quick open run it with the file they picked.
 	private CommandDescriptor CreateOpenFileCommand()
@@ -635,6 +673,14 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Edit",
 				run: arguments => Task.FromResult(_navigation.ShrinkSelection(arguments)),
 				description: "Restores the selection of a document before its last expansion, one step back at a time, and answers the selection. A selection that the expansion did not make is unavailable."
+			),
+
+			Command<ChangeColorArguments, ColorReading>(
+				id: SampleCommandIds.ChangeColor,
+				caption: "Change _color...",
+				menu: "_Edit",
+				run: ChangeColorAsync,
+				description: "Lists the ways to write the color that holds the caret of a document, or that a press on its swatch chose, in the color mode of the quick pick, and answers the color and the labels of its presentations. A press on the swatch of a color does the same. With a presentation index, it writes that presentation as one undo step instead of opening the list. A caret outside a color, a language with no color provider, and a color that nothing can write are unavailable."
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
@@ -999,6 +1045,19 @@ internal sealed partial class SampleCommands : IDisposable
 				),
 
 				() => _tabs.InlineCompletionsEnabled
+			),
+
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleDocumentColors,
+					caption: "Toggle color _swatches",
+					menu: "_View",
+					run: _tabs.ToggleDocumentColors,
+					runsAnywhere: true,
+					description: "Shows or hides the swatches that the language of a document draws in front of the text of each color, such as a quoted hexadecimal color, in every editor."
+				),
+
+				() => _tabs.DocumentColorsEnabled
 			),
 
 			Command(

@@ -187,6 +187,41 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task ToggleDocumentColors_SwitchesTheSwatchesOfEveryEditor_AndTheEditorsThatOpenLater()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SampleColors colors = workbench.LuaPane().Session.Language.Colors ?? throw new InvalidOperationException("The Lua pane shows no colors.");
+
+				Assert.IsTrue(workbench.Tabs.DocumentColorsEnabled);
+				Assert.IsTrue(colors.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleDocumentColors);
+
+				Assert.IsFalse(workbench.Tabs.DocumentColorsEnabled);
+				Assert.IsFalse(colors.IsEnabled);
+
+				// A server swap gives the editor a new language session, which keeps the choice.
+				workbench.LuaPane().Session.ReplaceLanguage(workbench.LuaPane().Session.Features);
+
+				Assert.IsFalse(workbench.LuaPane().Session.Language.Colors!.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleDocumentColors);
+
+				Assert.IsTrue(workbench.Tabs.DocumentColorsEnabled);
+				Assert.IsTrue(workbench.LuaPane().Session.Language.Colors!.IsEnabled);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task Ran_ArrivesOnTheThreadOfTheDispatcher_AndTheOutputPanelLogsTheRunWithoutComingToTheFront()
 	{
 		using var directory = new TemporaryDirectory("sample-");

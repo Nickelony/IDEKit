@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.Toolkit.Commands;
@@ -65,6 +66,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	private readonly FileQuickPickProvider _files;
 	private readonly CommandQuickPickProvider _commands;
+	private readonly ColorPresentationQuickPickProvider _colors = new();
 
 	private QuickPickPresenter? _presenter;
 
@@ -113,6 +115,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 			[
 				new QuickPickMode(_files),
 				new QuickPickMode(_commands),
+				new QuickPickMode(_colors),
 
 				new QuickPickMode(
 					new OpenEditorsQuickPickProvider(
@@ -176,6 +179,15 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	/// <summary>Opens the quick pick in the command mode.</summary>
 	internal void OpenCommands() => Controller.Open(_commands.Prefix);
+
+	/// <summary>Opens the quick pick in the mode that lists the ways to write a color.</summary>
+	/// <param name="presentations">The presentations of one color, in the order the provider prefers.</param>
+	/// <param name="apply">Writes the accepted presentation; it answers whether the document took the edits.</param>
+	internal void OpenColorPresentations(IReadOnlyList<ColorPresentation> presentations, Func<ColorPresentation, bool> apply)
+	{
+		_colors.Offer(presentations, apply);
+		Controller.Open(_colors.Prefix);
+	}
 
 	/// <summary>Opens the quick pick in the go to line mode.</summary>
 	internal void OpenGoToLine() => Controller.Open(":");

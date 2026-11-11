@@ -1,5 +1,4 @@
 #nullable enable
-
 Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
 Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind.AfterDelay = 2 -> Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
 Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind.FocusOut = 3 -> Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
@@ -155,3 +154,5 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsTypeHierarchy.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineCompletion.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineCompletion.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentColors.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentColors.init -> void

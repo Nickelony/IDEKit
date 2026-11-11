@@ -65,6 +65,8 @@ internal sealed class SampleFiles
 		print(count_words("the quick brown fox"))
 		print(util.shout("done"))
 		prnt("this call has a typo")
+
+		local ACCENT = "#ff8000" -- Click the swatch.
 		""";
 
 	private const string UtilTemplate = """

@@ -66,6 +66,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises code lenses.</summary>
 	public bool SupportsCodeLenses { get; init; }
 
+	/// <summary>Indicates whether the server advertises document colors.</summary>
+	public bool SupportsDocumentColors { get; init; }
+
 	/// <summary>Indicates whether the server advertises the call hierarchy.</summary>
 	public bool SupportsCallHierarchy { get; init; }
 
@@ -147,6 +150,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsInlayHints == other.SupportsInlayHints
 			&& SupportsInlineCompletion == other.SupportsInlineCompletion
 			&& SupportsCodeLenses == other.SupportsCodeLenses
+			&& SupportsDocumentColors == other.SupportsDocumentColors
 			&& SupportsCallHierarchy == other.SupportsCallHierarchy
 			&& SupportsTypeHierarchy == other.SupportsTypeHierarchy
 			&& SupportsRename == other.SupportsRename
@@ -184,6 +188,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsInlayHints);
 		hash.Add(SupportsInlineCompletion);
 		hash.Add(SupportsCodeLenses);
+		hash.Add(SupportsDocumentColors);
 		hash.Add(SupportsCallHierarchy);
 		hash.Add(SupportsTypeHierarchy);
 		hash.Add(SupportsRename);

@@ -1,0 +1,208 @@
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
+#if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+#else
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
+using LogicalDirection = System.Windows.Documents.LogicalDirection;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
+
+#else
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
+
+#endif
+
+/// <summary>Draws a small swatch of its color in front of each piece of text that stands for a color, without changing the text.</summary>
+/// <remarks>
+/// <para>
+/// A swatch takes horizontal space in front of the first character of its color and owns no offset of its own, so the caret,
+/// the selection and the text of the document never see it. The caret moves from one side of a swatch to the other in the same key press that moves
+/// it over the next character. A click on a swatch raises <see cref="ColorActivated"/> when the button is released.
+/// </para>
+/// <para>
+/// The generator anchors each color to the document it was set for, so an edit moves the swatch with the text until the next
+/// answer replaces the colors. The host removes the generator from the text view before the view is torn down, and the generator is single-threaded:
+/// call its members from the thread that owns the view. The controller of <see cref="DocumentColorControllerFactory"/> sets the colors.
+/// </para>
+/// </remarks>
+public sealed class DocumentColorGenerator : VisualLineElementGenerator
+{
+	private readonly TextView _textView;
+
+	// The document the segments are anchored to; a null document anchors nothing.
+	private TextDocument? _document;
+	private TextSegmentCollection<ColorSegment>? _segments;
+
+	/// <param name="textView">The text view that is redrawn when the colors change.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
+	public DocumentColorGenerator(TextView textView)
+	{
+		ArgumentNullException.ThrowIfNull(textView);
+		_textView = textView;
+	}
+
+	/// <summary>Raised on the thread of the view when the user clicks a swatch.</summary>
+	public event EventHandler<ColorActivatedEventArgs>? ColorActivated;
+
+	/// <summary>The colors on show, as the provider answered them.</summary>
+	public IReadOnlyList<DocumentColor> Colors { get; private set; } = [];
+
+	/// <summary>Replaces the colors the generator draws and redraws the view.</summary>
+	/// <param name="colors">The colors, whose ranges address the text the view shows; an empty list draws nothing.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="colors"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
+	/// <remarks>
+	/// A color that does not fit the text of the view is left out of the anchored ones but stays in <see cref="Colors"/>.
+	/// </remarks>
+	public void SetColors(IReadOnlyList<DocumentColor> colors)
+	{
+		ArgumentNullException.ThrowIfNull(colors);
+
+		_textView.Dispatcher.VerifyAccess();
+
+		TextDocument? document = _textView.Document;
+
+		Colors = colors;
+
+		_segments = null;
+		_document = document;
+
+		if (document is not null && colors.Count > 0)
+		{
+			var segments = new TextSegmentCollection<ColorSegment>(document);
+
+			foreach (DocumentColor color in colors)
+			{
+				if (color.Range.FitsWithin(document.TextLength))
+					segments.Add(new ColorSegment(color) { StartOffset = color.Range.Offset, EndOffset = color.Range.EndOffset });
+			}
+
+			_segments = segments;
+		}
+
+		_textView.Redraw();
+	}
+
+	/// <inheritdoc/>
+	public override int GetFirstInterestedOffset(int startOffset)
+	{
+		if (_segments is null || _segments.Count == 0 || !ReferenceEquals(CurrentContext.Document, _document))
+			return -1;
+
+		ColorSegment? next = _segments.FindFirstSegmentWithStartAfter(startOffset);
+
+		return next is not null && next.StartOffset <= CurrentContext.VisualLine.LastDocumentLine.EndOffset ? next.StartOffset : -1;
+	}
+
+	/// <inheritdoc/>
+	public override VisualLineElement? ConstructElement(int offset)
+	{
+		if (_segments is null)
+			return null;
+
+		ColorSegment? segment = _segments.FindSegmentsContaining(offset).FirstOrDefault(candidate => candidate.StartOffset == offset);
+
+		return segment is null ? null : new SwatchElement(CreateSwatch(segment.Color), CurrentContext.VisualLine);
+	}
+
+	// The swatch is as tall as the text rises above its baseline and stands on the baseline, so it reads as a square beside the first character.
+	private Border CreateSwatch(DocumentColor color)
+	{
+		double size = Math.Max(4.0, _textView.DefaultBaseline - 1.0);
+		RgbaColor value = color.Color;
+
+		var swatch = new Border
+		{
+			Width = size,
+			Height = size,
+			Background = new SolidColorBrush(Color.FromArgb(a: value.AlphaByte, r: value.RedByte, g: value.GreenByte, b: value.BlueByte)),
+			BorderBrush = Brushes.Gray,
+			BorderThickness = new Thickness(1.0),
+			CornerRadius = new CornerRadius(2.0),
+			Margin = new Thickness(left: 0.0, top: 0.0, right: 4.0, bottom: 0.0),
+		};
+
+		TextBlock.SetBaselineOffset(swatch, size);
+
+		// The press belongs to the swatch, so the editor starts no selection, and the release raises the event: the host opens its list after the button is
+		// up, so the focus that the click gives back to the editor cannot dismiss it.
+		bool isPressed = false;
+
+#if AVALONIAEDIT
+		swatch.Cursor = new Cursor(StandardCursorType.Hand);
+
+		swatch.PointerPressed += (_, e) =>
+		{
+			isPressed = e.GetCurrentPoint(null).Properties.IsLeftButtonPressed;
+			e.Handled = isPressed;
+		};
+
+		swatch.PointerReleased += (_, e) =>
+		{
+			if (!isPressed)
+				return;
+
+			isPressed = false;
+			e.Handled = true;
+			ColorActivated?.Invoke(this, new ColorActivatedEventArgs(color));
+		};
+#else
+		swatch.Cursor = Cursors.Hand;
+
+		swatch.MouseLeftButtonDown += (_, e) =>
+		{
+			isPressed = true;
+			e.Handled = true;
+		};
+
+		swatch.MouseLeftButtonUp += (_, e) =>
+		{
+			if (!isPressed)
+				return;
+
+			isPressed = false;
+			e.Handled = true;
+			ColorActivated?.Invoke(this, new ColorActivatedEventArgs(color));
+		};
+#endif // AVALONIAEDIT
+
+		return swatch;
+	}
+
+	/// <summary>The anchored range of one color, which the collection moves with the edits of its document.</summary>
+	private sealed class ColorSegment(DocumentColor color) : TextSegment
+	{
+		internal DocumentColor Color { get; } = color;
+	}
+
+	/// <summary>The swatch of one color, which holds no caret stop of its own.</summary>
+	private sealed class SwatchElement(Border swatch, VisualLine visualLine) : InlineObjectElement(0, swatch)
+	{
+		/// <inheritdoc/>
+		public override int GetNextCaretPosition(int visualColumn, LogicalDirection direction, CaretPositioningMode mode)
+		{
+			// A caret on the near side of the swatch leaves for the stop beyond it, as if the swatch were not there, so it costs no key press.
+			if (direction == LogicalDirection.Forward && visualColumn == VisualColumn)
+				return visualLine.GetNextCaretPosition(visualColumn: VisualColumn + VisualLength, direction, mode, allowVirtualSpace: false);
+
+			if (direction == LogicalDirection.Backward && visualColumn > VisualColumn)
+				return visualLine.GetNextCaretPosition(VisualColumn, direction, mode, allowVirtualSpace: false);
+
+			return -1;
+		}
+	}
+}

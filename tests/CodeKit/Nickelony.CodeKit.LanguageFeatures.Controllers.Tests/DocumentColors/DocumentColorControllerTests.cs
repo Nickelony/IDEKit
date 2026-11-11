@@ -1,0 +1,616 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
+
+[TestClass]
+public sealed class DocumentColorControllerTests
+{
+	private const string Source = "local c = \"#ff8000\"\nlocal d = \"#00f\"";
+
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("color-test.lua");
+
+	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+
+	private static DocumentColor Color(int offset = 11, int length = 7) => new(new TextRange(offset, length), RgbaColor.FromBytes(255, 128, 0));
+
+	[TestMethod]
+	public void Creation_AsksOnceOnTheNextDispatcherTurn_AndShowsTheColors()
+	{
+		using var host = new Host();
+		using DocumentColorController controller = host.Create();
+
+		Assert.IsEmpty(host.Provider.Requests);
+
+		DocumentColor color = Color();
+		host.Provider.Answer = [color];
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		Assert.HasCount(1, host.Provider.Requests);
+		Assert.AreEqual(new DocumentColorRequest(DocumentUri, Source), host.Provider.Requests[0].Request);
+		Assert.AreEqual(color, Assert.ContainsSingle(host.Shown[0]));
+	}
+
+	[TestMethod]
+	public void HandleTextChanged_RepeatedEdits_AskOnceAfterTheTextSettles()
+	{
+		using var host = new Host();
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+		Assert.HasCount(1, host.Provider.Requests);
+
+		for (int keystroke = 0; keystroke < 5; keystroke++)
+		{
+			host.Text += "x";
+			controller.HandleTextChanged();
+			host.Dispatcher.Advance(TimeSpan.FromMilliseconds(100.0));
+		}
+
+		Assert.HasCount(1, host.Provider.Requests);
+
+		host.Dispatcher.Advance(s_settleDelay);
+
+		Assert.HasCount(2, host.Provider.Requests);
+		Assert.AreEqual(Source + "xxxxx", host.Provider.Requests[1].Request.DocumentText);
+	}
+
+	[TestMethod]
+	public void AnswerArrivingAfterAnEdit_IsDropped_AndItsTokenIsCanceled()
+	{
+		using var host = new Host();
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+		int shownCount = host.Shown.Count;
+
+		PendingRequest request = host.StartHeldRequest(controller);
+
+		host.Text = "changed";
+		controller.HandleTextChanged();
+
+		Assert.IsTrue(request.Token.IsCancellationRequested);
+
+		request.Complete([Color()]);
+		host.Settle();
+
+		Assert.HasCount(shownCount, host.Shown);
+	}
+
+	[TestMethod]
+	public void AColorOutsideTheTextOfTheRequest_IsLeftOut()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Color(offset: Source.Length + 10), Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		Assert.AreEqual(11, Assert.ContainsSingle(host.Shown[0]).Range.Offset);
+	}
+
+	[TestMethod]
+	public void AnAnswerOfNull_KeepsTheShownColors_AndLogsNothing()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		host.Provider.Answer = null;
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
+		host.Settle();
+
+		Assert.HasCount(1, host.Shown);
+		Assert.IsEmpty(host.Logger.Entries);
+	}
+
+	[TestMethod]
+	public void AnEmptyAnswer_ShowsNoColors()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		host.Provider.Answer = [];
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
+
+		Assert.IsEmpty(host.Shown[1]);
+	}
+
+	[TestMethod]
+	public void ARequestThatFails_KeepsTheShownColors_AndIsLogged()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		host.Provider.Failure = new InvalidOperationException("The server failed.");
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1140));
+
+		Assert.HasCount(1, host.Shown);
+	}
+
+	[TestMethod]
+	public void AThrowingShowHook_IsContainedAndLogged()
+	{
+		using var host = new Host { ShowFailure = new InvalidOperationException("The editor failed.") };
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1141));
+	}
+
+	[TestMethod]
+	public void IsEnabled_False_CancelsTheRequestInFlight_ClearsTheColors_AndAsksNothingMore()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		PendingRequest request = host.StartHeldRequest(controller);
+
+		controller.IsEnabled = false;
+
+		Assert.IsTrue(request.Token.IsCancellationRequested);
+		Assert.IsEmpty(host.Shown[^1]);
+
+		int requestCount = host.Provider.Requests.Count;
+
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Settle();
+
+		Assert.HasCount(requestCount, host.Provider.Requests);
+	}
+
+	[TestMethod]
+	public void IsEnabled_True_AsksAtOnce()
+	{
+		using var host = new Host();
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntilIdle();
+		controller.IsEnabled = false;
+
+		host.Provider.Answer = [Color()];
+		controller.IsEnabled = true;
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count > 0 && host.Shown[^1].Count == 1);
+
+		Assert.IsTrue(controller.IsEnabled);
+	}
+
+	[TestMethod]
+	public void HandleDocumentReplaced_RemovesTheColors_AndRetiresTheController()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [Color()];
+
+		using DocumentColorController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		PendingRequest request = host.StartHeldRequest(controller);
+
+		controller.HandleDocumentReplaced();
+		controller.HandleDocumentReplaced();
+
+		Assert.IsTrue(request.Token.IsCancellationRequested);
+		Assert.HasCount(2, host.Shown);
+		Assert.IsEmpty(host.Shown[^1]);
+
+		request.Complete([Color()]);
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Settle();
+
+		Assert.HasCount(2, host.Shown);
+		Assert.AreEqual(0, host.DetachCount);
+	}
+
+	[TestMethod]
+	public void Dispose_CallsDetachOnce_AndLaterCallsDoNothing()
+	{
+		using var host = new Host();
+		DocumentColorController controller = host.Create();
+
+		controller.Dispose();
+		controller.Dispose();
+
+		controller.HandleTextChanged();
+		controller.HandleDocumentReplaced();
+
+		Assert.AreEqual(1, host.DetachCount);
+	}
+
+	[TestMethod]
+	public async Task GetPresentationsAsync_AsksForTheColorOfTheShownText()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+
+			Assert.HasCount(2, presentations);
+
+			ColorPresentationRequest request = Assert.ContainsSingle(host.Provider.PresentationRequests);
+
+			Assert.AreEqual(new TextRange(11, 7), request.Range);
+			Assert.AreEqual(Source, request.DocumentText);
+			Assert.AreEqual(RgbaColor.FromBytes(255, 128, 0), request.Color);
+		}
+	}
+
+	[TestMethod]
+	public async Task GetPresentationsAsync_WithAReplacement_AsksForTheReplacementColor()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			RgbaColor picked = RgbaColor.FromBytes(0, 0, 255);
+
+			await controller.GetPresentationsAsync(Color(), picked, TestContext.CancellationToken);
+
+			Assert.AreEqual(picked, Assert.ContainsSingle(host.Provider.PresentationRequests).Color);
+		}
+	}
+
+	[TestMethod]
+	public async Task GetPresentationsAsync_AfterAnEditOfTheText_AnswersNothing_AndAsksNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			host.Text += "x";
+
+			Assert.IsEmpty(await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken));
+			Assert.IsEmpty(host.Provider.PresentationRequests);
+		}
+	}
+
+	[TestMethod]
+	public async Task GetPresentationsAsync_ForAColorBeyondTheText_OrAProviderWithoutPresentations_AnswersNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			Assert.IsEmpty(await controller.GetPresentationsAsync(Color(offset: Source.Length + 5), cancellationToken: TestContext.CancellationToken));
+			Assert.IsEmpty(host.Provider.PresentationRequests);
+		}
+
+		using var plain = new Host { ProviderPresents = false };
+		plain.Provider.Answer = [Color()];
+
+		using DocumentColorController plainController = plain.Create();
+
+		plain.Dispatcher.PumpUntil(() => plain.Shown.Count == 1);
+
+		Assert.IsEmpty(await plainController.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task TryApplyPresentation_HandsTheEditsOfThePresentationToTheHost()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+
+			Assert.IsTrue(controller.TryApplyPresentation(presentations[1]));
+
+			IReadOnlyList<TextIncrementalEdit> edits = Assert.ContainsSingle(host.Applied);
+
+			Assert.HasCount(2, edits);
+			Assert.AreEqual(presentations[1].Edit, edits[0]);
+			Assert.AreEqual(presentations[1].AdditionalEdits[0], edits[1]);
+
+			Assert.IsFalse(controller.TryApplyPresentation(presentations[1]), "A presentation is spent once its edits are applied.");
+			Assert.HasCount(1, host.Applied);
+		}
+	}
+
+	[TestMethod]
+	public async Task TryApplyPresentation_AfterAnEditOfTheText_AppliesNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+
+			host.Text = "local c = 1";
+
+			Assert.IsFalse(controller.TryApplyPresentation(presentations[0]));
+			Assert.IsEmpty(host.Applied);
+		}
+	}
+
+	[TestMethod]
+	public async Task TryApplyPresentation_OnlyAppliesAPresentationOfTheLatestQuery()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			IReadOnlyList<ColorPresentation> first = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+
+			Assert.IsFalse(controller.TryApplyPresentation(first[0]));
+			Assert.IsFalse(controller.TryApplyPresentation(new ColorPresentation("foreign", new TextIncrementalEdit(new TextRange(0, 0), "x"))));
+			Assert.IsEmpty(host.Applied);
+		}
+	}
+
+	[TestMethod]
+	public async Task TryApplyPresentation_WithoutAnApplyHook_AppliesNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller, applies: false);
+
+		using (controller)
+		{
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			Assert.IsFalse(controller.TryApplyPresentation(presentations[0]));
+		}
+	}
+
+	[TestMethod]
+	public async Task TryApplyPresentation_WhenTheHostThrows_ReportsFalse_AndLogsTheFailure()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+		host.ApplyFailure = new InvalidOperationException("The edits overlap.");
+
+		using (controller)
+		{
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+
+			Assert.IsFalse(controller.TryApplyPresentation(presentations[0]));
+			Assert.IsTrue(host.Logger.Entries.Any(entry => entry.EventId.Id == 1141));
+		}
+	}
+
+	[TestMethod]
+	public void Constructor_InvalidArguments_Throw()
+	{
+		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+
+		var hooks = new DocumentColorControllerHooks(static () => string.Empty, static _ => { });
+		var provider = new ScriptedProvider();
+
+		Assert.ThrowsExactly<ArgumentException>(() => new DocumentColorController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider: null!, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks, dispatcher: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: default, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: hooks with { GetText = null! }, dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: hooks with { ShowColors = null! }, dispatcher));
+
+		Exception? offThreadFailure = null;
+
+		var thread = new Thread(() =>
+		{
+			try
+			{
+				new DocumentColorController(DocumentUri, provider, hooks, dispatcher).Dispose();
+			}
+			catch (Exception exception)
+			{
+				offThreadFailure = exception;
+			}
+		});
+
+		thread.Start();
+		thread.Join();
+
+		Assert.IsInstanceOfType<InvalidOperationException>(offThreadFailure);
+	}
+
+	[TestMethod]
+	public void Options_DefaultSettleDelayAndValidation()
+	{
+		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DocumentColorControllerOptions.Default.SettleDelay);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => DocumentColorControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+	}
+
+	public TestContext TestContext { get; set; } = null!;
+
+	// A controller whose first answer is on show, so a color of that answer can be presented.
+	private static Host ShownHost(out DocumentColorController controller, bool applies = true)
+	{
+		var host = new Host { Applies = applies };
+		host.Provider.Answer = [Color()];
+
+		controller = host.Create();
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		return host;
+	}
+
+	private sealed class PendingRequest(DocumentColorRequest request, CancellationToken token)
+	{
+		private readonly TaskCompletionSource<IReadOnlyList<DocumentColor>?> _answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		internal DocumentColorRequest Request { get; } = request;
+
+		internal CancellationToken Token { get; } = token;
+
+		internal Task<IReadOnlyList<DocumentColor>?> Answer => _answer.Task;
+
+		// The provider ignores the token on purpose, so the controller's own checks decide whether a late answer is shown.
+		internal void Complete(IReadOnlyList<DocumentColor>? colors) => _answer.TrySetResult(colors);
+
+		internal void Fail(Exception exception) => _answer.TrySetException(exception);
+	}
+
+	private class ScriptedProvider : IDocumentColorProvider
+	{
+		internal List<PendingRequest> Requests { get; } = [];
+
+		internal List<ColorPresentationRequest> PresentationRequests { get; } = [];
+
+		internal IReadOnlyList<DocumentColor>? Answer { get; set; } = [];
+
+		internal Exception? Failure { get; set; }
+
+		internal bool Hold { get; set; }
+
+		public Task<IReadOnlyList<DocumentColor>?> GetDocumentColorsAsync(DocumentColorRequest request, CancellationToken cancellationToken = default)
+		{
+			var pending = new PendingRequest(request, cancellationToken);
+			Requests.Add(pending);
+
+			if (!Hold)
+			{
+				if (Failure is { } failure)
+					pending.Fail(failure);
+				else
+					pending.Complete(Answer);
+			}
+
+			return pending.Answer;
+		}
+
+		internal IReadOnlyList<ColorPresentation> Present(ColorPresentationRequest request)
+		{
+			PresentationRequests.Add(request);
+
+			return
+			[
+				new ColorPresentation("#ff8000", new TextIncrementalEdit(request.Range, "#ff8000")),
+
+				new ColorPresentation("rgb(255, 128, 0)", new TextIncrementalEdit(request.Range, "rgb(255, 128, 0)"))
+				{
+					AdditionalEdits = [new TextIncrementalEdit(new TextRange(0, 0), "-- \n")],
+				},
+			];
+		}
+	}
+
+	private sealed class PresentingProvider : ScriptedProvider, IColorPresentationProvider
+	{
+		public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(ColorPresentationRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult(Present(request));
+	}
+
+	private sealed class Host : IDisposable
+	{
+		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext: true);
+
+		internal bool ProviderPresents { get; init; } = true;
+
+		internal bool Applies { get; init; } = true;
+
+		private ScriptedProvider? _provider;
+
+		internal ScriptedProvider Provider => _provider ??= ProviderPresents ? new PresentingProvider() : new ScriptedProvider();
+
+		internal RecordingLogger Logger { get; } = new();
+
+		internal string Text { get; set; } = Source;
+
+		internal List<IReadOnlyList<DocumentColor>> Shown { get; } = [];
+
+		internal List<IReadOnlyList<TextIncrementalEdit>> Applied { get; } = [];
+
+		internal Exception? ShowFailure { get; init; }
+
+		internal Exception? ApplyFailure { get; set; }
+
+		internal int DetachCount { get; private set; }
+
+		internal DocumentColorController Create()
+		{
+			var hooks = new DocumentColorControllerHooks(
+				GetText: () => Text,
+
+				ShowColors: colors =>
+				{
+					Shown.Add(colors);
+
+					if (ShowFailure is { } failure)
+						throw failure;
+				},
+
+				ApplyEdits: Applies
+					? edits =>
+					{
+						if (ApplyFailure is { } failure)
+							throw failure;
+
+						Applied.Add(edits);
+					}
+					: null,
+
+				Detach: () => DetachCount++
+			);
+
+			return new DocumentColorController(
+				DocumentUri,
+				Provider,
+				hooks,
+				Dispatcher,
+				options: DocumentColorControllerOptions.Default with { SettleDelay = s_settleDelay },
+				Logger
+			);
+		}
+
+		internal PendingRequest StartHeldRequest(DocumentColorController controller)
+		{
+			int requestCount = Provider.Requests.Count;
+
+			Provider.Hold = true;
+			controller.HandleTextChanged();
+			Dispatcher.Advance(s_settleDelay);
+
+			Assert.HasCount(requestCount + 1, Provider.Requests);
+
+			return Provider.Requests[^1];
+		}
+
+		internal void Settle()
+		{
+			var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+			while (stopwatch.Elapsed < TimeSpan.FromMilliseconds(100.0))
+			{
+				Dispatcher.PumpUntilIdle();
+				Thread.Sleep(5);
+			}
+
+			Dispatcher.PumpUntilIdle();
+		}
+
+		public void Dispose()
+		{
+			Logger.Dispose();
+			Dispatcher.Dispose();
+		}
+	}
+}

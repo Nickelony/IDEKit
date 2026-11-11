@@ -434,7 +434,7 @@ at the offset, and a `null` answer from a server that does advertise it stays "n
 
 The snapshot carries one `Supports...` flag for each feature a host can offer or hide, so a host consults
 availability before it shows the feature. Some requests are gated on the flag, such as references, selection ranges,
-document highlights, document links, inlay hints, inline completions, code lenses, the call and type hierarchy, rename, range and on-type formatting, type
+document highlights, document links, inlay hints, inline completions, code lenses, document colors, the call and type hierarchy, rename, range and on-type formatting, type
 definition, declaration and implementation, and others always go out, such as hover, definition and signature help, so a host can
 skip one the server cannot answer. A request that is not gated must still degrade through the fallback when the server
 rejects it. For an ungated

@@ -39,6 +39,7 @@ public sealed class VocabularyGuardTests
 				"Modifiers",
 				"Names",
 				"Position",
+				"Presentation",
 				"Progress",
 				"Range",
 				"Severity",

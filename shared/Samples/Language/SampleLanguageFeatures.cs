@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
@@ -45,6 +46,7 @@ namespace Nickelony.Samples;
 /// <param name="InlayHints">Answers inlay hint requests, which draw labels between the characters of the shown lines.</param>
 /// <param name="InlineCompletions">Answers inline completion requests, which draw a suggestion as faded text after the caret.</param>
 /// <param name="CodeLenses">Answers code lens requests, which draw lines of text above the declarations.</param>
+/// <param name="DocumentColors">Answers document color requests, which draw a swatch in front of the text of each color.</param>
 /// <param name="CallHierarchy">Answers call hierarchy requests, which list the callers and the callees of a function level by level.</param>
 /// <param name="TypeHierarchy">Answers type hierarchy requests, which list the supertypes and the subtypes of a type level by level.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
@@ -72,6 +74,7 @@ internal sealed record SampleLanguageFeatures(
 	IInlayHintProvider? InlayHints = null,
 	IInlineCompletionProvider? InlineCompletions = null,
 	ICodeLensProvider? CodeLenses = null,
+	IDocumentColorProvider? DocumentColors = null,
 	ICallHierarchyProvider? CallHierarchy = null,
 	ITypeHierarchyProvider? TypeHierarchy = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
@@ -101,6 +104,7 @@ internal sealed record SampleLanguageFeatures(
 			InlayHints: new ParameterNameHintProvider(),
 			InlineCompletions: new TemplateInlineCompletionProvider(),
 			CodeLenses: new FunctionReferenceLensProvider(),
+			DocumentColors: new HexColorProvider(),
 			CallHierarchy: new FunctionCallHierarchyProvider(),
 			DocumentSymbols: new DeclarationDocumentSymbolProvider()
 		);
@@ -140,6 +144,7 @@ internal sealed record SampleLanguageFeatures(
 			InlayHints: server as IInlayHintProvider,
 			InlineCompletions: server as IInlineCompletionProvider,
 			CodeLenses: server as ICodeLensProvider,
+			DocumentColors: server as IDocumentColorProvider,
 			CallHierarchy: server as ICallHierarchyProvider,
 			TypeHierarchy: server as ITypeHierarchyProvider,
 			DocumentSymbols: server,

@@ -1050,6 +1050,51 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
 - A host with its own editor drives `CodeLensController` directly: it supplies the text, the display and the command run
   through `CodeLensControllerHooks` and reports each edit.
 
+## Document colors
+
+`DocumentColorControllerFactory.Create` draws a small swatch in front of each piece of text of a text editor that stands for
+a color, and writes a presentation of a color into the document on request. It asks an `IDocumentColorProvider` for the
+colors of the document once the document opens and after each edit settles. A language server's provider answers from
+`textDocument/documentColor`, and from `textDocument/colorPresentation` for the presentations.
+
+```csharp
+DocumentColorGenerator? generator = null;
+
+using DocumentColorController colors = DocumentColorControllerFactory.Create(
+    editor,
+    documentUri,
+    languageServerProvider,
+    configureGenerator: created => generator = created
+);
+
+// A click on a swatch lists the ways to write its color; the host shows the list and applies the choice.
+generator!.ColorActivated += async (_, e) =>
+{
+    IReadOnlyList<ColorPresentation> presentations = await colors.GetPresentationsAsync(e.Color);
+
+    if (presentations.Count > 0)
+        colors.TryApplyPresentation(ChooseFrom(presentations));
+};
+```
+
+- A swatch takes horizontal space in front of the first character of its color and owns no offset of its own, so the
+  document, the undo stack and the selection never see it. The caret crosses a swatch in the same key press that moves it
+  over the next character. The generator anchors each color to the document, so an edit moves the swatch with the text until
+  the answer to the new text replaces it.
+- An answer that arrives after an edit is dropped, an answer of `null` keeps the colors on show, and an empty answer removes
+  them. `IsEnabled` turns the swatches off and on without losing the controller.
+- `GetPresentationsAsync` asks for the presentations of a listed color, or of the color a host's picker chose when it passes
+  `replacement`. It answers an empty list when the document changed since the colors on show were listed.
+- `TryApplyPresentation` writes the edit of a presentation, and its additional edits, as one undo step. It applies only a
+  presentation of the latest `GetPresentationsAsync` call, and only while the text is the one the call asked about. It answers
+  `false` otherwise, and when the edits overlap.
+- The list of presentations is the host's to show, because a picker, a menu and a quick pick all fit; the sample opens its
+  quick pick in a mode of its own.
+- When the editor replaces its document, the controller removes the swatches and asks nothing more, so a host recreates it,
+  as the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `DocumentColorController` directly: it supplies the text, the display and the write
+  through `DocumentColorControllerHooks` and reports each edit.
+
 ## Call and type hierarchy
 
 `HierarchyTree` is the engine-free model that a view of a call hierarchy or a type hierarchy binds to. The package draws

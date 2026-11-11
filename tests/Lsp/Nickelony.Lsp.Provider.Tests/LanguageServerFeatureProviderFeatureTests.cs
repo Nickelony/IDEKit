@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
@@ -45,6 +46,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsInlayHints = true,
 			SupportsInlineCompletion = true,
 			SupportsCodeLenses = true,
+			SupportsDocumentColors = true,
 			SupportsCallHierarchy = true,
 			SupportsTypeHierarchy = true,
 			SupportsRename = true,
@@ -229,6 +231,26 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	}
 
 	[TestMethod]
+	public async Task GetDocumentColorsAsync_SendsADocumentColorRequest()
+	{
+		var request = new DocumentColorRequest(TestDocumentUris.Of(s_filePath), Content);
+		await AssertReachesTheServerAsync(provider => provider.GetDocumentColorsAsync(request), LspMethodNames.DocumentColor);
+	}
+
+	[TestMethod]
+	public async Task GetColorPresentationsAsync_SendsAColorPresentationRequest()
+	{
+		var request = new ColorPresentationRequest(
+			documentUri: TestDocumentUris.Of(s_filePath),
+			documentText: Content,
+			range: new TextRange(offset: 10, length: 1),
+			color: RgbaColor.FromBytes(red: 255, green: 128, blue: 0)
+		);
+
+		await AssertReachesTheServerAsync(provider => provider.GetColorPresentationsAsync(request), LspMethodNames.ColorPresentation);
+	}
+
+	[TestMethod]
 	public void FeatureRefreshRequested_ForwardsTheRefreshOfTheClientToTheHostNamingTheFeature()
 	{
 		using var client = new FakeLanguageServerClient();
@@ -379,6 +401,8 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IInlayHintResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetCodeLensesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((ICodeLensResolver)provider).ResolveAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentColorsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetColorPresentationsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareCallHierarchyAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetIncomingCallsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetOutgoingCallsAsync(null!));

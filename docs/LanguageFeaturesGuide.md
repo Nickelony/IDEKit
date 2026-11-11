@@ -440,6 +440,25 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [lens controller](EditorLanguageFeaturesGuide.md#code-lenses) draws the lenses above their lines, and the
   capability snapshot has `SupportsCodeLenses`, so a host can hide what depends on a lens.
 
+### Document colors
+
+- `IDocumentColorProvider` lists the pieces of text that stand for a color, such as a quoted hexadecimal literal, as
+  `DocumentColor` values. An empty list says that the document has no color, and `null` says that the provider has no
+  answer, so a host keeps the colors it shows.
+- A `DocumentColor` names a `TextRange` of the request text and an `RgbaColor` whose channels lie between 0 and 1, as the
+  protocol writes them. `RedByte` and its siblings give the byte channels of an engine.
+- `IColorPresentationProvider` lists the ways to write a color in place of the text that stands for it. Each
+  `ColorPresentation` has a label and a `TextIncrementalEdit` against the request text, and may carry more edits, such as an
+  import. A host asks for the presentations of the listed color, or of the color a picker chose, never for every listed
+  color.
+- The language-server provider asks only a server that advertises `colorProvider`. It leaves out an entry without a range or
+  a channel, clamps a channel beyond 0 and 1, and replaces the range of the color with the label for a presentation that
+  sends no edit. A presentation with an edit it cannot place is left out whole.
+- `LanguageServerFeatureProvider` implements the providers beside `ILanguageServerFeatureProvider`, so a host reads one
+  with `provider as IDocumentColorProvider`. The capability snapshot has `SupportsDocumentColors`.
+- The [color controller](EditorLanguageFeaturesGuide.md#document-colors) draws a swatch in front of each color and writes the
+  presentation the user chose.
+
 ### Call and type hierarchy
 
 - `ICallHierarchyProvider` and `ITypeHierarchyProvider` answer a tree that expands one level per request. `Prepare...Async`

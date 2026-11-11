@@ -114,6 +114,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.DocumentColor,
+			ClientGroup: "textDocument",
+			ClientCapability: "colorProvider",
+			ServerProperty: "colorProvider",
+			Overlay: static (target, overlay) => target with { ColorProvider = overlay.ColorProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",

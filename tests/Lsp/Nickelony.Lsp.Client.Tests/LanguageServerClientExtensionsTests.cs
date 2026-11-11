@@ -13,6 +13,8 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly InlayHintParams s_inlayHintParams = new(s_document, s_range);
 	private static readonly InlineCompletionParams s_inlineCompletionParams = new(s_document, s_position, new InlineCompletionContextPayload(InlineCompletionTriggerKind.Invoked));
 	private static readonly CodeLensParams s_codeLensParams = new(s_document);
+	private static readonly DocumentColorParams s_documentColorParams = new(s_document);
+	private static readonly ColorPresentationParams s_colorPresentationParams = new(s_document, new ColorPayload(Red: 1.0, Green: 0.5, Blue: 0.0, Alpha: 1.0), s_range);
 	private static readonly TextDocumentPositionParams s_positionParams = new(s_document, s_position);
 	private static readonly HierarchyItemParams s_hierarchyItemParams = new(new HierarchyItemPayload { Name = "f" });
 
@@ -148,6 +150,20 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.CodeLensResolve,
 				new CodeLensPayload { Range = s_range },
 				(c, t) => c.ResolveCodeLensAsync(new CodeLensPayload { Range = s_range }, t)
+			),
+
+			(
+				"document colors",
+				LspMethodNames.DocumentColor,
+				s_documentColorParams,
+				(c, t) => c.RequestDocumentColorsAsync(s_documentColorParams, t)
+			),
+
+			(
+				"color presentations",
+				LspMethodNames.ColorPresentation,
+				s_colorPresentationParams,
+				(c, t) => c.RequestColorPresentationsAsync(s_colorPresentationParams, t)
 			),
 
 			(

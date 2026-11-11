@@ -136,6 +136,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_DocumentColor_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsDocumentColors);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/documentColor")]));
+		Assert.IsTrue(state.Capabilities.SupportsDocumentColors);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsDocumentColors);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

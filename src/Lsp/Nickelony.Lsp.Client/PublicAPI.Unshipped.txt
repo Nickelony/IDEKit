@@ -1,5 +1,4 @@
 #nullable enable
-
 Nickelony.Lsp.Client.ConnectionUnavailableEventArgs
 Nickelony.Lsp.Client.ConnectionUnavailableEventArgs.ConnectionGeneration.get -> long
 Nickelony.Lsp.Client.ConnectionUnavailableEventArgs.ConnectionUnavailableEventArgs(long connectionGeneration) -> void
@@ -449,3 +448,7 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsInlineCompletion.init 
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlineCompletionAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlineCompletionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.InlineCompletionResponse?>!
 Nickelony.Lsp.Client.ILanguageServerClient.SubscribePartialResults<TResult>(string! token, System.Action<TResult>! handler) -> System.IDisposable!
 Nickelony.Lsp.Client.LanguageServerClient.SubscribePartialResults<TResult>(string! token, System.Action<TResult>! handler) -> System.IDisposable!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentColors.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentColors.init -> void
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestColorPresentationsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.ColorPresentationParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.ColorPresentationPayload!>?>!
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDocumentColorsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.DocumentColorParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.ColorInformationPayload>?>!

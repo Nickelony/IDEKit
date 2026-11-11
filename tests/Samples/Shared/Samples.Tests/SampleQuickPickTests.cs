@@ -621,6 +621,7 @@ public sealed class SampleQuickPickTests
 					[
 						"Files",
 						"Commands",
+						"Color presentation",
 						"Open editors",
 						"Go to line",
 						"Go to symbol in editor",
@@ -631,7 +632,7 @@ public sealed class SampleQuickPickTests
 					modes.Select(mode => mode.Label)
 				);
 
-				Assert.AreSequenceEqual([null, ">", "edt", ":", "@", "@:", "#"], modes.Select(mode => mode.TrailingText));
+				Assert.AreSequenceEqual([null, ">", "~", "edt", ":", "@", "@:", "#"], modes.Select(mode => mode.TrailingText));
 
 				return Task.CompletedTask;
 			}
