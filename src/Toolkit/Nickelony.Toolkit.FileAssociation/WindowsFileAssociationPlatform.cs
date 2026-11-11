@@ -22,26 +22,39 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		try
 		{
 			string? choice = registry.GetUserChoice(request.Extension);
+			bool choiceNamesOther = choice is not null && !string.Equals(choice, identifier, StringComparison.OrdinalIgnoreCase);
 
-			bool inEffect =
-				(choice is null || string.Equals(choice, identifier, StringComparison.OrdinalIgnoreCase))
-				&& registry.GetValue(request.Extension, string.Empty) == identifier
+			bool registered =
+				registry.GetValue(request.Extension, string.Empty) == identifier
 				&& registry.GetValue(identifier, string.Empty) == request.Description
 				&& registry.GetValue(iconKey, string.Empty) == icon
 				&& registry.GetValue(commandPath, string.Empty) == command;
 
-			if (inEffect)
+			if (registered && !choiceNamesOther)
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
 
-			registry.SetValue(commandPath, string.Empty, command);
-			registry.SetValue(iconKey, string.Empty, icon);
-			registry.SetValue(identifier, string.Empty, request.Description);
-			registry.SetValue(request.Extension, string.Empty, identifier);
+			if (registered && !request.ReplacesUserChoice)
+				return new FileAssociationResult(FileAssociationOutcome.OverriddenByUserChoice, choice);
 
-			registry.DeleteUserChoice(request.Extension);
+			if (!registered)
+			{
+				registry.SetValue(commandPath, string.Empty, command);
+				registry.SetValue(iconKey, string.Empty, icon);
+				registry.SetValue(identifier, string.Empty, request.Description);
+				registry.SetValue(request.Extension, string.Empty, identifier);
+			}
+
+			// The choice of the user overrides every registration, so the association takes effect only once the choice goes.
+			bool replacesChoice = choiceNamesOther && request.ReplacesUserChoice;
+
+			if (replacesChoice)
+				registry.DeleteUserChoice(request.Extension);
+
 			registry.NotifyAssociationChanged();
 
-			return new FileAssociationResult(FileAssociationOutcome.Applied);
+			return choiceNamesOther && !replacesChoice
+				? new FileAssociationResult(FileAssociationOutcome.OverriddenByUserChoice, choice)
+				: new FileAssociationResult(FileAssociationOutcome.Applied);
 		}
 		catch (Exception exception) when (IsRegistryFailure(exception))
 		{
@@ -58,9 +71,13 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 			bool removed = registry.DeleteTree(extension);
 
 			if (!string.IsNullOrEmpty(identifier))
+			{
 				removed |= registry.DeleteTree(identifier);
 
-			removed |= registry.DeleteUserChoice(extension);
+				// A choice that names the association removed here would point at nothing, and a choice that names another program is the user's.
+				if (string.Equals(registry.GetUserChoice(extension), identifier, StringComparison.OrdinalIgnoreCase))
+					removed |= registry.DeleteUserChoice(extension);
+			}
 
 			if (!removed)
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);

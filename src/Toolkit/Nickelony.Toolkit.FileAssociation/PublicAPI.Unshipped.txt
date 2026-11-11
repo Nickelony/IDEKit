@@ -3,6 +3,7 @@ Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Applied = 1 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.DeclaredAtBuildTime = 3 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Failed = 5 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
+Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.OverriddenByUserChoice = 6 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Unchanged = 2 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Unknown = 0 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationOutcome.Unsupported = 4 -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
@@ -20,6 +21,8 @@ Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Identifier.get -> strin
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Identifier.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.OpenWith.get -> string!
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.OpenWith.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ReplacesUserChoice.get -> bool
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ReplacesUserChoice.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationResult
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.<Clone>$() -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Deconstruct(out Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, out string? Detail) -> void

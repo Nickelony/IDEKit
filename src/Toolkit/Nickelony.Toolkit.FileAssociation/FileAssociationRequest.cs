@@ -87,6 +87,23 @@ public sealed record FileAssociationRequest
 		init => _identifier = value is null ? null : ValidateIdentifier(value, nameof(Identifier));
 	}
 
+	/// <summary>
+	/// Whether <see cref="FileAssociationService.Set"/> on Windows deletes the choice that the user made for the extension in the Windows settings,
+	/// so that this association takes effect; the default is <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The shell stores the program that a user picked for an extension apart from the classes registration,
+	/// and that choice overrides every registration. Without this opt-in, <see cref="FileAssociationService.Set"/> registers the association,
+	/// leaves the choice alone, and ends as <see cref="FileAssociationOutcome.OverriddenByUserChoice"/> when the choice names another program.
+	/// </para>
+	/// <para>
+	/// Set it after the user asked this application to become the program for the extension. A choice that names this association is never deleted.
+	/// Platforms other than Windows ignore it.
+	/// </para>
+	/// </remarks>
+	public bool ReplacesUserChoice { get; init; }
+
 	/// <summary>Validates an extension the way <see cref="Extension"/> does.</summary>
 	/// <param name="extension">The extension to check.</param>
 	/// <param name="parameterName">The name of the parameter that the exception reports.</param>

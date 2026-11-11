@@ -33,14 +33,20 @@ public sealed class FileAssociationService
 
 	/// <summary>Associates an extension with an executable, and replaces the association the current user has for it.</summary>
 	/// <param name="request">What to associate.</param>
-	/// <returns>The result; a refusal of the operating system is in it and is not thrown.</returns>
+	/// <returns>
+	/// The result; a refusal of the operating system is in it and is not thrown. On Windows,
+	/// a choice that the user made in the settings stays unless <see cref="FileAssociationRequest.ReplacesUserChoice"/> is set, and the outcome
+	/// is then <see cref="FileAssociationOutcome.OverriddenByUserChoice"/>.
+	/// </returns>
 	public FileAssociationResult Set(FileAssociationRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return _platform.Set(request);
 	}
 
-	/// <summary>Removes the association that the current user has for an extension.</summary>
+	/// <summary>
+	/// Removes the association that the current user has for an extension, and on Windows leaves a choice for another program alone.
+	/// </summary>
 	/// <param name="extension">The extension with its leading dot, such as <c>.prj2</c>.</param>
 	/// <returns>The result; <see cref="FileAssociationOutcome.Unchanged"/> when the user has no association for the extension.</returns>
 	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>

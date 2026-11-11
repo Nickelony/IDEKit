@@ -11,8 +11,9 @@ public sealed class EnumValueStabilityTests
 	[DataRow(FileAssociationOutcome.DeclaredAtBuildTime, 3)]
 	[DataRow(FileAssociationOutcome.Unsupported, 4)]
 	[DataRow(FileAssociationOutcome.Failed, 5)]
+	[DataRow(FileAssociationOutcome.OverriddenByUserChoice, 6)]
 	public void FileAssociationOutcome_Member_KeepsItsValue(FileAssociationOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void FileAssociationOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(6, Enum.GetValues<FileAssociationOutcome>());
+	public void FileAssociationOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(7, Enum.GetValues<FileAssociationOutcome>());
 }

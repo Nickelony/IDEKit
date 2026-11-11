@@ -23,4 +23,10 @@ public enum FileAssociationOutcome
 
 	/// <summary>The operating system or a tool it relies on refused the change, and the result names the reason.</summary>
 	Failed = 5,
+
+	/// <summary>
+	/// The association is registered, but the user's own choice names another program and wins, so files still open with that program.
+	/// The result names the program, and a request with <see cref="FileAssociationRequest.ReplacesUserChoice"/> set replaces the choice.
+	/// </summary>
+	OverriddenByUserChoice = 6,
 }

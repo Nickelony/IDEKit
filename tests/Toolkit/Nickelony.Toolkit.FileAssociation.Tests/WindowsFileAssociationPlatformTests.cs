@@ -53,15 +53,59 @@ public sealed class WindowsFileAssociationPlatformTests
 	}
 
 	[TestMethod]
-	public void Set_WhenTheUserChoseAnotherProgram_DeletesTheChoiceSoTheAssociationTakesEffect()
+	public void Set_WhenTheUserChoseAnotherProgram_LeavesTheChoiceAndReportsThatItWins()
 	{
-		_ = Platform.Set(FileAssociationTestHelpers.Request());
-		_registry.ChooseProgram(".prj2", "Applications\\notepad.exe");
+		_registry.ChooseProgram(".prj2", @"Applications\notepad.exe");
 
 		FileAssociationResult result = Platform.Set(FileAssociationTestHelpers.Request());
 
+		Assert.AreEqual(FileAssociationOutcome.OverriddenByUserChoice, result.Outcome);
+		Assert.AreEqual(@"Applications\notepad.exe", result.Detail);
+		Assert.IsFalse(result.IsInEffect);
+		Assert.AreEqual(@"Applications\notepad.exe", _registry.GetUserChoice(".prj2"), "The choice of the user stays.");
+		Assert.AreEqual("Tomb_Editor.prj2", _registry.GetValue(".prj2", string.Empty), "The association is registered for the day the choice goes.");
+	}
+
+	[TestMethod]
+	public void Set_WhenTheUserChoseAnotherProgram_ReportsThatItWinsAgainAndWritesNothingTheSecondTime()
+	{
+		_registry.ChooseProgram(".prj2", @"Applications\notepad.exe");
+		_ = Platform.Set(FileAssociationTestHelpers.Request());
+
+		int notified = _registry.NotifyCount;
+
+		FileAssociationResult second = Platform.Set(FileAssociationTestHelpers.Request());
+
+		Assert.AreEqual(FileAssociationOutcome.OverriddenByUserChoice, second.Outcome);
+		Assert.AreEqual(notified, _registry.NotifyCount);
+	}
+
+	[TestMethod]
+	public void Set_WhenTheRequestReplacesTheUserChoice_DeletesTheChoiceSoTheAssociationTakesEffect()
+	{
+		_ = Platform.Set(FileAssociationTestHelpers.Request());
+		_registry.ChooseProgram(".prj2", @"Applications\notepad.exe");
+
+		FileAssociationResult result = Platform.Set(FileAssociationTestHelpers.Request(replacesUserChoice: true));
+
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
+		Assert.IsTrue(result.IsInEffect);
 		Assert.IsNull(_registry.GetUserChoice(".prj2"));
+		Assert.AreEqual(2, _registry.NotifyCount, "The shell is told once more.");
+	}
+
+	[TestMethod]
+	public void Set_WhenTheUserChoseThisAssociation_KeepsTheChoiceEvenForARequestThatReplacesIt()
+	{
+		_ = Platform.Set(FileAssociationTestHelpers.Request());
+		_registry.ChooseProgram(".prj2", "Tomb_Editor.prj2");
+
+		FileAssociationResult same = Platform.Set(FileAssociationTestHelpers.Request(replacesUserChoice: true));
+		FileAssociationResult changed = Platform.Set(FileAssociationTestHelpers.Request(description: "Another description", replacesUserChoice: true));
+
+		Assert.AreEqual(FileAssociationOutcome.Unchanged, same.Outcome);
+		Assert.AreEqual(FileAssociationOutcome.Applied, changed.Outcome);
+		Assert.AreEqual("Tomb_Editor.prj2", _registry.GetUserChoice(".prj2"), "A choice that names this association is the user's yes.");
 	}
 
 	[TestMethod]
@@ -88,6 +132,19 @@ public sealed class WindowsFileAssociationPlatformTests
 		Assert.AreEqual(0, _registry.KeyCount);
 		Assert.IsNull(_registry.GetUserChoice(".prj2"));
 		Assert.AreEqual(2, _registry.NotifyCount);
+	}
+
+	[TestMethod]
+	public void Clear_WhenTheUserChoseAnotherProgram_KeepsTheChoiceOfTheUser()
+	{
+		_ = Platform.Set(FileAssociationTestHelpers.Request());
+		_registry.ChooseProgram(".prj2", @"Applications\notepad.exe");
+
+		FileAssociationResult result = Platform.Clear(".prj2");
+
+		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
+		Assert.AreEqual(@"Applications\notepad.exe", _registry.GetUserChoice(".prj2"));
+		Assert.IsNull(_registry.GetValue(".prj2", string.Empty));
 	}
 
 	[TestMethod]

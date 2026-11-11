@@ -7,7 +7,7 @@ internal static class FileAssociationTestHelpers
 
 	internal static string Icon => Path.Combine(Path.GetTempPath(), "apps", "te_file.ico");
 
-	internal static FileAssociationRequest Request(string extension = ".prj2", string? executable = null, string description = "TombEditor Project File", bool withIcon = true)
+	internal static FileAssociationRequest Request(string extension = ".prj2", string? executable = null, string description = "TombEditor Project File", bool withIcon = true, bool replacesUserChoice = false)
 	{
 		return new()
 		{
@@ -15,6 +15,7 @@ internal static class FileAssociationTestHelpers
 			OpenWith = executable ?? Executable,
 			Description = description,
 			IconPath = withIcon ? Icon : null,
+			ReplacesUserChoice = replacesUserChoice,
 		};
 	}
 }

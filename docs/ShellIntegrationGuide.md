@@ -36,6 +36,7 @@ One request model fits every platform, and the outcome says what the platform di
 | `DeclaredAtBuildTime` | The platform fixes the association when the application is built, and nothing was written. |
 | `Unsupported` | The platform has no association an application can set. |
 | `Failed` | The operating system or a tool refused the change. `Detail` names the reason. |
+| `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Detail` names that program. |
 
 `CanApplyAtRunTime` tells a host before it asks, so a settings page can hide the control where the answer is
 `DeclaredAtBuildTime` or `Unsupported`.
@@ -43,10 +44,19 @@ One request model fits every platform, and the outcome says what the platform di
 ### Windows
 
 The service writes below `HKEY_CURRENT_USER\Software\Classes`: the extension names a programmatic identifier, and the
-identifier holds the description, the icon and the open command `"<exe>" "%1"`. It deletes the choice that the shell
-stored for the extension, because that choice overrides the association, and it then tells the shell. `Clear` removes
-the extension, its identifier and the choice from the user's hive. A machine-wide association is never touched, so it
-applies again after a `Clear`.
+identifier holds the description, the icon and the open command `"<exe>" "%1"`, and the service then tells the shell.
+A machine-wide association is never touched, so it applies again after a `Clear`.
+
+- **The choice of the user wins by default.** The shell stores the program that a user picked in the Windows settings
+  apart from the classes, and that choice overrides every registration. `Set` registers the association, leaves the
+  choice alone, and ends as `OverriddenByUserChoice` with the program in `Detail` while the choice names another
+  program.
+- **`ReplacesUserChoice` is the opt-in to replace it.** Set it on the request after the user asked this application to
+  become the program for the extension. `Set` then deletes a choice that names another program, so the association
+  takes effect.
+- **A choice that names this association stays.** It is the user's yes, whatever the request says.
+- **`Clear` removes the extension, its identifier and a choice that names that identifier.** A choice that names another
+  program stays, because it is the user's.
 
 `GetAssociatedExecutable` follows the choice of the shell first, then the merged classes of the user and the machine.
 
