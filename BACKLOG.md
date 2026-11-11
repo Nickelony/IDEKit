@@ -1662,18 +1662,6 @@ source-generated context. Additive.
 Done when a test creates and runs a command through a source-generated context, and its schema equals the one that the
 reflection overload produces for the same type.
 
-### AGENT-12 - A read-only `query_command` tool
-**P3 · feature**
-
-An MCP client approves a tool as a whole, so a host cannot let an agent run a `Query` without letting it run an
-`Action`: both go through `run_command`. A separate read-only `query_command` tool, annotated as read-only, would allow
-the first apart from the second. An option that is off by default would freeze a flag for a tool that every host
-granting only reads wants, so the tool is on by default and takes no option. A new tool of the bridge is additive,
-because an MCP client lists the tools at run time.
-
-Done when an MCP client test lists the tool as read-only, runs a `Query` through it and sees an `Action` refused, and
-the commands guide names the tool beside the others.
-
 ### AGENT-14 - Progress of a long-running command
 **P3 · feature**
 

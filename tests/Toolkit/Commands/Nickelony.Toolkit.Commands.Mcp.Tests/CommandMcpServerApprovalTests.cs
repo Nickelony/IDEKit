@@ -18,7 +18,7 @@ public sealed class CommandMcpServerApprovalTests
 	public async Task RunCommand_TheCallbackAllows_RunsTheCommandAndGivesTheCallbackWhatTheAgentAsked()
 	{
 		var commands = new RecordingMcpCommands();
-		var probe = new ApprovalProbe();
+		var probe = new RecordingApprovalCallback();
 
 		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
 		McpClient client = await host.ConnectAsync();
@@ -29,7 +29,7 @@ public sealed class CommandMcpServerApprovalTests
 		Assert.AreEqual("""{"rooms":[4]}""", result.Text());
 		Assert.AreEqual(1, commands.RotateRuns);
 
-		ApprovalProbe.Ask ask = probe.Single();
+		RecordingApprovalCallback.Ask ask = probe.Single();
 
 		Assert.AreEqual("rooms.rotate", ask.CommandId);
 		Assert.AreEqual(1, ask.Arguments!.Value.GetProperty("quarterTurns").GetInt32());
@@ -40,7 +40,7 @@ public sealed class CommandMcpServerApprovalTests
 	public async Task RunCommand_AnAllowedCommand_IsNotAskedAgainInTheSessionButAnotherCommandIs()
 	{
 		var commands = new RecordingMcpCommands();
-		var probe = new ApprovalProbe();
+		var probe = new RecordingApprovalCallback();
 
 		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
 		McpClient client = await host.ConnectAsync();
@@ -56,7 +56,7 @@ public sealed class CommandMcpServerApprovalTests
 	[TestMethod]
 	public async Task RunCommand_AnAllowedCommand_IsAskedAgainInAnotherSession()
 	{
-		var probe = new ApprovalProbe();
+		var probe = new RecordingApprovalCallback();
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options());
 
@@ -73,7 +73,7 @@ public sealed class CommandMcpServerApprovalTests
 	public async Task RunCommand_TheCallbackDenies_AnswersRefusedWithoutRunningAndAsksAgainOnTheNextCall()
 	{
 		var commands = new RecordingMcpCommands();
-		var probe = new ApprovalProbe { Decide = _ => false };
+		var probe = new RecordingApprovalCallback { Decide = _ => false };
 
 		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
 		McpClient client = await host.ConnectAsync();
@@ -100,7 +100,7 @@ public sealed class CommandMcpServerApprovalTests
 	public async Task RunCommand_TheCallbackNeverAnswers_AnswersRefusedAtTheBoundAndCancelsTheTokenOfTheCallback()
 	{
 		var commands = new RecordingMcpCommands();
-		var probe = new ApprovalProbe { NeverAnswers = true };
+		var probe = new RecordingApprovalCallback { NeverAnswers = true };
 
 		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options(timeout: TimeSpan.FromMilliseconds(300)));
 		McpClient client = await host.ConnectAsync();
@@ -126,7 +126,7 @@ public sealed class CommandMcpServerApprovalTests
 	public async Task RunCommand_TheCallbackThrows_AnswersRefusedAndAsksAgainOnTheNextCall()
 	{
 		var commands = new RecordingMcpCommands();
-		var probe = new ApprovalProbe { Decide = _ => throw new InvalidOperationException("secret detail") };
+		var probe = new RecordingApprovalCallback { Decide = _ => throw new InvalidOperationException("secret detail") };
 
 		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
 		McpClient client = await host.ConnectAsync();
@@ -150,7 +150,7 @@ public sealed class CommandMcpServerApprovalTests
 	public async Task RunCommand_ConcurrentCallsForOneCommand_ShareOneQuestion()
 	{
 		var commands = new RecordingMcpCommands();
-		var probe = new ApprovalProbe { Hold = true };
+		var probe = new RecordingApprovalCallback { Hold = true };
 
 		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
 		McpClient client = await host.ConnectAsync();
@@ -177,7 +177,7 @@ public sealed class CommandMcpServerApprovalTests
 	public async Task RunCommand_ConcurrentCallsForOneCommand_ShareARefusal()
 	{
 		var commands = new RecordingMcpCommands();
-		var probe = new ApprovalProbe { Hold = true };
+		var probe = new RecordingApprovalCallback { Hold = true };
 
 		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
 		McpClient client = await host.ConnectAsync();
@@ -199,7 +199,7 @@ public sealed class CommandMcpServerApprovalTests
 	[TestMethod]
 	public async Task RunCommand_TheOnlyCallThatWaitsIsCanceled_CancelsTheQuestionAndAsksAgainNextTime()
 	{
-		var probe = new ApprovalProbe { Hold = true };
+		var probe = new RecordingApprovalCallback { Hold = true };
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options());
 		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
@@ -228,7 +228,7 @@ public sealed class CommandMcpServerApprovalTests
 	[TestMethod]
 	public async Task ListAndDescribe_NeverAskTheCallback()
 	{
-		var probe = new ApprovalProbe { Decide = _ => false };
+		var probe = new RecordingApprovalCallback { Decide = _ => false };
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options());
 		McpClient client = await host.ConnectAsync();
@@ -244,7 +244,7 @@ public sealed class CommandMcpServerApprovalTests
 	[TestMethod]
 	public async Task RunCommand_ACommandTheRuleRejectsAndAnInteractiveOne_AreNeverAsked()
 	{
-		var probe = new ApprovalProbe();
+		var probe = new RecordingApprovalCallback();
 
 		await using var host = McpTestHost.Start(
 			new RecordingMcpCommands().All(),
@@ -278,7 +278,7 @@ public sealed class CommandMcpServerApprovalTests
 	[TestMethod]
 	public async Task ServerInstructions_WithACallback_NameThePolicy()
 	{
-		var probe = new ApprovalProbe();
+		var probe = new RecordingApprovalCallback();
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options(timeout: TimeSpan.FromSeconds(90)));
 		McpClient client = await host.ConnectAsync();
@@ -305,7 +305,7 @@ public sealed class CommandMcpServerApprovalTests
 	[TestMethod]
 	public async Task ServerInstructions_WithACallbackAndTheTextOfTheHost_KeepBoth()
 	{
-		var probe = new ApprovalProbe();
+		var probe = new RecordingApprovalCallback();
 
 		await using var host = McpTestHost.Start(
 			new RecordingMcpCommands().All(),
@@ -335,63 +335,4 @@ public sealed class CommandMcpServerApprovalTests
 	[TestMethod]
 	public void Options_ApprovalTimeoutOfOneDay_IsAccepted() =>
 		Assert.AreEqual(TimeSpan.FromDays(1), new CommandMcpServerOptions { ApprovalTimeout = TimeSpan.FromDays(1) }.ApprovalTimeout);
-
-	/// <summary>The approval callback of a test: it records each question and answers as the test says.</summary>
-	private sealed class ApprovalProbe
-	{
-		private readonly List<Ask> _asks = [];
-		private TaskCompletionSource<bool> _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		public Func<Ask, bool> Decide { get; set; } = _ => true;
-
-		/// <summary>Holds each question until <see cref="Answer"/>.</summary>
-		public bool Hold { get; set; }
-
-		/// <summary>Never answers and ignores the token, as a callback that lost its dialog does.</summary>
-		public bool NeverAnswers { get; set; }
-
-		public IReadOnlyList<Ask> Asks
-		{
-			get
-			{
-				lock (_asks)
-					return [.. _asks];
-			}
-		}
-
-		public CommandMcpServerOptions Options(TimeSpan? timeout = null)
-		{
-			return new CommandMcpServerOptions
-			{
-				ApproveAsync = AskAsync,
-				ApprovalTimeout = timeout ?? TimeSpan.FromSeconds(30),
-			};
-		}
-
-		public Ask Single()
-		{
-			Assert.HasCount(1, Asks);
-			return Asks[0];
-		}
-
-		public void Answer(bool allow) => _held.SetResult(allow);
-
-		private async Task<bool> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
-		{
-			var ask = new Ask(CommandId: request.Command.Id, Arguments: request.Arguments, ClientName: request.ClientName, Token: cancellationToken);
-
-			lock (_asks)
-				_asks.Add(ask);
-
-			if (NeverAnswers)
-				await new TaskCompletionSource().Task;
-
-			if (Hold)
-				return await _held.Task.WaitAsync(cancellationToken);
-
-			return Decide(ask);
-		}
-
-		public sealed record Ask(string CommandId, System.Text.Json.JsonElement? Arguments, string ClientName, CancellationToken Token);
-	}
 }

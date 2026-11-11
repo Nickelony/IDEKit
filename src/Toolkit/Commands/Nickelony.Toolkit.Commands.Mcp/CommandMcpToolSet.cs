@@ -41,18 +41,19 @@ internal sealed class CommandMcpToolSet(
 	internal const string ListCommandsName = "list_commands";
 	internal const string DescribeCommandName = "describe_command";
 	internal const string RunCommandName = "run_command";
+	internal const string QueryCommandName = "query_command";
 
 	/// <summary>The text that orients an agent before it calls a tool.</summary>
 	internal const string Instructions =
 		"This application exposes its commands through tools. Call list_commands to find a command and read what it does, describe_command to read "
 		+ "the whole description and the arguments of one, and run_command to run it. A command of kind query reads state and an action changes it, so run "
-		+ "a query after an action to check the result.";
+		+ "a query after an action to check the result. query_command runs a command of kind query and nothing else, so prefer it to read state.";
 
 	/// <summary>Describes the approval policy to an agent, for a server whose host asks the person before a command runs.</summary>
 	/// <param name="timeout">How long the bridge waits for the person.</param>
 	internal static string ApprovalInstructions(TimeSpan timeout)
 	{
-		return "The person at the application approves the commands you run: the first run_command call for a command asks them and waits up to "
+		return "The person at the application approves the commands you run: the first run_command or query_command call for a command asks them and waits up to "
 			+ Duration(timeout)
 			+ " for the answer, and an approved command runs without another question for the rest of this session. If they refuse, or do not "
 			+ "answer in time, the call returns Refused and does not run the command; call it again to ask again. list_commands and describe_command never ask.";
@@ -103,6 +104,16 @@ internal sealed class CommandMcpToolSet(
 				schema: RunSchema,
 				readOnly: false
 			),
+
+			Define(
+				name: QueryCommandName,
+
+				description: "Runs one command of kind query and returns its answer as JSON. It reads state and never changes it, so a client can allow this tool without allowing run_command. "
+					+ "A command of kind action is refused with Refused, and the answer names run_command. Failures start with their outcome, as they do for run_command.",
+
+				schema: RunSchema,
+				readOnly: true
+			),
 		];
 	}
 
@@ -146,7 +157,8 @@ internal sealed class CommandMcpToolSet(
 			{
 				ListCommandsName => ListCommands(arguments),
 				DescribeCommandName => DescribeCommand(arguments),
-				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, cancellationToken).ConfigureAwait(false),
+				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: false, cancellationToken).ConfigureAwait(false),
+				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, cancellationToken).ConfigureAwait(false),
 				_ => throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams),
 			};
 		}
@@ -252,11 +264,12 @@ internal sealed class CommandMcpToolSet(
 		IDictionary<string, JsonElement> arguments,
 		CommandMcpApprovalGate approvals,
 		string clientName,
+		bool queriesOnly,
 		CancellationToken cancellationToken
 	)
 	{
 		if (
-			!TryGetKnownKeys(arguments, tool: RunCommandName, allowed: ["id", "arguments"], out string? problem)
+			!TryGetKnownKeys(arguments, tool: queriesOnly ? QueryCommandName : RunCommandName, allowed: ["id", "arguments"], out string? problem)
 			|| !TryGetId(arguments, out string? id, out problem)
 		)
 		{
@@ -268,6 +281,10 @@ internal sealed class CommandMcpToolSet(
 
 		if (RefusalReason(descriptor) is { } reason)
 			return Refuse(descriptor, reason);
+
+		// The refusal comes before the question to the person, because an action never runs through this tool.
+		if (queriesOnly && descriptor.Kind != CommandKind.Query)
+			return Refuse(descriptor, $"changes state, so {QueryCommandName} does not run it. Use {RunCommandName} to run it.");
 
 		JsonElement? commandArguments =
 			arguments.TryGetValue("arguments", out JsonElement given) && given.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)

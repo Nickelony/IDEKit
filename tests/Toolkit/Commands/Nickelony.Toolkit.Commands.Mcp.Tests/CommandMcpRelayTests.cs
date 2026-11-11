@@ -39,7 +39,7 @@ public sealed class CommandMcpRelayTests
 		Assert.AreEqual(host.Name, client.ServerInfo?.Name);
 
 		Assert.AreSequenceEqual(
-			["list_commands", "describe_command", "run_command"],
+			["list_commands", "describe_command", "run_command", "query_command"],
 			[.. tools.Tools.Select(tool => tool.Name)],
 			SequenceOrder.InAnyOrder
 		);

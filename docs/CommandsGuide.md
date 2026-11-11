@@ -590,6 +590,7 @@ the user turns it on.
 | `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands whose text, description included, holds every word, and `offset` reads the next page. |
 | `describe_command` | Returns the kind, the title, the category, the whole description and the JSON Schema of the arguments of one command. |
 | `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
+| `query_command` | Runs the command `id` the same way, but only when its kind is `Query`. The tool is annotated read-only, so a client can allow it without allowing `run_command`. An `Action` answers `Refused` and names `run_command`. |
 
 An MCP client lists the tools at run time, so a later release can add a tool, as the
 [growth routes](ArchitectureGuide.md#growth-routes) say.
@@ -633,8 +634,8 @@ The text of an answer is written for an agent and may change in a minor release.
 stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed`, `Refused` or `TooLarge`.
 
 The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits them, and
-`describe_command` and `run_command` answer `Refused` with the reason, without starting the command, and so does a
-`run_command` that the host's approval refuses ([Ask the person first](#ask-the-person-first)). An interactive
+`describe_command`, `run_command` and `query_command` answer `Refused` with the reason, without starting the command, and so does a
+run that the host's approval refuses ([Ask the person first](#ask-the-person-first)). An interactive
 command needs a person who is not there, and a preset hides arguments that the agent can pass to the command itself, so
 the refusal of a preset names that command (`CommandDescriptor.PresetTargetId`) when the agent can run it. A
 `Query` stays available, because an agent reads one to see what it changed.
@@ -681,8 +682,9 @@ var options = new CommandMcpServerOptions
 
 The policy is fixed, so an agent can expect it:
 
-- **Only `run_command` asks.** `list_commands` and `describe_command` change nothing and never ask. A command that the rule
-  rejects, an interactive command and a preset are refused before any question, so the person never sees them.
+- **Only `run_command` and `query_command` ask.** `list_commands` and `describe_command` change nothing and never ask. A
+  command that the rule rejects, an interactive command, a preset and an `Action` sent to `query_command` are refused before
+  any question, so the person never sees them. An allowance covers a command whichever of the two tools runs it.
 - **A command is asked once for each session.** An allowance holds until the agent disconnects and covers every later
   call for that command, with any arguments. Each session keeps its own allowances.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that answer, and the

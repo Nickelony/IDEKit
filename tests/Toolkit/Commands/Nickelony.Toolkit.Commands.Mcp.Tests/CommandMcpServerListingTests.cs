@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 public sealed class CommandMcpServerListingTests
 {
 	[TestMethod]
-	public async Task ListTools_OffersTheListDescribeAndRunTools()
+	public async Task ListTools_OffersTheListDescribeRunAndQueryTools()
 	{
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
@@ -17,7 +17,7 @@ public sealed class CommandMcpServerListingTests
 		ListToolsResult tools = await client.ListToolsAsync(new ListToolsRequestParams());
 
 		Assert.AreSequenceEqual(
-			["list_commands", "describe_command", "run_command"],
+			["list_commands", "describe_command", "run_command", "query_command"],
 			[.. tools.Tools.Select(tool => tool.Name)],
 			SequenceOrder.InAnyOrder
 		);
