@@ -117,7 +117,8 @@ Lsp:
   the open tabs of the quick pick take a `DocumentUri`, the store compares documents by the
   `DocumentIdentityPolicy` of its options, and `StoreDocumentUri` is gone) and C3 (`a07c9ec5`: the client takes
   a `DocumentIdentity` option, keys its diagnostics by `DocumentUri` and rejects duplicate roots per volume)
-  landed too. The provider keeps `PathComparison` until C4; C4 to C8 are open.
+  landed too, and so did C4 (`e1927471`: the provider keys its collections and its scheduler by `DocumentUri`
+  under the new `DocumentIdentity` option, which replaces `PathComparison`). C5 to C8 are open.
 - [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
 - [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
   seam.
