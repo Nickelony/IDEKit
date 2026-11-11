@@ -22,12 +22,22 @@ public enum JsonDocumentSaveOutcome
 	/// as <see cref="AtomicWriteOutcome.PublishStateUnknown"/> says.
 	/// </summary>
 	Failed = 4,
+
+	/// <summary>
+	/// The file changed after the store last read or wrote it, so the save wrote nothing and left the file
+	/// as the other writer left it. The store reloaded the file, holds what it read, and raised <c>Changed</c>, so the caller applies its edit
+	/// to the reloaded document and saves again.
+	/// </summary>
+	Conflict = 5,
 }
 
 /// <summary>How a save ended, and why when it did not save.</summary>
 /// <param name="Outcome">How the save ended.</param>
 /// <param name="RejectionReason">
-/// Why the file is rejected, or <see langword="null"/> unless the outcome is <see cref="JsonDocumentSaveOutcome.Rejected"/>.
+/// Why the file is rejected: the outcome is <see cref="JsonDocumentSaveOutcome.Rejected"/>, or it is <see cref="JsonDocumentSaveOutcome.Conflict"/>
+/// and the changed file cannot be read as the document; otherwise, <see langword="null"/>.
 /// </param>
-/// <param name="Exception">The exception of a failed write, or <see langword="null"/> when there was none.</param>
+/// <param name="Exception">
+/// The exception of a failed write, or of the unreadable file that ended a conflict; otherwise, <see langword="null"/>.
+/// </param>
 public sealed record JsonDocumentSaveResult(JsonDocumentSaveOutcome Outcome, string? RejectionReason = null, Exception? Exception = null);

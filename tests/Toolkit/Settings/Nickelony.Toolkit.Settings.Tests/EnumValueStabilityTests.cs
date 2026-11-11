@@ -21,8 +21,9 @@ public sealed class EnumValueStabilityTests
 	[DataRow(JsonDocumentSaveOutcome.Rejected, 2)]
 	[DataRow(JsonDocumentSaveOutcome.Canceled, 3)]
 	[DataRow(JsonDocumentSaveOutcome.Failed, 4)]
+	[DataRow(JsonDocumentSaveOutcome.Conflict, 5)]
 	public void JsonDocumentSaveOutcome_Member_KeepsItsValue(JsonDocumentSaveOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void JsonDocumentSaveOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<JsonDocumentSaveOutcome>());
+	public void JsonDocumentSaveOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(6, Enum.GetValues<JsonDocumentSaveOutcome>());
 }

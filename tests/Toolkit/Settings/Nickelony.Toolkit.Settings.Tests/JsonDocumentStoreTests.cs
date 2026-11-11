@@ -244,6 +244,122 @@ public sealed class JsonDocumentStoreTests
 	}
 
 	[TestMethod]
+	public async Task SaveAsync_AfterAValidHandEdit_WritesNothingReloadsTheEditAndReportsAConflict()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string path = temp.GetFilePath("settings.json");
+		JsonDocumentStore<FakeSettings> store = CreateStore(path);
+
+		await store.SaveAsync(new FakeSettings { Name = "first" }, Token);
+
+		const string handEdit = """{"Name":"edited by hand","Size":7}""";
+		await File.WriteAllTextAsync(path, handEdit, Token);
+
+		List<JsonDocumentLoadResult<FakeSettings>> changes = [];
+		store.Changed += (_, e) => changes.Add(e.Load);
+
+		JsonDocumentSaveResult saved = await store.SaveAsync(new FakeSettings { Name = "second" }, Token);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Conflict, saved.Outcome);
+		Assert.IsNull(saved.RejectionReason);
+		Assert.AreEqual(handEdit, await File.ReadAllTextAsync(path, Token), "The hand edit stays.");
+		Assert.AreEqual("edited by hand", store.Current.Name, "The store holds what the file holds.");
+		Assert.HasCount(1, changes);
+		Assert.AreEqual("edited by hand", changes[0].Value.Name);
+		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
+
+		JsonDocumentSaveResult retried = await store.SaveAsync(new FakeSettings { Name = "second", Size = store.Current.Size }, Token);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Saved, retried.Outcome);
+		Assert.AreEqual("second", (await CreateStore(path).LoadAsync(Token)).Value.Name);
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_AfterABrokenHandEdit_KeepsTheFileRejectsItAndReportsAConflictWithTheReason()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string path = temp.GetFilePath("settings.json");
+		JsonDocumentStore<FakeSettings> store = CreateStore(path);
+
+		await store.SaveAsync(new FakeSettings { Name = "first" }, Token);
+		await File.WriteAllTextAsync(path, "{ a hand edit with a mistake", Token);
+
+		JsonDocumentSaveResult saved = await store.SaveAsync(new FakeSettings { Name = "second" }, Token);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Conflict, saved.Outcome);
+		Assert.IsNotNull(saved.RejectionReason);
+		Assert.AreEqual(saved.RejectionReason, store.RejectionReason);
+		Assert.AreEqual("{ a hand edit with a mistake", await File.ReadAllTextAsync(path, Token));
+
+		JsonDocumentSaveResult next = await store.SaveAsync(new FakeSettings { Name = "third" }, Token);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Rejected, next.Outcome, "The rejected file is protected from then on.");
+		Assert.AreEqual("{ a hand edit with a mistake", await File.ReadAllTextAsync(path, Token));
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_AfterTheFileWasDeletedOrCreatedMeanwhile_ReportsAConflict()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string deletedPath = temp.GetFilePath("deleted.json");
+		JsonDocumentStore<FakeSettings> deleted = CreateStore(deletedPath);
+
+		await deleted.SaveAsync(new FakeSettings { Name = "first" }, Token);
+		File.Delete(deletedPath);
+
+		string createdPath = temp.GetFilePath("created.json");
+		JsonDocumentStore<FakeSettings> created = CreateStore(createdPath);
+
+		await created.LoadAsync(Token);
+		await File.WriteAllTextAsync(createdPath, """{"Name":"made by hand"}""", Token);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Conflict, (await deleted.SaveAsync(new FakeSettings(), Token)).Outcome);
+		Assert.IsFalse(File.Exists(deletedPath));
+		Assert.AreEqual(JsonDocumentSaveOutcome.Conflict, (await created.SaveAsync(new FakeSettings(), Token)).Outcome);
+		Assert.AreEqual("""{"Name":"made by hand"}""", await File.ReadAllTextAsync(createdPath, Token));
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_AfterTheFileWasRewrittenWithTheSameBytes_StillSaves()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string path = temp.GetFilePath("settings.json");
+		JsonDocumentStore<FakeSettings> store = CreateStore(path);
+
+		await store.SaveAsync(new FakeSettings { Name = "first" }, Token);
+		await File.WriteAllBytesAsync(path, await File.ReadAllBytesAsync(path, Token), Token);
+
+		JsonDocumentSaveResult saved = await store.SaveAsync(new FakeSettings { Name = "second" }, Token);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Saved, saved.Outcome);
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_AfterAHandEdit_RaisesChangedAfterTheStoreIsFreeSoAHandlerCanSaveAgain()
+	{
+		using var temp = new TemporaryDirectory();
+
+		string path = temp.GetFilePath("settings.json");
+		JsonDocumentStore<FakeSettings> store = CreateStore(path);
+
+		await store.SaveAsync(new FakeSettings { Name = "first" }, Token);
+		await File.WriteAllTextAsync(path, """{"Name":"edited by hand"}""", Token);
+
+		JsonDocumentSaveResult? fromHandler = null;
+
+		store.Changed += (_, e) => fromHandler = store.Save(new FakeSettings { Name = e.Load.Value.Name + " and merged" });
+
+		await store.SaveAsync(new FakeSettings { Name = "second" }, Token);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Saved, fromHandler?.Outcome);
+		Assert.AreEqual("edited by hand and merged", (await CreateStore(path).LoadAsync(Token)).Value.Name);
+	}
+
+	[TestMethod]
 	public async Task SaveAsync_ToAFolderThatDoesNotExist_CreatesTheFolder()
 	{
 		using var temp = new TemporaryDirectory();

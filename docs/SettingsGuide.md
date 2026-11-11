@@ -82,8 +82,22 @@ one copies the file before it asks the user to fix it.
 
 `Save` and `SaveAsync` normalize the document, write it through `AtomicFileWriter`, and make it the current one. The
 destination holds the old file or the complete new file whatever happens meanwhile: a crash, a failed write or a
-canceled token leaves the old file and the old `Current`. The outcome is `Saved`, `Rejected`, `Canceled` or `Failed`;
-a failed write is a result with the exception, not a throw.
+canceled token leaves the old file and the old `Current`. The outcome is `Saved`, `Rejected`, `Canceled`, `Failed` or
+`Conflict`; a failed write is a result with the exception, not a throw.
+
+A hand edit made after the store last read or wrote the file is never overwritten. The store remembers a hash of the
+bytes it saw, and a save compares it with the file once the new content is staged:
+
+- **A changed, created or deleted file ends the save as `Conflict`.** Nothing is written and the file stays as the
+  other writer left it.
+- **The store takes over what the file holds.** It reloads the file, raises `Changed` with the load, and rejects the
+  file when it cannot be read as the document, in which case `RejectionReason` of the save says why.
+- **The caller applies its edit to the reloaded document and saves again.** A handler of `Changed` may do so, because
+  the store has released its gate when it raises the event.
+- **A rewrite with the same bytes is no change.** Only the content counts, not the time stamp of the file.
+
+An edit made in the moment between that comparison and the replace is not detected, because nothing locks the file
+against other programs.
 
 A load and a save never run at the same time, and the store is safe to use from several threads. The synchronous
 members wait for the file operation without capturing the calling context, so they are safe to call from a UI
@@ -98,8 +112,9 @@ that clamps a number or repairs an empty name keeps that rule in one place.
 ## Reload
 
 `Reload` and `ReloadAsync` load the file again and raise `Changed` with the load, whatever the file held: the
-`ChangedEventArgs<T>` of the event carries the same `JsonDocumentLoadResult<T>` that the reload returns. A save does
-not raise it, because the caller of a save holds the document. A host that reloads from a file watcher passes its
+`ChangedEventArgs<T>` of the event carries the same `JsonDocumentLoadResult<T>` that the reload returns. A save that
+succeeds does not raise it, because the caller of a save holds the document; a save that ends as `Conflict` does,
+because it reloaded the file. A host that reloads from a file watcher passes its
 `IUiDispatcher` in `JsonDocumentStoreOptions`, so a handler runs on the UI thread. The event is posted, so a handler
 that throws reaches the unhandled-exception path of the dispatcher.
 

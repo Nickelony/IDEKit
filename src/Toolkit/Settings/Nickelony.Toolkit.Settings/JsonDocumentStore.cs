@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Win32.SafeHandles;
@@ -16,6 +17,11 @@ namespace Nickelony.Toolkit.Settings;
 /// A file that exists but cannot be read as the document is rejected: the store reports the reason, holds the defaults, and refuses every save
 /// until a load reads the file or finds it missing, so a hand edit survives until the user fixes or removes it. A save before the first
 /// load loads first, so it cannot overwrite a file that would have been rejected.
+/// </para>
+/// <para>
+/// A save also refuses to overwrite a hand edit made after the store last read or wrote the file: it compares the content of the file
+/// with what the store last saw, ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file. An edit made between that check
+/// and the replace is not detected, because nothing locks the file against other programs.
 /// </para>
 /// <para>
 /// A load and a save never run at the same time. The members that wait for a file operation do not capture the calling context, so the synchronous
@@ -43,6 +49,9 @@ public sealed class JsonDocumentStore<T>
 	private T _current;
 	private string? _rejectionReason;
 	private bool _loaded;
+
+	// The SHA-256 of the bytes the file held when the store last read or wrote it, or null when it held none.
+	private string? _fileHash;
 
 	/// <summary>Creates a store over a file that is not read until the first load or save.</summary>
 	/// <param name="filePath">The path of the settings file, which is made absolute and normalized.</param>
@@ -99,9 +108,13 @@ public sealed class JsonDocumentStore<T>
 		_current = CreateNormalizedDefaults();
 	}
 
-	/// <summary>Raised after <see cref="Reload"/> or <see cref="ReloadAsync"/> replaced the current document, whatever the file held.</summary>
+	/// <summary>
+	/// Raised after <see cref="Reload"/> or <see cref="ReloadAsync"/> replaced the current document, whatever the file held, and after a save
+	/// that ended as <see cref="JsonDocumentSaveOutcome.Conflict"/> reloaded the file.
+	/// </summary>
 	/// <remarks>
-	/// A save does not raise it, because the caller of a save already holds the document.
+	/// A save that succeeds does not raise it, because the caller of a save already holds the document. The store has released its operation gate
+	/// when the event is raised, so a handler may load or save.
 	/// </remarks>
 	public event EventHandler<ChangedEventArgs<T>>? Changed;
 
@@ -177,11 +190,15 @@ public sealed class JsonDocumentStore<T>
 	/// <param name="document">The document to save; the store keeps its normalized form.</param>
 	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <returns>
-	/// How the save ended; the file is not written while it is rejected, and a failed write keeps the old file and the old document.
+	/// How the save ended; the file is not written while it is rejected or when it changed since the store last saw it, and a failed write keeps
+	/// the old file and the old document.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The write goes through <see cref="AtomicFileWriter"/>, and the store creates the folder of the file when it is missing.
+	/// The write goes through <see cref="AtomicFileWriter"/>, and the store
+	/// creates the folder of the file when it is missing. A file that another program changed, created or deleted since the last load or save ends
+	/// the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>: the store reloads the file, raises <see cref="Changed"/>, and rejects the file
+	/// when it cannot be read as the document.
 	/// </remarks>
 	public async Task<JsonDocumentSaveResult> SaveAsync(T document, CancellationToken cancellationToken = default)
 	{
@@ -193,25 +210,21 @@ public sealed class JsonDocumentStore<T>
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
 			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
 
+		SaveCoreResult saveResult;
+
 		try
 		{
-			if (!IsLoaded)
-			{
-				JsonDocumentLoadResult<T> load = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
-
-				if (load.Outcome is JsonDocumentLoadOutcome.Canceled)
-					return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
-			}
-
-			if (RejectionReason is { } reason)
-				return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Rejected, reason);
-
-			return await WriteAsync(normalized, content, cancellationToken).ConfigureAwait(false);
+			saveResult = await SaveCoreAsync(normalized, content, cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{
 			_operationGate.Release();
 		}
+
+		if (saveResult.Reload is { } reload)
+			RaiseChanged(reload);
+
+		return saveResult.Result;
 	}
 
 	/// <summary>Rejects the file because the host refused its content, so the store refuses every save until a load reads the file again.</summary>
@@ -237,7 +250,23 @@ public sealed class JsonDocumentStore<T>
 		}
 	}
 
-	private async Task<JsonDocumentSaveResult> WriteAsync(T normalized, byte[] content, CancellationToken cancellationToken)
+	private async Task<SaveCoreResult> SaveCoreAsync(T normalized, byte[] content, CancellationToken cancellationToken)
+	{
+		if (!IsLoaded)
+		{
+			JsonDocumentLoadResult<T> load = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
+
+			if (load.Outcome is JsonDocumentLoadOutcome.Canceled)
+				return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled));
+		}
+
+		if (RejectionReason is { } reason)
+			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Rejected, reason));
+
+		return await WriteAsync(normalized, content, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<SaveCoreResult> WriteAsync(T normalized, byte[] content, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -246,30 +275,69 @@ public sealed class JsonDocumentStore<T>
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: exception);
+			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: exception));
 		}
 
-		AtomicWriteResult written = await _writer.WriteAsync(FilePath, content, cancellationToken: cancellationToken).ConfigureAwait(false);
+		string? expectedHash;
+
+		lock (_stateLock)
+			expectedHash = _fileHash;
+
+		var options = new AtomicWriteOptions { Precondition = token => FileMatchesAsync(expectedHash, token) };
+		AtomicWriteResult written = await _writer.WriteAsync(destinationPath: FilePath, content, options, cancellationToken).ConfigureAwait(false);
 
 		switch (written.Outcome)
 		{
 			case AtomicWriteOutcome.Written:
 				lock (_stateLock)
+				{
 					_current = normalized;
+					_fileHash = HashOf(content);
+				}
 
-				return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Saved);
+				return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Saved));
 
 			case AtomicWriteOutcome.Canceled:
-				return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
+				return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled));
+
+			case AtomicWriteOutcome.Rejected:
+				return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
 
 			default:
-				return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: written.Exception);
+				return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Failed, Exception: written.Exception));
 		}
 	}
 
+	// The file is not the one the store last saw, so the store takes over what the file holds, which also rejects it when it is unreadable.
+	private async Task<SaveCoreResult> ReloadAfterConflictAsync(CancellationToken cancellationToken)
+	{
+		JsonDocumentLoadResult<T> reload = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
+
+		if (reload.Outcome is JsonDocumentLoadOutcome.Canceled)
+			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Conflict));
+
+		return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Conflict, reload.RejectionReason, reload.Exception), reload);
+	}
+
+	// Runs once the content is staged, so a file that changed since the store last saw it ends the write before anything is published.
+	private async Task<bool> FileMatchesAsync(string? expectedHash, CancellationToken cancellationToken)
+	{
+		try
+		{
+			byte[] bytes = await ReadFileAsync(cancellationToken).ConfigureAwait(false);
+			return expectedHash is not null && string.Equals(HashOf(bytes), expectedHash, StringComparison.Ordinal);
+		}
+		catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+		{
+			return expectedHash is null;
+		}
+	}
+
+	private static string HashOf(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+
 	private async Task<JsonDocumentLoadResult<T>> LoadCoreAsync(CancellationToken cancellationToken)
 	{
-		JsonDocumentLoadResult<T> load = await ReadAsync(cancellationToken).ConfigureAwait(false);
+		(JsonDocumentLoadResult<T> load, string? fileHash) = await ReadAsync(cancellationToken).ConfigureAwait(false);
 
 		if (load.Outcome is JsonDocumentLoadOutcome.Canceled)
 			return load;
@@ -278,13 +346,15 @@ public sealed class JsonDocumentStore<T>
 		{
 			_current = load.Value;
 			_rejectionReason = load.RejectionReason;
+			_fileHash = fileHash;
 			_loaded = true;
 		}
 
 		return load;
 	}
 
-	private async Task<JsonDocumentLoadResult<T>> ReadAsync(CancellationToken cancellationToken)
+	// The hash is that of the bytes the load parsed, or null when the file held none or could not be read.
+	private async Task<(JsonDocumentLoadResult<T> Load, string? FileHash)> ReadAsync(CancellationToken cancellationToken)
 	{
 		byte[] bytes;
 
@@ -294,27 +364,29 @@ public sealed class JsonDocumentStore<T>
 		}
 		catch (OperationCanceledException)
 		{
-			return new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Canceled, Current);
+			return (new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Canceled, Current), null);
 		}
 		catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
 		{
-			return new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Missing, CreateNormalizedDefaults());
+			return (new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Missing, CreateNormalizedDefaults()), null);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			return RejectedLoad(exception.Message, exception);
+			return (RejectedLoad(exception.Message, exception), null);
 		}
+
+		string fileHash = HashOf(bytes);
 
 		try
 		{
 			if (JsonSerializer.Deserialize(bytes, _typeInfo) is { } document)
-				return new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Read, Normalize(document));
+				return (new JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome.Read, Normalize(document)), fileHash);
 
-			return RejectedLoad("The file holds the JSON value null, not a settings document.", exception: null);
+			return (RejectedLoad("The file holds the JSON value null, not a settings document.", exception: null), fileHash);
 		}
 		catch (Exception exception) when (exception is JsonException or NotSupportedException)
 		{
-			return RejectedLoad(exception.Message, exception);
+			return (RejectedLoad(exception.Message, exception), fileHash);
 		}
 	}
 
@@ -390,6 +462,8 @@ public sealed class JsonDocumentStore<T>
 
 	private T CreateNormalizedDefaults() =>
 		Normalize(_createDefaults() ?? throw new InvalidOperationException("The function that creates the defaults returned null."));
+
+	private sealed record SaveCoreResult(JsonDocumentSaveResult Result, JsonDocumentLoadResult<T>? Reload = null);
 
 	private void RaiseChanged(JsonDocumentLoadResult<T> load)
 	{

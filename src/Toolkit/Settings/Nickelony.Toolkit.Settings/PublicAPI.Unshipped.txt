@@ -21,6 +21,7 @@ Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Value.get -> T!
 Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Value.init -> void
 Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
 Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Canceled = 3 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
+Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Conflict = 5 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
 Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Failed = 4 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
 Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Rejected = 2 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
 Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Saved = 1 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
