@@ -1,0 +1,35 @@
+# Nickelony.Toolkit.Settings.KeyBindings
+
+**A JSON file for the key-binding overrides** of [`Nickelony.Toolkit.KeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md), in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: it implements `IKeyBindingOverrideStore` over a settings file that a rejected file protects.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Settings.KeyBindings.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Settings.KeyBindings)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The store reads the overrides when the service starts and replaces the file atomically on each rebinding. A file that the user broke by hand is never overwritten, because [`Nickelony.Toolkit.Settings`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Settings/Nickelony.Toolkit.Settings/README.md) rejects it.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Settings.KeyBindings --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.Settings.KeyBindings;
+
+JsonKeyBindingOverrideStore overrides = JsonKeyBindingOverrideStore.Create(Path.Combine(userDataFolder, "keybindings.json"));
+
+KeyBindingService service = await KeyBindingService.CreateAsync(catalog, overrides);
+```
+
+## Remarks
+
+- **A file that is not an override document loads as no overrides.** The service starts with the catalog defaults, and every save is refused, so the file stays as the user wrote it.
+- **The host rejects a document that the service refuses.** Call `Reject(reason)` after `CreateAsync` throws, then create the service again.
+
+The [settings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SettingsGuide.md) owns the rejected-file rule.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

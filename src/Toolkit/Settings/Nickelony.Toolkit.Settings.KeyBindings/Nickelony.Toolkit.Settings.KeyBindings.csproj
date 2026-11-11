@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Stores the key-binding overrides of Nickelony.Toolkit.KeyBindings in a JSON settings file of Nickelony.Toolkit.Settings, and keeps a file that cannot be read from being overwritten.</Description>
+		<PackageTags>key-bindings;settings;json;persistence;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.Settings\Nickelony.Toolkit.Settings.csproj" />
+	</ItemGroup>
+</Project>

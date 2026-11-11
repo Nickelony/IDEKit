@@ -1830,24 +1830,6 @@ Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the 
 
 ## New Toolkit packages
 
-### SET-1 - A JSON settings store with a rejected-file rule
-**P2 · feature**
-
-Every host writes the same store by hand: read a JSON file, apply defaults, keep a file that does not parse,
-and write it back. The samples do it three times (`SampleSettings`, `JsonKeyBindingOverrideStore` and
-`JsonQuickPickRecentStore`). The recent-items store writes with `File.WriteAllTextAsync`, which can leave a
-torn file. Add `Nickelony.Toolkit.Settings` over `AtomicFiles`, `LocalPaths` and
-`AsyncCoordination`: a `JsonDocumentStore<T>` over a path and a `JsonTypeInfo<T>`, with defaults and a
-normalize step. `Load` reports read, missing or rejected with a reason, and a rejected file is never
-overwritten. Add `Save` and `SaveAsync`, a current value and a `Reload` that raises `Changed`. Add adapters
-for `IKeyBindingOverrideStore` and `IQuickPickRecentStore`. The
-in-box `System.Text.Json` is enough; generating a schema from the settings type would need the newer package
-that only `Commands` may reference. Additive.
-
-Done when a test round-trips a document, keeps a rejected file byte for byte, survives a crash during a save,
-and both adapters back a key-binding service and a quick pick controller, and a live drive of a sample head
-restores its settings.
-
 ### MENU-1 - A command surface for menus and toolbars
 **P3 · feature**
 

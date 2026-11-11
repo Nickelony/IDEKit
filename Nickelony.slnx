@@ -78,6 +78,12 @@
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Nickelony.Toolkit.QuickPick.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/Settings/">
+		<Project Path="src/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings/Nickelony.Toolkit.Settings.KeyBindings.csproj" />
+		<Project Path="src/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick/Nickelony.Toolkit.Settings.QuickPick.csproj" />
+		<Project Path="src/Toolkit/Settings/Nickelony.Toolkit.Settings/Nickelony.Toolkit.Settings.csproj" />
+	</Folder>
+
 	<Folder Name="/benchmarks/">
 		<Project Path="benchmarks/Nickelony.Benchmarks/Nickelony.Benchmarks.csproj" />
 	</Folder>
@@ -168,6 +174,12 @@
 		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files.Tests/Nickelony.Toolkit.QuickPick.Files.Tests.csproj" />
 		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Tests/Nickelony.Toolkit.QuickPick.Tests.csproj" />
 		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf.Tests/Nickelony.Toolkit.QuickPick.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Settings/">
+		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings.Tests/Nickelony.Toolkit.Settings.KeyBindings.Tests.csproj" />
+		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick.Tests/Nickelony.Toolkit.Settings.QuickPick.Tests.csproj" />
+		<Project Path="tests/Toolkit/Settings/Nickelony.Toolkit.Settings.Tests/Nickelony.Toolkit.Settings.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Samples/">

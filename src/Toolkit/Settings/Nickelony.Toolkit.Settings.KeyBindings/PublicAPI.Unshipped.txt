@@ -1,0 +1,8 @@
+#nullable enable
+Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore
+Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.JsonKeyBindingOverrideStore(Nickelony.Toolkit.Settings.JsonDocumentStore<Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!>! store) -> void
+Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!>!
+Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.Reject(string! reason) -> void
+Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.RejectionReason.get -> string?
+Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.SaveAsync(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+static Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.Create(string! filePath) -> Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore!

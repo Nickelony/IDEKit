@@ -1,0 +1,7 @@
+#nullable enable
+Nickelony.Toolkit.Settings.QuickPick.JsonQuickPickRecentStore
+Nickelony.Toolkit.Settings.QuickPick.JsonQuickPickRecentStore.JsonQuickPickRecentStore(Nickelony.Toolkit.Settings.JsonDocumentStore<System.Collections.Generic.Dictionary<string!, System.Collections.Generic.List<string!>!>!>! store) -> void
+Nickelony.Toolkit.Settings.QuickPick.JsonQuickPickRecentStore.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>!>!
+Nickelony.Toolkit.Settings.QuickPick.JsonQuickPickRecentStore.RejectionReason.get -> string?
+Nickelony.Toolkit.Settings.QuickPick.JsonQuickPickRecentStore.SaveAsync(System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! keysByPrefix, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+static Nickelony.Toolkit.Settings.QuickPick.JsonQuickPickRecentStore.Create(string! filePath) -> Nickelony.Toolkit.Settings.QuickPick.JsonQuickPickRecentStore!

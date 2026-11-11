@@ -87,6 +87,9 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
+          dotnet build tests/Toolkit/Settings/Nickelony.Toolkit.Settings.Tests
+          dotnet build tests/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings.Tests
+          dotnet build tests/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick.Tests
           dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Tests
           dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files.Tests
           dotnet build tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands.Tests
@@ -199,6 +202,18 @@ jobs:
       - name: Test Localization
         if: success() || failure()
         run: dotnet test tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Settings
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Settings/Nickelony.Toolkit.Settings.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Settings.KeyBindings
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Settings.QuickPick
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Settings/Nickelony.Toolkit.Settings.QuickPick.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test KeyBindings
         if: success() || failure()

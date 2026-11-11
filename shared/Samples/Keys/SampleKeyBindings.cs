@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.Settings.KeyBindings;
 using KeyModifiers = Nickelony.Toolkit.KeyBindings.KeyModifiers;
 #if AVALONIAEDIT
 using Avalonia.Input;
@@ -51,7 +52,7 @@ internal sealed class SampleKeyBindings
 
 		_catalog = new KeyBindingCatalog(CreateDescriptors(primary));
 
-		// The sample store loads in one step, so the task is complete when CreateAsync returns and the wait cannot block the UI thread.
+		// The store reads one small file and never resumes on the calling context, so waiting for the load on the UI thread cannot deadlock.
 		_service = KeyBindingService
 			.CreateAsync(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter })
 			.GetAwaiter()

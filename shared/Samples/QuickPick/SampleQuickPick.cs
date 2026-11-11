@@ -11,6 +11,7 @@ using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 using Nickelony.Toolkit.QuickPick.Commands;
 using Nickelony.Toolkit.QuickPick.Files;
+using Nickelony.Toolkit.Settings.QuickPick;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
@@ -158,7 +159,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 				),
 			],
 
-			recentStore: new JsonQuickPickRecentStore(files.QuickPickRecentsPath),
+			recentStore: JsonQuickPickRecentStore.Create(files.QuickPickRecentsPath),
 			options: QuickPickControllerOptions.Default,
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);

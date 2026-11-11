@@ -8,6 +8,21 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"Toolkit.Settings: ChangedEventArgs",
+			"scenario: A host handler of the Changed event of a settings store reads the load that replaced the document from it (SettingsGuide)."
+		),
+
+		(
+			"Toolkit.Settings: JsonDocumentStoreOptions",
+			"scenario: A host that reloads from a file watcher passes the dispatcher of its UI so the Changed handler runs on the UI thread (SettingsGuide)."
+		),
+
+		(
+			"Toolkit.Settings: JsonDocumentLoadOutcome",
+			"scenario: A host tells a read, a missing and a rejected settings file apart from the load of a store (SettingsGuide)."
+		),
+
+		(
 			"Toolkit.Localization: FolderLocalizationFileSource",
 			"scenario: A host reads its language folders with it (LocalizationGuide)."
 		),

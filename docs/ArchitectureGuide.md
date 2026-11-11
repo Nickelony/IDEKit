@@ -339,6 +339,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes
   localization alone.
+- The JSON file of an application's settings, with its defaults, its normalize step, its atomic save and the rule that
+  a file which cannot be read is never overwritten, is in `Nickelony.Toolkit.Settings` (`JsonDocumentStore<T>`), over
+  `AtomicFiles`. The stores that keep the key-binding overrides and the quick-pick recent items in such a file are the
+  packages `Nickelony.Toolkit.Settings.KeyBindings` and `Nickelony.Toolkit.Settings.QuickPick`, because `KeyBindings`
+  and `QuickPick` reference no settings package and a host takes the store only when it keeps the document in a file.
 - The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
   `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`). The quick-open file list walks with
   it, and a host that scans a folder for another job takes the package alone.

@@ -33,6 +33,8 @@
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Avalonia\Nickelony.Toolkit.QuickPick.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Settings\Nickelony.Toolkit.Settings.KeyBindings\Nickelony.Toolkit.Settings.KeyBindings.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Settings\Nickelony.Toolkit.Settings.QuickPick\Nickelony.Toolkit.Settings.QuickPick.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Commands\Nickelony.Toolkit.QuickPick.Commands.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Mcp\Nickelony.Toolkit.Commands.Mcp.csproj" />

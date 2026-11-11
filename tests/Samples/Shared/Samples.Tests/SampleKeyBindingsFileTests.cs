@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.Settings.KeyBindings;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -13,6 +14,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class SampleKeyBindingsFileTests
 {
 	private const string UnsupportedVersionJson = """{"version": 99, "commands": []}""";
+
+	private static readonly string s_previousJson = $$"""{"version": {{KeyBindingOverrides.CurrentVersion}}, "commands": []}""";
 
 	[TestMethod]
 	public async Task CreateAsync_OverAnUnsupportedSchemaVersion_StartsWithTheDefaultBindings()
@@ -54,7 +57,7 @@ public sealed class SampleKeyBindingsFileTests
 	[TestMethod]
 	[DataRow(UnsupportedVersionJson, "version 99")]
 	[DataRow("{ not json", "invalid")]
-	[DataRow("null", "key-binding document")]
+	[DataRow("null", "JSON value null")]
 	public async Task ARejectedFile_SurvivesTheFirstRebindingAndTheResets_AndEachAnswerSaysWhy(string json, string reason)
 	{
 		using var directory = new TemporaryDirectory("sample-");
@@ -97,16 +100,16 @@ public sealed class SampleKeyBindingsFileTests
 	{
 		using var directory = new TemporaryDirectory("sample-");
 		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
-		File.WriteAllText(path, "previous");
+		File.WriteAllText(path, s_previousJson);
 
 		// A reader that holds the file open keeps seeing the previous bytes when the save swaps in a new file, and sees a rewrite in place.
 		using var reader = new FileStream(path, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.ReadWrite | FileShare.Delete);
 
-		var store = new JsonKeyBindingOverrideStore(path);
+		var store = JsonKeyBindingOverrideStore.Create(path);
 
 		Assert.IsTrue(await store.SaveAsync(new KeyBindingOverrides(), CancellationToken.None));
 
-		Assert.AreEqual("previous", new StreamReader(reader).ReadToEnd());
+		Assert.AreEqual(s_previousJson, new StreamReader(reader).ReadToEnd());
 		Assert.Contains("\"version\"", File.ReadAllText(path));
 		Assert.IsEmpty(Directory.GetFiles(directory.Path, "*.tmp"));
 	}

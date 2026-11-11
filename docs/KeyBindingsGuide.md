@@ -220,6 +220,9 @@ service: `LoadAsync` supplies the initial overrides once, when `KeyBindingServic
 service, and `SaveAsync` receives every committed mutation as a snapshot to persist. Both members are
 asynchronous, so a store can write through a file, a network or a database without blocking the input thread.
 The service runs one mutation at a time, so a store never sees two saves at once and needs no lock of its own.
+A host that keeps the overrides in a JSON file takes `JsonKeyBindingOverrideStore` of
+`Nickelony.Toolkit.Settings.KeyBindings`, which replaces the file atomically and never overwrites a file it could not
+read, as the [settings guide](SettingsGuide.md#adapters) says.
 
 The service keeps its own copy of the runtime state, so the instances the store returns and receives are
 never mutated by the library, and the file format stays a host decision.

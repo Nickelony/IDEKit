@@ -2,6 +2,7 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Settings.KeyBindings;
 
 namespace Nickelony.Samples;
 
@@ -165,7 +166,7 @@ internal sealed partial class SampleCommands : IDisposable
 	// chord, leaves the catalog defaults in force. The store then refuses every save, so the file stays as the user wrote it.
 	private SampleKeyBindings CreateKeyBindings(SampleFiles files)
 	{
-		var overridesStore = new JsonKeyBindingOverrideStore(files.KeyBindingsPath);
+		var overridesStore = JsonKeyBindingOverrideStore.Create(files.KeyBindingsPath);
 
 		try
 		{

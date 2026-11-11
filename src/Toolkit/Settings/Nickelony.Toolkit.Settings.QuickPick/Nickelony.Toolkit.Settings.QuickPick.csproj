@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Stores the recent items of Nickelony.Toolkit.QuickPick in a JSON settings file of Nickelony.Toolkit.Settings, and keeps a file that cannot be read from being overwritten.</Description>
+		<PackageTags>quick-pick;settings;json;persistence;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.Settings\Nickelony.Toolkit.Settings.csproj" />
+	</ItemGroup>
+</Project>
