@@ -3,24 +3,27 @@ using Nickelony.CodeKit.Editor.Indentation;
 
 namespace Nickelony.Samples;
 
-/// <summary>Indents a line like the line above it, one unit deeper after a block opener and one unit shallower on a block closer.</summary>
+/// <summary>
+/// Indents a line one unit deeper after a block opener and one unit shallower on a block closer, and splits a line break between an opener and a
+/// closer so the closer lands on its own line.
+/// </summary>
 internal sealed partial class LuaIndentationPolicy : IIndentationPolicy
 {
-	public string GetDesiredIndentation(in IndentationRequest request)
+	public EnterAction GetEnterAction(in IndentationRequest request)
 	{
-		string previous = request.PreviousLineText;
-		string indentation = previous[..LineTextOperations.GetLeadingWhitespaceLength(previous)];
-
 		if (!request.UseSmartIndent)
-			return indentation;
+			return EnterAction.None;
 
-		if (OpenerPattern().IsMatch(previous))
-			indentation += request.IndentationUnit;
+		bool opens = OpenerPattern().IsMatch(request.PreviousLineText);
+		bool closes = CloserPattern().IsMatch(request.CurrentLineText);
 
-		if (CloserPattern().IsMatch(request.CurrentLineText))
-			indentation = IndentationOperations.TruncateIndentationByUnitLength(indentation, request.IndentationUnit);
+		if (opens && closes)
+			return EnterAction.IndentOutdent;
 
-		return indentation;
+		if (opens)
+			return EnterAction.Indent;
+
+		return closes ? EnterAction.Outdent : EnterAction.None;
 	}
 
 	// A block opens at a line that ends in then, do, else or repeat, or that declares a function and ends its parameter list.

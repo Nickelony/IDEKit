@@ -965,14 +965,6 @@ Block-comment toggling (including the line-comment fallback), VS Code's minimum-
 and comment continuation on Enter are absent. They belong to the `Editor` planner plus a sibling service; add with the first host that needs
 them.
 
-### EDITOR-10 - Enter-action indentation model
-**P3 · feature · trigger-gated**
-
-`IIndentationPolicy` returns only a replacement indentation string, so outdent/indent-outdent/append-text
-enter rules are not representable. Add a richer on-enter result when a language profile needs on-enter actions
-beyond indentation, as a new interface member with a default implementation over the indentation string, or on
-a sibling interface a policy opts into, so the existing member and its implementers stay unchanged.
-
 ### EDITOR-12 - Auto-closing strategy shape
 **P3 · feature**
 

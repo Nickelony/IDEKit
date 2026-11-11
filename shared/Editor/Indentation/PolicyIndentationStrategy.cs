@@ -27,6 +27,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// The first line keeps its existing leading whitespace because it has no previous line.
 /// </para>
 /// <para>
+/// <see cref="IndentLine(TextDocument, DocumentLine)"/> treats the line as created by a line break, so it also honors
+/// <see cref="EnterAction.AppendText"/> and moves the text of an <see cref="EnterActionKind.IndentOutdent"/> action to a further line.
+/// <see cref="IndentLines"/> applies the indentation alone.
+/// </para>
+/// <para>
 /// Indentation writes through the document directly, because the editor's indentation strategy has no hook for the optional edit target
 /// the other editing helpers accept. A host that owns its documents must observe <see cref="TextDocument.Changed"/> or reapply its own tracking
 /// after an Enter or Tab triggers this strategy. Replacements use <see cref="OffsetChangeMappingType.RemoveAndInsert"/>, the mapping the editor's
@@ -78,7 +83,7 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(line);
 
-		IndentLine(document, document.GetLiveLine(line), GetIndentationUnit());
+		IndentLine(document, line: document.GetLiveLine(line), indentationUnit: GetIndentationUnit(), isLineBreak: true);
 	}
 
 	/// <inheritdoc/>
@@ -111,7 +116,7 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 			string indentationUnit = GetIndentationUnit();
 
 			for (int lineNumber = startLine; lineNumber <= lastLine; lineNumber++)
-				IndentLine(document, document.GetLineByNumber(lineNumber), indentationUnit);
+				IndentLine(document, line: document.GetLineByNumber(lineNumber), indentationUnit, isLineBreak: false);
 		}
 		finally
 		{
@@ -119,24 +124,45 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 		}
 	}
 
-	private void IndentLine(TextDocument document, DocumentLine line, string indentationUnit)
+	private void IndentLine(TextDocument document, DocumentLine line, string indentationUnit, bool isLineBreak)
 	{
+		DocumentLine? previousLine = line.PreviousLine;
+
+		if (previousLine is null)
+			return;
+
 		string lineText = document.GetText(line);
-		string desiredIndentation = GetDesiredIndentation(document, line, lineText, indentationUnit);
-
-		ReplaceLeadingWhitespace(document, line, lineText, desiredIndentation);
-	}
-
-	private string GetDesiredIndentation(TextDocument document, DocumentLine line, string lineText, string indentationUnit)
-	{
-		if (line.PreviousLine is null)
-			return LineTextOperations.GetLeadingWhitespace(lineText);
-
-		DocumentLine previousLine = line.PreviousLine;
 		string previousLineText = document.GetText(previousLine);
+
 		bool useSmartIndent = ShouldUseSmartIndent(document, previousLine);
 
-		return _policy.GetDesiredIndentation(new IndentationRequest(previousLineText, CurrentLineText: lineText, indentationUnit, useSmartIndent));
+		EnterAction action = _policy.GetEnterAction(new IndentationRequest(previousLineText, CurrentLineText: lineText, indentationUnit, useSmartIndent));
+		string previousIndentation = LineTextOperations.GetLeadingWhitespace(previousLineText);
+
+		if (!isLineBreak)
+		{
+			// The text of the line is what an IndentOutdent action moves to the outdented line, so it takes the indentation of the line above.
+			EnterActionKind kind = action.Kind == EnterActionKind.IndentOutdent ? EnterActionKind.None : action.Kind;
+
+			ReplaceLeadingWhitespace(document, line, lineText, desiredIndentation: IndentationOperations.ApplyEnterIndent(previousIndentation, indentationUnit, kind));
+			return;
+		}
+
+		string indentation = IndentationOperations.ApplyEnterIndent(previousIndentation, indentationUnit, action.Kind);
+
+		ReplaceLeadingWhitespace(document, line, lineText, desiredIndentation: indentation + action.AppendText);
+
+		if (action.Kind == EnterActionKind.IndentOutdent)
+		{
+			string newLine = TextUtilities.GetNewLineFromDocument(document, previousLine.LineNumber);
+
+			// BeforeInsertion keeps the caret on the indented line, ahead of the text that moves down.
+			document.Insert(
+				offset: line.Offset + indentation.Length + (action.AppendText?.Length ?? 0),
+				text: newLine + previousIndentation,
+				defaultAnchorMovementType: AnchorMovementType.BeforeInsertion
+			);
+		}
 	}
 
 	private bool ShouldUseSmartIndent(TextDocument document, DocumentLine previousLine) =>

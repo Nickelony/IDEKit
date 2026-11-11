@@ -25,6 +25,17 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void IndentationVocabularyValues_AreStable()
+	{
+		AssertPinnedValues(
+			(EnterActionKind.None, 0),
+			(EnterActionKind.Indent, 1),
+			(EnterActionKind.IndentOutdent, 2),
+			(EnterActionKind.Outdent, 3)
+		);
+	}
+
+	[TestMethod]
 	public void AutoClosingVocabularyValues_AreStable()
 	{
 		AssertPinnedValues(

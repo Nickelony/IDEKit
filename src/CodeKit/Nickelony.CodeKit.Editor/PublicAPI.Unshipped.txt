@@ -202,8 +202,22 @@ Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>
 Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.RuleSetCache(System.Func<TRuleSet!>! build, System.Func<int>? cacheVersion = null) -> void
 Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.Value.get -> TRuleSet!
+Nickelony.CodeKit.Editor.Indentation.EnterAction
+Nickelony.CodeKit.Editor.Indentation.EnterAction.AppendText.get -> string?
+Nickelony.CodeKit.Editor.Indentation.EnterAction.AppendText.init -> void
+Nickelony.CodeKit.Editor.Indentation.EnterAction.Deconstruct(out Nickelony.CodeKit.Editor.Indentation.EnterActionKind Kind, out string? AppendText) -> void
+Nickelony.CodeKit.Editor.Indentation.EnterAction.EnterAction() -> void
+Nickelony.CodeKit.Editor.Indentation.EnterAction.EnterAction(Nickelony.CodeKit.Editor.Indentation.EnterActionKind Kind, string? AppendText = null) -> void
+Nickelony.CodeKit.Editor.Indentation.EnterAction.Equals(Nickelony.CodeKit.Editor.Indentation.EnterAction other) -> bool
+Nickelony.CodeKit.Editor.Indentation.EnterAction.Kind.get -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
+Nickelony.CodeKit.Editor.Indentation.EnterAction.Kind.init -> void
+Nickelony.CodeKit.Editor.Indentation.EnterActionKind
+Nickelony.CodeKit.Editor.Indentation.EnterActionKind.Indent = 1 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
+Nickelony.CodeKit.Editor.Indentation.EnterActionKind.IndentOutdent = 2 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
+Nickelony.CodeKit.Editor.Indentation.EnterActionKind.None = 0 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
+Nickelony.CodeKit.Editor.Indentation.EnterActionKind.Outdent = 3 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy
-Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy.GetDesiredIndentation(in Nickelony.CodeKit.Editor.Indentation.IndentationRequest request) -> string!
+Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy.GetEnterAction(in Nickelony.CodeKit.Editor.Indentation.IndentationRequest request) -> Nickelony.CodeKit.Editor.Indentation.EnterAction
 Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Deconstruct(out bool InsertSpaces, out int Size, out bool InsertSpacesDetected, out bool SizeDetected) -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Equals(Nickelony.CodeKit.Editor.Indentation.IndentationDetection other) -> bool
@@ -388,6 +402,7 @@ override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOption
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.ToString() -> string!
+override Nickelony.CodeKit.Editor.Indentation.EnterAction.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.GetHashCode() -> int
@@ -448,11 +463,18 @@ static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.
 static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet.Create(string! name, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>! rules, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>! spans) -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet!
 static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator !=(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? right) -> bool
 static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator ==(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.EnterAction.Indent.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
+static Nickelony.CodeKit.Editor.Indentation.EnterAction.IndentOutdent.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
+static Nickelony.CodeKit.Editor.Indentation.EnterAction.None.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
+static Nickelony.CodeKit.Editor.Indentation.EnterAction.Outdent.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
+static Nickelony.CodeKit.Editor.Indentation.EnterAction.operator !=(Nickelony.CodeKit.Editor.Indentation.EnterAction left, Nickelony.CodeKit.Editor.Indentation.EnterAction right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.EnterAction.operator ==(Nickelony.CodeKit.Editor.Indentation.EnterAction left, Nickelony.CodeKit.Editor.Indentation.EnterAction right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.Detect(System.ReadOnlySpan<char> text, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.MaxScannedLineCount.get -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.AdvanceColumn(int column, char character, int indentationSize) -> int
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.ApplyEnterIndent(string! previousLineIndentation, string! indentationUnit, Nickelony.CodeKit.Editor.Indentation.EnterActionKind kind) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.BuildIndentation(string! currentLineIndentation, string! indentationUnit, int indentLevel) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CountBlankLineGuides(int? aboveColumns, int? belowColumns, int indentationSize) -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CountGuides(int columns, int indentationSize) -> int
@@ -522,6 +544,8 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.ToString() -> string
 ~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.ToString() -> string
+~override Nickelony.CodeKit.Editor.Indentation.EnterAction.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Indentation.EnterAction.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Equals(object obj) -> bool

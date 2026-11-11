@@ -21,17 +21,18 @@ public sealed class PolicyIndentationStrategyTests
 {
 	private sealed class StubIndentationPolicy : IIndentationPolicy
 	{
-		public string GetDesiredIndentation(in IndentationRequest request)
+		public EnterAction GetEnterAction(in IndentationRequest request)
 		{
-			string indentation = LineTextOperations.GetLeadingWhitespace(request.PreviousLineText);
+			if (!request.UseSmartIndent)
+				return EnterAction.None;
 
-			if (request.UseSmartIndent && request.PreviousLineText.TrimEnd().EndsWith("open", StringComparison.Ordinal))
-				indentation += request.IndentationUnit;
+			bool opens = request.PreviousLineText.TrimEnd().EndsWith("open", StringComparison.Ordinal);
+			bool closes = request.CurrentLineText.TrimStart().StartsWith("close", StringComparison.Ordinal);
 
-			if (request.UseSmartIndent && request.CurrentLineText.TrimStart().StartsWith("close", StringComparison.Ordinal))
-				indentation = IndentationOperations.TruncateIndentationByUnitLength(indentation, request.IndentationUnit);
+			if (opens == closes)
+				return EnterAction.None;
 
-			return indentation;
+			return opens ? EnterAction.Indent : EnterAction.Outdent;
 		}
 	}
 

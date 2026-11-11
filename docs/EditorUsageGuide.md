@@ -299,6 +299,13 @@ textView.Redraw();
 editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(editor.Options, myPolicy);
 ```
 
+The policy answers each new line with an `EnterAction`, which is relative to the line above:
+
+```csharp
+public EnterAction GetEnterAction(in IndentationRequest request) =>
+	request.PreviousLineText.TrimEnd().EndsWith('{') ? EnterAction.Indent : EnterAction.None;
+```
+
 `DetectIndentation` guesses what the document indents with and sets the options of the editor to it, and the
 conversions change the text and the options together:
 

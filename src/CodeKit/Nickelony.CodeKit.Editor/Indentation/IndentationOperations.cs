@@ -78,6 +78,32 @@ public static class IndentationOperations
 		return builder.ToString();
 	}
 
+	/// <summary>Returns the indentation that a new line takes under an enter action, relative to the line above.</summary>
+	/// <param name="previousLineIndentation">The leading whitespace of the line above.</param>
+	/// <param name="indentationUnit">The text of one indentation level.</param>
+	/// <param name="kind">How the new line differs from the line above; <see cref="EnterActionKind.IndentOutdent"/> indents the new line.</param>
+	/// <returns>The indentation of the new line.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="previousLineIndentation"/> or <paramref name="indentationUnit"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined value.</exception>
+	/// <remarks>
+	/// An outdent truncates by the unit length, as <see cref="TruncateIndentationByUnitLength"/> does.
+	/// </remarks>
+	public static string ApplyEnterIndent(string previousLineIndentation, string indentationUnit, EnterActionKind kind)
+	{
+		ArgumentNullException.ThrowIfNull(previousLineIndentation);
+		ArgumentNullException.ThrowIfNull(indentationUnit);
+
+		return kind switch
+		{
+			EnterActionKind.None => previousLineIndentation,
+			EnterActionKind.Indent or EnterActionKind.IndentOutdent => previousLineIndentation + indentationUnit,
+			EnterActionKind.Outdent => TruncateIndentationByUnitLength(previousLineIndentation, indentationUnit),
+			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The enter action kind is not defined."),
+		};
+	}
+
 	/// <summary>Returns the column that one character of leading whitespace reaches, given the column the characters before it reach.</summary>
 	/// <param name="column">The column that the characters before this one reach.</param>
 	/// <param name="character">A tab advances to the next tab stop, and any other character advances one column.</param>
