@@ -14,7 +14,8 @@ public sealed partial class LanguageServerFeatureProvider
 		ICodeActionResolver,
 		ICodeActionCommandRunner,
 		IWorkspaceSymbolResolver,
-		IWorkspaceFolderTarget
+		IWorkspaceFolderTarget,
+		IWillSaveTarget
 {
 	/// <inheritdoc/>
 	/// <remarks>
@@ -214,6 +215,20 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(command);
 		return Composition.CodeActions.TryRunAsync(command, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task<WorkspaceEdit?> WillSaveDocumentAsync(
+		DocumentUri documentUri,
+		string documentText,
+		DocumentSaveKind kind,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(documentText);
+
+		return Composition.WillSave.GetWillSaveEditsAsync(documentUri, documentText, kind, cancellationToken);
 	}
 
 	/// <inheritdoc/>

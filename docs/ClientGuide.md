@@ -455,9 +455,10 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Dynamic registration is opt-in.** Without `HonorDynamicRegistration` the RPC target logs and ignores
   `client/registerCapability` and `client/unregisterCapability`, and the `initialize` payload sets
   `dynamicRegistration` to `false` (see [Dynamic registration](#dynamic-registration)).
-- **The `textDocumentSync` options `willSave` and `willSaveWaitUntil` are not modeled.** The client sends no
-  document notification itself: `Nickelony.Lsp.Provider` sends no `willSave` notification and no
-  `willSaveWaitUntil` request. It sends `didOpen`/`didClose` unless the server's `openClose` option is `false`, and
+- **The client sends no document notification itself.** The `willSave` and `willSaveWaitUntil` options of
+  `textDocumentSync` read into `NegotiatedCapabilities.SupportsWillSave` and `SupportsWillSaveWaitUntil`, and
+  `Nickelony.Lsp.Provider` sends the notification and the request only when the host reports a save in progress
+  through `IWillSaveTarget`. It sends `didOpen`/`didClose` unless the server's `openClose` option is `false`, and
   `didSave` only for a server that asks for it through `save` or through a `textDocumentSync` number other than `0`.
 - **Child-process lifetime binding uses a Windows job object.** On other platforms the client relies on the
   graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after

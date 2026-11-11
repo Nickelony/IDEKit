@@ -211,6 +211,10 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSemanticTokensFull.get
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSemanticTokensFull.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSignatureHelp.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSignatureHelp.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWillSave.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWillSave.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWillSaveWaitUntil.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWillSaveWaitUntil.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceFolderChanges.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceFolderChanges.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceSymbolResolve.get -> bool
@@ -314,6 +318,7 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestReferencesAsyn
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestRenameAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.RenameParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.WorkspaceEditPayload?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestSemanticTokensAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.SemanticTokensParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.SemanticTokensResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestSignatureHelpAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.SignatureHelpParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.SignatureHelpPayload?>!
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestWillSaveWaitUntilAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.WillSaveTextDocumentParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestWorkspaceSymbolsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.WorkspaceSymbolParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.WorkspaceSymbolResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.ResolveCodeActionAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.CodeActionPayload! action, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.CodeActionPayload?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.ResolveCompletionItemAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.CompletionItemPayload! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.CompletionItemPayload?>!

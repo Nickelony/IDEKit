@@ -127,7 +127,7 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
-	public void Create_DefaultOptions_AdvertiseDidSaveAndNoWillSave()
+	public void Create_DefaultOptions_AdvertiseDidSaveAndTheWillSavePair()
 	{
 		JsonElement synchronization = Build(LanguageServerClientCapabilitiesOptions.Default)
 			.GetProperty("textDocument")
@@ -135,8 +135,8 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 
 		Assert.IsFalse(synchronization.GetProperty("dynamicRegistration").GetBoolean());
 		Assert.IsTrue(synchronization.GetProperty("didSave").GetBoolean());
-		Assert.IsFalse(synchronization.TryGetProperty("willSave", out _));
-		Assert.IsFalse(synchronization.TryGetProperty("willSaveWaitUntil", out _));
+		Assert.IsTrue(synchronization.GetProperty("willSave").GetBoolean());
+		Assert.IsTrue(synchronization.GetProperty("willSaveWaitUntil").GetBoolean());
 	}
 
 	[TestMethod]

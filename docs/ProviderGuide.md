@@ -96,8 +96,9 @@ such as an untitled one, reaches the server under its own URI, and a rename is a
 open of the new one. The [internals guide](ProviderInternals.md#schemes-and-the-server-selector) owns the
 rules.
 
-A host that writes a file calls `SaveDocument` after the write, so a server that asked for `textDocument/didSave`
-learns of it. An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members
+A host that writes a file calls `WillSaveDocumentAsync` of `IWillSaveTarget` before the write, applies the edit it returns,
+and calls `SaveDocument` after the write, so a server that asked for `textDocument/willSaveWaitUntil` and one that asked
+for `textDocument/didSave` learn of the save. An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members
 itself: it hands the provider to a `DocumentSynchronizer`, which opens each document once however many views show
 it and reports each commit as a save, as the
 [document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes.

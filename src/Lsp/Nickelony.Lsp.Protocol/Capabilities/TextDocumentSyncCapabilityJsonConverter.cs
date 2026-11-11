@@ -18,7 +18,9 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 	private readonly record struct TextDocumentSyncCapabilityObject(
 		[property: JsonPropertyName("change")] JsonElement Change,
 		[property: JsonPropertyName("openClose")] JsonElement OpenClose,
-		[property: JsonPropertyName("save")] JsonElement Save
+		[property: JsonPropertyName("save")] JsonElement Save,
+		[property: JsonPropertyName("willSave")] JsonElement WillSave,
+		[property: JsonPropertyName("willSaveWaitUntil")] JsonElement WillSaveWaitUntil
 	);
 
 	/// <inheritdoc/>
@@ -50,7 +52,10 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 		// The number form already says that a kind other than None asks for open and close and for the save without the text, and that None asks
 		// for none of them.
 		bool numberFormSaysIt =
-			(value.OpenClose is null || value.OpenClose == (value.Kind != TextDocumentSyncKind.None)) && value.Save == NumberFormSave(value.Kind);
+			(value.OpenClose is null || value.OpenClose == (value.Kind != TextDocumentSyncKind.None))
+			&& value.Save == NumberFormSave(value.Kind)
+			&& !value.WillSave
+			&& !value.WillSaveWaitUntil;
 
 		if (numberFormSaysIt)
 		{
@@ -69,6 +74,12 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 			writer.WritePropertyName("save");
 			JsonSerializer.Serialize(writer, save, options);
 		}
+
+		if (value.WillSave)
+			writer.WriteBoolean("willSave", true);
+
+		if (value.WillSaveWaitUntil)
+			writer.WriteBoolean("willSaveWaitUntil", true);
 
 		writer.WriteEndObject();
 	}
@@ -99,7 +110,13 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 				: TextDocumentSyncKind.None;
 
 		// The specification sends no open and close when the member is omitted, so only a boolean true asks for them.
-		return new(kind) { OpenClose = payload.OpenClose.ValueKind == JsonValueKind.True, Save = ParseSave(payload.Save) };
+		return new(kind)
+		{
+			OpenClose = payload.OpenClose.ValueKind == JsonValueKind.True,
+			Save = ParseSave(payload.Save),
+			WillSave = payload.WillSave.ValueKind == JsonValueKind.True,
+			WillSaveWaitUntil = payload.WillSaveWaitUntil.ValueKind == JsonValueKind.True,
+		};
 	}
 
 	// The wire form is a boolean or an options object; a server that asks for no save, or writes any other shape, asks for no notification.

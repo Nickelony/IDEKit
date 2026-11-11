@@ -160,6 +160,12 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for the saved text.</summary>
 	public bool DidSaveIncludesText { get; set; }
 
+	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server wants <c>textDocument/willSave</c>.</summary>
+	public bool SupportsWillSave { get; set; }
+
+	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server answers <c>textDocument/willSaveWaitUntil</c>.</summary>
+	public bool SupportsWillSaveWaitUntil { get; set; }
+
 	public IReadOnlyList<string> SemanticTokenTypes { get; set; } = [];
 
 	public IReadOnlyList<string> SemanticTokenModifiers { get; set; } = [];
@@ -214,6 +220,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsDidOpenClose = SupportsDidOpenClose,
 			SupportsDidSave = SupportsDidSave,
 			DidSaveIncludesText = DidSaveIncludesText,
+			SupportsWillSave = SupportsWillSave,
+			SupportsWillSaveWaitUntil = SupportsWillSaveWaitUntil,
 			SemanticTokenTypes = SemanticTokenTypes,
 			SemanticTokenModifiers = SemanticTokenModifiers,
 			SupportsCompletion = SupportsCompletion,

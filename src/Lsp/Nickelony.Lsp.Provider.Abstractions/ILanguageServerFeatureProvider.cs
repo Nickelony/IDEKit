@@ -55,7 +55,8 @@ public interface ILanguageServerFeatureProvider
 		ISemanticTokensSource,
 		ILanguageServerCapabilitiesSource,
 		IDocumentSynchronizationTarget,
-		IWorkspaceFolderTarget
+		IWorkspaceFolderTarget,
+		IWillSaveTarget
 {
 	/// <summary>Indicates whether a ready language-server session is available to serve requests.</summary>
 	/// <remarks>

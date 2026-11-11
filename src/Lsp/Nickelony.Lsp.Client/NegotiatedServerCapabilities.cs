@@ -52,6 +52,14 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public bool SupportsDidSave { get; init; }
 
+	/// <summary>Indicates whether the server wants a <c>textDocument/willSave</c> notification before a document is written.</summary>
+	public bool SupportsWillSave { get; init; }
+
+	/// <summary>
+	/// Indicates whether the server answers <c>textDocument/willSaveWaitUntil</c> with the edits to apply before a document is written.
+	/// </summary>
+	public bool SupportsWillSaveWaitUntil { get; init; }
+
 	/// <summary>Indicates whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.</summary>
 	/// <remarks>
 	/// It is <see langword="false"/> whenever <see cref="SupportsDidSave"/> is.
@@ -185,6 +193,8 @@ public sealed record NegotiatedServerCapabilities
 		return TextDocumentSyncKind == other.TextDocumentSyncKind
 			&& SupportsDidOpenClose == other.SupportsDidOpenClose
 			&& SupportsDidSave == other.SupportsDidSave
+			&& SupportsWillSave == other.SupportsWillSave
+			&& SupportsWillSaveWaitUntil == other.SupportsWillSaveWaitUntil
 			&& DidSaveIncludesText == other.DidSaveIncludesText
 			&& SemanticTokenTypes.SequenceEqual(other.SemanticTokenTypes)
 			&& SemanticTokenModifiers.SequenceEqual(other.SemanticTokenModifiers)
@@ -223,6 +233,8 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(TextDocumentSyncKind);
 		hash.Add(SupportsDidOpenClose);
 		hash.Add(SupportsDidSave);
+		hash.Add(SupportsWillSave);
+		hash.Add(SupportsWillSaveWaitUntil);
 		hash.Add(DidSaveIncludesText);
 
 		AddItems(ref hash, SemanticTokenTypes);

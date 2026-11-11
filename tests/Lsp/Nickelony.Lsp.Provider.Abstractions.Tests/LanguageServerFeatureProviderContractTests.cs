@@ -37,6 +37,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(ILanguageServerCapabilitiesSource)],
 			[typeof(IDocumentSynchronizationTarget)],
 			[typeof(IWorkspaceFolderTarget)],
+			[typeof(IWillSaveTarget)],
 		];
 	}
 

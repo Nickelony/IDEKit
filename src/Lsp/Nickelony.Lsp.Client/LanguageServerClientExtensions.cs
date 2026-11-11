@@ -170,6 +170,25 @@ public static class LanguageServerClientExtensions
 			.ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/willSaveWaitUntil</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document that is about to be saved and the reason.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The edits to apply before the save, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<TextEditPayload>?> RequestWillSaveWaitUntilAsync(
+		this ILanguageServerClient client,
+		WillSaveTextDocumentParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<TextEditPayload[]?>(LspMethodNames.WillSaveWaitUntil, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
 	/// <summary>Sends <c>textDocument/hover</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document and the position to describe.</param>

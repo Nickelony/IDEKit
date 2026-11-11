@@ -113,7 +113,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.TextDiff", []),
 		("Toolkit.WorkspaceState", ["Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),
 		("Lsp.Protocol", []),
-		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures"]),
+		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures", "Toolkit.LocalPaths"]),
 		("Lsp.Client", ["Lsp.Protocol", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.Subprocess"]),
 
 		(

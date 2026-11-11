@@ -60,7 +60,8 @@ A language provider implements the same contract; see the
 - **The document members belong to `IDocumentSynchronizationTarget`.** The provider inherits `OpenDocument`,
   `UpdateDocument`, `RenameDocument`, `CloseDocument` and `SaveDocument` from that contract of `Nickelony.CodeKit.LanguageFeatures`,
   so an editor host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a
-  `DocumentSynchronizer` instead of calling them.
+  `DocumentSynchronizer` instead of calling them. A host that applies a server's last edits before it writes a file also
+  calls `WillSaveDocumentAsync` of `IWillSaveTarget`.
 - **Payloads are owned snapshots.** The edit collections, the event-args lists, and each token's modifier
   list are copied on construction, so a provider may reuse or mutate its source.
 - **Requests carry zero-based UTF-16 offsets.** The provider maps them to protocol positions, and a request

@@ -1,0 +1,14 @@
+namespace Nickelony.Lsp.Provider.Abstractions;
+
+/// <summary>Classifies why a host saves a document.</summary>
+public enum DocumentSaveKind
+{
+	/// <summary>The user or a command asked for the save.</summary>
+	Manual = 1,
+
+	/// <summary>The host saved after a delay.</summary>
+	AfterDelay = 2,
+
+	/// <summary>The host saved because the document lost the focus.</summary>
+	FocusOut = 3,
+}

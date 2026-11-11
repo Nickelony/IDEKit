@@ -7,6 +7,23 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		WireJsonTestHelpers.Deserialize<InitializeResponse>($$"""{ "capabilities": {{capabilitiesJson}} }""");
 
 	[TestMethod]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "willSave": true, "willSaveWaitUntil": true } }""", true, true)]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "willSave": true } }""", true, false)]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "willSaveWaitUntil": true } }""", false, true)]
+	[DataRow("""{ "textDocumentSync": 2 }""", false, false)]
+	[DataRow("""{ }""", false, false)]
+	public void FromInitializeResponse_ReadsTheWillSaveOptions(string capabilitiesJson, bool expectedWillSave, bool expectedWillSaveWaitUntil)
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(capabilitiesJson),
+			requireTextDocumentSynchronization: false
+		);
+
+		Assert.AreEqual(expectedWillSave, negotiated.SupportsWillSave);
+		Assert.AreEqual(expectedWillSaveWaitUntil, negotiated.SupportsWillSaveWaitUntil);
+	}
+
+	[TestMethod]
 	public void FromInitializeResponse_NullResponse_ThrowsNotSupportedException()
 	{
 		Assert.ThrowsExactly<NotSupportedException>(() =>

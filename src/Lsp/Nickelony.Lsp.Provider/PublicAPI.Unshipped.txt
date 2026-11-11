@@ -57,6 +57,7 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SemanticTokensUpdated -> Sy
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SetTraceAsync(Nickelony.Lsp.Provider.ServerTraceMode level, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.UpdateDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.WillSaveDocumentAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.WorkspaceFileWatchFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
@@ -108,6 +109,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerRestartWindow.
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerRestartWindow.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Trace.get -> Nickelony.Lsp.Provider.ServerTraceMode
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Trace.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.WillSaveWaitUntilTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.WillSaveWaitUntilTimeout.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile
 Nickelony.Lsp.Provider.LanguageServerProfile.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerProfile!
 Nickelony.Lsp.Provider.LanguageServerProfile.ClientCapabilities.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!

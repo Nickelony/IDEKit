@@ -7,5 +7,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\CodeKit\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
+		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 	</ItemGroup>
 </Project>

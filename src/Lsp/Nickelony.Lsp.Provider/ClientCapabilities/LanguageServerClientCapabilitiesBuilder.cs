@@ -86,8 +86,15 @@ public static class LanguageServerClientCapabilitiesBuilder
 
 		JsonObject textDocument = new()
 		{
-			// The provider sends textDocument/didSave to a server that asks for it; it sends no willSave notification and no willSaveWaitUntil request.
-			["synchronization"] = new JsonObject { ["dynamicRegistration"] = false, ["didSave"] = true },
+			// The provider sends textDocument/didSave to a server that asks for it, and a host that reports a save in progress gets the willSave
+			// notification and the willSaveWaitUntil request sent to a server that asks for them.
+			["synchronization"] = new JsonObject
+			{
+				["dynamicRegistration"] = false,
+				["didSave"] = true,
+				["willSave"] = true,
+				["willSaveWaitUntil"] = true,
+			},
 
 			["completion"] = new JsonObject
 			{

@@ -50,6 +50,7 @@ public static class LspMethodNames
 	public const string DidChange = "textDocument/didChange";
 	public const string DidClose = "textDocument/didClose";
 	public const string DidSave = "textDocument/didSave";
+	public const string WillSave = "textDocument/willSave";
 	public const string DidChangeConfiguration = "workspace/didChangeConfiguration";
 	public const string DidChangeWatchedFiles = "workspace/didChangeWatchedFiles";
 	public const string DidChangeWorkspaceFolders = "workspace/didChangeWorkspaceFolders";
@@ -77,4 +78,5 @@ public static class LspMethodNames
 	public const string SemanticTokens = "textDocument/semanticTokens";
 	public const string SemanticTokensFull = "textDocument/semanticTokens/full";
 	public const string DocumentDiagnostic = "textDocument/diagnostic";
+	public const string WillSaveWaitUntil = "textDocument/willSaveWaitUntil";
 }

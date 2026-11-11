@@ -311,6 +311,7 @@ public sealed class TypeNameGuardTests
 		("MergeSide", "Names which of the three texts of a merge a value addresses, in the words of a merge editor: base, current, incoming."),
 		("MessageType", "The LSP names this enumeration, and the model keeps the specification name."),
 		("SymbolTag", "The LSP names this enumeration, and the model keeps the specification name."),
+		("TextDocumentSaveReason", "The LSP names this enumeration, and the model keeps the specification name."),
 		("TraceValue", "The LSP names this enumeration, and the model keeps the specification name."),
 		("JobObjectInformationClass", "The Win32 name of the P/Invoke enumeration."),
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),

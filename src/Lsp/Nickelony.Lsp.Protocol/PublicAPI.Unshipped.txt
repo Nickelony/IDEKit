@@ -1028,6 +1028,10 @@ Nickelony.Lsp.Protocol.TextDocumentPositionParams.TextDocument.get -> Nickelony.
 Nickelony.Lsp.Protocol.TextDocumentPositionParams.TextDocument.init -> void
 Nickelony.Lsp.Protocol.TextDocumentPositionParams.TextDocumentPositionParams() -> void
 Nickelony.Lsp.Protocol.TextDocumentPositionParams.TextDocumentPositionParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position) -> void
+Nickelony.Lsp.Protocol.TextDocumentSaveReason
+Nickelony.Lsp.Protocol.TextDocumentSaveReason.AfterDelay = 2 -> Nickelony.Lsp.Protocol.TextDocumentSaveReason
+Nickelony.Lsp.Protocol.TextDocumentSaveReason.FocusOut = 3 -> Nickelony.Lsp.Protocol.TextDocumentSaveReason
+Nickelony.Lsp.Protocol.TextDocumentSaveReason.Manual = 1 -> Nickelony.Lsp.Protocol.TextDocumentSaveReason
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentSyncKind Kind) -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Equals(Nickelony.Lsp.Protocol.TextDocumentSyncCapability other) -> bool
@@ -1039,6 +1043,10 @@ Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Save.get -> Nickelony.Lsp.Prot
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Save.init -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.TextDocumentSyncCapability() -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.TextDocumentSyncCapability(Nickelony.Lsp.Protocol.TextDocumentSyncKind Kind) -> void
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.WillSave.get -> bool
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.WillSave.init -> void
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.WillSaveWaitUntil.get -> bool
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.WillSaveWaitUntil.init -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncKind
 Nickelony.Lsp.Protocol.TextDocumentSyncKind.Full = 1 -> Nickelony.Lsp.Protocol.TextDocumentSyncKind
 Nickelony.Lsp.Protocol.TextDocumentSyncKind.Incremental = 2 -> Nickelony.Lsp.Protocol.TextDocumentSyncKind
@@ -1072,6 +1080,15 @@ Nickelony.Lsp.Protocol.WatchKinds.Change = 2 -> Nickelony.Lsp.Protocol.WatchKind
 Nickelony.Lsp.Protocol.WatchKinds.Create = 1 -> Nickelony.Lsp.Protocol.WatchKinds
 Nickelony.Lsp.Protocol.WatchKinds.Delete = 4 -> Nickelony.Lsp.Protocol.WatchKinds
 Nickelony.Lsp.Protocol.WatchKinds.None = 0 -> Nickelony.Lsp.Protocol.WatchKinds
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.TextDocumentSaveReason Reason) -> void
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.Equals(Nickelony.Lsp.Protocol.WillSaveTextDocumentParams other) -> bool
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.Reason.get -> Nickelony.Lsp.Protocol.TextDocumentSaveReason
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.Reason.init -> void
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.WillSaveTextDocumentParams() -> void
+Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.WillSaveTextDocumentParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.TextDocumentSaveReason Reason) -> void
 Nickelony.Lsp.Protocol.WindowMessageParams
 Nickelony.Lsp.Protocol.WindowMessageParams.Deconstruct(out Nickelony.Lsp.Protocol.MessageType? Type, out string? Message) -> void
 Nickelony.Lsp.Protocol.WindowMessageParams.Equals(Nickelony.Lsp.Protocol.WindowMessageParams other) -> bool
@@ -1284,6 +1301,8 @@ const Nickelony.Lsp.Protocol.LspMethodNames.Shutdown = "shutdown" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.SignatureHelp = "textDocument/signatureHelp" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.TelemetryEvent = "telemetry/event" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.UnregisterCapability = "client/unregisterCapability" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.WillSave = "textDocument/willSave" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.WillSaveWaitUntil = "textDocument/willSaveWaitUntil" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkDoneProgressCreate = "window/workDoneProgress/create" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceFolders = "workspace/workspaceFolders" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceSymbol = "workspace/symbol" -> string!
@@ -1433,6 +1452,7 @@ override Nickelony.Lsp.Protocol.TextDocumentPositionParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.TextDocumentSyncCapability.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.TextEditPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WindowMessageParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.WorkDoneProgressPayload.GetHashCode() -> int
@@ -1665,6 +1685,8 @@ static Nickelony.Lsp.Protocol.TextEditPayload.operator !=(Nickelony.Lsp.Protocol
 static Nickelony.Lsp.Protocol.TextEditPayload.operator ==(Nickelony.Lsp.Protocol.TextEditPayload left, Nickelony.Lsp.Protocol.TextEditPayload right) -> bool
 static Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.operator !=(Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier left, Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier right) -> bool
 static Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.operator ==(Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier left, Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier right) -> bool
+static Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.operator !=(Nickelony.Lsp.Protocol.WillSaveTextDocumentParams left, Nickelony.Lsp.Protocol.WillSaveTextDocumentParams right) -> bool
+static Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.operator ==(Nickelony.Lsp.Protocol.WillSaveTextDocumentParams left, Nickelony.Lsp.Protocol.WillSaveTextDocumentParams right) -> bool
 static Nickelony.Lsp.Protocol.WindowMessageParams.operator !=(Nickelony.Lsp.Protocol.WindowMessageParams left, Nickelony.Lsp.Protocol.WindowMessageParams right) -> bool
 static Nickelony.Lsp.Protocol.WindowMessageParams.operator ==(Nickelony.Lsp.Protocol.WindowMessageParams left, Nickelony.Lsp.Protocol.WindowMessageParams right) -> bool
 static Nickelony.Lsp.Protocol.WorkDoneProgressPayload.operator !=(Nickelony.Lsp.Protocol.WorkDoneProgressPayload? left, Nickelony.Lsp.Protocol.WorkDoneProgressPayload? right) -> bool
@@ -1845,6 +1867,8 @@ virtual Nickelony.Lsp.Protocol.WorkspaceChangePayload.PrintMembers(System.Text.S
 ~override Nickelony.Lsp.Protocol.TextEditPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.ToString() -> string
+~override Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.WillSaveTextDocumentParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.WindowMessageParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.WindowMessageParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.WorkspaceConfigurationItemPayload.Equals(object obj) -> bool

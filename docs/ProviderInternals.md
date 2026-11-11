@@ -78,7 +78,7 @@ Scheduling, Session
 Lifecycle, Watching/Changes
 Mirroring, Watching
 Pipeline
-Completion, Diagnostics, DocumentSymbols, Folding, Formatting, Hover, Navigation, Rename, SemanticTokens, SignatureHelp
+Completion, Diagnostics, DocumentSymbols, Folding, Formatting, Hover, Navigation, Rename, SemanticTokens, SignatureHelp, Synchronization
 CodeActions, WorkspaceSymbols
 (composition)
 ```
@@ -234,6 +234,15 @@ diagnostics or asks for a refresh itself.
 
 A timer that fires for a document the tracker has dropped, or after disposal, starts nothing. A fault of the
 start is logged and contained, because the timer callback is the top of its thread.
+
+## Saving a document
+
+`WillSaveProvider` sends the notification and the request of a save in progress through `DocumentRequestPipeline`, so the
+pipeline synchronizes the text that is about to be written and runs the capability gate first. The gate passes for a server
+that wants either message. One unit sends `textDocument/willSave` to a server that wants it and then
+`textDocument/willSaveWaitUntil` to a server that answers it, and a retry across a connection boundary sends both again to
+the new connection. A timeout of its own, `WillSaveWaitUntilTimeout` on the provider's clock, bounds the unit apart from the
+request timeout, because a save is waiting; the timeout does not count toward the restart threshold.
 
 ## Provider state
 

@@ -173,6 +173,7 @@ internal sealed class ProviderComposition
 		References = new ReferenceProvider(RequestPipeline, Context);
 		Rename = new RenameProvider(RequestPipeline, Context);
 		Formatting = new FormattingProvider(RequestPipeline);
+		WillSave = new WillSaveProvider(RequestPipeline, Context);
 		SignatureHelp = new SignatureHelpProvider(RequestPipeline);
 		DocumentSymbols = new DocumentSymbolProvider(RequestPipeline, Context);
 		FoldingRanges = new FoldingRangeProvider(RequestPipeline);
@@ -271,6 +272,8 @@ internal sealed class ProviderComposition
 	internal RenameProvider Rename { get; }
 
 	internal FormattingProvider Formatting { get; }
+
+	internal WillSaveProvider WillSave { get; }
 
 	internal SignatureHelpProvider SignatureHelp { get; }
 

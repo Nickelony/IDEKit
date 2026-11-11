@@ -131,22 +131,6 @@ between incremental delivery and batching.
 
 Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching.
 
-### CLIENT-18 - `willSave` and `willSaveWaitUntil` modeling
-**P3 · feature**
-
-`willSave` and `willSaveWaitUntil` are parsed away: the Provider sends no `willSave` notification and no
-`willSaveWaitUntil` request. Implement when a server actually depends on one of them; the gap is listed in the limitation
-list of `docs/ClientGuide.md`. The `save` and `openClose` options are modeled, and `IDocumentSynchronizationTarget.SaveDocument`
-carries the save to the Provider.
-
-Both need a host to say that a document is about to be written, and `willSaveWaitUntil` answers edits that the host applies
-first. Each arrives as a default member of `IDocumentSynchronizationTarget` or on a sibling interface, so an existing
-implementer compiles unchanged. The options that ask for them arrive as init-only members of `TextDocumentSyncCapability`
-and `NegotiatedServerCapabilities`.
-
-Done when a host that reports a document about to be written sends `willSave` and applies the edits that `willSaveWaitUntil`
-answers, each covered by a client test.
-
 ### CLIENT-25 - Semantic-token deltas and ranges
 **P2 · feature**
 

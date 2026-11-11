@@ -11,6 +11,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	private TimeSpan _requestTimeout = TimeSpan.FromSeconds(10);
 
 	private int _requestTimeoutRestartThreshold = 2;
+	private TimeSpan _willSaveWaitUntilTimeout = TimeSpan.FromMilliseconds(1500);
+
 	private int _hardStartupFailureThreshold = 3;
 	private int _maxServerRestarts = 3;
 
@@ -49,6 +51,32 @@ public sealed record LanguageServerFeatureProviderOptions
 			}
 
 			_requestTimeout = value;
+		}
+	}
+
+	/// <summary>The longest a save waits for the server's <c>textDocument/willSaveWaitUntil</c> answer; defaults to 1.5 seconds.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is not greater than zero, or exceeds <see cref="int.MaxValue"/> milliseconds.
+	/// </exception>
+	/// <remarks>
+	/// A save is waiting, so the bound is far shorter than <see cref="RequestTimeout"/>. A server that answers later has its edits dropped
+	/// and the host saves without them. The timeout does not count toward <see cref="RequestTimeoutRestartThreshold"/>.
+	/// </remarks>
+	public TimeSpan WillSaveWaitUntilTimeout
+	{
+		get => _willSaveWaitUntilTimeout;
+		init
+		{
+			if (value <= TimeSpan.Zero || value.TotalMilliseconds > int.MaxValue)
+			{
+				throw new ArgumentOutOfRangeException(
+					nameof(value),
+					value,
+					"The willSaveWaitUntil timeout must be greater than zero and at most Int32.MaxValue milliseconds."
+				);
+			}
+
+			_willSaveWaitUntilTimeout = value;
 		}
 	}
 

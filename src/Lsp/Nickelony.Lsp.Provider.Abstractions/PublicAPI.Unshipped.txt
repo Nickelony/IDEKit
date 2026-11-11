@@ -1,4 +1,8 @@
 #nullable enable
+Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
+Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind.AfterDelay = 2 -> Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
+Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind.FocusOut = 3 -> Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
+Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind.Manual = 1 -> Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerCapabilitiesSource
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerCapabilitiesSource.Capabilities.get -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerCapabilitiesSource.CapabilitiesChanged -> System.EventHandler?
@@ -6,6 +10,8 @@ Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.IsAvailable.get -> bool
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.WorkspaceFileWatchFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs!>?
+Nickelony.Lsp.Provider.Abstractions.IWillSaveTarget
+Nickelony.Lsp.Provider.Abstractions.IWillSaveTarget.WillSaveDocumentAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.Lsp.Provider.Abstractions.DocumentSaveKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.AddWorkspaceFolderAsync(string! directoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.RemoveWorkspaceFolderAsync(string! directoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

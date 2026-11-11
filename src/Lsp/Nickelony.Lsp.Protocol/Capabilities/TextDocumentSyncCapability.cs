@@ -32,4 +32,12 @@ public readonly record struct TextDocumentSyncCapability(TextDocumentSyncKind Ki
 	/// without the saved text, and the number form of <see cref="TextDocumentSyncKind.None"/> reads as <see langword="null"/>.
 	/// </remarks>
 	public SaveOptionsPayload? Save { get; init; }
+
+	/// <summary>Whether the server wants a <c>textDocument/willSave</c> notification before a document is saved.</summary>
+	public bool WillSave { get; init; }
+
+	/// <summary>
+	/// Whether the server answers a <c>textDocument/willSaveWaitUntil</c> request with the edits to apply before a document is saved.
+	/// </summary>
+	public bool WillSaveWaitUntil { get; init; }
 }

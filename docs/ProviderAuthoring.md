@@ -307,6 +307,12 @@ An open, a restart replay and a rename start their refresh at once. A change hol
 starts one request per feature, and the `didChange` notifications themselves never wait. The
 [debouncer](ProviderInternals.md#documentrefreshdebouncer) owns the rules.
 
+A host that saves calls `WillSaveDocumentAsync` of `IWillSaveTarget` before it writes the file. The call synchronizes the text
+that is about to be written, sends `textDocument/willSave` to a server that asked for it, and sends
+`textDocument/willSaveWaitUntil` to a server that answers it. It returns the server's edit as a `WorkspaceEdit` for the host to
+apply first. The wait is bounded by `LanguageServerFeatureProviderOptions.WillSaveWaitUntilTimeout`, and a late answer is
+dropped, so a stalled server delays a save by at most that bound.
+
 A host reports a written file with `SaveDocument`. The provider sends `textDocument/didSave` only when the server asked
 for it through the `save` option of `textDocumentSync`, with the tracked text when the option asks for the text, and
 only for a document the server holds open. The save changes no text, so it starts no refresh and does not move the
