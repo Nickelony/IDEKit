@@ -196,6 +196,41 @@ public sealed class ApplicationIconWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_ADamagedImageOfAWindowsSize_FailsTheExecutableAndTheIcoFileAndWritesTheOthers()
+	{
+		using var directory = new TemporaryDirectory("icons-all-");
+		string executable = directory.GetFilePath("PLAY.exe");
+
+		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
+
+		byte[] executableBefore = await File.ReadAllBytesAsync(executable, TestContext.CancellationToken);
+		var source = new IconImageSet([IconImage.FromPng(IcnsTestHelpers.Pattern(1024, 9)), new IconImage(width: 16, height: 16, bitsPerPixel: 32, data: new byte[] { 1, 2, 3, 4, 5 })]);
+
+		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(
+			new ApplicationIconRequest
+			{
+				Source = source,
+				ExecutablePath = executable,
+				IcoFilePath = directory.GetFilePath("app.ico"),
+				ThemeRootPath = directory.GetFilePath("staging"),
+				ThemeIconName = "tomb-editor",
+				ThemeOptions = new IconThemeOptions { Sizes = [32, 128] },
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreSequenceEqual(new[] { IconTargetKind.WindowsExecutable, IconTargetKind.WindowsIconFile, IconTargetKind.LinuxIconTheme }, result.Targets.Select(target => target.Kind).ToArray());
+		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[0].Outcome, result.Targets[0].Detail);
+		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[1].Outcome, result.Targets[1].Detail);
+		Assert.Contains("16 by 16 pixels", result.Targets[1].Detail!);
+		Assert.IsFalse(File.Exists(directory.GetFilePath("app.ico")));
+		Assert.AreSequenceEqual(executableBefore, await File.ReadAllBytesAsync(executable, TestContext.CancellationToken));
+		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome, result.Targets[2].Detail);
+		Assert.AreEqual(128, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 128), TestContext.CancellationToken)).Width);
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_AnExecutableWithNoResourceSection_ReportsNoResourceSection()
 	{
 		using var directory = new TemporaryDirectory("icons-all-");
