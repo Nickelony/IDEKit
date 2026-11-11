@@ -3,10 +3,11 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <summary>Describes which features the connected language server advertises, as one immutable snapshot.</summary>
 /// <remarks>
 /// <para>
-/// A flag is <see langword="false"/> before the first successful start, while the provider is not available, and after disposal, so a host reads
-/// the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/> instead of treating <see langword="false"/> as final.
-/// A feature the server does not advertise returns its documented fallback rather than failing, and the provider still sends a request
-/// when its flag is <see langword="false"/>, so a flag gates presentation, not the request.
+/// A flag is <see langword="false"/> before the first successful start, while the provider is not available, and after disposal,
+/// so a host reads the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/> instead of treating
+/// <see langword="false"/> as final. A feature the server does not advertise returns its documented fallback rather than failing. The provider sends
+/// no request for a feature whose flag is <see langword="false"/>, except hover, definition, completion and signature help, which it sends anyway,
+/// so for those a flag gates presentation, not the request.
 /// </para>
 /// <para>
 /// The snapshot carries a flag for each feature a host can offer or hide. The trigger characters
