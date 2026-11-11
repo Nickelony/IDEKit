@@ -60,6 +60,9 @@ public sealed record QuickPickItem
 	/// <summary>Whether the item can become active and be accepted; defaults to <see langword="true"/>.</summary>
 	public bool IsEnabled { get; init; } = true;
 
+	/// <summary>Whether the list draws the label struck through, as it does for a deprecated symbol; defaults to <see langword="false"/>.</summary>
+	public bool IsDeprecated { get; init; }
+
 	/// <summary>The characters of the label that the query matched, which the list draws bold; empty for none.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>

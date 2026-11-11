@@ -140,6 +140,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 				{
 					Description = description,
 					IconKey = symbol.Kind.ToIconKey(),
+					IsDeprecated = symbol.IsDeprecated,
 					Tag = entry,
 				}
 			);

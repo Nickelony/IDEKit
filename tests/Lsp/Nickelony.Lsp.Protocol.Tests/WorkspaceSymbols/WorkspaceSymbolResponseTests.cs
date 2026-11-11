@@ -10,6 +10,23 @@ namespace Nickelony.Lsp.Protocol.Tests;
 public sealed class WorkspaceSymbolResponseTests
 {
 	[TestMethod]
+	public void Deserialize_ReadsTheTagsAndTheDeprecatedFlagOfASymbol()
+	{
+		WorkspaceSymbolResponse response = WireJsonTestHelpers.Deserialize<WorkspaceSymbolResponse>(
+			"""
+			[
+			  { "name": "old", "kind": 6, "tags": [1], "location": { "uri": "file:///c%3A/ws/a.cs", "range": { "start": { "line": 1, "character": 2 }, "end": { "line": 1, "character": 5 } } } },
+			  { "name": "older", "kind": 6, "deprecated": true, "location": { "uri": "file:///c%3A/ws/a.cs", "range": { "start": { "line": 2, "character": 2 }, "end": { "line": 2, "character": 7 } } } }
+			]
+			"""
+		);
+
+		Assert.AreEqual(SymbolTag.Deprecated, Assert.ContainsSingle(response.Symbols[0].Tags!));
+		Assert.IsNull(response.Symbols[0].Deprecated);
+		Assert.IsTrue(response.Symbols[1].Deprecated);
+	}
+
+	[TestMethod]
 	public void Deserialize_SymbolInformationShape_MapsNameKindContainerAndLocation()
 	{
 		WorkspaceSymbolResponse response = WireJsonTestHelpers.Deserialize<WorkspaceSymbolResponse>(

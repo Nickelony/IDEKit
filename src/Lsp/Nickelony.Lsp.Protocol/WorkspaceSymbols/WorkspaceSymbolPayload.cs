@@ -31,6 +31,11 @@ public sealed record WorkspaceSymbolPayload
 	[JsonConverter(typeof(TolerantCollectionJsonConverter<SymbolTag>))]
 	public IReadOnlyList<SymbolTag>? Tags { get; init; }
 
+	/// <summary>Whether the symbol is deprecated, when the server sent the <c>SymbolInformation</c> flag that <see cref="Tags"/> replaced.</summary>
+	[JsonPropertyName("deprecated")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public bool? Deprecated { get; init; }
+
 	/// <summary>The name of the symbol that contains this one, or <see langword="null"/> when the server named none.</summary>
 	[JsonPropertyName("containerName")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

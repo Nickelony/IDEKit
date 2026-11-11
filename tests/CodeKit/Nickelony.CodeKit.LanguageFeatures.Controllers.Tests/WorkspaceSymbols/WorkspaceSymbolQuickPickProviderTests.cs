@@ -70,6 +70,23 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	private static string[] Labels(IReadOnlyList<QuickPickItem> items) => [.. items.Select(item => item.Label)];
 
 	[TestMethod]
+	public async Task GetItemsAsync_ADeprecatedSymbolListsAnItemThatDrawsItsLabelStruckThrough()
+	{
+		WorkspaceSymbol old = Symbol(name: "SpawnOld", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 8);
+		WorkspaceSymbol current = Symbol(name: "SpawnEnemy", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 6);
+
+		var server = new RecordingWorkspaceSymbolProvider(
+			new WorkspaceSymbol(old.Name, old.Kind, old.Location) { IsDeprecated = true },
+			current
+		);
+
+		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([server]), "Spawn", TestContext.CancellationToken);
+
+		Assert.IsTrue(items.Single(item => item.Label == "SpawnOld").IsDeprecated);
+		Assert.IsFalse(items.Single(item => item.Label == "SpawnEnemy").IsDeprecated);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_WithABlankQuery_SendsNoRequestAndListsNothing()
 	{
 		var server = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, InRoot("util.lua")));

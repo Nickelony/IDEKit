@@ -37,6 +37,13 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseTheDeprecatedTagOfWorkspaceSymbols()
+	{
+		JsonElement symbol = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("workspace").GetProperty("symbol");
+		Assert.AreEqual(1, symbol.GetProperty("tagSupport").GetProperty("valueSet")[0].GetInt32());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheCallAndTypeHierarchyWithoutDynamicRegistration()
 	{
 		JsonElement textDocument = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument");

@@ -15,6 +15,15 @@ public sealed class WorkspaceSymbolTests
 	);
 
 	[TestMethod]
+	public void IsDeprecated_DefaultsToFalse_AndTheInitializerSetsIt()
+	{
+		var location = new WorkspaceSymbolLocation(TestDocumentUris.Of("a.cs"), null);
+
+		Assert.IsFalse(new WorkspaceSymbol("a", DocumentSymbolKind.Method, location).IsDeprecated);
+		Assert.IsTrue(new WorkspaceSymbol("a", DocumentSymbolKind.Method, location) { IsDeprecated = true }.IsDeprecated);
+	}
+
+	[TestMethod]
 	public void Constructor_StoresTheNameTheKindAndTheLocation()
 	{
 		var symbol = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, s_location);

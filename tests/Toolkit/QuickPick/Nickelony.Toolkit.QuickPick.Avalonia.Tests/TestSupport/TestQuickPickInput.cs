@@ -116,6 +116,22 @@ internal static class TestQuickPickInput
 		];
 	}
 
+	/// <summary>Gives the texts of the text blocks that a row draws struck through, in order.</summary>
+	public static IReadOnlyList<string> StruckThroughTextsOf(Control container)
+	{
+		return
+		[
+			.. TestHost
+				.FindVisualDescendants<TextBlock>(container)
+				.Where(textBlock => textBlock.TextDecorations is { Count: > 0 })
+				.Select(textBlock =>
+					textBlock.Inlines is { Count: > 0 } inlines
+						? string.Concat(inlines.OfType<Run>().Select(run => run.Text))
+						: textBlock.Text ?? string.Empty
+				),
+		];
+	}
+
 	/// <summary>Gives the images that a row draws.</summary>
 	public static IReadOnlyList<IImage?> ImagesOf(Control container) =>
 		[.. TestHost.FindVisualDescendants<Image>(container).Select(image => image.Source)];

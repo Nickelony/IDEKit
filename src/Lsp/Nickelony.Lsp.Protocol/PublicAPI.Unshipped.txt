@@ -2501,3 +2501,5 @@ static Nickelony.Lsp.Protocol.HierarchyItemPayload.operator !=(Nickelony.Lsp.Pro
 static Nickelony.Lsp.Protocol.HierarchyItemPayload.operator ==(Nickelony.Lsp.Protocol.HierarchyItemPayload? left, Nickelony.Lsp.Protocol.HierarchyItemPayload? right) -> bool
 ~override Nickelony.Lsp.Protocol.HierarchyItemParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.HierarchyItemParams.ToString() -> string
+Nickelony.Lsp.Protocol.WorkspaceSymbolPayload.Deprecated.get -> bool?
+Nickelony.Lsp.Protocol.WorkspaceSymbolPayload.Deprecated.init -> void

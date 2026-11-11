@@ -3,6 +3,7 @@ using Nickelony.Toolkit.FuzzyMatching;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Media;
 using IconImage = Avalonia.Media.IImage;
 using RowElement = Avalonia.Controls.Control;
 #else
@@ -26,8 +27,9 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// Writes the default visual tree of one quick-pick row: a separator, or an item with its icon, label, description, detail and trailing text.
 /// </summary>
 /// <remarks>
-/// The label and the description draw the characters of their highlight ranges bold. The description, the detail, the trailing text and a separator
-/// are drawn at reduced opacity, and a disabled item is dimmed as a whole, so the colors of the row follow its foreground.
+/// The label and the description draw the characters of their highlight ranges bold. The label of a deprecated
+/// item is struck through. The description, the detail, the trailing text and a separator are drawn at reduced opacity, and a disabled item is dimmed
+/// as a whole, so the colors of the row follow its foreground.
 /// </remarks>
 internal static class QuickPickRowEmitter
 {
@@ -116,7 +118,12 @@ internal static class QuickPickRowEmitter
 		var column = new StackPanel { VerticalAlignment = VerticalAlignment.Center, ClipToBounds = true };
 		var line = new StackPanel { Orientation = Orientation.Horizontal };
 
-		line.Children.Add(EmitHighlighted(item.Label, item.LabelHighlights, opacity: 1.0));
+		TextBlock label = EmitHighlighted(item.Label, item.LabelHighlights, opacity: 1.0);
+
+		if (item.IsDeprecated)
+			label.TextDecorations = TextDecorations.Strikethrough;
+
+		line.Children.Add(label);
 
 		if (!string.IsNullOrEmpty(item.Description))
 		{

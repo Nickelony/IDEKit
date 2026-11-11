@@ -108,5 +108,16 @@ public sealed class LanguageServerFeatureProviderCapturedWorkspaceSymbolTests
 		Assert.AreEqual(new TextPositionRange(new TextPosition(8, 34), new TextPosition(8, 42)), symbols[2].Location.Range);
 	}
 
+	[TestMethod]
+	public async Task Roslyn_AnswerWithTheTagsOfAnObsoleteMethod_MarksOnlyThatSymbolDeprecated()
+	{
+		// The capture predates the tag support of the client, so the tags member that the server adds for SpawnOld is the one change to the answer.
+		string tagged = RoslynAnswer.Replace("\"name\":\"SpawnOld\",", "\"name\":\"SpawnOld\",\"tags\":[1],", StringComparison.Ordinal);
+
+		IReadOnlyList<WorkspaceSymbol> symbols = await ListAsync(tagged);
+
+		Assert.AreSequenceEqual([false, false, true, false], [.. symbols.Select(symbol => symbol.IsDeprecated)]);
+	}
+
 	public TestContext TestContext { get; set; } = null!;
 }

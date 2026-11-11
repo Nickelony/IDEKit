@@ -231,6 +231,22 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
+	public void Rows_DrawTheLabelOfADeprecatedItemStruckThrough_AndNoOtherText()
+	{
+		var provider = new ScriptedQuickPickProvider();
+
+		provider.Items.Add(new QuickPickItem("old", "SpawnOld") { Description = "in Program", IsDeprecated = true });
+		provider.Items.Add(new QuickPickItem("new", "SpawnEnemy") { Description = "in Program" });
+
+		using var host = new QuickPickPresenterTestHost(provider);
+
+		host.Open();
+
+		Assert.AreSequenceEqual(["SpawnOld"], TestQuickPickInput.StruckThroughTextsOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+		Assert.IsEmpty(TestQuickPickInput.StruckThroughTextsOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 1)));
+	}
+
+	[TestMethod]
 	public void Rows_DrawTheSeparatorOfAGroupWithItsCount()
 	{
 		var group = new QuickPickGroup("function", "Functions", showsCount: true);

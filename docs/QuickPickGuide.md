@@ -581,6 +581,9 @@ callback of the files mode, whose doc names the threads it runs on.
   older one.
 - **The rows.** A row shows the name of the symbol, and as the description the name of the symbol that contains it and
   the path of its document below its workspace root, joined by `ContainerSeparator`, and the kind as the icon key.
+- **A deprecated symbol** lists an item whose `IsDeprecated` flag is set, and both windows draw its label struck
+  through. The language-server provider advertises the deprecated tag, and reads it, or the `deprecated` flag of an older
+  server, into `WorkspaceSymbol.IsDeprecated`.
 - **`WorkspaceSymbolQuickPickOptions.RootPaths` names the roots**, and a document outside them shows its own path.
 - **`WorkspaceSymbolQuickPickOptions.DocumentIdentity` decides which results name one document**, and which roots hold
   a document. A host gives it the `DocumentIdentityPolicy` of its provider and store, so a case-sensitive volume keeps

@@ -456,6 +456,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   callback instead.
 - A `WorkspaceSymbol` is flat. It names the symbol that contains it in `ContainerName` and carries no children, and
   it classifies itself with `DocumentSymbolKind`, the one symbol vocabulary of the library.
+- `WorkspaceSymbol.IsDeprecated` is set for a symbol that the server tags as deprecated, and a host draws it struck
+  through, as the quick pick does.
 - `WorkspaceSymbolLocation.Range` is `null` while the provider has not computed it, as when a language server lists
   symbols without ranges. A host that opens such a symbol asks `IWorkspaceSymbolResolver` for the range first.
 - The resolver returns a symbol unchanged when it already has a range, when another provider listed it, and when an

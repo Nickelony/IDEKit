@@ -211,3 +211,5 @@ static Nickelony.Toolkit.QuickPick.HighlightSplitter.Split(string! text, System.
 Nickelony.Toolkit.QuickPick.QuickPickRow.AccessibleName.get -> string!
 Nickelony.Toolkit.QuickPick.QuickPickController.RequestRefresh() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.AcceptAsync(bool opensToSide) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Toolkit.QuickPick.QuickPickItem.IsDeprecated.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickItem.IsDeprecated.init -> void

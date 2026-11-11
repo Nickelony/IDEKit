@@ -98,6 +98,8 @@ public static class LanguageServerClientCapabilitiesBuilder
 				["dynamicRegistration"] = false,
 				["symbolKind"] = new JsonObject { ["valueSet"] = SupportedSymbolKinds() },
 				["resolveSupport"] = new JsonObject { ["properties"] = new JsonArray("location.range") },
+				// The quick pick draws a deprecated symbol struck through, so a server sends the tag instead of leaving it out.
+				["tagSupport"] = new JsonObject { ["valueSet"] = new JsonArray((int)SymbolTag.Deprecated) },
 			},
 		};
 

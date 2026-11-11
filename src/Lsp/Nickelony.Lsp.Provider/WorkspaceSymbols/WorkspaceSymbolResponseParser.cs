@@ -97,6 +97,8 @@ internal static class WorkspaceSymbolResponseParser
 		return new WorkspaceSymbol(payload.Name, kind, new WorkspaceSymbolLocation(documentUri, range))
 		{
 			ContainerName = payload.ContainerName,
+			// A server that predates the tags sends the deprecated flag of SymbolInformation instead.
+			IsDeprecated = payload.Tags?.Contains(SymbolTag.Deprecated) == true || payload.Deprecated == true,
 			Data = new WorkspaceSymbolOffer(payload, owner, connectionGeneration),
 		};
 	}

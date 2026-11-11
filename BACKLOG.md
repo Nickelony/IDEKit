@@ -709,18 +709,6 @@ which lists them before the final answer, through a sibling interface of `IWorks
 Done when a test starts `@` on the symbol that contains the caret, a fake server streams partial results that list before the final answer,
 and a live drive of both sample heads shows both.
 
-### INTEL-33 - Tags and the deprecated flag of workspace symbols
-**P3 · feature**
-
-The client capability for `workspace/symbol` advertises no `tagSupport`, `WorkspaceSymbolPayload` parses `Tags` but nothing maps them and it
-has no `deprecated` member, `WorkspaceSymbol` carries no tags, and the quick pick draws no deprecated symbol struck through, as VS Code
-does. Advertise `tagSupport` with `SymbolTag.Deprecated`, add the `deprecated` flag of `SymbolInformation` to the payload, read both into
-an init-only `bool IsDeprecated` of `WorkspaceSymbol`, and strike the label through in both quick-pick windows through an init-only flag
-of `QuickPickItem`. Additive.
-
-Done when a test lists a deprecated symbol from a captured Roslyn answer for a method that carries `[Obsolete]`, the item carries the flag,
-and the window of each binding draws the label struck through.
-
 ### INTEL-35 - Workspace symbols while a server loads its projects
 **P3 · feature**
 

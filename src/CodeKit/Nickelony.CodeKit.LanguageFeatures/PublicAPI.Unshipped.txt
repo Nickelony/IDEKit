@@ -1051,3 +1051,5 @@ static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.operator !=(Ni
 static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall.operator ==(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyCall? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? right) -> bool
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.IsDeprecated.get -> bool
+Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.IsDeprecated.init -> void
