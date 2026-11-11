@@ -5,22 +5,28 @@ public sealed class FoldersChangedEventArgs : EventArgs
 {
 	/// <summary>Creates the payload.</summary>
 	/// <param name="folderPaths">The folders whose content changed.</param>
-	/// <param name="changedPaths">The items that were created, moved or deleted, which the watcher of the tree can expect to hear about.</param>
+	/// <param name="createdPaths">The items that appeared, which the watcher of the tree can expect to hear about as created.</param>
+	/// <param name="deletedPaths">The items that disappeared, which the watcher of the tree can expect to hear about as deleted.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="folderPaths"/> or <paramref name="changedPaths"/> is <see langword="null"/>.
+	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/> is <see langword="null"/>.
 	/// </exception>
-	public FoldersChangedEventArgs(IReadOnlyList<string> folderPaths, IReadOnlyList<string> changedPaths)
+	public FoldersChangedEventArgs(IReadOnlyList<string> folderPaths, IReadOnlyList<string> createdPaths, IReadOnlyList<string> deletedPaths)
 	{
 		ArgumentNullException.ThrowIfNull(folderPaths);
-		ArgumentNullException.ThrowIfNull(changedPaths);
+		ArgumentNullException.ThrowIfNull(createdPaths);
+		ArgumentNullException.ThrowIfNull(deletedPaths);
 
 		FolderPaths = folderPaths;
-		ChangedPaths = changedPaths;
+		CreatedPaths = createdPaths;
+		DeletedPaths = deletedPaths;
 	}
 
 	/// <summary>The folders whose content changed.</summary>
 	public IReadOnlyList<string> FolderPaths { get; }
 
-	/// <summary>The items that were created, moved or deleted.</summary>
-	public IReadOnlyList<string> ChangedPaths { get; }
+	/// <summary>The items that were created, or that a move or a copy brought to a new path.</summary>
+	public IReadOnlyList<string> CreatedPaths { get; }
+
+	/// <summary>The items that were deleted, or that a move took from their path.</summary>
+	public IReadOnlyList<string> DeletedPaths { get; }
 }

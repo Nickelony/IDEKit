@@ -141,7 +141,32 @@ public sealed class FileOperationService
 		if (result.CompletedSteps.Count == 0)
 			return;
 
-		string[] changed = [.. result.CompletedSteps.SelectMany(step => step.SourcePath is null ? [step.Path] : new[] { step.Path, step.SourcePath })];
-		FoldersChanged?.Invoke(this, new FoldersChangedEventArgs(result.ChangedFolders, changed));
+		List<string> created = [];
+		List<string> deleted = [];
+
+		foreach (FileOperationStep step in result.CompletedSteps)
+		{
+			switch (step.Kind)
+			{
+				case FileOperationKind.Delete:
+					deleted.Add(step.Path);
+					break;
+
+				case FileOperationKind.Move:
+					created.Add(step.Path);
+
+					if (step.SourcePath is not null)
+						deleted.Add(step.SourcePath);
+
+					break;
+
+				default:
+					// A copy leaves its source in place, so it expects no deletion.
+					created.Add(step.Path);
+					break;
+			}
+		}
+
+		FoldersChanged?.Invoke(this, new FoldersChangedEventArgs(result.ChangedFolders, created, deleted));
 	}
 }

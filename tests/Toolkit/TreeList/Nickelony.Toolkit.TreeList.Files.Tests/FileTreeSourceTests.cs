@@ -149,7 +149,7 @@ public sealed class FileTreeSourceTests
 		List<ItemsChangedEventArgs<string>> changes = [];
 		source.ItemsChanged += (_, e) => changes.Add(e);
 
-		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [_tree.PathOf("a/b/c.txt")]);
+		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [_tree.PathOf("a/b/c.txt")], []);
 
 		CollectionAssert.AreEquivalent(
 			new[] { _tree.PathOf("a/b"), _tree.PathOf("a") },
@@ -166,7 +166,7 @@ public sealed class FileTreeSourceTests
 		List<ItemsChangedEventArgs<string>> changes = [];
 		source.ItemsChanged += (_, e) => changes.Add(e);
 
-		source.NotifyFoldersChanged([_tree.PathOf("a/b")], []);
+		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [], []);
 
 		Assert.HasCount(1, changes);
 		Assert.AreEqual(_tree.PathOf("a/b"), changes[0].Key);
@@ -179,7 +179,7 @@ public sealed class FileTreeSourceTests
 		int raised = 0;
 		source.ItemsChanged += (_, _) => raised++;
 
-		source.NotifyFoldersChanged([TestPaths.SecondaryRoot], []);
+		source.NotifyFoldersChanged([TestPaths.SecondaryRoot], [], []);
 
 		Assert.AreEqual(0, raised);
 	}
@@ -212,7 +212,7 @@ public sealed class FileTreeSourceTests
 	{
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
 		int raised = 0;
-		source.NotifyFoldersChanged([], [_tree.PathOf("a/new.txt")]);
+		source.NotifyFoldersChanged([], [_tree.PathOf("a/new.txt")], []);
 		source.ItemsChanged += (_, _) => raised++;
 		FileChangeBatch batch = new([new FileChange(_tree.PathOf("a/new.txt"), FileChangeKind.Created)]);
 
@@ -220,9 +220,57 @@ public sealed class FileTreeSourceTests
 		Assert.AreEqual(0, raised);
 
 		_clock.Advance(TimeSpan.FromSeconds(2));
+		source.NotifyFoldersChanged([], [_tree.PathOf("a/new.txt")], []);
+		_clock.Advance(TimeSpan.FromSeconds(2));
 		await source.HandleBatchAsync(batch, CancellationToken.None);
 
 		Assert.AreEqual(1, raised);
+	}
+
+	[TestMethod]
+	public async Task HandleBatchAsync_ReloadsAnOutsideChangeInsideTheWindowOfTheTreesOwnChange()
+	{
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+
+		List<string> reloaded = [];
+		string file = _tree.PathOf("sub/f.txt");
+
+		source.NotifyFoldersChanged([_tree.PathOf("sub")], [file], []);
+		source.ItemsChanged += (_, e) => reloaded.Add(e.Key);
+
+		// The creation the tree made is the echo; the deletion that follows inside the window is someone else's, and so is a second creation.
+		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(file, FileChangeKind.Created)]), CancellationToken.None);
+		Assert.IsEmpty(reloaded);
+
+		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(file, FileChangeKind.Deleted)]), CancellationToken.None);
+		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(file, FileChangeKind.Created)]), CancellationToken.None);
+
+		CollectionAssert.AreEqual(new[] { _tree.PathOf("sub"), _tree.PathOf("sub") }, reloaded);
+	}
+
+	[TestMethod]
+	public async Task HandleBatchAsync_ExpectsTheDeletionOfAMovedSourceButNotOfACopiedOne()
+	{
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+		FileOperationService service = new(_tree, FileNamePolicy.Windows);
+		using IDisposable follow = source.Follow(service);
+
+		string moved = _tree.AddFile("src/moved.txt");
+		string copied = _tree.AddFile("src/copied.txt");
+		string target = _tree.AddFolder("dst");
+
+		_ = await service.TransferAsync(sourcePaths: [moved], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		_ = await service.TransferAsync(sourcePaths: [copied], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+
+		List<string> reloaded = [];
+		source.ItemsChanged += (_, e) => reloaded.Add(e.Key);
+
+		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(moved, FileChangeKind.Deleted)]), CancellationToken.None);
+		Assert.IsEmpty(reloaded);
+
+		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(copied, FileChangeKind.Deleted)]), CancellationToken.None);
+
+		CollectionAssert.AreEqual(new[] { _tree.PathOf("src") }, reloaded);
 	}
 
 	[TestMethod]

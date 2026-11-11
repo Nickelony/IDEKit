@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </para>
 /// <para>
 /// The source reports a change to its tree in two ways. <see cref="NotifyFoldersChanged"/> tells it about the work
-/// of the tree itself, which it remembers for a moment so the watcher's echo of the same change reloads nothing. The watcher started
+/// of the tree itself, which it remembers for a moment so the watcher's echo of the same change, heard once, reloads nothing. The watcher started
 /// by <see cref="StartWatching"/> reports every other change, and the source reloads the folders that changed; a reload keeps the expand state,
 /// the selection and the focus of the items that survive. With compact folders on, a change also reloads the folders above it, because a new sibling
 /// splits a compact row.
@@ -164,16 +164,18 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	/// Tells the source that the tree's own operation changed folders, so it reloads them and expects the echo of the change from the watcher.
 	/// </summary>
 	/// <param name="folderPaths">The folders whose content changed.</param>
-	/// <param name="changedPaths">The items that were created, moved or deleted.</param>
+	/// <param name="createdPaths">The items that appeared, of which the watcher reports one creation each.</param>
+	/// <param name="deletedPaths">The items that disappeared, of which the watcher reports one deletion each.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="folderPaths"/> or <paramref name="changedPaths"/> is <see langword="null"/>.
+	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/> is <see langword="null"/>.
 	/// </exception>
-	public void NotifyFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> changedPaths)
+	public void NotifyFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> createdPaths, IEnumerable<string> deletedPaths)
 	{
 		ArgumentNullException.ThrowIfNull(folderPaths);
-		ArgumentNullException.ThrowIfNull(changedPaths);
+		ArgumentNullException.ThrowIfNull(createdPaths);
+		ArgumentNullException.ThrowIfNull(deletedPaths);
 
-		_echo.Expect(changedPaths);
+		_echo.Expect(createdPaths, deletedPaths);
 		InvalidateFolders(folderPaths);
 	}
 
@@ -185,7 +187,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	{
 		ArgumentNullException.ThrowIfNull(service);
 
-		void Forward(object? sender, FoldersChangedEventArgs e) => NotifyFoldersChanged(e.FolderPaths, e.ChangedPaths);
+		void Forward(object? sender, FoldersChangedEventArgs e) => NotifyFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
 
 		service.FoldersChanged += Forward;
 		return new Subscription(() => service.FoldersChanged -= Forward);
@@ -215,7 +217,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		foreach (FileChange change in batch.Entries)
 		{
-			if (change.Kind == FileChangeKind.Changed || _echo.IsExpected(change.FilePath))
+			if (change.Kind == FileChangeKind.Changed || _echo.TryConsume(change.FilePath, change.Kind))
 				continue;
 
 			if (Path.GetDirectoryName(change.FilePath) is { } parent)

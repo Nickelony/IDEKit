@@ -25,7 +25,8 @@ public sealed class FileOperationServiceTests
 		CollectionAssert.AreEqual(new[] { "a", "a/b", "a/b/c.txt" }, _tree.Paths().ToArray());
 
 		Assert.HasCount(1, _changes);
-		Assert.IsTrue(_changes[0].ChangedPaths.Contains(_tree.PathOf("a/b/c.txt")));
+		Assert.IsTrue(_changes[0].CreatedPaths.Contains(_tree.PathOf("a/b/c.txt")));
+		Assert.IsEmpty(_changes[0].DeletedPaths);
 	}
 
 	[TestMethod]

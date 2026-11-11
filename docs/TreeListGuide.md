@@ -131,8 +131,9 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, and a new sibling
   splits the row on the next reload.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
-  tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, so the
-  watcher's report of the same change reloads nothing.
+  tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
+  creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
+  same path does.
 - **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file, both
   slashes separate on every system, a trailing slash makes the last segment a folder, and a leading slash, a segment
   of dots and a segment that is a file in the middle are refused. A name is never trimmed.

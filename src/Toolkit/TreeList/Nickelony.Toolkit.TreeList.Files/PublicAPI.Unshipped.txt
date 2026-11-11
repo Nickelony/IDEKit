@@ -145,7 +145,7 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSource.GetRoots() -> System.Collections
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.HasChildren(Nickelony.Toolkit.TreeList.Files.FileTreeItem! item) -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.ItemsChanged -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<string!>!>?
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<string!>!
-Nickelony.Toolkit.TreeList.Files.FileTreeSource.NotifyFoldersChanged(System.Collections.Generic.IEnumerable<string!>! folderPaths, System.Collections.Generic.IEnumerable<string!>! changedPaths) -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeSource.NotifyFoldersChanged(System.Collections.Generic.IEnumerable<string!>! folderPaths, System.Collections.Generic.IEnumerable<string!>! createdPaths, System.Collections.Generic.IEnumerable<string!>! deletedPaths) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.Refresh(string? folderPath = null) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootFolderPath.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootItem.get -> Nickelony.Toolkit.TreeList.Files.FileTreeItem!
@@ -168,9 +168,10 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.PathFilter.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ShowRoot.get -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ShowRoot.init -> void
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs
-Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.ChangedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.CreatedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.DeletedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.FolderPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.FoldersChangedEventArgs(System.Collections.Generic.IReadOnlyList<string!>! folderPaths, System.Collections.Generic.IReadOnlyList<string!>! changedPaths) -> void
+Nickelony.Toolkit.TreeList.Files.FoldersChangedEventArgs.FoldersChangedEventArgs(System.Collections.Generic.IReadOnlyList<string!>! folderPaths, System.Collections.Generic.IReadOnlyList<string!>! createdPaths, System.Collections.Generic.IReadOnlyList<string!>! deletedPaths) -> void
 Nickelony.Toolkit.TreeList.Files.IFileConflictResolver
 Nickelony.Toolkit.TreeList.Files.IFileConflictResolver.ResolveAsync(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileConflict!>! conflicts, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileConflictPolicy>!>!
 Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant
