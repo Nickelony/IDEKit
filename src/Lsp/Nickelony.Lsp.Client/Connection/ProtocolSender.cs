@@ -25,6 +25,9 @@ internal sealed class ProtocolSender
 	// The LSP error code of a request that the server canceled.
 	private const int RequestCancelledErrorCode = -32800;
 
+	// The JSON-RPC error code of a request for a method that the server does not know.
+	private const int MethodNotFoundErrorCode = -32601;
+
 	private readonly ConnectionState _connectionState;
 	private readonly SettingsSnapshotCache _settingsCache;
 	private readonly BackgroundTaskObserver _backgroundTaskObserver;
@@ -123,6 +126,11 @@ internal sealed class ProtocolSender
 		catch (RemoteInvocationException exception)
 		{
 			throw CreateRejection(session, method, errorCode: exception.ErrorCode, message: exception.Message, innerException: exception);
+		}
+		catch (RemoteMethodNotFoundException exception)
+		{
+			// StreamJsonRpc reports the MethodNotFound answer with a type of its own, which is no RemoteInvocationException.
+			throw CreateRejection(session, method, errorCode: MethodNotFoundErrorCode, message: exception.Message, innerException: exception);
 		}
 		catch (Exception exception)
 		{

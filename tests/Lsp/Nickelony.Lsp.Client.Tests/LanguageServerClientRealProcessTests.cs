@@ -163,6 +163,45 @@ public sealed class LanguageServerClientRealProcessTests
 
 	[TestMethod]
 	[Timeout(180000, CooperativeCancellation = true)]
+	public async Task SendRequestAsync_ForARequestTheServerDoesNotKnow_ThrowsARejectionThatCarriesMethodNotFound()
+	{
+		var client = new LanguageServerClient(
+			workspaceRootDirectoryPaths: [Path.GetTempPath()],
+
+			transport: new StdioLanguageServerTransport(
+				GetDotnetExecutableName(),
+				new StdioLanguageServerTransportOptions { ServerArguments = [GetFakeServerAssemblyPath(), "--capabilities", """{"textDocumentSync":2}"""] }
+			),
+
+			options: LanguageServerClientOptions.Default with { InitializeRequestTimeout = TimeSpan.FromSeconds(30), ShutdownRequestTimeout = TimeSpan.FromSeconds(10) }
+		);
+
+		try
+		{
+			LanguageServerStartupResult startResult = await client
+				.EnsureStartedAsync(CancellationToken.None)
+				.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
+				.ConfigureAwait(false);
+
+			Assert.IsTrue(startResult.Succeeded);
+
+			LanguageServerRequestRejectedException rejection = await Assert
+				.ThrowsExactlyAsync<LanguageServerRequestRejectedException>(() =>
+					client.SendRequestAsync<JsonElement>("example/unknown", new { }, CancellationToken.None)
+				)
+				.ConfigureAwait(false);
+
+			Assert.AreEqual(-32601, rejection.ErrorCode);
+			Assert.IsTrue(client.IsReady);
+		}
+		finally
+		{
+			await client.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30), TestContext.CancellationToken).ConfigureAwait(false);
+		}
+	}
+
+	[TestMethod]
+	[Timeout(180000, CooperativeCancellation = true)]
 	public async Task EnsureStartedAsync_WhenTheServerExitsBeforeTheHandshake_ReturnsAFailedResultThatNamesTheExitCodeAndKeepsTheStandardErrorContext()
 	{
 		string fakeServerAssemblyPath = GetFakeServerAssemblyPath();
