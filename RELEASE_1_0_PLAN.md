@@ -278,7 +278,11 @@ binding surface and a sample.
   `Nickelony.CodeKit.Editor`; a `FindBar` and a `FindMatchRenderer` in each binding over one shared body; the
   samples show the bar in place of the find window, and a drive of both heads showed the highlights, the
   counter, replace and the selection scope).
-- [ ] **5.2 (WS-50)** Find in files.
+- [x] **5.2 (WS-50)** Find in files. Status: `04ed77a65` (`Nickelony.Toolkit.FileSearch`, a new leaf over
+  `FileEnumeration` and `TextFiles`: `FileSearchOperations.SearchAsync` streams the matches with progress, a cap
+  and cancellation, and `PlanReplacement` plans the edits; the samples list the matches grouped by file and replace
+  through the document store, and a drive of both heads showed the grouped list, a click opening the file at the
+  match, and the confirmed replacement in two open tabs; the file no tab shows is covered by a test).
 - [x] **5.3 (EDITOR-133, EDITOR-134)** The overview ruler and the minimap. Status: `e2b2c41e4`
   (`OverviewRuler` in each binding over one shared body, `OverviewRulerOperations` and `MinimapSurface` in
   `Nickelony.CodeKit.Editor`, and `TextMateHighlightingSession` as the color source of the minimap; the samples
