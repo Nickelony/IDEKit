@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.Lsp.Provider;
 
 namespace Nickelony.Samples;
 
@@ -10,11 +11,18 @@ namespace Nickelony.Samples;
 /// The path of the Roslyn language server executable, or <see langword="null"/> to leave the C# and Visual Basic files without language features.
 /// </param>
 /// <param name="StartsAgentBridge">Whether the agent bridge starts with the window.</param>
-internal sealed record SampleServerOptions(string? LuaServerPath, string? RoslynServerPath, bool StartsAgentBridge = false)
+/// <param name="ServerTrace">The trace level the language servers start with, whose messages the Output tab shows.</param>
+internal sealed record SampleServerOptions(
+	string? LuaServerPath,
+	string? RoslynServerPath,
+	bool StartsAgentBridge = false,
+	ServerTraceMode ServerTrace = ServerTraceMode.Off
+)
 {
 	internal const string LuaVariable = "NICKELONY_SAMPLE_LUA_SERVER";
 	internal const string RoslynVariable = "NICKELONY_SAMPLE_ROSLYN_SERVER";
 	internal const string AgentBridgeVariable = "NICKELONY_SAMPLE_AGENT_BRIDGE";
+	internal const string ServerTraceVariable = "NICKELONY_SAMPLE_SERVER_TRACE";
 
 	// The Lua integration tests read their archive from this variable, so one setting serves both.
 	internal const string LuaArchiveVariable = "NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE";
@@ -26,8 +34,21 @@ internal sealed record SampleServerOptions(string? LuaServerPath, string? Roslyn
 	internal static SampleServerOptions Default { get; } = new(null, null);
 
 	/// <summary>Reads the options from the environment, treating an unset or blank variable as no server.</summary>
-	internal static SampleServerOptions FromEnvironment() =>
-		new(Read(LuaVariable) ?? Read(LuaArchiveVariable), Read(RoslynVariable), Read(AgentBridgeVariable) is not null);
+	/// <remarks>
+	/// The trace variable names a level, <c>messages</c> or <c>verbose</c>; any other value leaves the trace off.
+	/// </remarks>
+	internal static SampleServerOptions FromEnvironment()
+	{
+		return new(
+			LuaServerPath: Read(LuaVariable) ?? Read(LuaArchiveVariable),
+			RoslynServerPath: Read(RoslynVariable),
+			StartsAgentBridge: Read(AgentBridgeVariable) is not null,
+
+			ServerTrace: Enum.TryParse(Read(ServerTraceVariable), ignoreCase: true, out ServerTraceMode trace) && Enum.IsDefined(trace)
+				? trace
+				: ServerTraceMode.Off
+		);
+	}
 
 	/// <summary>Finds the Roslyn language server that the C# extension of Visual Studio Code installs, or returns <see langword="null"/>.</summary>
 	/// <remarks>

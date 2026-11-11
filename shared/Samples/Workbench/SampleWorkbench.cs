@@ -40,7 +40,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		var editApplier = new SampleEditApplier(documents, StatusBar);
 
 		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
-		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, projectDiagnostics: _projectDiagnostics, StatusBar, editApplier);
+
+		OutputLog = new SampleOutputLog(StatusBar);
+		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, projectDiagnostics: _projectDiagnostics, StatusBar, editApplier, OutputLog);
 
 		Tabs = new SampleTabs(
 			panes,
@@ -68,7 +70,6 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
-		OutputLog = new SampleOutputLog(StatusBar);
 
 		Commands = new SampleCommands(
 			files,

@@ -16,6 +16,7 @@ internal static class SampleLanguageServers
 	/// <param name="executablePath">The path of the <c>lua-language-server</c> executable; see <see cref="LuaServerArchive"/> for an archive.</param>
 	/// <param name="logger">Receives the provider's log entries.</param>
 	/// <param name="hooks">Receives the messages, the progress and the edits that the server sends besides its answers.</param>
+	/// <param name="trace">The trace level the server starts with.</param>
 	/// <param name="reportFailure">Receives the message of a failed start.</param>
 	/// <remarks>
 	/// The provider starts the server lazily, on the first document or request, so constructing it never blocks.
@@ -25,6 +26,7 @@ internal static class SampleLanguageServers
 		string executablePath,
 		ILogger logger,
 		LanguageServerFeatureProviderHooks hooks,
+		ServerTraceMode trace,
 		Action<string> reportFailure
 	)
 	{
@@ -34,7 +36,7 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity },
+				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace },
 				logger
 			),
 
@@ -48,6 +50,7 @@ internal static class SampleLanguageServers
 	/// <param name="language">The language the provider serves.</param>
 	/// <param name="logger">Receives the provider's log entries.</param>
 	/// <param name="hooks">Receives the messages, the progress and the edits that the server sends besides its answers.</param>
+	/// <param name="trace">The trace level the server starts with.</param>
 	/// <param name="reportFailure">Receives the message of a failed start.</param>
 	/// <remarks>
 	/// The server serves C# and Visual Basic, but one provider serves one language, so each language starts its own process.
@@ -58,6 +61,7 @@ internal static class SampleLanguageServers
 		RoslynLanguage language,
 		ILogger logger,
 		LanguageServerFeatureProviderHooks hooks,
+		ServerTraceMode trace,
 		Action<string> reportFailure
 	)
 	{
@@ -72,7 +76,7 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity },
+				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace },
 				logger
 			),
 
@@ -81,15 +85,18 @@ internal static class SampleLanguageServers
 	}
 
 	/// <summary>
-	/// Creates the hooks of one language server: its messages and progress go to the status line, and its edits go to the document store.
+	/// Creates the hooks of one language server: its messages and progress go to the status line, its trace goes to the output log, and its
+	/// edits go to the document store.
 	/// </summary>
 	/// <param name="serverName">The name that prefixes each status line, for example <c>Roslyn</c>.</param>
 	/// <param name="report">Shows a status line; the hooks run on a connection thread, so it takes any thread.</param>
 	/// <param name="applyEditAsync">Applies an edit of the server to the documents it names, and says whether it did.</param>
+	/// <param name="logTrace">Adds a line to the output log; it takes any thread.</param>
 	internal static LanguageServerFeatureProviderHooks CreateHooks(
 		string serverName,
 		Action<string> report,
-		Func<WorkspaceEdit, Task<bool>> applyEditAsync
+		Func<WorkspaceEdit, Task<bool>> applyEditAsync,
+		Action<string> logTrace
 	)
 	{
 		var titles = new ConcurrentDictionary<string, string>();
@@ -97,10 +104,17 @@ internal static class SampleLanguageServers
 		return new LanguageServerFeatureProviderHooks
 		{
 			ShowMessage = message => report(DescribeMessage(serverName, message)),
+			LogTrace = message => logTrace(DescribeTrace(serverName, message)),
 			Progress = progress => report(DescribeProgress(serverName, progress, titles)),
 			ApplyWorkspaceEdit = (edit, _) => applyEditAsync(edit),
 		};
 	}
+
+	/// <summary>Describes a trace message of a language server as a line of the output log, with its details on the lines below.</summary>
+	/// <param name="serverName">The name that prefixes the line.</param>
+	/// <param name="message">The message.</param>
+	internal static string DescribeTrace(string serverName, ServerTraceMessage message) =>
+		message.Details is { Length: > 0 } details ? $"{serverName} trace: {message.Message}\n{details}" : $"{serverName} trace: {message.Message}";
 
 	/// <summary>Describes a message of a language server as a status line, which names an error as one.</summary>
 	/// <param name="serverName">The name that prefixes the line.</param>

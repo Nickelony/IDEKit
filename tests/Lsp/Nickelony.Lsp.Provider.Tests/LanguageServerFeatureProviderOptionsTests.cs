@@ -17,7 +17,12 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(new DocumentIdentityPolicy(), options.DocumentIdentity);
 		Assert.AreEqual(FileUriAuthorityPolicy.LocalOnly, options.FileUriAuthority);
 		Assert.AreSame(LanguageServerOutputOptions.Default, options.ServerOutput);
+		Assert.AreEqual(ServerTraceMode.Off, options.Trace);
 	}
+
+	[TestMethod]
+	public void Trace_UndefinedValue_ThrowsArgumentOutOfRangeException() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { Trace = (ServerTraceMode)99 });
 
 	[TestMethod]
 	public void DocumentIdentity_Null_ThrowsArgumentNullException() =>

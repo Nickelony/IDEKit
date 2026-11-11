@@ -18,6 +18,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
 	private DocumentIdentityPolicy _documentIdentity = new();
+	private ServerTraceMode _trace;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
 
@@ -211,6 +212,25 @@ public sealed record LanguageServerFeatureProviderOptions
 	{
 		get => _serverOutput;
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
+	}
+
+	/// <summary>The trace level the language server starts with; defaults to <see cref="ServerTraceMode.Off"/>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="ServerTraceMode"/>.</exception>
+	/// <remarks>
+	/// The server reports its trace messages to <see cref="LanguageServerFeatureProviderHooks.LogTrace"/>.
+	/// <c>LanguageServerFeatureProvider.SetTraceAsync</c> changes the level of a running server, and a restart starts the new session with the level
+	/// it set.
+	/// </remarks>
+	public ServerTraceMode Trace
+	{
+		get => _trace;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The trace level must be a defined value.");
+
+			_trace = value;
+		}
 	}
 
 	/// <summary>Resolves the document identity of a collaborator that takes the options as an optional argument.</summary>

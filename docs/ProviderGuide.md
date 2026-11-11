@@ -54,6 +54,10 @@ or log. The provider hands it to the client it creates, cuts the server text tha
 the title of a code action, at the same log-text bound, and the
 [client guide](ClientGuide.md#bounds-on-server-output) owns the rules.
 
+`Trace` is the trace level the server starts with, and the provider hands it to the client it creates. The server's
+trace messages reach `LanguageServerFeatureProviderHooks.LogTrace`, `SetTraceAsync` changes the level of a running
+server, and a restart starts the new session with the level set last.
+
 `RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the
 semantic tokens and pulls the diagnostics of that document. A burst of edits then starts one request per feature,
 where each request in the middle of the burst would be superseded by the next edit before the server answered it.

@@ -4,16 +4,16 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// Every hook is optional, and the hooks apply only to a client
-/// that the provider creates. Without <see cref="ShowMessage"/> and <see cref="ShowMessageRequest"/> the provider logs a server message
-/// at the level of its kind, without <see cref="Progress"/> it drops the progress reports, and without <see cref="ApplyWorkspaceEdit"/> it answers
-/// that it did not apply an edit. A hook that is set also enables the client capability it needs, so a server sends progress and edits only to a host
-/// that handles them.
+/// that the provider creates. Without <see cref="ShowMessage"/> and <see cref="ShowMessageRequest"/> the provider logs a server message at the level
+/// of its kind, without <see cref="LogTrace"/> it logs a trace message at debug level, without <see cref="Progress"/> it drops the progress reports,
+/// and without <see cref="ApplyWorkspaceEdit"/> it answers that it did not apply an edit. A hook that is set also enables the client
+/// capability it needs, so a server sends progress and edits only to a host that handles them.
 /// </para>
 /// <para>
-/// <see cref="ShowMessage"/> and <see cref="Progress"/> run one at a time on a thread-pool thread, in the order the server sent the messages,
-/// so they return promptly: a later server message waits for them, while the answers to the host's own requests do not. A host that touches
-/// its UI posts to it. <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server message waits
-/// for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside them.
+/// <see cref="ShowMessage"/>, <see cref="LogTrace"/> and <see cref="Progress"/> run one at a time on a thread-pool thread,
+/// in the order the server sent the messages, so they return promptly: a later server message waits for them, while the answers to the host's
+/// own requests do not. A host that touches its UI posts to it. <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task,
+/// so no server message waits for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside them.
 /// </para>
 /// <para>
 /// <see cref="ShowMessageRequest"/> is reentrant: a call can start before an earlier one returns, because a host shows each message
@@ -37,6 +37,13 @@ public sealed class LanguageServerFeatureProviderHooks
 
 	/// <summary>Receives a progress report of the server, or <see langword="null"/> to drop it.</summary>
 	public Action<WorkDoneProgress>? Progress { get; init; }
+
+	/// <summary>Receives a trace message of the server, or <see langword="null"/> to log it at debug level.</summary>
+	/// <remarks>
+	/// A server sends trace messages only while its level is above <see cref="ServerTraceMode.Off"/>, which the host sets
+	/// through <see cref="LanguageServerFeatureProviderOptions.Trace"/> and <c>LanguageServerFeatureProvider.SetTraceAsync</c>.
+	/// </remarks>
+	public Action<ServerTraceMessage>? LogTrace { get; init; }
 
 	/// <summary>
 	/// Applies an edit that the server asks the host to apply, and answers whether it did, or is <see langword="null"/> to answer that it did not.

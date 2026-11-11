@@ -274,6 +274,23 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		remove => Composition.Events.WorkspaceFileWatchFailed -= value;
 	}
 
+	/// <summary>
+	/// Changes the trace level of the language server, which reports its trace messages to <see cref="LanguageServerFeatureProviderHooks.LogTrace"/>.
+	/// </summary>
+	/// <param name="level">The level the server reports at.</param>
+	/// <param name="cancellationToken">A token that can cancel the trace level change.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="level"/> is not a defined <see cref="ServerTraceMode"/>.</exception>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the call completes.</exception>
+	/// <remarks>
+	/// A server that is not running keeps the level for its next start, which sends it in <c>initialize</c>, and a restart starts its new session
+	/// with the level set last. A provider that has no server, or was disposed, ignores the call.
+	/// </remarks>
+	public Task SetTraceAsync(ServerTraceMode level, CancellationToken cancellationToken = default)
+	{
+		Protocol.TraceValue value = ServerTraceModeConversion.ToProtocol(level);
+		return IsDisposed || _client is not { } client ? Task.CompletedTask : client.SetTraceAsync(value, cancellationToken);
+	}
+
 	/// <summary>The observers of the interleaving points in the provider's startup path and the signals it announces.</summary>
 	internal LanguageServerFeatureProviderTestHooks TestHooks { get; }
 

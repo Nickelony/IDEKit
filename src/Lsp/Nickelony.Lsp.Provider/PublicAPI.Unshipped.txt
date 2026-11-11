@@ -45,6 +45,7 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProvider.PrepareRenameAsync(Nickelon
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SaveDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SemanticTokensUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs!>?
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SetTraceAsync(Nickelony.Lsp.Provider.ServerTraceMode level, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.UpdateDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.WorkspaceFileWatchFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs!>?
@@ -52,6 +53,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.LanguageServerFeatureProviderHooks() -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.LogTrace.get -> System.Action<Nickelony.Lsp.Provider.ServerTraceMessage!>?
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.LogTrace.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.Progress.get -> System.Action<Nickelony.Lsp.Provider.WorkDoneProgress!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.Progress.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowMessage.get -> System.Action<Nickelony.Lsp.Provider.WindowMessage!>?
@@ -78,6 +81,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeoutRestar
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeoutRestartThreshold.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerOutput.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerOutput.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Trace.get -> Nickelony.Lsp.Provider.ServerTraceMode
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Trace.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile
 Nickelony.Lsp.Provider.LanguageServerProfile.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerProfile!
 Nickelony.Lsp.Provider.LanguageServerProfile.ClientCapabilities.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
@@ -118,6 +123,19 @@ Nickelony.Lsp.Provider.LanguageServerProfileHooks.SessionStartNotificationsFacto
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.SessionStartNotificationsFactory.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.SettingsFactory.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.SettingsFactory.init -> void
+Nickelony.Lsp.Provider.ServerTraceMessage
+Nickelony.Lsp.Provider.ServerTraceMessage.<Clone>$() -> Nickelony.Lsp.Provider.ServerTraceMessage!
+Nickelony.Lsp.Provider.ServerTraceMessage.Deconstruct(out string! Message, out string? Details) -> void
+Nickelony.Lsp.Provider.ServerTraceMessage.Details.get -> string?
+Nickelony.Lsp.Provider.ServerTraceMessage.Details.init -> void
+Nickelony.Lsp.Provider.ServerTraceMessage.Equals(Nickelony.Lsp.Provider.ServerTraceMessage? other) -> bool
+Nickelony.Lsp.Provider.ServerTraceMessage.Message.get -> string!
+Nickelony.Lsp.Provider.ServerTraceMessage.Message.init -> void
+Nickelony.Lsp.Provider.ServerTraceMessage.ServerTraceMessage(string! Message, string? Details = null) -> void
+Nickelony.Lsp.Provider.ServerTraceMode
+Nickelony.Lsp.Provider.ServerTraceMode.Messages = 1 -> Nickelony.Lsp.Provider.ServerTraceMode
+Nickelony.Lsp.Provider.ServerTraceMode.Off = 0 -> Nickelony.Lsp.Provider.ServerTraceMode
+Nickelony.Lsp.Provider.ServerTraceMode.Verbose = 2 -> Nickelony.Lsp.Provider.ServerTraceMode
 Nickelony.Lsp.Provider.WindowMessage
 Nickelony.Lsp.Provider.WindowMessage.<Clone>$() -> Nickelony.Lsp.Provider.WindowMessage!
 Nickelony.Lsp.Provider.WindowMessage.Actions.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -161,6 +179,9 @@ override Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ToString() 
 override Nickelony.Lsp.Provider.LanguageServerProfile.Equals(object? obj) -> bool
 override Nickelony.Lsp.Provider.LanguageServerProfile.GetHashCode() -> int
 override Nickelony.Lsp.Provider.LanguageServerProfile.ToString() -> string!
+override Nickelony.Lsp.Provider.ServerTraceMessage.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.ServerTraceMessage.GetHashCode() -> int
+override Nickelony.Lsp.Provider.ServerTraceMessage.ToString() -> string!
 override Nickelony.Lsp.Provider.WindowMessage.Equals(object? obj) -> bool
 override Nickelony.Lsp.Provider.WindowMessage.GetHashCode() -> int
 override Nickelony.Lsp.Provider.WindowMessage.ToString() -> string!
@@ -181,6 +202,8 @@ static Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.operator ==(N
 static Nickelony.Lsp.Provider.LanguageServerProfile.operator !=(Nickelony.Lsp.Provider.LanguageServerProfile? left, Nickelony.Lsp.Provider.LanguageServerProfile? right) -> bool
 static Nickelony.Lsp.Provider.LanguageServerProfile.operator ==(Nickelony.Lsp.Provider.LanguageServerProfile? left, Nickelony.Lsp.Provider.LanguageServerProfile? right) -> bool
 static Nickelony.Lsp.Provider.LanguageServerProfileHooks.Default.get -> Nickelony.Lsp.Provider.LanguageServerProfileHooks!
+static Nickelony.Lsp.Provider.ServerTraceMessage.operator !=(Nickelony.Lsp.Provider.ServerTraceMessage? left, Nickelony.Lsp.Provider.ServerTraceMessage? right) -> bool
+static Nickelony.Lsp.Provider.ServerTraceMessage.operator ==(Nickelony.Lsp.Provider.ServerTraceMessage? left, Nickelony.Lsp.Provider.ServerTraceMessage? right) -> bool
 static Nickelony.Lsp.Provider.WindowMessage.operator !=(Nickelony.Lsp.Provider.WindowMessage? left, Nickelony.Lsp.Provider.WindowMessage? right) -> bool
 static Nickelony.Lsp.Provider.WindowMessage.operator ==(Nickelony.Lsp.Provider.WindowMessage? left, Nickelony.Lsp.Provider.WindowMessage? right) -> bool
 static Nickelony.Lsp.Provider.WorkDoneProgress.operator !=(Nickelony.Lsp.Provider.WorkDoneProgress? left, Nickelony.Lsp.Provider.WorkDoneProgress? right) -> bool

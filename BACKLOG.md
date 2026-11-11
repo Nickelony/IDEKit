@@ -136,16 +136,6 @@ members on `LanguageServerFeatureProvider`, and on its interface only as default
 Done when a rename through the host asks the server first, applies its edits, then notifies it, and a file the server's
 filters leave out sends nothing.
 
-### CLIENT-48 - Server trace
-**P3 · feature**
-
-`LanguageServerClientOptions.Trace`, `ILanguageServerClient.SetTraceAsync` and `LanguageServerClientHooks.LogTrace` carry
-the level to the server and the server's `$/logTrace` messages to the host, but the provider does not expose them. Add a
-`LogTrace` member to `LanguageServerFeatureProviderHooks` that `ClientHooksFactory` maps, a `Trace` option on the provider
-options that reaches the client options, and a trace level in the sample's output log.
-
-Done when a server's trace reaches the sample's output log and a level change reaches the server.
-
 ### CLIENT-3 - Per-resource configuration
 **P2 · feature**
 

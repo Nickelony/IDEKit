@@ -26,11 +26,14 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	private readonly SampleProjectDiagnostics _projectDiagnostics;
 	private readonly SampleStatusBar _statusBar;
 	private readonly SampleEditApplier _editApplier;
+	private readonly SampleOutputLog _outputLog;
 	private readonly Dictionary<SampleDocumentKind, DocumentSynchronizer> _serverMirrors = [];
 
 	private ILanguageServerFeatureProvider? _luaServer;
 	private ILanguageServerFeatureProvider? _cSharpServer;
 	private ILanguageServerFeatureProvider? _visualBasicServer;
+
+	private ServerTraceMode _serverTrace;
 
 	/// <param name="files">The files of the sample, whose folder a server edit must stay in.</param>
 	/// <param name="logger">Receives the contained failures of the servers.</param>
@@ -40,6 +43,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// <param name="projectDiagnostics">The source that answers the Markdown and text files.</param>
 	/// <param name="statusBar">Receives what the servers report.</param>
 	/// <param name="editApplier">Applies the workspace edits that a server asks for.</param>
+	/// <param name="outputLog">Receives the trace messages of the servers.</param>
 	internal SampleServerSet(
 		SampleFiles files,
 		ILogger logger,
@@ -48,7 +52,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		SamplePaneSet panes,
 		SampleProjectDiagnostics projectDiagnostics,
 		SampleStatusBar statusBar,
-		SampleEditApplier editApplier
+		SampleEditApplier editApplier,
+		SampleOutputLog outputLog
 	)
 	{
 		_files = files;
@@ -59,6 +64,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		_projectDiagnostics = projectDiagnostics;
 		_statusBar = statusBar;
 		_editApplier = editApplier;
+		_outputLog = outputLog;
 	}
 
 	/// <summary>Raised after a language server started or stopped, so the status line follows.</summary>
@@ -86,6 +92,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// <summary>Starts the servers that the options name and mirrors the open documents to them.</summary>
 	internal async Task StartAsync(SampleServerOptions options)
 	{
+		_serverTrace = options.ServerTrace;
+
 		if (options.LuaServerPath is { } luaServerPath)
 		{
 			_luaServer = await StartLuaServerAsync(
@@ -93,6 +101,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				serverPath: luaServerPath,
 				logger: _logger,
 				hooks: CreateServerHooks("Lua"),
+				trace: _serverTrace,
 				report: ReportFromAnyThread
 			);
 		}
@@ -113,7 +122,14 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	{
 		ILanguageServerFeatureProvider? server = serverPath is null
 			? null
-			: await StartLuaServerAsync(files: _files, serverPath, logger: _logger, hooks: CreateServerHooks("Lua"), report: ReportFromAnyThread);
+			: await StartLuaServerAsync(
+				files: _files,
+				serverPath,
+				logger: _logger,
+				hooks: CreateServerHooks("Lua"),
+				trace: _serverTrace,
+				report: ReportFromAnyThread
+			);
 
 		ILanguageServerFeatureProvider? previous = _luaServer;
 
@@ -212,12 +228,13 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		string serverPath,
 		ILogger logger,
 		LanguageServerFeatureProviderHooks hooks,
+		ServerTraceMode trace,
 		Action<string> report
 	)
 	{
 		// Extracting an archive reads megabytes, so it runs off the UI thread.
 		string executable = await Task.Run(() => LuaServerArchive.Resolve(serverPath, LuaServerArchive.DefaultExtractionRoot));
-		return SampleLanguageServers.CreateLua(files, executablePath: executable, logger, hooks, reportFailure: report);
+		return SampleLanguageServers.CreateLua(files, executablePath: executable, logger, hooks, trace, reportFailure: report);
 	}
 
 	private static bool IsAtOrUnder(string path, string root)
@@ -234,6 +251,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			language: RoslynLanguage.CSharp,
 			logger: _logger,
 			hooks: CreateServerHooks("C#"),
+			trace: _serverTrace,
 			reportFailure: ReportFromAnyThread
 		);
 
@@ -246,6 +264,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				language: RoslynLanguage.VisualBasic,
 				logger: _logger,
 				hooks: CreateServerHooks("Visual Basic"),
+				trace: _serverTrace,
 				reportFailure: ReportFromAnyThread
 			);
 		}
@@ -302,8 +321,15 @@ internal sealed class SampleServerSet : IAsyncDisposable
 
 	private void ReportFromAnyThread(string message) => _dispatcher.Post(() => _statusBar.Report(message));
 
-	private LanguageServerFeatureProviderHooks CreateServerHooks(string serverName) =>
-		SampleLanguageServers.CreateHooks(serverName, ReportFromAnyThread, ApplyServerEditAsync);
+	private LanguageServerFeatureProviderHooks CreateServerHooks(string serverName)
+	{
+		return SampleLanguageServers.CreateHooks(
+			serverName,
+			report: ReportFromAnyThread,
+			applyEditAsync: ApplyServerEditAsync,
+			logTrace: line => _dispatcher.Post(() => _outputLog.Append(line, reveal: false))
+		);
+	}
 
 	private async Task ApplyServerEditOnUiThreadAsync(WorkspaceEdit edit, TaskCompletionSource<bool> applied)
 	{

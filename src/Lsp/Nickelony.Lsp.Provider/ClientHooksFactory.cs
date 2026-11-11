@@ -36,6 +36,7 @@ internal static class ClientHooksFactory
 				? (parameters, cancellationToken) => ShowMessageRequestAsync(showMessageRequest, parameters, cancellationToken)
 				: null,
 
+			LogTrace = hooks.LogTrace is { } logTrace ? parameters => LogTrace(logTrace, parameters) : null,
 			Progress = hooks.Progress is { } progress ? parameters => progress(ToProgress(parameters)) : null,
 
 			ApplyWorkspaceEdit = hooks.ApplyWorkspaceEdit is { } applyWorkspaceEdit
@@ -58,6 +59,12 @@ internal static class ClientHooksFactory
 	{
 		if (!string.IsNullOrWhiteSpace(parameters.Message))
 			hook(new WindowMessage(WindowMessageKindConversion.FromProtocol(parameters.Type), parameters.Message));
+	}
+
+	private static void LogTrace(Action<ServerTraceMessage> hook, LogTraceParams parameters)
+	{
+		if (!string.IsNullOrWhiteSpace(parameters.Message))
+			hook(new ServerTraceMessage(parameters.Message, parameters.Verbose));
 	}
 
 	private static async Task<MessageActionItemPayload?> ShowMessageRequestAsync(

@@ -17,6 +17,7 @@ public sealed class ClientHooksFactoryTests
 
 		Assert.IsNull(hooks.ShowMessage);
 		Assert.IsNull(hooks.ShowMessageRequest);
+		Assert.IsNull(hooks.LogTrace);
 		Assert.IsNull(hooks.Progress);
 		Assert.IsNull(hooks.ApplyWorkspaceEdit);
 	}
@@ -121,6 +122,34 @@ public sealed class ClientHooksFactoryTests
 
 		Assert.HasCount(1, received);
 		Assert.AreEqual(new WorkDoneProgress(Token: "load", Kind: expectedKind, Title: "Loading", Message: "a.csproj", Percentage: 40), received[0]);
+	}
+
+	[TestMethod]
+	public void LogTrace_HandsTheMessageAndItsDetailsToTheHostHook()
+	{
+		var received = new List<ServerTraceMessage>();
+		LanguageServerClientHooks hooks = Create(new LanguageServerFeatureProviderHooks { LogTrace = received.Add });
+
+		hooks.LogTrace!(new LogTraceParams("Received request 'initialize'", Verbose: "{}"));
+		hooks.LogTrace!(new LogTraceParams("Sent response"));
+
+		Assert.HasCount(2, received);
+		Assert.AreEqual(new ServerTraceMessage("Received request 'initialize'", Details: "{}"), received[0]);
+		Assert.AreEqual(new ServerTraceMessage("Sent response"), received[1]);
+	}
+
+	[TestMethod]
+	[DataRow(null)]
+	[DataRow("")]
+	[DataRow("  ")]
+	public void LogTrace_WithoutAMessage_DoesNotReachTheHostHook(string? message)
+	{
+		var received = new List<ServerTraceMessage>();
+		LanguageServerClientHooks hooks = Create(new LanguageServerFeatureProviderHooks { LogTrace = received.Add });
+
+		hooks.LogTrace!(new LogTraceParams(message, Verbose: "details"));
+
+		Assert.IsEmpty(received);
 	}
 
 	[TestMethod]

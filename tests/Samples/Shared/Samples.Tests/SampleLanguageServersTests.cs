@@ -120,21 +120,38 @@ public sealed class SampleLanguageServersTests
 	}
 
 	[TestMethod]
+	public void DescribeTrace_NamesTheServer_AndPutsTheDetailsBelowTheMessage()
+	{
+		Assert.AreEqual("Lua trace: Received request 'initialize'", SampleLanguageServers.DescribeTrace("Lua", new ServerTraceMessage("Received request 'initialize'")));
+
+		Assert.AreEqual(
+			"Lua trace: Received request 'initialize'\n{\"processId\":1}",
+			SampleLanguageServers.DescribeTrace("Lua", new ServerTraceMessage("Received request 'initialize'", Details: "{\"processId\":1}"))
+		);
+	}
+
+	[TestMethod]
 	public async Task CreateHooks_ShowTheMessagesAndTheProgressAndForwardTheEdits()
 	{
 		var lines = new List<string>();
+		var traces = new List<string>();
 		var edits = new List<WorkspaceEdit>();
 
 		LanguageServerFeatureProviderHooks hooks = SampleLanguageServers.CreateHooks(
-			"Roslyn",
-			lines.Add,
+			serverName: "Roslyn",
+			report: lines.Add,
 
-			edit =>
+			applyEditAsync: edit =>
 			{
 				edits.Add(edit);
 				return Task.FromResult(true);
-			}
+			},
+
+			logTrace: traces.Add
 		);
+
+		hooks.LogTrace!(new ServerTraceMessage("Sent response"));
+		Assert.AreSequenceEqual(["Roslyn trace: Sent response"], traces);
 
 		hooks.ShowMessage!(new WindowMessage(WindowMessageKind.Warning, "The project is restoring"));
 

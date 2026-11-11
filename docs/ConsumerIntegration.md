@@ -128,9 +128,12 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
 
 - An unset hook keeps the provider's default for its message: the logger receives a message, progress is dropped,
   and a server edit is answered as not applied.
+- `LogTrace` receives the server's trace messages as a `ServerTraceMessage`, but the server sends them only while
+  its trace level is above `Off`. `LanguageServerFeatureProviderOptions.Trace` sets the level the server starts
+  with, and `LanguageServerFeatureProvider.SetTraceAsync` changes it later.
 - A set hook also enables the client capability it needs, so the server sends progress and edits only to a host
   that handles them.
-- `ShowMessage` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
+- `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly and post to the UI: a later server message waits for them, while the answers
   to the host's own requests do not.
 - `ShowMessageRequest` and `ApplyWorkspaceEdit` return a task, so no server message waits for them, and they may
