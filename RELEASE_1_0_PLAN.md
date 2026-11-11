@@ -270,10 +270,11 @@ binding surface and a sample.
 - [ ] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
 - [ ] **5.6 (WS-49, WS-66)** Commit the unattached documents an apply changed; connect a file-change batch to
   the reload coordinator.
-- [ ] **5.7 (WS-51, WS-52, WS-53, WS-54)** Quick open honors `.gitignore`, takes a host's editor history and a
-  logger, and runs over `IDocumentFileSystem`.
-- [ ] **5.8 (CORE-26, CORE-27, CORE-28, CORE-29, CORE-31)** Quick pick: open to the side, a host matcher, an
-  order comparer, the text and runs of a row, a refresh from any thread.
+- [x] **5.7 (WS-51, WS-52, WS-53, WS-54)** Quick open honors `.gitignore`, takes a host's editor history and a
+  logger, and runs over `IDocumentFileSystem`. Status: `48656d5d9` (the `.gitignore` reader and the file seam
+  live in `Toolkit.FileEnumeration`).
+- [x] **5.8 (CORE-26, CORE-27, CORE-28, CORE-29, CORE-31)** Quick pick: open to the side, a host matcher, an
+  order comparer, the text and runs of a row, a refresh from any thread. Status: `d5ebb7fe7`.
 - [ ] **5.9 (EDITOR-58, EDITOR-67, EDITOR-33, EDITOR-97, EDITOR-144)** The Markdown viewer's link affordances,
   theme geometry, keyboard access, tab order and image placeholder.
 - [ ] **5.10 (EDITOR-145)** Show what the libraries log in the sample.
@@ -287,10 +288,11 @@ binding surface and a sample.
   packages; the sample menus come from the catalog).
 - [x] **6.3 (OPS-1, INST-1)** Progress of the operations a host runs; the single-instance guard. Status:
   `19ebe4de` (`Nickelony.Toolkit.Operations`), `c6016e2b` (`SingleInstance` over the `UserPipes` package).
-- [ ] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit. Status: `f78aa3da0` (the `MessageBox`
+- [x] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit. Status: `f78aa3da0` (the `MessageBox`
   packages; the samples ask through `MessageBoxWindow`). The port dropped most of the customization; a parity
   pass (every setting of both originals in one options record with an app-wide default) runs, so the item is
-  open again.
+  open again. Full port: `5235a2320` and its tests and docs (every setting of both originals, with a parity
+  table), `2fde21f61` (a blocking WPF `Show`), `2b1a2cd55` (the sample manifest), `7e69247c7` (`OwnerHandle`).
 - [x] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform. Status: `2e1538384`
   (the `FileAssociation` and `ExecutableIcons` packages; deprecating the old NuGet packages is the owner's).
 - [x] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
@@ -303,10 +305,11 @@ binding surface and a sample.
   `02435ead1` (the service members).
 - [x] **6.8 (PROC-2, PROC-5, PROC-8)** Streamed output; per-run grace; standard input of a run. Status:
   `d5498e7a`; its stdin and streaming tests on Linux and macOS need a CI run.
-- [ ] **6.10 new (owner, 2026-11-12)** WPF spacing panels from Tomb Editor's DarkUI.WPF (`SpacedGrid`,
+- [x] **6.10 new (owner, 2026-11-12)** WPF spacing panels from Tomb Editor's DarkUI.WPF (`SpacedGrid`,
   `SpacedStack`) as a Toolkit package whose property names match Avalonia's native `RowSpacing`,
   `ColumnSpacing` and `Spacing`; no Avalonia package, since Avalonia spaces its grid and stack natively. An
-  Opus review of the DarkUI.WPF implementation comes first.
+  Opus review of the DarkUI.WPF implementation comes first. Status: `4177ec193`
+  (`Nickelony.Toolkit.SpacedPanels.Wpf`, with Avalonia's string shorthand for the grid definitions).
 - [ ] **6.11 new (owner, 2026-11-12)** Icons on every platform, at parity with the owner's `IconUtilities`:
   the icon of any file (the shell's lookup on Windows with its four sizes, `NSWorkspace` on macOS, the MIME
   type and icon theme on Linux) as image bytes a host turns into `System.Drawing.Icon`, a WPF or an Avalonia
@@ -330,8 +333,9 @@ binding surface and a sample.
 - [ ] **7.2 (AGENT-1, AGENT-3)** The editor context snapshot; code editor commands for the bridge.
 - [ ] **7.3 (AGENT-2)** Review a proposed or external change (over the diff package of 5.4).
 - [ ] **7.4 (AGENT-4)** The streaming chat transcript.
-- [ ] **7.5 (AGENT-7, AGENT-8, AGENT-10, AGENT-11)** Lua over the catalog; answers and multi-command
-  descriptions; bridge events; `JsonTypeInfo` overloads.
+- [x] **7.5 (AGENT-7, AGENT-8, AGENT-10, AGENT-11)** Lua over the catalog; answers and multi-command
+  descriptions; bridge events; `JsonTypeInfo` overloads. Status: `65083bd79` (AGENT-8, AGENT-10, AGENT-11),
+  `b091f4c91` (AGENT-7, the `Commands.Mcp.Lua` package).
 - [ ] **7.6** Phase gate and Opus review.
 
 ### Phase 8 - Measure everything that waits on a measurement (D5)
