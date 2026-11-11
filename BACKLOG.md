@@ -478,20 +478,6 @@ both against one state file.
 
 Add the span overload when the host expansion loop grows or profiling justifies it.
 
-### CORE-33 - Carry a late edit through the typing since its request
-**P3 · feature**
-
-A code action whose document changed after it was computed ends as `Stale` (`CodeActionController`), and
-`ITextEditVersionTarget.TryApply` refuses a version mismatch, so a formatting, rename or code-action answer
-that lands after typing elsewhere in the file is thrown away. Record the edits made since a request in an
-engine-free change log in `CodeKit.Text`, and map the answer's edits through them, refusing only when a change
-overlaps the text an edit replaces; text typed at either end of an edit stays outside it. Passenger's
-`ChangeTracker` (about 70 lines) and `SortedEdits.Map` hold the boundary rules. Opt in per feature, because an
-edit that overlaps nothing can still be stale in meaning, such as a rename. Additive.
-
-Done when a formatting answer that arrives after typing on another line applies at the right offsets, one that
-overlaps the typing is refused as today, and tests cover the boundaries.
-
 ### WS-2 - Windows/macOS alias canonicalization
 **P3 · feature**
 

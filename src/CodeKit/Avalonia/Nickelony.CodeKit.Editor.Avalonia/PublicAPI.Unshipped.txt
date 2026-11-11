@@ -75,6 +75,10 @@ Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.TryFindSegment
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.TryGetSegmentRange(int index, out Nickelony.CodeKit.Text.TextRange range) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.WarningPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.WarningPen.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker
+Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker.TextEditorChangeTracker(AvaloniaEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorChangeTracker.Tracker.get -> Nickelony.CodeKit.Text.Editing.ChangeTracker!
 Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditTarget
 Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditTarget.Apply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits) -> void
 Nickelony.CodeKit.Editor.Avalonia.Editing.TextEditorEditTarget.CaptureVersion() -> long

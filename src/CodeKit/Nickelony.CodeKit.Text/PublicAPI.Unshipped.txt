@@ -34,6 +34,13 @@ Nickelony.CodeKit.Text.Diffing.LineDiffHunk.Equals(Nickelony.CodeKit.Text.Diffin
 Nickelony.CodeKit.Text.Diffing.LineDiffHunk.LineDiffHunk() -> void
 Nickelony.CodeKit.Text.Diffing.LineDiffHunk.LineDiffHunk(int BaselineStart, int BaselineCount, int CurrentStart, int CurrentCount) -> void
 Nickelony.CodeKit.Text.Diffing.LineDiffer
+Nickelony.CodeKit.Text.Editing.ChangeTracker
+Nickelony.CodeKit.Text.Editing.ChangeTracker.ChangeTracker() -> void
+Nickelony.CodeKit.Text.Editing.ChangeTracker.Discard(long version) -> void
+Nickelony.CodeKit.Text.Editing.ChangeTracker.Record(int offset, int removedLength, int insertedLength) -> void
+Nickelony.CodeKit.Text.Editing.ChangeTracker.Reset() -> void
+Nickelony.CodeKit.Text.Editing.ChangeTracker.TryMap(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, long sinceVersion, out Nickelony.CodeKit.Text.Editing.PreparedTextEdits? mapped) -> bool
+Nickelony.CodeKit.Text.Editing.ChangeTracker.Version.get -> long
 Nickelony.CodeKit.Text.Editing.EditorSelection
 Nickelony.CodeKit.Text.Editing.EditorSelection.CaretOffset.get -> int
 Nickelony.CodeKit.Text.Editing.EditorSelection.CaretOffset.init -> void

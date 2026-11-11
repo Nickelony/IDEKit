@@ -2,6 +2,7 @@ using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
@@ -13,6 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 using Nickelony.CodeKit.Text;
 
@@ -104,6 +106,119 @@ public sealed class FormattingServiceTests
 
 		Assert.AreEqual(FormattingOutcome.Stale, outcome);
 		Assert.AreEqual("-- typed meanwhile\nprint(1)", editor.Text);
+	}
+
+	[TestMethod]
+	public async Task FormatDocumentAsync_TypingOnAnotherLineWithAChangeLog_AppliesTheEditsAtTheMovedOffsets()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)\nprint(2)");
+
+		using var changeTracker = new TextEditorChangeTracker(editor);
+
+		var provider = new ScriptedFormattingProvider(_ =>
+		{
+			editor.Document.Insert(0, "-- typed meanwhile\n");
+			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 5)), "PRINT"));
+		});
+
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor,
+			provider,
+			DocumentUri,
+			options: s_options,
+			changeTracker: changeTracker
+		);
+
+		Assert.AreEqual(FormattingOutcome.Applied, outcome);
+		Assert.AreEqual("-- typed meanwhile\nprint(1)\nPRINT(2)", editor.Text);
+	}
+
+	[TestMethod]
+	public async Task FormatDocumentAsync_TypingInsideAnEditWithAChangeLog_IsStaleAndKeepsTheUsersText()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+
+		using var changeTracker = new TextEditorChangeTracker(editor);
+
+		var provider = new ScriptedFormattingProvider(_ =>
+		{
+			editor.Document.Insert(2, "x");
+			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+		});
+
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor,
+			provider,
+			DocumentUri,
+			options: s_options,
+			changeTracker: changeTracker
+		);
+
+		Assert.AreEqual(FormattingOutcome.Stale, outcome);
+		Assert.AreEqual("prxint(1)", editor.Text);
+	}
+
+	[TestMethod]
+	[DataRow(0, "xPRINT(1)")]
+	[DataRow(5, "PRINTx(1)")]
+	public async Task FormatDocumentAsync_TypingAtAnEndOfAnEditWithAChangeLog_StaysOutsideTheEdit(int typedAt, string expected)
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+
+		using var changeTracker = new TextEditorChangeTracker(editor);
+
+		var provider = new ScriptedFormattingProvider(_ =>
+		{
+			editor.Document.Insert(typedAt, "x");
+			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+		});
+
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor,
+			provider,
+			DocumentUri,
+			options: s_options,
+			changeTracker: changeTracker
+		);
+
+		Assert.AreEqual(FormattingOutcome.Applied, outcome);
+		Assert.AreEqual(expected, editor.Text);
+	}
+
+	[TestMethod]
+	public async Task FormatDocumentAsync_ChangeLogThatMissedTheTyping_IsStale()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+
+		TextEditorChangeTracker? changeTracker = null;
+
+		try
+		{
+			var provider = new ScriptedFormattingProvider(_ =>
+			{
+				editor.Document.Insert(0, "-- typed meanwhile\n");
+
+				// The tracker starts after the typing, so it cannot tell where the typing went.
+				changeTracker = new TextEditorChangeTracker(editor);
+
+				return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+			});
+
+			FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+				editor,
+				provider,
+				DocumentUri,
+				options: s_options,
+				changeTracker: changeTracker
+			);
+
+			Assert.AreEqual(FormattingOutcome.Stale, outcome);
+			Assert.AreEqual("-- typed meanwhile\nprint(1)", editor.Text);
+		}
+		finally
+		{
+			changeTracker?.Dispose();
+		}
 	}
 
 	[TestMethod]

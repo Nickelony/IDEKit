@@ -672,6 +672,32 @@ at the caret when the answer arrives, using the kernel's `CompletionWordLocator`
 `ApplyDirective` applies the decision it is given and checks none of this, so a host that applies its own
 decisions discards a stale one itself.
 
+### Carrying edits through the typing
+
+`FormattingService.FormatDocumentAsync` reports a document that changed while the provider worked as `Stale`. A
+host that passes a `TextEditorChangeTracker` of the editor lets the answer's edits move through the typing instead:
+
+```csharp
+using var changeTracker = new TextEditorChangeTracker(editor);
+
+FormattingOutcome outcome = await formatting.FormatDocumentAsync(editor, provider, documentUri, options, changeTracker: changeTracker);
+```
+
+The tracker records each change of the document in an engine-free `ChangeTracker` of `Nickelony.CodeKit.Text`, and
+`ChangeTracker.TryMap` moves a prepared batch from the version a request captured to the text now:
+
+- **An edit moves** with a change before it, so a formatting answer for line 10 still lands on line 10's text after a
+  line is typed above.
+- **Text typed at either end of an edit stays outside it**, so the edit keeps replacing the same text. Text typed at
+  the offset of an empty edit moves the edit after the typed text.
+- **A change that overlaps the replaced text refuses the whole batch**, and the outcome is `Stale` as without a tracker.
+- **A document the editor swaps resets the tracker**, so every earlier version is refused.
+
+A mapped edit replaces the same text, but its surroundings changed, so an answer that depends on them, such as a
+rename, keeps the refusal. The service therefore maps only where a host opts in, and it checks that each moved edit
+still replaces the text it replaced in the request, so a tracker that missed a change cannot corrupt the document. A
+long-lived tracker grows with every change until `ChangeTracker.Discard` forgets the versions no request can still ask for.
+
 ## Refreshing an open window
 
 `OpenOrRefresh(items, replacementRange)` takes the range the chosen item replaces; the shared

@@ -75,6 +75,10 @@ Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.TryFindSegmentAt(in
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.TryGetSegmentRange(int index, out Nickelony.CodeKit.Text.TextRange range) -> bool
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.WarningPen.get -> System.Windows.Media.Pen!
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.WarningPen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker.TextEditorChangeTracker(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorChangeTracker.Tracker.get -> Nickelony.CodeKit.Text.Editing.ChangeTracker!
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.Apply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits) -> void
 Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.CaptureVersion() -> long
