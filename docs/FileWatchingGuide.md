@@ -158,7 +158,9 @@ replacing a watcher.
 - **A baseline that never published.** A capture the token canceled leaves nothing to compare with, so the waiting
   reconciliation captures the root and dispatches nothing.
 - **The latest reconciliation owns the delta.** An earlier reconciliation that finishes its capture after a later
-  one began dispatches nothing, because the later one compares against the same view and reports a superset.
+  one began dispatches nothing, because the later one compares against the same view and reports a superset. A later
+  one whose capture faults hands the delta to the newest earlier one that is still capturing; when none is left, the
+  next recovery or `RescanAsync` dispatches it.
 - **A missing root.** See [A missing root](#a-missing-root).
 - **A faulted dispatch keeps the delta.** The capture has replaced the tracked snapshot by then, so the supervisor
   keeps the snapshot the owner last saw until a dispatch of the delta succeeds. A recovery retries the dispatch with

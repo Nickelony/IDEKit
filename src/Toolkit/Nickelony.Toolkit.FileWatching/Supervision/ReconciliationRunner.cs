@@ -10,7 +10,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// the root and dispatches nothing.
 /// </para>
 /// <para>
-/// The latest run owns the delta: an earlier run that finishes its capture later dispatches nothing. The snapshot the owner
+/// The latest run owns the delta: an earlier run that finishes its capture later dispatches nothing. A latest run whose capture did not publish hands
+/// the delta to the newest earlier run that is still capturing, and when no such run is left the delta waits for the next run. The snapshot the owner
 /// saw stays in <see cref="WatcherState.UnreconciledSnapshot"/> until a dispatch of the delta succeeds, because the capture already replaced
 /// the tracked snapshot, so the next run compares against the owner's view and not against the capture whose dispatch faulted.
 /// </para>
@@ -115,6 +116,8 @@ internal sealed class ReconciliationRunner
 			throw;
 		}
 
+		EndCapture(generation);
+
 		if (previousSnapshot is null || IsOver() || !OwnsDelta(generation))
 			return;
 
@@ -193,40 +196,59 @@ internal sealed class ReconciliationRunner
 		{
 			long generation = ++_state.ReconciliationGeneration;
 			IReadOnlyDictionary<string, FileSnapshotEntry>? previousSnapshot = _state.UnreconciledSnapshot;
+			bool introduced = false;
 
-			if (previousSnapshot is not null || !baselinePublished)
-				return (generation, previousSnapshot, Introduced: false);
+			_state.DeltaOwnerGeneration = generation;
 
-			// The capture replaces the tracked snapshot, so from here on the owner's view lives only in this reference.
-			previousSnapshot = _state.UnreconciledSnapshot = _context.SnapshotTracker.CloneTrackedSnapshot();
+			if (previousSnapshot is null && baselinePublished)
+			{
+				// The capture replaces the tracked snapshot, so from here on the owner's view lives only in this reference.
+				previousSnapshot = _state.UnreconciledSnapshot = _context.SnapshotTracker.CloneTrackedSnapshot();
+				introduced = true;
+			}
 
-			return (generation, previousSnapshot, Introduced: true);
+			if (previousSnapshot is not null)
+				_state.ComparingReconciliations.Add(generation);
+
+			return (generation, previousSnapshot, introduced);
 		}
 	}
 
+	private void EndCapture(long generation)
+	{
+		lock (_state.SyncRoot)
+			_state.ComparingReconciliations.Remove(generation);
+	}
+
+	// A capture that did not publish gives up the delta. The run that took the snapshot clears it, because nothing else compares against it;
+	// a run that only used it passes the delta to the newest earlier run that still compares and has not captured yet.
 	private void AbandonRun(long generation, bool introduced)
 	{
-		if (!introduced)
-			return;
-
 		lock (_state.SyncRoot)
 		{
-			if (_state.ReconciliationGeneration == generation)
+			_state.ComparingReconciliations.Remove(generation);
+
+			if (_state.DeltaOwnerGeneration != generation)
+				return;
+
+			if (introduced)
 				_state.UnreconciledSnapshot = null;
+			else if (_state.ComparingReconciliations.Count > 0)
+				_state.DeltaOwnerGeneration = _state.ComparingReconciliations.Max;
 		}
 	}
 
 	private bool OwnsDelta(long generation)
 	{
 		lock (_state.SyncRoot)
-			return _state.ReconciliationGeneration == generation;
+			return _state.DeltaOwnerGeneration == generation;
 	}
 
 	private void MarkReconciled(long generation)
 	{
 		lock (_state.SyncRoot)
 		{
-			if (_state.ReconciliationGeneration == generation)
+			if (_state.DeltaOwnerGeneration == generation)
 				_state.UnreconciledSnapshot = null;
 		}
 	}

@@ -236,6 +236,50 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task HandleWatcherFailure_WhenTheNewerRecoveryAbandonsItsCapture_TheOlderRecoveryStillDispatchesTheDelta()
+	{
+		using var fixture = new TestHost();
+		using var olderCaptureEntered = new ManualResetEventSlim();
+		using var releaseOlderCapture = new ManualResetEventSlim();
+
+		string path = TestPaths.Script("changed.test");
+
+		StubFileWatcher first = await StartWithChangedFileAsync(fixture, path).ConfigureAwait(false);
+
+		int replaceCalls = 0;
+
+		fixture.Tracker.OnReplace = () =>
+		{
+			if (Interlocked.Increment(ref replaceCalls) != 1)
+				throw new IOException("The capture of the newer recovery failed.");
+
+			olderCaptureEntered.Set();
+			releaseOlderCapture.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+		};
+
+		fixture.Supervisor.HandleWatcherFailure(first, new IOException("The watcher died."));
+
+		Assert.IsTrue(olderCaptureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		fixture.Supervisor.HandleWatcherFailure(fixture.Watchers.LatestFor(fixture.Root).Watcher!, new IOException("The replacement died."));
+
+		Task older = fixture.BackgroundTasks[0];
+		Task newer = fixture.BackgroundTasks[1];
+
+		await Assert.ThrowsAsync<IOException>(() => newer.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		Assert.IsEmpty(fixture.Dispatches);
+
+		releaseOlderCapture.Set();
+
+		await older.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
+
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Entries]);
+	}
+
+	[TestMethod]
 	public async Task RescanAsync_WhileTheBaselineGateRuns_WaitsForTheBaselineBeforeItCapturesAgain()
 	{
 		using var fixture = new TestHost();

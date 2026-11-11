@@ -28,10 +28,20 @@ internal sealed class WatcherState
 	/// <summary>The baseline capture of the latest start that asked for one, or <see langword="null"/> before the first start.</summary>
 	internal BaselineGate? Baseline { get; set; }
 
-	/// <summary>
-	/// The number of reconciliations that began; the latest one owns the delta, and an earlier one that finishes later dispatches nothing.
-	/// </summary>
+	/// <summary>The number of reconciliations that began, which numbers each one.</summary>
 	internal long ReconciliationGeneration { get; set; }
+
+	/// <summary>
+	/// The generation of the reconciliation that dispatches the delta: the latest one that began and did not abandon its capture.
+	/// An earlier one that finishes later dispatches nothing.
+	/// </summary>
+	internal long DeltaOwnerGeneration { get; set; }
+
+	/// <summary>
+	/// The generations of the reconciliations that compare against <see cref="UnreconciledSnapshot"/> and have not ended their capture, so the delta
+	/// passes to the newest of them when the owner abandons its capture.
+	/// </summary>
+	internal SortedSet<long> ComparingReconciliations { get; } = [];
 
 	/// <summary>
 	/// The tracked snapshot as the owner last saw it, from the first reconciliation whose capture replaced the tracked snapshot until a dispatch
