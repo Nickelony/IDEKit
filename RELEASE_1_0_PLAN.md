@@ -257,7 +257,8 @@ binding surface and a sample.
 - [x] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
   enter. Status: `76157356b` (EDITOR-24) and `a737cf2d5` (EDITOR-139; a drive of both sample heads showed the popup
   closing when the pointer left the hovered range, so the popup holds a short grace for a crossing pointer).
-- [ ] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory.
+- [x] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory. Status:
+  `402f71521` (EDITOR-129) and `c7cb9f940` (EDITOR-130; the sample drive showed the colored function names in both heads).
 - [x] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
   terminator; `IdentifierSpanMode.Nearest`. Status: `ca9e6db9e` (EDITOR-131), `18b1ebabb` (EDITOR-132), `e7d286cb1`
   (CORE-12, as a `Nearest` member of the enum).
