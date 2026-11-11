@@ -48,6 +48,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises find references.</summary>
 	public bool SupportsReferences { get; init; }
 
+	/// <summary>Indicates whether the server advertises document highlights.</summary>
+	public bool SupportsDocumentHighlight { get; init; }
+
 	/// <summary>Indicates whether the server advertises rename.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -117,6 +120,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsImplementation == other.SupportsImplementation
 			&& SupportsSignatureHelp == other.SupportsSignatureHelp
 			&& SupportsReferences == other.SupportsReferences
+			&& SupportsDocumentHighlight == other.SupportsDocumentHighlight
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsCompletion == other.SupportsCompletion
@@ -146,6 +150,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsImplementation);
 		hash.Add(SupportsSignatureHelp);
 		hash.Add(SupportsReferences);
+		hash.Add(SupportsDocumentHighlight);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsCompletion);

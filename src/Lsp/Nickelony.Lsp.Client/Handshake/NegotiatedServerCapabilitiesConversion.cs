@@ -157,6 +157,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			CodeActionKinds = Array.AsReadOnly(capabilities.CodeActionProvider?.CodeActionKinds?.ToArray() ?? []),
 			ExecuteCommands = Array.AsReadOnly(capabilities.ExecuteCommandProvider?.Commands?.ToArray() ?? []),
 			SupportsReferences = capabilities.ReferencesProvider?.IsSupported == true,
+			SupportsDocumentHighlight = capabilities.DocumentHighlightProvider?.IsSupported == true,
 			SupportsRename = capabilities.RenameProvider?.IsSupported == true,
 			SupportsPrepareRename = capabilities.RenameProvider is { IsSupported: true, PrepareProvider: true },
 			SupportsFormatting = capabilities.DocumentFormattingProvider?.IsSupported == true,

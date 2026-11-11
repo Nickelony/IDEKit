@@ -170,6 +170,25 @@ public static class LanguageServerClientExtensions
 			.ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/documentHighlight</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document and the position of the symbol.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The occurrences of the symbol, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<DocumentHighlightPayload>?> RequestDocumentHighlightsAsync(
+		this ILanguageServerClient client,
+		TextDocumentPositionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<DocumentHighlightPayload[]?>(LspMethodNames.DocumentHighlight, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

@@ -248,6 +248,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 				  "definitionProvider": true,
 				  "documentRangeFormattingProvider": true,
 				  "documentOnTypeFormattingProvider": { "firstTriggerCharacter": "}", "moreTriggerCharacter": [";", "}", ""] },
+				  "documentHighlightProvider": true,
 				  "typeDefinitionProvider": true,
 				  "declarationProvider": true,
 				  "implementationProvider": true,
@@ -274,6 +275,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsRangeFormatting);
 		Assert.IsTrue(negotiated.SupportsOnTypeFormatting);
 		Assert.AreSequenceEqual(["}", ";"], [.. negotiated.OnTypeFormattingTriggerCharacters]);
+		Assert.IsTrue(negotiated.SupportsDocumentHighlight);
 		Assert.IsTrue(negotiated.SupportsTypeDefinition);
 		Assert.IsTrue(negotiated.SupportsDeclaration);
 		Assert.IsTrue(negotiated.SupportsImplementation);

@@ -102,6 +102,13 @@ public sealed class LanguageServerClientExtensionsTests
 			),
 
 			(
+				"document highlight",
+				LspMethodNames.DocumentHighlight,
+				new TextDocumentPositionParams(s_document, s_position),
+				(c, t) => c.RequestDocumentHighlightsAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
 				"type definition",
 				LspMethodNames.TypeDefinition,
 				new TextDocumentPositionParams(s_document, s_position),

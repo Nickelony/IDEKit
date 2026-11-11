@@ -176,6 +176,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			},
 
 			["references"] = new JsonObject { ["dynamicRegistration"] = false },
+			["documentHighlight"] = new JsonObject { ["dynamicRegistration"] = false },
 			["rename"] = new JsonObject { ["dynamicRegistration"] = false, ["prepareSupport"] = true },
 			["formatting"] = new JsonObject { ["dynamicRegistration"] = false },
 			["rangeFormatting"] = new JsonObject { ["dynamicRegistration"] = false },

@@ -216,6 +216,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidOpenClose.get -> bo
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidOpenClose.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidSave.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidSave.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentHighlight.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentHighlight.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFoldingRanges.get -> bool
@@ -351,6 +353,7 @@ static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestCompletionAsyn
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDeclarationAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.TextDocumentPositionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.DefinitionResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDefinitionAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.TextDocumentPositionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.DefinitionResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDocumentDiagnosticsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.DocumentDiagnosticParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload?>!
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDocumentHighlightsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.TextDocumentPositionParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DocumentHighlightPayload>?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestDocumentSymbolsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.DocumentSymbolParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.DocumentSymbolResponse?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestFoldingRangesAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.FoldingRangeParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FoldingRangePayload!>?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestFormattingAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.DocumentFormattingParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.TextEditPayload>?>!

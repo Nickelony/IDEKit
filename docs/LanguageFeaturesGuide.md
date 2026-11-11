@@ -354,6 +354,16 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - `ILanguageServerFeatureProvider` includes the contract, and the capability snapshot has no flag for it, because a
   host with a folding provider shows the folds unconditionally.
 
+### Document highlights
+
+- `IDocumentHighlightProvider` answers the occurrences of the symbol at a caret offset. An empty list says that the caret
+  rests on no symbol or that the provider has none.
+- A `DocumentHighlight` pairs a `TextRange` of the text of the request with a `DocumentHighlightKind`: `Text`, `Read`
+  or `Write`. The language-server provider reads a kind the protocol does not number as `Text`, and leaves out an
+  occurrence without a usable range.
+- The [highlight controller](EditorLanguageFeaturesGuide.md#document-highlights) asks once the caret rests, and the
+  capability snapshot has `SupportsDocumentHighlight`, so a host can hide the marks of a server that has none.
+
 ### Workspace symbols
 
 - `IWorkspaceSymbolProvider` answers a query with the symbols of a whole workspace. The provider owns the matching

@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -130,6 +131,17 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetFormattingEditsAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>documentHighlightProvider</c>, and the ranges of the answer address the text
+	/// of the request.
+	/// </remarks>
+	public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(DocumentHighlightRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.DocumentHighlights.GetDocumentHighlightsAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

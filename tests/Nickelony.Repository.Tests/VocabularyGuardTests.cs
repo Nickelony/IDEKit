@@ -29,6 +29,7 @@ public sealed class VocabularyGuardTests
 				"Diagnostic",
 				"Edit",
 				"Folder",
+				"Highlight",
 				"Format",
 				"Identifier",
 				"Item",

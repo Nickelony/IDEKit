@@ -820,6 +820,7 @@ public sealed class LanguageServerFeatureProviderTests
 		{
 			IsReady = false,
 			SupportsReferences = true,
+			SupportsDocumentHighlight = true,
 			SupportsHover = true,
 		};
 
@@ -849,6 +850,7 @@ public sealed class LanguageServerFeatureProviderTests
 		{
 			IsReady = false,
 			SupportsReferences = true,
+			SupportsDocumentHighlight = true,
 			SupportsRename = true,
 			SupportsHover = true,
 			SupportsDefinition = true,
@@ -881,6 +883,7 @@ public sealed class LanguageServerFeatureProviderTests
 				OnTypeFormattingTriggerCharacters = ["}", "\n"],
 				SupportsSignatureHelp = true,
 				SupportsReferences = true,
+				SupportsDocumentHighlight = true,
 				SupportsRename = true,
 			},
 

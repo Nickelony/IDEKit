@@ -159,6 +159,28 @@ Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsProvider.GetDiagnosti
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource.DiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource.GetDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind Kind) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.DocumentHighlight() -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.DocumentHighlight(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind Kind) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight other) -> bool
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Kind.init -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Range.init -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind.Read = 1 -> Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind.Text = 0 -> Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind.Write = 2 -> Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightKind
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest!
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.CaretOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.DocumentHighlightRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.IDocumentHighlightProvider
+Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.IDocumentHighlightProvider.GetDocumentHighlightsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight>!>!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol.Children.init -> void
@@ -622,6 +644,10 @@ override Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.GetHashCode()
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.GetHashCode() -> int
@@ -778,6 +804,10 @@ static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticRangeConversion.
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticSegmentConversion.Project(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>! diagnostics) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>!
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? left, Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight left, Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight left, Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest? left, Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolFilter.FilterByName(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>! symbols, string! filterText) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPath.Find(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>! symbols, int offset) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment>!
 static Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.operator !=(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment left, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment right) -> bool
@@ -867,6 +897,8 @@ virtual Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator.Eq
 virtual Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection.Equals(object obj) -> bool

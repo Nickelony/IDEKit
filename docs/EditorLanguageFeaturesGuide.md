@@ -864,6 +864,37 @@ using FoldingController folding = FoldingControllerFactory.Create(
 - A host with its own editor drives `FoldingController` directly: it supplies the text and the folds' display
   through `FoldingControllerHooks` and reports each edit through `HandleTextChanged`.
 
+## Document highlights
+
+`DocumentHighlightControllerFactory.Create` marks the occurrences of the symbol at the caret. It asks an
+`IDocumentHighlightProvider` once the caret rests and draws the answer as background rectangles behind the text. A
+language server's provider answers from `textDocument/documentHighlight`. Disposing the controller removes the renderer.
+
+```csharp
+using DocumentHighlightController highlights = DocumentHighlightControllerFactory.Create(
+    editor.TextArea,
+    documentUri,
+    provider: languageServerProvider,
+    configureRenderer: renderer => renderer.WriteBrush = themeWriteBrush);
+```
+
+- The controller asks once on the dispatcher turn after its creation. Every caret move and every edit restarts
+  `DocumentHighlightControllerOptions.SettleDelay` and drops the answer in flight, so a caret that travels asks once,
+  where it stops.
+- A caret move keeps the shown marks while the caret stays inside one of them, and removes them at once when it
+  leaves every one. An edit removes them at once, because their ranges address text that is gone.
+- An answer that arrives after a move or an edit is dropped. A request that throws keeps the shown marks and logs the
+  failure, and an empty answer removes them.
+- A `DocumentHighlight` carries a `TextRange` of the text of the request. An empty range, and one outside the text, is
+  left out of the shown marks.
+- `DocumentHighlightRenderer` fills a `Read` occurrence with `ReadBrush`, a `Write` occurrence with `WriteBrush` and any
+  other with `TextBrush`. Each brush starts as a translucent sample, a host assigns the brushes of its theme, and the
+  renderer draws in the background layer, so the selection and the text stay above it.
+- When the text area replaces its document, the controller removes the marks and asks and shows nothing more, so a
+  host recreates it, as the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `DocumentHighlightController` directly: it supplies the text, the caret and the
+  display through `DocumentHighlightControllerHooks` and reports each move and each edit.
+
 ## Document symbols and breadcrumbs
 
 `DocumentSymbolControllerFactory.Create` keeps the symbols of one document current. It asks an

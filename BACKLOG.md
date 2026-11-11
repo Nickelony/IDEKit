@@ -737,17 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-45 - Document highlights
-**P2 · feature**
-
-`textDocument/documentHighlight` returns the ranges of the symbol under the caret, each marked as a read or a write, and
-editors show them as soon as the caret settles. It needs a contract in `Nickelony.CodeKit.LanguageFeatures`, a
-controller that debounces the caret and drops a stale answer, and a renderer in each binding with skinnable read and
-write brushes. Additive.
-
-Done when the sample highlights the symbol under the caret in each binding, and a controller test pins the debounce and
-the stale answer without an editor.
-
 ### INTEL-47 - Expand and shrink selection
 **P3 · feature**
 

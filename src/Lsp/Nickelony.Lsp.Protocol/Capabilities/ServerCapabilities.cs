@@ -17,6 +17,9 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("definitionProvider")]
 	public SupportedCapability? DefinitionProvider { get; init; }
 
+	[JsonPropertyName("documentHighlightProvider")]
+	public SupportedCapability? DocumentHighlightProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

@@ -22,6 +22,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsEmpty(none.CodeActionKinds);
 		Assert.IsEmpty(none.ExecuteCommands);
 		Assert.IsFalse(none.SupportsReferences);
+		Assert.IsFalse(none.SupportsDocumentHighlight);
 		Assert.IsFalse(none.SupportsRename);
 		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsFormatting);
@@ -69,6 +70,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			CodeActionKinds = ["quickfix"],
 			ExecuteCommands = ["lua.run"],
 			SupportsReferences = true,
+			SupportsDocumentHighlight = true,
 			SupportsRename = true,
 			SupportsPrepareRename = true,
 			SupportsFormatting = true,
@@ -205,6 +207,11 @@ public sealed class NegotiatedServerCapabilitiesTests
 			baseline with
 			{
 				SupportsReferences = false,
+			},
+
+			baseline with
+			{
+				SupportsDocumentHighlight = false,
 			},
 
 			baseline with

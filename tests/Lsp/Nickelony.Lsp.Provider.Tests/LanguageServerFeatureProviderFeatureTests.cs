@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -31,6 +32,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsImplementation = true,
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
+			SupportsDocumentHighlight = true,
 			SupportsRename = true,
 			SupportsFormatting = true,
 			SupportsRangeFormatting = true,
@@ -107,6 +109,13 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.DoesNotContain(LspMethodNames.TypeDefinition, client.GetSentMethodNames());
 		Assert.DoesNotContain(LspMethodNames.Declaration, client.GetSentMethodNames());
 		Assert.DoesNotContain(LspMethodNames.Implementation, client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task GetDocumentHighlightsAsync_SendsADocumentHighlightRequest()
+	{
+		var request = new DocumentHighlightRequest(TestDocumentUris.Of(s_filePath), Content, caretOffset: 0);
+		await AssertReachesTheServerAsync(provider => provider.GetDocumentHighlightsAsync(request), LspMethodNames.DocumentHighlight);
 	}
 
 	[TestMethod]
@@ -221,6 +230,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDeclarationAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetImplementationsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetReferencesAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentHighlightsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));

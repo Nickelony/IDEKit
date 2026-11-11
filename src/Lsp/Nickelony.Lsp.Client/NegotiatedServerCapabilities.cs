@@ -119,6 +119,9 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/references</c>.</summary>
 	public bool SupportsReferences { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/documentHighlight</c>.</summary>
+	public bool SupportsDocumentHighlight { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -241,6 +244,7 @@ public sealed record NegotiatedServerCapabilities
 			&& CodeActionKinds.SequenceEqual(other.CodeActionKinds)
 			&& ExecuteCommands.SequenceEqual(other.ExecuteCommands)
 			&& SupportsReferences == other.SupportsReferences
+			&& SupportsDocumentHighlight == other.SupportsDocumentHighlight
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
@@ -297,6 +301,7 @@ public sealed record NegotiatedServerCapabilities
 		AddItems(ref hash, ExecuteCommands);
 
 		hash.Add(SupportsReferences);
+		hash.Add(SupportsDocumentHighlight);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);

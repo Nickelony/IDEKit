@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
@@ -32,6 +33,7 @@ namespace Nickelony.Samples;
 /// <param name="Declarations">Answers declaration requests.</param>
 /// <param name="Implementations">Answers implementation requests.</param>
 /// <param name="References">Answers reference requests.</param>
+/// <param name="DocumentHighlights">Answers document highlight requests.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
 /// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
 internal sealed record SampleLanguageFeatures(
@@ -51,6 +53,7 @@ internal sealed record SampleLanguageFeatures(
 	IDeclarationProvider? Declarations = null,
 	IImplementationProvider? Implementations = null,
 	IReferenceProvider? References = null,
+	IDocumentHighlightProvider? DocumentHighlights = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
 	IFoldingRangeProvider? Folding = null
 )
@@ -105,6 +108,7 @@ internal sealed record SampleLanguageFeatures(
 			Declarations: server,
 			Implementations: server,
 			References: server,
+			DocumentHighlights: server,
 			DocumentSymbols: server,
 			Folding: server
 		);

@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
@@ -32,6 +33,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(IDocumentSymbolProvider)],
 			[typeof(IWorkspaceSymbolProvider)],
 			[typeof(IReferenceProvider)],
+			[typeof(IDocumentHighlightProvider)],
 			[typeof(IRenameProvider)],
 			[typeof(IFormattingProvider)],
 			[typeof(IRangeFormattingProvider)],
@@ -76,6 +78,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 		IDocumentSymbolProvider documentSymbols = provider;
 		IWorkspaceSymbolProvider workspaceSymbols = provider;
 		IReferenceProvider references = provider;
+		IDocumentHighlightProvider documentHighlights = provider;
 		IRenameProvider rename = provider;
 		IFormattingProvider formatting = provider;
 		IRangeFormattingProvider rangeFormatting = provider;
@@ -97,6 +100,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			documentSymbols,
 			workspaceSymbols,
 			references,
+			documentHighlights,
 			rename,
 			formatting,
 			rangeFormatting,

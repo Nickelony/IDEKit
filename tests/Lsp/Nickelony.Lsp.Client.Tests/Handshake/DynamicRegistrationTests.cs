@@ -55,6 +55,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsDocumentHighlight);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/documentHighlight")]));
+		Assert.IsTrue(state.Capabilities.SupportsDocumentHighlight);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsDocumentHighlight);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_PartialFormatting_ReachesItsFlagsAndTriggerCharacters()
 	{
 		ConnectionState state = ReadyState();

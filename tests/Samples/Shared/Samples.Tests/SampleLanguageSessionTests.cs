@@ -188,6 +188,52 @@ public sealed class SampleLanguageSessionTests
 	}
 
 	[TestMethod]
+	public async Task DocumentHighlights_OfAServerSession_MarkTheSymbolAtTheCaretAndLeaveWithTheCaret()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "local count = 1\ncount = count + 1" };
+			editor.CaretOffset = 8;
+
+			using var session = new SampleLanguageSession(
+				editor,
+
+				features: SampleLanguageFeatures.None with
+				{
+					DocumentHighlights = new FakeDocumentHighlightProvider(new TextRange(6, 5), new TextRange(16, 5), new TextRange(24, 5)),
+				},
+
+				documentId: TempFile("highlight-server.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			SampleDocumentHighlights highlights = session.Highlights ?? throw new InvalidOperationException("The session shows no highlights.");
+
+			await SampleTestHost.WaitUntilAsync(() => highlights.Current.Count == 3, "The occurrences of the symbol did not arrive.");
+
+			editor.CaretOffset = 14;
+
+			Assert.IsEmpty(highlights.Current);
+		});
+	}
+
+	[TestMethod]
+	public void FromServer_TakesTheDocumentHighlightsFromTheServerProvider()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).DocumentHighlights);
+		Assert.IsNull(SampleLanguageFeatures.CreateLua(openDocuments: () => []).DocumentHighlights);
+	}
+
+	[TestMethod]
 	public void FromServer_TakesTheFoldingRangesFromTheServerProvider()
 	{
 		using var server = new LanguageServerFeatureProvider(

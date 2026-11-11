@@ -66,6 +66,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.DocumentHighlight,
+			ClientGroup: "textDocument",
+			ClientCapability: "documentHighlight",
+			ServerProperty: "documentHighlightProvider",
+			Overlay: static (target, overlay) => target with { DocumentHighlightProvider = overlay.DocumentHighlightProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",
