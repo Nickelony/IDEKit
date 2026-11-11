@@ -955,13 +955,6 @@ inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel o
 Consider lazy materialization, which keeps the editor a host receives, or a lighter
 presenter, which changes it and is therefore an opt-in option whose default keeps the editor.
 
-### EDITOR-62 - Diagnostics underline geometry options
-**P3 · feature**
-
-`DiagnosticsRenderer` fixes the squiggle shape and the severity-to-shape mapping; expose geometry/amplitude
-(or a per-severity shape delegate) as new options whose defaults draw today's shapes, while keeping the pens
-themable.
-
 ### EDITOR-67 - Expose Markdown block-layout geometry as theme members
 **P3 · feature**
 

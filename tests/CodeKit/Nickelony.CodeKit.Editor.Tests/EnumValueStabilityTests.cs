@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Diagnostics;
 using static Nickelony.CodeKit.Editor.Tests.EnumValueTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Tests;
@@ -49,6 +50,7 @@ public sealed class EnumValueStabilityTests
 		);
 
 		AssertPinnedValues((IndentationCaretMode.Anchored, 0), (IndentationCaretMode.VisualColumn, 1));
+		AssertPinnedValues((UnderlineShapeKind.Squiggle, 0), (UnderlineShapeKind.Straight, 1));
 	}
 
 	[TestMethod]

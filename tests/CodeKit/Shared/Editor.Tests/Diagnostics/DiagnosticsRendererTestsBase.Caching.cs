@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Diagnostics;
 #if AVALONIAEDIT
 using System.Collections.ObjectModel;
 using Avalonia;
@@ -53,6 +54,51 @@ public abstract partial class DiagnosticsRendererTestsBase
 		Assert.AreEqual(1, renderer.GeometryBuildCount);
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first, third);
+	}
+
+	[TestMethod]
+	public void Draw_AfterTheShapeSelectorChanges_BuildsTheGeometryAgainWithTheNewShape()
+	{
+		(TextEditor editor, DiagnosticsRenderer renderer, HostWindow hostWindow) = ShowEditorWithUnderlines();
+		using HostWindow _ = hostWindow;
+
+		Rect squiggle = RenderGeometryBounds(renderer, editor);
+
+		renderer.GeometryOptions = UnderlineGeometryOptions.Default with { ShapeSelector = _ => UnderlineShapeKind.Straight };
+
+		Rect straight = RenderGeometryBounds(renderer, editor);
+
+		Assert.AreEqual(2, renderer.GeometryBuildCount);
+
+		// The underlines of the lines are the same distance apart, and a squiggle adds its own wave height to the bounds.
+		Assert.IsLessThan(squiggle.Height, straight.Height);
+	}
+
+	[TestMethod]
+	public void Draw_AfterTheAmplitudeChanges_BuildsTheGeometryAgainWithATallerSquiggle()
+	{
+		(TextEditor editor, DiagnosticsRenderer renderer, HostWindow hostWindow) = ShowEditorWithUnderlines();
+		using HostWindow _ = hostWindow;
+
+		Rect before = RenderGeometryBounds(renderer, editor);
+
+		renderer.GeometryOptions = UnderlineGeometryOptions.Default with { SquiggleAmplitude = 4.0 };
+
+		Rect after = RenderGeometryBounds(renderer, editor);
+
+		Assert.AreEqual(2, renderer.GeometryBuildCount);
+
+		// The first wave rises and the last one falls by the new amplitude, so the bounds grow by twice the change.
+		Assert.AreEqual(before.Height + (2.0 * (4.0 - 1.6)), after.Height, delta: 0.01);
+	}
+
+	[TestMethod]
+	public void GeometryOptions_DefaultToTheDefaultOptions_AndRejectNull()
+	{
+		DiagnosticsRenderer renderer = CreateRenderer();
+
+		Assert.AreSame(UnderlineGeometryOptions.Default, renderer.GeometryOptions);
+		Assert.ThrowsExactly<ArgumentNullException>(() => renderer.GeometryOptions = null!);
 	}
 
 	[TestMethod]

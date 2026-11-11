@@ -1,0 +1,82 @@
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text.Validation;
+
+namespace Nickelony.CodeKit.Editor.Diagnostics;
+
+/// <summary>
+/// Configures the shape of the diagnostic underlines that an editor draws: which shape each severity takes and how a squiggle is laid out.
+/// </summary>
+/// <remarks>
+/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned.
+/// The defaults draw a squiggle for an error, a warning and an information, and a straight line for a hint. The options leave the colors
+/// and the thickness to the pens of the renderer, so a theme stays in the pens. Distances are in device-independent units.
+/// </remarks>
+public sealed record UnderlineGeometryOptions
+{
+	private double _squiggleAmplitude = 1.6;
+	private double _squiggleStep = 4.0;
+	private double _squiggleInset = 0.7;
+	private double _straightInset = 1.0;
+
+	private Func<DiagnosticSeverity, UnderlineShapeKind> _shapeSelector = DefaultShapeOf;
+
+	/// <summary>The options with every member at its default.</summary>
+	public static UnderlineGeometryOptions Default { get; } = new();
+
+	/// <summary>The height of each stroke of a squiggle above and below its baseline; defaults to 1.6.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and positive.</exception>
+	public double SquiggleAmplitude
+	{
+		get => _squiggleAmplitude;
+		init => _squiggleAmplitude = NumericValidation.FinitePositive(value, nameof(SquiggleAmplitude));
+	}
+
+	/// <summary>The horizontal length of one full wave of a squiggle; defaults to 4.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and positive.</exception>
+	public double SquiggleStep
+	{
+		get => _squiggleStep;
+		init => _squiggleStep = NumericValidation.FinitePositive(value, nameof(SquiggleStep));
+	}
+
+	/// <summary>The distance the lowest point of a squiggle keeps above the bottom of the line box; defaults to 0.7.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and non-negative.</exception>
+	/// <remarks>
+	/// The inset keeps the down stroke from bleeding into the leading of the next line.
+	/// </remarks>
+	public double SquiggleInset
+	{
+		get => _squiggleInset;
+		init => _squiggleInset = NumericValidation.FiniteNonNegative(value, nameof(SquiggleInset));
+	}
+
+	/// <summary>The distance a straight underline keeps above the bottom of the line box; defaults to 1.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite and non-negative.</exception>
+	public double StraightInset
+	{
+		get => _straightInset;
+		init => _straightInset = NumericValidation.FiniteNonNegative(value, nameof(StraightInset));
+	}
+
+	/// <summary>Chooses the shape of the underline of each severity; defaults to <see cref="DefaultShapeOf"/>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned delegate is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The renderer asks once per severity each time it builds the geometry, on the thread of the view. A kind that is not defined draws
+	/// as a squiggle. Record equality compares the delegate by reference.
+	/// </remarks>
+	public Func<DiagnosticSeverity, UnderlineShapeKind> ShapeSelector
+	{
+		get => _shapeSelector;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_shapeSelector = value;
+		}
+	}
+
+	/// <summary>Returns the shape that the defaults give a severity: a straight line for a hint and a squiggle for every other severity.</summary>
+	/// <param name="severity">The severity of the diagnostic.</param>
+	/// <returns>The shape of the underline.</returns>
+	public static UnderlineShapeKind DefaultShapeOf(DiagnosticSeverity severity) =>
+		severity == DiagnosticSeverity.Hint ? UnderlineShapeKind.Straight : UnderlineShapeKind.Squiggle;
+}

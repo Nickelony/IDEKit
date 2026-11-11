@@ -61,6 +61,8 @@ Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.DiagnosticsRen
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.Draw(AvaloniaEdit.Rendering.TextView! textView, Avalonia.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ErrorPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ErrorPen.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.GeometryOptions.get -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions!
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.GeometryOptions.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.HintPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.HintPen.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.InformationPen.get -> Avalonia.Media.IPen!

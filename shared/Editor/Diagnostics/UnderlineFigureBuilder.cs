@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Diagnostics;
 #if AVALONIAEDIT
 using Avalonia;
 #else
@@ -24,23 +25,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// </remarks>
 internal sealed class UnderlineFigureBuilder
 {
-	/// <summary>
-	/// The height of each stroke of the zig-zag above and below its baseline, which keeps the wave legible under the sample error pen.
-	/// </summary>
-	internal const double SquiggleAmplitude = 1.6;
-
-	/// <summary>The horizontal length of one full wave of the zig-zag.</summary>
-	internal const double SquiggleStep = 4.0;
-
-	/// <summary>
-	/// The distance the zig-zag baseline keeps above the bottom of the rectangle, so the down stroke does not bleed into the next line's leading.
-	/// </summary>
-	internal const double PenBleed = 0.7;
-
-	/// <summary>The distance the straight underline keeps above the bottom of the rectangle.</summary>
-	internal const double StraightInset = 1.0;
-
 	private readonly List<Point> _figure = [];
+
+	/// <summary>The layout of the figures: the amplitude, step and inset of a squiggle and the inset of a straight line.</summary>
+	internal UnderlineGeometryOptions Options { get; set; } = UnderlineGeometryOptions.Default;
 
 	/// <summary>Builds the zig-zag figure of a rectangle.</summary>
 	/// <param name="rect">The line-box rectangle to underline.</param>
@@ -54,21 +42,24 @@ internal sealed class UnderlineFigureBuilder
 	{
 		_figure.Clear();
 
-		double baseline = rect.Bottom - SquiggleAmplitude - PenBleed;
+		double amplitude = Options.SquiggleAmplitude;
+		double step = Options.SquiggleStep;
+		double baseline = rect.Bottom - amplitude - Options.SquiggleInset;
+
 		_figure.Add(new Point(rect.Left, baseline));
 
 		bool goingUp = true;
 
-		for (double x = rect.Left; x < rect.Right; x += SquiggleStep)
+		for (double x = rect.Left; x < rect.Right; x += step)
 		{
-			double nextX = Math.Min(x + (SquiggleStep / 2.0), rect.Right);
-			double y = baseline + (goingUp ? -SquiggleAmplitude : SquiggleAmplitude);
+			double nextX = Math.Min(x + (step / 2.0), rect.Right);
+			double y = baseline + (goingUp ? -amplitude : amplitude);
 
 			_figure.Add(new Point(nextX, y));
 
 			goingUp = !goingUp;
 
-			nextX = Math.Min(x + SquiggleStep, rect.Right);
+			nextX = Math.Min(x + step, rect.Right);
 			_figure.Add(new Point(nextX, baseline));
 		}
 
@@ -82,7 +73,7 @@ internal sealed class UnderlineFigureBuilder
 	{
 		_figure.Clear();
 
-		double y = rect.Bottom - StraightInset;
+		double y = rect.Bottom - Options.StraightInset;
 
 		_figure.Add(new Point(rect.Left, y));
 		_figure.Add(new Point(rect.Right, y));

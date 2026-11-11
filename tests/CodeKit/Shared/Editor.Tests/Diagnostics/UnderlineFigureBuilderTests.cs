@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Diagnostics;
 #if AVALONIAEDIT
 using Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
@@ -36,6 +37,30 @@ public sealed class UnderlineFigureBuilderTests
 				new Point(18.0, Baseline),
 			]
 		);
+	}
+
+	[TestMethod]
+	public void BuildSquiggle_Options_SetTheAmplitudeTheStepAndTheInset()
+	{
+		var builder = new UnderlineFigureBuilder
+		{
+			Options = UnderlineGeometryOptions.Default with { SquiggleAmplitude = 3.0, SquiggleStep = 8.0, SquiggleInset = 2.0 },
+		};
+
+		IReadOnlyList<Point> figure = builder.BuildSquiggle(new Rect(x: 0.0, y: 20.0, width: 8.0, height: 17.0));
+
+		// The baseline sits the amplitude and the inset above the bottom edge, and one wave takes the configured step.
+		AssertPoints(figure, [new Point(0.0, 32.0), new Point(4.0, 29.0), new Point(8.0, 32.0)]);
+	}
+
+	[TestMethod]
+	public void BuildStraight_Options_SetTheInset()
+	{
+		var builder = new UnderlineFigureBuilder { Options = UnderlineGeometryOptions.Default with { StraightInset = 3.0 } };
+
+		IReadOnlyList<Point> figure = builder.BuildStraight(new Rect(x: 4.0, y: 20.0, width: 6.0, height: 17.0));
+
+		AssertPoints(figure, [new Point(4.0, 34.0), new Point(10.0, 34.0)]);
 	}
 
 	[TestMethod]

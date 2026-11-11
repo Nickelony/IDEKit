@@ -217,6 +217,23 @@ Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Syntax.init -> void
 Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle
 Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.DelimiterOnly = 1 -> Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle
 Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter = 0 -> Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions!
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Equals(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? other) -> bool
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.ShapeSelector.get -> System.Func<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity, Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind>!
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.ShapeSelector.init -> void
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleAmplitude.get -> double
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleAmplitude.init -> void
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleInset.get -> double
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleInset.init -> void
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleStep.get -> double
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.SquiggleStep.init -> void
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.StraightInset.get -> double
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.StraightInset.init -> void
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.UnderlineGeometryOptions() -> void
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind.Squiggle = 0 -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
+Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind.Straight = 1 -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
 Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations
 Nickelony.CodeKit.Editor.FindReplace.SearchQuery
 Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Deconstruct(out string! Pattern, out System.Text.RegularExpressions.RegexOptions Options, out System.TimeSpan MatchTimeout) -> void
@@ -509,6 +526,9 @@ override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.ToString() -> string!
 override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.GetHashCode() -> int
@@ -580,6 +600,10 @@ static Nickelony.CodeKit.Editor.Comments.LineCommentEdit.operator ==(Nickelony.C
 static Nickelony.CodeKit.Editor.Comments.LineCommentPlanner.TryCreateEdit(in Nickelony.CodeKit.Editor.Comments.LineCommentRequest request, out Nickelony.CodeKit.Editor.Comments.LineCommentEdit edit) -> bool
 static Nickelony.CodeKit.Editor.Comments.LineCommentRequest.operator !=(Nickelony.CodeKit.Editor.Comments.LineCommentRequest left, Nickelony.CodeKit.Editor.Comments.LineCommentRequest right) -> bool
 static Nickelony.CodeKit.Editor.Comments.LineCommentRequest.operator ==(Nickelony.CodeKit.Editor.Comments.LineCommentRequest left, Nickelony.CodeKit.Editor.Comments.LineCommentRequest right) -> bool
+static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.Default.get -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions!
+static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.DefaultShapeOf(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity severity) -> Nickelony.CodeKit.Editor.Diagnostics.UnderlineShapeKind
+static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator !=(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions.operator ==(Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? left, Nickelony.CodeKit.Editor.Diagnostics.UnderlineGeometryOptions? right) -> bool
 static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildPattern(string! findText, bool useRegex, bool matchWholeWord) -> string!
 static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildRegexOptions(bool caseSensitive) -> System.Text.RegularExpressions.RegexOptions
 static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.CountMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> int

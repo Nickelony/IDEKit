@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Nickelony.CodeKit.Editor.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 #if AVALONIAEDIT
@@ -37,7 +38,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// Each pen starts as a sample so the renderer is visible without configuration. Assign pens that match the host's theme, because the sample
 /// colors are fixed, and invalidate the view after a pen changes. The renderer draws in <see cref="KnownLayer.Selection"/> by default,
 /// and <see cref="Layer"/> describes when to change it. The renderer is single-threaded, so call its members from the thread that owns the view.
-/// An <c>EditorVisualPalette</c> assigns the pens of a theme in one call.
+/// An <c>EditorVisualPalette</c> assigns the pens of a theme in one call. <see cref="GeometryOptions"/> sets the shape of the underline
+/// of each severity and the layout of a squiggle, and leaves the colors and the thickness to the pens.
 /// </remarks>
 public sealed class DiagnosticsRenderer : IBackgroundRenderer
 {
@@ -165,6 +167,27 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		{
 			ArgumentNullException.ThrowIfNull(value);
 			_hintPen = value;
+		}
+	}
+
+	/// <summary>
+	/// The shape of the underline of each severity and the layout of a squiggle; defaults to <see cref="UnderlineGeometryOptions.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned options are <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Assigning options discards the geometry built so far and redraws the layer, so the next pass draws the new shapes.
+	/// </remarks>
+	public UnderlineGeometryOptions GeometryOptions
+	{
+		get => _figureBuilder.Options;
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			_figureBuilder.Options = value;
+			_geometryKey = null;
+
+			_textView.InvalidateLayer(Layer);
 		}
 	}
 
@@ -459,10 +482,10 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		}
 
 		// The geometries are assigned together after every build step succeeded, so a throwing rectangle query leaves the previous build whole.
-		StreamGeometry? errorGeometry = CreateGeometry(_errorRects, _figureBuilder.BuildSquiggle);
-		StreamGeometry? warningGeometry = CreateGeometry(_warningRects, _figureBuilder.BuildSquiggle);
-		StreamGeometry? informationGeometry = CreateGeometry(_informationRects, _figureBuilder.BuildSquiggle);
-		StreamGeometry? hintGeometry = CreateGeometry(_hintRects, _figureBuilder.BuildStraight);
+		StreamGeometry? errorGeometry = CreateGeometry(_errorRects, FigureBuilderFor(DiagnosticSeverity.Error));
+		StreamGeometry? warningGeometry = CreateGeometry(_warningRects, FigureBuilderFor(DiagnosticSeverity.Warning));
+		StreamGeometry? informationGeometry = CreateGeometry(_informationRects, FigureBuilderFor(DiagnosticSeverity.Information));
+		StreamGeometry? hintGeometry = CreateGeometry(_hintRects, FigureBuilderFor(DiagnosticSeverity.Hint));
 
 		_errorGeometry = errorGeometry;
 		_warningGeometry = warningGeometry;
@@ -471,6 +494,10 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 		GeometryBuildCount++;
 	}
+
+	/// <summary>Returns the figure builder that the options select for a severity; a kind that is not defined draws as a squiggle.</summary>
+	private Func<Rect, IReadOnlyList<Point>> FigureBuilderFor(DiagnosticSeverity severity) =>
+		_figureBuilder.Options.ShapeSelector(severity) == UnderlineShapeKind.Straight ? _figureBuilder.BuildStraight : _figureBuilder.BuildSquiggle;
 
 	/// <summary>Determines whether the normalized segment can intersect the document range that is currently visible.</summary>
 	private static bool IntersectsVisibleRange(int visibleStartOffset, int visibleEndOffset, int startOffset, int endOffset)
