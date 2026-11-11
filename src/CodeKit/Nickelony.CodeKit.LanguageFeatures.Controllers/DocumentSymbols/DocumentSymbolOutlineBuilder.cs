@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// <summary>Projects flat or grouped item data into <see cref="DocumentSymbol"/> outline entries.</summary>
 /// <remarks>
 /// The flat overload projects each item with no children, and the grouped overload adds one root per group, projecting groups and items
-/// with their own <see cref="DocumentSymbolOutlineHooks{TItem}"/>. Nesting deeper than one group is not produced, and output and children follow
-/// the input order; returned lists are caller-owned snapshots.
+/// with their own <see cref="DocumentSymbolOutlineHooks{TItem}"/>. The hooks produce at most one group level; the factory overload leaves the shape
+/// to the caller. Output and children follow the input order; returned lists are caller-owned snapshots.
 /// </remarks>
 public static class DocumentSymbolOutlineBuilder
 {
@@ -36,6 +36,29 @@ public static class DocumentSymbolOutlineBuilder
 
 		for (int i = 0; i < items.Count; i++)
 			result.Add(CreateSymbol(item: items[i], hooks, subject: "an item", index: i));
+
+		return result;
+	}
+
+	/// <summary>Builds an outline in which a factory shapes each entry, including its nesting.</summary>
+	/// <typeparam name="TItem">The item data type.</typeparam>
+	/// <param name="items">The item data to project.</param>
+	/// <param name="factory">Creates the symbol of an item, with whatever children the item has; a <see langword="null"/> return is rejected.</param>
+	/// <returns>A new caller-owned list with the symbol that <paramref name="factory"/> returned for each item.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="items"/> or <paramref name="factory"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException"><paramref name="factory"/> returned <see langword="null"/> for an item.</exception>
+	/// <remarks>
+	/// The factory runs once per item, in order, and builds the children itself, so it can nest as deep as the data goes.
+	/// </remarks>
+	public static IReadOnlyList<DocumentSymbol> Build<TItem>(IReadOnlyList<TItem> items, Func<TItem, DocumentSymbol> factory)
+	{
+		ArgumentNullException.ThrowIfNull(items);
+		ArgumentNullException.ThrowIfNull(factory);
+
+		var result = new List<DocumentSymbol>(items.Count);
+
+		for (int i = 0; i < items.Count; i++)
+			result.Add(factory(items[i]) ?? throw new InvalidOperationException($"The symbol factory returned null for the item at index {i}."));
 
 		return result;
 	}

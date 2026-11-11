@@ -1324,14 +1324,6 @@ Done when a sample window test finds the warning of a rejected server request in
 another placeholder syntax does not call it. Add an `ISnippetExpander` seam, or a delegate, when a second
 dialect or an adopter asks for one. The change is additive, and the built-in expander stays the default.
 
-### INTEL-4 - `DocumentSymbolOutlineBuilder` factory simplification
-**P3 · feature**
-
-The bundle offers optional `RangeSelector`/`SelectionRangeSelector`/`DetailSelector`, and `Build` has a flat and a
-grouped overload; the remaining gap is a `Func<TItem, DocumentSymbol>` factory overload for deeper shaping (nesting
-beyond the one grouping level) and the delegate-reference equality of the bundle. Introduce it when a host needs that
-shaping.
-
 ### INTEL-7 - Collection snapshot allocation policy
 **P3 · perf · measurement-gated**
 

@@ -124,10 +124,88 @@ public sealed class DocumentSymbolOutlineBuilderTests
 	public void Build_Flat_NullHooks_Throws()
 	{
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentSymbolOutlineBuilder.Build<string>(["value"], null!)
+			DocumentSymbolOutlineBuilder.Build<string>(["value"], (DocumentSymbolOutlineHooks<string>)null!)
 		);
 
 		Assert.AreEqual("hooks", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void Build_Factory_NestsAsDeepAsTheFactoryBuilds()
+	{
+		IReadOnlyList<Node> nodes = [new Node("Outer", "a"), new Node("Other", "b")];
+
+		IReadOnlyList<DocumentSymbol> symbols = DocumentSymbolOutlineBuilder.Build(
+			nodes,
+
+			node =>
+				new DocumentSymbol(node.Text, DocumentSymbolKind.Class)
+				{
+					Children =
+					[
+						new DocumentSymbol("Inner", DocumentSymbolKind.Method)
+						{
+							Children = [new DocumentSymbol("Leaf", DocumentSymbolKind.Variable) { Data = node.Payload }],
+						},
+					],
+				}
+		);
+
+		Assert.HasCount(2, symbols);
+		Assert.AreEqual("Outer", symbols[0].Name);
+		Assert.AreEqual("Other", symbols[1].Name);
+		Assert.AreEqual("Inner", symbols[0].Children[0].Name);
+		Assert.AreEqual("Leaf", symbols[0].Children[0].Children[0].Name);
+		Assert.AreEqual("b", symbols[1].Children[0].Children[0].Data);
+	}
+
+	[TestMethod]
+	public void Build_Factory_FollowsTheInputOrderAndCallsTheFactoryOncePerItem()
+	{
+		var seen = new List<string>();
+
+		IReadOnlyList<DocumentSymbol> symbols = DocumentSymbolOutlineBuilder.Build<string>(
+			["b", "a", "c"],
+
+			text =>
+			{
+				seen.Add(text);
+				return new DocumentSymbol(text, DocumentSymbolKind.Variable);
+			}
+		);
+
+		CollectionAssert.AreEqual(new[] { "b", "a", "c" }, seen);
+		CollectionAssert.AreEqual(new[] { "b", "a", "c" }, symbols.Select(static symbol => symbol.Name).ToArray());
+	}
+
+	[TestMethod]
+	public void Build_Factory_NullFactory_Throws()
+	{
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DocumentSymbolOutlineBuilder.Build<string>(["value"], (Func<string, DocumentSymbol>)null!)
+		);
+
+		Assert.AreEqual("factory", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void Build_Factory_NullItems_Throws()
+	{
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DocumentSymbolOutlineBuilder.Build<string>(null!, static text => new DocumentSymbol(text, DocumentSymbolKind.Variable))
+		);
+
+		Assert.AreEqual("items", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void Build_Factory_NullSymbol_ThrowsWithTheItemIndex()
+	{
+		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
+			DocumentSymbolOutlineBuilder.Build<string>(["a", "b"], static text => text == "b" ? null! : new DocumentSymbol(text, DocumentSymbolKind.Variable))
+		);
+
+		StringAssert.Contains(exception.Message, "index 1");
 	}
 
 	[TestMethod]
