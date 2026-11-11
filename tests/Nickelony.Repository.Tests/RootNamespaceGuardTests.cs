@@ -145,6 +145,11 @@ public sealed class RootNamespaceGuardTests
 		(
 			"Nickelony.Toolkit.Icons.AppBundle*",
 			"The writer of the icon of a macOS bundle is part of the surface a build tool imports first."
+		),
+
+		(
+			"Nickelony.Toolkit.Icons.ApplicationIcon*",
+			"The one-call writer of the icon of an application is the surface a build tool imports first."
 		)
 	);
 

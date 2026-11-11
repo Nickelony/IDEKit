@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Subprocess;
+
 namespace Nickelony.Toolkit.Icons.Host;
 
 /// <summary>Looks up the icon that the operating system shows for a file or folder, as image bytes a host turns into its own image type.</summary>
@@ -87,6 +89,12 @@ public sealed class FileIconService
 	{
 		if (OperatingSystem.IsWindows())
 			return new WindowsFileIconPlatform();
+
+		if (OperatingSystem.IsMacOS())
+			return new MacFileIconPlatform(new MacFileIconRenderer());
+
+		if (OperatingSystem.IsLinux() || OperatingSystem.IsFreeBSD())
+			return LinuxFileIconPlatform.ForCurrentUser(new ProcessRunner());
 
 		return new UnsupportedFileIconPlatform();
 	}

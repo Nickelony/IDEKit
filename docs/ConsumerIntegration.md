@@ -383,7 +383,7 @@ imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `
 | A single instance of a desktop application, which hands its command line to a second start | `Nickelony.Toolkit.SingleInstance`; NuGet brings `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.UserPipes` | `Nickelony.Toolkit.SingleInstance` |
 | A named pipe that only the current user can open | `Nickelony.Toolkit.UserPipes` | `Nickelony.Toolkit.UserPipes` |
 | Associating a file extension with an application for the current user | `Nickelony.Toolkit.FileAssociation`; NuGet brings `Nickelony.Toolkit.Subprocess` and `Nickelony.Toolkit.Subprocess.Windows` | `Nickelony.Toolkit.FileAssociation` |
-| Writing the icon of an application for Windows, macOS and Linux from one image, and replacing the icon of a Windows executable | `Nickelony.Toolkit.Icons`; NuGet brings `Nickelony.Toolkit.AtomicFiles` | `Nickelony.Toolkit.Icons` |
+| Writing the icon of an application for Windows, macOS and Linux from one image, and replacing the icon of a Windows executable | `Nickelony.Toolkit.Icons`; NuGet brings `Nickelony.Toolkit.AtomicFiles`, `Nickelony.Toolkit.Subprocess` and `Nickelony.Toolkit.Subprocess.Windows` | `Nickelony.Toolkit.Icons` |
 | Looking up the icon that the operating system shows for a file | `Nickelony.Toolkit.Icons` | `Nickelony.Toolkit.Icons.Host` |
 | Watching workspace files | `Nickelony.Toolkit.FileWatching` | `Nickelony.Toolkit.FileWatching` |
 | Listing the files below a folder and excluding some by gitignore-like globs | `Nickelony.Toolkit.FileEnumeration`; NuGet brings `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.FileEnumeration` |

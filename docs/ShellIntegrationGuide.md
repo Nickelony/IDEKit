@@ -1,9 +1,9 @@
 # Shell integration guide
 
 `Nickelony.Toolkit.FileAssociation` associates a file extension with an application for the current user, and
-`Nickelony.Toolkit.Icons` reads and replaces the application icon of a Windows executable. Neither needs
-administrator rights, and neither calls `System.Drawing.Common`. This guide owns the per-platform behavior of the
-association and the rewrite rules of the icon.
+`Nickelony.Toolkit.Icons` writes the icon of an application for Windows, macOS and Linux and looks up the icon of a file.
+Neither needs administrator rights, and neither calls `System.Drawing.Common`. This guide owns the per-platform
+behavior of the association, the rules of the icon writers and the lookup of file icons.
 
 ## File association
 
@@ -91,11 +91,60 @@ string entries = InfoPlistDocumentTypeBuilder.Build("com.example.editor", reques
 The result holds `CFBundleDocumentTypes` and `UTExportedTypeDeclarations`, to place inside the top-level `dict` of the
 plist. `GetAssociatedExecutable` returns `null`, because macOS offers no query by extension.
 
-## Executable icons
+## Application icons
+
+`Nickelony.Toolkit.Icons` writes the icon of an application for Windows, macOS and Linux from one set of images, and
+looks up the icon the operating system shows for a file. It holds two kinds of work, kept apart in the API:
+
+- **The writers work on files.** They take paths and bytes, call no operating system and ask no platform check, so a
+  build on Linux patches a Windows `.exe`, a build on Windows lays out a macOS bundle icon, and a build on macOS lays
+  out the Linux icon files. They live in the `Nickelony.Toolkit.Icons` namespace and report what they wrote.
+- **The host work asks or changes the running machine.** The lookup of a file icon, the installation of icons for the
+  current user and the notification of the Windows shell live in `Nickelony.Toolkit.Icons.Host`, and each answers with
+  an outcome that says when the machine cannot do it.
+
+### One image for every platform
 
 ```csharp
 using Nickelony.Toolkit.Icons;
 
+var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
+
+ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
+{
+    Source = source,
+    ExecutablePath = @"dist\win\Editor.exe",
+    BundlePath = "dist/mac/Editor.app",
+    ThemeRootPath = "dist/linux/AppDir/usr",
+    ThemeIconName = "tomb-editor",
+});
+
+foreach (IconTargetResult target in result.Targets)
+    Console.WriteLine($"{target.Kind}: {target.Outcome}, missing sizes {string.Join(", ", target.MissingSizes)}");
+```
+
+A target is written when its path is set: `ExecutablePath` and `IcoFilePath` for Windows, `BundlePath` and `IcnsFilePath`
+for macOS, and `ThemeRootPath` with `ThemeIconName` for Linux. Each target scales the source to its own sizes, so the
+writer produces every size from the 1024 pixel image and the tables below tell what each target holds.
+
+| Target | Sizes in pixels | Stored as |
+| --- | --- | --- |
+| Windows executable and `.ico` file | 16, 20, 24, 32, 40, 48, 64, 256 (`WindowsSizes`) | a 32-bit bitmap below 256, PNG at 256 |
+| macOS bundle and `.icns` file | 16, 32, 64, 128, 256, 512, 1024 (`BundleOptions.Sizes`) | PNG, with the retina entries |
+| Linux icon theme | 16, 22, 24, 32, 48, 64, 128, 256, 512 (`ThemeOptions.Sizes`) | one PNG file for each size |
+
+- **A size the source cannot give is reported, not invented.** The source must be at least as large as the largest size
+  of a target to fill it. A smaller source gives the sizes it can, ends the target as `WrittenWithMissingSizes` and
+  lists the rest in `MissingSizes`. `AllowUpscaling = true` enlarges the largest image instead and lists the sizes in
+  `UpscaledSizes`.
+- **One failure stops one target.** A binary property list, an executable with no resource section or an unwritable
+  folder is the outcome of its target, and the other targets are still written.
+- **Every file is written atomically.** A reader sees the old file or the complete new one.
+- **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature.
+
+### Windows executable and ICO file
+
+```csharp
 IconImageSet? icon = ExecutableIconReader.Read(@"C:\Games\PLAY.exe");
 IconImage image = icon!.FindBestFit(48);
 
@@ -111,7 +160,8 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 - **`ExecutableIconWriteOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
   group that has it, and `FirstImageId` numbers the images from there. The shell shows the group with the lowest
   number, so a lower `GroupId` than the existing ones makes the new icon the application icon. An image id that
-  another group of the file uses throws `ArgumentException`.
+  another group of the file uses throws `ArgumentException`. A new group takes the language of the first group of the
+  file, and a replaced group keeps its own.
 - **The writer rebuilds the resource section.** It keeps every other resource, such as the manifest and the version,
   and recomputes the checksum when the file had one.
 - **Every other section keeps its address.** The new resource section stays in place when it is the last section or
@@ -156,8 +206,6 @@ RasterImage pixels = stored.Decode();          // reads a PNG or a bitmap of any
 One large image feeds every size a target wants:
 
 ```csharp
-var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
-
 IconResizeResult sized = source.ResizeTo([16, 32, 64, 128, 256, 512, 1024]);
 
 byte[] icns = IcnsCodec.Encode(sized.Icon!);
@@ -253,8 +301,7 @@ if (result.Outcome is FileIconOutcome.Found)
 
 `FileIconService` asks the operating system for the icon it shows for a file or a folder and answers with image bytes,
 so a host turns them into the image type it already uses. The lookup is host work: it asks the machine it runs on, and
-`IsAvailable` tells a host before it asks. It sits in the `Nickelony.Toolkit.Icons.Host` namespace, apart from the
-writers, which only write files.
+`IsAvailable` tells a host before it asks.
 
 | `FileIconSizeKind` | Nominal edge |
 | --- | --- |
@@ -279,3 +326,86 @@ and `SHGetImageList`), and reads the color and mask bitmaps of the icon handle (
 no `System.Drawing`. The icon comes without the overlays, and an icon without an alpha channel takes its transparency
 from the mask.
 
+### macOS
+
+The service asks `NSWorkspace` for the icon of the path through the Objective-C runtime (`objc_msgSend` in
+`libobjc.dylib`), draws it into an off-screen bitmap of the size asked for, and returns the bitmap as a PNG with straight
+alpha. The image has exactly the size asked for, because AppKit scales the nearest representation of the icon.
+
+### Linux
+
+The service finds the MIME type of the path and the icon of that type in the icon theme the desktop is set to.
+
+- **The type comes from the MIME database.** A literal name beats a glob, and a glob of a higher weight and then a longer
+  pattern beats the others. A name that no glob matches goes to `xdg-mime query filetype`, which also reads the magic
+  numbers, and then to a look at the content that tells an empty file, an ELF binary, a script and text from the rest.
+- **The icon names come from the type.** The service tries the name from the `icons` file of the database, the type
+  with its slash written as a dash (`text-plain`), and the generic icon (`text-x-generic`), and a folder gets `folder`.
+- **The theme follows the setting of the desktop.** A KDE session reads `kdeglobals` first, and any other session asks
+  `gsettings` and then `settings.ini` of GTK 4 and GTK 3. The service looks the icon up by the algorithm of the freedesktop
+  icon theme specification: the size folders that serve the size, otherwise the nearest, in the theme, its parents and
+  `hicolor`, then the loose files of the pixmaps folder. It reads the setting when it first needs it and keeps the name.
+- **A theme with only SVG files answers `FoundVector`.** `FileIconResult.Svg` holds the file, because the package draws
+  no vector graphics. A host that draws raster images only sets `FileIconRequest.AllowVector` to `false`, and the lookup
+  then goes on to the next icon name.
+
+## Installing icons for the current user
+
+The writers put icons in a staging folder or a bundle. `IconInstaller` makes them show up on the running machine,
+each by the way its operating system learns of new icons:
+
+```csharp
+using Nickelony.Toolkit.Icons.Host;
+
+var installer = new IconInstaller();
+
+IconInstallResult linux = await installer.InstallLinuxThemeAsync("dist/AppDir/usr");
+IconInstallResult windows = installer.NotifyWindowsShell();
+IconInstallResult mac = installer.TouchMacBundle("/Applications/Editor.app");
+```
+
+- **Linux copies the staged theme into `~/.local/share/icons` and runs `gtk-update-icon-cache`.** A missing cache tool
+  or a failed refresh is a note in `Detail` and no failure, because a desktop reads the folder again on its own.
+- **Windows tells the shell that icons changed,** so it drops the icons it cached for files.
+- **macOS sets the modification time of the bundle to now,** so Finder reads its icon again.
+- **Each operation answers `Unsupported` on another operating system.** `IconInstallOutcome` also has `Installed`,
+  `NothingToInstall` for a missing staged theme or bundle, `Failed` and `Canceled`.
+
+## Using the bytes in a UI toolkit
+
+The lookup and the writers hand out PNG and ICO bytes, and each toolkit reads them with the decoder it already has:
+
+```csharp
+FileIconResult result = icons.Get(path, FileIconSizeKind.Large);
+byte[] png = result.Image!.Data.ToArray();
+byte[] ico = result.ToIcoBytes();
+
+// Windows Forms: System.Drawing.Icon reads the ICO bytes.
+using var drawingIcon = new System.Drawing.Icon(new MemoryStream(ico));
+
+// WPF: a BitmapSource reads the PNG or ICO bytes.
+BitmapSource wpfImage = BitmapFrame.Create(new MemoryStream(png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+
+// Avalonia: a WindowIcon reads the PNG or ICO bytes.
+var windowIcon = new WindowIcon(new MemoryStream(png));
+```
+
+`RasterImage` gives the straight RGBA bytes of a decoded image for a toolkit that wants the pixels, and
+`IconFileCodec.Encode` turns a set of images into the bytes of an `.ico` file.
+
+## Moving from IconUtilities
+
+`IconUtilities` 1.0.2 injected and extracted icons on Windows over `System.Drawing.Common`. Every call has a home in
+`Nickelony.Toolkit.Icons`, and the table says whether the result is the same.
+
+| `IconUtilities` | Now | Same result |
+| --- | --- | --- |
+| `ExtractIcon(path, IconSize.Small)`, `Large`, `ExtraLarge`, `Jumbo` | `FileIconService.Get(path, FileIconSizeKind.Small)` and the other three | Yes: the pixels equal those of `ExtractIcon` for a document, a folder and an executable at the four sizes. The icon is a PNG in `Image.Data` and not a `System.Drawing.Icon`. A path that does not exist is the outcome `NotFound` and not a `FileNotFoundException`. |
+| `ExtractIcon(...).ToBitmap()` | `Image.Decode()` gives `RasterImage`, `Image.Data` gives the PNG bytes | Yes for the pixels; a toolkit reads the bytes as the section above shows. |
+| The low-resolution check `jumbo.Width == extraLarge.Width` | The same comparison of `Image.Width` | Yes: the image has the size the system gave. |
+| `InjectIcon(exe, ico)` | `ExecutableIconWriter.ReplaceAsync(exe, IconFileCodec.Decode(bytes))` | Yes for the images, which read back byte for byte. The default replaces the first group icon of the file under its own id, where `InjectIcon` writes group 1. |
+| `InjectIcon(exe, ico, groupId, baseId)` | `ReplaceAsync(exe, icon, new ExecutableIconWriteOptions { GroupId = groupId, FirstImageId = baseId })` | Yes: the group and image ids are the same, and the executable runs. A new group takes the language of the first group of the file and not the neutral language. |
+| The shell notification at the end of `InjectIcon` | `IconInstaller.NotifyWindowsShell()` | A separate call: the writer does not touch the running machine. |
+| Windows only, over `BeginUpdateResource` | The same call on any host, over a managed rewrite of the resource section | A running executable fails the call with an `IOException`. `InjectIcon` ignored the result of its update calls, so it could fail without a sign. |
+| Icon of a file on macOS or Linux | `FileIconService` on those systems | New: `IconUtilities` had no lookup there. |
+| Icons of a macOS bundle or a Linux tree | `AppBundleIconWriter`, `IconThemeWriter`, `ApplicationIconWriter` | New. |

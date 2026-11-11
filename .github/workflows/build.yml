@@ -235,6 +235,12 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.Icons.Tests --no-build --filter "$TEST_FILTER"
 
+      # The runner has a desktop icon theme, which the lookup of file icons reads. The Windows shell tests of the project report
+      # inconclusive here by design.
+      - name: Test Icons against the desktop
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Icons.Tests --no-build --filter "TestCategory=Integration"
+
       - name: Test Localization
         if: success() || failure()
         run: dotnet test tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests --no-build --filter "$TEST_FILTER"
@@ -270,3 +276,22 @@ jobs:
       - name: Test QuickPick.Commands
         if: success() || failure()
         run: dotnet test tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands.Tests --no-build --filter "$TEST_FILTER"
+
+  # The icon lookup calls the Objective-C runtime of macOS, which only a macOS runner can check. The job builds and tests the icon project
+  # with its integration tests selected; the Windows shell tests of the project report inconclusive here by design.
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build tests/Toolkit/Nickelony.Toolkit.Icons.Tests
+
+      - name: Test Icons
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Icons.Tests --no-build --filter "TestCategory!=InteractiveWindow&TestCategory!=Performance"

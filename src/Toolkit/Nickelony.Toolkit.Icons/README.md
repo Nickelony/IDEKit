@@ -1,12 +1,12 @@
 # Nickelony.Toolkit.Icons
 
-**Reads and replaces the application icon of a Windows executable** on any platform, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: the images come back as the bytes of an ICO file, and a replacement rewrites the resource section of the PE image in managed code, so there is no `System.Drawing.Common` reference and no Windows API call.
+**Writes the icon of an application for Windows, macOS and Linux from one image, and looks up the icon the operating system shows for a file**, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It runs in managed code with no `System.Drawing.Common` reference: it decodes, scales and encodes PNG, reads and writes `.ico` and `.icns` files, and rewrites the icon group of a Windows executable on any host.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Icons.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Icons)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package parses the PE image itself, so it also reads an executable that was copied to Linux or macOS. It keeps every other resource of the file when it replaces the icon, and the [shell integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md) owns the rewrite rules.
+The package holds two kinds of work. The writers take paths and bytes and never ask the operating system, so one machine builds the icons of every platform. The host work in `Nickelony.Toolkit.Icons.Host` asks the running machine, and each call says when the machine cannot do it.
 
 ## Getting started
 
@@ -14,27 +14,42 @@ The package parses the PE image itself, so it also reads an executable that was 
 dotnet add package Nickelony.Toolkit.Icons --prerelease
 ```
 
+One 1024 pixel PNG becomes a Windows executable icon, a macOS bundle icon and a Linux icon theme tree:
+
 ```csharp
 using Nickelony.Toolkit.Icons;
 
-// Read: pick the image for a size, or write the whole icon as an .ico file.
-IconImageSet? icon = ExecutableIconReader.Read(@"C:\Games\PLAY.exe");
-IconImage large = icon!.FindBestFit(256);
-File.WriteAllBytes("play.ico", IconFileCodec.Encode(icon));
+var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
 
-// Replace: the executable keeps its other resources and runs as before.
-IconImageSet replacement = IconFileCodec.Decode(File.ReadAllBytes("tomb4.ico"));
-await ExecutableIconWriter.ReplaceAsync(@"C:\Games\PLAY.exe", replacement);
+ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
+{
+    Source = source,
+    ExecutablePath = @"dist\win\Editor.exe",
+    BundlePath = "dist/mac/Editor.app",
+    ThemeRootPath = "dist/linux/AppDir/usr",
+    ThemeIconName = "tomb-editor",
+});
+```
+
+The icon the operating system shows for any file, as PNG or ICO bytes:
+
+```csharp
+using Nickelony.Toolkit.Icons.Host;
+
+FileIconResult icon = new FileIconService().Get(@"C:\Docs\notes.txt", FileIconSizeKind.Jumbo);
+
+if (icon.Outcome is FileIconOutcome.Found)
+    File.WriteAllBytes("notes.ico", icon.ToIcoBytes());
 ```
 
 ## Remarks
 
-- **An image is stored, not decoded.** An `IconImage` holds the PNG or the bitmap bytes that the ICO file holds, so a host decodes them with the imaging library it already uses.
-- **The first icon group is the application icon.** The reader returns it, and a replacement changes it and leaves the others.
-- **Only the resource section changes.** Every other section keeps its address. A section that has no room to grow moves behind the last one, and its old range stays as an empty section.
-- **A replacement invalidates an Authenticode signature.** Sign the executable after the replacement.
-- **An executable with no resource section is refused.** Adding a section to a file that has none is outside the package, and `NotSupportedException` says so.
-- **`ReplaceAsync` publishes atomically.** The executable holds the old content or the new content, and a running process that holds the file open fails the call with an `IOException`.
+- **A size the source cannot give is reported, not invented.** `IconTargetResult.MissingSizes` lists it, and `AllowUpscaling` enlarges the largest image when a build asks for it.
+- **Each target keeps its own rules.** The executable gets bitmaps below 256 pixels and a PNG at 256, the bundle gets an `.icns` file and a `CFBundleIconFile` key edited in place in the XML `Info.plist`, and the Linux tree gets one PNG for each size below `share/icons/hicolor`.
+- **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature.
+- **The lookup answers with image bytes.** `FileIconService` reads the system image lists on Windows, `NSWorkspace` on macOS, and the MIME type and the icon theme on Linux, and a host turns the bytes into `System.Drawing.Icon`, a WPF `BitmapSource` or an Avalonia `WindowIcon`.
+
+The [shell integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md) owns the per-platform behavior, the rewrite rules and the move from `IconUtilities`.
 
 ## License
 

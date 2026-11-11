@@ -138,6 +138,36 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Icons: ApplicationIconWriter",
+			"scenario: A release script on one machine writes the icon of an application for Windows, macOS and Linux from one 1024 pixel image (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: ApplicationIconRequest",
+			"scenario: A release script names the executable, the bundle and the Linux prefix to write, and the sizes of each (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: ApplicationIconResult",
+			"scenario: A release script lists, for each platform, what was written and which sizes the source lacked (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IconInstaller",
+			"scenario: An installer or a settings page makes the new icons of an application show up for the current user (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IconInstallResult",
+			"scenario: An installer shows the files it copied and the note about a missing icon cache tool (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IconInstallOutcome",
+			"scenario: An installer tells a finished installation from a system that does not do it (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.Icons: FileIconService",
 			"scenario: A project manager shows the icon that the operating system gives a launcher executable, a document or a folder (ShellIntegrationGuide)."
 		),
