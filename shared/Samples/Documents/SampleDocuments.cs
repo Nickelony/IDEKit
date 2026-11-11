@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Documents.Reloading;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -151,6 +152,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		// The outcome and the code come first, because a long path would push them out of the status line.
 		throw new IOException($"{result.Outcome}{(code is null ? string.Empty : $" ({code})")}: the store could not open {path}.");
 	}
+
+	/// <summary>Starts a review of proposed texts for open documents, which accepts a hunk through the coordinator so every view follows.</summary>
+	/// <param name="proposals">The document id and the whole proposed text of each document to review.</param>
+	/// <exception cref="ArgumentException">The store does not track a document, or a document appears twice.</exception>
+	/// <exception cref="InvalidOperationException">A view of a document holds edits it cannot publish, or a conflict.</exception>
+	internal Task<ChangeReviewSession> StartReviewAsync(IEnumerable<(string Path, string Text)> proposals) =>
+		ChangeReviewSession.StartAsync(_coordinator, proposals.Select(proposal => new ChangeProposal(UriOf(proposal.Path), proposal.Text)));
 
 	/// <summary>Creates an untitled document in the store and returns its identity, the text of its URI.</summary>
 	/// <exception cref="IOException">The store could not create the document.</exception>

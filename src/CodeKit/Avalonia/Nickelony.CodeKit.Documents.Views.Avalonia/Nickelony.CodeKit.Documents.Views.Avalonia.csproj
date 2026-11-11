@@ -16,7 +16,10 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.CodeKit.Editor.Avalonia\Nickelony.CodeKit.Editor.Avalonia.csproj" />
+		<ProjectReference Include="..\..\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
 		<ProjectReference Include="..\..\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Avalonia\Nickelony.Toolkit.AsyncCoordination.Avalonia.csproj" />
 	</ItemGroup>
 

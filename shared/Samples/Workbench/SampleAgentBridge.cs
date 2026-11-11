@@ -33,7 +33,8 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	private const string AgentInstructions =
 		"Offsets and lengths count UTF-16 code units from 0, as document.read reports them. Edit a document with edit.replaceText, which finds the "
 		+ "text to replace and needs no offsets, and read the document again with document.read before the next edit. An edit leaves the file unsaved, "
-		+ "so call file.save when the changes are final.";
+		+ "so call file.save when the changes are final. Use edit.proposeChange instead when the person should accept "
+		+ "or reject each change first.";
 
 	private readonly ILogger _logger;
 	private readonly SampleStatusBar _statusBar;

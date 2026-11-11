@@ -1,0 +1,295 @@
+using Nickelony.CodeKit.Documents.Views.Review;
+using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextDiff;
+#if AVALONIAEDIT
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Element = Avalonia.Controls.Control;
+using Nickelony.CodeKit.Editor.Avalonia.Diff;
+
+namespace Nickelony.CodeKit.Documents.Views.Avalonia;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using Element = System.Windows.UIElement;
+using Nickelony.CodeKit.Editor.Wpf.Diff;
+
+namespace Nickelony.CodeKit.Documents.Views.Wpf;
+
+#endif // AVALONIAEDIT
+
+/// <summary>
+/// Shows a <see cref="ChangeReviewSession"/> in a <see cref="DiffPanel"/> and lets the person accept or reject each hunk or all of them.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The panel lists the reviewed documents beside a diff of the selected one, with the document as it is on the original
+/// side and the proposal on the modified side. The stage icon of a hunk accepts it, which applies it to the document in one undo step, and the revert
+/// icon rejects it, which drops it from the proposal. A change that someone else makes to a reviewed document diffs the review again, and the panel
+/// says so.
+/// </para>
+/// <para>
+/// Every action runs through the session, so the panel keeps no state of its own besides the selected document. The panel awaits on the context
+/// of the thread that owns it.
+/// </para>
+/// </remarks>
+public sealed class ChangeReviewPanel : Grid
+{
+	private readonly DiffPanel _diff = new() { IsModifiedReadOnly = true };
+	private readonly ListBox _documents = new();
+	private readonly TextBlock _status = new();
+	private readonly Button _undoAccepted = CreateButton("_Undo accepted");
+
+	private ChangeReviewSession? _session;
+	private bool _isUpdatingList;
+
+	/// <summary>Creates a panel that shows no review.</summary>
+	public ChangeReviewPanel()
+	{
+		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.0, GridUnitType.Star) });
+		ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+
+		StackPanel toolbar = CreateToolbar();
+
+		SetRow(toolbar, 0);
+		SetColumn(toolbar, 0);
+		SetColumnSpan(toolbar, 2);
+
+		SetRow(_documents, 1);
+		SetColumn(_documents, 0);
+
+		SetRow(_diff, 1);
+		SetColumn(_diff, 1);
+
+		_documents.MinWidth = 160.0;
+
+		_documents.SelectionChanged += (_, _) => HandleSelectionChanged();
+		_diff.HunkActionRequested += HandleHunkActionRequested;
+
+		Children.Add(toolbar);
+		Children.Add(_documents);
+		Children.Add(_diff);
+	}
+
+	/// <summary>Raised after the person settled the last pending hunk of the review.</summary>
+	public event EventHandler? Resolved;
+
+	/// <summary>The diff panel that shows the selected document, for the host to set the highlighting or the font of its editors.</summary>
+	public DiffPanel DiffPanel => _diff;
+
+	/// <summary>The review the panel shows, or <see langword="null"/> for none.</summary>
+	/// <remarks>
+	/// The panel subscribes to the session and shows its first document with a pending hunk. The host disposes the session.
+	/// </remarks>
+	public ChangeReviewSession? Session
+	{
+		get => _session;
+		set
+		{
+			if (ReferenceEquals(_session, value))
+				return;
+
+			if (_session is not null)
+				_session.ReviewedDocumentChanged -= HandleReviewedDocumentChanged;
+
+			_session = value;
+
+			if (_session is not null)
+				_session.ReviewedDocumentChanged += HandleReviewedDocumentChanged;
+
+			ShowSession(selectFirstPending: true);
+		}
+	}
+
+	/// <summary>The status line the panel shows beside the buttons.</summary>
+	public string StatusText => _status.Text ?? string.Empty;
+
+	/// <summary>Accepts every pending hunk of every document.</summary>
+	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
+	public Task AcceptAllAsync() => RunAsync(static (session, cancellationToken) => session.AcceptAllAsync(cancellationToken));
+
+	/// <summary>Rejects every pending hunk of every document.</summary>
+	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
+	public Task RejectAllAsync() => RunAsync(static (session, cancellationToken) => session.RejectAllAsync(cancellationToken));
+
+	/// <summary>Gives every document the text it had before the accepted hunks, so they are pending again.</summary>
+	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
+	public Task RevertAcceptedAsync() => RunAsync(static (session, cancellationToken) => session.RevertAcceptedAsync(cancellationToken));
+
+	/// <summary>Compares the documents with the text the review addressed, and shows the review again when one changed.</summary>
+	/// <returns>A task that completes once the panel shows the result.</returns>
+	public Task RefreshAsync() => RunAsync(static (session, cancellationToken) => session.RefreshAsync(cancellationToken));
+
+	private static Button CreateButton(string caption)
+	{
+		return new()
+		{
+			Content = caption,
+			Padding = new Thickness(left: 10, top: 2, right: 10, bottom: 2),
+			Margin = new Thickness(left: 0, top: 0, right: 6, bottom: 0),
+		};
+	}
+
+	private static string NameOf(DocumentUri documentUri) =>
+		documentUri.LocalPath is { } path ? System.IO.Path.GetFileName(path) : documentUri.ToString();
+
+	private static void SetVisible(Element element, bool isVisible) =>
+#if AVALONIAEDIT
+		element.IsVisible = isVisible;
+#else
+		element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+#endif
+
+	private StackPanel CreateToolbar()
+	{
+		var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
+
+		Button acceptAll = CreateButton("_Accept all");
+		Button rejectAll = CreateButton("_Reject all");
+		Button previous = CreateButton("_Previous change");
+		Button next = CreateButton("_Next change");
+
+		acceptAll.Click += (_, _) => _ = AcceptAllAsync();
+		rejectAll.Click += (_, _) => _ = RejectAllAsync();
+		_undoAccepted.Click += (_, _) => _ = RevertAcceptedAsync();
+		previous.Click += (_, _) => _diff.GoToPreviousChange();
+		next.Click += (_, _) => _diff.GoToNextChange();
+
+		_status.VerticalAlignment = VerticalAlignment.Center;
+
+		toolbar.Children.Add(acceptAll);
+		toolbar.Children.Add(rejectAll);
+		toolbar.Children.Add(_undoAccepted);
+		toolbar.Children.Add(previous);
+		toolbar.Children.Add(next);
+		toolbar.Children.Add(_status);
+
+		return toolbar;
+	}
+
+	private void HandleHunkActionRequested(object? sender, HunkActionRequestedEventArgs e)
+	{
+		// The session applies or drops the hunk, so the panel does not change its own texts.
+		e.Handled = true;
+
+		if (_session is not { } session || SelectedUri() is not { } documentUri)
+			return;
+
+		bool accept = e.Action == DiffHunkActionKind.Stage;
+		DiffHunk hunk = e.Hunk;
+
+		_ = RunAsync((target, cancellationToken) =>
+			accept ? target.AcceptHunkAsync(documentUri, hunk, cancellationToken) : target.RejectHunkAsync(documentUri, hunk, cancellationToken)
+		);
+	}
+
+	private void HandleReviewedDocumentChanged(object? sender, ReviewedDocumentChangedEventArgs e) => _ = RefreshAsync();
+
+	private void HandleSelectionChanged()
+	{
+		if (!_isUpdatingList)
+			ShowSelectedDocument();
+	}
+
+	private DocumentUri? SelectedUri()
+	{
+		int index = _documents.SelectedIndex;
+		return _session is { } session && index >= 0 && index < session.Documents.Count ? session.Documents[index].DocumentUri : null;
+	}
+
+	private async Task RunAsync(Func<ChangeReviewSession, CancellationToken, Task<ChangeReviewResult>> action)
+	{
+		if (_session is not { } session)
+			return;
+
+		try
+		{
+			ChangeReviewResult result = await action(session, CancellationToken.None).ConfigureAwait(true);
+
+			ShowSession(selectFirstPending: false, result);
+
+			if (result.Succeeded && session.IsResolved)
+				Resolved?.Invoke(this, EventArgs.Empty);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_status.Text = $"The review failed: {exception.Message}";
+		}
+	}
+
+	private void ShowSession(bool selectFirstPending, ChangeReviewResult? result = null)
+	{
+		IReadOnlyList<ChangeReviewDocument> documents = _session?.Documents ?? [];
+		int selected = _documents.SelectedIndex;
+
+		if (selectFirstPending || selected < 0 || selected >= documents.Count)
+		{
+			int first = -1;
+
+			for (int index = 0; index < documents.Count && first < 0; index++)
+			{
+				if (!documents[index].IsResolved)
+					first = index;
+			}
+
+			selected = first >= 0 ? first : Math.Min(0, documents.Count - 1);
+		}
+
+		_isUpdatingList = true;
+
+		try
+		{
+			_documents.ItemsSource = documents.Select(document => $"{NameOf(document.DocumentUri)} ({document.Diff.Hunks.Count})").ToList();
+			_documents.SelectedIndex = selected;
+		}
+		finally
+		{
+			_isUpdatingList = false;
+		}
+
+		SetVisible(_documents, documents.Count > 1);
+		_undoAccepted.IsEnabled = documents.Any(document => document.AcceptedHunkCount > 0);
+
+		ShowSelectedDocument();
+		_status.Text = DescribeStatus(documents, result);
+	}
+
+	private void ShowSelectedDocument()
+	{
+		int index = _documents.SelectedIndex;
+
+		if (_session is not { } session || index < 0 || index >= session.Documents.Count)
+		{
+			_diff.OriginalText = string.Empty;
+			_diff.ModifiedText = string.Empty;
+
+			return;
+		}
+
+		ChangeReviewDocument document = session.Documents[index];
+
+		_diff.OriginalText = document.CurrentText;
+		_diff.ModifiedText = document.ProposedText;
+	}
+
+	private static string DescribeStatus(IReadOnlyList<ChangeReviewDocument> documents, ChangeReviewResult? result)
+	{
+		int pending = documents.Sum(document => document.Diff.Hunks.Count);
+
+		string state = pending == 0 ? "No change is left to review." : $"{pending} change(s) to review in {documents.Count(document => !document.IsResolved)} file(s).";
+
+		return result?.Outcome switch
+		{
+			ChangeReviewOutcome.Rebased => $"A file changed, so the review was recomputed. {state}",
+			ChangeReviewOutcome.Blocked => $"A file has edits that are not published yet, so nothing changed. {state}",
+			ChangeReviewOutcome.Failed => $"The store refused the change. {state}",
+			ChangeReviewOutcome.UnknownHunk => $"That change was already settled. {state}",
+			_ => state,
+		};
+	}
+}

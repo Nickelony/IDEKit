@@ -258,6 +258,35 @@ public abstract class DiffPanelTestsBase
 	}
 
 	[TestMethod]
+	public void HunkMargin_ClickOnTheLineOfAHunk_RaisesHunkActionRequested_AndAHandlerKeepsThePanelTextsAsTheyAre()
+	{
+		DiffPanel panel = CreatePanel();
+		var requests = new List<HunkActionRequestedEventArgs>();
+
+		panel.HunkActionRequested += (_, e) =>
+		{
+			requests.Add(e);
+			e.Handled = true;
+		};
+
+		using HostWindow host = TestHost.ShowInHostWindow(panel);
+
+		TextView textView = panel.ModifiedEditor.TextArea.TextView;
+		Assert.IsNotEmpty(textView.VisualLines);
+
+		DiffHunkMargin margin = panel.ModifiedEditor.TextArea.LeftMargins.OfType<DiffHunkMargin>().Single();
+		VisualLine line = textView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+
+		Assert.IsTrue(margin.TryHandleClickAt(new Point(2.0, line.VisualTop - textView.VerticalOffset + 2.0)));
+
+		HunkActionRequestedEventArgs request = Assert.ContainsSingle(requests);
+
+		Assert.AreEqual(DiffHunkActionKind.Revert, request.Action);
+		Assert.AreEqual(panel.Result.Hunks[0], request.Hunk);
+		Assert.AreEqual(Modified, panel.ModifiedText);
+	}
+
+	[TestMethod]
 	public void Scrolling_TheModifiedEditor_ScrollsTheOriginalToTheFacingLine()
 	{
 		string[] lines = [.. Enumerable.Range(0, 300).Select(index => $"line {index}")];

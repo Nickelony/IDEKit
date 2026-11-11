@@ -79,6 +79,7 @@ public sealed class VocabularyGuardTests
 				"Info"
 			),
 
+			.. Nouns("The complete new text of a document that a person reviews before any of it applies, named for what an agent or a tool puts forward, which no table word names.", "Proposal"),
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
 

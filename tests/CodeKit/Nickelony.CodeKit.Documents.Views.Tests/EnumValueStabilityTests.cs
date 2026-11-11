@@ -1,5 +1,6 @@
 using System.Globalization;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.Review;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -15,6 +16,21 @@ public sealed class EnumValueStabilityTests
 			(DocumentViewSynchronizationOutcome.Blocked, 2),
 			(DocumentViewSynchronizationOutcome.Unsynchronized, 3),
 			(DocumentViewSynchronizationOutcome.Canceled, 4)
+		);
+	}
+
+	[TestMethod]
+	public void ChangeReviewOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(ChangeReviewOutcome.Unknown, 0),
+			(ChangeReviewOutcome.Completed, 1),
+			(ChangeReviewOutcome.Rebased, 2),
+			(ChangeReviewOutcome.Blocked, 3),
+			(ChangeReviewOutcome.UnknownHunk, 4),
+			(ChangeReviewOutcome.UnknownDocument, 5),
+			(ChangeReviewOutcome.Failed, 6),
+			(ChangeReviewOutcome.Canceled, 7)
 		);
 	}
 

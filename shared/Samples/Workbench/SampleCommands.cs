@@ -54,6 +54,7 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="entries">Creates, renames and deletes files and folders.</param>
 	/// <param name="agentBridge">Starts and stops the bridge that serves the commands to an agent.</param>
 	/// <param name="queries">Reads the state that a caller with no screen cannot see.</param>
+	/// <param name="reviews">Offers the command that proposes a change for the person to review.</param>
 	internal SampleCommands(
 		SampleFiles files,
 		ILogger logger,
@@ -68,7 +69,8 @@ internal sealed partial class SampleCommands : IDisposable
 		SampleServerSet servers,
 		SampleEntries entries,
 		SampleAgentBridge agentBridge,
-		SampleQueries queries
+		SampleQueries queries,
+		SampleReviews reviews
 	)
 	{
 		_files = files;
@@ -94,6 +96,7 @@ internal sealed partial class SampleCommands : IDisposable
 			operations.CreateSaveAsToCommand(),
 			.. edits.CreateCommands(),
 			.. queries.CreateCommands(),
+			.. reviews.CreateCommands(),
 		]);
 
 		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = dispatcher });

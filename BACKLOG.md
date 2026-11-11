@@ -1133,30 +1133,20 @@ changes. It is data only, with no transport and no agent types.
 Done when a test captures the snapshot in both bindings (a selection across lines, two open documents with one
 unsaved, diagnostics present) and the change event fires once per settled change.
 
-### AGENT-2 - Review a proposed or external change
-**P3 · feature**
+### AGENT-2 - Review an external write and show a review inline
+**P3 Â· feature**
 
-An agent either writes files on disk or proposes a change for the user to accept, and both need one review. The review
-is a diff per file between the text the user last had and the new text, shown inline in the editor with removed lines
-as a read-only block and added lines highlighted. It offers keep and undo per hunk and per file, and an undo of
-everything the change touched.
+`ChangeReviewSession` and `ChangeReviewPanel` review a proposed text in a diff panel before any hunk applies. Two parts
+of the review are open:
 
-Add three parts:
+- An external write to an open document with no unsaved changes reloads at once. It should become a reviewable change
+  against the text before the reload, where keeping a hunk leaves it and undoing one applies `GetRevertEdit` through the
+  view coordinator in one undo step. A document with unsaved changes keeps the existing conflict path.
+- A presenter per binding that shows the review inline in the open editor, with the removed lines as a read-only block and
+  the added lines highlighted, over the `DiffHighlightRenderer` and `DiffHunkMargin` of the diff panel.
 
-- An engine-free change set (per file: the base text, the proposed text, and the hunks that `LineDiffer` of
-  `Nickelony.Toolkit.TextDiff` computes, whose `GetRevertEdit` and `GetStageEdit` give the undo and the keep of one
-  hunk).
-- A presenter per binding that renders the change set on an open editor, over the `DiffHighlightRenderer` and
-  `DiffHunkMargin` of the diff panel.
-- A path that applies or reverts a hunk through the view coordinator in one undo step.
-
-An external write to an open document with no unsaved changes becomes a reviewable change against the text before the
-reload; a document with unsaved changes keeps the existing conflict path.
-
-Done when a test keeps one hunk and undoes another in a change set over two files, a revert of the whole set
-restores both files byte for byte, an external write to an open saved document shows as a reviewable change, and a
-live drive of both sample heads reviews a change.
-
+Done when an external write to an open saved document shows as a reviewable change in both sample heads, and a live drive
+reviews it inline.
 ### AGENT-3 - Code editor commands for the agent bridge
 **P3 · feature**
 

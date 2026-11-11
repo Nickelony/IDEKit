@@ -240,6 +240,7 @@ internal sealed class SampleWindow : Window
 		Workbench.StatusBar.IndentationChanged += (_, _) => ShowIndentation();
 		Workbench.StatusBar.FormatChanged += (_, _) => ShowFormat();
 		Workbench.Commands.DialogRequested += (_, e) => _ = OpenAsync(e.Dialog, e.Path);
+		Workbench.Reviews.ReviewRequested += (_, e) => ShowReview(e);
 		Workbench.Tabs.TabsChanged += (_, _) => SyncTabs();
 		Workbench.Tabs.ActivePaneChanged += (_, _) => SelectActiveTab();
 
@@ -745,6 +746,7 @@ internal sealed class SampleWindow : Window
 		menu.Items.Add(new Separator());
 		menu.Items.Add(CreateMenuItem("Select for compar_e", SelectForCompare));
 		menu.Items.Add(CreateMenuItem("Compare with se_lected", CompareWithSelected));
+		menu.Items.Add(CreateMenuItem("Re_view as change to the active file", ReviewSelectedAsChange));
 		menu.Items.Add(new Separator());
 		menu.Items.Add(CreateMenuItem("Merge: pick as _base", () => PickForMerge("base", path => _mergeBase = path)));
 		menu.Items.Add(CreateMenuItem("Merge: pick as curren_t", () => PickForMerge("current", path => _mergeCurrent = path)));
@@ -779,6 +781,32 @@ internal sealed class SampleWindow : Window
 
 		new SampleMergeWindow(title: $"Merge {Path.GetFileName(currentFile)} and {Path.GetFileName(incomingFile)}", baseFile, currentFile, incomingFile).Show(this);
 	}
+
+	// The person accepts or rejects each hunk of the selected file as a change to the active document.
+	private void ReviewSelectedAsChange()
+	{
+		if (SelectedEntry() is not { } path || !File.Exists(path))
+		{
+			Workbench.StatusBar.Report("Select a file to review as a change to the active file.");
+			return;
+		}
+
+		_ = ReviewAsync(path);
+	}
+
+	private async Task ReviewAsync(string path)
+	{
+		try
+		{
+			await Workbench.Reviews.ReviewFileAsync(path);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			Workbench.StatusBar.Report($"Failed: {exception.Message}");
+		}
+	}
+
+	private void ShowReview(ReviewRequestedEventArgs request) => new SampleReviewWindow(request).Show(this);
 
 	private string? _compareAnchor;
 

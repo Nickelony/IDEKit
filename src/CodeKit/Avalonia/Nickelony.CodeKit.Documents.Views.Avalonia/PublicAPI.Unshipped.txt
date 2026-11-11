@@ -1,3 +1,14 @@
 #nullable enable
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView.EditorDocumentView(string! viewId, AvaloniaEdit.TextEditor! editor, System.TimeSpan? publishDelay = null) -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.AcceptAllAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.ChangeReviewPanel() -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.DiffPanel.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RefreshAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RejectAllAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Resolved -> System.EventHandler?
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RevertAcceptedAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Session.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession?
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Session.set -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.StatusText.get -> string!

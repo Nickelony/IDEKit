@@ -1,3 +1,14 @@
 #nullable enable
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.EditorDocumentView(string! viewId, ICSharpCode.AvalonEdit.TextEditor! editor, System.TimeSpan? publishDelay = null) -> void
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.AcceptAllAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.ChangeReviewPanel() -> void
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.DiffPanel.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RefreshAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RejectAllAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Resolved -> System.EventHandler?
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RevertAcceptedAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession?
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.set -> void
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.StatusText.get -> string!

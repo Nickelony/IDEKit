@@ -86,6 +86,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
+		Reviews = new SampleReviews(Tabs, documents, StatusBar);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
 
 		Commands = new SampleCommands(
@@ -102,7 +103,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			Servers,
 			Entries,
 			AgentBridge,
-			Queries
+			Queries,
+			Reviews
 		);
 
 		documents.DocumentChanged += (_, _) => StatusBar.NotifyFormatChanged();
@@ -158,6 +160,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>The language servers that answer the documents, and the documents mirrored to them.</summary>
 	internal SampleServerSet Servers { get; }
+
+	/// <summary>Reviews a proposed change to documents hunk by hunk, whether an agent proposed it or the person picked a file.</summary>
+	internal SampleReviews Reviews { get; }
 
 	/// <summary>Serves the commands of the window to an agent.</summary>
 	internal SampleAgentBridge AgentBridge { get; }

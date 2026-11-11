@@ -497,3 +497,4 @@ Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ShowBase.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.SyntaxHighlighting.get -> ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition?
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.SyntaxHighlighting.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.UnresolvedCount.get -> int
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.HunkActionRequested -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs!>?

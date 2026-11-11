@@ -1024,3 +1024,12 @@ static Nickelony.CodeKit.Editor.Diff.MergeRegion.operator !=(Nickelony.CodeKit.E
 static Nickelony.CodeKit.Editor.Diff.MergeRegion.operator ==(Nickelony.CodeKit.Editor.Diff.MergeRegion left, Nickelony.CodeKit.Editor.Diff.MergeRegion right) -> bool
 ~override Nickelony.CodeKit.Editor.Diff.MergeRegion.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Diff.MergeRegion.ToString() -> string
+Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind
+Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind.Revert = 1 -> Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind
+Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind.Stage = 0 -> Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind
+Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs
+Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.Action.get -> Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind
+Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.Handled.get -> bool
+Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.Handled.set -> void
+Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.Hunk.get -> Nickelony.Toolkit.TextDiff.DiffHunk!
+Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs.HunkActionRequestedEventArgs(Nickelony.Toolkit.TextDiff.DiffHunk! hunk, Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind action) -> void

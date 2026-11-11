@@ -651,6 +651,48 @@ What follows an apply is host code, such as saving the documents that no view sh
 leaves them tracked too and names none of them, so a host that releases what an apply opened lists the tracked
 documents with `GetSnapshots` of `coordinator.Documents` before the apply and after it.
 
+## Reviewing a proposed change
+
+An agent or an outside tool proposes the new text of one or more documents, and the person decides hunk by hunk what
+the documents take. `ChangeReviewSession` of the `Nickelony.CodeKit.Documents.Views.Review` namespace keeps that
+decision, and nothing changes until the person accepts a hunk:
+
+```csharp
+using ChangeReviewSession review = await ChangeReviewSession.StartAsync(
+    coordinator,
+    [new ChangeProposal(DocumentUri.FromLocalPath(path), proposedText)]);
+
+ChangeReviewDocument document = review.Documents[0];
+
+await review.AcceptHunkAsync(document.DocumentUri, document.Diff.Hunks[0]); // the document takes this hunk
+await review.RejectAllAsync();                                             // the proposal drops the rest
+```
+
+- **The documents must be open.** `StartAsync` throws `ArgumentException` for a document the store does not track,
+  and `InvalidOperationException` for a document whose view holds edits it cannot publish or a conflict, because a
+  hunk accepted into a document that nobody sees would change it unseen.
+- **The pending hunks are the diff of the current text against the proposed text.** `ChangeReviewDocument.Diff`
+  lists them, `OriginalText` is the text the review started from, and the counts say how many hunks the person
+  accepted and rejected.
+- **Accepting is one replacement through the coordinator.** The document becomes its current text plus the hunk, so
+  every view follows and an editor records one undo step. `AcceptAllAsync` replaces each document once with its
+  proposal.
+- **Rejecting touches no document.** The proposal drops the hunk, and `RejectAllAsync` drops them all.
+- **A hunk is found by its line runs.** The hunk of a diff that another component computed with the same options
+  names the same pending hunk, and a hunk that is not pending is `UnknownHunk`.
+- **A document that changed meanwhile is diffed again.** Every action has the views publish their edits and compares
+  the text of the store with the text the review addressed. When they differ, because the person typed or undid an
+  accepted hunk, the review takes the new text as its current and original text, the action does nothing and reports
+  `Rebased`, and the person decides on the new hunks. `ReviewedDocumentChanged` tells a host to call `RefreshAsync`.
+- **`RevertAcceptedAsync` undoes the accepted hunks.** It gives each document the original text in one replacement,
+  so the accepted hunks are pending again and the rejected ones stay rejected. A document that changed after the
+  last action keeps its text and the call reports `Rebased`.
+
+`ChangeReviewPanel` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` shows a
+session in a [diff view](EditorGuide.md#diff-view): the document on the original side and the proposal on the modified
+side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A host that closes its window when
+the person decided everything listens to `Resolved`.
+
 ## Mirroring documents to a language server
 
 A language server tracks each document once, while a host can show one document in several views. The

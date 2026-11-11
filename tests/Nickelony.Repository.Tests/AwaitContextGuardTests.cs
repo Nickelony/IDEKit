@@ -69,7 +69,14 @@ public sealed partial class AwaitContextGuardTests
 	);
 
 	// A library await that ends in ConfigureAwait(true), keyed "{path}: {type}.{member}".
-	private static readonly AllowList s_capturingLibraryAwaits = new("library awaits that resume on the captured context");
+	private static readonly AllowList s_capturingLibraryAwaits = new(
+		"library awaits that resume on the captured context",
+
+		(
+			"shared/Editor.Documents.Views/ChangeReviewPanel.cs: ChangeReviewPanel.RunAsync",
+			"The panel is a control of the editor bindings, which a shared home compiles, and it shows the result of each action in its own controls after the await."
+		)
+	);
 
 	[TestMethod]
 	public void EveryLibraryProjectEnablesCa2007UnlessItResumesOnTheCapturedContext()

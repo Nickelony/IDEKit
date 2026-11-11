@@ -86,8 +86,8 @@ public sealed class DiffPanel : Grid
 		_modifiedRenderer = AttachRenderer(_modifiedEditor);
 		_inlineRenderer = AttachRenderer(_inlineEditor);
 
-		_stageMargin = new DiffHunkMargin(Geometry.Parse(StageIconData), static hunk => hunk.Original, StageHunk);
-		_revertMargin = new DiffHunkMargin(Geometry.Parse(RevertIconData), static hunk => hunk.Modified, RevertHunk);
+		_stageMargin = new DiffHunkMargin(Geometry.Parse(StageIconData), static hunk => hunk.Original, hunk => RequestHunkAction(DiffHunkActionKind.Stage, hunk));
+		_revertMargin = new DiffHunkMargin(Geometry.Parse(RevertIconData), static hunk => hunk.Modified, hunk => RequestHunkAction(DiffHunkActionKind.Revert, hunk));
 
 		_originalEditor.TextArea.LeftMargins.Add(_stageMargin);
 		_modifiedEditor.TextArea.LeftMargins.Add(_revertMargin);
@@ -132,6 +132,14 @@ public sealed class DiffPanel : Grid
 
 	/// <summary>Raised after the diff was computed again.</summary>
 	public event EventHandler<DiffUpdatedEventArgs>? DiffUpdated;
+
+	/// <summary>Raised when the user clicks the icon of a hunk, before the panel acts on it.</summary>
+	/// <remarks>
+	/// A handler that performs the action itself, such as one that applies
+	/// a hunk to a document, sets <see cref="HunkActionRequestedEventArgs.Handled"/>, and the panel leaves its texts alone.
+	/// <see cref="StageHunk"/> and <see cref="RevertHunk"/> raise nothing.
+	/// </remarks>
+	public event EventHandler<HunkActionRequestedEventArgs>? HunkActionRequested;
 
 	/// <summary>The read-only editor of the original text in the side-by-side layout.</summary>
 	public TextEditor OriginalEditor => _originalEditor;
@@ -316,6 +324,21 @@ public sealed class DiffPanel : Grid
 		editor.TextArea.TextView.BackgroundRenderers.Add(renderer);
 
 		return renderer;
+	}
+
+	private void RequestHunkAction(DiffHunkActionKind action, DiffHunk hunk)
+	{
+		var request = new HunkActionRequestedEventArgs(hunk, action);
+
+		HunkActionRequested?.Invoke(this, request);
+
+		if (request.Handled)
+			return;
+
+		if (action == DiffHunkActionKind.Stage)
+			StageHunk(hunk);
+		else
+			RevertHunk(hunk);
 	}
 
 	private void ReplaceText(TextEditor editor, string text)

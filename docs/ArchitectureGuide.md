@@ -230,8 +230,9 @@ folder, so its folder and its namespace agree. A narrow package takes feature na
 serves two audiences or holds more than 30 public types, because one namespace then makes every audience
 import the types of the others; `PublicTypeBoundGuardTests` counts the public types of every namespace.
 
-`Documents.Views` keeps its view contract and its failure codes in `Nickelony.CodeKit.Documents.Views`, and the
-coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`. `Markdown` keeps the host-facing
+`Documents.Views` keeps its view contract and its failure codes in `Nickelony.CodeKit.Documents.Views`, the
+coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`, and the review of a proposed change sits in
+`Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing
 options, theme and pipeline in `Nickelony.CodeKit.Markdown`, the content model in
 `Nickelony.CodeKit.Markdown.Model`, and the render plan that the emitters read in
 `Nickelony.CodeKit.Markdown.Planning`.
