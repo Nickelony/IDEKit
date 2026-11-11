@@ -23,6 +23,9 @@ internal sealed class RequestTimeoutCounter
 
 	private long _restartRequestedGeneration = -1;
 
+	// Set when the provider ended a session on its own account, and cleared by the start that replaces that session.
+	private bool _hasPendingRestartRequest;
+
 	/// <param name="restartThreshold">
 	/// The number of consecutive timeouts on one generation that makes a restart due, or <c>0</c> to disable timeout-driven restarts.
 	/// </param>
@@ -72,6 +75,29 @@ internal sealed class RequestTimeoutCounter
 			_trackingGeneration = connectionGeneration;
 			_consecutiveTimeouts = 0;
 			_restartRequestedGeneration = -1;
+		}
+	}
+
+	/// <summary>Records that the provider ended the session of a connection generation because its requests kept timing out.</summary>
+	internal void RecordRestartRequested()
+	{
+		lock (_syncRoot)
+			_hasPendingRestartRequest = true;
+	}
+
+	/// <summary>Takes the record that the provider ended the session that the start in progress replaces.</summary>
+	/// <returns>
+	/// <see langword="true"/> when the provider ended that session itself, so the start is no sign of a server that dies
+	/// on its own; otherwise, <see langword="false"/>.
+	/// </returns>
+	internal bool TryTakeRestartRequest()
+	{
+		lock (_syncRoot)
+		{
+			bool wasRequested = _hasPendingRestartRequest;
+			_hasPendingRestartRequest = false;
+
+			return wasRequested;
 		}
 	}
 

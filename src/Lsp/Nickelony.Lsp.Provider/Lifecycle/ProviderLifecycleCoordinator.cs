@@ -600,7 +600,11 @@ internal sealed class ProviderLifecycleCoordinator
 
 		if (startupSucceeded)
 		{
-			_restartBudget.RecordStart();
+			// Only a server that dies on its own spends the restart limit: a start that replaces a session the provider ended because its
+			// requests kept timing out is the provider's decision about a slow server, and the request timeout already paces it.
+			if (!_timeouts.TryTakeRestartRequest())
+				_restartBudget.RecordStart();
+
 			_timeouts.Reset(startedConnectionGeneration);
 			await WatchRestorer.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
 		}

@@ -35,6 +35,10 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	}
 
 	[TestMethod]
+	public void Create_ProbesAnUnresponsiveServerWithTheReservedRequest() =>
+		Assert.AreSame(ResponsivenessProbe.UnknownRequest, LuaLanguageServerProfileFactory.Create().Hooks.ResponsivenessProbe);
+
+	[TestMethod]
 	public void Create_ServesFileDocumentsOnly() =>
 		Assert.AreSequenceEqual(["file"], LuaLanguageServerProfileFactory.Create().DocumentSchemes);
 

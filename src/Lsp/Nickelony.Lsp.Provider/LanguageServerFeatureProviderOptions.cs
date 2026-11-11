@@ -65,6 +65,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// for servers that legitimately exceed the timeout while they index a workspace, so a slow-but-healthy server is not restarted after it discards
 	/// its warm-up work.
 	/// </para>
+	/// <para>
+	/// The restart ends the session without the graceful shutdown unless the profile's <see cref="LanguageServerProfileHooks.ResponsivenessProbe"/>
+	/// shows that the server still answers. It does not count toward <see cref="MaxServerRestarts"/>.
+	/// </para>
 	/// </remarks>
 	public int RequestTimeoutRestartThreshold
 	{
@@ -111,9 +115,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
 	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server that starts and then crashes
-	/// never reaches it. This limit counts the starts that succeeded: the start after the last allowed restart is refused, and the provider
-	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also disposes the provider's client,
-	/// which ends the process of the last session.
+	/// never reaches it. This limit counts the starts that succeeded after the previous session exited or lost its connection, and not the starts
+	/// that follow a session the provider ended itself because its requests timed out. The start after the last allowed restart is refused,
+	/// and the provider reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also disposes
+	/// the provider's client, which ends the process of the last session.
 	/// </remarks>
 	public int MaxServerRestarts
 	{

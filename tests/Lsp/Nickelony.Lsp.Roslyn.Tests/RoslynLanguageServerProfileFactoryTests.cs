@@ -50,6 +50,15 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		typeof(TestRoslynLanguages),
 		DynamicDataDisplayName = nameof(GetLanguageDisplayName)
 	)]
+	public void Create_ProbesAnUnresponsiveServerWithTheReservedRequest(RoslynLanguage language) =>
+		Assert.AreSame(ResponsivenessProbe.UnknownRequest, RoslynLanguageServerProfileFactory.Create(language).Hooks.ResponsivenessProbe);
+
+	[TestMethod]
+	[DynamicData(
+		nameof(TestRoslynLanguages.ShippedLanguageRows),
+		typeof(TestRoslynLanguages),
+		DynamicDataDisplayName = nameof(GetLanguageDisplayName)
+	)]
 	public void Create_CountsTheLinesTheWayRoslynDoes(RoslynLanguage language) =>
 		Assert.AreEqual(LineTerminatorMode.Unicode, RoslynLanguageServerProfileFactory.Create(language).ServerLineTerminators);
 

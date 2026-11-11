@@ -3,7 +3,8 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Counts the successful starts of the server in a sliding time window, and says when the provider has restarted it too often.</summary>
 /// <remarks>
 /// The first start is no restart, so a budget of <c>n</c> restarts allows <c>n + 1</c> starts in the window. Once a start is refused,
-/// the budget stays exhausted, which makes the failed state last until the provider is recreated.
+/// the budget stays exhausted, which makes the failed state last until the provider is recreated. The caller records only the starts that follow
+/// a session which exited or lost its connection.
 /// </remarks>
 internal sealed class RestartBudget
 {

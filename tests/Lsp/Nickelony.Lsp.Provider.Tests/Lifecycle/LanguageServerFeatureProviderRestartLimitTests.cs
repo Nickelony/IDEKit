@@ -53,6 +53,35 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 	}
 
 	[TestMethod]
+	public async Task AServerThatTimesOutAfterEveryStart_IsStartedAgainWithoutSpendingTheRestartLimit()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+
+			options: new LanguageServerFeatureProviderOptions
+			{
+				MaxServerRestarts = 1,
+				RequestTimeout = TimeSpan.FromMilliseconds(100),
+				RequestTimeoutRestartThreshold = 1,
+			}
+		);
+
+		// Each request times out on its connection, and the provider ends that session on its own account, so the start that replaces it
+		// is no sign of a server that keeps dying.
+		for (int attempt = 0; attempt < 4; attempt++)
+		{
+			client.TimedOutHoverRequestsRemaining = 1;
+			await RequestAsync(provider).ConfigureAwait(false);
+		}
+
+		Assert.AreEqual(4, client.StartCallCount);
+		Assert.AreNotEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+	}
+
+	[TestMethod]
 	public async Task AServerThatDiesOutsideTheRestartWindow_IsStartedAgainEveryTime()
 	{
 		using var client = new FakeStatefulLanguageServerClient();

@@ -17,6 +17,14 @@ public sealed record ResponsivenessProbe
 	private string _method = string.Empty;
 	private TimeSpan _timeout = TimeSpan.FromSeconds(2.0);
 
+	/// <summary>A probe for a server that has no cheap request of its own: a request in the <c>$/</c> namespace that no server implements.</summary>
+	/// <remarks>
+	/// The specification reserves the <c>$/</c> prefix for messages that depend on the implementation and requires an error response
+	/// with <c>MethodNotFound</c> for a request the receiver does not know, so a server that still reads its input answers at once and does no work.
+	/// A server that does not answer within <see cref="Timeout"/> is terminated, as it is without a probe.
+	/// </remarks>
+	public static ResponsivenessProbe UnknownRequest { get; } = new() { Method = "$/responsivenessProbe" };
+
 	/// <summary>The method of the request that the client sends.</summary>
 	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>, empty or whitespace-only.</exception>
 	public required string Method

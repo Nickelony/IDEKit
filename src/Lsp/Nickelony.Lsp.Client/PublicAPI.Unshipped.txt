@@ -298,6 +298,7 @@ static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator !=(Nickelony.L
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator ==(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
 static Nickelony.Lsp.Client.ResponsivenessProbe.operator !=(Nickelony.Lsp.Client.ResponsivenessProbe? left, Nickelony.Lsp.Client.ResponsivenessProbe? right) -> bool
 static Nickelony.Lsp.Client.ResponsivenessProbe.operator ==(Nickelony.Lsp.Client.ResponsivenessProbe? left, Nickelony.Lsp.Client.ResponsivenessProbe? right) -> bool
+static Nickelony.Lsp.Client.ResponsivenessProbe.UnknownRequest.get -> Nickelony.Lsp.Client.ResponsivenessProbe!
 static Nickelony.Lsp.Client.SessionStartNotification.operator !=(Nickelony.Lsp.Client.SessionStartNotification? left, Nickelony.Lsp.Client.SessionStartNotification? right) -> bool
 static Nickelony.Lsp.Client.SessionStartNotification.operator ==(Nickelony.Lsp.Client.SessionStartNotification? left, Nickelony.Lsp.Client.SessionStartNotification? right) -> bool
 static Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.Default.get -> Nickelony.Lsp.Client.StdioLanguageServerTransportOptions!

@@ -219,6 +219,9 @@ carries a section for each:
   starts its own server process, although the server could serve both.
 - The profile keeps `DocumentSchemes` at `file`, so a call about a document that is no file, such as an untitled one,
   is a no-op or answers its fallback: the package has not verified the server against another scheme.
+- The profile probes an unresponsive server with `ResponsivenessProbe.UnknownRequest`, because the Roslyn server has no
+  request that only answers. When requests keep timing out, the provider restarts the server, and a server that
+  answers the probe gets the graceful shutdown while one that does not is terminated.
 - Beyond the profile, the roots and the executable path, the provider constructor takes the host hooks, the provider
   options and a logger; `RoslynLanguageServerOptions` goes to the profile factory.
   - A process setting, such as an environment variable or the working directory, goes on the profile's `Launch`.

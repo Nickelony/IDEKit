@@ -95,6 +95,8 @@ public static class RoslynLanguageServerProfileFactory
 				IsConfigurationPath = s_isConfigurationPath,
 				SettingsFactory = () => SettingsBuilder.Build(serverOptions),
 				InitializationOptionsFactory = () => InitializationOptionsBuilder.Build(serverOptions),
+				// The Roslyn server has no request that only answers, so the probe is the reserved one that every server must answer with an error.
+				ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 
 				SessionStartNotificationsFactory = (roots, cancellationToken) =>
 					ProjectLoadNotificationBuilder.Build(descriptor, options: serverOptions, workspaceRootDirectoryPaths: roots, cancellationToken),

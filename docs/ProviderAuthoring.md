@@ -537,7 +537,9 @@ one, and never let an event for generation N affect generation N+1.
 - The [options](ProviderGuide.md#options) state the defaults, and the setting for a server that legitimately
   exceeds the timeout while it indexes a workspace.
 - Timeout-driven restarts are a deliberate fail-safe for an unresponsive server, and they deviate from
-  mainstream language-server clients.
+  mainstream language-server clients. They end the session without the graceful shutdown unless the profile's
+  responsiveness probe is answered, and they do not count toward `MaxServerRestarts`, which counts only the starts
+  that follow a server that exited or lost its connection.
 
 ### Document lease semantics
 

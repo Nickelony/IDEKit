@@ -197,6 +197,35 @@ public sealed class LanguageServerClientUnresponsiveRestartTests
 	}
 
 	[TestMethod]
+	[Timeout(180000, CooperativeCancellation = true)]
+	public async Task ARestartOfAServerThatRejectsTheUnknownRequestProbe_StillAttemptsTheShutdown()
+	{
+		string logFile = NewLogFile();
+
+		LanguageServerClient client = CreateClient(logFile, serverFlags: [], probe: ResponsivenessProbe.UnknownRequest);
+
+		try
+		{
+			await StartAsync(client);
+			Assert.IsTrue(client.TryMarkConnectionUnresponsive(client.ConnectionGeneration));
+			await StartAsync(client);
+
+			string[] received = ReadLog(logFile);
+
+			Assert.Contains(ResponsivenessProbe.UnknownRequest.Method, received);
+			Assert.Contains("shutdown", received);
+		}
+		finally
+		{
+			await DisposeAsync(client);
+		}
+	}
+
+	[TestMethod]
+	public void TheUnknownRequestProbe_NamesAMethodOfTheReservedNamespace() =>
+		Assert.StartsWith("$/", ResponsivenessProbe.UnknownRequest.Method);
+
+	[TestMethod]
 	public void TheProbe_RejectsAMethodThatIsBlankAndATimeoutThatIsNotPositive()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => new ResponsivenessProbe { Method = " " });

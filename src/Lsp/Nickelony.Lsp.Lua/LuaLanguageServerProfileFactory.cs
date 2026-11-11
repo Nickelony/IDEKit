@@ -74,6 +74,8 @@ public static class LuaLanguageServerProfileFactory
 				IsConfigurationPath = WorkspaceConventions.IsConfigurationPath,
 				SettingsFactory = () => SettingsBuilder.Build(luaOptions),
 				InitializationOptionsFactory = static () => s_initializationOptions,
+				// LuaLS has no request that only answers, so the probe is the reserved one that every server must answer with an error.
+				ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 			},
 		};
 	}
