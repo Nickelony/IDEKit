@@ -1058,11 +1058,13 @@ Done when typing a composed name in an input method editor commits the finished 
 ### TREELIST-6 - A drag preview that follows the pointer on every system
 **P4 · platform**
 
-The preview window follows the pointer on Windows only, because the view polls the cursor position there; on other systems the
-drop indicator and its text carry the feedback. Find the supported way to read the pointer during a system drag on macOS and on X11
-and Wayland, or confirm that none exists and say so in the guide.
+The preview window follows the pointer everywhere on Windows, because the view polls the cursor position there; on other systems it
+follows only the drag-over positions that the window of the list sees, and outside that window the drop indicator and its text carry
+the feedback. Find the supported way to read the pointer outside the window during a system drag on macOS and on X11 and Wayland, or
+confirm that none exists and say so in the guide.
 
-Done when the preview follows the pointer on a system that offers a way to read it, and the guide names the systems that do not.
+Done when the preview follows the pointer outside the window on a system that offers a way to read it, and the guide names the
+systems that do not.
 
 ### TREELIST-7 - Confirm the file explorer on Linux and macOS
 **P2 · platform**
