@@ -414,7 +414,9 @@ connection boundary, `RequestAttemptRunner` sends one attempt under its own time
 settled, and `RequestTimeoutCounter` counts the consecutive timeouts of each connection generation.
 
 - A request that exceeds the timeout returns its fallback, and consecutive timeouts on one generation mark
-  that connection unhealthy once the restart threshold is reached.
+  that connection unresponsive once the restart threshold is reached, so the restart ends the session without the
+  graceful shutdown wait. The timeout runs on the provider's `TimeProvider`, so a test advances a fake clock
+  instead of sleeping.
 - A request whose connection is replaced or unavailable is retried once after the connection restarts, and a
   failure of the retry returns the fallback value.
 - A request that can change state on the server, such as `workspace/executeCommand`, goes through

@@ -22,20 +22,24 @@ internal sealed class RequestAttemptRunner
 	private readonly ProviderLifetime _disposal;
 	private readonly RequestTimeoutCounter _timeouts;
 	private readonly ILogger _logger;
+	private readonly TimeProvider _timeProvider;
 
 	/// <param name="workspaceRootsDisplayText">The comma-joined normalized workspace root paths used in log text.</param>
 	/// <param name="requestTimeout">The time one attempt may wait for the server.</param>
 	/// <param name="disposal">The disposal of the owning provider, whose start and token the attempt observes.</param>
 	/// <param name="timeouts">The tracker of the consecutive request timeouts.</param>
 	/// <param name="logger">The logger instance.</param>
+	/// <param name="timeProvider">The clock that drives the timeout of each attempt.</param>
 	internal RequestAttemptRunner(
 		string workspaceRootsDisplayText,
 		TimeSpan requestTimeout,
 		ProviderLifetime disposal,
 		RequestTimeoutCounter timeouts,
-		ILogger logger
+		ILogger logger,
+		TimeProvider timeProvider
 	)
 	{
+		_timeProvider = timeProvider;
 		_workspaceRootsDisplayText = workspaceRootsDisplayText;
 		_requestTimeout = requestTimeout;
 		_disposal = disposal;
@@ -61,10 +65,12 @@ internal sealed class RequestAttemptRunner
 		CancellationToken cancellationToken
 	)
 	{
-		using var attemptTimeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
+		// The timeout source runs on the provider's clock, so a test drives a timeout without waiting; a request sent once has none.
+		using CancellationTokenSource? timeoutCts = policy == RequestSendPolicy.Repeatable ? new CancellationTokenSource(_requestTimeout, _timeProvider) : null;
 
-		if (policy == RequestSendPolicy.Repeatable)
-			attemptTimeoutCts.CancelAfter(_requestTimeout);
+		using CancellationTokenSource attemptTimeoutCts = timeoutCts is null
+			? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token)
+			: CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token, timeoutCts.Token);
 
 		try
 		{

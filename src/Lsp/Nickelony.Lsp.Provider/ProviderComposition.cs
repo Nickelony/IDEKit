@@ -74,7 +74,8 @@ internal sealed class ProviderComposition
 				Disposal,
 				EnsureConnectionStartedAsync: Lifecycle.EnsureConnectionStartedAsync,
 				timeouts,
-				logger
+				logger,
+				timeProvider
 			)
 		);
 

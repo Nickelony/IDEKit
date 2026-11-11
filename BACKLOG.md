@@ -222,15 +222,6 @@ for payloads of their own and the client sends anonymous objects through the unt
 Done when the built-in payload types serialize through a source-generated `JsonSerializerContext` and write the JSON they
 write today, a payload of a host's own type still serializes through the same options, covered by the protocol suite.
 
-### CLIENT-37 - `TimeProvider` for the request timeout
-**P4 · feature**
-
-`RequestAttemptRunner` (Provider) reads `LanguageServerFeatureProviderOptions.RequestTimeout` and calls
-`CancelAfter`. `ProviderContext.TimeProvider` already drives the retry delays of `PerDocumentRequestCoordinator`,
-so the runner can create its timeout source over the same provider.
-
-Done when a test drives a request timeout with a fake `TimeProvider` without real waiting.
-
 ### CLIENT-49 - Read a protocol range without a `JsonDocument`
 **P4 · perf · measurement-gated**
 

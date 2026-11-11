@@ -32,7 +32,8 @@ internal sealed class RequestRunner
 			requestTimeout: context.Options.RequestTimeout,
 			disposal: context.Disposal,
 			timeouts: context.Timeouts,
-			logger: context.Logger
+			logger: context.Logger,
+			timeProvider: context.TimeProvider ?? TimeProvider.System
 		);
 
 		_logger = context.Logger;

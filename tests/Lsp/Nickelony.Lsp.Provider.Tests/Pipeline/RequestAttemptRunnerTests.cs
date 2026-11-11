@@ -23,7 +23,8 @@ public sealed class RequestAttemptRunnerTests
 			requestTimeout: requestTimeout ?? TimeSpan.FromSeconds(30),
 			disposal: disposal ?? new ProviderLifetime(),
 			timeouts: timeouts ?? new RequestTimeoutCounter(restartThreshold: 2),
-			logger: logger ?? NullLogger.Instance
+			logger: logger ?? NullLogger.Instance,
+			timeProvider: TimeProvider.System
 		);
 	}
 
