@@ -240,7 +240,9 @@ binding surface and a sample.
 - [x] **4.6 new** Sticky scroll: the headers of the scopes the viewport is inside, from folding ranges or
   symbols. Status: `ad0839e3f` (from the document symbols, off until a host creates the controller, on in both
   samples; folding ranges are not a source).
-- [ ] **4.7 (CORE-33)** Carry a late edit through the typing since its request.
+- [x] **4.7 (CORE-33)** Carry a late edit through the typing since its request. Status: `223e39e15` (the tracker is named
+  `ChangeTracker`, the opt-in is `FormattingService`; the code-action menu keeps its `Stale` outcome, because a mapped
+  action can still be stale in meaning).
 - [x] **4.8 (CORE-34)** Duplicate, move, join and delete lines. Status: `915f48d87`.
 - [x] **4.9 (EDITOR-9, EDITOR-5)** The comment feature set; the language context for auto-closing. Status:
   `198a9d300` (EDITOR-9) and `fd7d02e57` (EDITOR-5; the `onEnterRules` half is the comment continuation of EDITOR-9).
