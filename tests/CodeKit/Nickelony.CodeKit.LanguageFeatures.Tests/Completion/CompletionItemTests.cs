@@ -36,6 +36,37 @@ public sealed partial class CompletionItemTests
 	}
 
 	[TestMethod]
+	public void HasInsertText_TellsAnUnsetValueFromTheLabelFallback()
+	{
+		Assert.IsFalse(new CompletionItem("label").HasInsertText);
+		Assert.IsFalse(new CompletionItem("label") { InsertText = null }.HasInsertText);
+		Assert.IsTrue(new CompletionItem("label") { InsertText = "label" }.HasInsertText);
+		Assert.IsTrue(new CompletionItem("label") { InsertText = "  " }.HasInsertText);
+	}
+
+	[TestMethod]
+	public void HasInsertText_AfterAResolvedMergeThatSuppliesTheText_IsTrue()
+	{
+		var item = new CompletionItem("label");
+		var resolved = new CompletionItem("label") { InsertText = "resolved" };
+
+		CompletionItem merged = item.WithResolvedContent(resolved);
+
+		Assert.IsTrue(merged.HasInsertText);
+		Assert.AreEqual("resolved", merged.InsertText);
+		Assert.IsFalse(item.HasInsertText);
+	}
+
+	[TestMethod]
+	public void HasFilterText_TellsAnUnsetValueFromTheLabelFallback()
+	{
+		Assert.IsFalse(new CompletionItem("label").HasFilterText);
+		Assert.IsFalse(new CompletionItem("label") { FilterText = null }.HasFilterText);
+		Assert.IsFalse(new CompletionItem("label") { FilterText = "   " }.HasFilterText);
+		Assert.IsTrue(new CompletionItem("label") { FilterText = "label" }.HasFilterText);
+	}
+
+	[TestMethod]
 	public void Documentation_Blank_IsNull()
 	{
 		var item = new CompletionItem("label") { Documentation = "   " };

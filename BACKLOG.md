@@ -1332,14 +1332,6 @@ grouped overload; the remaining gap is a `Func<TItem, DocumentSymbol>` factory o
 beyond the one grouping level) and the delegate-reference equality of the bundle. Introduce it when a host needs that
 shaping.
 
-### INTEL-5 - Unset-state API for `InsertText`/`FilterText`
-**P3 · feature**
-
-The getters keep the label fallback and the merge tracks "never set" internally. Add `HasInsertText`/`HasFilterText` when a consumer needs
-to distinguish unset from a label fallback.
-
-Done when `HasInsertText` and `HasFilterText` exist and a test covers an unset value.
-
 ### INTEL-7 - Collection snapshot allocation policy
 **P3 · perf · measurement-gated**
 

@@ -56,6 +56,8 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Documentation.get -
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Documentation.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.FilterText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.FilterText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.HasFilterText.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.HasInsertText.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertText.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.InsertTextFormat.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionInsertTextFormat

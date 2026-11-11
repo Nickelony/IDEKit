@@ -146,6 +146,10 @@ them unset; a never-assigned value counts as unset. `Tags` is the union of both:
 | `FilterText` | adopted when the current item never set it |
 | `Label`, `Priority`, `IsPreselected`, request stamps | always from the current item |
 
+`HasInsertText` and `HasFilterText` report whether the item set the value, which `InsertText` and `FilterText` cannot
+show because both read as the label when unset. A blank `FilterText` counts as unset, and a whitespace-only `InsertText`
+counts as set.
+
 ### Host-side lifecycle
 
 A host runs the completion calls in this order:
