@@ -20,12 +20,18 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </remarks>
 public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITreeListAncestorSource<string>, IDisposable
 {
+	private static readonly TimeSpan s_watcherRestartDelay = TimeSpan.FromSeconds(1);
+
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly FileTreeSourceOptions _options;
 	private readonly FileChangeEchoLedger _echo;
+	private readonly TimeProvider _timeProvider;
+	private readonly FileWatcherFactory _createWatcher;
 	private readonly object _syncRoot = new();
 
-	private FileWatcher? _watcher;
+	private IFileWatcher? _watcher;
+	private IFileWatcher? _starting;
+
 	private bool _isDisposed;
 
 	/// <summary>Creates a source.</summary>
@@ -37,17 +43,29 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	/// <paramref name="rootFolderPath"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
 	public FileTreeSource(string rootFolderPath, IFileTreeFileSystem fileSystem, FileTreeSourceOptions? options = null, TimeProvider? timeProvider = null)
+		: this(rootFolderPath, fileSystem, options, timeProvider, watcherFactory: null) { }
+
+	// The factory lets a test script the watcher of the source; a null factory creates the watcher of the file system of the disk.
+	internal FileTreeSource(
+		string rootFolderPath,
+		IFileTreeFileSystem fileSystem,
+		FileTreeSourceOptions? options,
+		TimeProvider? timeProvider,
+		FileWatcherFactory? watcherFactory
+	)
 	{
 		ArgumentNullException.ThrowIfNull(rootFolderPath);
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
 		_fileSystem = fileSystem;
 		_options = options ?? FileTreeSourceOptions.Default;
+		_timeProvider = timeProvider ?? TimeProvider.System;
+		_createWatcher = watcherFactory ?? CreateFileWatcher;
 
 		RootFolderPath = LocalPath.Normalize(rootFolderPath);
 		KeyComparer = _options.PathComparison.Comparer;
 
-		_echo = new FileChangeEchoLedger(timeProvider ?? TimeProvider.System, _options.EchoWindow, KeyComparer);
+		_echo = new FileChangeEchoLedger(_timeProvider, _options.EchoWindow, KeyComparer);
 
 		string rootName = Path.GetFileName(RootFolderPath);
 		RootItem = new FileTreeItem(RootFolderPath, rootName.Length > 0 ? rootName : RootFolderPath, IsDirectory: true);
@@ -55,6 +73,15 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 	/// <inheritdoc/>
 	public event EventHandler<ItemsChangedEventArgs<string>>? ItemsChanged;
+
+	/// <summary>
+	/// Raised after the watcher failed while it was running, once the source reloaded everything and tried to start a new watcher; the changes made
+	/// while no watcher ran are not reported, so the reload is what brings them in.
+	/// </summary>
+	/// <remarks>
+	/// The event may be raised on any thread. A host that finds the tree without live updates afterwards calls <see cref="StartWatching"/> again.
+	/// </remarks>
+	public event EventHandler<ErrorEventArgs>? WatcherFailed;
 
 	/// <summary>The normalized path of the root folder.</summary>
 	public string RootFolderPath { get; }
@@ -125,29 +152,45 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 	/// <summary>Starts the watcher of the root folder, so a change made outside the tree reaches it.</summary>
 	/// <returns>
-	/// How the start ended; a watcher that could not start leaves the tree without live updates until a host calls <see cref="Refresh"/>.
+	/// How the start ended; a watcher that could not start leaves the tree without live updates until a host calls
+	/// this member again, and <see cref="Refresh"/> reloads what changed meanwhile.
 	/// </returns>
+	/// <remarks>
+	/// A watcher that fails later is replaced after a short pause, and <see cref="WatcherFailed"/> is raised.
+	/// </remarks>
 	public FileWatcherStartOutcome StartWatching()
 	{
-		FileWatcher watcher;
+		IFileWatcher watcher;
 
 		lock (_syncRoot)
 		{
-			if (_isDisposed || _watcher is not null)
+			if (_isDisposed)
+				return FileWatcherStartOutcome.Disposed;
+
+			if (_watcher is not null)
 				return FileWatcherStartOutcome.AlreadyRunning;
 
-			watcher = new FileWatcher(
-				RootFolderPath,
-				dispatchAsync: HandleBatchAsync,
-				watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
-				onWatcherFailed: null,
-				pathComparison: _options.PathComparison
-			);
+			watcher = _createWatcher(RootFolderPath, HandleBatchAsync, HandleWatcherFailed);
 
 			_watcher = watcher;
+			_starting = watcher;
 		}
 
-		return watcher.Start().Outcome;
+		FileWatcherStartResult result = watcher.Start();
+
+		lock (_syncRoot)
+		{
+			_starting = null;
+
+			// A watcher that did not start is dropped, so a later call can start another instead of finding this dead one.
+			if (!result.Succeeded && ReferenceEquals(_watcher, watcher))
+				_watcher = null;
+		}
+
+		if (!result.Succeeded)
+			watcher.Dispose();
+
+		return result.Outcome;
 	}
 
 	/// <summary>Reloads a folder, or the whole tree.</summary>
@@ -196,7 +239,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	/// <summary>Stops the watcher.</summary>
 	public void Dispose()
 	{
-		FileWatcher? watcher;
+		IFileWatcher? watcher;
 
 		lock (_syncRoot)
 		{
@@ -209,6 +252,56 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		}
 
 		watcher?.Dispose();
+	}
+
+	// The watcher calls this under its own lock, so the recovery runs on another thread. A watcher that fails while it starts is not recovered:
+	// its start reports the failure to the caller of StartWatching, and a restart here would loop on a failure that persists.
+	private void HandleWatcherFailed(IFileWatcher failed, Exception? error)
+	{
+		lock (_syncRoot)
+		{
+			if (_isDisposed || ReferenceEquals(_starting, failed) || !ReferenceEquals(_watcher, failed))
+				return;
+
+			_watcher = null;
+		}
+
+		_ = Task.Run(() => RecoverAsync(failed, error));
+	}
+
+	private async Task RecoverAsync(IFileWatcher failed, Exception? error)
+	{
+		failed.Dispose();
+
+		// A watcher that fails again at once would otherwise reload the whole tree in a loop.
+		await Task.Delay(s_watcherRestartDelay, _timeProvider).ConfigureAwait(false);
+
+		lock (_syncRoot)
+		{
+			if (_isDisposed)
+				return;
+		}
+
+		_ = StartWatching();
+
+		// The failed watcher dropped the changes that came after the failure, and nothing reports them, so everything reloads.
+		Refresh();
+		WatcherFailed?.Invoke(this, new ErrorEventArgs(error ?? new IOException("The file watcher of the tree stopped.")));
+	}
+
+	private FileWatcher CreateFileWatcher(
+		string rootFolderPath,
+		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
+		Action<IFileWatcher, Exception?> onWatcherFailed
+	)
+	{
+		return new FileWatcher(
+			rootFolderPath,
+			dispatchAsync,
+			watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
+			onWatcherFailed: (watcher, error) => onWatcherFailed(watcher, error),
+			pathComparison: _options.PathComparison
+		);
 	}
 
 	internal Task HandleBatchAsync(FileChangeBatch batch, CancellationToken cancellationToken)

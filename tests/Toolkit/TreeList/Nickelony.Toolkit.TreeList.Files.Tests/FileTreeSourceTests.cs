@@ -9,6 +9,9 @@ public sealed class FileTreeSourceTests
 	private FileTreeSource CreateSource(FileTreeSourceOptions? options = null) =>
 		new(rootFolderPath: _tree.Root, fileSystem: _tree, options, timeProvider: _clock);
 
+	private FileTreeSource CreateWatchedSource(RecordingFileWatcherFactory factory) =>
+		new(rootFolderPath: _tree.Root, fileSystem: _tree, options: FileTreeSourceOptions.Default with { CompactFolders = false }, timeProvider: _clock, watcherFactory: factory.Factory);
+
 	private static string[] Names(IEnumerable<FileTreeItem> items) => [.. items.Select(item => item.Name)];
 
 	[TestMethod]
@@ -313,6 +316,81 @@ public sealed class FileTreeSourceTests
 
 		Assert.IsTrue(insensitive.KeyComparer.Equals("C:\\A", "c:\\a"));
 		Assert.IsFalse(sensitive.KeyComparer.Equals("C:\\A", "c:\\a"));
+	}
+
+	[TestMethod]
+	public async Task AWatcherThatFailsWhileRunning_IsReplacedAfterAPauseAndTheTreeReloads()
+	{
+		RecordingFileWatcherFactory factory = new();
+		using FileTreeSource source = CreateWatchedSource(factory);
+
+		Assert.AreEqual(FileWatcherStartOutcome.Started, source.StartWatching());
+
+		StubFileWatcher first = factory.GetActiveWatcher(_tree.Root)!;
+		List<TreeListChangeKind> changes = [];
+		ErrorEventArgs? failure = null;
+
+		source.ItemsChanged += (_, e) => changes.Add(e.Kind);
+		source.WatcherFailed += (_, e) => failure = e;
+
+		factory.Fail(first, new IOException("buffer overflow"));
+
+		await TestPolling.UntilAsync(() => _clock.ArmedTimerCount > 0, TestPolling.DefaultTimeout);
+		Assert.HasCount(1, factory.CreationsFor(_tree.Root));
+
+		_clock.Advance(TimeSpan.FromSeconds(2));
+		await TestPolling.UntilAsync(() => failure is not null, TestPolling.DefaultTimeout);
+
+		Assert.AreEqual("buffer overflow", failure!.GetException().Message);
+		Assert.HasCount(2, factory.CreationsFor(_tree.Root));
+		Assert.IsTrue(first.IsDisposed);
+		Assert.IsNotNull(factory.GetActiveWatcher(_tree.Root));
+		Assert.Contains(TreeListChangeKind.Reset, changes);
+		Assert.AreEqual(FileWatcherStartOutcome.AlreadyRunning, source.StartWatching());
+	}
+
+	[TestMethod]
+	public async Task AWatcherThatFailsWhileStarting_IsDroppedWithoutARestartAndALaterStartTriesAgain()
+	{
+		RecordingFileWatcherFactory factory = new();
+		_ = factory.Enqueue(_tree.Root, StubFileWatcher.FailingAtStart((watcher, error) => factory.Fail(watcher, error)));
+
+		using FileTreeSource source = CreateWatchedSource(factory);
+		int failures = 0;
+
+		source.WatcherFailed += (_, _) => failures++;
+
+		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, source.StartWatching());
+
+		await Task.Delay(TestPolling.AbsenceWindow);
+
+		Assert.HasCount(1, factory.CreationsFor(_tree.Root));
+		Assert.AreEqual(0, _clock.ArmedTimerCount);
+		Assert.AreEqual(0, failures);
+		Assert.AreEqual(FileWatcherStartOutcome.Started, source.StartWatching());
+		Assert.HasCount(2, factory.CreationsFor(_tree.Root));
+	}
+
+	[TestMethod]
+	public async Task ADisposedSource_DoesNotRestartTheWatcherThatFailedBeforeItsDisposal()
+	{
+		RecordingFileWatcherFactory factory = new();
+		FileTreeSource source = CreateWatchedSource(factory);
+		int failures = 0;
+
+		source.WatcherFailed += (_, _) => failures++;
+		_ = source.StartWatching();
+
+		factory.Fail(factory.GetActiveWatcher(_tree.Root)!, new IOException("lost"));
+		await TestPolling.UntilAsync(() => _clock.ArmedTimerCount > 0, TestPolling.DefaultTimeout);
+
+		source.Dispose();
+		_clock.Advance(TimeSpan.FromSeconds(2));
+		await Task.Delay(TestPolling.AbsenceWindow);
+
+		Assert.HasCount(1, factory.CreationsFor(_tree.Root));
+		Assert.AreEqual(0, failures);
+		Assert.AreEqual(FileWatcherStartOutcome.Disposed, source.StartWatching());
 	}
 
 	[TestMethod]

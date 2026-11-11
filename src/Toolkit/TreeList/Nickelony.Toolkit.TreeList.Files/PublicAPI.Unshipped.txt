@@ -151,6 +151,7 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootFolderPath.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootItem.get -> Nickelony.Toolkit.TreeList.Files.FileTreeItem!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.StartWatching() -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.TryGetChildren(Nickelony.Toolkit.TreeList.Files.FileTreeItem! item, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>! children) -> bool
+Nickelony.Toolkit.TreeList.Files.FileTreeSource.WatcherFailed -> System.EventHandler<System.IO.ErrorEventArgs!>?
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions!
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CompactFolders.get -> bool
