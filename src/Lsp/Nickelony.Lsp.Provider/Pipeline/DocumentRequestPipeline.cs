@@ -73,24 +73,37 @@ internal sealed class DocumentRequestPipeline(
 			// response value: a non-nullable struct response never compares equal to null, so a null check would
 			// silently parse a default value instead of returning the fallback value.
 			var document = new RequestedDocument(documentUri, documentText);
-			var textDocument = new TextDocumentIdentifier(documentUri.ToString());
+
+			// The document that the latest attempt addressed, which the response is parsed against.
+			RequestedDocument answeredDocument = document;
 
 			// A document-scoped request has no offset and sends the default position, which its parameter builder ignores.
-			TextPosition position = request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default;
+			PositionPayload position = ProtocolPositionConversion.ToProtocolPosition(
+				request.Offset is { } offset ? document.LineMap.GetPosition(offset) : default
+			);
 
 			// The document is synchronized once, and the runner's retry after a connection boundary does not synchronize it again: the request
-			// lease makes the restart that the retry waits for reopen the document on the new connection.
+			// lease makes the restart that the retry waits for reopen the document on the new connection. A rename that lands meanwhile moves
+			// that record to its new URI, which the new connection holds open, so the retry is built again under the current URI.
 			(bool succeeded, TResponse? response) = await requestRunner
 				.SendOutcomeAsync(
-					request.BuildRequest(textDocument, ProtocolPositionConversion.ToProtocolPosition(position), document),
-					cancellationToken
+					request.BuildRequest(new TextDocumentIdentifier(documentUri.ToString()), position, document),
+					cancellationToken,
+
+					buildRetry: () =>
+					{
+						DocumentUri currentUri = requestLease.CurrentDocumentUri ?? documentUri;
+						answeredDocument = new RequestedDocument(currentUri, documentText);
+
+						return request.BuildRequest(new TextDocumentIdentifier(currentUri.ToString()), position, answeredDocument);
+					}
 				)
 				.ConfigureAwait(false);
 
 			if (!succeeded || response is null)
 				return request.FallbackValue;
 
-			return request.ParseResponse(response, document);
+			return request.ParseResponse(response, answeredDocument);
 		}
 		finally
 		{

@@ -75,10 +75,11 @@ internal sealed class RequestRunner
 	/// </remarks>
 	internal Task<(bool Succeeded, TResponse? Response)> SendOutcomeAsync<TResponse>(
 		ServerRequest<TResponse> request,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		Func<ServerRequest<TResponse>>? buildRetry = null
 	)
 	{
-		return SendCoreAsync(request, policy: RequestSendPolicy.Repeatable, cancellationToken);
+		return SendCoreAsync(request, policy: RequestSendPolicy.Repeatable, cancellationToken, buildRetry);
 	}
 
 	/// <summary>
@@ -102,7 +103,8 @@ internal sealed class RequestRunner
 	private async Task<(bool Succeeded, TResponse? Response)> SendCoreAsync<TResponse>(
 		ServerRequest<TResponse> request,
 		RequestSendPolicy policy,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		Func<ServerRequest<TResponse>>? buildRetry = null
 	)
 	{
 		ILanguageServerClient? client = _client;
@@ -177,7 +179,7 @@ internal sealed class RequestRunner
 		connectionGeneration = client.ConnectionGeneration;
 
 		attempt = await _attempts
-			.SendAsync(client, request, connectionGeneration, isRetry: true, policy, cancellationToken)
+			.SendAsync(client, request: buildRetry?.Invoke() ?? request, connectionGeneration, isRetry: true, policy, cancellationToken)
 			.ConfigureAwait(false);
 
 		return attempt.Outcome == RequestAttemptOutcome.Succeeded ? (true, attempt.Response) : (false, default);

@@ -325,17 +325,6 @@ raises none, and no Linux or macOS run has shown which case holds.
 Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
 no error and the supervisor then checks the existence of its root itself.
 
-### PROVIDER-62 - Send the retry of a request under the URI its document has after a rename
-**P4 · bug**
-
-`DocumentRequestPipeline` builds the request parameters once, from the document URI the request started with.
-When a rename lands while the request is in flight and the connection drops, the restart reopens the record
-under its new `DocumentUri`, and the runner's single retry sends the old one, which the new connection does not hold
-open.
-
-Done when a test renames a document while a request on it is held at the server, cuts the connection, and
-reads the URI of the retried request, which is the URI of the renamed document.
-
 ### PROVIDER-64 - Read workspace file paths under the case rule of their volume
 **P3 · design**
 

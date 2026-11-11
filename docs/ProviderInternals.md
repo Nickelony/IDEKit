@@ -420,7 +420,9 @@ reaches the runner as a `ServerRequest`: the call through a typed request method
   graceful shutdown wait. The timeout runs on the provider's `TimeProvider`, so a test advances a fake clock
   instead of sleeping.
 - A request whose connection is replaced or unavailable is retried once after the connection restarts, and a
-  failure of the retry returns the fallback value.
+  failure of the retry returns the fallback value. A document request builds the retry again under the URI its
+  tracked document has then, so a rename that landed while the request was in flight does not send the old URI to
+  a connection that holds only the new one.
 - A request that can change state on the server, such as `workspace/executeCommand`, goes through
   `SendOnceAsync` (the `RequestSendPolicy.Once` policy):
   - no attempt times out, so only the caller's token and the provider's disposal cancel it;
