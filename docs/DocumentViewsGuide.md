@@ -238,8 +238,9 @@ validation answered before the store was reached.
 `DocumentViewSynchronizationResult` has no public constructor: `Synchronized`, `Canceled`, `Blocked(issues)` and
 `Unsynchronized(issues)` create it, and its `Issues`, one `DocumentViewSynchronizationIssue` per view, are
 de-duplicated by view id with an ordinal comparison and sorted ordinally, so the reported order does not depend on
-registration or enumeration order. When a view is reported more than once, the entry that carries a `Failure` is
-kept.
+registration or enumeration order. When a view is reported more than once, the entry whose `Kind` takes precedence
+is kept (a conflict, then pending edits, then a failure, then the attached state), and among entries of one kind
+the one that carries a `Failure`.
 
 An issue's `Kind`, a `DocumentViewSynchronizationIssueKind`, says why the view blocked the operation or stayed
 unsynchronized, so a host tells a view that holds state from one that failed without probing the view:

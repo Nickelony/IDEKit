@@ -79,9 +79,11 @@ public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOpe
 
 /// <summary>Contains the view-synchronization outcome of a coordinator operation.</summary>
 /// <remarks>
-/// <see cref="Issues"/> is de-duplicated by view id with an ordinal comparison and sorted ordinally,
-/// so the reported order does not depend on registration or enumeration order. When the same view is reported more than once, the entry that carries
-/// a <see cref="DocumentViewSynchronizationIssue.Failure"/> is kept. Only the factories create a value, so every instance honors that.
+/// <see cref="Issues"/> is de-duplicated by view
+/// id with an ordinal comparison and sorted ordinally, so the reported order does not depend on registration or enumeration order. When the same view
+/// is reported more than once, the entry whose <see cref="DocumentViewSynchronizationIssue.Kind"/> takes precedence is kept, as the kind documents,
+/// and among entries of one kind the one that carries a <see cref="DocumentViewSynchronizationIssue.Failure"/>. Only the factories create a value,
+/// so every instance honors that.
 /// </remarks>
 public sealed record DocumentViewSynchronizationResult
 {
@@ -108,7 +110,7 @@ public sealed record DocumentViewSynchronizationResult
 	public static DocumentViewSynchronizationResult Canceled { get; } = new(DocumentViewSynchronizationOutcome.Canceled, []);
 
 	/// <summary>Creates the outcome of an operation that attached views blocked before the document store was reached.</summary>
-	/// <param name="issues">The views that blocked the operation; a view listed more than once keeps the entry that carries a failure.</param>
+	/// <param name="issues">The views that blocked the operation; a view listed more than once keeps the entry whose kind takes precedence.</param>
 	/// <returns>The blocked outcome with the normalized issues.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="issues"/> is <see langword="null"/>.</exception>
 	public static DocumentViewSynchronizationResult Blocked(IEnumerable<DocumentViewSynchronizationIssue> issues)
@@ -118,7 +120,7 @@ public sealed record DocumentViewSynchronizationResult
 	}
 
 	/// <summary>Creates the outcome of a completed operation after which attached views remained unsynchronized.</summary>
-	/// <param name="issues">The views that remained unsynchronized; a view listed more than once keeps the entry that carries a failure.</param>
+	/// <param name="issues">The views that remained unsynchronized; a view listed more than once keeps the entry whose kind takes precedence.</param>
 	/// <returns>The unsynchronized outcome with the normalized issues.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="issues"/> is <see langword="null"/>.</exception>
 	public static DocumentViewSynchronizationResult Unsynchronized(IEnumerable<DocumentViewSynchronizationIssue> issues)
@@ -134,7 +136,22 @@ public sealed record DocumentViewSynchronizationResult
 			.. issues
 				.GroupBy(issue => issue.ViewId, StringComparer.Ordinal)
 				.OrderBy(group => group.Key, StringComparer.Ordinal)
-				.Select(group => group.FirstOrDefault(issue => issue.Failure is not null) ?? group.First()),
+				.Select(group =>
+					group.OrderByDescending(issue => GetPrecedence(issue.Kind)).ThenByDescending(issue => issue.Failure is not null).First()
+				),
 		];
+	}
+
+	// A conflict and pending edits come first because the host resolves them before anything else; a failed call follows, then the attached state.
+	private static int GetPrecedence(DocumentViewSynchronizationIssueKind kind)
+	{
+		return kind switch
+		{
+			DocumentViewSynchronizationIssueKind.Conflict => 4,
+			DocumentViewSynchronizationIssueKind.PendingEdits => 3,
+			DocumentViewSynchronizationIssueKind.Failed => 2,
+			DocumentViewSynchronizationIssueKind.Attached => 1,
+			_ => 0,
+		};
 	}
 }

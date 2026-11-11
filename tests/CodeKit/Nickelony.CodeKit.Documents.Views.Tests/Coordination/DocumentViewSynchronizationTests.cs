@@ -18,16 +18,39 @@ public sealed class DocumentViewSynchronizationTests
 		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Unknown, new DocumentViewSynchronizationIssue("a").Kind);
 
 	[TestMethod]
-	public void Factories_NormalizeTheIssues_KeepTheKindOfTheKeptEntry()
+	[DataRow(DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.PendingEdits)]
+	[DataRow(DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.PendingEdits)]
+	[DataRow(DocumentViewSynchronizationIssueKind.Conflict, DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.Conflict)]
+	[DataRow(DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.Conflict, DocumentViewSynchronizationIssueKind.Conflict)]
+	[DataRow(DocumentViewSynchronizationIssueKind.Conflict, DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.Conflict)]
+	[DataRow(DocumentViewSynchronizationIssueKind.Attached, DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.Failed)]
+	public void Factories_NormalizeTheIssues_KeepTheKindThatTakesPrecedenceOverTheFailure(
+		DocumentViewSynchronizationIssueKind first,
+		DocumentViewSynchronizationIssueKind second,
+		DocumentViewSynchronizationIssueKind expected
+	)
 	{
 		var failure = new DocumentOperationFailure("code", "message");
 
 		var result = DocumentViewSynchronizationResult.Blocked([
-			new DocumentViewSynchronizationIssue("a") { Kind = DocumentViewSynchronizationIssueKind.PendingEdits },
+			new DocumentViewSynchronizationIssue("a", first == DocumentViewSynchronizationIssueKind.Failed ? failure : null) { Kind = first },
+			new DocumentViewSynchronizationIssue("a", second == DocumentViewSynchronizationIssueKind.Failed ? failure : null) { Kind = second },
+		]);
+
+		Assert.AreEqual(expected, result.Issues.Single().Kind);
+	}
+
+	[TestMethod]
+	public void Factories_NormalizeTheIssues_OfOneKindKeepTheEntryWithAFailure()
+	{
+		var failure = new DocumentOperationFailure("code", "message");
+
+		var result = DocumentViewSynchronizationResult.Unsynchronized([
+			new DocumentViewSynchronizationIssue("a") { Kind = DocumentViewSynchronizationIssueKind.Failed },
 			new DocumentViewSynchronizationIssue("a", failure) { Kind = DocumentViewSynchronizationIssueKind.Failed },
 		]);
 
-		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Failed, result.Issues.Single().Kind);
+		Assert.AreSame(failure, result.Issues.Single().Failure);
 	}
 
 	[TestMethod]
