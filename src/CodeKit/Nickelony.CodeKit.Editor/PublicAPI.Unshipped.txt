@@ -970,3 +970,57 @@ static Nickelony.CodeKit.Editor.Overview.OverviewRulerOperations.MapMarks(System
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Render(int documentLineCount, System.Func<int, string!>! getLineText, Nickelony.CodeKit.Editor.Overview.ILineColorSource? colors) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.CopyRows(int firstRow, int rowCount) -> uint[]!
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.GetPixel(int column, int row) -> uint
+Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeConflictState.Both = 3 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeConflictState.Current = 1 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeConflictState.Edited = 5 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeConflictState.Ignored = 4 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeConflictState.Incoming = 2 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeConflictState.Unresolved = 0 -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeRegion
+Nickelony.CodeKit.Editor.Diff.MergeRegion.Deconstruct(out int SegmentIndex, out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Editor.Diff.MergeConflictState State) -> void
+Nickelony.CodeKit.Editor.Diff.MergeRegion.Equals(Nickelony.CodeKit.Editor.Diff.MergeRegion other) -> bool
+Nickelony.CodeKit.Editor.Diff.MergeRegion.MergeRegion() -> void
+Nickelony.CodeKit.Editor.Diff.MergeRegion.MergeRegion(int SegmentIndex, Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Editor.Diff.MergeConflictState State) -> void
+Nickelony.CodeKit.Editor.Diff.MergeRegion.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Diff.MergeRegion.Range.init -> void
+Nickelony.CodeKit.Editor.Diff.MergeRegion.SegmentIndex.get -> int
+Nickelony.CodeKit.Editor.Diff.MergeRegion.SegmentIndex.init -> void
+Nickelony.CodeKit.Editor.Diff.MergeRegion.State.get -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeRegion.State.init -> void
+Nickelony.CodeKit.Editor.Diff.MergeResolution
+Nickelony.CodeKit.Editor.Diff.MergeResolution.AcceptBoth = 2 -> Nickelony.CodeKit.Editor.Diff.MergeResolution
+Nickelony.CodeKit.Editor.Diff.MergeResolution.AcceptCurrent = 0 -> Nickelony.CodeKit.Editor.Diff.MergeResolution
+Nickelony.CodeKit.Editor.Diff.MergeResolution.AcceptIncoming = 1 -> Nickelony.CodeKit.Editor.Diff.MergeResolution
+Nickelony.CodeKit.Editor.Diff.MergeResolution.Ignore = 3 -> Nickelony.CodeKit.Editor.Diff.MergeResolution
+Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs
+Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.IsResolved.get -> bool
+Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.MergeResolutionChangedEventArgs(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
+Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.Result.get -> Nickelony.Toolkit.TextDiff.MergeResult!
+Nickelony.CodeKit.Editor.Diff.MergeResolutionChangedEventArgs.UnresolvedCount.get -> int
+Nickelony.CodeKit.Editor.Diff.MergeSession
+Nickelony.CodeKit.Editor.Diff.MergeSession.ApplyChange(int offset, int removedLength, int insertedLength, System.Func<Nickelony.CodeKit.Text.TextRange, string!>! readText) -> bool
+Nickelony.CodeKit.Editor.Diff.MergeSession.FindConflictAt(int offset) -> int
+Nickelony.CodeKit.Editor.Diff.MergeSession.FindNextUnresolved(int offset) -> int
+Nickelony.CodeKit.Editor.Diff.MergeSession.FindPreviousUnresolved(int offset) -> int
+Nickelony.CodeKit.Editor.Diff.MergeSession.GetConflictRegions() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Diff.MergeRegion>!
+Nickelony.CodeKit.Editor.Diff.MergeSession.GetResultRange(int segmentIndex) -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Diff.MergeSession.GetSideRange(int segmentIndex, Nickelony.CodeKit.Editor.Diff.MergeSide side) -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Diff.MergeSession.GetSideText(Nickelony.CodeKit.Editor.Diff.MergeSide side) -> string!
+Nickelony.CodeKit.Editor.Diff.MergeSession.GetState(int segmentIndex) -> Nickelony.CodeKit.Editor.Diff.MergeConflictState
+Nickelony.CodeKit.Editor.Diff.MergeSession.InitialText.get -> string!
+Nickelony.CodeKit.Editor.Diff.MergeSession.IsResolved.get -> bool
+Nickelony.CodeKit.Editor.Diff.MergeSession.MergeSession(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
+Nickelony.CodeKit.Editor.Diff.MergeSession.Reopen(int segmentIndex) -> Nickelony.Toolkit.TextDiff.DiffEdit
+Nickelony.CodeKit.Editor.Diff.MergeSession.Resolve(int segmentIndex, Nickelony.CodeKit.Editor.Diff.MergeResolution resolution) -> Nickelony.Toolkit.TextDiff.DiffEdit
+Nickelony.CodeKit.Editor.Diff.MergeSession.Result.get -> Nickelony.Toolkit.TextDiff.MergeResult!
+Nickelony.CodeKit.Editor.Diff.MergeSession.UnresolvedCount.get -> int
+Nickelony.CodeKit.Editor.Diff.MergeSide
+Nickelony.CodeKit.Editor.Diff.MergeSide.Base = 0 -> Nickelony.CodeKit.Editor.Diff.MergeSide
+Nickelony.CodeKit.Editor.Diff.MergeSide.Current = 1 -> Nickelony.CodeKit.Editor.Diff.MergeSide
+Nickelony.CodeKit.Editor.Diff.MergeSide.Incoming = 2 -> Nickelony.CodeKit.Editor.Diff.MergeSide
+override Nickelony.CodeKit.Editor.Diff.MergeRegion.GetHashCode() -> int
+static Nickelony.CodeKit.Editor.Diff.MergeRegion.operator !=(Nickelony.CodeKit.Editor.Diff.MergeRegion left, Nickelony.CodeKit.Editor.Diff.MergeRegion right) -> bool
+static Nickelony.CodeKit.Editor.Diff.MergeRegion.operator ==(Nickelony.CodeKit.Editor.Diff.MergeRegion left, Nickelony.CodeKit.Editor.Diff.MergeRegion right) -> bool
+~override Nickelony.CodeKit.Editor.Diff.MergeRegion.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Diff.MergeRegion.ToString() -> string

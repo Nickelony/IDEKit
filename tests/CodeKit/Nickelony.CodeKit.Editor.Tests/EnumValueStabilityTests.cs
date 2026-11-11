@@ -31,6 +31,18 @@ public sealed class EnumValueStabilityTests
 	{
 		AssertPinnedValues((DiffHighlightKind.Removed, 0), (DiffHighlightKind.Added, 1));
 		AssertPinnedValues((InlineDiffLineKind.Unchanged, 0), (InlineDiffLineKind.Removed, 1), (InlineDiffLineKind.Added, 2));
+
+		AssertPinnedValues((MergeSide.Base, 0), (MergeSide.Current, 1), (MergeSide.Incoming, 2));
+		AssertPinnedValues((MergeResolution.AcceptCurrent, 0), (MergeResolution.AcceptIncoming, 1), (MergeResolution.AcceptBoth, 2), (MergeResolution.Ignore, 3));
+
+		AssertPinnedValues(
+			(MergeConflictState.Unresolved, 0),
+			(MergeConflictState.Current, 1),
+			(MergeConflictState.Incoming, 2),
+			(MergeConflictState.Both, 3),
+			(MergeConflictState.Ignored, 4),
+			(MergeConflictState.Edited, 5)
+		);
 	}
 
 	[TestMethod]
