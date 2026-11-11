@@ -282,13 +282,30 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="level"/> is not a defined <see cref="ServerTraceMode"/>.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the call completes.</exception>
 	/// <remarks>
-	/// A server that is not running keeps the level for its next start, which sends it in <c>initialize</c>, and a restart starts its new session
-	/// with the level set last. A provider that has no server, or was disposed, ignores the call.
+	/// A server that is not running keeps the level for its next start, which sends it in <c>initialize</c>, and a restart starts its new
+	/// session with the level set last. A provider that has no server, or was disposed, ignores the call, and so does one whose connection fails
+	/// under the call, because the client keeps the level for the next session, or whose client the provider ended after the restart limit.
 	/// </remarks>
 	public Task SetTraceAsync(ServerTraceMode level, CancellationToken cancellationToken = default)
 	{
 		Protocol.TraceValue value = ServerTraceModeConversion.ToProtocol(level);
-		return IsDisposed || _client is not { } client ? Task.CompletedTask : client.SetTraceAsync(value, cancellationToken);
+		return IsDisposed || _client is not { } client ? Task.CompletedTask : SetTraceCoreAsync(client, value, cancellationToken);
+	}
+
+	private async Task SetTraceCoreAsync(ILanguageServerClient client, Protocol.TraceValue value, CancellationToken cancellationToken)
+	{
+		try
+		{
+			await client.SetTraceAsync(value, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is LanguageServerConnectionUnavailableException or ObjectDisposedException)
+		{
+			Logger.LogDebug(
+				exception,
+				"{DisplayName} did not send the trace level to the language server because its connection is gone; the client keeps the level for the next session.",
+				ProviderDisplayName
+			);
+		}
 	}
 
 	/// <summary>The observers of the interleaving points in the provider's startup path and the signals it announces.</summary>

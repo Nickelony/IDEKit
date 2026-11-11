@@ -61,6 +61,42 @@ public sealed class LanguageServerFeatureProviderTraceTests
 	}
 
 	[TestMethod]
+	public async Task SetTraceAsync_WhenTheConnectionFailsUnderTheCall_CompletesBecauseTheClientKeepsTheLevel()
+	{
+		using var client = new FakeLanguageServerClient
+		{
+			SendNotificationHandler = static (_, _, _) => throw new LanguageServerConnectionUnavailableException(),
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		await provider.SetTraceAsync(ServerTraceMode.Messages, TestContext.CancellationToken);
+	}
+
+	[TestMethod]
+	public async Task SetTraceAsync_WhenTheClientWasDisposedBeforeTheProvider_Completes()
+	{
+		using var client = new FakeLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		client.Dispose();
+
+		await provider.SetTraceAsync(ServerTraceMode.Messages, TestContext.CancellationToken);
+	}
+
+	[TestMethod]
+	public async Task SetTraceAsync_WithACanceledToken_ThrowsOperationCanceledException()
+	{
+		using var client = new FakeLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+		using var canceled = new CancellationTokenSource();
+
+		await canceled.CancelAsync();
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => provider.SetTraceAsync(ServerTraceMode.Messages, canceled.Token));
+	}
+
+	[TestMethod]
 	public async Task SetTraceAsync_AfterDisposal_SendsNothing()
 	{
 		using var client = new FakeLanguageServerClient();
