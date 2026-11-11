@@ -263,6 +263,8 @@ public sealed class LanguageServerClientExtensionsTests
 
 		public bool TryMarkConnectionUnhealthy(long connectionGeneration) => throw new NotSupportedException();
 
+		public bool TryMarkConnectionUnresponsive(long connectionGeneration) => throw new NotSupportedException();
+
 		public Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken) =>
 			throw new NotSupportedException();
 

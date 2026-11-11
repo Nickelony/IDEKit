@@ -60,6 +60,14 @@ a failed or canceled `ConnectAsync` must release it itself.
 `TryMarkConnectionUnhealthy`, paired with the `ConnectionUnavailable` event, is the generation-safe way for a host
 to invalidate a connection it observed failing.
 
+`TryMarkConnectionUnresponsive` invalidates the same way and also records that the server stopped answering. The
+restart that follows skips the `shutdown` request, the `exit` notification and their waits, and terminates the process
+at once, so a hung server does not hold every caller queued behind the restart for the whole
+`ShutdownRequestTimeout`. A host that cannot tell a hung server from a slow one sets
+`LanguageServerClientOptions.ResponsivenessProbe`, a request that its server answers at once: the restart sends the
+probe first, and a server that answers it within the probe's timeout still gets the graceful sequence. The
+provider marks a connection unresponsive after consecutive request timeouts.
+
 These terms name the parts of that picture:
 
 - A **transport** opens a connection: `ILanguageServerTransport` and `StdioLanguageServerTransport` are transports.

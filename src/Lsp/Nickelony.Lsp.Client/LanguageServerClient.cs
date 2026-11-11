@@ -86,6 +86,16 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
+	public bool TryMarkConnectionUnresponsive(long connectionGeneration)
+	{
+		// The flag goes on first, so a restart that detaches the session right after the mark already finds it.
+		if (Composition.State.ActiveSession is { } session && session.ConnectionGeneration == connectionGeneration)
+			session.MarkServerUnresponsive();
+
+		return TryMarkConnectionUnhealthy(connectionGeneration);
+	}
+
+	/// <inheritdoc/>
 	public async Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(method);

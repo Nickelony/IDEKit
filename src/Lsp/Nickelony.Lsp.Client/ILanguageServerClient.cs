@@ -103,6 +103,27 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </returns>
 	bool TryMarkConnectionUnhealthy(long connectionGeneration);
 
+	/// <summary>
+	/// Marks one specific connection generation unhealthy, like <see cref="TryMarkConnectionUnhealthy"/>, and records that the server
+	/// stopped answering.
+	/// </summary>
+	/// <param name="connectionGeneration">The observed connection generation to invalidate.</param>
+	/// <returns>
+	/// <see langword="true"/> when the observed generation was still active and was marked unhealthy; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// The restart that follows ends the session without the <c>shutdown</c> request, the <c>exit</c> notification and their waits,
+	/// and terminates the server process at once, so a caller queued behind the restart does not wait out the shutdown budget of a server
+	/// that cannot answer. A server that stopped reading its standard input also frees the sends that wait on a full pipe once the process ends.
+	/// </para>
+	/// <para>
+	/// A host that sets <see cref="LanguageServerClientOptions.ResponsivenessProbe"/> lets a server that still answers the probe finish
+	/// the graceful sequence. Use <see cref="TryMarkConnectionUnhealthy"/> for a failure that does not show the server hung.
+	/// </para>
+	/// </remarks>
+	bool TryMarkConnectionUnresponsive(long connectionGeneration);
+
 	/// <summary>Sends a JSON-RPC notification to the language server.</summary>
 	/// <param name="method">The LSP method name.</param>
 	/// <param name="parameters">The notification payload, or <see langword="null"/> to send the notification without parameters.</param>

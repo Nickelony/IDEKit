@@ -256,29 +256,16 @@ delivery.
 Done when `DiagnosticsCoalescer` is deleted, a stale generation is still dropped, and the diagnostics and
 teardown suites pass unchanged.
 
-### CLIENT-51 - Restart an unresponsive server without the graceful shutdown wait
-**P2 · feature · pre-1.0**
+### CLIENT-51 - Responsiveness probe in the language server profile
+**P3 · feature**
 
-A restart, such as the one the provider requests after consecutive request timeouts, detaches the active session
-in `StartupCoordinator` and disposes it under the start lock. The disposal runs the graceful teardown: the
-`shutdown` request up to `ShutdownRequestTimeout`, the `exit` notification, and the wait for the process to exit
-before `SessionTeardown` kills it. A server that has stopped answering makes every caller queued behind the
-restart wait that whole budget. A restart whose cause is an unresponsive server can skip the `shutdown` request
-and kill the process at once.
+`LanguageServerClientOptions.ResponsivenessProbe` names the request that tells a slow server from a hung one when the
+provider marks a connection unresponsive. A profile reaches the client only through `ClientSpecification`, which
+copies the members of `LanguageServerProfileHooks` into the options, and the hooks have no member for the probe. Add
+an init-only `ResponsivenessProbe` to `LanguageServerProfileHooks`, default `null`, and copy it in
+`ClientSpecification`.
 
-A server that stops reading its standard input is the same case on the sending side: once the outbound pipe is
-full, every send on that connection waits, including a `didOpen`, which `DocumentNotificationSender` sends
-without a cancellation token so that the server never misses an open. Only the end of the session frees those
-sends, so a faster restart frees them too.
-
-The restart follows consecutive request timeouts, which also restarts a server that is slow but alive.
-Passenger tells the two apart with a probe: once a request has waited 5 s it sends a request the server
-answers in milliseconds, and only a probe unanswered for 10 s counts as a hang (`LanguageServer.cs`). The
-probe method is server-specific, so it would be an optional profile hook, and timeouts stay the default.
-Before 1.0, because a hung server holds every caller for the whole shutdown budget.
-
-Done when a restart after consecutive timeouts against a fake server that never answers starts the new session
-without the shutdown wait, and a restart of a responsive server still sends `shutdown` and `exit`.
+Done when a profile that sets the probe reaches the client options, covered by a provider test.
 
 ### CLIENT-52 - Keep the recent wire traffic for a hang report
 **P3 · diagnosability**

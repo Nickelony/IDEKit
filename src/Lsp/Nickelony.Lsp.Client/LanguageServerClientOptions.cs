@@ -126,6 +126,14 @@ public sealed record LanguageServerClientOptions
 		init => _disposeWaitTimeout = ValidateTimeout(value, nameof(DisposeWaitTimeout));
 	}
 
+	/// <summary>The request that tells a slow server from a hung one when the host marks a session unresponsive; defaults to none.</summary>
+	/// <remarks>
+	/// Without a probe, <see cref="ILanguageServerClient.TryMarkConnectionUnresponsive"/> ends the session by terminating
+	/// the process at once. With one, the restart first sends the probe, and a server that answers within <see cref="ResponsivenessProbe.Timeout"/>
+	/// still gets the graceful shutdown sequence.
+	/// </remarks>
+	public ResponsivenessProbe? ResponsivenessProbe { get; init; }
+
 	/// <summary>
 	/// The client capabilities payload factory for the <c>initialize</c> request; defaults to a factory that returns an empty object.
 	/// </summary>
@@ -254,7 +262,7 @@ public sealed record LanguageServerClientOptions
 		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
 	}
 
-	private static TimeSpan ValidateTimeout(TimeSpan value, string propertyName)
+	internal static TimeSpan ValidateTimeout(TimeSpan value, string propertyName)
 	{
 		if (value == Timeout.InfiniteTimeSpan)
 			throw new ArgumentOutOfRangeException(propertyName, value, "Infinite timeouts are not supported for connection lifecycle operations.");

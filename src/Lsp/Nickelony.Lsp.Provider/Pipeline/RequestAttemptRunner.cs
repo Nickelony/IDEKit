@@ -304,7 +304,7 @@ internal sealed class RequestAttemptRunner
 
 		if (restartDue)
 		{
-			if (client.TryMarkConnectionUnhealthy(connectionGeneration))
+			if (client.TryMarkConnectionUnresponsive(connectionGeneration))
 			{
 				_logger.LogWarning(
 					"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s {Count} consecutive times on connection generation {Generation} (threshold {Threshold}); marking that connection unhealthy so the next request restarts it.",

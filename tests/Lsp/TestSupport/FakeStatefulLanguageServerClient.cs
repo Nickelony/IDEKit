@@ -300,6 +300,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		return true;
 	}
 
+	public bool TryMarkConnectionUnresponsive(long connectionGeneration) => TryMarkConnectionUnhealthy(connectionGeneration);
+
 	public Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		ThrowIfDisposed();

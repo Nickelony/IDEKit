@@ -24,6 +24,20 @@ int capabilitiesArgumentIndex = Array.IndexOf(args, "--capabilities");
 if (capabilitiesArgumentIndex >= 0 && capabilitiesArgumentIndex + 1 < args.Length)
 	capabilitiesJson = args[capabilitiesArgumentIndex + 1];
 
+// --hang-after-initialize answers the initialize request and nothing after it, as a hung server does, so it also ignores shutdown and exit.
+// --answer-ping keeps a hung server answering example/ping, so a responsiveness probe can tell it from a dead one.
+// --log-file <path> appends the method of every message the server reads, one per line.
+bool hangAfterInitialize = args.Contains("--hang-after-initialize", StringComparer.Ordinal);
+bool answerPing = args.Contains("--answer-ping", StringComparer.Ordinal);
+
+string? logFile = null;
+int logFileArgumentIndex = Array.IndexOf(args, "--log-file");
+
+if (logFileArgumentIndex >= 0 && logFileArgumentIndex + 1 < args.Length)
+	logFile = args[logFileArgumentIndex + 1];
+
+bool initialized = false;
+
 using Stream stdin = Console.OpenStandardInput();
 using Stream stdout = Console.OpenStandardOutput();
 
@@ -55,9 +69,22 @@ while (true)
 		continue;
 	}
 
+	if (logFile is not null && method is not null)
+		File.AppendAllText(logFile, method + "\n");
+
+	if (hangAfterInitialize && initialized)
+	{
+		if (answerPing && method == "example/ping" && id is int pingId)
+			await WriteMessageAsync(stdout, $"{{\"jsonrpc\":\"2.0\",\"id\":{pingId},\"result\":null}}");
+
+		continue;
+	}
+
 	switch (method)
 	{
 		case "initialize":
+			initialized = true;
+
 			if (id is int initializeId)
 				await WriteMessageAsync(stdout, $"{{\"jsonrpc\":\"2.0\",\"id\":{initializeId},\"result\":{{\"capabilities\":{capabilitiesJson}}}}}");
 

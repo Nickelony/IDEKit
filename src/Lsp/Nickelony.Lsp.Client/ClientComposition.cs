@@ -90,7 +90,8 @@ internal sealed class ClientComposition
 			protocolSender: Sender,
 			StandardErrorReader,
 			backgroundTaskObserver: Observer,
-			shutdownRequestTimeout: options.ShutdownRequestTimeout
+			shutdownRequestTimeout: options.ShutdownRequestTimeout,
+			responsivenessProbe: options.ResponsivenessProbe
 		);
 
 		FailedSessionDisposer = new FailedSessionDisposer(disposeSession: SessionTeardown.DisposeSessionAsync, logger);

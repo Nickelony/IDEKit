@@ -257,7 +257,7 @@ public sealed class LanguageServerClientRealProcessTests
 	/// <summary>The path of the compiled fake server assembly, injected at build time.</summary>
 	/// <returns>The fake server assembly path.</returns>
 	/// <exception cref="AssertFailedException">The build output was not found, which means the test project build is broken.</exception>
-	private static string GetFakeServerAssemblyPath()
+	internal static string GetFakeServerAssemblyPath()
 	{
 		string? assemblyPath = typeof(LanguageServerClientRealProcessTests)
 			.Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()

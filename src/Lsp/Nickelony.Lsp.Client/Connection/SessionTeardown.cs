@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Nickelony.Lsp.Protocol;
+using StreamJsonRpc;
 
 namespace Nickelony.Lsp.Client;
 
@@ -22,6 +23,8 @@ internal sealed class SessionTeardown
 	private readonly TimeSpan _shutdownRequestTimeout;
 	private readonly TimeSpan _disposeWaitTimeout;
 
+	private readonly ResponsivenessProbe? _responsivenessProbe;
+
 	// A server that follows the protocol exits after receiving the exit notification; the grace period gives an
 	// orderly exit a chance to complete instead of racing forced termination, while a server that ignores the
 	// sequence is still terminated promptly.
@@ -32,14 +35,19 @@ internal sealed class SessionTeardown
 	/// <param name="standardErrorReader">Reports the recent standard error of a session when a teardown stage fails.</param>
 	/// <param name="backgroundTaskObserver">Observes the stages that disposal abandons and reports the loops that ended during disposal.</param>
 	/// <param name="shutdownRequestTimeout">How long graceful shutdown waits for the server to answer the <c>shutdown</c> request.</param>
+	/// <param name="responsivenessProbe">
+	/// The request that tells a slow server from a hung one before an unresponsive session is terminated, or <see langword="null"/> for none.
+	/// </param>
 	internal SessionTeardown(
 		ConnectionCollaboratorContext context,
 		ProtocolSender protocolSender,
 		StandardErrorReader standardErrorReader,
 		BackgroundTaskObserver backgroundTaskObserver,
-		TimeSpan shutdownRequestTimeout
+		TimeSpan shutdownRequestTimeout,
+		ResponsivenessProbe? responsivenessProbe
 	)
 	{
+		_responsivenessProbe = responsivenessProbe;
 		_protocolSender = protocolSender;
 		_standardErrorReader = standardErrorReader;
 		_backgroundTaskObserver = backgroundTaskObserver;
@@ -51,6 +59,9 @@ internal sealed class SessionTeardown
 
 	/// <summary>Disposes one connection session and all of its associated resources.</summary>
 	/// <param name="session">The session to dispose.</param>
+	/// <remarks>
+	/// A session that the host marked unresponsive skips the graceful sequence and its waits, unless the probe shows that the server still answers.
+	/// </remarks>
 	internal async Task DisposeSessionAsync(ConnectionSession session)
 	{
 		Task? rpcCompletionTask = session.RpcCompletionTask;
@@ -59,6 +70,9 @@ internal sealed class SessionTeardown
 		// The exit dispatch and the outbound drain share one shutdown request timeout that starts at the dispatch, so the
 		// graceful sequence costs at most two timeouts and the exit grace period.
 		long? exitDispatchTimestamp = null;
+
+		// A server that stopped reading its input cannot drain the queued messages either, and the release below closes the stream.
+		bool skippedGracefulSequence = false;
 
 		try
 		{
@@ -81,7 +95,21 @@ internal sealed class SessionTeardown
 
 			if (hasLiveChannel)
 			{
-				if (session.JsonRpc is not null)
+				if (session.IsServerUnresponsive && !await ServerAnswersProbeAsync(session).ConfigureAwait(false))
+				{
+					skippedGracefulSequence = true;
+
+					_logger.LogWarning(
+						"Terminating unresponsive language server connection generation {Generation} in workspace '{Workspace}' without the graceful shutdown sequence.",
+						session.ConnectionGeneration,
+						_workspaceRootsDisplayText
+					);
+
+					_standardErrorReader.LogRecentContext(session, "Unresponsive server termination");
+
+					serverProcess?.Kill(true);
+				}
+				else if (session.JsonRpc is not null)
 				{
 					_logger.LogInformation(
 						"Attempting graceful shutdown for language server connection generation {Generation} in workspace '{Workspace}'.",
@@ -161,7 +189,9 @@ internal sealed class SessionTeardown
 
 			// Disposal asked the handler to complete its outbound pipe, so the drain ends once the queued messages reach the
 			// stream that the release closes.
-			await WaitForOutboundDrainAsync(session, outboundDrained, GetRemainingExitBudget(exitDispatchTimestamp)).ConfigureAwait(false);
+			if (!skippedGracefulSequence)
+				await WaitForOutboundDrainAsync(session, outboundDrained, GetRemainingExitBudget(exitDispatchTimestamp)).ConfigureAwait(false);
+
 			await ReleaseSessionResourcesAsync(session).ConfigureAwait(false);
 		}
 
@@ -244,6 +274,63 @@ internal sealed class SessionTeardown
 				"The outbound copy of language server connection generation {Generation} failed during teardown.",
 				session.ConnectionGeneration
 			);
+		}
+	}
+
+	/// <summary>Sends the responsiveness probe of the options, if any, and reports whether the server answered it in time.</summary>
+	/// <param name="session">The session marked unresponsive.</param>
+	/// <returns>
+	/// <see langword="true"/> when a probe is configured and the server answered it, with a result or with an error response,
+	/// within the probe timeout; otherwise, <see langword="false"/>.
+	/// </returns>
+	private async Task<bool> ServerAnswersProbeAsync(ConnectionSession session)
+	{
+		if (_responsivenessProbe is not { } probe || session.JsonRpc is null)
+			return false;
+
+		using var probeTimeout = new CancellationTokenSource(probe.Timeout);
+
+		try
+		{
+			await _protocolSender
+				.SendRequestCoreAsync<object?>(
+					session,
+					method: probe.Method,
+					parameters: probe.Parameters ?? new EmptyParams(),
+					disposedAccess: DisposedAccessPolicy.Allow,
+					cancellationToken: probeTimeout.Token
+				)
+				.ConfigureAwait(false);
+
+			return true;
+		}
+		catch (RemoteInvocationException)
+		{
+			// An error response is an answer: the server still reads its input.
+			return true;
+		}
+		catch (OperationCanceledException) when (probeTimeout.IsCancellationRequested)
+		{
+			_logger.LogWarning(
+				"Language server connection generation {Generation} in workspace '{Workspace}' did not answer the responsiveness probe '{Method}' within {TimeoutMs} ms.",
+				session.ConnectionGeneration,
+				_workspaceRootsDisplayText,
+				probe.Method,
+				(int)probe.Timeout.TotalMilliseconds
+			);
+
+			return false;
+		}
+		catch (Exception exception)
+		{
+			_logger.LogDebug(
+				exception,
+				"The responsiveness probe '{Method}' failed for connection generation {Generation}.",
+				probe.Method,
+				session.ConnectionGeneration
+			);
+
+			return false;
 		}
 	}
 

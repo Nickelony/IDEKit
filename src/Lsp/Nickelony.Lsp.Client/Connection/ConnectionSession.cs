@@ -15,6 +15,7 @@ internal sealed class ConnectionSession
 
 	private ServerOutputLimitException? _serverOutputFailure;
 	private int? _processExitCode;
+	private bool _isServerUnresponsive;
 
 	/// <param name="connectionGeneration">The monotonically increasing connection generation.</param>
 	/// <param name="process">The owned language-server process, when available.</param>
@@ -138,6 +139,12 @@ internal sealed class ConnectionSession
 	/// it as the cause.
 	/// </remarks>
 	internal ServerOutputLimitException? ServerOutputFailure => Volatile.Read(ref _serverOutputFailure);
+
+	/// <summary>Whether the host reported that the server stopped answering, which makes teardown skip the graceful shutdown sequence.</summary>
+	internal bool IsServerUnresponsive => Volatile.Read(ref _isServerUnresponsive);
+
+	/// <summary>Records that the host reported the server as unresponsive.</summary>
+	internal void MarkServerUnresponsive() => Volatile.Write(ref _isServerUnresponsive, true);
 
 	/// <summary>Records the bound that the server exceeded; the first failure stays.</summary>
 	/// <param name="failure">The failure, whose message names the bound.</param>

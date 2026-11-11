@@ -30,6 +30,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	private readonly List<long> _sendRequestGenerations = [];
 	private readonly List<long> _markedUnhealthyGenerations = [];
+	private readonly List<long> _markedUnresponsiveGenerations = [];
 
 	private int _sendRequestCount;
 	private int _startCallCount;
@@ -101,6 +102,16 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		{
 			lock (_sentSyncRoot)
 				return [.. _markedUnhealthyGenerations];
+		}
+	}
+
+	/// <summary>A stable snapshot of the generations passed to <see cref="TryMarkConnectionUnresponsive"/>, in call order.</summary>
+	public IReadOnlyList<long> MarkedUnresponsiveGenerations
+	{
+		get
+		{
+			lock (_sentSyncRoot)
+				return [.. _markedUnresponsiveGenerations];
 		}
 	}
 
@@ -352,6 +363,15 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			_connectionUnavailable?.Invoke(this, new ConnectionUnavailableEventArgs(connectionGeneration));
 
 		return true;
+	}
+
+	/// <summary>Records the generation, then marks it unhealthy exactly as <see cref="TryMarkConnectionUnhealthy"/> does.</summary>
+	public bool TryMarkConnectionUnresponsive(long connectionGeneration)
+	{
+		lock (_sentSyncRoot)
+			_markedUnresponsiveGenerations.Add(connectionGeneration);
+
+		return TryMarkConnectionUnhealthy(connectionGeneration);
 	}
 
 	/// <summary>
