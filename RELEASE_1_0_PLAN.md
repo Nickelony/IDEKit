@@ -118,7 +118,9 @@ Lsp:
   `DocumentIdentityPolicy` of its options, and `StoreDocumentUri` is gone) and C3 (`a07c9ec5`: the client takes
   a `DocumentIdentity` option, keys its diagnostics by `DocumentUri` and rejects duplicate roots per volume)
   landed too, and so did C4 (`e1927471`: the provider keys its collections and its scheduler by `DocumentUri`
-  under the new `DocumentIdentity` option, which replaces `PathComparison`). C5 to C8 are open.
+  under the new `DocumentIdentity` option, which replaces `PathComparison`), and C5 (`0176604c`: a profile lists
+  the URI schemes it serves in `DocumentSchemes`, so a document that is no file reaches the server, a rename
+  across schemes is a close and an open, and the Lua and Roslyn profiles stay at `file`). C6 to C8 are open.
 - [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
 - [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
   seam.
