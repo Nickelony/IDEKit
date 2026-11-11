@@ -84,6 +84,40 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 	}
 
 	[TestMethod]
+	public void Get_AThemeWithOnlyAnSvgAndAHicolorPng_ReturnsTheVectorOfTheThemeWhenVectorsAreAllowed()
+	{
+		WriteMimeDatabase();
+		_runner.Answer(GsettingsCommand, 0, "'breeze'\n");
+
+		_tree.WriteTheme("usr-share", "breeze", "hicolor", "scalable/mimetypes|Scalable|64|8|512");
+		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "48x48/mimetypes|Fixed|48");
+
+		_tree.Write(Path.Combine("usr-share", "icons", "breeze", "scalable", "mimetypes", "text-plain.svg"), "<svg id='breeze'/>");
+
+		string hicolor = WritePng(theme: "hicolor", directory: "48x48/mimetypes", name: "text-plain", size: 48);
+		string notes = _tree.Write("notes.txt", "hello");
+
+		FileIconResult vector = Get(notes);
+		FileIconResult raster = Get(notes, allowVector: false);
+
+		Assert.AreEqual(FileIconOutcome.FoundVector, vector.Outcome, vector.Detail);
+		Assert.AreSequenceEqual("<svg id='breeze'/>"u8.ToArray(), vector.Svg!.Value.ToArray());
+		Assert.AreEqual(FileIconOutcome.Found, raster.Outcome, raster.Detail);
+		Assert.AreSequenceEqual(File.ReadAllBytes(hicolor), raster.Image!.Data.ToArray());
+	}
+
+	[TestMethod]
+	public void Get_AThemeSvgForTheTypeAndALoosePixmap_ReturnsTheThemeSvgBecausePixmapsComeLast()
+	{
+		WriteMimeDatabase();
+		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "scalable/mimetypes|Scalable|64|8|512");
+		_tree.Write(Path.Combine("usr-share", "icons", "hicolor", "scalable", "mimetypes", "text-plain.svg"), "<svg/>");
+		_tree.WriteBytes(Path.Combine("usr-share", "pixmaps", "text-plain.png"), PngCodec.Encode(IcnsTestHelpers.Pattern(32, 1)));
+
+		Assert.AreEqual(FileIconOutcome.FoundVector, Get(_tree.Write("notes.txt", "hello")).Outcome);
+	}
+
+	[TestMethod]
 	public void Get_WhenVectorsAreRefused_GoesOnToTheNextIconNameInsteadOfAnSvg()
 	{
 		WriteMimeDatabase();

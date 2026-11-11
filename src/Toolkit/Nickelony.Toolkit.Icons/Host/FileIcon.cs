@@ -29,7 +29,7 @@ public enum FileIconOutcome
 	/// <summary>The result holds a raster image in <see cref="FileIconResult.Image"/>.</summary>
 	Found = 1,
 
-	/// <summary>The result holds an SVG file in <see cref="FileIconResult.Svg"/>, because the icon theme has no raster image of the icon.</summary>
+	/// <summary>The result holds an SVG file in <see cref="FileIconResult.Svg"/>, because the icon theme holds the icon as an SVG file.</summary>
 	FoundVector = 2,
 
 	/// <summary>The file or folder does not exist.</summary>
@@ -88,9 +88,9 @@ public sealed record FileIconRequest
 	}
 
 	/// <summary>
-	/// Whether the lookup may answer with an SVG file when the icon theme has no raster image of the icon; the default is <see langword="true"/>.
-	/// A host that cannot draw SVG sets <see langword="false"/>, and the lookup then goes on to the next icon name. Windows and macOS always answer
-	/// with a raster image.
+	/// Whether the lookup may answer with an SVG file of the icon theme; the default is <see langword="true"/>. A host that cannot draw
+	/// SVG sets <see langword="false"/>, and the lookup then looks for raster images only and goes on to the next icon name. Windows and macOS
+	/// always answer with a raster image.
 	/// </summary>
 	public bool AllowVector { get; init; } = true;
 }

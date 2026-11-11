@@ -22,7 +22,7 @@ public sealed class IconThemeResolverTests : IDisposable
 		Icon("test", "32x32/apps", "tool");
 		string expected = Icon("test", "48x48/apps", "tool");
 
-		Assert.AreEqual(expected, Resolver().Find(iconName: "tool", size: 48, theme: "test", extension: "png"));
+		Assert.AreEqual(expected, Resolver().Find(iconName: "tool", size: 48, theme: "test", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -33,7 +33,7 @@ public sealed class IconThemeResolverTests : IDisposable
 		string nearest = Icon("test", "64x64/apps", "tool");
 		Icon("test", "256x256/apps", "tool");
 
-		Assert.AreEqual(nearest, Resolver().Find(iconName: "tool", size: 45, theme: "test", extension: "png"));
+		Assert.AreEqual(nearest, Resolver().Find(iconName: "tool", size: 45, theme: "test", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -43,8 +43,8 @@ public sealed class IconThemeResolverTests : IDisposable
 		string near = Icon("test", "48x48/apps", "tool");
 		Icon("test", "128x128/apps", "tool");
 
-		Assert.AreEqual(near, Resolver().Find(iconName: "tool", size: 50, theme: "test", extension: "png"));
-		Assert.AreEqual(near, Resolver().Find(iconName: "tool", size: 46, theme: "test", extension: "png"));
+		Assert.AreEqual(near, Resolver().Find(iconName: "tool", size: 50, theme: "test", extensions: ["png"]));
+		Assert.AreEqual(near, Resolver().Find(iconName: "tool", size: 46, theme: "test", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -54,7 +54,7 @@ public sealed class IconThemeResolverTests : IDisposable
 		Icon(theme: "test", directory: "48x48/apps", name: "tool", extension: "svg");
 		string scalable = Icon(theme: "test", directory: "scalable/apps", name: "tool", extension: "svg");
 
-		Assert.AreEqual(scalable, Resolver().Find(iconName: "tool", size: 300, theme: "test", extension: "svg"));
+		Assert.AreEqual(scalable, Resolver().Find(iconName: "tool", size: 300, theme: "test", extensions: ["svg"]));
 	}
 
 	[TestMethod]
@@ -65,9 +65,46 @@ public sealed class IconThemeResolverTests : IDisposable
 		string png = Icon("test", "48x48/apps", "tool");
 		string svg = Icon(theme: "test", directory: "scalable/apps", name: "tool", extension: "svg");
 
-		Assert.AreEqual(png, Resolver().Find(iconName: "tool", size: 48, theme: "test", extension: "png"));
-		Assert.AreEqual(svg, Resolver().Find(iconName: "tool", size: 48, theme: "test", extension: "svg"));
-		Assert.IsNull(Resolver().Find(iconName: "tool", size: 48, theme: "test", extension: "xpm"));
+		Assert.AreEqual(png, Resolver().Find(iconName: "tool", size: 48, theme: "test", extensions: ["png"]));
+		Assert.AreEqual(svg, Resolver().Find(iconName: "tool", size: 48, theme: "test", extensions: ["svg"]));
+		Assert.IsNull(Resolver().Find(iconName: "tool", size: 48, theme: "test", extensions: ["xpm"]));
+	}
+
+	[TestMethod]
+	public void Find_ASvgInTheThemeItself_WinsOverAPngInItsParentWhenBothExtensionsAreAsked()
+	{
+		_tree.WriteTheme("usr-share", "child", "parent", "scalable/apps|Scalable|64|8|512");
+		_tree.WriteTheme("usr-share", "parent", string.Empty, "48x48/apps|Fixed|48");
+
+		string svg = Icon(theme: "child", directory: "scalable/apps", name: "tool", extension: "svg");
+		string png = Icon("parent", "48x48/apps", "tool");
+
+		Assert.AreEqual(svg, Resolver().Find(iconName: "tool", size: 48, theme: "child", extensions: ["png", "svg"]));
+		Assert.AreEqual(png, Resolver().Find(iconName: "tool", size: 48, theme: "child", extensions: ["png"]));
+	}
+
+	[TestMethod]
+	public void Find_ASvgInTheThemeItself_WinsOverAPngInHicolorWhenBothExtensionsAreAsked()
+	{
+		_tree.WriteTheme("usr-share", "child", string.Empty, "scalable/apps|Scalable|64|8|512");
+		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "48x48/apps|Fixed|48");
+
+		string svg = Icon(theme: "child", directory: "scalable/apps", name: "tool", extension: "svg");
+		Icon("hicolor", "48x48/apps", "tool");
+
+		Assert.AreEqual(svg, Resolver().Find(iconName: "tool", size: 48, theme: "child", extensions: ["png", "svg"]));
+	}
+
+	[TestMethod]
+	public void Find_BothExtensionsInOneFolder_TakesTheFirstExtensionAsked()
+	{
+		_tree.WriteTheme("usr-share", "test", string.Empty, "scalable/apps|Scalable|64|8|512");
+
+		string png = Icon("test", "scalable/apps", "tool");
+		string svg = Icon(theme: "test", directory: "scalable/apps", name: "tool", extension: "svg");
+
+		Assert.AreEqual(png, Resolver().Find(iconName: "tool", size: 48, theme: "test", extensions: ["png", "svg"]));
+		Assert.AreEqual(svg, Resolver().Find(iconName: "tool", size: 48, theme: "test", extensions: ["svg", "png"]));
 	}
 
 	[TestMethod]
@@ -80,7 +117,7 @@ public sealed class IconThemeResolverTests : IDisposable
 		string inherited = Icon("parent", "32x32/apps", "tool");
 		Icon("other", "32x32/apps", "tool");
 
-		Assert.AreEqual(inherited, Resolver().Find(iconName: "tool", size: 32, theme: "child", extension: "png"));
+		Assert.AreEqual(inherited, Resolver().Find(iconName: "tool", size: 32, theme: "child", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -92,7 +129,7 @@ public sealed class IconThemeResolverTests : IDisposable
 		string own = Icon("child", "32x32/apps", "tool");
 		Icon("parent", "32x32/apps", "tool");
 
-		Assert.AreEqual(own, Resolver().Find(iconName: "tool", size: 32, theme: "child", extension: "png"));
+		Assert.AreEqual(own, Resolver().Find(iconName: "tool", size: 32, theme: "child", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -103,7 +140,7 @@ public sealed class IconThemeResolverTests : IDisposable
 
 		string fallback = Icon("hicolor", "32x32/apps", "tool");
 
-		Assert.AreEqual(fallback, Resolver().Find(iconName: "tool", size: 32, theme: "child", extension: "png"));
+		Assert.AreEqual(fallback, Resolver().Find(iconName: "tool", size: 32, theme: "child", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -112,7 +149,7 @@ public sealed class IconThemeResolverTests : IDisposable
 		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "32x32/apps|Fixed|32");
 		string fallback = Icon("hicolor", "32x32/apps", "tool");
 
-		Assert.AreEqual(fallback, Resolver().Find(iconName: "tool", size: 32, theme: "no-such-theme", extension: "png"));
+		Assert.AreEqual(fallback, Resolver().Find(iconName: "tool", size: 32, theme: "no-such-theme", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -121,7 +158,7 @@ public sealed class IconThemeResolverTests : IDisposable
 		_tree.WriteTheme("usr-share", "a", "b", "32x32/apps|Fixed|32");
 		_tree.WriteTheme("usr-share", "b", "a", "32x32/apps|Fixed|32");
 
-		Assert.IsNull(Resolver().Find(iconName: "tool", size: 32, theme: "a", extension: "png"));
+		Assert.IsNull(Resolver().Find(iconName: "tool", size: 32, theme: "a", extensions: ["png"]));
 	}
 
 	[TestMethod]
@@ -131,14 +168,14 @@ public sealed class IconThemeResolverTests : IDisposable
 		string user = Icon(theme: "test", directory: "32x32/apps", name: "tool", dataFolder: Path.Combine("home", ".local", "share"));
 		Icon("test", "32x32/apps", "tool");
 
-		Assert.AreEqual(user, Resolver().Find(iconName: "tool", size: 32, theme: "test", extension: "png"));
+		Assert.AreEqual(user, Resolver().Find(iconName: "tool", size: 32, theme: "test", extensions: ["png"]));
 	}
 
 	[TestMethod]
 	public void Find_AnIconNobodyHas_ReturnsNull()
 	{
 		_tree.WriteTheme("usr-share", "test", string.Empty, "32x32/apps|Fixed|32");
-		Assert.IsNull(Resolver().Find(iconName: "missing", size: 32, theme: "test", extension: "png"));
+		Assert.IsNull(Resolver().Find(iconName: "missing", size: 32, theme: "test", extensions: ["png"]));
 	}
 
 	[TestMethod]
