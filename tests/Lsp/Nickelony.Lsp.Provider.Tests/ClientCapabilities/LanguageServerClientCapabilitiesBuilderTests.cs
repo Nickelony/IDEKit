@@ -53,6 +53,13 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseInlineCompletionWithoutDynamicRegistration()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("inlineCompletion").GetProperty("dynamicRegistration").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheSharedBaselineOnly()
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);

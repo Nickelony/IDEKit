@@ -7,6 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
@@ -42,6 +43,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsSelectionRange = true,
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
+			SupportsInlineCompletion = true,
 			SupportsCodeLenses = true,
 			SupportsCallHierarchy = true,
 			SupportsTypeHierarchy = true,
@@ -149,6 +151,13 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	{
 		var request = new InlayHintRequest(TestDocumentUris.Of(s_filePath), Content, new TextRange(0, Content.Length));
 		await AssertReachesTheServerAsync(provider => provider.GetInlayHintsAsync(request), LspMethodNames.InlayHint);
+	}
+
+	[TestMethod]
+	public async Task GetInlineCompletionsAsync_SendsAnInlineCompletionRequest()
+	{
+		var request = new InlineCompletionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, caretOffset: 0, triggerKind: Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind.Invoked);
+		await AssertReachesTheServerAsync(provider => provider.GetInlineCompletionsAsync(request), LspMethodNames.InlineCompletion);
 	}
 
 	[TestMethod]
@@ -366,6 +375,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentLinksAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IDocumentLinkResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetInlayHintsAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetInlineCompletionsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IInlayHintResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetCodeLensesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((ICodeLensResolver)provider).ResolveAsync(null!));

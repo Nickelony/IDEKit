@@ -60,6 +60,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises inlay hints.</summary>
 	public bool SupportsInlayHints { get; init; }
 
+	/// <summary>Indicates whether the server advertises inline completions.</summary>
+	public bool SupportsInlineCompletion { get; init; }
+
 	/// <summary>Indicates whether the server advertises code lenses.</summary>
 	public bool SupportsCodeLenses { get; init; }
 
@@ -142,6 +145,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsSelectionRange == other.SupportsSelectionRange
 			&& SupportsDocumentLinks == other.SupportsDocumentLinks
 			&& SupportsInlayHints == other.SupportsInlayHints
+			&& SupportsInlineCompletion == other.SupportsInlineCompletion
 			&& SupportsCodeLenses == other.SupportsCodeLenses
 			&& SupportsCallHierarchy == other.SupportsCallHierarchy
 			&& SupportsTypeHierarchy == other.SupportsTypeHierarchy
@@ -178,6 +182,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsSelectionRange);
 		hash.Add(SupportsDocumentLinks);
 		hash.Add(SupportsInlayHints);
+		hash.Add(SupportsInlineCompletion);
 		hash.Add(SupportsCodeLenses);
 		hash.Add(SupportsCallHierarchy);
 		hash.Add(SupportsTypeHierarchy);

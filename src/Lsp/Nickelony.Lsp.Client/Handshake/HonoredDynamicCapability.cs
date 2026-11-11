@@ -98,6 +98,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.InlineCompletion,
+			ClientGroup: "textDocument",
+			ClientCapability: "inlineCompletion",
+			ServerProperty: "inlineCompletionProvider",
+			Overlay: static (target, overlay) => target with { InlineCompletionProvider = overlay.InlineCompletionProvider }
+		),
+
+		new(
 			Method: LspMethodNames.CodeLens,
 			ClientGroup: "textDocument",
 			ClientCapability: "codeLens",

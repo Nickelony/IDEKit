@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
@@ -414,6 +415,37 @@ public sealed class SampleLuaProviderTests
 
 		Assert.IsNull(await provider.GetIncomingCallsAsync(foreign, TestContext.CancellationToken));
 		Assert.IsNull(await provider.GetOutgoingCallsAsync(foreign, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task TemplateInlineCompletions_OfferTheTemplatesThatStartWithTheWordBeforeTheCaret()
+	{
+		const string script = "local x = 1\nf";
+
+		IReadOnlyList<InlineCompletionItem>? items = await new TemplateInlineCompletionProvider().GetInlineCompletionsAsync(
+			new InlineCompletionRequest(TestDocumentUris.Of("t.lua"), script, script.Length),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(items);
+		Assert.AreSequenceEqual(["for i = 1, 10 do end", "for key, value in pairs(table) do end", "function name(parameters) end"], items.Select(item => item.InsertText));
+		Assert.IsTrue(items.All(item => item.Range == TextRange.FromBounds(script.Length - 1, script.Length)));
+	}
+
+	[TestMethod]
+	public async Task TemplateInlineCompletions_OfferNothingInFrontOfCode_AndNothingAfterAPauseInMidAir_ButEveryTemplateWhenInvoked()
+	{
+		var provider = new TemplateInlineCompletionProvider();
+		DocumentUri uri = TestDocumentUris.Of("t.lua");
+
+		Assert.IsEmpty((await provider.GetInlineCompletionsAsync(new InlineCompletionRequest(uri, "f x", 1), TestContext.CancellationToken))!);
+		Assert.IsEmpty((await provider.GetInlineCompletionsAsync(new InlineCompletionRequest(uri, "x = ", 4), TestContext.CancellationToken))!);
+
+		IReadOnlyList<InlineCompletionItem> all = (
+			await provider.GetInlineCompletionsAsync(new InlineCompletionRequest(documentUri: uri, documentText: "x = ", caretOffset: 4, triggerKind: InlineCompletionTriggerKind.Invoked), TestContext.CancellationToken)
+		)!;
+
+		Assert.IsGreaterThan(5, all.Count);
 	}
 
 	public TestContext TestContext { get; set; } = null!;

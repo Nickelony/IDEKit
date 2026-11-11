@@ -94,6 +94,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_InlineCompletion_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsInlineCompletion);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/inlineCompletion")]));
+		Assert.IsTrue(state.Capabilities.SupportsInlineCompletion);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsInlineCompletion);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_CodeLens_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

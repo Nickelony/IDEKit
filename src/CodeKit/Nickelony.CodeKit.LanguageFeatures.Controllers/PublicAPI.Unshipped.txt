@@ -1192,3 +1192,68 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.Roots.get
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.VisibleNodes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyNode!>!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.OpenCallsAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.ICallHierarchyProvider! provider, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree!>!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree.OpenTypesAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.ITypeHierarchyProvider! provider, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy.HierarchyTree!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.AcceptAll() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.AcceptNextWord() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.Current.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost?
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.Dismiss() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.HandleCaretMoved() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.HandleTextChanged(int offset, int removedLength, string! insertedText) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.InlineCompletionController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.IInlineCompletionProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.IsEnabled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.IsEnabled.set -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.ShowNext() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.ShowPrevious() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.Trigger() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Func<int>! GetCaretOffset, out System.Action<Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost?>! ShowGhost, out System.Action<Nickelony.CodeKit.Text.TextRange, string!>! ReplaceText, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.GetCaretOffset.get -> System.Func<int>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.GetCaretOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.InlineCompletionControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.InlineCompletionControllerHooks(System.Func<string!>! GetText, System.Func<int>! GetCaretOffset, System.Action<Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost?>! ShowGhost, System.Action<Nickelony.CodeKit.Text.TextRange, string!>! ReplaceText, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.ReplaceText.get -> System.Action<Nickelony.CodeKit.Text.TextRange, string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.ReplaceText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.ShowGhost.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.ShowGhost.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.InlineCompletionControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.SettleDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Count.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Count.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Deconstruct(out int Offset, out string! Text, out int Index, out int Count) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Index.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Index.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.InlineCompletionGhost() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.InlineCompletionGhost(int Offset, string! Text, int Index, int Count) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Offset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Offset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Text.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.GetHashCode() -> int
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost right) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost.ToString() -> string

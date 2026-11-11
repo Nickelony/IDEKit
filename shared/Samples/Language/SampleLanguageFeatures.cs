@@ -10,6 +10,7 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
@@ -42,6 +43,7 @@ namespace Nickelony.Samples;
 /// <param name="SelectionRanges">Answers selection range requests, which grow and shrink the selection.</param>
 /// <param name="DocumentLinks">Answers document link requests, which underline the ranges that open a file.</param>
 /// <param name="InlayHints">Answers inlay hint requests, which draw labels between the characters of the shown lines.</param>
+/// <param name="InlineCompletions">Answers inline completion requests, which draw a suggestion as faded text after the caret.</param>
 /// <param name="CodeLenses">Answers code lens requests, which draw lines of text above the declarations.</param>
 /// <param name="CallHierarchy">Answers call hierarchy requests, which list the callers and the callees of a function level by level.</param>
 /// <param name="TypeHierarchy">Answers type hierarchy requests, which list the supertypes and the subtypes of a type level by level.</param>
@@ -68,6 +70,7 @@ internal sealed record SampleLanguageFeatures(
 	ISelectionRangeProvider? SelectionRanges = null,
 	IDocumentLinkProvider? DocumentLinks = null,
 	IInlayHintProvider? InlayHints = null,
+	IInlineCompletionProvider? InlineCompletions = null,
 	ICodeLensProvider? CodeLenses = null,
 	ICallHierarchyProvider? CallHierarchy = null,
 	ITypeHierarchyProvider? TypeHierarchy = null,
@@ -96,6 +99,7 @@ internal sealed record SampleLanguageFeatures(
 			References: new IdentifierReferenceProvider(),
 			DocumentLinks: new RequireLinkProvider(),
 			InlayHints: new ParameterNameHintProvider(),
+			InlineCompletions: new TemplateInlineCompletionProvider(),
 			CodeLenses: new FunctionReferenceLensProvider(),
 			CallHierarchy: new FunctionCallHierarchyProvider(),
 			DocumentSymbols: new DeclarationDocumentSymbolProvider()
@@ -134,6 +138,7 @@ internal sealed record SampleLanguageFeatures(
 			DocumentLinks: server,
 			// The inlay hints are a sibling contract that the provider also implements, so a host reads it with a type test.
 			InlayHints: server as IInlayHintProvider,
+			InlineCompletions: server as IInlineCompletionProvider,
 			CodeLenses: server as ICodeLensProvider,
 			CallHierarchy: server as ICallHierarchyProvider,
 			TypeHierarchy: server as ITypeHierarchyProvider,

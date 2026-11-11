@@ -887,6 +887,7 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: DocumentLinkProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: InlayHintProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: InlineCompletionInsertTextPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeLensProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("CodeKit.LanguageFeatures.Wpf: LensActivatedEventArgs", "scenario: A host that wires the lens generator by hand reads the pressed lens from the LensActivated event (EditorLanguageFeaturesGuide)."),
 		("CodeKit.LanguageFeatures.Avalonia: LensActivatedEventArgs", "scenario: A host that wires the lens generator by hand reads the pressed lens from the LensActivated event (EditorLanguageFeaturesGuide)."),

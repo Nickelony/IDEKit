@@ -299,6 +299,20 @@ internal sealed class SampleTabs
 
 	private void RunCommand(string commandId) => CommandRunner?.Invoke(commandId);
 
+	/// <summary>Whether the editors ask for the inline completions of their language and draw them.</summary>
+	internal bool InlineCompletionsEnabled { get; private set; } = true;
+
+	/// <summary>Turns the inline completions of every editor off or on, and of the editors that open later.</summary>
+	internal void ToggleInlineCompletions()
+	{
+		InlineCompletionsEnabled = !InlineCompletionsEnabled;
+
+		foreach (SamplePane pane in Panes)
+			pane.Session.InlineCompletionsEnabled = InlineCompletionsEnabled;
+
+		_statusBar.Report(InlineCompletionsEnabled ? "Inline suggestions on" : "Inline suggestions off");
+	}
+
 	/// <summary>Whether the editors draw the inlay hints of their language.</summary>
 	internal bool InlayHintsEnabled { get; private set; } = true;
 
@@ -505,7 +519,9 @@ internal sealed class SampleTabs
 		);
 
 		session.LineStatus.Bind(path);
+
 		session.InlayHintsEnabled = InlayHintsEnabled;
+		session.InlineCompletionsEnabled = InlineCompletionsEnabled;
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);

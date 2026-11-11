@@ -7,6 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
@@ -26,6 +27,7 @@ public sealed partial class LanguageServerFeatureProvider
 		IDocumentLinkResolver,
 		IInlayHintProvider,
 		IInlayHintResolver,
+		IInlineCompletionProvider,
 		ICodeLensProvider,
 		ICodeLensResolver,
 		ICallHierarchyProvider,
@@ -214,6 +216,21 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(hint);
 		return Composition.InlayHints.ResolveAsync(hint, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>inlineCompletionProvider</c>. A suggestion without insert text, or with a range
+	/// that does not convert, is left out, and a response of JSON <c>null</c> is an empty list. A snippet stays a snippet for the controller
+	/// to expand.
+	/// </remarks>
+	public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(
+		InlineCompletionRequest request,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.InlineCompletions.GetInlineCompletionsAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

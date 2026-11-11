@@ -577,6 +577,14 @@ internal sealed partial class SampleCommands : IDisposable
 
 			Command(id: SampleCommandIds.CodeActions, caption: "_Quick fix", menu: "_Edit", run: _edits.QuickFixAsync, kind: CommandKind.Interactive),
 
+			Command(
+				id: SampleCommandIds.TriggerInlineCompletion,
+				caption: "Trigger inline s_uggestion",
+				menu: "_Edit",
+				run: () => _tabs.RequirePane().Session.Language.InlineCompletions?.Trigger(),
+				kind: CommandKind.Interactive
+			),
+
 			Command<DocumentArguments, ChangedDocument>(
 				id: SampleCommandIds.ToggleComment,
 				caption: "Toggle line _comment",
@@ -978,6 +986,19 @@ internal sealed partial class SampleCommands : IDisposable
 				),
 
 				() => _tabs.InlayHintsEnabled
+			),
+
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleInlineCompletions,
+					caption: "Toggle inline _suggestions",
+					menu: "_View",
+					run: _tabs.ToggleInlineCompletions,
+					runsAnywhere: true,
+					description: "Turns the inline suggestions that the language of a document draws as faded text after the caret off or on in every editor. Tab accepts a suggestion, Ctrl+Right accepts its next word, Alt+] and Alt+[ step through the alternatives, and Escape dismisses it."
+				),
+
+				() => _tabs.InlineCompletionsEnabled
 			),
 
 			Command(

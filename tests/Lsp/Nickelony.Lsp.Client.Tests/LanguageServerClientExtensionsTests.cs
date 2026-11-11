@@ -11,6 +11,7 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly SelectionRangeParams s_selectionRangeParams = new(s_document, [s_position]);
 	private static readonly DocumentLinkParams s_documentLinkParams = new(s_document);
 	private static readonly InlayHintParams s_inlayHintParams = new(s_document, s_range);
+	private static readonly InlineCompletionParams s_inlineCompletionParams = new(s_document, s_position, new InlineCompletionContextPayload(InlineCompletionTriggerKind.Invoked));
 	private static readonly CodeLensParams s_codeLensParams = new(s_document);
 	private static readonly TextDocumentPositionParams s_positionParams = new(s_document, s_position);
 	private static readonly HierarchyItemParams s_hierarchyItemParams = new(new HierarchyItemPayload { Name = "f" });
@@ -189,6 +190,13 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.Subtypes,
 				s_hierarchyItemParams,
 				(c, t) => c.RequestSubtypesAsync(s_hierarchyItemParams, t)
+			),
+
+			(
+				"inline completion",
+				LspMethodNames.InlineCompletion,
+				s_inlineCompletionParams,
+				(c, t) => c.RequestInlineCompletionAsync(s_inlineCompletionParams, t)
 			),
 
 			(

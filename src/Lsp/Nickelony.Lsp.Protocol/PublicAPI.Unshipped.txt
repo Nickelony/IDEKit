@@ -2503,3 +2503,69 @@ static Nickelony.Lsp.Protocol.HierarchyItemPayload.operator ==(Nickelony.Lsp.Pro
 ~override Nickelony.Lsp.Protocol.HierarchyItemParams.ToString() -> string
 Nickelony.Lsp.Protocol.WorkspaceSymbolPayload.Deprecated.get -> bool?
 Nickelony.Lsp.Protocol.WorkspaceSymbolPayload.Deprecated.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionContextPayload
+Nickelony.Lsp.Protocol.InlineCompletionContextPayload.Deconstruct(out Nickelony.Lsp.Protocol.InlineCompletionTriggerKind TriggerKind) -> void
+Nickelony.Lsp.Protocol.InlineCompletionContextPayload.Equals(Nickelony.Lsp.Protocol.InlineCompletionContextPayload other) -> bool
+Nickelony.Lsp.Protocol.InlineCompletionContextPayload.InlineCompletionContextPayload() -> void
+Nickelony.Lsp.Protocol.InlineCompletionContextPayload.InlineCompletionContextPayload(Nickelony.Lsp.Protocol.InlineCompletionTriggerKind TriggerKind) -> void
+Nickelony.Lsp.Protocol.InlineCompletionContextPayload.TriggerKind.get -> Nickelony.Lsp.Protocol.InlineCompletionTriggerKind
+Nickelony.Lsp.Protocol.InlineCompletionContextPayload.TriggerKind.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload!
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.Deconstruct(out string! Value, out bool IsSnippet) -> void
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.Equals(Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload? other) -> bool
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.InlineCompletionInsertTextPayload(string! Value, bool IsSnippet) -> void
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.IsSnippet.get -> bool
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.IsSnippet.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.Value.get -> string!
+Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.Value.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlineCompletionItemPayload!
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.Equals(Nickelony.Lsp.Protocol.InlineCompletionItemPayload? other) -> bool
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.FilterText.get -> string?
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.FilterText.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.InlineCompletionItemPayload() -> void
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.InsertText.get -> Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload?
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.InsertText.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.Range.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionParams
+Nickelony.Lsp.Protocol.InlineCompletionParams.Context.get -> Nickelony.Lsp.Protocol.InlineCompletionContextPayload
+Nickelony.Lsp.Protocol.InlineCompletionParams.Context.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.PositionPayload Position, out Nickelony.Lsp.Protocol.InlineCompletionContextPayload Context) -> void
+Nickelony.Lsp.Protocol.InlineCompletionParams.Equals(Nickelony.Lsp.Protocol.InlineCompletionParams other) -> bool
+Nickelony.Lsp.Protocol.InlineCompletionParams.InlineCompletionParams() -> void
+Nickelony.Lsp.Protocol.InlineCompletionParams.InlineCompletionParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position, Nickelony.Lsp.Protocol.InlineCompletionContextPayload Context) -> void
+Nickelony.Lsp.Protocol.InlineCompletionParams.Position.get -> Nickelony.Lsp.Protocol.PositionPayload
+Nickelony.Lsp.Protocol.InlineCompletionParams.Position.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.InlineCompletionParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.InlineCompletionResponse
+Nickelony.Lsp.Protocol.InlineCompletionResponse.InlineCompletionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineCompletionItemPayload!>! items) -> void
+Nickelony.Lsp.Protocol.InlineCompletionResponse.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineCompletionItemPayload!>!
+Nickelony.Lsp.Protocol.InlineCompletionTriggerKind
+Nickelony.Lsp.Protocol.InlineCompletionTriggerKind.Automatic = 2 -> Nickelony.Lsp.Protocol.InlineCompletionTriggerKind
+Nickelony.Lsp.Protocol.InlineCompletionTriggerKind.Invoked = 1 -> Nickelony.Lsp.Protocol.InlineCompletionTriggerKind
+Nickelony.Lsp.Protocol.ServerCapabilities.InlineCompletionProvider.get -> Nickelony.Lsp.Protocol.SupportedCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.InlineCompletionProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.InlineCompletion = "textDocument/inlineCompletion" -> string!
+override Nickelony.Lsp.Protocol.InlineCompletionContextPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.InlineCompletionItemPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.InlineCompletionItemPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.InlineCompletionItemPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.InlineCompletionParams.GetHashCode() -> int
+static Nickelony.Lsp.Protocol.InlineCompletionContextPayload.operator !=(Nickelony.Lsp.Protocol.InlineCompletionContextPayload left, Nickelony.Lsp.Protocol.InlineCompletionContextPayload right) -> bool
+static Nickelony.Lsp.Protocol.InlineCompletionContextPayload.operator ==(Nickelony.Lsp.Protocol.InlineCompletionContextPayload left, Nickelony.Lsp.Protocol.InlineCompletionContextPayload right) -> bool
+static Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.operator !=(Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload? left, Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.operator ==(Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload? left, Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlineCompletionItemPayload.operator !=(Nickelony.Lsp.Protocol.InlineCompletionItemPayload? left, Nickelony.Lsp.Protocol.InlineCompletionItemPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlineCompletionItemPayload.operator ==(Nickelony.Lsp.Protocol.InlineCompletionItemPayload? left, Nickelony.Lsp.Protocol.InlineCompletionItemPayload? right) -> bool
+static Nickelony.Lsp.Protocol.InlineCompletionParams.operator !=(Nickelony.Lsp.Protocol.InlineCompletionParams left, Nickelony.Lsp.Protocol.InlineCompletionParams right) -> bool
+static Nickelony.Lsp.Protocol.InlineCompletionParams.operator ==(Nickelony.Lsp.Protocol.InlineCompletionParams left, Nickelony.Lsp.Protocol.InlineCompletionParams right) -> bool
+~override Nickelony.Lsp.Protocol.InlineCompletionContextPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.InlineCompletionContextPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.InlineCompletionParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.InlineCompletionParams.ToString() -> string

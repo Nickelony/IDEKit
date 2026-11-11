@@ -176,6 +176,7 @@ internal sealed class ProviderComposition
 		SelectionRanges = new SelectionRangeProvider(RequestPipeline);
 		DocumentLinks = new DocumentLinkProvider(RequestPipeline, Context, RequestRunner);
 		InlayHints = new InlayHintProvider(RequestPipeline, Context, RequestRunner);
+		InlineCompletions = new InlineCompletionProvider(RequestPipeline);
 		CodeLenses = new CodeLensProvider(RequestPipeline, Context, RequestRunner);
 		Hierarchy = new HierarchyProvider(RequestPipeline, Context, RequestRunner);
 		Rename = new RenameProvider(RequestPipeline, Context);
@@ -292,6 +293,9 @@ internal sealed class ProviderComposition
 
 	/// <summary>The provider of the inlay hint requests.</summary>
 	internal InlayHintProvider InlayHints { get; }
+
+	/// <summary>The provider of the inline completion requests.</summary>
+	internal InlineCompletionProvider InlineCompletions { get; }
 
 	/// <summary>The provider of the code lens requests.</summary>
 	internal CodeLensProvider CodeLenses { get; }

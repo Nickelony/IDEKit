@@ -6,6 +6,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Lsp.Lua;
@@ -409,6 +410,57 @@ public sealed class SampleLanguageSessionTests
 			Assert.IsTrue(hints.IsEnabled);
 
 			return Task.CompletedTask;
+		});
+	}
+
+	[TestMethod]
+	public void FromServer_TakesTheInlineCompletionsFromTheServerProvider_AsASiblingContract()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).InlineCompletions);
+		Assert.IsInstanceOfType<TemplateInlineCompletionProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).InlineCompletions);
+		Assert.IsNull(SampleLanguageFeatures.None.InlineCompletions);
+	}
+
+	[TestMethod]
+	public async Task InlineCompletions_OfASession_ShowTheFadedTextOfAnAnswer_AndCanBeTurnedOffAndOn()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "fo" };
+
+			using var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.None with { InlineCompletions = new TemplateInlineCompletionProvider() },
+				documentId: TempFile("inline.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			SampleInlineCompletions completions = session.InlineCompletions ?? throw new InvalidOperationException("The session shows no inline completions.");
+
+			Assert.IsTrue(completions.IsEnabled);
+			Assert.IsNull(completions.Current);
+
+			editor.TextArea.Caret.Offset = 2;
+			completions.Trigger();
+
+			await SampleTestHost.WaitUntilAsync(() => completions.Current is not null, because: "the template provider answers the request");
+
+			Assert.AreEqual("r i = 1, 10 do end", completions.Current!.Value.Text);
+			Assert.AreEqual("fo", editor.Text);
+
+			completions.IsEnabled = false;
+
+			Assert.IsFalse(completions.IsEnabled);
+			Assert.IsNull(completions.Current);
 		});
 	}
 

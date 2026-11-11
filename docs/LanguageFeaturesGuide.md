@@ -406,6 +406,21 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [hint controller](EditorLanguageFeaturesGuide.md#inlay-hints) asks for the lines the editor shows, and the capability
   snapshot has `SupportsInlayHints`, so a host can hide the toggle of a server that has none.
 
+### Inline completions
+
+- `IInlineCompletionProvider` suggests the text that would follow the caret, as `InlineCompletionItem` values. An item names
+  the text, the range it replaces and whether the text is a snippet. An empty list says that the provider has no suggestion,
+  and `null` says that it has no answer, so a host keeps the suggestion it shows.
+- The text of the range before the caret must be a prefix of the insert text, because an editor shows only what follows the
+  caret. The request carries the document text, the caret offset and whether the user asked (`Invoked`) or the editor asked
+  after a typing pause (`Automatic`).
+- The provider is a sibling of `ILanguageServerFeatureProvider` that `LanguageServerFeatureProvider` also implements, so a
+  host reads it with `provider as IInlineCompletionProvider`. The language-server provider sends
+  `textDocument/inlineCompletion` only to a server that advertises `inlineCompletionProvider`, and the capability snapshot
+  has `SupportsInlineCompletion`.
+- The [inline completion controller](EditorLanguageFeaturesGuide.md#inline-completions) asks after typing pauses, drops an
+  answer for text that has moved on, and accepts a suggestion, a word of it or a step to another suggestion.
+
 ### Code lenses
 
 - `ICodeLensProvider` lists the lines of text that a document shows above its declarations, such as a reference count or

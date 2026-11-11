@@ -53,6 +53,7 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call, and a request of the assistant of a chat to run a tool.", "Call"),
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
+			.. Nouns("The faded text and the proposal of an inline completion, named as editors name them, which no table word names.", "Ghost", "Suggestion"),
 
 			.. Nouns(
 				"The parts of a three-way merge view, named as a merge editor names them: the side of a merge, the lines a conflict occupies and what is done to a conflict.",

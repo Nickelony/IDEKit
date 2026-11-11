@@ -118,6 +118,16 @@ internal sealed class SampleLanguageSession : IDisposable
 
 		Hints = features.InlayHints is null ? null : new SampleInlayHints(editor, provider: features.InlayHints, documentUri: _documentUri, logger);
 
+		InlineCompletions = features.InlineCompletions is null
+			? null
+			: new SampleInlineCompletions(
+				editor,
+				provider: features.InlineCompletions,
+				documentUri: _documentUri,
+				isPopupOpen: () => Completion?.Presenter.WindowPresenter.IsWindowOpen == true,
+				logger
+			);
+
 		Lenses = features.CodeLenses is null
 			? null
 			: new SampleCodeLenses(editor, provider: features.CodeLenses, documentUri: _documentUri, runCommand: runCommand ?? (static _ => { }), logger);
@@ -210,6 +220,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The labels between the characters, or <see langword="null"/> when the features answer no inlay hints.</summary>
 	internal SampleInlayHints? Hints { get; }
 
+	/// <summary>The faded suggestion after the caret, or <see langword="null"/> when the features answer no inline completions.</summary>
+	internal SampleInlineCompletions? InlineCompletions { get; }
+
 	/// <summary>The lines of text above the declarations, or <see langword="null"/> when the features answer no code lenses.</summary>
 	internal SampleCodeLenses? Lenses { get; }
 
@@ -273,6 +286,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Selection?.Dispose();
 		Links?.Dispose();
 		Hints?.Dispose();
+		InlineCompletions?.Dispose();
 		Lenses?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();

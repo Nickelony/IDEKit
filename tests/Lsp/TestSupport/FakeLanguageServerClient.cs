@@ -198,6 +198,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsInlayHintResolve { get; set; }
 
+	public bool SupportsInlineCompletion { get; set; }
+
 	public bool SupportsCodeLenses { get; set; }
 
 	public bool SupportsCodeLensResolve { get; set; }
@@ -283,6 +285,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsDocumentLinkResolve = SupportsDocumentLinkResolve,
 			SupportsInlayHints = SupportsInlayHints,
 			SupportsInlayHintResolve = SupportsInlayHintResolve,
+			SupportsInlineCompletion = SupportsInlineCompletion,
 			SupportsCodeLenses = SupportsCodeLenses,
 			SupportsCodeLensResolve = SupportsCodeLensResolve,
 			SupportsCallHierarchy = SupportsCallHierarchy,
@@ -543,6 +546,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsDocumentLinkResolve = false;
 		SupportsInlayHints = false;
 		SupportsInlayHintResolve = false;
+		SupportsInlineCompletion = false;
 		SupportsCodeLenses = false;
 		SupportsCodeLensResolve = false;
 		SupportsCallHierarchy = false;

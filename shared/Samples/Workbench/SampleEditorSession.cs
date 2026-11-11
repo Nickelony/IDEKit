@@ -28,7 +28,9 @@ internal sealed class SampleEditorSession : IDisposable
 
 	private SampleTheme _theme;
 	private TimeSpan _hoverDelay;
+
 	private bool _inlayHintsEnabled = true;
+	private bool _inlineCompletionsEnabled = true;
 
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="documentId">The identity of the document: its local file path, whose extension selects the highlighting.</param>
@@ -97,6 +99,19 @@ internal sealed class SampleEditorSession : IDisposable
 
 			if (Language.Hints is { } hints)
 				hints.IsEnabled = value;
+		}
+	}
+
+	/// <summary>Whether the inline completions are asked for and drawn, which the next language session of the editor keeps.</summary>
+	internal bool InlineCompletionsEnabled
+	{
+		get => _inlineCompletionsEnabled;
+		set
+		{
+			_inlineCompletionsEnabled = value;
+
+			if (Language.InlineCompletions is { } completions)
+				completions.IsEnabled = value;
 		}
 	}
 
@@ -230,6 +245,9 @@ internal sealed class SampleEditorSession : IDisposable
 
 		if (language.Hints is { } hints)
 			hints.IsEnabled = _inlayHintsEnabled;
+
+		if (language.InlineCompletions is { } completions)
+			completions.IsEnabled = _inlineCompletionsEnabled;
 
 		return language;
 	}

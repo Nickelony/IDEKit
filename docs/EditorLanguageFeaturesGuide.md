@@ -961,6 +961,43 @@ hints.IsEnabled = !hints.IsEnabled;
 - A host with its own editor drives `InlayHintController` directly: it supplies the text, the visible range and the display
   through `InlayHintControllerHooks`, and reports each edit and scroll.
 
+## Inline completions
+
+`InlineCompletionControllerFactory.Create` draws the suggestion of an `IInlineCompletionProvider` as faded text after the
+caret of a text editor. It asks once the text has stayed unchanged for the settle delay, and `Trigger` asks at once.
+
+```csharp
+InlineCompletionGenerator? generator = null;
+
+using InlineCompletionController suggestions = InlineCompletionControllerFactory.Create(
+    editor.TextArea,
+    documentUri,
+    provider,
+    configureGenerator: created => generator = created
+);
+```
+
+- The faded text takes horizontal space at the caret and owns no offset of its own, so the document, the undo stack, the
+  selection and a copy of the text never see it. The caret stays in front of it. Only the first line of a suggestion is
+  drawn, and a suggestion of several lines ends in a marker.
+- Tab inserts the suggestion, Ctrl+Right inserts its next word, Alt+] and Alt+[ show the next and the previous suggestion
+  of the answer, and Escape removes it. A key acts only while a suggestion is on show, no selection exists, no modal
+  input handler is active and `isPopupOpen` reports no popup, so an open completion window takes Tab first. A host that
+  routes its keys through commands passes `handleKeys: false` and calls `AcceptAll`, `AcceptNextWord`, `ShowNext`,
+  `ShowPrevious` and `Dismiss`.
+- An insertion replaces the text from the caret to the end of the suggestion's range in one document change, so one undo
+  reverts it. Accepting asks for no new suggestion; the next edit does.
+- Typing the characters the suggestion continues with shortens the faded text and asks nothing. Any other edit or caret
+  move removes the suggestion, and an edit asks again after the settle delay.
+- An answer that arrives after an edit or a caret move is dropped, because its offsets and its caret describe text that is
+  gone. A suggestion whose replaced text does not start with the text before the caret is left out, and a snippet is shown as
+  the text of its default values.
+- When the editor replaces its document, the controller removes the suggestion and asks nothing more, so a host recreates it,
+  as the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `InlineCompletionController` directly: it supplies the text, the caret and the display
+  through `InlineCompletionControllerHooks`, and reports each edit with `HandleTextChanged` and each caret move on a later
+  dispatcher turn with `HandleCaretMoved`.
+
 ## Code lenses
 
 `CodeLensControllerFactory.Create` draws the code lenses of a text editor as a line of text above the line of each

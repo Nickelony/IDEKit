@@ -252,6 +252,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 				  "selectionRangeProvider": true,
 				  "documentLinkProvider": { "resolveProvider": true },
 				  "inlayHintProvider": { "resolveProvider": true },
+				  "inlineCompletionProvider": true,
 				  "codeLensProvider": { "resolveProvider": true },
 				  "callHierarchyProvider": true,
 				  "typeHierarchyProvider": { "workDoneProgress": true },
@@ -287,6 +288,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsDocumentLinkResolve);
 		Assert.IsTrue(negotiated.SupportsInlayHints);
 		Assert.IsTrue(negotiated.SupportsInlayHintResolve);
+		Assert.IsTrue(negotiated.SupportsInlineCompletion);
 		Assert.IsTrue(negotiated.SupportsCodeLenses);
 		Assert.IsTrue(negotiated.SupportsCodeLensResolve);
 		Assert.IsTrue(negotiated.SupportsCallHierarchy);

@@ -413,6 +413,22 @@ public static class LanguageServerClientExtensions
 		return await client.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.Subtypes, parameters, cancellationToken).ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/inlineCompletion</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document, the caret and the reason for the request.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The suggestions, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static Task<InlineCompletionResponse?> RequestInlineCompletionAsync(
+		this ILanguageServerClient client,
+		InlineCompletionParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return client.SendRequestAsync<InlineCompletionResponse?>(LspMethodNames.InlineCompletion, parameters, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

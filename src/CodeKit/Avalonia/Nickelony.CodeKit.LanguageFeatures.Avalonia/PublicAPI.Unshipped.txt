@@ -334,3 +334,14 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.LensAct
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.LensActivatedEventArgs
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.LensActivatedEventArgs.Lens.get -> Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.LensActivatedEventArgs.LensActivatedEventArgs(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens! lens) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionControllerFactory
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Ghost.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.InlineCompletionGenerator(AvaloniaEdit.Rendering.TextView! textView) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.SetGhost(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost? ghost) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Style.set -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Transform(AvaloniaEdit.Rendering.ITextRunConstructionContext! context, System.Collections.Generic.IList<AvaloniaEdit.Rendering.VisualLineElement!>! elements) -> void
+override Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.ConstructElement(int offset) -> AvaloniaEdit.Rendering.VisualLineElement?
+override Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.GetFirstInterestedOffset(int startOffset) -> int
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.IInlineCompletionProvider! provider, System.Action<Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator!>? configureGenerator = null, bool handleKeys = true, System.Func<bool>? isPopupOpen = null, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController!

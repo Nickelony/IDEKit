@@ -145,6 +145,9 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public bool SupportsInlayHintResolve { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/inlineCompletion</c>.</summary>
+	public bool SupportsInlineCompletion { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/codeLens</c>.</summary>
 	public bool SupportsCodeLenses { get; init; }
 
@@ -289,6 +292,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsDocumentLinkResolve == other.SupportsDocumentLinkResolve
 			&& SupportsInlayHints == other.SupportsInlayHints
 			&& SupportsInlayHintResolve == other.SupportsInlayHintResolve
+			&& SupportsInlineCompletion == other.SupportsInlineCompletion
 			&& SupportsCodeLenses == other.SupportsCodeLenses
 			&& SupportsCodeLensResolve == other.SupportsCodeLensResolve
 			&& SupportsRename == other.SupportsRename
@@ -355,6 +359,7 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsDocumentLinkResolve);
 		hash.Add(SupportsInlayHints);
 		hash.Add(SupportsInlayHintResolve);
+		hash.Add(SupportsInlineCompletion);
 		hash.Add(SupportsCodeLenses);
 		hash.Add(SupportsCodeLensResolve);
 		hash.Add(SupportsRename);

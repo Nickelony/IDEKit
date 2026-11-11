@@ -672,28 +672,6 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-31 - Inline completions
-**P3 · feature**
-
-A suggestion shown as faded text after the caret, accepted with Tab and dismissed with Esc, is the main AI editing
-feature, and nothing renders one. The work has four parts:
-
-- Add an engine-free `IInlineCompletionProvider` (a request with the document text, the caret and a trigger kind;
-  items with an insert text and a range).
-- Add the LSP `textDocument/inlineCompletion` request in the client and the provider.
-- Add a controller that asks after a typing pause, cancels on the next keystroke and drops an answer for text that
-  has moved on.
-- Add a presenter per binding that draws the text without changing the document, accepts it in one undo step (Tab,
-  or Ctrl+Right for one word), and steps between alternatives.
-
-An open completion window takes Tab first. The additive form of the provider side is a sibling interface that
-`LanguageServerFeatureProvider` also implements, read with a type test, and not a new base of
-`ILanguageServerFeatureProvider`.
-
-Done when the controller is tested without UI (debounce, supersession, a stale answer dropped), the presenter is
-tested in both bindings (draw, accept, accept a word, dismiss, undo), a fake server answers
-`textDocument/inlineCompletion`, and a live drive of both sample heads shows a suggestion from a scripted provider.
-
 ### INTEL-32 - Symbol modes: the symbol at the caret and streamed workspace results
 **P3 · feature**
 

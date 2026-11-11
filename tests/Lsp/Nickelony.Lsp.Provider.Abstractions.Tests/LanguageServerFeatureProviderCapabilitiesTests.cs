@@ -16,6 +16,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsSelectionRange = true,
 		SupportsDocumentLinks = true,
 		SupportsInlayHints = true,
+		SupportsInlineCompletion = true,
 		SupportsCodeLenses = true,
 		SupportsCallHierarchy = true,
 		SupportsTypeHierarchy = true,
@@ -48,6 +49,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsSelectionRange);
 		Assert.IsFalse(none.SupportsDocumentLinks);
 		Assert.IsFalse(none.SupportsInlayHints);
+		Assert.IsFalse(none.SupportsInlineCompletion);
 		Assert.IsFalse(none.SupportsCodeLenses);
 		Assert.IsFalse(none.SupportsCallHierarchy);
 		Assert.IsFalse(none.SupportsTypeHierarchy);
@@ -101,6 +103,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsSelectionRange = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentLinks = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsInlayHints = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsInlineCompletion = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCodeLenses = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCallHierarchy = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsTypeHierarchy = false });
@@ -161,6 +164,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsSelectionRange = true,
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
+			SupportsInlineCompletion = true,
 			SupportsCodeLenses = true,
 			SupportsCallHierarchy = true,
 			SupportsTypeHierarchy = true,

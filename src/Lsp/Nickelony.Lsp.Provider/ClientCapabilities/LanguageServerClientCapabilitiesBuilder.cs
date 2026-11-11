@@ -188,6 +188,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["callHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
 			["typeHierarchy"] = new JsonObject { ["dynamicRegistration"] = false },
 			["documentLink"] = new JsonObject { ["dynamicRegistration"] = false, ["tooltipSupport"] = true },
+			["inlineCompletion"] = new JsonObject { ["dynamicRegistration"] = false },
 
 			// A server that computes the tooltip of a hint on demand lists the hint with `data` alone, and the provider sends `inlayHint/resolve`
 			// for the hint the user points at; the properties name what the resolved hint adds.

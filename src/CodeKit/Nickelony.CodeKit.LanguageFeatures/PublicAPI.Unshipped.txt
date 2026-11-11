@@ -1053,3 +1053,27 @@ static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator !=
 static Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? left, Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest? right) -> bool
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.IsDeprecated.get -> bool
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol.IsDeprecated.init -> void
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.IInlineCompletionProvider
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.IInlineCompletionProvider.GetInlineCompletionsAsync(Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem!>?>!
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem.InlineCompletionItem(string! insertText, Nickelony.CodeKit.Text.TextRange? range = null) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem.InsertText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem.IsSnippet.get -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem.IsSnippet.init -> void
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionItem.Range.get -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest!
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.CaretOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.Equals(Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.InlineCompletionRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind triggerKind = Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind.Automatic) -> void
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.TriggerKind.get -> Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind.Automatic = 1 -> Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind
+Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind.Invoked = 0 -> Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind
+override Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? left, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? left, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionRequest? right) -> bool

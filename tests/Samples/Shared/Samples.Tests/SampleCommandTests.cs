@@ -117,6 +117,41 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task ToggleInlineCompletions_SwitchesTheSuggestionsOfEveryEditor_AndTheEditorsThatOpenLater()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SampleInlineCompletions completions =
+					workbench.LuaPane().Session.Language.InlineCompletions ?? throw new InvalidOperationException("The Lua pane shows no inline completions.");
+
+				Assert.IsTrue(workbench.Tabs.InlineCompletionsEnabled);
+				Assert.IsTrue(completions.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleInlineCompletions);
+
+				Assert.IsFalse(workbench.Tabs.InlineCompletionsEnabled);
+				Assert.IsFalse(completions.IsEnabled);
+
+				// A server swap gives the editor a new language session, which keeps the choice.
+				workbench.LuaPane().Session.ReplaceLanguage(workbench.LuaPane().Session.Features);
+
+				Assert.IsFalse(workbench.LuaPane().Session.Language.InlineCompletions!.IsEnabled);
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleInlineCompletions);
+
+				Assert.IsTrue(workbench.LuaPane().Session.Language.InlineCompletions!.IsEnabled);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ToggleInlayHints_SwitchesTheHintsOfEveryEditor_AndTheEditorsThatOpenLater()
 	{
 		using var directory = new TemporaryDirectory("sample-");
