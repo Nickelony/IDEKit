@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IO.Pipes;
 using Nickelony.Toolkit.UserPipes;
 
@@ -31,9 +32,9 @@ public sealed class SingleInstanceGateTests
 	public async Task ASecondInstance_IsNotTheOwner_AndTheOwnerReceivesItsArguments()
 	{
 		string name = UniqueName();
-		List<IReadOnlyList<string>> received = [];
+		ConcurrentQueue<IReadOnlyList<string>> received = [];
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, received.Add));
+		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, received.Enqueue));
 		using SingleInstanceGate gate = owner;
 
 		Assert.IsFalse(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? second));
@@ -42,24 +43,29 @@ public sealed class SingleInstanceGateTests
 		SingleInstanceSendOutcome outcome = await SingleInstanceGate.SendAsync(name, ["--open", "level one.map", "ünïcode"], Token);
 
 		Assert.AreEqual(SingleInstanceSendOutcome.Delivered, outcome);
-		Assert.HasCount(1, received);
-		Assert.AreSequenceEqual(["--open", "level one.map", "ünïcode"], received[0]);
+		await TestPolling.UntilAsync(() => !received.IsEmpty, TestPolling.DefaultTimeout);
+
+		IReadOnlyList<string> arguments = Assert.ContainsSingle(received);
+
+		Assert.AreSequenceEqual(["--open", "level one.map", "ünïcode"], arguments);
 	}
 
 	[TestMethod]
 	public async Task EachHandOver_ReachesTheOwnerInOrder_AndNoArgumentsIsAMessageToo()
 	{
 		string name = UniqueName();
-		List<string> received = [];
+		ConcurrentQueue<string> received = [];
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, arguments => received.Add(string.Join('|', arguments))));
+		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, arguments => received.Enqueue(string.Join('|', arguments))));
 		using SingleInstanceGate gate = owner;
 
 		await SingleInstanceGate.SendAsync(name, ["a"], Token);
 		await SingleInstanceGate.SendAsync(name, [], Token);
 		await SingleInstanceGate.SendAsync(name, ["b", "c"], Token);
 
-		Assert.AreSequenceEqual(["a", "", "b|c"], received);
+		await TestPolling.UntilAsync(() => received.Count == 3, TestPolling.DefaultTimeout);
+
+		Assert.AreSequenceEqual(["a", "", "b|c"], [.. received]);
 	}
 
 	[TestMethod]
@@ -79,10 +85,78 @@ public sealed class SingleInstanceGateTests
 	}
 
 	[TestMethod]
+	public async Task ASlowHandler_DoesNotTurnADeliveredHandOverIntoUnavailable_AndTheHandlersKeepTheirOrder()
+	{
+		string name = UniqueName();
+
+		using var entered = new ManualResetEventSlim();
+		using var release = new ManualResetEventSlim();
+
+		ConcurrentQueue<string> handled = [];
+
+		Assert.IsTrue(
+			SingleInstanceGate.TryAcquire(
+				name,
+				out SingleInstanceGate? owner,
+
+				arguments =>
+				{
+					entered.Set();
+					release.Wait(TimeSpan.FromSeconds(30));
+					handled.Enqueue(arguments[0]);
+				}
+			)
+		);
+
+		using SingleInstanceGate gate = owner;
+
+		try
+		{
+			SingleInstanceSendOutcome first = await SingleInstanceGate.SendAsync(name, ["first"], Token);
+			SingleInstanceSendOutcome second = await SingleInstanceGate.SendAsync(name, ["second"], Token);
+
+			Assert.AreEqual(SingleInstanceSendOutcome.Delivered, first, "The acknowledgment does not wait for the handler.");
+			Assert.AreEqual(SingleInstanceSendOutcome.Delivered, second);
+			Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5), Token));
+			Assert.IsEmpty(handled, "The handler of the first message still runs, so the second one waits for it.");
+		}
+		finally
+		{
+			release.Set();
+		}
+
+		await TestPolling.UntilAsync(() => handled.Count == 2, TestPolling.DefaultTimeout, "Both handlers ran.");
+
+		Assert.AreSequenceEqual(["first", "second"], [.. handled]);
+	}
+
+	[TestMethod]
+	public async Task AClientThatReadsTheAcknowledgmentAndStaysConnected_DoesNotKeepTheOwnerFromTheNextHandOver()
+	{
+		string name = UniqueName();
+		int handled = 0;
+
+		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, _ => Interlocked.Increment(ref handled)));
+		using SingleInstanceGate gate = owner;
+
+		await using NamedPipeClientStream lingering = UserPipe.CreateClient(UserPipe.PipeName("nsi", name));
+
+		await lingering.ConnectAsync(5000, Token);
+		await SingleInstanceMessageCodec.WriteAsync(lingering, ["linger"], Token);
+
+		Assert.AreEqual(1, await lingering.ReadAsync(new byte[1], Token));
+
+		SingleInstanceSendOutcome outcome = await SingleInstanceGate.SendAsync(name, ["next"], Token);
+
+		Assert.AreEqual(SingleInstanceSendOutcome.Delivered, outcome);
+		await TestPolling.UntilAsync(() => Volatile.Read(ref handled) == 2, TestPolling.DefaultTimeout);
+	}
+
+	[TestMethod]
 	public async Task AHandlerThatThrows_IsReportedAndTheOwnerKeepsReceiving()
 	{
 		string name = UniqueName();
-		List<Exception> faults = [];
+		ConcurrentQueue<Exception> faults = [];
 		int calls = 0;
 
 		Assert.IsTrue(
@@ -96,7 +170,7 @@ public sealed class SingleInstanceGateTests
 						throw new InvalidOperationException("A bad handler.");
 				},
 
-				reportFault: faults.Add
+				reportFault: faults.Enqueue
 			)
 		);
 
@@ -104,6 +178,9 @@ public sealed class SingleInstanceGateTests
 
 		Assert.AreEqual(SingleInstanceSendOutcome.Delivered, await SingleInstanceGate.SendAsync(name, ["one"], Token));
 		Assert.AreEqual(SingleInstanceSendOutcome.Delivered, await SingleInstanceGate.SendAsync(name, ["two"], Token));
+
+		await TestPolling.UntilAsync(() => Volatile.Read(ref calls) == 2 && faults.Count == 1, TestPolling.DefaultTimeout);
+
 		Assert.AreEqual(2, calls);
 		Assert.HasCount(1, faults);
 	}
@@ -198,7 +275,7 @@ public sealed class SingleInstanceGateTests
 		}
 
 		Assert.AreEqual(SingleInstanceSendOutcome.Delivered, await SingleInstanceGate.SendAsync(name, ["after"], Token));
-		Assert.AreEqual(1, handled);
+		await TestPolling.UntilAsync(() => Volatile.Read(ref handled) == 1, TestPolling.DefaultTimeout);
 	}
 
 	[TestMethod]

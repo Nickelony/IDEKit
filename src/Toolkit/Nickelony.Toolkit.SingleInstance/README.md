@@ -34,7 +34,7 @@ using (gate)
 ## Remarks
 
 - **The operating system releases the lock when the owner exits or crashes.** A stale lock never keeps the next start out.
-- **A hand-over is acknowledged.** `SendAsync` ends as `Delivered` only after the owner ran or posted its handler.
+- **A hand-over is acknowledged.** `SendAsync` ends as `Delivered` once the owner received the arguments and queued its handler.
 - **A message is bounded.** `MaxArgumentCount` arguments of `MaxArgumentBytes` bytes each, so a peer that sends garbage costs one refused message.
 
 The [single-instance guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SingleInstanceGuide.md) owns the protocol and the outcomes.

@@ -62,12 +62,12 @@ prefix `CoreFxPipe_` and the pipe name. Two limits follow, and the gate cannot l
 
 ## The hand-over
 
-A later instance calls `SendAsync` with its arguments. The owner reads one message per connection, runs the handler,
+A later instance calls `SendAsync` with its arguments. The owner reads one message per connection, posts the handler,
 and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that byte.
 
 | `SingleInstanceSendOutcome` | Meaning |
 | --- | --- |
-| `Delivered` | The owner received the arguments, ran or posted its handler, and acknowledged them. |
+| `Delivered` | The owner received the arguments, queued its handler, and acknowledged them. |
 | `Unavailable` | No owner answered within a few seconds. The later instance can call `TryAcquire` again. |
 | `Failed` | The connection broke or the owner refused the message. |
 | `Canceled` | The token canceled the hand-over. |
@@ -75,6 +75,10 @@ and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that
 - **A message is bounded.** It holds at most `SingleInstanceGate.MaxArgumentCount` arguments of
   `SingleInstanceGate.MaxArgumentBytes` bytes each. `SendAsync` rejects a larger one, and the owner refuses it before
   it allocates.
-- **The handler runs once per message and never twice at once.** It runs on the dispatcher thread when
+- **The handler runs once per message, in order, and never twice at once.** It runs on the dispatcher thread when
   `TryAcquire` got a dispatcher and on a thread-pool thread otherwise, and an exception it throws goes to the fault
   report.
+- **The acknowledgment does not wait for the handler.** The owner writes the byte once the handler is posted, so a
+  slow handler never turns a delivered hand-over into `Unavailable`, and a message that arrives meanwhile waits its turn.
+- **A client that does not close its end is dropped.** On Windows the owner waits a bounded time for the client to
+  read the acknowledgment and close, because a server that closes first discards what the client has not read.

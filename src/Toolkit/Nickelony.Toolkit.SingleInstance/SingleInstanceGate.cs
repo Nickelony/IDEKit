@@ -30,6 +30,10 @@ public sealed class SingleInstanceGate : IDisposable
 
 	private static readonly TimeSpan s_connectTimeout = TimeSpan.FromSeconds(5);
 
+	// A prompt client reads the one-byte acknowledgment and closes its end at once, so this bound only ends the wait for a client that does not.
+	private static readonly TimeSpan s_closeTimeout = TimeSpan.FromSeconds(2);
+
+	private readonly object _handlerGate = new();
 	private readonly string _pipeName;
 	private readonly FileStream _lock;
 	private readonly CancellationTokenSource _listening = new();
@@ -38,6 +42,7 @@ public sealed class SingleInstanceGate : IDisposable
 	private readonly IUiDispatcher? _dispatcher;
 	private readonly Action<Exception> _reportFault;
 
+	private Task _handlers = Task.CompletedTask;
 	private int _isDisposed;
 
 	private SingleInstanceGate(
@@ -70,7 +75,8 @@ public sealed class SingleInstanceGate : IDisposable
 	/// <param name="gate">The gate of the owner, which the caller disposes when the application exits; otherwise, <see langword="null"/>.</param>
 	/// <param name="handleArguments">
 	/// Receives the command line of each later instance, or <see langword="null"/> to ignore them. It runs on the dispatcher
-	/// thread when there is a dispatcher and on a thread-pool thread otherwise, once per message and never twice at once. An exception it throws goes
+	/// thread when there is a dispatcher and on a thread-pool thread otherwise, once per message,
+	/// in the order of the messages and never twice at once. The acknowledgment of a hand-over does not wait for it. An exception it throws goes
 	/// to <paramref name="reportFault"/>.
 	/// </param>
 	/// <param name="dispatcher">
@@ -267,19 +273,57 @@ public sealed class SingleInstanceGate : IDisposable
 		await server.WriteAsync(new byte[] { 1 }, timeout.Token).ConfigureAwait(false);
 		await server.FlushAsync(timeout.Token).ConfigureAwait(false);
 
-		// A Windows server that closes its end discards what the client has not read yet, so it waits for the client to read the acknowledgment.
+		// A Windows server that closes its end discards what the client has not read yet, so it waits until the client has read the
+		// acknowledgment and closed its end, which a read of the server end reports. A client that does not close is dropped after a bound.
 		if (OperatingSystem.IsWindows())
-			server.WaitForPipeDrain();
+			await WaitForClientToCloseAsync(server, cancellationToken).ConfigureAwait(false);
 	}
 
+	private static async Task WaitForClientToCloseAsync(NamedPipeServerStream server, CancellationToken cancellationToken)
+	{
+		using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		bound.CancelAfter(s_closeTimeout);
+
+		try
+		{
+			await server.ReadAsync(new byte[1], bound.Token).ConfigureAwait(false);
+		}
+		catch (IOException)
+		{
+			// The client closed its end after it read the acknowledgment.
+		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+		{
+			// The bound ended the wait, and the client has the acknowledgment or is gone.
+		}
+	}
+
+	// The acknowledgment confirms that the message arrived and its handler is queued, so a slow handler never turns a delivered hand-over into
+	// an unavailable owner. Handlers run one at a time, in the order of the messages.
 	private void Handle(string[] arguments)
 	{
 		if (_handleArguments is not { } handle)
 			return;
 
 		if (_dispatcher is { } dispatcher)
+		{
 			dispatcher.Post(() => CallbackContainment.TryRun(() => handle(arguments), _reportFault));
-		else
-			CallbackContainment.TryRun(() => handle(arguments), _reportFault);
+			return;
+		}
+
+		lock (_handlerGate)
+		{
+			_handlers = _handlers.ContinueWith(
+				continuationAction: _ =>
+				{
+					if (Volatile.Read(ref _isDisposed) == 0)
+						CallbackContainment.TryRun(() => handle(arguments), _reportFault);
+				},
+
+				cancellationToken: CancellationToken.None,
+				continuationOptions: TaskContinuationOptions.None,
+				scheduler: TaskScheduler.Default
+			);
+		}
 	}
 }
