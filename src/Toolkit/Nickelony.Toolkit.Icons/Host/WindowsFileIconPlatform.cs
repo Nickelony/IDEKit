@@ -14,6 +14,11 @@ namespace Nickelony.Toolkit.Icons.Host;
 /// The size of the image is the size the list holds, which is the nominal edge of the shell size scaled by the display settings of the machine,
 /// and a file with no large icon gets a smaller one.
 /// </para>
+/// <para>
+/// The jumbo list always holds the full edge. For a file whose icon has no image that large, the shell draws the extra large image into the top-left
+/// corner of an empty canvas. The lookup cuts that corner out when nothing else is visible, so the jumbo result has the size of the extra large
+/// one and the widths of the two tell that the file has no larger icon.
+/// </para>
 /// </remarks>
 [SupportedOSPlatform("windows")]
 internal sealed class WindowsFileIconPlatform : IFileIconPlatform
@@ -32,11 +37,31 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 		if (ShellIconInterop.GetSystemIconIndex(filePath) is not { } index)
 			return new FileIconResult { Outcome = FileIconOutcome.NoIcon, Detail = "The shell knows no icon for the path." };
 
-		IShellImageList? list = ShellIconInterop.GetImageList(ListOf(sizeKind)) ?? (sizeKind == FileIconSizeKind.Jumbo ? ShellIconInterop.GetImageList(ListOf(FileIconSizeKind.ExtraLarge)) : null);
+		FileIconSizeKind listKind = sizeKind;
+		IShellImageList? list = ShellIconInterop.GetImageList(ListOf(sizeKind));
+
+		if (list is null && sizeKind == FileIconSizeKind.Jumbo)
+		{
+			listKind = FileIconSizeKind.ExtraLarge;
+			list = ShellIconInterop.GetImageList(ListOf(listKind));
+		}
 
 		if (list is null)
 			return new FileIconResult { Outcome = FileIconOutcome.Failed, Detail = "The shell opened no image list of that size." };
 
+		RasterImage? found = ReadIcon(list, index);
+
+		if (found is not null && listKind == FileIconSizeKind.Jumbo)
+			found = CropToExtraLarge(found, index);
+
+		return found is null
+			? new FileIconResult { Outcome = FileIconOutcome.NoIcon, Detail = "The image list gave no icon for the path." }
+			: new FileIconResult { Outcome = FileIconOutcome.Found, Image = IconImage.FromPng(found) };
+	}
+
+	/// <summary>Reads the icon at an index of a list, and releases the list.</summary>
+	private static RasterImage? ReadIcon(IShellImageList list, int index)
+	{
 		try
 		{
 			RasterImage? found = null;
@@ -59,14 +84,24 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 					break;
 			}
 
-			return found is null
-				? new FileIconResult { Outcome = FileIconOutcome.NoIcon, Detail = "The image list gave no icon for the path." }
-				: new FileIconResult { Outcome = FileIconOutcome.Found, Image = IconImage.FromPng(found) };
+			return found;
 		}
 		finally
 		{
 			_ = Marshal.ReleaseComObject(list);
 		}
+	}
+
+	/// <summary>
+	/// Cuts the extra large image out of a jumbo image that holds nothing else. The jumbo list always has the full edge, and for a file whose icon
+	/// has no image that large the shell draws the extra large image into the top-left corner of an empty canvas.
+	/// </summary>
+	private static RasterImage CropToExtraLarge(RasterImage jumbo, int index)
+	{
+		if (ShellIconInterop.GetImageList(ListOf(FileIconSizeKind.ExtraLarge)) is not { } list)
+			return jumbo;
+
+		return ReadIcon(list, index) is { } extraLarge ? PixelOperations.CropToTopLeft(jumbo, extraLarge.Width, extraLarge.Height) : jumbo;
 	}
 
 	/// <summary>The index of the system image list that holds the size.</summary>

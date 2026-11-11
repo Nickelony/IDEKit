@@ -8,6 +8,23 @@ public sealed class WindowsFileIconPlatformTests
 {
 	private static readonly FileIconSizeKind[] s_sizes = [FileIconSizeKind.Small, FileIconSizeKind.Large, FileIconSizeKind.ExtraLarge, FileIconSizeKind.Jumbo];
 
+	public required TestContext TestContext { get; set; }
+
+	private static RasterImage Solid(int edge, byte red, byte green, byte blue)
+	{
+		byte[] pixels = new byte[edge * edge * 4];
+
+		for (int i = 0; i < pixels.Length; i += 4)
+		{
+			pixels[i] = red;
+			pixels[i + 1] = green;
+			pixels[i + 2] = blue;
+			pixels[i + 3] = 255;
+		}
+
+		return new RasterImage(edge, edge, pixels);
+	}
+
 	private static void RequireWindows()
 	{
 		if (!OperatingSystem.IsWindows())
@@ -73,6 +90,46 @@ public sealed class WindowsFileIconPlatformTests
 
 		Assert.IsGreaterThanOrEqualTo(extraLarge.Width, jumbo.Width);
 		Assert.IsGreaterThanOrEqualTo(48, jumbo.Width);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	public async Task Get_TheJumboSizeOfAnExecutableWithOnlySmallImages_HasTheSizeOfTheExtraLargeOne()
+	{
+		RequireWindows();
+
+		using var directory = new TemporaryDirectory("icons-shell-");
+		string path = await ShellTestExecutables.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(Solid(edge: 32, red: 220, green: 30, blue: 90))]), TestContext.CancellationToken);
+
+		var service = new FileIconService();
+
+		IconImage extraLarge = service.Get(path, FileIconSizeKind.ExtraLarge).Image!;
+		IconImage jumbo = service.Get(path, FileIconSizeKind.Jumbo).Image!;
+
+		Assert.AreEqual(extraLarge.Width, jumbo.Width, "The low-resolution check jumbo.Width == extraLarge.Width must hold.");
+		Assert.AreEqual(extraLarge.Height, jumbo.Height);
+		Assert.IsLessThan(256, jumbo.Width);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	public async Task Get_TheJumboSizeOfAnExecutableWithA256PixelImage_KeepsTheFullCanvas()
+	{
+		RequireWindows();
+
+		using var directory = new TemporaryDirectory("icons-shell-");
+		var icon = new IconImageSet([IconImage.FromBitmap(Solid(edge: 32, red: 220, green: 30, blue: 90)), IconImage.FromPng(Solid(edge: 256, red: 20, green: 200, blue: 90))]);
+
+		string path = await ShellTestExecutables.CopyWithIconAsync(directory, icon, TestContext.CancellationToken);
+
+		var service = new FileIconService();
+
+		IconImage extraLarge = service.Get(path, FileIconSizeKind.ExtraLarge).Image!;
+		IconImage jumbo = service.Get(path, FileIconSizeKind.Jumbo).Image!;
+
+		Assert.AreEqual(256, jumbo.Width);
+		Assert.IsLessThan(jumbo.Width, extraLarge.Width);
+		Assert.AreEqual((20, 200, 90, 255), ShellTestExecutables.Center(jumbo.Decode()));
 	}
 
 	[TestMethod]

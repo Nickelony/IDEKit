@@ -330,6 +330,11 @@ and `SHGetImageList`), and reads the color and mask bitmaps of the icon handle (
 no `System.Drawing`. The icon comes without the overlays, and an icon without an alpha channel takes its transparency
 from the mask.
 
+- **A jumbo icon that the shell filled from a smaller one is cut to size.** The jumbo list always holds 256 pixels, and
+  for a file whose icon has no image that large the shell draws the extra large image into the top-left corner of an
+  empty canvas. The service cuts that corner out when nothing else is visible, so the jumbo result is as wide as the
+  extra large one and the comparison of the two widths tells that the file has no larger icon.
+
 ### macOS
 
 The service asks `NSWorkspace` for the icon of the path through the Objective-C runtime (`objc_msgSend` in
@@ -404,9 +409,9 @@ var windowIcon = new WindowIcon(new MemoryStream(png));
 
 | `IconUtilities` | Now | Same result |
 | --- | --- | --- |
-| `ExtractIcon(path, IconSize.Small)`, `Large`, `ExtraLarge`, `Jumbo` | `FileIconService.Get(path, FileIconSizeKind.Small)` and the other three | Yes: the pixels equal those of `ExtractIcon` for a document, a folder and an executable at the four sizes. The icon is a PNG in `Image.Data` and not a `System.Drawing.Icon`. A path that does not exist is the outcome `NotFound` and not a `FileNotFoundException`. |
+| `ExtractIcon(path, IconSize.Small)`, `Large`, `ExtraLarge`, `Jumbo` | `FileIconService.Get(path, FileIconSizeKind.Small)` and the other three | Yes: the pixels equal those of `ExtractIcon` for a document, a folder and an executable at the four sizes, except a jumbo icon the shell filled from the extra large one, which is cut to that size. The icon is a PNG in `Image.Data` and not a `System.Drawing.Icon`. A path that does not exist is the outcome `NotFound` and not a `FileNotFoundException`. |
 | `ExtractIcon(...).ToBitmap()` | `Image.Decode()` gives `RasterImage`, `Image.Data` gives the PNG bytes | Yes for the pixels; a toolkit reads the bytes as the section above shows. |
-| The low-resolution check `jumbo.Width == extraLarge.Width` | The same comparison of `Image.Width` | Yes: the image has the size the system gave. |
+| The low-resolution check `jumbo.Width == extraLarge.Width` | The same comparison of `Image.Width` | Yes: the image has the size the system gave, and a jumbo image that the shell filled from the extra large one is cut to that size. |
 | `InjectIcon(exe, ico)` | `ExecutableIconWriter.ReplaceAsync(exe, IconFileCodec.Decode(bytes))` | Yes for the images, which read back byte for byte. The default replaces the first group icon of the file under its own id, where `InjectIcon` writes group 1. |
 | `InjectIcon(exe, ico, groupId, baseId)` | `ReplaceAsync(exe, icon, new ExecutableIconWriteOptions { GroupId = groupId, FirstImageId = baseId })` | Yes: the group and image ids are the same, and the executable runs. A new group takes the language of the first group of the file and not the neutral language. |
 | The shell notification at the end of `InjectIcon` | `IconInstaller.NotifyWindowsShell()` | A separate call: the writer does not touch the running machine. |

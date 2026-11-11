@@ -13,6 +13,10 @@ public enum FileIconSizeKind
 	ExtraLarge,
 
 	/// <summary>The jumbo icon, nominally 256 pixels.</summary>
+	/// <remarks>
+	/// A file whose icon has no image that large gets the extra large image on Windows, so a jumbo result as wide as the extra large one tells
+	/// that the file has no larger icon.
+	/// </remarks>
 	Jumbo,
 }
 
