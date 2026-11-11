@@ -1,4 +1,3 @@
-using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -6,8 +5,8 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>Pins the progress of a call: a handler's reports reach a client that sent a progress token, in order and before the answer.</summary>
 /// <remarks>
-/// The server sends the notifications in the order of the reports, and the SDK client hands them to its listener on several tasks, so a test reads
-/// the order from the progress values and not from the order of arrival.
+/// The tests read the lines of the pipe in the order they arrive. The SDK client handles each incoming message on a task of its own and drops a
+/// progress notification whose task runs after the answer completed the call, so it cannot pin the order or the arrival.
 /// </remarks>
 [TestClass]
 public sealed class CommandMcpServerProgressTests
@@ -51,26 +50,29 @@ public sealed class CommandMcpServerProgressTests
 		);
 	}
 
-	private static Dictionary<string, object?> Id(string id) => new() { ["id"] = id };
+	private static async Task<FakeRawMcpClient.ProgressMessage[]> ReadProgressAsync(FakeRawMcpClient session, int count)
+	{
+		var messages = new List<FakeRawMcpClient.ProgressMessage>();
 
-	private static ProgressNotificationValue[] InOrder(IEnumerable<ProgressNotificationValue> notifications) =>
-		[.. notifications.OrderBy(value => value.Progress)];
+		for (int index = 0; index < count; index++)
+			messages.Add(await session.ReadProgressAsync());
+
+		return [.. messages];
+	}
 
 	[TestMethod]
 	public async Task RunCommand_AHandlerThatReportsThreeSteps_SendsThreeNotificationsBeforeTheAnswer()
 	{
 		await using var host = McpTestHost.Start([Steps()]);
-		McpClient client = await host.ConnectAsync();
-		var received = new RecordingProgress();
+		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
 
-		CallToolResult result = await client.CallToolAsync("run_command", Id("test.steps"), received);
+		await session.SendCallWithProgressAsync(requestId: 2, "run_command", "test.steps");
 
-		Assert.AreNotEqual(true, result.IsError);
-		Assert.AreEqual("""{"rooms":[7]}""", result.Text());
+		FakeRawMcpClient.ProgressMessage[] notifications = await ReadProgressAsync(session, 3);
+		FakeRawMcpClient.AnswerMessage answer = await session.ReadAnswerAsync(requestId: 2);
 
-		ProgressNotificationValue[] notifications = InOrder(await received.WaitForAsync(3, s_timeout));
-
-		Assert.HasCount(3, notifications);
+		Assert.AreEqual("""{"rooms":[7]}""", answer.Text);
+		Assert.IsFalse(answer.IsError);
 		Assert.AreSequenceEqual(["Compiling the rooms.", "Compiling the textures.", "Writing the level."], [.. notifications.Select(value => value.Message)]);
 		Assert.AreSequenceEqual([25f, 50f, 100f], [.. notifications.Select(value => value.Progress)]);
 		Assert.IsTrue(notifications.All(value => value.Total == 100f));
@@ -80,24 +82,26 @@ public sealed class CommandMcpServerProgressTests
 	public async Task QueryCommand_AHandlerThatReportsThreeSteps_SendsThemToo()
 	{
 		await using var host = McpTestHost.Start([Steps()]);
-		McpClient client = await host.ConnectAsync();
-		var received = new RecordingProgress();
+		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
 
-		await client.CallToolAsync("query_command", Id("test.steps"), received);
+		await session.SendCallWithProgressAsync(requestId: 2, "query_command", "test.steps");
 
-		Assert.HasCount(3, await received.WaitForAsync(3, s_timeout));
+		Assert.HasCount(3, await ReadProgressAsync(session, 3));
+
+		_ = await session.ReadAnswerAsync(requestId: 2);
 	}
 
 	[TestMethod]
 	public async Task RunCommand_ReportsThatDoNotRise_GoOutWithAValueAboveTheLastOne()
 	{
 		await using var host = McpTestHost.Start([Status()]);
-		McpClient client = await host.ConnectAsync();
-		var received = new RecordingProgress();
+		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
 
-		await client.CallToolAsync("run_command", Id("test.status"), received);
+		await session.SendCallWithProgressAsync(requestId: 2, "run_command", "test.status");
 
-		ProgressNotificationValue[] notifications = InOrder(await received.WaitForAsync(4, s_timeout));
+		FakeRawMcpClient.ProgressMessage[] notifications = await ReadProgressAsync(session, 4);
+
+		_ = await session.ReadAnswerAsync(requestId: 2);
 
 		Assert.AreSequenceEqual(["First.", "Second.", "Half.", "Still half."], [.. notifications.Select(value => value.Message)]);
 		Assert.IsNull(notifications[0].Total, "The total is withheld until a report gives a fraction.");
@@ -125,23 +129,22 @@ public sealed class CommandMcpServerProgressTests
 		var callback = new RecordingApprovalCallback { Hold = true };
 
 		await using var host = McpTestHost.Start([Steps()], serverOptions: callback.Options(TimeSpan.FromSeconds(90)));
-		McpClient client = await host.ConnectAsync();
-		var received = new RecordingProgress();
+		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
 
-		Task<CallToolResult> call = client.CallToolAsync("run_command", Id("test.steps"), received).AsTask();
+		await session.SendCallWithProgressAsync(requestId: 2, "run_command", "test.steps");
 
-		IReadOnlyList<ProgressNotificationValue> notices = await received.WaitForAsync(1, s_timeout);
+		FakeRawMcpClient.ProgressMessage notice = await session.ReadProgressAsync();
 
-		Assert.IsFalse(call.IsCompleted, "The call waits for the person.");
-		Assert.Contains("'test.steps'", notices[0].Message!);
-		Assert.Contains("90 seconds", notices[0].Message!);
+		Assert.Contains("'test.steps'", notice.Message!);
+		Assert.Contains("90 seconds", notice.Message!);
 
 		callback.Answer(true);
 
-		CallToolResult result = await call.WaitAsync(s_timeout);
+		Assert.HasCount(3, await ReadProgressAsync(session, 3), "The steps follow the answer of the person.");
 
-		Assert.AreNotEqual(true, result.IsError);
-		Assert.HasCount(4, await received.WaitForAsync(4, s_timeout));
+		FakeRawMcpClient.AnswerMessage answer = await session.ReadAnswerAsync(requestId: 2);
+
+		Assert.IsFalse(answer.IsError);
 	}
 
 	[TestMethod]

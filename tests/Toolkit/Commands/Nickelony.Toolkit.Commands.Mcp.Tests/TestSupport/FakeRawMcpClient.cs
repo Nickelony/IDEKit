@@ -1,5 +1,6 @@
 using System.IO.Pipes;
 using System.Text;
+using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
@@ -8,6 +9,8 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 /// </summary>
 /// <remarks>
 /// The SDK client sends no cancellation notification when the token of a call is canceled, and agents do when a person interrupts a tool call.
+/// The SDK client also handles each incoming message on a task of its own and drops a progress notification that its handler reaches after the
+/// answer completed the call, so a test of the order or the arrival of progress reads the lines here.
 /// </remarks>
 internal sealed class FakeRawMcpClient : IAsyncDisposable
 {
@@ -49,6 +52,65 @@ internal sealed class FakeRawMcpClient : IAsyncDisposable
 
 	public async Task<string> ReadLineAsync() =>
 		await _reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(10)) ?? throw new EndOfStreamException("The server closed the pipe.");
+
+	/// <summary>Sends a call of a command tool that asks for progress.</summary>
+	/// <param name="requestId">The id of the request, which the answer repeats.</param>
+	/// <param name="tool">The name of the tool.</param>
+	/// <param name="commandId">The id of the command to call.</param>
+	public async Task SendCallWithProgressAsync(int requestId, string tool, string commandId)
+	{
+		await SendAsync(
+			$$$$"""{"jsonrpc":"2.0","id":{{{{requestId}}}},"method":"tools/call","params":{"name":"{{{{tool}}}}","arguments":{"id":"{{{{commandId}}}}"},"_meta":{"progressToken":"progress-{{{{requestId}}}}"}}}"""
+		);
+	}
+
+	/// <summary>Reads the next message and returns it as a progress notification, failing when it is anything else.</summary>
+	public async Task<ProgressMessage> ReadProgressAsync()
+	{
+		string line = await ReadLineAsync();
+
+		using var document = JsonDocument.Parse(line);
+
+		JsonElement root = document.RootElement;
+
+		Assert.IsTrue(root.TryGetProperty("method", out JsonElement method) && method.GetString() == "notifications/progress", $"Expected a progress notification, read: {line}");
+
+		JsonElement parameters = root.GetProperty("params");
+
+		return new ProgressMessage(
+			Progress: parameters.GetProperty("progress").GetSingle(),
+			Total: parameters.TryGetProperty("total", out JsonElement total) && total.ValueKind is JsonValueKind.Number ? total.GetSingle() : null,
+			Message: parameters.TryGetProperty("message", out JsonElement message) ? message.GetString() : null
+		);
+	}
+
+	/// <summary>Reads the next message and returns it as the answer to a request, failing when it is anything else.</summary>
+	/// <param name="requestId">The id of the request.</param>
+	/// <returns>The text of the first content block of the answer, and whether the tool reported an error.</returns>
+	public async Task<AnswerMessage> ReadAnswerAsync(int requestId)
+	{
+		string line = await ReadLineAsync();
+
+		using var document = JsonDocument.Parse(line);
+
+		Assert.IsTrue(
+			document.RootElement.TryGetProperty("id", out JsonElement id) && id.ValueKind is JsonValueKind.Number && id.GetInt32() == requestId,
+			$"Expected the answer to request {requestId}, read: {line}"
+		);
+
+		JsonElement result = document.RootElement.GetProperty("result");
+
+		return new AnswerMessage(
+			Text: result.GetProperty("content")[0].GetProperty("text").GetString()!,
+			IsError: result.TryGetProperty("isError", out JsonElement isError) && isError.GetBoolean()
+		);
+	}
+
+	/// <summary>The answer to a tool call as it left the server.</summary>
+	public sealed record AnswerMessage(string Text, bool IsError);
+
+	/// <summary>The content of a progress notification as it left the server.</summary>
+	public sealed record ProgressMessage(float Progress, float? Total, string? Message);
 
 	public async ValueTask DisposeAsync()
 	{
