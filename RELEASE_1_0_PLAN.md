@@ -298,15 +298,15 @@ binding surface and a sample.
   `d5498e7a`; its stdin and streaming tests on Linux and macOS need a CI run.
 - [ ] **6.10 new (owner, 2026-11-12)** WPF spacing panels from Tomb Editor's DarkUI.WPF (`SpacedGrid`,
   `SpacedStack`) as a Toolkit package whose property names match Avalonia's native `RowSpacing`,
-  `ColumnSpacing` and `Spacing`; no Avalonia package, since Avalonia spaces its grid and stack natively. An Opus
-  review of the DarkUI.WPF implementation comes first.
-- [ ] **6.11 new (owner, 2026-11-12)** Icons on every platform, at parity with the owner's `IconUtilities`: the
-  icon of any file (the shell's lookup on Windows with its four sizes, `NSWorkspace` on macOS, the MIME type and
-  icon theme on Linux) as image bytes a host turns into `System.Drawing.Icon`, a WPF or an Avalonia image; one
-  call that sets an application's icon the native way (the `.exe` icon group on Windows, an `.icns` in the
-  bundle with `CFBundleIconFile` on macOS, one PNG per size in the `hicolor` theme and the `.desktop` `Icon=` on
-  Linux); an `.icns` encoder and a PNG encoder beside the `.ico` codec. A parity table against `IconUtilities`
-  is the acceptance check.
+  `ColumnSpacing` and `Spacing`; no Avalonia package, since Avalonia spaces its grid and stack natively. An
+  Opus review of the DarkUI.WPF implementation comes first.
+- [ ] **6.11 new (owner, 2026-11-12)** Icons on every platform, at parity with the owner's `IconUtilities`:
+  the icon of any file (the shell's lookup on Windows with its four sizes, `NSWorkspace` on macOS, the MIME
+  type and icon theme on Linux) as image bytes a host turns into `System.Drawing.Icon`, a WPF or an Avalonia
+  image; one call that sets an application's icon the native way (the `.exe` icon group on Windows, an `.icns`
+  in the bundle with `CFBundleIconFile` on macOS, one PNG per size in the `hicolor` theme and the `.desktop`
+  `Icon=` on Linux); an `.icns` encoder and a PNG encoder beside the `.ico` codec. A parity table against
+  `IconUtilities` is the acceptance check.
 - [ ] **6.9** Phase gate and Opus review.
 
 ### Phase 7 - Agent support
