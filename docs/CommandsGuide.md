@@ -701,6 +701,14 @@ The bridge runs one command that changes state at a time across all sessions, so
 reads while an action works. The runner holds no queue, so a key press or a menu click during an agent's action still
 overlaps it.
 
+### Stop the bridge
+
+Disposing the `CommandMcpServer` stops accepting agents, ends the sessions, cancels the token of every command that an
+agent started, and waits for the accept loop and then for the sessions. `CommandMcpServerOptions.ShutdownGrace` bounds
+each of the two waits: five seconds by default, and from a tick to one day. A host that must exit quickly shortens it, and a
+host whose commands cancel slowly lengthens it. A handler that ignores its token keeps running after the wait, the
+bridge does not reach it, and the logger of `Start` records a warning that a session was still running a command.
+
 ### Ask the person first
 
 Without an approval, any client that connects runs every command the rule exposes. A host that wants a person to decide

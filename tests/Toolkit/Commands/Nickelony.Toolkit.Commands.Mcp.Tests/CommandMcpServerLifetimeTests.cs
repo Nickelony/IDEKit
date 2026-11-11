@@ -354,6 +354,98 @@ public sealed class CommandMcpServerLifetimeTests
 	}
 
 	[TestMethod]
+	public async Task DisposeAsync_WithAShortGrace_ReturnsWhileAHandlerThatIgnoresItsTokenStillRunsAndLogsTheWarning()
+	{
+		var commands = new RecordingMcpCommands();
+		using var logger = new RecordingLogger();
+
+		string name = McpTestHost.UniqueName();
+
+		CommandMcpServer server = CommandMcpServer.Start(
+			name,
+			runner: new CommandRunner(new CommandCatalog(commands.All())),
+			isExposed: _ => true,
+			options: new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromMilliseconds(200) },
+			logger
+		);
+
+		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+		await pipe.ConnectAsync(5000);
+		McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
+
+		_ = client.CallAsync("run_command", """{"id":"test.block"}""");
+		await commands.BlockStarted.Task.WaitAsync(s_timeout);
+
+		var stopwatch = Stopwatch.StartNew();
+		await server.DisposeAsync();
+
+		try
+		{
+			Assert.IsLessThan(TimeSpan.FromSeconds(4), stopwatch.Elapsed, "The grace of 200 ms, not the default of five seconds, bounds the wait.");
+			Assert.IsFalse(commands.BlockRelease.IsSet, "The handler still runs.");
+
+			Assert.IsTrue(
+				logger.Entries.Any(entry =>
+					entry.Level == LogLevel.Warning && entry.Message.Contains("still running a command", StringComparison.Ordinal)
+				)
+			);
+		}
+		finally
+		{
+			commands.BlockRelease.Set();
+
+			await client.DisposeAsync();
+			await pipe.DisposeAsync();
+		}
+	}
+
+	[TestMethod]
+	public void Options_ShutdownGrace_DefaultsToFiveSeconds() =>
+		Assert.AreEqual(TimeSpan.FromSeconds(5), new CommandMcpServerOptions().ShutdownGrace);
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(-1)]
+	[DataRow(100_000)]
+	public void Options_ShutdownGraceOutsideItsRange_Throws(int seconds) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromSeconds(seconds) });
+
+	[TestMethod]
+	public void Options_ShutdownGraceOfOneDay_IsAccepted() =>
+		Assert.AreEqual(TimeSpan.FromDays(1), new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromDays(1) }.ShutdownGrace);
+
+	[TestMethod]
+	public async Task DisposeAsync_AHandlerThatHonorsItsToken_FinishesWithinALongGraceWithoutAWarning()
+	{
+		var commands = new RecordingMcpCommands();
+		using var logger = new RecordingLogger();
+
+		string name = McpTestHost.UniqueName();
+
+		CommandMcpServer server = CommandMcpServer.Start(
+			name,
+			runner: new CommandRunner(new CommandCatalog(commands.All())),
+			isExposed: _ => true,
+			options: new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromSeconds(30) },
+			logger
+		);
+
+		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+		await pipe.ConnectAsync(5000);
+		McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
+
+		_ = client.CallAsync("run_command", """{"id":"test.wait"}""");
+		await commands.WaitStarted.Task.WaitAsync(s_timeout);
+
+		await server.DisposeAsync();
+
+		Assert.IsFalse(logger.Entries.Any(entry => entry.Level == LogLevel.Warning));
+
+		await client.DisposeAsync();
+		await pipe.DisposeAsync();
+	}
+
+	[TestMethod]
 	public async Task Start_LogsEachConnectionAndDisconnection()
 	{
 		using var logger = new RecordingLogger();

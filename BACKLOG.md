@@ -1662,17 +1662,6 @@ source-generated context. Additive.
 Done when a test creates and runs a command through a source-generated context, and its schema equals the one that the
 reflection overload produces for the same type.
 
-### AGENT-15 - Shutdown grace of the bridge
-**P4 · feature**
-
-`CommandMcpServer.DisposeAsync` waits for the accept loop and then for the sessions, each up to the same
-static grace of five seconds. A host that must exit quickly cannot shorten the grace, and one whose commands
-cancel slowly cannot lengthen it. Add an init-only `ShutdownGrace` to `CommandMcpServerOptions`, validated as
-positive, with that value as its default. Additive.
-
-Done when a test with a short grace sees `DisposeAsync` return while a handler that ignores its token still
-runs, and sees the existing warning in the log.
-
 ## Ideas for 2.0
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf

@@ -11,12 +11,18 @@ public sealed record CommandMcpServerOptions
 
 	private static readonly TimeSpan s_maxApprovalTimeout = TimeSpan.FromDays(1);
 
+	private static readonly TimeSpan s_defaultShutdownGrace = TimeSpan.FromSeconds(5);
+
+	private static readonly TimeSpan s_maxShutdownGrace = TimeSpan.FromDays(1);
+
 	private int? _maxAttachmentBytes = DefaultMaxAttachmentBytes;
+
 	private TimeSpan _approvalTimeout = s_defaultApprovalTimeout;
+	private TimeSpan _shutdownGrace = s_defaultShutdownGrace;
 
 	/// <summary>
-	/// The options with every member at its default: no text of the host for the agent, no approval of a run, and the default bound on an attachment
-	/// and on the wait for an approval.
+	/// The options with every member at its default: no text of the host for the agent, no approval of a run, and the default bounds
+	/// on an attachment, on the wait for an approval and on the stop of the server.
 	/// </summary>
 	public static CommandMcpServerOptions Default { get; } = new();
 
@@ -66,6 +72,27 @@ public sealed record CommandMcpServerOptions
 			}
 
 			_approvalTimeout = value;
+		}
+	}
+
+	/// <summary>
+	/// How long <see cref="CommandMcpServer.DisposeAsync"/> waits for the accept loop, and then for the sessions, before it gives up on a handler
+	/// that is still running; defaults to five seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is zero, negative or longer than one day.</exception>
+	/// <remarks>
+	/// Each of the two waits has the whole grace, so a stop that finds a stuck handler takes up to twice as long. A host that must exit
+	/// quickly shortens it, and a host whose commands cancel slowly lengthens it.
+	/// </remarks>
+	public TimeSpan ShutdownGrace
+	{
+		get => _shutdownGrace;
+		init
+		{
+			if (value <= TimeSpan.Zero || value > s_maxShutdownGrace)
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The shutdown grace must be positive and at most one day.");
+
+			_shutdownGrace = value;
 		}
 	}
 

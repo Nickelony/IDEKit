@@ -14,8 +14,6 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// </remarks>
 public sealed class CommandMcpServer : IAsyncDisposable
 {
-	private static readonly TimeSpan s_shutdownGrace = TimeSpan.FromSeconds(5);
-
 	private readonly string _name;
 	private readonly string _pipeName;
 	private readonly string _instructions;
@@ -112,7 +110,10 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		return server;
 	}
 
-	/// <summary>Stops accepting agents, ends the sessions that are open and waits a few seconds for their handlers to finish.</summary>
+	/// <summary>
+	/// Stops accepting agents, ends the sessions that are open and waits up to <see cref="CommandMcpServerOptions.ShutdownGrace"/> for their handlers
+	/// to finish.
+	/// </summary>
 	/// <remarks>
 	/// A command whose handler ignores its token keeps running after the wait, and the bridge does not reach it. Disposing again does nothing.
 	/// </remarks>
@@ -124,7 +125,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		await _lifetime.CancelAsync().ConfigureAwait(false);
 
 		// The accept loop starts every session, so the sessions are final once it has ended and none can start after the snapshot below.
-		await Task.WhenAny(_acceptLoop, Task.Delay(s_shutdownGrace)).ConfigureAwait(false);
+		await Task.WhenAny(_acceptLoop, Task.Delay(_options.ShutdownGrace)).ConfigureAwait(false);
 
 		foreach (Session session in _sessions.Values)
 			session.Pipe.Dispose();
@@ -132,7 +133,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		Task[] running = [_acceptLoop, .. _sessions.Values.Select(session => session.Task)];
 		var finished = Task.WhenAll(running);
 
-		if (await Task.WhenAny(finished, Task.Delay(s_shutdownGrace)).ConfigureAwait(false) != finished)
+		if (await Task.WhenAny(finished, Task.Delay(_options.ShutdownGrace)).ConfigureAwait(false) != finished)
 		{
 			_logger.LogWarning("The agent bridge '{Name}' stopped while a session was still running a command.", _name);
 			return;
