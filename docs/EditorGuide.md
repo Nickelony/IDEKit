@@ -163,6 +163,10 @@ indentation, as the [editor conventions](#editor-conventions) state.
   is not a whole level, and it leaves a line whose leading whitespace holds a tab as it is.
 - **A plan converts a snapshot without copying it.** `IndentationPlanner` returns one edit per line whose leading
   whitespace changes, by the same rules as `WhitespaceOperations`, so a binding applies a conversion as one batch.
+- **A caret can keep its column through a conversion.** `IndentationCaretMapper.MapOffset` maps an offset inside a
+  replaced indentation by the visual column of the old text, counting a tab up to the next stop, and an offset outside
+  every replaced indentation as `PreparedTextEdits.MapOffset` does. A column inside a tab of the new indentation
+  stops before that tab.
 - **A size is bounded.** `IndentationOperations.MaxSize` is the limit of the engines' own indentation size.
   `WhitespaceOperations`, `IndentationPlanner` and `IndentationDetector` reject a larger size or a non-positive one,
   while `CreateIndentationUnit` takes any size.

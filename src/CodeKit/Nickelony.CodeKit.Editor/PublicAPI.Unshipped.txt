@@ -251,6 +251,10 @@ Nickelony.CodeKit.Editor.Indentation.EnterActionKind.None = 0 -> Nickelony.CodeK
 Nickelony.CodeKit.Editor.Indentation.EnterActionKind.Outdent = 3 -> Nickelony.CodeKit.Editor.Indentation.EnterActionKind
 Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy
 Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy.GetEnterAction(in Nickelony.CodeKit.Editor.Indentation.IndentationRequest request) -> Nickelony.CodeKit.Editor.Indentation.EnterAction
+Nickelony.CodeKit.Editor.Indentation.IndentationCaretMapper
+Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode
+Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored = 0 -> Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode
+Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.VisualColumn = 1 -> Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode
 Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Deconstruct(out bool InsertSpaces, out int Size, out bool InsertSpacesDetected, out bool SizeDetected) -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Equals(Nickelony.CodeKit.Editor.Indentation.IndentationDetection other) -> bool
@@ -548,6 +552,7 @@ static Nickelony.CodeKit.Editor.Indentation.EnterAction.None.get -> Nickelony.Co
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.Outdent.get -> Nickelony.CodeKit.Editor.Indentation.EnterAction
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.operator !=(Nickelony.CodeKit.Editor.Indentation.EnterAction left, Nickelony.CodeKit.Editor.Indentation.EnterAction right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.EnterAction.operator ==(Nickelony.CodeKit.Editor.Indentation.EnterAction left, Nickelony.CodeKit.Editor.Indentation.EnterAction right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationCaretMapper.MapOffset(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.ITextSnapshot! before, int offset, int indentationSize) -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.Detect(System.ReadOnlySpan<char> text, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection

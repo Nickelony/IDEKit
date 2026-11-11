@@ -841,17 +841,6 @@ binding, built from a `CommentSyntax` over a `TextDocument`, so a host passes it
 Done when both bindings ship the tracker, the sample uses it in place of its own, and a test pins a comment, a string and
 a block comment that opened on an earlier line.
 
-### EDITOR-131 - A column-preserving caret mapping for indentation conversion
-**P4 · feature**
-
-`ConvertIndentationToSpaces` and `ConvertIndentationToTabs` leave the caret and the selection to the engine's anchors, so a caret
-inside a replaced indentation lands behind the new indentation instead of on the same visual column. The extensions document that
-mapping, so it stays the default: add an overload that takes the caret mapping as an option, and let the column mapping place a position
-inside the indentation by its column, clamped to the new width, with a rule for a position inside a tab.
-
-Done when a caret in the indentation of a converted line keeps its visual column through the new overload, the existing calls map as
-before, and a test in both bindings covers each.
-
 ### EDITOR-132 - A chosen line terminator for a text without one
 **P4 · feature**
 

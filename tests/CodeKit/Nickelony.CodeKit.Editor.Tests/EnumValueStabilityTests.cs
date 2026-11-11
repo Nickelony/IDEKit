@@ -46,6 +46,8 @@ public sealed class EnumValueStabilityTests
 			(EnterActionKind.IndentOutdent, 2),
 			(EnterActionKind.Outdent, 3)
 		);
+
+		AssertPinnedValues((IndentationCaretMode.Anchored, 0), (IndentationCaretMode.VisualColumn, 1));
 	}
 
 	[TestMethod]

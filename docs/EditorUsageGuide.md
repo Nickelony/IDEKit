@@ -326,6 +326,11 @@ editor.ConvertIndentationToTabs();
 - A conversion replaces only the leading whitespace of the lines that change, as one batch in one undo step, so
   the scroll position stays and the engine's anchors keep the caret and the selection, a rectangle included, on
   their text.
+- A caret or a selection end inside a replaced indentation lands at an end of the new indentation, where the
+  engine's anchors put it. Pass `IndentationCaretMode.VisualColumn` to `ConvertIndentationToSpaces` or
+  `ConvertIndentationToTabs` to keep its visual column instead, clamped to the new width:
+  `editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null)`. A column that falls inside
+  a tab puts the position before that tab, and a rectangular selection stays as the anchors leave it.
 - The options are not part of the undo step, so an undo restores the text and keeps the options.
 - A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
   `false`.

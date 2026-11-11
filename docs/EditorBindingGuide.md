@@ -206,7 +206,7 @@ binding is free to arrange them differently.
 | Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
 | Line-comment service | `LineCommentService` (base) | `LineCommentPlanner` (`Editor.Comments`) |
 | Formatting service and indentation bridge | `DocumentFormatterService` (base) | `Editor.Formatting`/`Editor.Indentation` contracts, `EditorSelectionMapper` (`CodeKit.Text.Editing`) |
-| Indentation conversion and detected options | `TextEditorIndentationExtensions` (base) | `IndentationPlanner`, `IndentationDetector` (`Editor.Indentation`), `TextEditKernel` (`CodeKit.Text.Editing`) |
+| Indentation conversion and detected options | `TextEditorIndentationExtensions` (base) | `IndentationPlanner`, `IndentationDetector`, `IndentationCaretMapper` (`Editor.Indentation`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Line terminator conversion | `TextEditorLineTerminatorExtensions` (base) | `LineTerminatorPlanner`, `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Line commands | `TextEditorLineEditingExtensions` (base) | `LineEditPlanner` (`Editor.LineEditing`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |

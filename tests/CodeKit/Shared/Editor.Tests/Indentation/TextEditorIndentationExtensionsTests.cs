@@ -239,6 +239,145 @@ public sealed class TextEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
+	[DataRow(2, 2)]
+	[DataRow(3, 2)]
+	[DataRow(6, 3)]
+	[DataRow(8, 3)]
+	[DataRow(10, 4)]
+	public void ConvertIndentationToTabs_VisualColumn_CaretInsideAReplacedIndentation_KeepsItsColumn(int caret, int expected)
+	{
+		TextEditor editor = CreateEditor("a\n        b\n");
+
+		editor.CaretOffset = caret;
+
+		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+
+		Assert.AreEqual("a\n\t\tb\n", editor.Text);
+		Assert.AreEqual(expected, editor.CaretOffset);
+		Assert.AreEqual(0, editor.SelectionLength);
+	}
+
+	[TestMethod]
+	[DataRow(2, 2)]
+	[DataRow(3, 6)]
+	[DataRow(4, 10)]
+	public void ConvertIndentationToSpaces_VisualColumn_CaretInsideAReplacedIndentation_KeepsItsColumn(int caret, int expected)
+	{
+		TextEditor editor = CreateEditor("a\n\t\tb\n");
+
+		editor.CaretOffset = caret;
+
+		editor.ConvertIndentationToSpaces(IndentationCaretMode.VisualColumn, editTarget: null);
+
+		Assert.AreEqual("a\n        b\n", editor.Text);
+		Assert.AreEqual(expected, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void ConvertIndentationToTabs_VisualColumn_KeepsTheColumnOfBothSelectionEnds()
+	{
+		TextEditor editor = CreateEditor("a\n        b\n    c\n");
+
+		// From column 4 of the second line to column 4 of the third.
+		editor.Select(6, 10);
+
+		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+
+		Assert.AreEqual("a\n\t\tb\n\tc\n", editor.Text);
+		Assert.AreEqual(3, editor.SelectionStart);
+		Assert.AreEqual(editor.Text.IndexOf('c'), editor.SelectionStart + editor.SelectionLength);
+	}
+
+	[TestMethod]
+	public void ConvertIndentationToTabs_VisualColumn_KeepsTheCaretAtTheStartOfABackwardsSelection()
+	{
+		TextEditor editor = CreateEditor("a\n        b\n    c\n");
+
+		editor.Select(6, 10);
+		editor.CaretOffset = 6;
+
+		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+
+		Assert.AreEqual(editor.SelectionStart, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void ConvertIndentationToTabs_VisualColumn_IsOneUndoStep()
+	{
+		TextEditor editor = CreateEditor(SpaceIndented);
+
+		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+		editor.Document.UndoStack.Undo();
+
+		Assert.AreEqual(SpaceIndented, editor.Text);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+	}
+
+	[TestMethod]
+	public void ConvertIndentationToTabs_VisualColumn_NoChange_LeavesTheSelectionUntouched()
+	{
+		TextEditor editor = CreateEditor("a\nb\n");
+
+		editor.Select(1, 2);
+
+		bool changed = editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+
+		Assert.IsFalse(changed);
+		Assert.AreEqual(1, editor.SelectionStart);
+		Assert.AreEqual(2, editor.SelectionLength);
+		Assert.IsFalse(editor.Options.ConvertTabsToSpaces);
+	}
+
+	[TestMethod]
+	public void ConvertIndentationToTabs_VisualColumn_RectangleSelection_StaysARectangle()
+	{
+		TextEditor editor = CreateEditor("a\n        b\n        c\n");
+		TextArea textArea = editor.TextArea;
+
+		textArea.Selection = new RectangleSelection(textArea, new TextViewPosition(2, 6), new TextViewPosition(3, 8));
+
+		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
+
+		Assert.IsInstanceOfType<RectangleSelection>(textArea.Selection);
+	}
+
+	[TestMethod]
+	public void ConvertIndentation_VisualColumn_ThroughAnEditTarget_AppliesTheEditToTheTarget()
+	{
+		TextEditor editor = CreateEditor("a\n        b\n");
+		var target = new FakeEditTarget(editor);
+
+		editor.CaretOffset = 6;
+
+		editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, target);
+
+		Assert.AreEqual("a\n\t\tb\n", editor.Text);
+		Assert.AreEqual(3, editor.CaretOffset);
+		Assert.HasCount(1, target.Operations.Where(operation => !operation.IsNoOp).ToArray());
+	}
+
+	[TestMethod]
+	public void ConvertIndentation_AnUnknownCaretMode_Throws()
+	{
+		TextEditor editor = CreateEditor("a\n    b\n");
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.ConvertIndentationToTabs((IndentationCaretMode)9, editTarget: null));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.ConvertIndentationToSpaces((IndentationCaretMode)9, editTarget: null));
+	}
+
+	[TestMethod]
+	public void ConvertIndentation_AnchoredCaretMode_MapsAsTheOverloadWithoutAMode()
+	{
+		TextEditor editor = CreateEditor("a\n        b\n");
+
+		editor.CaretOffset = 6;
+
+		editor.ConvertIndentationToTabs(IndentationCaretMode.Anchored, editTarget: null);
+
+		Assert.AreEqual(4, editor.CaretOffset);
+	}
+
+	[TestMethod]
 	public void ConvertIndentationToTabs_SelectionThatBeginsAndEndsInsideReplacedIndentations_KeepsTheTextBetweenThem()
 	{
 		TextEditor editor = CreateEditor("a\n        b\n    c\n");

@@ -181,7 +181,7 @@ internal sealed class SampleEditingFeatures
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToSpaces()
 	{
-		bool changed = _editor.ConvertIndentationToSpaces();
+		bool changed = _editor.ConvertIndentationToSpaces(IndentationCaretMode.VisualColumn, editTarget: null);
 		_isIndentationChosen = true;
 
 		return changed;
@@ -191,7 +191,7 @@ internal sealed class SampleEditingFeatures
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToTabs()
 	{
-		bool changed = _editor.ConvertIndentationToTabs();
+		bool changed = _editor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null);
 		_isIndentationChosen = true;
 
 		return changed;

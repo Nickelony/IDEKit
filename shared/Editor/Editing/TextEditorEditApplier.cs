@@ -85,13 +85,22 @@ internal static class TextEditorEditApplier
 	/// Plans the edits against the snapshot; the edits must lie inside it and not overlap, so preparation cannot reject them.
 	/// </param>
 	/// <param name="editTarget">The target to apply to, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="afterApply">
+	/// Runs after the batch is applied with the snapshot the plan read and the prepared batch, so a caller can place the caret by what changed,
+	/// or <see langword="null"/> to leave the caret to the editor's anchors.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the plan held an edit; otherwise, <see langword="false"/>, and the document and its undo stack are untouched.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
-	internal static bool ApplyPlan(TextEditor textEditor, Func<ITextSnapshot, IReadOnlyList<TextIncrementalEdit>> plan, ITextEditTarget? editTarget)
+	internal static bool ApplyPlan(
+		TextEditor textEditor,
+		Func<ITextSnapshot, IReadOnlyList<TextIncrementalEdit>> plan,
+		ITextEditTarget? editTarget,
+		Action<ITextSnapshot, PreparedTextEdits>? afterApply = null
+	)
 	{
 		TextDocument document = TextEditorValidation.RequireDocument(textEditor);
 
@@ -104,7 +113,10 @@ internal static class TextEditorEditApplier
 		if (edits.Count == 0)
 			return false;
 
-		ApplyPreparedEdits(textEditor, TextEditKernel.Prepare(snapshot, edits).Edits, editTarget);
+		PreparedTextEdits prepared = TextEditKernel.Prepare(snapshot, edits).Edits;
+
+		ApplyPreparedEdits(textEditor, prepared, editTarget);
+		afterApply?.Invoke(snapshot, prepared);
 
 		return true;
 	}
