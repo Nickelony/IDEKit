@@ -129,7 +129,27 @@ public sealed class WorkspaceSymbolResponseParserTests
 	}
 
 	[TestMethod]
-	public void Parse_DropsASymbolWhoseUriIsNoLocalFileAndLogsItAtDebug()
+	public void Parse_KeepsASymbolInADocumentThatIsNoFile()
+	{
+		WorkspaceSymbol symbol = Assert.ContainsSingle(
+			Parse(
+				ResponseOf(
+					new
+					{
+						name = "metadata",
+						kind = 5,
+						location = new { uri = "csharp:/metadata/projects/x/List.cs", range = RangeOf(0, 0, 4) },
+					}
+				)
+			)
+		);
+
+		Assert.AreEqual("csharp:/metadata/projects/x/List.cs", symbol.Location.DocumentUri.ToString());
+		Assert.IsNull(symbol.Location.DocumentUri.LocalPath);
+	}
+
+	[TestMethod]
+	public void Parse_DropsASymbolWhoseUriNamesNoDocumentAndLogsItAtDebug()
 	{
 		using var logger = new RecordingLogger();
 
@@ -139,7 +159,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 				{
 					name = "metadata",
 					kind = 5,
-					location = new { uri = "csharp:/metadata/projects/x/List.cs", range = RangeOf(0, 0, 4) },
+					location = new { uri = "not a uri", range = RangeOf(0, 0, 4) },
 				},
 
 				new
@@ -159,7 +179,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 
 		Assert.AreEqual(LogLevel.Debug, entry.Level);
 		Assert.Contains("metadata", entry.Message);
-		Assert.Contains("csharp:/metadata/projects/x/List.cs", entry.Message);
+		Assert.Contains("not a uri", entry.Message);
 	}
 
 	[TestMethod]
@@ -175,7 +195,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 				{
 					name = longName,
 					kind = 5,
-					location = new { uri = "csharp:/metadata/projects/x/List.cs", range = RangeOf(0, 0, 4) },
+					location = new { uri = "not a uri", range = RangeOf(0, 0, 4) },
 				}
 			),
 
@@ -382,7 +402,7 @@ public sealed class WorkspaceSymbolResponseParserTests
 			{
 				name = "Util",
 				kind = 5,
-				location = new { uri = "csharp:/metadata/List.cs" },
+				location = new { uri = "not a uri" },
 			}
 		);
 

@@ -180,11 +180,11 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="FileUriAuthorityPolicy"/>.</exception>
 	/// <remarks>
-	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference, a workspace symbol or an edit
-	/// target whose URI names another machine, as the provider drops any other URI it cannot map to a local file, because a UNC path can make Windows
-	/// authenticate to the machine a server named. Diagnostics and outlines only match documents the provider tracks, so they hand the host no path
-	/// and are not affected. A host whose workspace sits on a network share, and whose server answers with <c>file://server/share/...</c> URIs,
-	/// sets <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
+	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference, a workspace symbol or an edit target
+	/// whose URI names another machine, because a UNC path can make Windows authenticate to the machine a server named. A URI of another scheme
+	/// has no authority to resolve, so the policy does not touch it. Diagnostics and outlines only match documents the provider tracks,
+	/// so they hand the host no path and are not affected. A host whose workspace sits on a network share, and whose server answers
+	/// with <c>file://server/share/...</c> URIs, sets <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
 	/// </remarks>
 	public FileUriAuthorityPolicy FileUriAuthority
 	{

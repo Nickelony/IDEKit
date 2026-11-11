@@ -32,8 +32,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// it stays valid.
 /// </para>
 /// <para>
-/// A document is identified by its local file path, and a request that carries an identifier the provider cannot map to a file is logged and returns
-/// its documented fallback. A feature the server does not advertise returns its documented fallback rather than failing.
+/// A document is identified by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/>, and a call about a document whose scheme
+/// the provider does not serve is logged and returns its documented fallback. A feature the server does not advertise returns its documented fallback
+/// rather than failing.
 /// </para>
 /// </remarks>
 public interface ILanguageServerFeatureProvider

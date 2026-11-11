@@ -102,10 +102,10 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 		PublishDiagnosticsParams parameters = eventArgs.Parameters;
 
 		// The URI only selects a tracked document and is never opened, so a document on a network share keeps its diagnostics.
-		if (!ServerDocumentUri.TryGetFile(parameters.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? documentUri))
+		if (!DocumentUri.TryParse(parameters.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? documentUri))
 		{
 			_context.Logger.LogDebug(
-				"{DisplayName} diagnostics for URI '{Uri}' could not be matched to a local file path.",
+				"{DisplayName} diagnostics for URI '{Uri}' could not be read as a document URI.",
 				_context.ProviderDisplayName,
 				_context.CutServerText(parameters.Uri)
 			);

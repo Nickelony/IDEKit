@@ -10,8 +10,9 @@ internal static class ReferenceResponseParser
 	/// <param name="authority">What a location URI with a remote authority becomes.</param>
 	/// <returns>The resolved reference locations, or an empty list when none are available.</returns>
 	/// <remarks>
-	/// Entries with an unresolvable URI or an unusable range are dropped individually; the remaining references stay usable, so a malformed entry
-	/// under-reports the reference list instead of failing it.
+	/// Entries with an unresolvable URI or an unusable range are dropped individually; the remaining references stay usable,
+	/// so a malformed entry under-reports the reference list instead of failing it. A reference in a document that is no file keeps its URI,
+	/// whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>.
 	/// </remarks>
 	internal static IReadOnlyList<ReferenceLocation> Parse(
 		IReadOnlyList<LocationPayload>? response,
@@ -28,7 +29,7 @@ internal static class ReferenceResponseParser
 			LocationPayload referenceLocation = response[i];
 
 			if (
-				!ServerDocumentUri.TryGetFile(referenceLocation.Uri, authority, out DocumentUri? documentUri)
+				!DocumentUri.TryParse(referenceLocation.Uri, authority, out DocumentUri? documentUri)
 				|| !ProtocolRangeConversion.TryGetTextPositionRange(referenceLocation.Range, out TextPositionRange range)
 			)
 			{

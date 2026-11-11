@@ -7,10 +7,11 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Converts an LSP <c>WorkspaceEdit</c> payload into the shared <see cref="WorkspaceEdit"/> model.</summary>
 /// <remarks>
 /// <para>
-/// The rules are protocol-level, not language-specific: LSP defines <c>changes</c> and <c>documentChanges</c> as alternative representations
-/// of the same edit set, so <c>documentChanges</c> takes precedence; a list that yields no usable edit falls back to a populated <c>changes</c> map
-/// instead of discarding the edit. An unresolvable URI or an unsupported resource operation fails the whole response closed, because a partial rename
-/// must not be produced from a target that cannot be represented.
+/// The rules are protocol-level, not language-specific: LSP defines <c>changes</c> and <c>documentChanges</c> as alternative
+/// representations of the same edit set, so <c>documentChanges</c> takes precedence; a list that yields no usable edit falls back to a populated
+/// <c>changes</c> map instead of discarding the edit. An unresolvable URI, a target in a document that is no file and that the provider
+/// does not track, or an unsupported resource operation fails the whole response closed, because a partial rename must not be produced from a target
+/// that cannot be represented.
 /// </para>
 /// <para>
 /// Individual text edits that cannot be mapped to a document range, or whose <c>newText</c> is missing, are skipped rather than approximated:
@@ -29,14 +30,16 @@ internal static class WorkspaceEditParser
 {
 	/// <summary>Parses a workspace edit from a server response.</summary>
 	/// <returns>
-	/// The parsed workspace edit, or <see langword="null"/> when no valid edits are present or the response contains an unsupported resource
-	/// operation or an unresolvable URI.
+	/// The parsed workspace edit, or <see langword="null"/> when no valid edits are present or the response contains
+	/// an unsupported resource operation, an unresolvable URI or an untracked document that is no file.
 	/// </returns>
 	/// <remarks>
 	/// The <paramref name="hostVersionOf"/> delegate maps a document and the version the server states for it to the host's
 	/// version of that text, to <see cref="long.MinValue"/> when the host numbers the document but not that text, or to <see langword="null"/>
-	/// when the document has no host versions; a <see langword="null"/> delegate states no version. A document URI with a remote authority becomes
-	/// what <paramref name="authority"/> decides, and the edit fails closed when the URI is rejected.
+	/// when the document has no host versions; a <see langword="null"/> delegate states no version. A document URI with a remote
+	/// authority becomes what <paramref name="authority"/> decides, and the edit fails closed when the URI is rejected. A document that is no file
+	/// is a target only when <paramref name="isTracked"/> says the provider tracks it; a <see langword="null"/> delegate tracks none, so such an edit
+	/// fails closed.
 	/// </remarks>
 	internal static WorkspaceEdit? Parse(
 		WorkspaceEditPayload? response,
@@ -44,7 +47,8 @@ internal static class WorkspaceEditParser
 		ILogger? logger = null,
 		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
-		int? maxLoggedTextCharacters = null
+		int? maxLoggedTextCharacters = null,
+		Func<DocumentUri, bool>? isTracked = null
 	)
 	{
 		if (response is null)
@@ -62,6 +66,7 @@ internal static class WorkspaceEditParser
 				statedVersions,
 				logger,
 				authority,
+				isTracked,
 				maxLoggedTextCharacters
 			)
 		)
@@ -74,7 +79,7 @@ internal static class WorkspaceEditParser
 		if (
 			!HasUsableEdit(editsByDocument)
 			&& (
-				!ParseChangeMap(changes: response.Value.Changes, editsByDocument, logger, authority, maxLoggedTextCharacters)
+				!ParseChangeMap(changes: response.Value.Changes, editsByDocument, logger, authority, isTracked, maxLoggedTextCharacters)
 				|| !HasUsableEdit(editsByDocument)
 			)
 		)
@@ -137,6 +142,7 @@ internal static class WorkspaceEditParser
 		Dictionary<DocumentUri, List<TextEdit>> editsByDocument,
 		ILogger? logger,
 		FileUriAuthorityPolicy authority,
+		Func<DocumentUri, bool>? isTracked,
 		int? maxLoggedTextCharacters
 	)
 	{
@@ -146,10 +152,10 @@ internal static class WorkspaceEditParser
 
 		foreach ((string uri, IReadOnlyList<TextEditPayload>? edits) in changes)
 		{
-			if (!ServerDocumentUri.TryGetFile(uri, authority, out DocumentUri? documentUri))
+			if (!TryReadTarget(uriText: uri, authority, isTracked, out DocumentUri? documentUri))
 			{
 				logger?.LogWarning(
-					"Ignoring workspace edit because a change-map URI could not be resolved to a local file path (uri: '{Uri}').",
+					"Ignoring workspace edit because a change-map URI could not be resolved to a file or a tracked document (uri: '{Uri}').",
 					TextTruncator.Truncate(uri, maxLoggedTextCharacters)
 				);
 
@@ -169,6 +175,7 @@ internal static class WorkspaceEditParser
 		Dictionary<DocumentUri, int> statedVersions,
 		ILogger? logger,
 		FileUriAuthorityPolicy authority,
+		Func<DocumentUri, bool>? isTracked,
 		int? maxLoggedTextCharacters
 	)
 	{
@@ -192,10 +199,10 @@ internal static class WorkspaceEditParser
 				return false; // Resource operations cannot be represented by the shared edit model (see WorkspaceEdit), so fail closed.
 			}
 
-			if (!ServerDocumentUri.TryGetFile(documentChange.TextDocument?.Uri, authority, out DocumentUri? documentUri))
+			if (!TryReadTarget(uriText: documentChange.TextDocument?.Uri, authority, isTracked, out DocumentUri? documentUri))
 			{
 				logger?.LogWarning(
-					"Ignoring workspace edit because a document-change URI could not be resolved to a local file path (uri: '{Uri}').",
+					"Ignoring workspace edit because a document-change URI could not be resolved to a file or a tracked document (uri: '{Uri}').",
 					TextTruncator.Truncate(documentChange.TextDocument?.Uri, maxLoggedTextCharacters) ?? string.Empty
 				);
 
@@ -214,6 +221,18 @@ internal static class WorkspaceEditParser
 		}
 
 		return true;
+	}
+
+	// A file target keeps the authority rule. A target that is no file is an edit only for a document the provider tracks, because a host can
+	// open a file by its path and has no way to open any other document.
+	private static bool TryReadTarget(
+		string? uriText,
+		FileUriAuthorityPolicy authority,
+		Func<DocumentUri, bool>? isTracked,
+		[NotNullWhen(true)] out DocumentUri? documentUri
+	)
+	{
+		return DocumentUri.TryParse(uriText, authority, out documentUri) && (documentUri.IsFile || isTracked?.Invoke(documentUri) == true);
 	}
 
 	// The server states a version in the numbering of the texts the provider sent it, and the host states its own for each of them.

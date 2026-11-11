@@ -61,6 +61,11 @@ public static class RoslynLanguageServerProfileFactory
 	/// to a client that the provider creates itself, not to one that the host supplies.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="language"/> is not a defined value.</exception>
+	/// <remarks>
+	/// The profile keeps the default <see cref="LanguageServerProfile.DocumentSchemes"/>, so the provider serves <c>file</c>
+	/// documents only and no <c>untitled</c> or other document reaches the Roslyn language server; the server is not verified against a document
+	/// that is no file.
+	/// </remarks>
 	public static LanguageServerProfile Create(RoslynLanguage language, RoslynLanguageServerOptions? options = null) =>
 		Create(RoslynLanguageDescriptor.For(language), options);
 

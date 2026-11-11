@@ -168,6 +168,53 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
+	public async Task ApplyWorkspaceEdit_ForADocumentThatIsNoFile_ReachesTheHostOnlyWhileTheProviderTracksIt()
+	{
+		var received = new List<WorkspaceEdit>();
+		bool tracked = false;
+
+		LanguageServerClientHooks hooks = ClientHooksFactory.Create(
+			hooks: new LanguageServerFeatureProviderHooks
+			{
+				ApplyWorkspaceEdit = (edit, _) =>
+				{
+					received.Add(edit);
+					return Task.FromResult(true);
+				},
+			},
+
+			documentIdentity: TestPaths.Identity,
+			logger: NullLogger.Instance,
+			isTracked: documentUri => tracked && documentUri.ToString() == "untitled:Untitled-1"
+		);
+
+		var parameters = new ApplyWorkspaceEditParams(
+			Label: null,
+
+			new WorkspaceEditPayload(
+				changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
+				{
+					["untitled:Untitled-1"] = [new TextEditPayload(new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), "x")],
+				},
+
+				documentChanges: null
+			)
+		);
+
+		ApplyWorkspaceEditResponse untracked = await hooks.ApplyWorkspaceEdit!(parameters, CancellationToken.None);
+
+		Assert.IsFalse(untracked.Applied);
+		Assert.IsEmpty(received);
+
+		tracked = true;
+
+		ApplyWorkspaceEditResponse trackedResponse = await hooks.ApplyWorkspaceEdit(parameters, CancellationToken.None);
+
+		Assert.IsTrue(trackedResponse.Applied);
+		Assert.AreEqual("untitled:Untitled-1", Assert.ContainsSingle(received).DocumentEdits[0].DocumentUri.ToString());
+	}
+
+	[TestMethod]
 	public async Task ApplyWorkspaceEdit_WhenTheHostDoesNotApplyTheEdit_AnswersNotApplied()
 	{
 		LanguageServerClientHooks hooks = Create(

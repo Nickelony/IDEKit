@@ -83,6 +83,8 @@ Nickelony.Lsp.Provider.LanguageServerProfile.ClientCapabilities.get -> Nickelony
 Nickelony.Lsp.Provider.LanguageServerProfile.ClientCapabilities.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.DiagnosticMappingPolicy.get -> Nickelony.Lsp.Provider.DiagnosticMappingPolicy?
 Nickelony.Lsp.Provider.LanguageServerProfile.DiagnosticMappingPolicy.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfile.DocumentSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Provider.LanguageServerProfile.DocumentSchemes.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.Equals(Nickelony.Lsp.Provider.LanguageServerProfile? other) -> bool
 Nickelony.Lsp.Provider.LanguageServerProfile.Hooks.get -> Nickelony.Lsp.Provider.LanguageServerProfileHooks!
 Nickelony.Lsp.Provider.LanguageServerProfile.Hooks.init -> void

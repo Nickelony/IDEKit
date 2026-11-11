@@ -132,7 +132,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// the wait is bounded by <see cref="LanguageServerFeatureProviderOptions.RequestTimeout"/> and an empty
 	/// list ends it, while the start goes on. The start does not take <paramref name="cancellationToken"/>, so a newer search that cancels the older
 	/// one does not cancel the start. The provider sends no partial-result token, so the server answers the whole list, and it drops a symbol
-	/// whose URI is no local file. The server filters by the query.
+	/// whose URI no document can have. The server filters by the query.
 	/// </para>
 	/// <para>
 	/// A host that searches several servers asks each provider and merges the answers, because one provider serves one server.

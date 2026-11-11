@@ -48,7 +48,7 @@ public sealed partial class ProviderContextTests
 	[TestMethod]
 	[DataRow("untitled:Untitled-1")]
 	[DataRow("git:/repo/a.test?ref=main")]
-	public void AcceptsDocument_WithAUriThatIsNoFile_ReturnsFalseAndLogsItWithTheOperationAtDebugLevel(string uri)
+	public void AcceptsDocument_WithAUriWhoseSchemeIsNotServed_ReturnsFalseAndLogsItWithTheOperationAtDebugLevel(string uri)
 	{
 		using var logger = new RecordingLogger();
 		ProviderContext context = TestProviderContext.Create(client: null, logger);
@@ -62,6 +62,32 @@ public sealed partial class ProviderContextTests
 		Assert.AreEqual(LogLevel.Debug, entry.Level);
 		Assert.Contains("Test open ignored the document", entry.Message);
 		Assert.Contains($"'{uri}'", entry.Message);
+		Assert.Contains($"scheme '{TestDocumentUris.Of(uri).Scheme}'", entry.Message);
+	}
+
+	[TestMethod]
+	public void AcceptsDocument_WithAServedSchemeThatIsNoFile_ReturnsTrueWithoutLogging()
+	{
+		using var logger = new RecordingLogger();
+		ProviderContext context = TestProviderContext.Create(client: null, logger, documentSchemes: ["file", "UNTITLED"]);
+
+		Assert.IsTrue(context.AcceptsDocument(TestDocumentUris.NonFile, "open"));
+		Assert.IsTrue(context.AcceptsDocument(DocumentUri.FromLocalPath(UnnormalizedScriptPath), "open"));
+		Assert.IsEmpty(logger.Entries);
+
+		Assert.IsFalse(context.AcceptsDocument(TestDocumentUris.Of("git:/repo/a.test"), "open"));
+	}
+
+	[TestMethod]
+	public void ServesScheme_FollowsTheSchemesTheContextWasGiven()
+	{
+		ProviderContext fileOnly = TestProviderContext.Create(client: null);
+		ProviderContext untitledOnly = TestProviderContext.Create(client: null, documentSchemes: ["untitled"]);
+
+		Assert.IsTrue(fileOnly.ServesScheme(DocumentUri.FromLocalPath(UnnormalizedScriptPath)));
+		Assert.IsFalse(fileOnly.ServesScheme(TestDocumentUris.NonFile));
+		Assert.IsFalse(untitledOnly.ServesScheme(DocumentUri.FromLocalPath(UnnormalizedScriptPath)));
+		Assert.IsTrue(untitledOnly.ServesScheme(TestDocumentUris.NonFile));
 	}
 
 	[TestMethod]

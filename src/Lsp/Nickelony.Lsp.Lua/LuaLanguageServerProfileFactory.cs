@@ -52,6 +52,10 @@ public static class LuaLanguageServerProfileFactory
 	/// A profile whose watch specifications mirror every Lua file and the LuaLS configuration files. The options apply to a client
 	/// that the provider creates itself, not to one that the host supplies.
 	/// </returns>
+	/// <remarks>
+	/// The profile keeps the default <see cref="LanguageServerProfile.DocumentSchemes"/>, so the provider serves <c>file</c> documents
+	/// only and no <c>untitled</c> or other document reaches LuaLS; the server is not verified against a document that is no file.
+	/// </remarks>
 	public static LanguageServerProfile Create(LuaLanguageServerOptions? options = null)
 	{
 		LuaLanguageServerOptions luaOptions = options ?? LuaLanguageServerOptions.Default;

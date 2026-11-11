@@ -46,7 +46,8 @@ framework and owns these parts:
 
 - The profile factory is one public static class that returns a `LanguageServerProfile`. It sets the language
   identifier, the display names, the watch specifications, the diagnostic mapping policy (when the language
-  exposes diagnostics), the client capabilities, the launch settings (`Launch`) and the hooks.
+  exposes diagnostics), the client capabilities, the launch settings (`Launch`) and the hooks. It leaves
+  `DocumentSchemes` at `file` unless its server handles a document that is no file.
 - The hooks cover the configuration-file rule, the settings document, the initialization options and,
   optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`).
   Each hook has a default, so the profile sets only the ones its language has, and
@@ -441,7 +442,7 @@ disposed after the provider stopped listening to it.
   `FileDefault` defaults to `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive).
   A language package compares the file-name parts it matches itself, such as extensions, with the platform policy
   (`Comparer` for dictionary keys, `Comparison` for string operations).
-- A `file` document is identified by its `DocumentUri` end to end. There is no document-to-root routing
+- A document is identified by its `DocumentUri` end to end. There is no document-to-root routing
   layer; roots only shape the initialize payload and the watch supervisors.
 - A case-only rename refers to the same document under a case-insensitive document identity; the provider
   must treat it as a no-op instead of closing and reopening.

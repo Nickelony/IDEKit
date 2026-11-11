@@ -74,19 +74,25 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootDirectoryPaths">The workspace roots, in caller order; see the public constructor for the accepted entries.</param>
-	/// <param name="created">The client that <see cref="CreateClient"/> built and the specification it was built from.</param>
+	/// <param name="created">
+	/// The client that <see cref="CreateClient"/> built, with the specification and the hooks it was built from and the probe the hooks ask
+	/// about tracked documents.
+	/// </param>
 	/// <param name="options">The provider tunables, or <see langword="null"/> for <see cref="LanguageServerFeatureProviderOptions.Default"/>.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	private LanguageServerFeatureProvider(
 		LanguageServerProfile profile,
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
-		(LanguageServerClient? Client, ClientSpecification? Specification) created,
+		CreatedClient created,
 		LanguageServerFeatureProviderOptions? options,
 		ILogger? logger
 	)
 		: this(profile, workspaceRootDirectoryPaths, client: created.Client, options, logger)
 	{
 		ClientSpecification = created.Specification;
+		ClientHooks = created.Hooks;
+
+		created.TrackedDocuments?.Attach(Composition.Documents);
 	}
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
@@ -276,6 +282,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </remarks>
 	internal ClientSpecification? ClientSpecification { get; }
 
+	/// <summary>
+	/// The hooks of the client that the public constructor created, or <see langword="null"/> when it created none or got no host hooks.
+	/// </summary>
+	/// <remarks>
+	/// A test calls a hook as the client does when the server sends the message; the provider never reads it.
+	/// </remarks>
+	internal LanguageServerClientHooks? ClientHooks { get; }
+
 	/// <summary>The language display name of the profile, for log and diagnostic text.</summary>
 	private string ProviderDisplayName { get; }
 
@@ -407,6 +421,13 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// and is therefore a deliberate no-op, so a directory rename that only changes casing cannot be expressed through this member.
 	/// </para>
 	/// <para>
+	/// The specification has no rename of an open document, so a rename between two served schemes reaches the server
+	/// as <c>textDocument/didClose</c> of the old URI and then <c>textDocument/didOpen</c> of the new one with the full text, never as a change
+	/// under a new URI. A rename from a scheme that <see cref="LanguageServerProfile.DocumentSchemes"/> does not name into one it names
+	/// is an open of the new document, and a rename out of the named schemes is a close of the old one; each takes or releases one open lease,
+	/// as <see cref="OpenDocument"/> and <see cref="CloseDocument"/> do.
+	/// </para>
+	/// <para>
 	/// The rename is evaluated asynchronously against the tracked state its exclusive operation observes: a rename whose source is not tracked,
 	/// or whose destination is already tracked, is a no-op that leaves every pending update in place. Only a completed rename cancels a stale
 	/// update queued for the vacated old URI; updates for the destination URI stay queued because they were requested after this call and carry newer
@@ -430,10 +451,24 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (IsDisposed)
 			return;
 
-		if (!Composition.Context.AcceptsDocument(oldDocumentUri, "Document rename"))
-			return;
+		// The specification has no rename of an open document, so a rename that crosses the served schemes is an open of the new document or a
+		// close of the old one. The entry points apply their own scheme check, which the crossing documents pass.
+		bool servesOld = Composition.Context.ServesScheme(oldDocumentUri);
+		bool servesNew = Composition.Context.ServesScheme(newDocumentUri);
 
-		if (!Composition.Context.AcceptsDocument(newDocumentUri, "Document rename"))
+		if (!servesOld && servesNew)
+		{
+			OpenDocument(newDocumentUri, documentText, documentVersion);
+			return;
+		}
+
+		if (servesOld && !servesNew)
+		{
+			CloseDocument(oldDocumentUri);
+			return;
+		}
+
+		if (!Composition.Context.AcceptsDocument(oldDocumentUri, "Document rename"))
 			return;
 
 		// A case-only rename refers to the same document on case-insensitive file systems, so it stays a no-op
@@ -467,11 +502,15 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// of their document identity.
 	/// </param>
 	/// <param name="logger">The logger for the client's connection and server-message diagnostics, or <see langword="null"/> for none.</param>
-	/// <returns>The unstarted client with its specification, or <see langword="null"/> for both when the executable path is blank.</returns>
+	/// <returns>
+	/// The unstarted client with its specification, its hooks and the probe the hooks use; every member is <see langword="null"/> when the executable
+	/// path is blank, and the hooks are <see langword="null"/> when the host supplied none.
+	/// </returns>
 	/// <remarks>
-	/// The constructor calls this in its chained argument list, so the client exists before the constructor takes ownership of it.
+	/// The constructor calls this in its chained argument list, so the client exists before the constructor takes ownership of it. The probe reports
+	/// no tracked document until the constructor attaches the tracker it composes.
 	/// </remarks>
-	private static (LanguageServerClient? Client, ClientSpecification? Specification) CreateClient(
+	private static CreatedClient CreateClient(
 		LanguageServerProfile profile,
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
 		string? serverExecutablePath,
@@ -492,9 +531,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		);
 
 		if (string.IsNullOrWhiteSpace(serverExecutablePath))
-			return (null, null);
+			return new CreatedClient(Client: null, Specification: null, Hooks: null, TrackedDocuments: null);
 
 		var specification = ClientSpecification.From(profile, providerOptions);
+		var trackedDocuments = new TrackedDocumentProbe();
 
 		LanguageServerClientHooks? clientHooks = hooks is null
 			? null
@@ -503,7 +543,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				documentIdentity: LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions),
 				logger: logger ?? NullLogger.Instance,
 				authority: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
-				maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters
+				maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters,
+				isTracked: trackedDocuments.IsTracked
 			);
 
 		var client = new LanguageServerClient(
@@ -514,9 +555,21 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			logger
 		);
 
-		return (client, specification);
+		return new CreatedClient(client, specification, Hooks: clientHooks, trackedDocuments);
 	}
 
 	private void HandleConnectionUnavailable(object? sender, ConnectionUnavailableEventArgs eventArgs) =>
 		Composition.Lifecycle.HandleClientConnectionUnavailable(eventArgs.ConnectionGeneration);
+
+	/// <summary>What <see cref="CreateClient"/> builds for the constructor to adopt.</summary>
+	/// <param name="Client">The unstarted client, or <see langword="null"/> when no executable path is configured.</param>
+	/// <param name="Specification">The specification the client was built from, or <see langword="null"/> when there is no client.</param>
+	/// <param name="Hooks">The hooks of the client, or <see langword="null"/> when the host supplied none or there is no client.</param>
+	/// <param name="TrackedDocuments">The probe the hooks ask about tracked documents, or <see langword="null"/> when there is no client.</param>
+	private sealed record CreatedClient(
+		LanguageServerClient? Client,
+		ClientSpecification? Specification,
+		LanguageServerClientHooks? Hooks,
+		TrackedDocumentProbe? TrackedDocuments
+	);
 }

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -41,6 +42,64 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		Assert.IsFalse(provider.IsAvailable);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Unavailable, provider.State);
+	}
+
+	[TestMethod]
+	public async Task Constructor_HandsTheEditHookOfTheClientAProbeOfTheDocumentsTheProviderTracks()
+	{
+		var received = new List<WorkspaceEdit>();
+
+		using var provider = new LanguageServerFeatureProvider(
+			profile: TestProviders.Profile with
+			{
+				DocumentSchemes = ["file", "untitled"],
+			},
+
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+
+			hooks: new LanguageServerFeatureProviderHooks
+			{
+				ApplyWorkspaceEdit = (edit, _) =>
+				{
+					received.Add(edit);
+					return Task.FromResult(true);
+				},
+			}
+		);
+
+		Assert.IsNotNull(provider.ClientHooks?.ApplyWorkspaceEdit);
+
+		var parameters = new ApplyWorkspaceEditParams(
+			Label: null,
+
+			new WorkspaceEditPayload(
+				changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
+				{
+					["untitled:Untitled-1"] = [new TextEditPayload(new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), "x")],
+				},
+
+				documentChanges: null
+			)
+		);
+
+		ApplyWorkspaceEditResponse untracked = await provider.ClientHooks.ApplyWorkspaceEdit(parameters, TestContext.CancellationToken);
+
+		Assert.IsFalse(untracked.Applied);
+		Assert.IsEmpty(received);
+
+		provider.Composition.Documents.Synchronize(
+			documentUri: TestDocumentUris.NonFile,
+			content: "text",
+			leases: DocumentLeaseKinds.Open,
+			includeChangeRange: false,
+			requestLease: null
+		);
+
+		ApplyWorkspaceEditResponse tracked = await provider.ClientHooks.ApplyWorkspaceEdit(parameters, TestContext.CancellationToken);
+
+		Assert.IsTrue(tracked.Applied);
+		Assert.AreEqual("untitled:Untitled-1", Assert.ContainsSingle(received).DocumentEdits[0].DocumentUri.ToString());
 	}
 
 	[TestMethod]

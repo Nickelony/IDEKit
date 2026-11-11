@@ -111,7 +111,7 @@ public sealed class DiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void HandlePublished_ForAUriThatIsNoLocalFile_LogsTheUriCutAtTheServerOutputBound()
+	public void HandlePublished_ForATextThatIsNoUri_LogsTheTextCutAtTheServerOutputBound()
 	{
 		using var logger = new RecordingLogger(Microsoft.Extensions.Logging.LogLevel.Debug);
 
@@ -128,12 +128,12 @@ public sealed class DiagnosticsSourceTests
 
 		source.HandlePublished(
 			sender: null,
-			new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:" + new string('u', 300), 1, []))
+			new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("not a uri " + new string('u', 300), 1, []))
 		);
 
 		string log = Assert.ContainsSingle(logger.Logs);
 
-		Assert.Contains(" [cut: 309 characters]", log);
+		Assert.Contains(" [cut: 310 characters]", log);
 		Assert.DoesNotContain(new string('u', 100), log);
 	}
 
@@ -248,9 +248,9 @@ public sealed class DiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void HandlePublished_ForAUriThatIsNotAFile_IsIgnored()
+	public void HandlePublished_ForAnUntrackedDocumentThatIsNoFile_IsIgnored()
 	{
-		using var fixture = new SynchronizerTestHost();
+		using var fixture = new SynchronizerTestHost(documentSchemes: ["file", "untitled"]);
 		DiagnosticsSource source = CreateSource(fixture);
 
 		var raised = new List<DiagnosticsUpdatedEventArgs>();
@@ -260,6 +260,33 @@ public sealed class DiagnosticsSourceTests
 		source.HandlePublished(sender: null, new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:Untitled-1", 1, [])));
 
 		Assert.IsEmpty(raised);
+	}
+
+	[TestMethod]
+	public async Task HandlePublished_ForATrackedDocumentThatIsNoFile_RaisesAndCachesTheMappedDiagnostics()
+	{
+		using var fixture = new SynchronizerTestHost(documentSchemes: ["file", "untitled"]);
+		DiagnosticsSource source = CreateSource(fixture);
+
+		var raised = new List<DiagnosticsUpdatedEventArgs>();
+
+		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+
+		fixture.Synchronizer.Open(TestDocumentUris.NonFile, Content);
+
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
+
+		source.HandlePublished(
+			sender: null,
+			new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:Untitled-1", 1, [CreatePayload("untitled warning")]))
+		);
+
+		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
+
+		Assert.AreEqual("untitled:Untitled-1", eventArguments.DocumentUri.ToString());
+		Assert.IsNull(eventArguments.DocumentUri.LocalPath);
+		Assert.AreEqual("untitled warning", Assert.ContainsSingle(eventArguments.Diagnostics).Message);
+		Assert.AreEqual("untitled warning", Assert.ContainsSingle(source.GetDiagnostics(TestDocumentUris.NonFile)).Message);
 	}
 
 	[TestMethod]

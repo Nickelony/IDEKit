@@ -15,9 +15,12 @@ internal sealed class ProviderContext(
 	string providerDisplayName,
 	LanguageServerFeatureProviderOptions options,
 	ILogger logger,
-	TimeProvider? timeProvider = null
+	TimeProvider? timeProvider = null,
+	IReadOnlyList<string>? documentSchemes = null
 )
 {
+	private readonly HashSet<string> _documentSchemes = new(documentSchemes ?? ["file"], StringComparer.OrdinalIgnoreCase);
+
 	private int _pendingBackgroundTasks;
 
 	/// <summary>The language-server client, or <see langword="null"/> when no server is configured.</summary>
@@ -58,24 +61,32 @@ internal sealed class ProviderContext(
 	/// </returns>
 	internal string? CutServerText(string? text) => TextTruncator.Truncate(text, Options.ServerOutput.MaxLoggedTextCharacters);
 
+	/// <summary>Determines whether a document URI has a scheme the profile serves.</summary>
+	/// <param name="documentUri">The document URI.</param>
+	/// <returns>
+	/// <see langword="true"/> when <see cref="LanguageServerProfile.DocumentSchemes"/> names the scheme; otherwise, <see langword="false"/>.
+	/// </returns>
+	internal bool ServesScheme(DocumentUri documentUri) => _documentSchemes.Contains(documentUri.Scheme);
+
 	/// <summary>Determines whether a caller-supplied document URI is one the provider serves, logging the rejection when it is not.</summary>
 	/// <param name="documentUri">The caller-supplied document URI.</param>
 	/// <param name="operation">The operation description used in log text.</param>
-	/// <returns><see langword="true"/> when the URI names a file; otherwise, <see langword="false"/>.</returns>
+	/// <returns><see langword="true"/> when the profile serves the scheme of the URI; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Every public entry point checks its document here, so the provider past this boundary works on the URI as it is and ignores a document
-	/// that is no file.
+	/// whose scheme the profile does not serve.
 	/// </remarks>
 	internal bool AcceptsDocument(DocumentUri documentUri, string operation)
 	{
-		if (documentUri.IsFile)
+		if (ServesScheme(documentUri))
 			return true;
 
 		Logger.LogDebug(
-			"{DisplayName} {Operation} ignored the document '{DocumentUri}' because it is not a file.",
+			"{DisplayName} {Operation} ignored the document '{DocumentUri}' because its scheme '{Scheme}' is not served.",
 			ProviderDisplayName,
 			operation,
-			documentUri
+			documentUri,
+			documentUri.Scheme
 		);
 
 		return false;

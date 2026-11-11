@@ -143,6 +143,7 @@ like `.luarc.json~` does not trigger a reload.
 - **Workspace folders are fixed at construction**; `workspace/didChangeWorkspaceFolders` is not sent.
 - **A rename edit that contains resource operations** (file create, rename, or delete) is dropped whole instead of
   being applied partially, because the shared workspace-edit model represents text edits only.
-- **Documents must be on disk.** Every document API takes a local file-system path; untitled or purely virtual
-  documents are not supported, because LuaLS operates on on-disk files. The path-handling rule for member calls
-  is in the [consumer integration guide](ConsumerIntegration.md).
+- **Documents must be on disk.** The Lua profile keeps `DocumentSchemes` at `file`, so a call about an untitled or
+  purely virtual document is a no-op or answers its fallback: LuaLS operates on files on disk, and the package
+  has not verified it against another scheme. The rule for member calls is in the
+  [consumer integration guide](ConsumerIntegration.md).

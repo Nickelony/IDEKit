@@ -65,10 +65,10 @@ may fire on background threads; marshal to the owning thread before touching thr
 - **Process settings go on the profile's `Launch`.** An environment variable, an extra LuaLS argument such as
   `--logpath` or the working directory is set with
   `profile with { Launch = profile.Launch with { ServerArguments = ["--logpath=logs"] } }`.
-- **Documents must be on disk.** Every document API takes a local file-system path. A path that cannot be
-  normalized to a local file makes the call a no-op, and a query returns its empty or `null` fallback (a `null`
-  argument throws).
-- **Untitled and purely virtual documents are not supported.** LuaLS operates on files on disk.
+- **Documents must be on disk.** The profile serves `file` documents only. A call about a document of another
+  scheme is a no-op, and a query returns its empty or `null` fallback (a `null` argument throws).
+- **Untitled and purely virtual documents are not supported.** LuaLS operates on files on disk, and the profile
+  keeps `DocumentSchemes` at `file` because the package has not verified the server against another scheme.
 - **Two LuaLS settings are fixed, not options.** Third-party checks stay disabled because a library cannot answer interactive prompts, and completion call snippets stay enabled so snippet insert texts are consumed end to end.
 - **LuaLS keeps its plugin trust check.** A workspace's `.luarc.json` can name a plugin that runs in the server, and the package never tells LuaLS to trust the client, so see the [Lua guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LuaGuide.md#trust) before opening a workspace you do not trust.
 - **The provider owns its client and watcher.** Capability-gated requests start the server lazily; construct

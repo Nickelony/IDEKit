@@ -591,7 +591,7 @@ public sealed class LanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public async Task ClientDiagnosticsPublished_ForANonFileUri_IsDroppedWithoutThrowing()
+	public async Task ClientDiagnosticsPublished_ForAnUntrackedNonFileUri_IsDroppedWithoutThrowing()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);

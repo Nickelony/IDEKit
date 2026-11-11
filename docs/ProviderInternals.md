@@ -281,7 +281,8 @@ handles.
 - **A call about a document outside the list is ignored.** The provider logs it at debug level, tracks
   nothing, sends nothing and answers a request with its fallback.
 - **A document that crosses the list is an open or a close.** A rename from a scheme outside the list into it
-  opens the new URI, and a rename out of it closes the old URI.
+  opens the new URI, and a rename out of it closes the old URI. Each takes or releases one open lease, as
+  `OpenDocument` and `CloseDocument` do.
 
 ### Untitled save as: a close followed by an open
 

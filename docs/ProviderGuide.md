@@ -76,6 +76,12 @@ advertise the capability. The
 mirror a document to the server, and a host pairs every open with one close because an open holds a lease. The
 [lease semantics](ProviderAuthoring.md#document-lease-semantics) of the authoring guide own the rules.
 
+The provider serves the documents whose URI scheme `LanguageServerProfile.DocumentSchemes` lists, `file` by
+default, and a call about any other document is a no-op or answers its fallback. A document that is no file,
+such as an untitled one, reaches the server under its own URI, and a rename is a close of the old URI and an
+open of the new one. The [internals guide](ProviderInternals.md#schemes-and-the-server-selector) owns the
+rules.
+
 A host that writes a file calls `SaveDocument` after the write, so a server that asked for `textDocument/didSave`
 learns of it. An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members
 itself: it hands the provider to a `DocumentSynchronizer`, which opens each document once however many views show

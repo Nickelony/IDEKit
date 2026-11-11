@@ -270,7 +270,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 	}
 
 	[TestMethod]
-	public async Task GetWorkspaceSymbolsAsync_DropsASymbolWhoseUriIsNoLocalFile()
+	public async Task GetWorkspaceSymbolsAsync_KeepsASymbolInADocumentThatIsNoFileAndDropsOneThatNamesNoDocument()
 	{
 		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(client =>
 			client.WorkspaceSymbolResponse = Json(
@@ -281,6 +281,13 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 						name = "metadata",
 						kind = 5,
 						location = new { uri = "csharp:/metadata/projects/x/List.cs", range = RangeOf(0, 0, 4) },
+					},
+
+					new
+					{
+						name = "broken",
+						kind = 5,
+						location = new { uri = "not a uri", range = RangeOf(0, 0, 4) },
 					},
 
 					new
@@ -302,7 +309,9 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 					TestContext.CancellationToken
 				);
 
-				Assert.AreEqual("local", symbols.Single().Name);
+				Assert.AreSequenceEqual(["metadata", "local"], symbols.Select(static symbol => symbol.Name).ToArray());
+				Assert.IsNull(symbols[0].Location.DocumentUri.LocalPath);
+				Assert.IsNotNull(symbols[1].Location.DocumentUri.LocalPath);
 			}
 		}
 	}

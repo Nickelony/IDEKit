@@ -188,8 +188,8 @@ A host that keeps its documents in a document store with attached views makes no
 `IDocumentSynchronizationTarget`. The [document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server)
 shows the wiring.
 
-Each request record carries the `DocumentUri` of the document (the providers of `Nickelony.Lsp` serve `file` URIs and
-answer the fallback for any other) and the current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked
+Each request record carries the `DocumentUri` of the document (a provider of `Nickelony.Lsp` serves the schemes of its
+profile, `file` by default, and answers the fallback for any other) and the current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked
 document to that content before issuing the request, so a request works even when no editor has the
 document open.
 

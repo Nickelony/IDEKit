@@ -13,7 +13,8 @@ internal sealed class SynchronizerTestHost : IDisposable
 	internal SynchronizerTestHost(
 		FakeLanguageServerClient? client = null,
 		LanguageServerFeatureProviderOptions? providerOptions = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		IReadOnlyList<string>? documentSchemes = null
 	)
 	{
 		Client = client ?? new FakeLanguageServerClient { IsReady = false };
@@ -72,7 +73,15 @@ internal sealed class SynchronizerTestHost : IDisposable
 			)
 		);
 
-		Context = new ProviderContext(Client, Documents, Disposal, providerDisplayName: "Test", options, logger: logger ?? NullLogger.Instance);
+		Context = new ProviderContext(
+			Client,
+			Documents,
+			Disposal,
+			providerDisplayName: "Test",
+			options,
+			logger: logger ?? NullLogger.Instance,
+			documentSchemes: documentSchemes
+		);
 
 		var signals = new DocumentSignals(
 			Synchronized: (document, kind) =>

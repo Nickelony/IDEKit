@@ -32,8 +32,8 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The read never starts the server, and it returns an empty list before the first diagnostics arrive and after disposal. On a document
-	/// identifier that cannot be resolved to a local file path the read degrades to an empty list, and the provider logs the identifier.
+	/// The read never starts the server, and it returns an empty list before the first diagnostics arrive and after disposal. On a document URI
+	/// whose scheme the profile does not serve the read degrades to an empty list, and the provider logs the URI.
 	/// </remarks>
 	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
 	{
@@ -43,8 +43,8 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A session without full semantic-token support never raises <see cref="SemanticTokensUpdated"/> and reads an empty list. On a document
-	/// identifier that cannot be resolved to a local file path the read degrades to an empty list, and the provider logs the identifier.
+	/// A session without full semantic-token support never raises <see cref="SemanticTokensUpdated"/> and reads an empty list. On a document URI
+	/// whose scheme the profile does not serve the read degrades to an empty list, and the provider logs the URI.
 	/// </remarks>
 	public IReadOnlyList<SemanticToken> GetSemanticTokens(DocumentUri documentUri)
 	{

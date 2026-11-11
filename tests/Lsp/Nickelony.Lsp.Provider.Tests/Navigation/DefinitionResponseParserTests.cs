@@ -85,6 +85,25 @@ public sealed class DefinitionResponseParserTests
 	}
 
 	[TestMethod]
+	public void Parse_KeepsATargetInADocumentThatIsNoFile()
+	{
+		DefinitionLocation? location = DefinitionResponseParser.Parse(
+			DeserializeDefinitionResponse(
+				new
+				{
+					uri = "csharp:/metadata/projects/App/assemblies/System/symbols/String.cs",
+					range = new { start = new { line = 5, character = 2 }, end = new { line = 5, character = 8 } },
+				}
+			)
+		);
+
+		Assert.IsNotNull(location);
+		Assert.AreEqual("csharp:/metadata/projects/App/assemblies/System/symbols/String.cs", location.DocumentUri!.ToString());
+		Assert.IsNull(location.DocumentUri.LocalPath);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(5, 2), new TextPosition(5, 8)), location.TargetRange);
+	}
+
+	[TestMethod]
 	public void Parse_WithLocalOnly_SkipsATargetOnAnotherMachineForTheNextLocalTarget()
 	{
 		string localPath = TestPaths.Script("local.lua");

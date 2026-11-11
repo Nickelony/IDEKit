@@ -70,7 +70,7 @@ internal static class DocumentSymbolResponseParser
 		{
 			// The URI is only compared with the outlined document and is never opened.
 			if (
-				!ServerDocumentUri.TryGetFile(location.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? locationDocumentUri)
+				!DocumentUri.TryParse(location.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? locationDocumentUri)
 				|| !documentIdentity.Comparer.Equals(locationDocumentUri, requestDocumentUri)
 			)
 			{

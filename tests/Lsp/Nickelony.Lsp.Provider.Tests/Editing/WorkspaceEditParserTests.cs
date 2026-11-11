@@ -184,7 +184,7 @@ public sealed class WorkspaceEditParserTests
 
 		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity, logger));
 		Assert.HasCount(1, logger.Logs);
-		Assert.Contains("could not be resolved to a local file path", logger.Logs[0]);
+		Assert.Contains("could not be resolved to a file or a tracked document", logger.Logs[0]);
 	}
 
 	[TestMethod]
@@ -204,6 +204,73 @@ public sealed class WorkspaceEditParserTests
 		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity, logger));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains("change-map URI could not be resolved", logger.Logs[0]);
+	}
+
+	[TestMethod]
+	public void Parse_ATargetThatIsNoFileAndNotTracked_FailsClosed()
+	{
+		(string localUri, _) = CreateTarget("local.lua");
+		TextEditPayload edit = CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x");
+
+		var byChanges = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [localUri] = [edit], ["untitled:Untitled-1"] = [edit] },
+			documentChanges: null
+		);
+
+		var byDocumentChanges = new WorkspaceEditPayload(
+			changes: null,
+			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange("untitled:Untitled-1", edit)]
+		);
+
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.Identity, isTracked: static _ => false));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.Identity, isTracked: static _ => false));
+	}
+
+	[TestMethod]
+	public void Parse_ATargetThatIsNoFileAndTracked_IsAnEditOfThatDocument()
+	{
+		(string localUri, string localPath) = CreateTarget("local.lua");
+		TextEditPayload edit = CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x");
+
+		var byChanges = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [localUri] = [edit], ["untitled:Untitled-1"] = [edit] },
+			documentChanges: null
+		);
+
+		var byDocumentChanges = new WorkspaceEditPayload(
+			changes: null,
+			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange("untitled:Untitled-1", edit)]
+		);
+
+		Func<DocumentUri, bool> isTracked = static documentUri => documentUri.ToString() == "untitled:Untitled-1";
+
+		foreach (WorkspaceEditPayload response in new[] { byChanges, byDocumentChanges })
+		{
+			WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity, isTracked: isTracked);
+
+			Assert.IsNotNull(workspaceEdit);
+			Assert.HasCount(2, workspaceEdit.DocumentEdits);
+			Assert.AreEqual(localPath, workspaceEdit.DocumentEdits[0].DocumentUri.LocalPath);
+			Assert.AreEqual("untitled:Untitled-1", workspaceEdit.DocumentEdits[1].DocumentUri.ToString());
+			Assert.IsNull(workspaceEdit.DocumentEdits[1].DocumentUri.LocalPath);
+		}
+	}
+
+	[TestMethod]
+	public void Parse_AFileTargetOnAnotherMachine_StaysRejectedWhateverIsTracked()
+	{
+		TextEditPayload edit = CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x");
+
+		var response = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { ["file://server/share/remote.lua"] = [edit] },
+			documentChanges: null
+		);
+
+		Assert.IsNull(
+			WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, authority: FileUriAuthorityPolicy.LocalOnly, isTracked: static _ => true)
+		);
 	}
 
 	[TestMethod]

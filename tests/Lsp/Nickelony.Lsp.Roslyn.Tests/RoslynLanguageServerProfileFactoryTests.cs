@@ -45,6 +45,15 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 	}
 
 	[TestMethod]
+	[DynamicData(
+		nameof(TestRoslynLanguages.ShippedLanguageRows),
+		typeof(TestRoslynLanguages),
+		DynamicDataDisplayName = nameof(GetLanguageDisplayName)
+	)]
+	public void Create_ServesFileDocumentsOnly(RoslynLanguage language) =>
+		Assert.AreSequenceEqual(["file"], RoslynLanguageServerProfileFactory.Create(language).DocumentSchemes);
+
+	[TestMethod]
 	[DataRow("")]
 	[DataRow("  ")]
 	public void Create_WithABlankLanguageIdOrDisplayName_Throws(string blank)

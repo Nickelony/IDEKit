@@ -23,7 +23,7 @@ public sealed class ReferenceResponseParserTests
 
 					new
 					{
-						uri = "https://example.com/not-a-file.lua",
+						uri = "not a uri",
 						range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } },
 					},
 				}
@@ -33,6 +33,29 @@ public sealed class ReferenceResponseParserTests
 		Assert.HasCount(1, locations);
 		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), locations[0].DocumentUri.ToString());
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 4), new TextPosition(2, 9)), locations[0].Range);
+	}
+
+	[TestMethod]
+	public void Parse_KeepsALocationInADocumentThatIsNoFile()
+	{
+		IReadOnlyList<ReferenceLocation> locations = ReferenceResponseParser.Parse(
+			DeserializeReferenceLocations(
+				new object[]
+				{
+					new
+					{
+						uri = "untitled:Untitled-1",
+						range = new { start = new { line = 3, character = 1 }, end = new { line = 3, character = 6 } },
+					},
+				}
+			)
+		);
+
+		ReferenceLocation location = Assert.ContainsSingle(locations);
+
+		Assert.AreEqual("untitled:Untitled-1", location.DocumentUri.ToString());
+		Assert.IsNull(location.DocumentUri.LocalPath);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(3, 1), new TextPosition(3, 6)), location.Range);
 	}
 
 	[TestMethod]

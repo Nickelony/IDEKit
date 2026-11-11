@@ -198,7 +198,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 	}
 
 	[TestMethod]
-	public async Task DocumentMembers_WithADocumentThatIsNoFile_AreNoOps()
+	public async Task DocumentMembers_WithADocumentWhoseSchemeIsNotServed_AreNoOps()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -206,10 +206,10 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.NonFile));
 		provider.OpenDocument(TestDocumentUris.NonFile, Content);
 		provider.UpdateDocument(TestDocumentUris.NonFile, Content);
+		provider.SaveDocument(TestDocumentUris.NonFile);
 		provider.CloseDocument(TestDocumentUris.NonFile);
 
-		provider.RenameDocument(TestDocumentUris.NonFile, TestDocumentUris.Of(s_filePath), Content);
-		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.NonFile, Content);
+		provider.RenameDocument(TestDocumentUris.NonFile, TestDocumentUris.Of("git:/repo/a.test"), Content);
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 

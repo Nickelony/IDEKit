@@ -35,6 +35,10 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	}
 
 	[TestMethod]
+	public void Create_ServesFileDocumentsOnly() =>
+		Assert.AreSequenceEqual(["file"], LuaLanguageServerProfileFactory.Create().DocumentSchemes);
+
+	[TestMethod]
 	public void Create_AdvertisesTheLuaCodeActionKindsAndNoPullDiagnostics()
 	{
 		JsonElement textDocument = BuildCapabilities(LuaLanguageServerProfileFactory.Create()).GetProperty("textDocument");

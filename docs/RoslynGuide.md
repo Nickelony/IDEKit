@@ -217,6 +217,8 @@ carries a section for each:
   server; the remaining options keep the server's defaults.
 - One profile serves one language. A workspace that holds both languages uses two providers, one per profile, and each
   starts its own server process, although the server could serve both.
+- The profile keeps `DocumentSchemes` at `file`, so a call about a document that is no file, such as an untitled one,
+  is a no-op or answers its fallback: the package has not verified the server against another scheme.
 - Beyond the profile, the roots and the executable path, the provider constructor takes the host hooks, the provider
   options and a logger; `RoslynLanguageServerOptions` goes to the profile factory.
   - A process setting, such as an environment variable or the working directory, goes on the profile's `Launch`.

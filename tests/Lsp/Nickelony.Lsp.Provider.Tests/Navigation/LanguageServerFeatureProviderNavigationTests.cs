@@ -110,7 +110,7 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 
 					new
 					{
-						uri = "https://example.com/not-a-file.test",
+						uri = "not a uri",
 						range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } },
 					},
 				}

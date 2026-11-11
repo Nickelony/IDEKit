@@ -49,6 +49,8 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
 - **Pass only [trusted](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#trust) roots.** The walk is
   bounded by default, and loading a project can run code that the folder supplies.
 - **One profile serves one language.** A workspace that holds both languages uses two providers, one per profile, and each starts its own server process.
+- **Only `file` documents are served.** A call about an untitled or other document is a no-op or answers its fallback
+  ([limitations](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#limitations)).
 - **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsUpdated` event
   ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)).
 - **A loose source file with no project** gets reduced cross-file features; add it to a project

@@ -16,12 +16,16 @@ internal static class ClientHooksFactory
 	/// <param name="logger">The logger that records an edit that the shared model cannot represent.</param>
 	/// <param name="authority">What an edit target URI with a remote authority becomes.</param>
 	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
+	/// <param name="isTracked">
+	/// Tells whether the provider tracks a document that is no file, which an edit may name only then; or <see langword="null"/> for none.
+	/// </param>
 	internal static LanguageServerClientHooks Create(
 		LanguageServerFeatureProviderHooks hooks,
 		DocumentIdentityPolicy documentIdentity,
 		ILogger logger,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
-		int? maxLoggedTextCharacters = null
+		int? maxLoggedTextCharacters = null,
+		Func<DocumentUri, bool>? isTracked = null
 	)
 	{
 		return new LanguageServerClientHooks
@@ -43,6 +47,7 @@ internal static class ClientHooksFactory
 						logger,
 						authority,
 						maxLoggedTextCharacters,
+						isTracked,
 						cancellationToken
 					)
 				: null,
@@ -87,6 +92,7 @@ internal static class ClientHooksFactory
 		ILogger logger,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters,
+		Func<DocumentUri, bool>? isTracked,
 		CancellationToken cancellationToken
 	)
 	{
@@ -95,14 +101,15 @@ internal static class ClientHooksFactory
 			documentIdentity,
 			logger,
 			authority: authority,
-			maxLoggedTextCharacters: maxLoggedTextCharacters
+			maxLoggedTextCharacters: maxLoggedTextCharacters,
+			isTracked: isTracked
 		);
 
 		if (edit is null)
 		{
 			return new ApplyWorkspaceEditResponse(
 				Applied: false,
-				"The edit changes no local file text, or it contains a file operation or a document that is not a local file."
+				"The edit changes no text, or it contains a file operation or a document that is neither a local file nor tracked."
 			);
 		}
 

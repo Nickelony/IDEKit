@@ -9,8 +9,10 @@ internal static class WorkspaceSymbolResponseParser
 {
 	/// <summary>Parses workspace symbols from an LSP workspace-symbol response into the shared model.</summary>
 	/// <remarks>
-	/// A symbol whose URI is no local file, such as a metadata document of the server, is dropped individually, because a host opens
-	/// local documents only. A symbol whose range is missing or malformed keeps no range, so a host resolves it before it opens the symbol.
+	/// A symbol whose URI no document can have, such as a <c>file</c> URI that names another machine under the default authority policy,
+	/// is dropped individually. A symbol in a document that is no file, such as a metadata document of the server, keeps its URI,
+	/// whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>, and the host decides how to open it. A symbol whose range is missing
+	/// or malformed keeps no range, so a host resolves it before it opens the symbol.
 	/// </remarks>
 	internal static IReadOnlyList<WorkspaceSymbol> Parse(
 		WorkspaceSymbolResponse? response,
@@ -72,10 +74,10 @@ internal static class WorkspaceSymbolResponseParser
 		if (string.IsNullOrWhiteSpace(payload.Name) || payload.Location is not WorkspaceSymbolLocationPayload location)
 			return null;
 
-		if (!ServerDocumentUri.TryGetFile(location.Uri, authority, out DocumentUri? documentUri))
+		if (!DocumentUri.TryParse(location.Uri, authority, out DocumentUri? documentUri))
 		{
 			logger.LogDebug(
-				"Dropping workspace symbol '{Name}' because its URI '{Uri}' is no local file.",
+				"Dropping workspace symbol '{Name}' because its URI '{Uri}' names no document.",
 				TextTruncator.Truncate(payload.Name, maxLoggedTextCharacters),
 				TextTruncator.Truncate(location.Uri, maxLoggedTextCharacters)
 			);

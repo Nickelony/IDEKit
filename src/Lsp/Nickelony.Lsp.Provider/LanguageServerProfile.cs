@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>The data and rules that make <c>LanguageServerFeatureProvider</c> serve one language.</summary>
@@ -22,6 +24,7 @@ public sealed record LanguageServerProfile
 	private readonly string _serverDisplayName = string.Empty;
 
 	private readonly IReadOnlyList<FileWatchSpecification> _watchSpecifications = [];
+	private readonly IReadOnlyList<string> _documentSchemes = Array.AsReadOnly(["file"]);
 	private readonly StdioLanguageServerTransportOptions _launch = StdioLanguageServerTransportOptions.Default;
 	private readonly LanguageServerProfileHooks _hooks = LanguageServerProfileHooks.Default;
 	private readonly LanguageServerClientCapabilitiesOptions _clientCapabilities = LanguageServerClientCapabilitiesOptions.Default;
@@ -81,6 +84,50 @@ public sealed record LanguageServerProfile
 		{
 			ArgumentNullException.ThrowIfNull(value);
 			_watchSpecifications = Array.AsReadOnly([.. value]);
+		}
+	}
+
+	/// <summary>
+	/// The URI schemes of the documents the language server serves, as the <c>scheme</c> of an LSP document
+	/// selector names them; <c>file</c> alone by default.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The value, or one of its entries, is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The list is empty, or an entry is no URI scheme.</exception>
+	/// <remarks>
+	/// <para>
+	/// The provider synchronizes and serves a document whose scheme the list names, and ignores a call about any other. A language package widens
+	/// the list only for a scheme its server handles, such as <c>untitled</c> for a document that has no file yet.
+	/// </para>
+	/// <para>
+	/// The profile stores each scheme once, in lowercase, as a URI scheme compares. Watching reads files only, so a document of another scheme
+	/// is never watched.
+	/// </para>
+	/// </remarks>
+	public IReadOnlyList<string> DocumentSchemes
+	{
+		get => _documentSchemes;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			if (value.Count == 0)
+				throw new ArgumentException("The list must name at least one scheme.", nameof(value));
+
+			var schemes = new List<string>(value.Count);
+
+			foreach (string? scheme in value)
+			{
+				if (scheme is null)
+					throw new ArgumentNullException(nameof(value), "The list holds a null scheme.");
+
+				if (!TryNormalizeScheme(scheme, out string? normalized))
+					throw new ArgumentException($"'{scheme}' is no URI scheme.", nameof(value));
+
+				if (!schemes.Contains(normalized, StringComparer.Ordinal))
+					schemes.Add(normalized);
+			}
+
+			_documentSchemes = Array.AsReadOnly([.. schemes]);
 		}
 	}
 
@@ -173,5 +220,18 @@ public sealed record LanguageServerProfile
 			_missingClientFailureMessage
 			?? $"The {ServerDisplayName} executable is unavailable, so {LanguageDisplayName} language features are disabled until the provider is recreated with a valid executable path.";
 		init => _missingClientFailureMessage = value;
+	}
+
+	// DocumentUri owns the scheme grammar, so a text is a scheme when a URI built from it reads back with that scheme.
+	private static bool TryNormalizeScheme(string scheme, [NotNullWhen(true)] out string? normalized)
+	{
+		string lowercase = scheme.ToLowerInvariant();
+
+		bool isScheme =
+			lowercase == "file"
+			|| (DocumentUri.TryParse(lowercase + ":scheme", FileUriAuthorityPolicy.LocalOnly, out DocumentUri? probe) && probe.Scheme == lowercase);
+
+		normalized = isScheme ? lowercase : null;
+		return isScheme;
 	}
 }

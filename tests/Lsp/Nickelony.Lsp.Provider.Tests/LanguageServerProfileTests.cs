@@ -46,6 +46,41 @@ public sealed class LanguageServerProfileTests
 	}
 
 	[TestMethod]
+	public void DocumentSchemes_DefaultToFileAlone() => Assert.AreSequenceEqual(["file"], CreateProfile().DocumentSchemes);
+
+	[TestMethod]
+	public void DocumentSchemes_AreCopiedOnAssignmentAndStoredOnceInLowercase()
+	{
+		var schemes = new List<string> { "File", "UNTITLED", "untitled", "vscode-notebook-cell" };
+
+		LanguageServerProfile profile = CreateProfile() with { DocumentSchemes = schemes };
+
+		schemes.Add("git");
+
+		Assert.AreSequenceEqual(["file", "untitled", "vscode-notebook-cell"], profile.DocumentSchemes);
+	}
+
+	[TestMethod]
+	public void DocumentSchemes_RejectNullAndAnEntryThatIsNull()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { DocumentSchemes = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { DocumentSchemes = ["file", null!] });
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow(" ")]
+	[DataRow("untitled:")]
+	[DataRow("un titled")]
+	[DataRow("1scheme")]
+	[DataRow("a:b")]
+	public void DocumentSchemes_RejectAnEmptyListAndAnEntryThatIsNoScheme(string entry)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { DocumentSchemes = [] });
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { DocumentSchemes = ["file", entry] });
+	}
+
+	[TestMethod]
 	public void Launch_DefaultsToTheDefaultStdioOptionsAndRejectsNull()
 	{
 		Assert.AreSame(StdioLanguageServerTransportOptions.Default, CreateProfile().Launch);
