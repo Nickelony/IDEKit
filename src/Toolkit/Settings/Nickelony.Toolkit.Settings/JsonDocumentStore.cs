@@ -56,7 +56,7 @@ public sealed class JsonDocumentStore<T>
 	/// <summary>Creates a store over a file that is not read until the first load or save.</summary>
 	/// <param name="filePath">The path of the settings file, which is made absolute and normalized.</param>
 	/// <param name="typeInfo">The metadata that serializes the document; its options decide the layout of the file.</param>
-	/// <param name="createDefaults">Creates the document that stands for a missing or rejected file; it runs once per load.</param>
+	/// <param name="createDefaults">Creates the document that stands for a missing or rejected file; it runs once per load, on any thread.</param>
 	/// <param name="normalize">
 	/// Returns the canonical form of a document, such as one with every number clamped into its range, or <see langword="null"/> to keep
 	/// each document as it is.
@@ -70,8 +70,10 @@ public sealed class JsonDocumentStore<T>
 	/// <paramref name="createDefaults"/> or <paramref name="normalize"/> returns <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The store applies <paramref name="normalize"/> to the defaults, to every document it reads and to every document it saves. The function runs
-	/// on the thread that calls the store, once per document, and may return its argument. An exception it throws propagates to the caller.
+	/// The store applies <paramref name="normalize"/> to the defaults, to every document it reads and to every document it saves.
+	/// The function runs once per document and may return its argument. It runs on the calling thread when the store is created or saves a document,
+	/// and on a thread-pool thread when a load reads a document or builds the defaults, so it does not depend on a thread. An exception it throws
+	/// propagates to the caller.
 	/// </remarks>
 	public JsonDocumentStore(
 		string filePath,
