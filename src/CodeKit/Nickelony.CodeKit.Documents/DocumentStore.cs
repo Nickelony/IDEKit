@@ -90,13 +90,14 @@ public sealed class DocumentStore : IDocumentStore
 	internal bool IsStateLockHeldByCurrentThread => Monitor.IsEntered(_stateLock);
 
 	/// <inheritdoc/>
-	public async Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken = default)
+	public async Task<DocumentOpenResult> OpenAsync(
+		string? filePath,
+		DocumentOpenOptions? options = null,
+		CancellationToken cancellationToken = default
+	)
 	{
-		ArgumentNullException.ThrowIfNull(options);
-
 		_operationGate.EnsureNotStopping();
-
-		return await _opener.OpenAsync(filePath, options, cancellationToken).ConfigureAwait(false);
+		return await _opener.OpenAsync(filePath, options ?? Options.OpenDefaults, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>

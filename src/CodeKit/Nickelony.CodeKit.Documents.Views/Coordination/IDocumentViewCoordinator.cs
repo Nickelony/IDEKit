@@ -18,17 +18,17 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// The path to open; a <see langword="null"/>, blank, or unnormalizable path
 	/// reports <see cref="DocumentViewCoordinatorOpenOutcome.InvalidPath"/>.
 	/// </param>
-	/// <param name="options">The encoding and new-file format defaults for the load.</param>
+	/// <param name="options">
+	/// The encoding and new-file format defaults for the load, or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
 	/// <returns>The open outcome with a snapshot for a successful or already-open document.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// No view is attached, so the view-specific outcomes never occur, and <see cref="DocumentViewCoordinatorOpenResult.StoreResult"/> holds
-	/// the store's open result. Missing options are an argument error that throws from the returned task instead of being reported
-	/// as an open outcome, matching the store.
+	/// the store's open result.
 	/// </remarks>
-	Task<DocumentViewCoordinatorOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken = default);
+	Task<DocumentViewCoordinatorOpenResult> OpenAsync(string? filePath, DocumentOpenOptions? options = null, CancellationToken cancellationToken = default);
 
 	/// <summary>The read-side view of the document store this coordinator coordinates.</summary>
 	/// <remarks>
@@ -76,11 +76,13 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 
 	/// <summary>Opens a document and attaches a view to it.</summary>
 	/// <param name="filePath">The path to open.</param>
-	/// <param name="options">The encoding and new-file format defaults for the load.</param>
+	/// <param name="options">
+	/// The encoding and new-file format defaults for the load, or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
+	/// </param>
 	/// <param name="view">The view to attach to the opened document.</param>
 	/// <param name="cancellationToken">A token that can cancel the open and attachment.</param>
 	/// <returns>The open outcome; a failed attachment carries the loaded snapshot and the attachment failure.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="view"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="view"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// A view that is already registered is reported
@@ -88,13 +90,13 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// view id is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewInUse"/>. A view that already has a document, pending edits,
 	/// or a conflict is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewUnavailable"/>. A document that a release, a delete or a move
 	/// removed from the store before the view attached refuses the attach as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>,
-	/// and the view stays unregistered. Missing options or a missing view throw synchronously.
+	/// and the view stays unregistered. A missing view throws synchronously.
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reuse-and-closure">document views guide</see> lists
 	/// the outcomes.
 	/// </remarks>
 	Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
 		string? filePath,
-		DocumentOpenOptions options,
+		DocumentOpenOptions? options,
 		IDocumentView view,
 		CancellationToken cancellationToken = default
 	);

@@ -521,6 +521,18 @@ DocumentOpenOptions options = DocumentOpenOptions.Default with
 };
 ```
 
+A host that opens every file the same way sets the options once on the store. An open without options of its own
+uses `DocumentStoreOptions.OpenDefaults`, and an open that passes `DocumentOpenOptions` replaces those defaults as a
+whole:
+
+```csharp
+var storeOptions = new DocumentStoreOptions { OpenDefaults = options };
+
+await using var store = new DocumentStore(new LocalDocumentFileSystem(), storeOptions);
+
+DocumentOpenResult opened = await store.OpenAsync(path); // decodes with the candidates above
+```
+
 List only the encodings the host's files use, because every candidate after UTF-8 also claims files that are
 really in another code page. A single-byte code page accepts nearly every byte sequence, so it ends the search
 and a candidate after it never runs, and a multi-byte code page such as Shift-JIS accepts many sequences that are

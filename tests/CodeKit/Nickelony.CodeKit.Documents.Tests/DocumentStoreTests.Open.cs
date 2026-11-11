@@ -120,19 +120,6 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Open_NullOptions_IsAnArgumentError()
-	{
-		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		await using var store = new DocumentStore(fileSystem);
-
-		ArgumentNullException exception = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			store.OpenAsync(TestPath("script.lua"), options: null!, TestContext.CancellationToken)
-		);
-
-		Assert.AreEqual("options", exception.ParamName);
-	}
-
-	[TestMethod]
 	public async Task Open_DefaultOptions_OpensAMissingPathAsANewDocument()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);

@@ -744,12 +744,6 @@ caller's thread inside the same members, and the seam keeps its signatures and r
 `MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
 a plain change of those members with no option.
 
-### WS-11 - Store-level document defaults
-**P3 · feature**
-
-An options value carrying the default open options and new-file format would spare editor hosts from threading encoding and line terminator policy
-through every call; per-call values remain overrides.
-
 ### WS-17 - `IDocumentFileSystem.CreateDirectoryAsync` seam
 **P3 · feature · trigger-gated**
 

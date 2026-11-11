@@ -133,12 +133,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <inheritdoc/>
 	public async Task<DocumentViewCoordinatorOpenResult> OpenAsync(
 		string? filePath,
-		DocumentOpenOptions options,
+		DocumentOpenOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentNullException.ThrowIfNull(options);
-
 		DocumentOpenResult openResult = await _operations
 			.RunAsync(() => _store.OpenAsync(filePath, options, cancellationToken))
 			.ConfigureAwait(false);
@@ -149,16 +147,14 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <inheritdoc/>
 	public Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
 		string? filePath,
-		DocumentOpenOptions options,
+		DocumentOpenOptions? options,
 		IDocumentView view,
 		CancellationToken cancellationToken = default
 	)
 	{
-		// Validated before dispatch so a null view or null options throw synchronously instead of surfacing as a
-		// faulted task, matching the coordinator's other argument validation.
+		// Validated before dispatch so a null view throws synchronously instead of surfacing as a faulted task,
+		// matching the coordinator's other argument validation.
 		ArgumentNullException.ThrowIfNull(view);
-		ArgumentNullException.ThrowIfNull(options);
-
 		return _operations.RunAsync(() => _attacher.OpenWithViewAsync(view, () => _store.OpenAsync(filePath, options, cancellationToken)));
 	}
 

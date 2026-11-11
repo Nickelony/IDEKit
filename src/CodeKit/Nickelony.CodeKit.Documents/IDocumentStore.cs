@@ -15,10 +15,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="filePath">
 	/// The path to open; a <see langword="null"/>, blank, or unnormalizable path reports <see cref="DocumentOpenOutcome.InvalidPath"/>.
 	/// </param>
-	/// <param name="options">The encoding and new-file format defaults for the load.</param>
+	/// <param name="options">
+	/// The encoding and new-file format defaults for the load, or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
 	/// <returns>The open outcome with a snapshot for a successful or already-open document, or a failure outcome without a snapshot.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The path becomes
@@ -29,7 +30,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// a directory is rejected with <see cref="DocumentOpenOutcome.IsDirectory"/>, and a started call that observes the store's disposal
 	/// reports <see cref="DocumentOpenOutcome.Canceled"/>.
 	/// </remarks>
-	Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken = default);
+	Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions? options = null, CancellationToken cancellationToken = default);
 
 	/// <summary>Conditionally commits a tracked document's captured logical content and format to disk.</summary>
 	/// <param name="request">The commit request.</param>

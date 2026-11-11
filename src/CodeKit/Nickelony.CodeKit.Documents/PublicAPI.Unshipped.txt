@@ -445,7 +445,7 @@ Nickelony.CodeKit.Documents.DocumentStore.DisposeAsync() -> System.Threading.Tas
 Nickelony.CodeKit.Documents.DocumentStore.DocumentStore(Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem! fileSystem, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> void
 Nickelony.CodeKit.Documents.DocumentStore.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.DocumentStore.GetSnapshotsUnderDirectory(string? directoryPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
-Nickelony.CodeKit.Documents.DocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
+Nickelony.CodeKit.Documents.DocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.Options.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
 Nickelony.CodeKit.Documents.DocumentStore.Release(Nickelony.CodeKit.Documents.DocumentReleaseRequest! request) -> Nickelony.CodeKit.Documents.DocumentReleaseResult!
 Nickelony.CodeKit.Documents.DocumentStore.ReloadAsync(Nickelony.CodeKit.Documents.DocumentReloadRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentReloadResult!>!
@@ -461,6 +461,8 @@ Nickelony.CodeKit.Documents.DocumentStoreOptions.DocumentIdentity.get -> Nickelo
 Nickelony.CodeKit.Documents.DocumentStoreOptions.DocumentIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentStoreOptions.DocumentStoreOptions() -> void
 Nickelony.CodeKit.Documents.DocumentStoreOptions.Equals(Nickelony.CodeKit.Documents.DocumentStoreOptions? other) -> bool
+Nickelony.CodeKit.Documents.DocumentStoreOptions.OpenDefaults.get -> Nickelony.CodeKit.Documents.DocumentOpenOptions!
+Nickelony.CodeKit.Documents.DocumentStoreOptions.OpenDefaults.init -> void
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.<Clone>$() -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure!
 Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure.Code.get -> string!
@@ -592,7 +594,7 @@ Nickelony.CodeKit.Documents.IDocumentStore.CommitAsync(Nickelony.CodeKit.Documen
 Nickelony.CodeKit.Documents.IDocumentStore.DeleteAsync(Nickelony.CodeKit.Documents.DocumentDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDeleteResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.DeleteDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.Discard(Nickelony.CodeKit.Documents.DocumentDiscardRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
-Nickelony.CodeKit.Documents.IDocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
+Nickelony.CodeKit.Documents.IDocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.Release(Nickelony.CodeKit.Documents.DocumentReleaseRequest! request) -> Nickelony.CodeKit.Documents.DocumentReleaseResult!
 Nickelony.CodeKit.Documents.IDocumentStore.ReloadAsync(Nickelony.CodeKit.Documents.DocumentReloadRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentReloadResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.RenameAsync(Nickelony.CodeKit.Documents.DocumentRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentRenameResult!>!

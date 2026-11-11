@@ -83,36 +83,17 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenWithView_NullOptionsThrowSynchronously()
-	{
-		await using var fixture = new CoordinatorTestHost();
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			fixture.Coordinator.OpenWithViewAsync(
-				filePath: fixture.DocumentPath,
-				options: null!,
-				view: fixture.View,
-				cancellationToken: TestContext.CancellationToken
-			)
-		);
-	}
-
-	[TestMethod]
-	public async Task Open_NullOptionsOfAStoppedCoordinator_AreAnArgumentErrorBeforeTheStopIsChecked()
+	public async Task Open_NullViewOfAStoppedCoordinator_IsAnArgumentErrorBeforeTheStopIsChecked()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
 		await fixture.Coordinator.StopAsync();
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			fixture.Coordinator.OpenAsync(fixture.DocumentPath, null!, TestContext.CancellationToken)
-		);
-
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			fixture.Coordinator.OpenWithViewAsync(
 				filePath: fixture.DocumentPath,
-				options: null!,
-				view: fixture.View,
+				options: null,
+				view: null!,
 				cancellationToken: TestContext.CancellationToken
 			)
 		);
@@ -654,24 +635,28 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenAsync_MissingOptionsThrowInsteadOfProducingAnOpenFailedOutcome()
+	public async Task OpenAsync_WithoutOptions_UsesTheOpenDefaultsOfTheStore()
 	{
-		await using var fixture = new CoordinatorTestHost();
-
-		// The store contract treats missing options as an argument error; both open paths keep that
-		// contract instead of degrading the error into an outcome.
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			fixture.Coordinator.OpenAsync(fixture.DocumentPath, null!, TestContext.CancellationToken)
+		await using var fixture = new CoordinatorTestHost(
+			options: new DocumentStoreOptions { OpenDefaults = DocumentOpenOptions.Default with { CreateIfMissing = false } }
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			fixture.Coordinator.OpenWithViewAsync(
-				filePath: fixture.DocumentPath,
-				options: null!,
-				view: fixture.View,
-				cancellationToken: TestContext.CancellationToken
-			)
+		string missingPath = Path.Combine(fixture.DirectoryPath, "missing.txt");
+
+		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenAsync(
+			missingPath,
+			cancellationToken: TestContext.CancellationToken
 		);
+
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.OpenWithViewAsync(
+			filePath: missingPath,
+			options: null,
+			view: fixture.View,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, opened.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, attached.Outcome);
 	}
 
 	[TestMethod]
