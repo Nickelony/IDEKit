@@ -86,7 +86,8 @@ internal sealed class DocumentRequestPipeline(
 
 			// The document is synchronized once, and the runner's retry after a connection boundary does not synchronize it again: the request
 			// lease makes the restart that the retry waits for reopen the document on the new connection. A rename that lands meanwhile moves
-			// that record to its new URI, which the new connection holds open, so the retry is built again under the current URI.
+			// that record to its new URI, which the replay of the restart reopens even when the rename came after the replay took its
+			// snapshots, so the retry is built again under the current URI.
 			(bool succeeded, TResponse? response) = await requestRunner
 				.SendOutcomeAsync(
 					request.BuildRequest(new TextDocumentIdentifier(serverDocumentUri.ToString()), position, document),

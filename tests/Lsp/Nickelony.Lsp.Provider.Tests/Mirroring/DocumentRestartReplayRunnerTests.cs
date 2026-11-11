@@ -144,4 +144,36 @@ public sealed class DocumentRestartReplayRunnerTests
 		Assert.HasCount(2, fixture.Client.GetAttemptedNotificationMethodNames());
 		Assert.Contains("invalidated:b.lua", fixture.Signals, "A failed reopen invalidates the tracked server copy.");
 	}
+
+	[TestMethod]
+	public async Task ReopenTrackedDocumentsAsync_ForADocumentRenamedAfterTheCapture_ReopensItUnderItsNewUri()
+	{
+		using var fixture = new SynchronizerTestHost();
+
+		string oldPath = TestPaths.Script("a.lua");
+		string newPath = TestPaths.Script("b.lua");
+
+		fixture.Synchronizer.Open(oldPath, "local a = 1");
+
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+
+		// The host renames the document while the restart is in flight, after the capture named it by its old URI.
+		Assert.IsTrue(
+			await fixture.Renamer.RenameAsync(
+				oldDocumentUri: TestDocumentUris.Of(oldPath),
+				newDocumentUri: TestDocumentUris.Of(newPath),
+				content: "local a = 1",
+				cancellationToken: CancellationToken.None
+			)
+		);
+
+		Assert.IsNull(await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None));
+
+		Assert.AreEqual(2, CountSent(fixture.Client, "textDocument/didOpen"));
+		Assert.IsNotNull(fixture.Documents.GetOpenDocumentSnapshot(newPath));
+		Assert.IsFalse(fixture.Documents.IsTracked(oldPath));
+	}
 }

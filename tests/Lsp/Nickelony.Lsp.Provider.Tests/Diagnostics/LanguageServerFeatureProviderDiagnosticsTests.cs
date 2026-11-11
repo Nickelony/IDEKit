@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -347,7 +346,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 	}
 
 	[TestMethod]
-	public async Task RenameDocument_ForRecordsTheRestartReplayHasNotReopened_PullsNothingForTheRenamedPaths()
+	public async Task RenameDocument_ForRecordsTheRestartReplayHasNotReopened_LeavesThemOpenOnTheServerUnderTheRenamedPaths()
 	{
 		string[] sourcePaths = [s_filePath, s_relatedFilePath, Path.Combine(s_workspaceRoot, "Scripts", "third.test")];
 		string[] renamedPaths = [.. sourcePaths.Select(static path => Path.ChangeExtension(path, ".renamed"))];
@@ -356,18 +355,9 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		using var host = new LanguageServerFeatureProviderTestHost([s_workspaceRoot], client);
 
 		LanguageServerFeatureProvider provider = host.Provider;
-		var pulledUris = new ConcurrentQueue<string>();
 
-		client.SendRequestHandler = (method, parameters, _) =>
-		{
-			if (!string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal))
-				return Task.FromResult<object?>(null);
-
-			if (parameters is DocumentDiagnosticParams request)
-				pulledUris.Enqueue(request.TextDocument.Uri);
-
-			return Task.FromResult<object?>(CreateFullReport("r1"));
-		};
+		client.SendRequestHandler = static (method, _, _) =>
+			Task.FromResult<object?>(string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1") : null);
 
 		foreach (string sourcePath in sourcePaths)
 			provider.OpenDocument(TestDocumentUris.Of(sourcePath), Content);
@@ -409,13 +399,12 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 			await TestPolling.ForConditionAsync(() => renamedPaths.All(renamedPath => host.RenamedPaths.Contains(renamedPath)), s_waitTimeout)
 		);
 
-		// A renamed record the server never held sends no open, so a pull for its renamed path would ask the server about a
-		// document it does not know.
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		string[] renamedUris = [.. renamedPaths.Select(static path => new Uri(path).AbsoluteUri)];
-
-		Assert.AreSequenceEqual([], pulledUris.Where(uri => renamedUris.Contains(uri, StringComparer.Ordinal)).ToArray());
+		// The captured snapshots name the old paths, which no record has after its rename. Whether the replay reaches a record before or after its
+		// rename, the server ends up holding it once under the new path.
+		foreach (string movedPath in renamedPaths.Skip(1))
+			Assert.AreEqual(1, client.GetSentDocumentMethodCount("textDocument/didOpen", new Uri(movedPath).AbsoluteUri));
 	}
 
 	private static LanguageServerFeatureProvider CreateProvider(FakeLanguageServerClient client) => TestProviders.Create([s_workspaceRoot], client);

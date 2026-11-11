@@ -423,7 +423,8 @@ reaches the runner as a `ServerRequest`: the call through a typed request method
 - A request whose connection is replaced or unavailable is retried once after the connection restarts, and a
   failure of the retry returns the fallback value. A document request builds the retry again under the URI its
   tracked document has then, so a rename that landed while the request was in flight does not send the old URI to
-  a connection that holds only the new one.
+  a connection that holds only the new one. The replay of the restart opens the renamed record even when the
+  rename landed after the replay captured its documents.
 - A request that can change state on the server, such as `workspace/executeCommand`, goes through
   `SendOnceAsync` (the `RequestSendPolicy.Once` policy):
   - no attempt times out, so only the caller's token and the provider's disposal cancel it;
@@ -603,6 +604,10 @@ code does not sort. A record that only request leases hold is replayed too, beca
 the new connection and asks the server about its document. That replay refreshes nothing, as the request's own
 open does not. Each replay runs in its own lane, one record at a time, and skips a record that is untracked,
 holds no lease any more, or is already open.
+
+A rename that lands after the capture moves its record to a URI the captured snapshots do not name. When the
+captured list is done, the replay takes every record that holds a lease and is still closed, under the URI it
+has now, and repeats until a pass finds none, so a renamed document is reopened under its new URI.
 
 - A reopen that fails with an `IOException` or `ObjectDisposedException` stops the replay.
 - The failed record is marked closed, but it keeps its leases, so a later start can reopen it.

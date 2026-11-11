@@ -280,6 +280,18 @@ internal sealed class MirroredDocumentTracker
 			return _documents.MarkAllClosedForRestart();
 	}
 
+	/// <summary>Returns the snapshots of the documents that hold an open or a request lease and are not open on the server.</summary>
+	/// <returns>The snapshots under the URI each record has now, in the order of the comparer of the document identity.</returns>
+	/// <remarks>
+	/// After <see cref="PrepareForRestart"/> these are the documents the replay still owes the server. A document renamed after the capture
+	/// is among them under its new URI, which the captured snapshot does not name.
+	/// </remarks>
+	internal IReadOnlyList<MirroredDocumentSnapshot> GetDocumentsAwaitingReopen()
+	{
+		lock (_syncRoot)
+			return _documents.GetSnapshotsAwaitingReopen();
+	}
+
 	/// <summary>
 	/// Reopens one document captured by <see cref="PrepareForRestart"/> when it is still tracked, still holds an open or a request lease,
 	/// and is not open on the server again yet.

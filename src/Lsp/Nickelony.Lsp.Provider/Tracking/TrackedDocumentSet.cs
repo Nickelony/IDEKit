@@ -132,6 +132,27 @@ internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy
 		return documents;
 	}
 
+	/// <summary>Returns snapshots of the records that hold a lease and are not open on the server.</summary>
+	/// <returns>The snapshots in the order of the comparer of the document identity.</returns>
+	/// <remarks>
+	/// After a restart marked every record closed, these are the records the replay still owes the server, under the URI each has now.
+	/// </remarks>
+	internal IReadOnlyList<MirroredDocumentSnapshot> GetSnapshotsAwaitingReopen()
+	{
+		AssertLockHeld();
+
+		var documents = new List<MirroredDocumentSnapshot>();
+
+		foreach (TrackedDocumentState state in _documents.Values)
+		{
+			if (!state.IsOpen && !state.Leases.IsIdle)
+				documents.Add(state.CreateSnapshot());
+		}
+
+		documents.Sort((left, right) => _comparer.Compare(left.DocumentUri, right.DocumentUri));
+		return documents;
+	}
+
 	/// <summary>Evicts the oldest idle records until at most <paramref name="maxCount"/> idle records remain tracked.</summary>
 	/// <param name="maxCount">The maximum number of idle records to keep tracked.</param>
 	/// <returns>The snapshots of the evicted records that were open on the server; an evicted record that was already closed has none.</returns>
