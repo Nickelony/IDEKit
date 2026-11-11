@@ -128,8 +128,9 @@ Lsp:
 - [ ] **1.2 (CLIENT-27)** The typed per-feature request facade.
 - [ ] **1.3 (CLIENT-4, CLIENT-8)** Model the optional protocol members and the initialize payload extension
   seam.
-- [ ] **1.4 (ABS-2, ABS-3, ABS-5)** Formatting options extension; rename validation with `prepareRename` and a
-  rename preview (D6); capability flags for the features the snapshot lacks.
+- [x] **1.4 (ABS-2, ABS-3, ABS-5)** Formatting options extension; rename validation with `prepareRename` and a
+  rename preview (D6); capability flags for the features the snapshot lacks. Status: `6314b8a5` (ABS-2),
+  `39c1944d` (ABS-5), `3421d9c3` (ABS-3; the preview is a model, no UI).
 - [ ] **1.5 (LUA-2)** Structured startup-failure data instead of library-authored copy.
 
 CodeKit:
@@ -143,7 +144,9 @@ CodeKit:
   unset state of `InsertText` and `FilterText`. Status: `4a0dfb9c` (INTEL-5), `95687b4b` (INTEL-4), `a94a519e`
   (INTEL-3).
 - [ ] **1.11 (WS-29, WS-23, WS-11, WS-17)** The async view contract as the contract, not a sibling; the
-  view-issue reason; store-level document defaults; `IDocumentFileSystem.CreateDirectoryAsync`.
+  view-issue reason; store-level document defaults; `IDocumentFileSystem.CreateDirectoryAsync`. Status: WS-23
+  (`4b84a260`), WS-11 (`4343c306`) and WS-17 (`fcdcaa04`) are done; WS-29 is open, specified in its entry, and
+  runs in the main tree after 1.1.
 
 Toolkit:
 
@@ -164,7 +167,7 @@ Toolkit:
 - [ ] **2.4 (PROVIDER-62)** Retry a request under its document's path after a rename.
 - [ ] **2.5 (PROVIDER-59, PROVIDER-60)** Report and retry a missing watch root; default watcher factories.
   Status: `e6525ab3`; PROVIDER-60 is done, and PROVIDER-59 stays open for what a deleted root raises on Linux
-  and macOS.
+  and macOS. PROVIDER-64 (a watcher that reads the case rule of each volume) joins this item.
 - [x] **2.6 (PROC-1, PROC-6, PROC-7)** Descendant lifetime binding; split `WindowsJobObject`; the non-Windows
   child-process lifetime guard. Status: `e0df641c` (the `Nickelony.Toolkit.Subprocess.Windows` package),
   `95dc9a77` (the descendants end with the run), `a5aa9b91` (the POSIX watchdog guard; its tests need a Linux or
@@ -254,9 +257,11 @@ binding surface and a sample.
 
 ### Phase 6 - The application toolkit
 
-- [ ] **6.1 (SET-1)** The JSON settings store with a rejected-file rule.
+- [x] **6.1 (SET-1)** The JSON settings store with a rejected-file rule. Status: `c914a5cd` (the `Settings`,
+  `Settings.KeyBindings` and `Settings.QuickPick` packages).
 - [ ] **6.2 (MENU-1)** The command surface for menus and toolbars.
-- [ ] **6.3 (OPS-1, INST-1)** Progress of the operations a host runs; the single-instance guard.
+- [x] **6.3 (OPS-1, INST-1)** Progress of the operations a host runs; the single-instance guard. Status:
+  `19ebe4de` (`Nickelony.Toolkit.Operations`), `c6016e2b` (`SingleInstance` over the `UserPipes` package).
 - [ ] **6.4 (MSGBOX-1)** Bring the message box libraries into Toolkit.
 - [ ] **6.5 (SHELL-1, SHELL-2)** File association and executable icons, on every platform.
 - [x] **6.6 (GLOB-1, LOC-1)** The shared glob filter and file walk; the localization package that reports its
@@ -264,7 +269,8 @@ binding surface and a sample.
   localization packages).
 - [ ] **6.7 (KEYS-3, KEYS-4, KEYS-5, KEYS-10, KEYS-12, KEYS-22, KEYS-25, KEYS-30, KEYS-31, KEYS-33)** The key
   binding comforts: reload, helpers, WPF capture, conflict data, aliases, localized text, pending context,
-  no-op suppression, `TryCreate`, display-text parsing.
+  no-op suppression, `TryCreate`, display-text parsing. Status: `3a8fc0aa` (KEYS-3, KEYS-4, KEYS-10, KEYS-25,
+  KEYS-30, KEYS-31) and `2629d27f` (KEYS-5); KEYS-12, KEYS-22 and KEYS-33 are open.
 - [x] **6.8 (PROC-2, PROC-5, PROC-8)** Streamed output; per-run grace; standard input of a run. Status:
   `d5498e7a`; its stdin and streaming tests on Linux and macOS need a CI run.
 - [ ] **6.9** Phase gate and Opus review.
