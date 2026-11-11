@@ -579,6 +579,47 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task RenameAsync_WhenTwoRenamesAreAcknowledgedInReverseOrder_KeepsTheViewRegisteredAtTheNewestPath()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcknowledgeIdentity);
+
+		string firstPath = Path.Combine(fixture.DirectoryPath, "first.txt");
+		string secondPath = Path.Combine(fixture.DirectoryPath, "second.txt");
+
+		Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> first = fixture.Coordinator.RenameAsync(
+			new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, firstPath),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(AcknowledgeIdentity);
+
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(TestDocumentUris.Of(firstPath), out DocumentSnapshot? afterFirst));
+
+		Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> second = fixture.Coordinator.RenameAsync(
+			new DocumentRenameRequest(afterFirst.Identity, afterFirst.OnDiskStamp, secondPath),
+			TestContext.CancellationToken
+		);
+
+		await view.StartedAsync(AcknowledgeIdentity, count: 2);
+
+		// The acknowledgment of the newer rename finishes first, and the older one finishes after it.
+		view.Resume(AcknowledgeIdentity, newest: true);
+		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> secondResult = await second.WaitAsync(s_viewTimeout);
+
+		view.Resume(AcknowledgeIdentity);
+		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> firstResult = await first.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, secondResult.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, firstResult.ViewSynchronization.Outcome);
+		Assert.HasCount(1, fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(secondPath)));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(TestDocumentUris.Of(firstPath)));
+		Assert.IsEmpty(fixture.Coordinator.GetAttachedViews(snapshot.DocumentUri));
+		Assert.AreEqual(secondResult.StoreResult.Snapshot!.Version, view.Held?.Version);
+		Assert.AreEqual(TestDocumentUris.Of(secondPath).ToString(), fixture.Coordinator.AttachedDocuments.Single().DocumentUri.ToString());
+	}
+
+	[TestMethod]
 	public async Task CommitAsync_WhenTheViewRefreshesLater_ComposesTheReportAfterTheRefreshOnTheThreadOfTheViews()
 	{
 		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);

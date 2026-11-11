@@ -456,16 +456,25 @@ internal sealed class ViewTracker
 	/// <summary>Moves a view's registration to the identity of the snapshot it acknowledged and clears its unsynchronized state.</summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The snapshot the view acknowledged.</param>
+	/// <returns>
+	/// <see langword="true"/> when the registration moved; otherwise, <see langword="false"/>, when the view is not registered or the registration
+	/// already follows a newer snapshot of the same document.
+	/// </returns>
 	/// <remarks>
-	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh. The previous document URI is read
-	/// from the registration itself, so a stale caller-supplied id cannot leave the view in the vacated list or duplicate it in the new one.
+	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh. The previous document
+	/// URI is read from the registration itself, so a stale caller-supplied id cannot leave the view in the vacated list or duplicate
+	/// it in the new one. Two renames can overlap, and an acknowledgment of the older one can complete after the newer one, so an acknowledgment
+	/// of the same document at a lower version leaves the registration alone.
 	/// </remarks>
-	internal void UpdateIdentity(IDocumentView view, DocumentSnapshot snapshot)
+	internal bool UpdateIdentity(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		lock (_syncRoot)
 		{
 			if (!_registrations.TryGetValue(view, out ViewEntry? registration))
-				return;
+				return false;
+
+			if (registration.DocumentKey == snapshot.DocumentKey && snapshot.Version < registration.Version)
+				return false;
 
 			DocumentUri oldDocumentUri = registration.DocumentUri;
 			DocumentKey oldDocumentKey = registration.DocumentKey;
@@ -490,10 +499,12 @@ internal sealed class ViewTracker
 			}
 
 			if (string.Equals(oldDocumentUri.ToString(), snapshot.DocumentUri.ToString(), StringComparison.Ordinal))
-				return;
+				return true;
 
 			RemoveFromDocument(oldDocumentUri, view);
 			AddToDocument(snapshot.DocumentUri, view);
+
+			return true;
 		}
 	}
 

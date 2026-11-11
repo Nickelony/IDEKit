@@ -359,6 +359,31 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
+	public void UpdateIdentity_WithAnOlderSnapshotOfTheSameDocument_LeavesTheNewerRegistrationAlone()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		DocumentSnapshot opened = TestHost.Snapshot("old");
+
+		fixture.Register(view, opened);
+
+		Assert.IsTrue(fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("newest", version: 3, key: opened.DocumentKey)));
+		Assert.IsFalse(fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("older", version: 2, key: opened.DocumentKey)));
+
+		Assert.AreSame(TestDocumentUris.Of("newest"), fixture.Tracker.GetDocumentUri(view));
+		Assert.AreSequenceEqual([view], fixture.Tracker.GetPeers(TestDocumentUris.Of("newest"), sourceView: null));
+		Assert.IsEmpty(fixture.Tracker.GetPeers(TestDocumentUris.Of("older"), sourceView: null));
+	}
+
+	[TestMethod]
+	public void UpdateIdentity_ForAViewThatIsNotRegistered_ReportsThatNothingMoved()
+	{
+		var fixture = new TestHost();
+		Assert.IsFalse(fixture.Tracker.UpdateIdentity(new FakeDocumentView("a"), TestHost.Snapshot("doc", version: 2)));
+	}
+
+	[TestMethod]
 	public void IsBehind_AtTheCurrentLogicalVersion_ComparesThePersistedVersion_ButNeverCountsAnOlderLogicalVersion()
 	{
 		var fixture = new TestHost();

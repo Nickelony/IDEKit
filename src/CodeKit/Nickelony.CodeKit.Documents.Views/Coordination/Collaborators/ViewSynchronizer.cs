@@ -505,8 +505,9 @@ internal sealed class ViewSynchronizer
 			{
 				if (acknowledgment.Outcome == DocumentViewIdentityOutcome.Updated)
 				{
-					_views.UpdateIdentity(view, change.Snapshot);
-					FollowStore(section, view, acknowledged: change.Snapshot, failedViewIssues);
+					// An acknowledgment that finished after a newer one moved nothing, and the newer one follows the store.
+					if (_views.UpdateIdentity(view, change.Snapshot))
+						FollowStore(section, view, acknowledged: change.Snapshot, failedViewIssues);
 				}
 				else
 				{

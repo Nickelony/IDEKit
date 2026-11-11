@@ -231,7 +231,8 @@ internal sealed class GatedDocumentView(string viewId = "yielding") : IDocumentP
 	{
 		await PauseAsync(nameof(AcknowledgeIdentityAsync)).ConfigureAwait(false);
 
-		Adopt(change.Snapshot);
+		if (!IsOlder(change.Snapshot))
+			Adopt(change.Snapshot);
 
 		End(nameof(AcknowledgeIdentityAsync));
 		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
