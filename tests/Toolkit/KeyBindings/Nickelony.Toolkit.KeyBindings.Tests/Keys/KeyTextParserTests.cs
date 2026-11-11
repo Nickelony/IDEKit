@@ -275,11 +275,44 @@ public sealed class KeyTextParserTests
 	}
 
 	[TestMethod]
-	public void ARepeatedLabel_IsReadAsTheFirstKeyThatRendersIt()
+	public void ARepeatedKeyLabel_IsRefusedByNamingBothKeys_BecauseTheTextCouldNotReadBackAsEither()
 	{
 		KeyDisplayProfile profile = KeyDisplayProfile.Default with { NumPadPrefix = string.Empty };
 
-		Assert.IsTrue(profile.CreateParser().TryParseStroke("0", out KeyStroke stroke));
-		Assert.AreEqual(KeyCode.D0, stroke.Key);
+		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(profile.CreateParser);
+
+		StringAssert.Contains(exception.Message, "'0'");
+		StringAssert.Contains(exception.Message, nameof(KeyCode.D0));
+		StringAssert.Contains(exception.Message, nameof(KeyCode.NumPad0));
+	}
+
+	[TestMethod]
+	public void ALocalizedLabelThatTwoKeysShare_IsRefusedWithoutRegardToCase()
+	{
+		KeyDisplayProfile profile = KeyDisplayProfile.Windows with
+		{
+			KeyLabelOverride = key => key switch
+			{
+				KeyCode.PageUp => "Seite",
+				KeyCode.PageDown => "seite",
+				_ => null,
+			},
+		};
+
+		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(profile.CreateParser);
+
+		StringAssert.Contains(exception.Message, nameof(KeyCode.PageUp));
+		StringAssert.Contains(exception.Message, nameof(KeyCode.PageDown));
+	}
+
+	[TestMethod]
+	public void ARepeatedModifierLabel_IsRefusedByNamingBothModifiers()
+	{
+		KeyDisplayProfile profile = KeyDisplayProfile.Windows with { MetaLabel = "Ctrl" };
+
+		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(profile.CreateParser);
+
+		StringAssert.Contains(exception.Message, nameof(KeyModifiers.Control));
+		StringAssert.Contains(exception.Message, nameof(KeyModifiers.Meta));
 	}
 }

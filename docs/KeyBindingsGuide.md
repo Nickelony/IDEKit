@@ -71,6 +71,9 @@ parser.TryParseChord("⌘K ⌘S", out KeyChord chord);       // two strokes, tho
 - **The profile adds to the canonical grammar.** A parser over a profile reads the profile's labels and the canonical
   names, and a label of the profile wins where both spell the same text: the macOS `Delete` is the Backspace key
   there, while the canonical `Delete` is the Delete key.
+- **One text names one key.** `CreateParser` throws `InvalidOperationException` and names both keys when two keys
+  render the same text without regard to case, such as the keypad and the main-row zero over an empty keypad prefix,
+  and the same holds for two modifiers. The text could not read back as either, so the profile is the defect.
 - **A label may hold a space.** `Num 0`, `Page Up` and `Forward Delete` are single keys, so the parser tries each label
   that fits and keeps the reading that consumes the whole text. A key whose label is a separator, such as the comma of
   a platform profile, is read as a key where a stroke is expected.

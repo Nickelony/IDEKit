@@ -299,6 +299,9 @@ public sealed record KeyDisplayProfile
 
 	/// <summary>Creates the parser of the text this profile renders, together with the canonical names.</summary>
 	/// <returns>The parser; every stroke the profile renders reads back as the same stroke.</returns>
+	/// <exception cref="InvalidOperationException">
+	/// Two keys, or two modifiers, render the same text without regard to case, so the text could not read back as both.
+	/// </exception>
 	/// <remarks>
 	/// The parser reads the labels when it is created, so a profile whose labels follow a language needs a new parser after the language changes.
 	/// A label of the profile wins over a canonical name of another key, such as the macOS <c>Delete</c> for the Backspace key.
@@ -307,24 +310,29 @@ public sealed record KeyDisplayProfile
 	{
 		var formatter = new DesktopKeyDisplayTextFormatter(this);
 
-		var modifierLabels = new List<KeyValuePair<string, KeyModifiers>>();
+		var modifierLabels = new Dictionary<string, KeyModifiers>(StringComparer.OrdinalIgnoreCase);
 
 		foreach (KeyModifiers modifier in KeyModifierRules.CanonicalOrder)
 		{
-			if (GetModifierLabel(modifier) is { Length: > 0 } label)
-				modifierLabels.Add(new KeyValuePair<string, KeyModifiers>(label, modifier));
+			if (GetModifierLabel(modifier) is { Length: > 0 } label && !modifierLabels.TryAdd(label, modifier))
+				throw CreateRepeatedLabelException(label, modifierLabels[label], modifier);
 		}
 
-		// Two keys that render the same text keep the first, so one text never reads as two keys.
 		var keyLabels = new Dictionary<string, KeyCode>(StringComparer.OrdinalIgnoreCase);
 
 		foreach (KeyCode key in Enum.GetValues<KeyCode>())
 		{
-			if (formatter.GetDisplayText(new KeyStroke(key, KeyModifiers.None)) is { Length: > 0 } label)
-				keyLabels.TryAdd(label, key);
+			if (formatter.GetDisplayText(new KeyStroke(key, KeyModifiers.None)) is { Length: > 0 } label && !keyLabels.TryAdd(label, key) && keyLabels[label] != key)
+				throw CreateRepeatedLabelException(label, keyLabels[label], key);
 		}
 
 		return KeyTextParser.Canonical.WithLabels(modifierLabels, keyLabels, ModifierSeparator, StrokeSeparator);
+	}
+
+	private static InvalidOperationException CreateRepeatedLabelException<T>(string label, T first, T second)
+		where T : struct, Enum
+	{
+		return new($"The profile renders the text '{label}' for both {first} and {second}, so a parser could not read it back as either.");
 	}
 
 	/// <summary>Determines whether two profiles describe the same platform.</summary>
