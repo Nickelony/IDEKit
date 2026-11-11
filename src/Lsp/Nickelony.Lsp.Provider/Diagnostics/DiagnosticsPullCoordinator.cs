@@ -16,6 +16,11 @@ namespace Nickelony.Lsp.Provider;
 /// Each document keeps the last result id its report carried, so the next pull can answer an unchanged document without resending its diagnostics.
 /// The coordinator drops a document's id when its server copy goes away.
 /// </para>
+/// <para>
+/// A server that registers several pull sources is pulled once per identifier, all at once, and each report is applied as it arrives, so the quick
+/// source shows before the slow one. A document keeps the result id and the last full report of each source, and the diagnostics it shows
+/// are the reports of all its sources together.
+/// </para>
 /// </remarks>
 internal sealed class DiagnosticsPullCoordinator
 {
@@ -29,9 +34,9 @@ internal sealed class DiagnosticsPullCoordinator
 	// them all.
 	private readonly PerDocumentRequestCoordinator _requests;
 
-	// The last resultId each document's pull report carried, threaded back as previousResultId so a pull-only server
+	// The last resultId and full report of each source of each document, threaded back as previousResultId so a pull-only server
 	// can answer with an unchanged report. A missing entry sends the next pull without a previousResultId, so the server answers with a full report.
-	private readonly ConcurrentDictionary<DocumentUri, string> _resultIds;
+	private readonly ConcurrentDictionary<DocumentUri, DocumentPullState> _sources;
 
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
 	/// <param name="requestRunner">The runner that sends each pull request under the timeout and restart policy.</param>
@@ -54,7 +59,7 @@ internal sealed class DiagnosticsPullCoordinator
 		_scheduler = scheduler;
 		_mapAndStore = mapAndStore;
 		_raiseUpdated = raiseUpdated;
-		_resultIds = new ConcurrentDictionary<DocumentUri, string>(context.Options.DocumentIdentity.Comparer);
+		_sources = new ConcurrentDictionary<DocumentUri, DocumentPullState>(context.Options.DocumentIdentity.Comparer);
 
 		_requests = new PerDocumentRequestCoordinator(
 			documents: context.Documents,
@@ -100,14 +105,14 @@ internal sealed class DiagnosticsPullCoordinator
 	/// </remarks>
 	internal void Cancel(DocumentUri documentUri)
 	{
-		_resultIds.TryRemove(documentUri, out _);
+		_sources.TryRemove(documentUri, out _);
 		_requests.Cancel(documentUri);
 	}
 
 	/// <summary>Cancels every in-flight pull and drops every threaded result id.</summary>
 	internal void CancelAll()
 	{
-		_resultIds.Clear();
+		_sources.Clear();
 		_requests.CancelAll();
 	}
 
@@ -125,7 +130,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <remarks>
 	/// A failed round trip keeps the cached diagnostics: the last known report is a better fallback than clearing
 	/// the document until the next successful pull. An unchanged report also keeps the cache, because the server reports that nothing changed
-	/// since the request's <c>previousResultId</c>.
+	/// since the request's <c>previousResultId</c>. The pull is complete only when every source answered; one that did not is pulled again.
 	/// </remarks>
 	private async Task PullAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
@@ -138,17 +143,20 @@ internal sealed class DiagnosticsPullCoordinator
 
 				async effectiveToken =>
 				{
-					DocumentDiagnosticReportPayload? report = await SendRequestAsync(document, effectiveToken).ConfigureAwait(false);
+					IReadOnlyList<string?> identifiers = _context.Client?.NegotiatedCapabilities.DiagnosticIdentifiers is { Count: > 0 } stated ? stated : [null];
+					List<Task<bool>> pulls = [.. identifiers.Select(identifier => PullSourceAsync(document, identifier, effectiveToken))];
 
-					if (_context.Disposal.IsDisposed || effectiveToken.IsCancellationRequested)
-						return true;
+					bool complete = true;
 
-					// A rejected or timed-out pull answers the fallback null, so the coordinator pulls again while the document keeps its version.
-					if (report is null)
-						return false;
+					// Each source applies its own report, so the first answer shows without waiting for the slowest source.
+					while (pulls.Count > 0)
+					{
+						Task<bool> finished = await Task.WhenAny(pulls).ConfigureAwait(false);
+						pulls.Remove(finished);
+						complete &= await finished.ConfigureAwait(false);
+					}
 
-					ApplyReport(document, report);
-					return true;
+					return complete;
 				},
 
 				cancellationToken
@@ -156,12 +164,43 @@ internal sealed class DiagnosticsPullCoordinator
 			.ConfigureAwait(false);
 	}
 
-	private Task<DocumentDiagnosticReportPayload?> SendRequestAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
+	/// <summary>Pulls one diagnostic source of a document and applies its report.</summary>
+	/// <param name="document">The tracked document snapshot to pull for.</param>
+	/// <param name="identifier">The identifier of the source, or <see langword="null"/> for the source that states none.</param>
+	/// <param name="cancellationToken">A token that can cancel the pull.</param>
+	/// <returns>
+	/// <see langword="false"/> when the request was rejected or timed out and the coordinator should pull again; otherwise, <see langword="true"/>.
+	/// </returns>
+	private async Task<bool> PullSourceAsync(MirroredDocumentSnapshot document, string? identifier, CancellationToken cancellationToken)
+	{
+		DocumentDiagnosticReportPayload? report = await SendRequestAsync(document, identifier, cancellationToken).ConfigureAwait(false);
+
+		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested)
+			return true;
+
+		// A rejected or timed-out pull answers the fallback null, so the coordinator pulls again while the document keeps its version.
+		if (report is null)
+			return false;
+
+		ApplyReport(document, identifier, report);
+		return true;
+	}
+
+	private Task<DocumentDiagnosticReportPayload?> SendRequestAsync(
+		MirroredDocumentSnapshot document,
+		string? identifier,
+		CancellationToken cancellationToken
+	)
 	{
 		return _requestRunner.SendAsync(
 			ServerRequest.Create(
 				LspMethodNames.DocumentDiagnostic,
-				new DocumentDiagnosticParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), GetResultId(document.DocumentUri)),
+
+				new DocumentDiagnosticParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), GetResultId(document.DocumentUri, identifier))
+				{
+					Identifier = identifier,
+				},
+
 				LanguageServerClientExtensions.RequestDocumentDiagnosticsAsync
 			),
 
@@ -177,9 +216,9 @@ internal sealed class DiagnosticsPullCoordinator
 	/// is fenced out by the same version check the push path relies on. Related reports name documents the server resolved on this request's behalf;
 	/// each is applied when it maps to a tracked document.
 	/// </remarks>
-	private void ApplyReport(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report)
+	private void ApplyReport(MirroredDocumentSnapshot document, string? identifier, DocumentDiagnosticReportPayload report)
 	{
-		ApplyReportCore(document, report);
+		ApplyReportCore(document, report, identifier);
 
 		if (report.RelatedDocuments is not { Count: > 0 } relatedDocuments)
 			return;
@@ -195,14 +234,15 @@ internal sealed class DiagnosticsPullCoordinator
 			if (_context.Documents.GetDocumentSnapshot(relatedDocumentUri) is not { } relatedDocument)
 				continue;
 
-			ApplyReportCore(relatedDocument, related.Value);
+			ApplyReportCore(relatedDocument, related.Value, identifier);
 		}
 	}
 
 	/// <summary>Applies one report to its own document without following the related documents.</summary>
 	/// <param name="document">The tracked document snapshot the report was requested for.</param>
 	/// <param name="report">The report the server returned.</param>
-	internal void ApplyReportCore(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report)
+	/// <param name="identifier">The identifier of the source the report answers, or <see langword="null"/> for the source that states none.</param>
+	internal void ApplyReportCore(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report, string? identifier = null)
 	{
 		// An unchanged report means the request's previousResultId still describes the document: the cache is
 		// already correct, and only the reported id needs to be threaded forward. The id is stored only while the
@@ -212,7 +252,7 @@ internal sealed class DiagnosticsPullCoordinator
 		if (report.IsUnchanged)
 		{
 			if (IsCurrentDocumentSnapshot(document))
-				StoreResultId(document.DocumentUri, report.ResultId);
+				GetSources(document.DocumentUri).StoreResultId(identifier, report.ResultId);
 
 			return;
 		}
@@ -229,15 +269,26 @@ internal sealed class DiagnosticsPullCoordinator
 			return;
 		}
 
-		var parameters = new PublishDiagnosticsParams(document.DocumentUri.ToString(), document.Version, report.Items);
+		// The sources of a document apply one at a time, so each stored payload holds every source's last report.
+		DocumentPullState sources = GetSources(document.DocumentUri);
+		IReadOnlyList<Diagnostic>? diagnostics;
+		long applied;
 
-		IReadOnlyList<Diagnostic>? diagnostics = _mapAndStore(parameters, document);
+		lock (sources.Gate)
+		{
+			var parameters = new PublishDiagnosticsParams(document.DocumentUri.ToString(), document.Version, sources.Merge(identifier, report.Items));
 
-		if (_context.Disposal.IsDisposed || diagnostics is null)
-			return;
+			diagnostics = _mapAndStore(parameters, document);
 
-		StoreResultId(document.DocumentUri, report.ResultId);
-		_raiseUpdated(document.HostDocumentUri, diagnostics);
+			if (_context.Disposal.IsDisposed || diagnostics is null)
+				return;
+
+			applied = sources.Commit(identifier, report.ResultId, report.Items);
+		}
+
+		// A newer report of another source already carries this one, so a stale raise would only show older diagnostics.
+		if (sources.IsLatest(applied))
+			_raiseUpdated(document.HostDocumentUri, diagnostics);
 	}
 
 	/// <summary>Determines whether a request-time document snapshot still matches the tracked document.</summary>
@@ -249,15 +300,131 @@ internal sealed class DiagnosticsPullCoordinator
 	private bool IsCurrentDocumentSnapshot(MirroredDocumentSnapshot document) =>
 		_context.Documents.GetDocumentSnapshot(document.DocumentUri) is { } current && current.Version == document.Version;
 
-	private string? GetResultId(DocumentUri documentUri) => _resultIds.TryGetValue(documentUri, out string? resultId) ? resultId : null;
+	private DocumentPullState GetSources(DocumentUri documentUri) => _sources.GetOrAdd(documentUri, static _ => new DocumentPullState());
 
-	private void StoreResultId(DocumentUri documentUri, string? resultId)
+	private string? GetResultId(DocumentUri documentUri, string? identifier) =>
+		_sources.TryGetValue(documentUri, out DocumentPullState? sources) ? sources.GetResultId(identifier) : null;
+
+	/// <summary>The result id and last full report of each diagnostic source of one document.</summary>
+	/// <remarks>
+	/// A source is keyed by its identifier, and the source that states none shares the empty identifier. The sources keep the order
+	/// in which they first reported, so the merged diagnostics list them in a stable order.
+	/// </remarks>
+	private sealed class DocumentPullState
 	{
-		// An absent resultId leaves the last threaded id in place: without a replacement the next request
-		// must still advertise the last id the server acknowledged, not silently drop to a full report.
-		if (string.IsNullOrEmpty(resultId))
-			return;
+		private readonly List<SourceState> _states = [];
+		private long _applied;
 
-		_resultIds[documentUri] = resultId;
+		/// <summary>The lock that makes the merge, the store and the commit of one report a single step.</summary>
+		internal object Gate { get; } = new();
+
+		/// <summary>Reads the result id a source's last report carried.</summary>
+		/// <param name="identifier">The identifier of the source.</param>
+		/// <returns>The id, or <see langword="null"/> when the source has not reported.</returns>
+		internal string? GetResultId(string? identifier)
+		{
+			lock (Gate)
+				return Find(identifier)?.ResultId;
+		}
+
+		/// <summary>Threads the result id of an unchanged report.</summary>
+		/// <param name="identifier">The identifier of the source.</param>
+		/// <param name="resultId">The id the report carried.</param>
+		/// <remarks>
+		/// An absent id leaves the last threaded id in place: without a replacement the next request must still advertise the last id
+		/// the server acknowledged, not silently drop to a full report.
+		/// </remarks>
+		internal void StoreResultId(string? identifier, string? resultId)
+		{
+			if (string.IsNullOrEmpty(resultId))
+				return;
+
+			lock (Gate)
+				GetOrAdd(identifier).ResultId = resultId;
+		}
+
+		/// <summary>Builds the diagnostics of all sources as they would be after a source's report replaced its earlier one.</summary>
+		/// <param name="identifier">The identifier of the reporting source.</param>
+		/// <param name="items">The diagnostics of its report.</param>
+		/// <returns>
+		/// The report's own diagnostics when no other source has reported, so a server with a single source sees
+		/// its payload unchanged; otherwise, the diagnostics of every source in order.
+		/// </returns>
+		internal IReadOnlyList<DiagnosticPayload>? Merge(string? identifier, IReadOnlyList<DiagnosticPayload>? items)
+		{
+			lock (Gate)
+			{
+				if (_states.All(state => Key(identifier) == state.Key))
+					return items;
+
+				var merged = new List<DiagnosticPayload>();
+				bool placed = false;
+
+				foreach (SourceState state in _states)
+				{
+					IReadOnlyList<DiagnosticPayload>? stateItems = state.Key == Key(identifier) ? items : state.Items;
+					placed |= state.Key == Key(identifier);
+
+					if (stateItems is not null)
+						merged.AddRange(stateItems);
+				}
+
+				if (!placed && items is not null)
+					merged.AddRange(items);
+
+				return merged;
+			}
+		}
+
+		/// <summary>Records the report a source's accepted payload came from.</summary>
+		/// <param name="identifier">The identifier of the reporting source.</param>
+		/// <param name="resultId">The id the report carried.</param>
+		/// <param name="items">The diagnostics of the report.</param>
+		/// <returns>A sequence number that <see cref="IsLatest"/> compares with the newest commit.</returns>
+		internal long Commit(string? identifier, string? resultId, IReadOnlyList<DiagnosticPayload>? items)
+		{
+			lock (Gate)
+			{
+				SourceState state = GetOrAdd(identifier);
+				state.Items = items;
+
+				if (!string.IsNullOrEmpty(resultId))
+					state.ResultId = resultId;
+
+				return ++_applied;
+			}
+		}
+
+		internal bool IsLatest(long applied)
+		{
+			lock (Gate)
+				return applied == _applied;
+		}
+
+		private static string Key(string? identifier) => identifier ?? string.Empty;
+
+		private SourceState? Find(string? identifier) => _states.Find(state => state.Key == Key(identifier));
+
+		private SourceState GetOrAdd(string? identifier)
+		{
+			SourceState? state = Find(identifier);
+
+			if (state is null)
+			{
+				state = new SourceState(Key(identifier));
+				_states.Add(state);
+			}
+
+			return state;
+		}
+	}
+
+	private sealed class SourceState(string key)
+	{
+		internal string Key { get; } = key;
+
+		internal string? ResultId { get; set; }
+
+		internal IReadOnlyList<DiagnosticPayload>? Items { get; set; }
 	}
 }

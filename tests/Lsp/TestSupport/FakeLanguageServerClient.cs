@@ -198,6 +198,12 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsPullDiagnostics { get; set; }
 
+	/// <summary>The diagnostic sources <see cref="NegotiatedCapabilities"/> reports; empty reports none, as a server with one unnamed source does.</summary>
+	public IReadOnlyList<string?> DiagnosticIdentifiers { get; set; } = [];
+
+	/// <summary>The file watchers <see cref="NegotiatedCapabilities"/> reports as registered by the server.</summary>
+	public IReadOnlyList<FileSystemWatcherPayload> FileWatchers { get; set; } = [];
+
 	/// <inheritdoc/>
 	public NegotiatedServerCapabilities NegotiatedCapabilities =>
 		new()
@@ -225,6 +231,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsFoldingRanges = SupportsFoldingRanges,
 			SupportsSemanticTokensFull = SupportsSemanticTokensFull,
 			SupportsPullDiagnostics = SupportsPullDiagnostics,
+			DiagnosticIdentifiers = DiagnosticIdentifiers,
+			FileWatchers = FileWatchers,
 		};
 
 	/// <inheritdoc/>

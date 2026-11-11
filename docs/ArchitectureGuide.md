@@ -391,8 +391,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
   `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`), with the `.gitignore` reader
   (`GitIgnoreFilter`) and the contract over the files it reads (`IFileTreeFileSystem`). The quick-open file list walks
-  with it, and a host that scans a folder for another job takes the package alone. The contract lives in this leaf and
-  not in `Nickelony.CodeKit.Documents`, because a `Toolkit` package never references a `CodeKit` one, so a host with a
+  with it, the language-server provider matches the watchers a server registers against it, and a host that scans a
+  folder for another job takes the package alone. The contract lives in this leaf and not in
+  `Nickelony.CodeKit.Documents`, because a `Toolkit` package never references a `CodeKit` one, so a host with a
   virtual file system implements it beside `IDocumentFileSystem`.
 - The search and the replacement of text in the files below a folder are in `Nickelony.Toolkit.FileSearch`
   (`FileSearchOperations`), which walks with `FileEnumeration` and decodes with `TextFiles`. It names

@@ -534,6 +534,16 @@ still names the older text after the host moved on.
 A synchronization that a request makes states no host version. When the host's own update for the same text
 follows, the tracker restates the version for the version the request created, without advancing it.
 
+## Pull diagnostics sources
+
+`DiagnosticsPullCoordinator` pulls once per entry of `NegotiatedCapabilities.DiagnosticIdentifiers`, all at once, and
+applies each report when it arrives, so the quick source of a document shows before the slow project-wide one. A
+document keeps the result id and the last full report of every source. A full report of one source replaces that
+source's earlier report, and the payload that reaches the diagnostics cache holds the reports of all the sources in the
+order they first reported, so one source never erases another. An unchanged report keeps the report it refers to. A
+server with a single source gets its payload unchanged. The sources of a document apply one at a time, and a report that
+a newer report of another source already covers does not raise the update event.
+
 ## Diagnostics version fence
 
 A diagnostics payload reaches the cache through one path for push and pull delivery, and each stage after the
@@ -635,6 +645,14 @@ provider adds the part that talks to the server:
   `ProtocolFileChangeConversion` maps each `FileChangeKind` to the protocol's `FileChangeType`.
 - `WorkspaceWatchingFactory` creates the default watcher and snapshot tracker of a root with the file case rule
   of the provider's document identity, unless a replacement factory was given.
+- `RegisteredFileWatcherFilter` narrows what the sender forwards once the server has registered watchers. It matches
+  the shared `PathGlobFilter` of `Nickelony.Toolkit.FileEnumeration` after expanding the `{a,b}` alternatives of a
+  pattern, and a pattern with a `[` range accepts every path of its kinds, because forwarding an unrequested change costs
+  less than dropping a requested one. The watchers still come from the profile's `FileWatchSpecification` list, so a
+  registered glob selects among the files the provider already watches and widens nothing. The sender reads the watchers
+  from the client snapshot on every send, so a replay after a restart meets the registrations of the new connection, and
+  a change sent before the server registered anything went out unfiltered. A configuration path still pushes the settings
+  whether or not a watcher lists it.
 
 `WorkspaceChangeForwarder` decides what happens to a change set that cannot be delivered right now, for every
 root:

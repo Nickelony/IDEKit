@@ -39,6 +39,7 @@ foreach (string file in FileTreeWalker.List(root, root, filter, fileSystem, gitI
 
 - **Names and paths.** A glob without a slash matches the name of an entry at any depth. A glob with a slash before its last name, or at its start, is anchored at the root and matches segment by segment, and its `**` segment spans folders.
 - **Folders.** A folder that matches is skipped with everything below it, and `ExcludesPath` tests each folder of a path.
+- **Selecting.** `Matches` reads the same globs as a selection: it tells whether one path is chosen by a glob itself, without looking at the folders above it.
 - **Case.** The `LocalPathComparisonPolicy` decides whether casing matters, and the walk uses the same policy to place an entry below the root.
 - **Links.** The walk includes hidden files and skips every entry that carries the reparse-point attribute, such as a symbolic link or a junction.
 - **The `.gitignore` files.** `GitIgnoreFilter` follows the pattern format of Git: anchoring, `**`, a trailing slash for folders, `!` to include again, and a deeper file overriding a shallower one. It caches what it read, so create one for each walk.

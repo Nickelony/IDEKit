@@ -82,6 +82,20 @@ public sealed class PathGlobFilter
 		return false;
 	}
 
+	/// <summary>Tells whether a glob selects the entry a path names, without looking at the folders above it.</summary>
+	/// <param name="relativePath">The path of the entry below the root, written with slashes.</param>
+	/// <remarks>
+	/// A caller that uses the globs to select entries, not to leave them out, reads this as the inclusion test: a glob without a slash selects
+	/// the entry by its last name, and the other globs select it by the whole path.
+	/// </remarks>
+	public bool Matches(string relativePath)
+	{
+		ArgumentNullException.ThrowIfNull(relativePath);
+
+		int separator = relativePath.LastIndexOf('/');
+		return Excludes(separator < 0 ? relativePath : relativePath[(separator + 1)..], relativePath);
+	}
+
 	/// <summary>Tells whether a path is excluded itself or lies below an excluded folder.</summary>
 	/// <param name="relativePath">The path below the root, written with slashes.</param>
 	public bool ExcludesPath(string relativePath)

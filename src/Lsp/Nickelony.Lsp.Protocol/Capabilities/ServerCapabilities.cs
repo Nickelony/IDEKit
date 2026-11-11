@@ -55,7 +55,7 @@ public sealed record ServerCapabilities
 	/// Only the presence is modeled; the object's inner fields are not.
 	/// </remarks>
 	[JsonPropertyName("diagnosticProvider")]
-	public SupportedCapability? DiagnosticProvider { get; init; }
+	public DiagnosticProviderCapability? DiagnosticProvider { get; init; }
 
 	/// <summary>The position encoding the server selected for this session, when it advertised one.</summary>
 	[JsonPropertyName("positionEncoding")]

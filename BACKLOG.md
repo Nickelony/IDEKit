@@ -86,22 +86,21 @@ Done when 20 parallel runs of the solution tests show none of the four, and then
 
 ## Nickelony.Lsp.Client
 
-### CLIENT-1 - Dynamic registration
+### CLIENT-1 - Watch the globs a server registers
 **P3 · feature**
 
-The client ignores `client/registerCapability` and `client/unregisterCapability`, so a server that registers a capability
-dynamically gets nothing from the client. The `ShowDocument` and `TelemetryEvent` hooks exist; what remains is an init-only
-option to honor dynamic registration. Without the option the `initialize` payload keeps `dynamicRegistration` false, because
-`docs/ClientGuide.md` states today's answer.
+A server that registers file watchers narrows what the provider forwards, but the provider still watches only the
+files its profile's `FileWatchSpecification` list names, so a registered glob that selects other files, such as a
+server-specific configuration file, finds no event to forward. The rest of dynamic registration is in place:
+`HonorDynamicRegistration` merges the registrations into `NegotiatedCapabilities`, the sender filters by the
+registered watchers, and a pull is sent per diagnostic source.
 
-Dynamic registration also opens two server features. A server that registers file watchers gets its globs
-honored, and a change heard before the registration arrives is replayed once it does, as Passenger's
-`WatchedFiles` does up to 100,000 changes. A server that registers several pull-diagnostic sources can be
-pulled per `identifier`, which `DocumentDiagnosticParams` lacks, so a document's own diagnostics show before
-the slower project-wide ones (Passenger's `RoslynSession` does this for Roslyn).
+Widening the watching means a watch supervisor for the specifications derived from the registered globs, started and
+disposed as the registrations change, with its changes routed through the same owner lookup as the profile's, and a
+snapshot of its own so a rescan after an outage covers those files too.
 
-Done when a registered capability reaches `NegotiatedCapabilities`, a registered file watcher filters the changes the provider
-forwards, and a registered pull-diagnostic source is pulled by its `identifier`, covered by client and provider tests.
+Done when a glob registered for a file the profile does not watch forwards that file's changes, and the supervisor
+goes away when the registration does, covered by a provider test.
 
 ### CLIENT-2 - Workspace folder mutation
 **P2 · feature**

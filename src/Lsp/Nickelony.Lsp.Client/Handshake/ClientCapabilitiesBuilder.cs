@@ -11,9 +11,9 @@ namespace Nickelony.Lsp.Client;
 /// The payload is serialized with the lower-camel naming policy of the protocol, so a host DTO with PascalCase members does not ship mixed casing.
 /// </para>
 /// <para>
-/// This client does not service dynamic capability registration requests (the RPC target logs
-/// and ignores <c>client/registerCapability</c> and <c>client/unregisterCapability</c>), so the payload forces the flag off wherever it is present
-/// under <c>workspace</c> and <c>textDocument</c> rather than tracking a fixed capability list.
+/// The payload forces <c>dynamicRegistration</c> off wherever it is present under <c>workspace</c> and <c>textDocument</c> rather than tracking
+/// a fixed capability list, because the RPC target answers a registration without acting on it. A client that honors dynamic registration turns
+/// the flag on again for the capabilities in <see cref="HonoredDynamicCapability.All"/>, so a server registers only what the client merges.
 /// </para>
 /// </remarks>
 internal static class ClientCapabilitiesBuilder
@@ -24,8 +24,9 @@ internal static class ClientCapabilitiesBuilder
 	/// <param name="clientCapabilities">The host's capabilities, or <see langword="null"/> for none.</param>
 	/// <param name="hooks">The host hooks, whose presence decides the work-done progress and applyEdit capabilities.</param>
 	/// <param name="logger">The logger that receives the warning for a payload that is not a JSON object.</param>
+	/// <param name="honorDynamicRegistration">Whether the client merges the registrations of the capabilities it honors.</param>
 	/// <returns>The normalized capabilities, or an empty object when the payload does not serialize to a JSON object.</returns>
-	internal static JsonObject Build(object? clientCapabilities, LanguageServerClientHooks hooks, ILogger logger)
+	internal static JsonObject Build(object? clientCapabilities, LanguageServerClientHooks hooks, ILogger logger, bool honorDynamicRegistration = false)
 	{
 		JsonObject capabilitiesObject;
 
@@ -49,6 +50,9 @@ internal static class ClientCapabilitiesBuilder
 		EnforceDynamicRegistrationFalse(capabilitiesObject, "workspace");
 		EnforceDynamicRegistrationFalse(capabilitiesObject, "textDocument");
 
+		if (honorDynamicRegistration)
+			AdvertiseHonoredDynamicRegistration(capabilitiesObject);
+
 		SetHookCapability(
 			rootObject: capabilitiesObject,
 			parentPropertyName: "window",
@@ -68,6 +72,44 @@ internal static class ClientCapabilitiesBuilder
 		EnforceSemanticTokenSupportFalse(capabilitiesObject);
 
 		return capabilitiesObject;
+	}
+
+	/// <summary>Turns <c>dynamicRegistration</c> on for each capability the client honors.</summary>
+	/// <param name="rootObject">The root capabilities object.</param>
+	/// <remarks>
+	/// A capability the host's payload declares keeps its other members, and one it leaves out stays out, because the host
+	/// decides what the provider consumes. The file watchers are the exception: the client filters the changes itself, so it declares the capability
+	/// together with <c>relativePatternSupport</c>, which its glob matching implements.
+	/// </remarks>
+	private static void AdvertiseHonoredDynamicRegistration(JsonObject rootObject)
+	{
+		foreach (HonoredDynamicCapability honored in HonoredDynamicCapability.All)
+		{
+			bool declaresWatchers = honored.Method == LspMethodNames.DidChangeWatchedFiles;
+
+			if (!TryGetJsonObjectProperty(rootObject, honored.ClientGroup, out JsonObject? groupObject))
+			{
+				if (!declaresWatchers)
+					continue;
+
+				groupObject = [];
+				rootObject[honored.ClientGroup] = groupObject;
+			}
+
+			if (!TryGetJsonObjectProperty(groupObject, honored.ClientCapability, out JsonObject? capabilityObject))
+			{
+				if (!declaresWatchers)
+					continue;
+
+				capabilityObject = [];
+				groupObject[honored.ClientCapability] = capabilityObject;
+			}
+
+			capabilityObject[DynamicRegistrationPropertyName] = true;
+
+			if (declaresWatchers)
+				capabilityObject["relativePatternSupport"] = true;
+		}
 	}
 
 	/// <summary>Sets <c>window.showDocument.support</c> to whether the host set the show-document hook.</summary>

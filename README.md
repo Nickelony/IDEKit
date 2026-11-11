@@ -396,7 +396,7 @@ Lsp packages:
   Lsp.Protocol                          -> Logging (no editor dependency)
   Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures
   Lsp.Client                            -> Lsp.Protocol, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.Subprocess, StreamJsonRpc, Logging (no editor dependency)
-  Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, Toolkit.FileEnumeration, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   Lsp.Lua                               -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching, Toolkit.LocalPaths
   Lsp.Roslyn                            -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching, Toolkit.LocalPaths
 ```

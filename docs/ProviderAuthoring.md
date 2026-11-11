@@ -589,5 +589,6 @@ The client makes fixed choices a candidate language server must fit:
   pull loop when the server advertises `diagnosticProvider`
   (`NegotiatedCapabilities.SupportsPullDiagnostics`). Both delivery models feed the same diagnostic mapping
   and `DiagnosticsUpdated` event.
-- Dynamic registration and the fixed multi-root set are covered in the
+- Dynamic registration is opt-in through `LanguageServerFeatureProviderOptions.HonorDynamicRegistration`
+  ([client guide](ClientGuide.md#dynamic-registration)), and the fixed multi-root set is covered in the
   [client limitations](ClientGuide.md#limitations).

@@ -148,6 +148,23 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports pull diagnostics (<c>textDocument/diagnostic</c>).</summary>
 	public bool SupportsPullDiagnostics { get; init; }
 
+	/// <summary>The diagnostic sources a pull request asks for, by identifier, in the order the server stated or registered them.</summary>
+	/// <remarks>
+	/// A <see langword="null"/> entry names the source that states no identifier, which a request asks for by sending no identifier.
+	/// The list is empty exactly when <see cref="SupportsPullDiagnostics"/> is <see langword="false"/>, and it holds more than one entry
+	/// when the server registered several sources, as one for a document's own diagnostics and one for its project's.
+	/// </remarks>
+	public IReadOnlyList<string?> DiagnosticIdentifiers { get; init; } = [];
+
+	/// <summary>
+	/// The watchers the server registered for <c>workspace/didChangeWatchedFiles</c> on the current connection, in registration order.
+	/// </summary>
+	/// <remarks>
+	/// The list is empty for a server that registered none, and the provider then forwards every change it watches. It is never filled
+	/// while <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/> is <see langword="false"/>.
+	/// </remarks>
+	public IReadOnlyList<FileSystemWatcherPayload> FileWatchers { get; init; } = [];
+
 	/// <summary>Determines whether the other snapshot holds the same negotiated state.</summary>
 	/// <param name="other">The snapshot to compare with.</param>
 	/// <returns>
@@ -189,7 +206,9 @@ public sealed record NegotiatedServerCapabilities
 			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters)
 			&& SupportsFoldingRanges == other.SupportsFoldingRanges
 			&& SupportsSemanticTokensFull == other.SupportsSemanticTokensFull
-			&& SupportsPullDiagnostics == other.SupportsPullDiagnostics;
+			&& SupportsPullDiagnostics == other.SupportsPullDiagnostics
+			&& DiagnosticIdentifiers.SequenceEqual(other.DiagnosticIdentifiers)
+			&& FileWatchers.SequenceEqual(other.FileWatchers);
 	}
 
 	/// <inheritdoc/>
@@ -234,6 +253,16 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsFoldingRanges);
 		hash.Add(SupportsSemanticTokensFull);
 		hash.Add(SupportsPullDiagnostics);
+
+		hash.Add(DiagnosticIdentifiers.Count);
+
+		foreach (string? identifier in DiagnosticIdentifiers)
+			hash.Add(identifier);
+
+		hash.Add(FileWatchers.Count);
+
+		foreach (FileSystemWatcherPayload watcher in FileWatchers)
+			hash.Add(watcher);
 
 		return hash.ToHashCode();
 	}

@@ -27,10 +27,30 @@ internal static class NegotiatedServerCapabilitiesConversion
 		bool requireTextDocumentSynchronization
 	)
 	{
-		ServerCapabilities capabilities =
-			initializeResponse?.Capabilities
-			?? throw new NotSupportedException("The initialize response did not contain a server capabilities payload.");
+		return Negotiate(RequireCapabilities(initializeResponse), requireTextDocumentSynchronization);
+	}
 
+	/// <summary>Reads the server capabilities out of one initialize response.</summary>
+	/// <param name="initializeResponse">The initialize response received from the server.</param>
+	/// <returns>The capabilities the server stated.</returns>
+	/// <exception cref="NotSupportedException">The initialize response has no server capabilities payload.</exception>
+	internal static ServerCapabilities RequireCapabilities(InitializeResponse? initializeResponse)
+	{
+		return initializeResponse?.Capabilities
+		?? throw new NotSupportedException("The initialize response did not contain a server capabilities payload.");
+	}
+
+	/// <summary>Converts the capabilities a server stated into the negotiated server capabilities.</summary>
+	/// <param name="capabilities">The capabilities from the initialize response.</param>
+	/// <param name="requireTextDocumentSynchronization">
+	/// Whether the conversion fails when the server does not advertise full or incremental text synchronization.
+	/// </param>
+	/// <returns>The negotiated capabilities.</returns>
+	/// <exception cref="NotSupportedException">
+	/// The server selected a position encoding other than UTF-16, or did not advertise the text synchronization the client is configured to require.
+	/// </exception>
+	internal static NegotiatedServerCapabilities Negotiate(ServerCapabilities capabilities, bool requireTextDocumentSynchronization)
+	{
 		if (
 			capabilities.PositionEncoding is { Length: > 0 } positionEncoding
 			&& !string.Equals(positionEncoding, "utf-16", StringComparison.OrdinalIgnoreCase)
@@ -53,7 +73,10 @@ internal static class NegotiatedServerCapabilitiesConversion
 		return negotiated;
 	}
 
-	private static NegotiatedServerCapabilities Read(ServerCapabilities capabilities)
+	/// <summary>Reads the negotiated capabilities from the capabilities a server stated.</summary>
+	/// <param name="capabilities">The server capabilities, including any that a dynamic registration overlaid.</param>
+	/// <returns>The negotiated capabilities, whose registered watchers are empty.</returns>
+	internal static NegotiatedServerCapabilities Read(ServerCapabilities capabilities)
 	{
 		IReadOnlyList<string> semanticTokenTypes = s_emptyCapabilityList;
 		IReadOnlyList<string> semanticTokenModifiers = s_emptyCapabilityList;
@@ -106,6 +129,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsFoldingRanges = capabilities.FoldingRangeProvider?.IsSupported == true,
 			SupportsSemanticTokensFull = supportsSemanticTokensFull,
 			SupportsPullDiagnostics = capabilities.DiagnosticProvider?.IsSupported == true,
+			DiagnosticIdentifiers = capabilities.DiagnosticProvider is { IsSupported: true } diagnostics ? [diagnostics.Identifier] : [],
 		};
 	}
 }

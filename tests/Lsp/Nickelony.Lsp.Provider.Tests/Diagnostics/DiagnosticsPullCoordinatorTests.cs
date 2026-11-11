@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.Lsp.Protocol;
@@ -14,7 +15,11 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 	private sealed class TestHost : IDisposable
 	{
-		internal TestHost(bool supportsPullDiagnostics = true, Func<IReadOnlyList<Diagnostic>?>? mapped = null)
+		internal TestHost(
+			bool supportsPullDiagnostics = true,
+			Func<IReadOnlyList<Diagnostic>?>? mapped = null,
+			Action<PublishDiagnosticsParams>? stored = null
+		)
 		{
 			Client = new FakeLanguageServerClient { SupportsPullDiagnostics = supportsPullDiagnostics };
 			Client.SendRequestHandler = static (_, _, _) => Task.FromResult<object?>(null);
@@ -31,7 +36,13 @@ public sealed class DiagnosticsPullCoordinatorTests
 				Context,
 				requestRunner: runner,
 				scheduler: new DocumentOperationScheduler(),
-				mapAndStore: (_, _) => (mapped ?? (static () => []))(),
+
+				mapAndStore: (parameters, _) =>
+				{
+					stored?.Invoke(parameters);
+					return (mapped ?? (static () => []))();
+				},
+
 				raiseUpdated: (path, _) => Raised.Add(path)
 			);
 		}
@@ -60,7 +71,11 @@ public sealed class DiagnosticsPullCoordinatorTests
 		public void Dispose() => Client.Dispose();
 	}
 
-	private static DocumentDiagnosticReportPayload FullReport(string? resultId) => new(DocumentDiagnosticReportPayload.FullKind, resultId, []);
+	private static DocumentDiagnosticReportPayload FullReport(string? resultId, params DiagnosticPayload[] items) =>
+		new(DocumentDiagnosticReportPayload.FullKind, resultId, items);
+
+	private static DiagnosticPayload Diagnostic(string message) =>
+		new(Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), Severity: Protocol.DiagnosticSeverity.Error, message, Source: null, Code: null);
 
 	[TestMethod]
 	public async Task Trigger_WithoutAPriorReport_SendsNoPreviousResultId()
@@ -165,6 +180,98 @@ public sealed class DiagnosticsPullCoordinatorTests
 		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreEqual(0, fixture.Client.GetSentMethodCount(DocumentDiagnosticMethod));
+	}
+
+	[TestMethod]
+	public async Task Trigger_WithSeveralDiagnosticSources_PullsEachByItsIdentifierAndThreadsItsOwnResultId()
+	{
+		using var fixture = new TestHost();
+		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+
+		var received = new ConcurrentQueue<DocumentDiagnosticParams>();
+
+		fixture.Client.SendRequestHandler = (_, parameters, _) =>
+		{
+			var request = (DocumentDiagnosticParams)parameters;
+			received.Enqueue(request);
+
+			return Task.FromResult<object?>(FullReport($"r-{request.Identifier}"));
+		};
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreSequenceEqual(["document", "project"], [.. received.Select(static request => request.Identifier).Order()]);
+		Assert.IsTrue(received.All(static request => request.PreviousResultId is null));
+
+		received.Clear();
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 4, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.IsTrue(received.All(static request => request.PreviousResultId == $"r-{request.Identifier}"));
+	}
+
+	[TestMethod]
+	public async Task Trigger_WithASourceThatStatesNoIdentifier_SendsNoIdentifier()
+	{
+		using var fixture = new TestHost();
+		fixture.Client.DiagnosticIdentifiers = [null];
+
+		JsonElement parameters = await fixture.PullAsync(expectedRequestCount: 1);
+
+		Assert.IsFalse(parameters.TryGetProperty("identifier", out _));
+	}
+
+	[TestMethod]
+	public void ApplyReportCore_FromSeveralSources_StoresTheDiagnosticsOfAllOfThemAndKeepsTheirOrder()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		DiagnosticPayload fromDocument = Diagnostic("from the document");
+		DiagnosticPayload fromProject = Diagnostic("from the project");
+		DiagnosticPayload fromDocumentAgain = Diagnostic("from the document, again");
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1", fromDocument), "document");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r2", fromProject), "project");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r3", fromDocumentAgain), "document");
+
+		Assert.AreSequenceEqual([fromDocument], stored[0].Diagnostics!);
+		Assert.AreSequenceEqual([fromDocument, fromProject], stored[1].Diagnostics!);
+		Assert.AreSequenceEqual([fromDocumentAgain, fromProject], stored[2].Diagnostics!);
+	}
+
+	[TestMethod]
+	public void ApplyReportCore_AnUnchangedReportOfOneSource_KeepsTheDiagnosticsOfTheOthers()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		DiagnosticPayload fromProject = Diagnostic("from the project");
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1", fromProject), "project");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "r2", null), "document");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r3", Diagnostic("from the document")), "document");
+
+		Assert.HasCount(2, stored);
+		Assert.AreSequenceEqual([fromProject], stored[0].Diagnostics!);
+		Assert.HasCount(2, stored[1].Diagnostics!);
+	}
+
+	[TestMethod]
+	public async Task Cancel_DropsTheDiagnosticsOfEverySourceOfThatDocument()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1", Diagnostic("from the project")), "project");
+		fixture.Coordinator.Cancel(fixture.Document.DocumentUri);
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r2", Diagnostic("from the document")), "document");
+
+		Assert.HasCount(1, stored[1].Diagnostics!);
+		Assert.IsFalse((await fixture.PullAsync(expectedRequestCount: 1)).TryGetProperty("previousResultId", out _));
 	}
 
 	[TestMethod]

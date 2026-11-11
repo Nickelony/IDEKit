@@ -265,6 +265,23 @@ public sealed record LanguageServerClientOptions
 	public bool RequireTextDocumentSynchronization { get; init; } = true;
 
 	/// <summary>
+	/// Whether the client honors <c>client/registerCapability</c> and <c>client/unregisterCapability</c>; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A client that honors registration advertises <c>dynamicRegistration</c> for the capabilities it can merge
+	/// into <see cref="NegotiatedServerCapabilities"/> (the provider flags, the pull-diagnostic sources and the file watchers) wherever the host's
+	/// client capabilities declare them, and keeps it <see langword="false"/> for every other capability. Without the option the payload forces
+	/// every <c>dynamicRegistration</c> to <see langword="false"/> and the client answers a registration without acting on it.
+	/// </para>
+	/// <para>
+	/// A registration lives as long as the connection that received it: a restarted server registers again. The document selector of a registration
+	/// is not applied.
+	/// </para>
+	/// </remarks>
+	public bool HonorDynamicRegistration { get; init; }
+
+	/// <summary>
 	/// The policy that decides whether two spellings of a URI identify one workspace root or one document; defaults to a policy with the case rule
 	/// of the current platform and no declared volume.
 	/// </summary>

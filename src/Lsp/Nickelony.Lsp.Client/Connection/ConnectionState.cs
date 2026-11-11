@@ -15,6 +15,7 @@ internal sealed class ConnectionState
 {
 	private readonly object _syncRoot = new();
 	private readonly bool _requireTextDocumentSynchronization;
+	private readonly DynamicCapabilityMerger _merger;
 
 	private PublishedConnectionSnapshot _publishedSnapshot = CreateDefaultCapabilitySnapshot();
 	private ConnectionSession? _activeSession;
@@ -28,7 +29,12 @@ internal sealed class ConnectionState
 	/// <param name="requireTextDocumentSynchronization">
 	/// Whether capability capture fails when the server does not advertise full or incremental text synchronization.
 	/// </param>
-	internal ConnectionState(bool requireTextDocumentSynchronization) => _requireTextDocumentSynchronization = requireTextDocumentSynchronization;
+	/// <param name="merger">Merges the dynamic registrations into the capabilities, or <see langword="null"/> for a merger that logs nothing.</param>
+	internal ConnectionState(bool requireTextDocumentSynchronization, DynamicCapabilityMerger? merger = null)
+	{
+		_requireTextDocumentSynchronization = requireTextDocumentSynchronization;
+		_merger = merger ?? new DynamicCapabilityMerger(NullLogger.Instance);
+	}
 
 	/// <summary>Indicates whether the published connection snapshot completed initialization.</summary>
 	internal bool IsReady => Volatile.Read(ref _publishedSnapshot).IsReady;
@@ -166,12 +172,10 @@ internal sealed class ConnectionState
 	/// </exception>
 	internal void CaptureServerCapabilitiesForGeneration(long connectionGeneration, InitializeResponse? initializeResponse)
 	{
-		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
-			initializeResponse,
-			_requireTextDocumentSynchronization
-		);
+		ServerCapabilities server = NegotiatedServerCapabilitiesConversion.RequireCapabilities(initializeResponse);
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.Negotiate(server, _requireTextDocumentSynchronization);
 
-		PublishServerCapabilitiesForGeneration(connectionGeneration, negotiated);
+		PublishServerCapabilitiesForGeneration(connectionGeneration, negotiated, server);
 	}
 
 	/// <summary>
@@ -261,10 +265,69 @@ internal sealed class ConnectionState
 	/// <param name="snapshot">The snapshot to publish.</param>
 	private void PublishCapabilitySnapshot(PublishedConnectionSnapshot snapshot) => Volatile.Write(ref _publishedSnapshot, snapshot);
 
+	/// <summary>Adds dynamic registrations to a connection generation and publishes the capabilities they produce.</summary>
+	/// <param name="connectionGeneration">The generation of the connection that received the registrations.</param>
+	/// <param name="registrations">
+	/// The registrations in the order the server sent them; one that repeats an identifier replaces the earlier one.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the generation was still current and the registrations were recorded; otherwise, <see langword="false"/>.
+	/// </returns>
+	internal bool TryRegisterCapabilities(long connectionGeneration, IReadOnlyList<DynamicCapabilityDescriptor> registrations)
+	{
+		return TryChangeRegistrations(
+			connectionGeneration,
+			current => [.. current.Where(existing => !registrations.Any(added => added.Id == existing.Id)), .. registrations]
+		);
+	}
+
+	/// <summary>Removes dynamic registrations from a connection generation and publishes the capabilities that remain.</summary>
+	/// <param name="connectionGeneration">The generation of the connection that received the unregistrations.</param>
+	/// <param name="registrationIds">The identifiers to remove; an identifier no registration carries is ignored.</param>
+	/// <returns><see langword="true"/> when the generation was still current; otherwise, <see langword="false"/>.</returns>
+	internal bool TryUnregisterCapabilities(long connectionGeneration, IReadOnlyList<string> registrationIds) =>
+		TryChangeRegistrations(connectionGeneration, current => [.. current.Where(existing => !registrationIds.Contains(existing.Id))]);
+
+	/// <summary>Replaces the registrations of a connection generation and publishes the capabilities they produce.</summary>
+	/// <param name="connectionGeneration">The generation that must still be current.</param>
+	/// <param name="change">Derives the new registrations from the current ones.</param>
+	/// <returns><see langword="true"/> when the generation was current and the change was published; otherwise, <see langword="false"/>.</returns>
+	private bool TryChangeRegistrations(
+		long connectionGeneration,
+		Func<IReadOnlyList<DynamicCapabilityDescriptor>, IReadOnlyList<DynamicCapabilityDescriptor>> change
+	)
+	{
+		lock (_syncRoot)
+		{
+			PublishedConnectionSnapshot currentSnapshot = Volatile.Read(ref _publishedSnapshot);
+
+			if (
+				currentSnapshot.ConnectionGeneration != connectionGeneration
+				|| currentSnapshot.ConnectionGeneration == 0
+				|| Volatile.Read(ref _invalidatedConnectionGeneration) == connectionGeneration
+			)
+			{
+				return false;
+			}
+
+			IReadOnlyList<DynamicCapabilityDescriptor> registrations = change(currentSnapshot.Registrations);
+
+			// The registrations wait for the initialize response when the server sent them before the client captured its capabilities.
+			NegotiatedServerCapabilities capabilities = currentSnapshot.Server is { } server
+				? _merger.Merge(server, registrations)
+				: currentSnapshot.Capabilities;
+
+			PublishCapabilitySnapshot(currentSnapshot with { Capabilities = capabilities, Registrations = registrations });
+
+			return true;
+		}
+	}
+
 	/// <summary>Publishes negotiated server capabilities when the target generation is still active.</summary>
 	/// <param name="connectionGeneration">The connection generation that produced the capabilities.</param>
 	/// <param name="capabilities">The negotiated capability set to publish.</param>
-	private void PublishServerCapabilitiesForGeneration(long connectionGeneration, NegotiatedServerCapabilities capabilities)
+	/// <param name="server">The capabilities the initialize response stated, which later registrations overlay.</param>
+	private void PublishServerCapabilitiesForGeneration(long connectionGeneration, NegotiatedServerCapabilities capabilities, ServerCapabilities server)
 	{
 		lock (_syncRoot)
 		{
@@ -280,7 +343,11 @@ internal sealed class ConnectionState
 				return;
 			}
 
-			PublishCapabilitySnapshot(currentSnapshot with { Capabilities = capabilities });
+			// A registration that arrived before the capabilities applies to them now.
+			if (currentSnapshot.Registrations.Count > 0)
+				capabilities = _merger.Merge(server, currentSnapshot.Registrations);
+
+			PublishCapabilitySnapshot(currentSnapshot with { Capabilities = capabilities, Server = server });
 		}
 	}
 
@@ -290,5 +357,10 @@ internal sealed class ConnectionState
 		bool IsReady,
 		bool AcceptsServerMessages,
 		NegotiatedServerCapabilities Capabilities
-	);
+	)
+	{
+		// The capabilities the initialize response stated and the registrations made since, which the capability snapshot derives from.
+		internal ServerCapabilities? Server { get; init; }
+		internal IReadOnlyList<DynamicCapabilityDescriptor> Registrations { get; init; } = [];
+	}
 }

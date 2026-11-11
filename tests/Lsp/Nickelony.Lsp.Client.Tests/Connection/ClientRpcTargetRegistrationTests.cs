@@ -1,0 +1,177 @@
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+
+namespace Nickelony.Lsp.Client.Tests;
+
+/// <summary>Covers how the RPC target answers <c>client/registerCapability</c> and <c>client/unregisterCapability</c> for a client that honors them.</summary>
+[TestClass]
+public sealed class ClientRpcTargetRegistrationTests
+{
+	private const long Generation = 3;
+
+	private static readonly InitializeResponse s_server = WireJsonTestHelpers.Deserialize<InitializeResponse>(
+		"""{ "capabilities": { "textDocumentSync": 2 } }"""
+	);
+
+	private sealed class TestHost : IDisposable
+	{
+		private bool _gateOpen = true;
+
+		internal TestHost(bool honorDynamicRegistration = true)
+		{
+			Logger = new RecordingLogger(LogLevel.Debug);
+
+			Host = new ClientCollaboratorTestHost(
+				Logger,
+				canAcceptServerMessagesForGeneration: generation => _gateOpen && generation == Generation,
+				options: LanguageServerClientOptions.Default with { HonorDynamicRegistration = honorDynamicRegistration }
+			);
+
+			Host.State.SetActiveSession(ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(Generation, process: null));
+			Host.State.CaptureServerCapabilitiesForGeneration(Generation, s_server);
+			Host.State.MarkCapabilityReadyForGeneration(Generation);
+
+			Target = new ClientRpcTarget(context: Host.Context, serverMessageRouter: Host.Router, settingsSnapshotCache: Host.SettingsCache, connectionGeneration: Generation);
+		}
+
+		internal RecordingLogger Logger { get; }
+
+		internal ClientCollaboratorTestHost Host { get; }
+
+		internal ClientRpcTarget Target { get; }
+
+		internal NegotiatedServerCapabilities Capabilities => Host.State.Capabilities;
+
+		internal void CloseGate() => _gateOpen = false;
+
+		public void Dispose()
+		{
+			Host.Router.CompleteSignalChannels();
+			Host.Subscribers.Complete();
+			Task.WhenAll(Host.Router.DiagnosticsCoalescerTask, Host.Router.ServerMessageDispatcherTask).Wait(TestPolling.DefaultTimeout);
+			Logger.Dispose();
+		}
+	}
+
+	private static CapabilityRegistrationPayload Registration(string? id, string? method, string? optionsJson = null) =>
+		new(id, method) { RegisterOptions = optionsJson is null ? null : JsonDocument.Parse(optionsJson).RootElement.Clone() };
+
+	[TestMethod]
+	public void RegisterCapability_WhenHonoringRegistration_MergesTheCapabilityAndAnswersNull()
+	{
+		using var fixture = new TestHost();
+
+		object? result = fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
+
+		Assert.IsNull(result);
+		Assert.IsTrue(fixture.Capabilities.SupportsHover);
+		Assert.DoesNotContain(static log => log.StartsWith("Warn|", StringComparison.Ordinal), fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void RegisterCapability_WhenNotHonoringRegistration_ChangesNothingAndWarns()
+	{
+		using var fixture = new TestHost(honorDynamicRegistration: false);
+
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
+
+		Assert.IsFalse(fixture.Capabilities.SupportsHover);
+		Assert.Contains(static log => log.StartsWith("Warn|", StringComparison.Ordinal), fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void RegisterCapability_ForAnUnhonoredMethodOrWithoutAnIdentifier_IsLoggedAndSkippedWhileTheRestApplies()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Target.RegisterCapability(
+			new CapabilityRegistrationParams([
+				Registration("1", "textDocument/inlayHint"),
+				Registration(id: null, "textDocument/hover"),
+				Registration("3", "textDocument/definition"),
+			])
+		);
+
+		Assert.IsFalse(fixture.Capabilities.SupportsHover);
+		Assert.IsTrue(fixture.Capabilities.SupportsDefinition);
+
+		Assert.Contains(
+			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocument/inlayHint", StringComparison.Ordinal),
+			fixture.Logger.Logs
+		);
+	}
+
+	[TestMethod]
+	public void RegisterCapability_WhenTheGateIsClosed_ChangesNothing()
+	{
+		using var fixture = new TestHost();
+		fixture.CloseGate();
+
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
+
+		Assert.IsFalse(fixture.Capabilities.SupportsHover);
+	}
+
+	[TestMethod]
+	public void UnregisterCapability_RemovesTheRegistrationByItsIdentifier()
+	{
+		using var fixture = new TestHost();
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
+
+		object? result = fixture.Target.UnregisterCapability(
+			new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("1", "textDocument/hover")])
+		);
+
+		Assert.IsNull(result);
+		Assert.IsFalse(fixture.Capabilities.SupportsHover);
+	}
+
+	[TestMethod]
+	public void UnregisterCapability_ForAnIdentifierNothingRegistered_AnswersNullWithoutFailing()
+	{
+		using var fixture = new TestHost();
+
+		object? result = fixture.Target.UnregisterCapability(
+			new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("missing", "textDocument/hover"), new CapabilityUnregistrationPayload(null, null)])
+		);
+
+		Assert.IsNull(result);
+	}
+
+	[TestMethod]
+	public async Task RegisterCapability_OfAPullDiagnosticSource_AsksTheHostToPullAgain()
+	{
+		using var fixture = new TestHost();
+		var refreshed = new TaskCompletionSource();
+
+		fixture.Host.Subscribers.AddDiagnosticRefreshSubscriber((_, _) => refreshed.TrySetResult());
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+
+		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/diagnostic", """{ "identifier": "project" }""")]));
+
+		await refreshed.Task.WaitAsync(TestPolling.DefaultTimeout);
+
+		Assert.AreSequenceEqual(["project"], [.. fixture.Capabilities.DiagnosticIdentifiers]);
+	}
+
+	[TestMethod]
+	public async Task RegisterCapability_OfTheSemanticTokenProvider_AsksTheHostToRefreshTheTokens()
+	{
+		using var fixture = new TestHost();
+		var refreshed = new TaskCompletionSource();
+
+		fixture.Host.Subscribers.AddSemanticTokensRefreshSubscriber((_, _) => refreshed.TrySetResult());
+		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+
+		fixture.Target.RegisterCapability(
+			new CapabilityRegistrationParams([
+				Registration("1", "textDocument/semanticTokens", """{ "legend": { "tokenTypes": ["keyword"], "tokenModifiers": [] }, "full": true }"""),
+			])
+		);
+
+		await refreshed.Task.WaitAsync(TestPolling.DefaultTimeout);
+
+		Assert.IsTrue(fixture.Capabilities.SupportsSemanticTokensFull);
+		Assert.AreSequenceEqual(["keyword"], [.. fixture.Capabilities.SemanticTokenTypes]);
+	}
+}

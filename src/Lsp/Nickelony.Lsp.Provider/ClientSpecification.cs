@@ -34,6 +34,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			Locale = tunables.Locale,
 			ClientInfo = tunables.ClientInfo is { } info ? new ClientInfoPayload { Name = info.Name, Version = info.Version } : null,
 			ResponsivenessProbe = profile.Hooks.ResponsivenessProbe,
+			HonorDynamicRegistration = tunables.HonorDynamicRegistration,
 		};
 
 		if (profile.Hooks.SessionStartNotificationsFactory is { } buildSessionStartNotifications)

@@ -126,8 +126,10 @@ like `.luarc.json~` does not trigger a reload.
 - **Definition resolves the first target a server returns.** A response that offers several targets surfaces only
   its first usable entry, because the shared definition model carries one location.
 - **Positions are fixed to UTF-16 code units**; the client does not negotiate another position encoding.
-- **Dynamic registration is unsupported by design**: the client advertises `dynamicRegistration = false` and
-  ignores `client/registerCapability` and `client/unregisterCapability` requests.
+- **Dynamic registration is opt-in**: the client advertises `dynamicRegistration = false` and ignores
+  `client/registerCapability` and `client/unregisterCapability` requests unless the host sets
+  `LanguageServerFeatureProviderOptions.HonorDynamicRegistration` (see the
+  [client guide](ClientGuide.md#dynamic-registration)).
 - **Semantic tokens cached for a document reflect the version they were decoded for** and can be briefly stale
   while a newer refresh is in flight; `SemanticTokensUpdated` announces each new set.
 - **Each workspace root gets its own watcher**; a watcher failure is contained to that root and reported through

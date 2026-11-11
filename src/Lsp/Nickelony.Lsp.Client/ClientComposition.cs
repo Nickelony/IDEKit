@@ -38,7 +38,7 @@ internal sealed class ClientComposition
 		ILogger logger
 	)
 	{
-		State = new ConnectionState(options.RequireTextDocumentSynchronization);
+		State = new ConnectionState(options.RequireTextDocumentSynchronization, new DynamicCapabilityMerger(logger));
 
 		TraceLevel = new ClientTraceState(options.Trace);
 
@@ -60,7 +60,8 @@ internal sealed class ClientComposition
 			Lifetime,
 			hooks,
 			ServerOutput: options.ServerOutput,
-			ApplyWorkspaceEditGate: new SemaphoreSlim(1, 1)
+			ApplyWorkspaceEditGate: new SemaphoreSlim(1, 1),
+			HonorDynamicRegistration: options.HonorDynamicRegistration
 		);
 
 		Observer = new BackgroundTaskObserver(
@@ -125,7 +126,8 @@ internal sealed class ClientComposition
 				TraceLevel,
 				initializeParametersFactory: options.InitializeParametersFactory,
 				hooks,
-				logger
+				logger,
+				honorDynamicRegistration: options.HonorDynamicRegistration
 			),
 
 			sessionStartNotificationBuilder: new SessionStartNotificationBuilder(workspaceRoots, options.SessionStartNotificationsFactory, logger),

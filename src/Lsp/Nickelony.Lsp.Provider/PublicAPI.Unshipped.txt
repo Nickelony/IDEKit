@@ -81,11 +81,13 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DocumentIdentity.ini
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Equals(Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions? other) -> bool
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.get -> Nickelony.Toolkit.LocalPaths.FileUriAuthorityPolicy
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.init -> void
-Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HardStartupFailureThreshold.get -> int
-Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HardStartupFailureThreshold.init -> void
-Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.LanguageServerFeatureProviderOptions() -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HangReport.get -> Nickelony.Lsp.Client.HangReportOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HangReport.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HardStartupFailureThreshold.get -> int
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HardStartupFailureThreshold.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HonorDynamicRegistration.get -> bool
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HonorDynamicRegistration.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.LanguageServerFeatureProviderOptions() -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Locale.get -> string?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Locale.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxServerRestarts.get -> int

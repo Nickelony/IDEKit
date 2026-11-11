@@ -97,6 +97,60 @@ public sealed class WorkspaceChangeSenderTests
 	}
 
 	[TestMethod]
+	public async Task SendAsync_WithRegisteredWatchers_SendsOnlyTheChangesTheyAskFor()
+	{
+		using var fixture = new TestHost();
+		fixture.Client!.FileWatchers = [new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.Change)];
+
+		await fixture.Sender.SendAsync(
+			[Change("a.lua"), Change("b.lua", FileChangeKind.Created), Change("c.txt"), Change("d.lua", FileChangeKind.Deleted)],
+			CancellationToken.None
+		);
+
+		JsonElement changes = fixture.Client.GetLastNotificationParameters(WatchedFiles).GetProperty("changes");
+
+		Assert.AreEqual(1, changes.GetArrayLength());
+		Assert.AreEqual(FileUriConversion.FromPath(TestPaths.Script("a.lua")), changes[0].GetProperty("uri").GetString());
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenNoRegisteredWatcherAsksForTheBatch_SendsNothing()
+	{
+		using var fixture = new TestHost();
+		fixture.Client!.FileWatchers = [new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete)];
+
+		await fixture.Sender.SendAsync([Change("a.lua"), Change("b.lua")], CancellationToken.None);
+
+		Assert.IsEmpty(fixture.Client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task SendAsync_AConfigurationPathNoRegisteredWatcherAsksFor_StillPushesTheSettings()
+	{
+		using var fixture = new TestHost();
+		fixture.Client!.FileWatchers = [new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete)];
+
+		await fixture.Sender.SendAsync([Change("settings.json")], CancellationToken.None);
+
+		Assert.AreSequenceEqual([Configuration], fixture.Client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task SendAsync_AfterTheRegistrationsChange_FiltersByTheNewWatchers()
+	{
+		using var fixture = new TestHost();
+		fixture.Client!.FileWatchers = [new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete)];
+
+		await fixture.Sender.SendAsync([Change("a.lua")], CancellationToken.None);
+		Assert.IsEmpty(fixture.Client.GetSentMethodNames());
+
+		fixture.Client.FileWatchers = [];
+		await fixture.Sender.SendAsync([Change("a.lua")], CancellationToken.None);
+
+		Assert.AreSequenceEqual([WatchedFiles], fixture.Client.GetSentMethodNames());
+	}
+
+	[TestMethod]
 	public async Task SendAsync_WhenConfigurationPathsChanged_PushesTheSettingsOnceBeforeTheWatchedFiles()
 	{
 		using var fixture = new TestHost();

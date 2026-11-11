@@ -23,6 +23,37 @@ public sealed class PathGlobFilterTests
 	}
 
 	[TestMethod]
+	public void Matches_ANullPath_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => FilterOf(["bin"]).Matches(null!));
+
+	[TestMethod]
+	public void Matches_AGlobWithoutASlash_MatchesTheLastNameOnly()
+	{
+		PathGlobFilter filter = FilterOf(["*.lua"]);
+
+		Assert.IsTrue(filter.Matches("a.lua"));
+		Assert.IsTrue(filter.Matches("src/deep/a.lua"));
+		Assert.IsFalse(filter.Matches("a.lua/readme.txt"));
+	}
+
+	[TestMethod]
+	public void Matches_APathGlob_MatchesTheWholePathAndNotTheFoldersAboveIt()
+	{
+		PathGlobFilter filter = FilterOf(["src/**/*.cs"]);
+
+		Assert.IsTrue(filter.Matches("src/a.cs"));
+		Assert.IsTrue(filter.Matches("src/x/y/a.cs"));
+		Assert.IsFalse(filter.Matches("other/a.cs"));
+		Assert.IsFalse(filter.Matches("src/x/a.txt"));
+	}
+
+	[TestMethod]
+	public void Matches_FollowsTheCaseRuleOfTheComparison()
+	{
+		Assert.IsTrue(FilterOf(["**/*.LUA"], ignoreCase: true).Matches("a/b.lua"));
+		Assert.IsFalse(FilterOf(["**/*.LUA"], ignoreCase: false).Matches("a/b.lua"));
+	}
+
+	[TestMethod]
 	public void ExcludesPath_NoGlobs_ExcludesNothing() => Assert.IsFalse(FilterOf([]).ExcludesPath("bin/debug/a.dll"));
 
 	[TestMethod]

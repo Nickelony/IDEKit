@@ -25,15 +25,25 @@ internal sealed class WorkspaceChangeSender
 	private readonly string _providerDisplayName;
 	private readonly ILogger _logger;
 
+	private readonly Func<IReadOnlyList<string>> _workspaceRoots;
+	private readonly DocumentIdentityPolicy _documentIdentity;
+
+	// The filter built for the watcher list of the last send; the client hands out the same list until a registration changes it.
+	private CachedFilter? _cachedFilter;
+
 	/// <param name="owner">The owner callbacks used for client access, disposal probing and connection marking.</param>
 	/// <param name="isConfigurationPath">Reports whether a normalized changed path requires a settings refresh.</param>
 	/// <param name="providerDisplayName">The provider display name used in hook-containment diagnostics.</param>
 	/// <param name="logger">The logger instance.</param>
+	/// <param name="workspaceRoots">Reads the normalized workspace roots, which a registered string pattern is matched relative to.</param>
+	/// <param name="documentIdentity">The identity whose case rule decides how a registered pattern matches a path.</param>
 	internal WorkspaceChangeSender(
 		WorkspaceChangeOwnerContext owner,
 		Func<string, bool> isConfigurationPath,
 		string providerDisplayName,
-		ILogger logger
+		ILogger logger,
+		Func<IReadOnlyList<string>>? workspaceRoots = null,
+		DocumentIdentityPolicy? documentIdentity = null
 	)
 	{
 		_client = owner.Client;
@@ -42,6 +52,8 @@ internal sealed class WorkspaceChangeSender
 		_isConfigurationPath = isConfigurationPath;
 		_providerDisplayName = providerDisplayName;
 		_logger = logger;
+		_workspaceRoots = workspaceRoots ?? (static () => []);
+		_documentIdentity = documentIdentity ?? new DocumentIdentityPolicy();
 	}
 
 	/// <summary>
@@ -58,7 +70,11 @@ internal sealed class WorkspaceChangeSender
 		long connectionGeneration = client.ConnectionGeneration;
 
 		bool shouldRefreshConfiguration = false;
+
 		var payloads = new List<FileEventPayload>(changes.Count);
+
+		RegisteredFileWatcherFilter? registeredWatchers = GetRegisteredWatcherFilter(client.NegotiatedCapabilities.FileWatchers);
+		IReadOnlyList<string> roots = registeredWatchers is null ? [] : _workspaceRoots();
 
 		for (int i = 0; i < changes.Count; i++)
 		{
@@ -69,13 +85,23 @@ internal sealed class WorkspaceChangeSender
 			if (!shouldRefreshConfiguration)
 				shouldRefreshConfiguration = RequiresConfigurationRefresh(change.FilePath);
 
+			// A configuration path reaches the server as a settings push whether or not a registered watcher lists it.
+			if (registeredWatchers is not null && !registeredWatchers.Accepts(change, roots))
+				continue;
+
 			payloads.Add(new FileEventPayload(DocumentUri.FromLocalPath(change.FilePath).ToString(), ProtocolFileChangeConversion.ToProtocol(change.Kind)));
 		}
+
+		if (payloads.Count == 0 && !shouldRefreshConfiguration)
+			return;
 
 		try
 		{
 			if (shouldRefreshConfiguration)
 				await client.PushSettingsAsync(cancellationToken).ConfigureAwait(false);
+
+			if (payloads.Count == 0)
+				return;
 
 			await client
 				.SendNotificationAsync(LspMethodNames.DidChangeWatchedFiles, new DidChangeWatchedFilesParams([.. payloads]), cancellationToken)
@@ -97,6 +123,26 @@ internal sealed class WorkspaceChangeSender
 			throw;
 		}
 	}
+
+	/// <summary>Returns the filter of the watchers the server registered, or <see langword="null"/> when it registered none.</summary>
+	/// <param name="watchers">The registered watchers of the current connection.</param>
+	private RegisteredFileWatcherFilter? GetRegisteredWatcherFilter(IReadOnlyList<FileSystemWatcherPayload> watchers)
+	{
+		if (watchers.Count == 0)
+			return null;
+
+		CachedFilter? cached = Volatile.Read(ref _cachedFilter);
+
+		if (cached is null || !ReferenceEquals(cached.Watchers, watchers))
+		{
+			cached = new CachedFilter(watchers, new RegisteredFileWatcherFilter(watchers, _documentIdentity));
+			Volatile.Write(ref _cachedFilter, cached);
+		}
+
+		return cached.Filter;
+	}
+
+	private sealed record CachedFilter(IReadOnlyList<FileSystemWatcherPayload> Watchers, RegisteredFileWatcherFilter Filter);
 
 	/// <summary>Invokes the configuration-path hook, containing failures so a provider defect cannot break file forwarding.</summary>
 	/// <param name="normalizedPath">The normalized path of the changed file.</param>

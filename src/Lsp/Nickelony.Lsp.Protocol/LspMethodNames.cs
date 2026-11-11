@@ -71,6 +71,9 @@ public static class LspMethodNames
 	public const string Rename = "textDocument/rename";
 	public const string SignatureHelp = "textDocument/signatureHelp";
 	public const string FoldingRange = "textDocument/foldingRange";
+
+	// The method under which a server registers its semantic-token provider dynamically; the requests use the full and range methods.
+	public const string SemanticTokens = "textDocument/semanticTokens";
 	public const string SemanticTokensFull = "textDocument/semanticTokens/full";
 	public const string DocumentDiagnostic = "textDocument/diagnostic";
 }

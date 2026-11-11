@@ -30,6 +30,8 @@ internal sealed class ClientRpcTarget
 	private readonly int? _maxLoggedTextCharacters;
 	private readonly long _connectionGeneration;
 	private readonly SemaphoreSlim _applyWorkspaceEditGate;
+	private readonly ConnectionState _state;
+	private readonly bool _honorDynamicRegistration;
 
 	/// <param name="context">
 	/// The shared connection-collaborator context (the generation predicate, logger, workspace folders, and host hooks).
@@ -54,6 +56,8 @@ internal sealed class ClientRpcTarget
 		_maxLoggedTextCharacters = context.ServerOutput.MaxLoggedTextCharacters;
 		_connectionGeneration = connectionGeneration;
 		_applyWorkspaceEditGate = context.ApplyWorkspaceEditGate;
+		_state = context.State;
+		_honorDynamicRegistration = context.HonorDynamicRegistration;
 	}
 
 	/// <summary>Supplies configuration sections requested by the language server.</summary>
@@ -111,32 +115,97 @@ internal sealed class ClientRpcTarget
 		return Task.FromResult<object?>(null);
 	}
 
-	/// <summary>Ignores dynamic capability registration because the client advertises it as unsupported.</summary>
+	/// <summary>Records the capabilities the server registers dynamically, or ignores them when the client does not honor registration.</summary>
 	/// <param name="parameters">The capability registration payload.</param>
 	/// <returns><see langword="null"/>.</returns>
+	/// <remarks>
+	/// A client that honors registration merges each registration of a method in <see cref="HonoredDynamicCapability.All"/>
+	/// into the negotiated capabilities, and queues the refresh that makes a new diagnostic source or token provider take effect.
+	/// A registration without an identifier or method, one for a method the client does not honor, and every registration of a client
+	/// that does not honor registration are logged and ignored.
+	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.RegisterCapability, UseSingleObjectParameterDeserialization = true)]
 	public object? RegisterCapability(CapabilityRegistrationParams parameters)
 	{
 		if (parameters.Registrations is null || parameters.Registrations.Length == 0)
 			return null;
 
-		return LogIgnoredUnsupportedDynamicCapability(LspMethodNames.RegisterCapability, parameters.Registrations, DescribeCapabilityRegistrations);
+		if (!_honorDynamicRegistration || !_canAcceptServerMessagesForGeneration(_connectionGeneration))
+			return LogIgnoredUnsupportedDynamicCapability(LspMethodNames.RegisterCapability, parameters.Registrations, DescribeCapabilityRegistrations);
+
+		var accepted = new List<DynamicCapabilityDescriptor>();
+		var ignored = new List<CapabilityRegistrationPayload>();
+
+		foreach (CapabilityRegistrationPayload registration in parameters.Registrations)
+		{
+			if (
+				string.IsNullOrWhiteSpace(registration.Id)
+				|| string.IsNullOrWhiteSpace(registration.Method)
+				|| DynamicCapabilityMerger.FindHonored(registration.Method) is null
+			)
+			{
+				ignored.Add(registration);
+				continue;
+			}
+
+			accepted.Add(new DynamicCapabilityDescriptor(registration.Id, registration.Method, registration.RegisterOptions));
+		}
+
+		if (accepted.Count > 0 && _state.TryRegisterCapabilities(_connectionGeneration, accepted))
+		{
+			foreach (DynamicCapabilityDescriptor registration in accepted)
+				QueueRefreshFor(registration.Method);
+		}
+
+		if (ignored.Count > 0)
+			LogIgnoredUnsupportedDynamicCapability(LspMethodNames.RegisterCapability, [.. ignored], DescribeCapabilityRegistrations);
+
+		return null;
 	}
 
-	/// <summary>Ignores dynamic capability unregistration because the client advertises it as unsupported.</summary>
+	/// <summary>Removes the capabilities the server unregisters, or ignores them when the client does not honor registration.</summary>
 	/// <param name="parameters">The capability unregistration payload.</param>
 	/// <returns><see langword="null"/>.</returns>
+	/// <remarks>
+	/// An identifier that no registration carries is ignored, so the answer never fails a server that unregisters twice.
+	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.UnregisterCapability, UseSingleObjectParameterDeserialization = true)]
 	public object? UnregisterCapability(CapabilityUnregistrationParams parameters)
 	{
 		if (parameters.Unregistrations is null || parameters.Unregistrations.Length == 0)
 			return null;
 
-		return LogIgnoredUnsupportedDynamicCapability(
-			LspMethodNames.UnregisterCapability,
-			parameters.Unregistrations,
-			DescribeCapabilityUnregistrations
-		);
+		if (!_honorDynamicRegistration || !_canAcceptServerMessagesForGeneration(_connectionGeneration))
+		{
+			return LogIgnoredUnsupportedDynamicCapability(
+				LspMethodNames.UnregisterCapability,
+				parameters.Unregistrations,
+				DescribeCapabilityUnregistrations
+			);
+		}
+
+		var ids = new List<string>(parameters.Unregistrations.Length);
+
+		foreach (CapabilityUnregistrationPayload unregistration in parameters.Unregistrations)
+		{
+			if (!string.IsNullOrWhiteSpace(unregistration.Id))
+				ids.Add(unregistration.Id);
+		}
+
+		if (ids.Count > 0)
+			_state.TryUnregisterCapabilities(_connectionGeneration, ids);
+
+		return null;
+	}
+
+	/// <summary>Queues the refresh that makes a newly registered source take effect.</summary>
+	/// <param name="method">The method of the registration.</param>
+	private void QueueRefreshFor(string method)
+	{
+		if (method == LspMethodNames.DocumentDiagnostic)
+			_serverMessageRouter.QueueDiagnosticRefreshRequested();
+		else if (method == LspMethodNames.SemanticTokens)
+			_serverMessageRouter.QueueSemanticTokensRefreshRequested();
 	}
 
 	/// <summary>Logs and ignores a dynamic capability request that this client deliberately does not support.</summary>

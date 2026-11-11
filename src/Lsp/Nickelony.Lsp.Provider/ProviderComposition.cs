@@ -199,7 +199,9 @@ internal sealed class ProviderComposition
 			owner: workspaceOwner,
 			isConfigurationPath: profile.Hooks.IsConfigurationPath,
 			providerDisplayName,
-			logger
+			logger,
+			workspaceRoots: () => workspaceRootDirectoryPaths,
+			documentIdentity: options.DocumentIdentity
 		);
 
 		WorkspaceChanges = new WorkspaceChangeDispatcher(

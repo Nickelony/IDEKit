@@ -20,6 +20,7 @@ internal sealed class InitializeParamsBuilder
 	private readonly LanguageServerClientHooks _hooks;
 
 	private readonly ILogger _logger;
+	private readonly bool _honorDynamicRegistration;
 
 	/// <param name="roots">The workspace roots that the request advertises and that the providers receive.</param>
 	/// <param name="initializationOptionsFactory">Supplies the host's initialization options for the roots.</param>
@@ -30,6 +31,7 @@ internal sealed class InitializeParamsBuilder
 	/// <param name="initializeParametersFactory">Receives the built parameters and returns the parameters to send.</param>
 	/// <param name="hooks">The host hooks, whose presence decides the capabilities that the client handles itself.</param>
 	/// <param name="logger">The logger for the payloads that cannot be sent as supplied.</param>
+	/// <param name="honorDynamicRegistration">Whether the capabilities the client registers dynamically advertise <c>dynamicRegistration</c>.</param>
 	internal InitializeParamsBuilder(
 		WorkspaceRoots roots,
 		Func<IReadOnlyList<string>, object?> initializationOptionsFactory,
@@ -39,7 +41,8 @@ internal sealed class InitializeParamsBuilder
 		ClientTraceState traceLevel,
 		Func<IReadOnlyList<string>, InitializeParams, InitializeParams> initializeParametersFactory,
 		LanguageServerClientHooks hooks,
-		ILogger logger
+		ILogger logger,
+		bool honorDynamicRegistration = false
 	)
 	{
 		_roots = roots;
@@ -51,6 +54,7 @@ internal sealed class InitializeParamsBuilder
 		_initializeParametersFactory = initializeParametersFactory;
 		_hooks = hooks;
 		_logger = logger;
+		_honorDynamicRegistration = honorDynamicRegistration;
 	}
 
 	/// <summary>Builds the initialize request payload for the configured workspace roots.</summary>
@@ -67,7 +71,7 @@ internal sealed class InitializeParamsBuilder
 			InitializationOptions: BuildInitializationOptionsPayload(),
 			RootUri: _roots.Folders.Count > 0 ? _roots.Folders[0].Uri : null,
 			WorkspaceFolders: _roots.Folders.Count > 0 ? _roots.Folders : null,
-			Capabilities: ClientCapabilitiesBuilder.Build(_clientCapabilitiesFactory(_roots.Paths), _hooks, _logger)
+			Capabilities: ClientCapabilitiesBuilder.Build(clientCapabilities: _clientCapabilitiesFactory(_roots.Paths), hooks: _hooks, logger: _logger, honorDynamicRegistration: _honorDynamicRegistration)
 		)
 		{
 			Locale = _locale,
@@ -87,7 +91,7 @@ internal sealed class InitializeParamsBuilder
 			? customized
 			: customized with
 			{
-				Capabilities = ClientCapabilitiesBuilder.Build(customized.Capabilities, _hooks, _logger),
+				Capabilities = ClientCapabilitiesBuilder.Build(clientCapabilities: customized.Capabilities, hooks: _hooks, logger: _logger, honorDynamicRegistration: _honorDynamicRegistration),
 			};
 	}
 

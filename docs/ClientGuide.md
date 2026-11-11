@@ -120,7 +120,8 @@ The rules for reading the snapshot are in the
 
 The `initialize` payload is normalized to the capabilities the client services:
 
-- `dynamicRegistration` is forced to `false` on every declared `workspace`/`textDocument` capability.
+- `dynamicRegistration` is forced to `false` on every declared `workspace`/`textDocument` capability, except
+  where the client [honors dynamic registration](#dynamic-registration).
 - `workspace.applyEdit` and `window.workDoneProgress` follow the [host hooks](#host-hooks): each is `true` when its
   hook is set, and forced to `false` when the hook is unset and the host advertises it.
 - `general.positionEncodings` is pinned to UTF-16.
@@ -134,6 +135,32 @@ and the wire omits each when it is unset. `InitializeParametersFactory` receives
 parameters, and returns the parameters to send, so a host adds a member that no option names with a `with` expression.
 The client normalizes the capabilities object that the factory returns, whether the factory replaced it or edited it in
 place.
+
+## Dynamic registration
+
+`LanguageServerClientOptions.HonorDynamicRegistration` makes the client merge what a server registers with
+`client/registerCapability` into `NegotiatedCapabilities`, and drop it again on `client/unregisterCapability`. The
+option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServerFeatureProviderOptions`.
+
+- **A registration publishes a new snapshot.** The snapshot is immutable and fenced by the connection generation, so a
+  reader holds a consistent set while the client swaps in the next one, and a registration from a superseded
+  connection changes nothing.
+- **Registrations end with the connection.** A restarted server registers again, and the first snapshot of the new
+  connection holds only what its `initialize` response stated.
+- **The client advertises `dynamicRegistration` only for what it merges.** `HonoredDynamicCapability` lists those
+  capabilities, and each one is advertised only where the host's capabilities declare it. Watched files are the
+  exception: the client declares them, with `relativePatternSupport`, because it filters the forwarded changes itself.
+- **A registration of another method is logged and ignored.** So is one without an identifier or a method.
+- **The document selector of a registration is not applied.** The provider sends a request only for a document of its
+  own language.
+- **A registration of a pull-diagnostic source or of the semantic-token provider raises the matching refresh event**,
+  so the host asks for the new source at once.
+- **`DiagnosticIdentifiers` lists the pull sources.** It holds the identifier of `diagnosticProvider` and of each
+  `textDocument/diagnostic` registration, and a `null` entry names a source that states none. The provider pulls each
+  source with its `identifier` and threads a result id per source.
+- **`FileWatchers` lists the registered watchers.** Each entry keeps the glob pattern, the base of a relative
+  pattern and the file events the watcher wants. The provider forwards a change only when a watcher matches its path and
+  kind, and forwards every change while the server registered none.
 
 ## Protocol wire shapes
 
@@ -403,9 +430,9 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Text-document synchronization is required by default.** `RequireTextDocumentSynchronization` rejects servers
   that advertise neither full nor incremental `textDocumentSync`; set it to `false` to accept such servers. A server
   that advertises no `textDocumentSync` is then sent no `didOpen` and no `didClose`.
-- **Dynamic registration is unsupported.** The RPC target logs and ignores `client/registerCapability`
-  and `client/unregisterCapability`, and the `initialize` payload sets `dynamicRegistration` to `false` wherever a
-  capability object already has it (see [Capability negotiation](#capability-negotiation)).
+- **Dynamic registration is opt-in.** Without `HonorDynamicRegistration` the RPC target logs and ignores
+  `client/registerCapability` and `client/unregisterCapability`, and the `initialize` payload sets
+  `dynamicRegistration` to `false` (see [Dynamic registration](#dynamic-registration)).
 - **The `textDocumentSync` options `willSave` and `willSaveWaitUntil` are not modeled.** The client sends no
   document notification itself: `Nickelony.Lsp.Provider` sends no `willSave` notification and no
   `willSaveWaitUntil` request. It sends `didOpen`/`didClose` unless the server's `openClose` option is `false`, and
@@ -421,7 +448,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Pull diagnostics is modeled at the wire level only.** The client ships the `textDocument/diagnostic` request
   payload, the full and unchanged report shapes, and raises `DiagnosticRefreshRequested`. The request-and-apply
   loop that refreshes a host's diagnostics cache lives in `Nickelony.Lsp.Provider`, which runs it for a
-  server that advertises `diagnosticProvider`.
+  server that advertises `diagnosticProvider` and pulls each source by its `identifier`.
 - **The `Lua` provider consumes push diagnostics only.** Its client capabilities advertise no pull support, and
   `textDocument/publishDiagnostics` is its only delivery model.
 - **The interface sends generically, and extension methods type it.** `ILanguageServerClient` exposes

@@ -298,6 +298,17 @@ public sealed record LanguageServerFeatureProviderOptions
 		}
 	}
 
+	/// <summary>
+	/// Whether the provider lets the server register its capabilities, file watchers and pull-diagnostic sources at run time;
+	/// defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// The option is <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/> of the client the provider creates. A registered file watcher
+	/// narrows the changes the provider forwards to the files its globs and kinds select, and a server that registers several pull-diagnostic sources
+	/// is pulled once per source identifier.
+	/// </remarks>
+	public bool HonorDynamicRegistration { get; init; }
+
 	/// <summary>Resolves the document identity of a collaborator that takes the options as an optional argument.</summary>
 	/// <param name="options">The provider options, or <see langword="null"/> for <see cref="Default"/>.</param>
 	/// <returns>The document identity of <paramref name="options"/>, or of <see cref="Default"/> when it is <see langword="null"/>.</returns>

@@ -125,6 +125,7 @@ public sealed class ProjectReferenceGuardTests
 				"Lsp.Protocol",
 				"CodeKit.Text",
 				"Toolkit.FileWatching",
+				"Toolkit.FileEnumeration",
 				"CodeKit.LanguageFeatures",
 				"Toolkit.AsyncCoordination",
 				"Toolkit.LocalPaths",
