@@ -52,6 +52,7 @@ public sealed class LanguageServerFeatureProviderRenameRetryTests
 
 		provider.RenameDocument(TestDocumentUris.Of(oldPath), TestDocumentUris.Of(newPath), content);
 
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 		releaseFirstHover.SetResult();
 		await hover.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
