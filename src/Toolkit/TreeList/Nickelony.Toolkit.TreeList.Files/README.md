@@ -41,11 +41,12 @@ await service.History.UndoAsync();
 
 ## Remarks
 
-- **Nothing changes the disk before a plan exists.** `FileOperationPlanner` returns the steps of an operation, or the reason it is refused, and `FileOperationRunner` carries them out one at a time.
+- **Nothing changes the disk before a plan exists.** `FileOperationPlanner` returns the steps of an operation, or the reason it is refused, and `FileOperationService` carries them out one at a time.
 - **A name is checked by the rules of a file system.** `FileNamePolicy` has a preset for Windows, Linux and macOS and a portable one, and never trims a name silently.
 - **Undo reverts what ran.** A delete, and a move that replaces an item, empty the history instead.
 - **A document store joins an operation through `IFileOperationParticipant`**, which can refuse a delete, re-key open documents after a rename and close them after a delete, without this package knowing the store.
 - **The watcher is optional.** The tree reloads the folders of its own operations at once, remembers them for a moment so the watcher's echo reloads nothing, and reloads the folders the watcher reports.
+- **A window passes its dispatcher to the controller.** An operation finishes on a pool thread, so the reload it raises reaches the controller from there, and the dispatcher brings it back to the UI thread.
 
 The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the file operations, the drop rules and the compact folders.
 

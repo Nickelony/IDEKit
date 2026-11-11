@@ -37,7 +37,8 @@ internal sealed class TreeListRenameOverlay
 	private bool _isUpdating;
 	private bool _isCommitting;
 
-	private NameSelectionRange _appliedSelection;
+	// The selection of the state follows the text, so it applies when the box opens and when the user cycles it, and never while the user types.
+	private bool _isSelectionRequested;
 
 	private double _boxLeft;
 	private double _boxTop;
@@ -114,13 +115,14 @@ internal sealed class TreeListRenameOverlay
 			{
 				_isOpen = true;
 				_box.Text = state.Text;
-				_appliedSelection = default;
 			}
 
-			if (opening || state.Selection != _appliedSelection)
+			if (opening || _isSelectionRequested)
 			{
-				TreeListSeam.SelectRange(_box, state.Selection.Start, state.Selection.Length);
-				_appliedSelection = state.Selection;
+				NameSelectionRange selection = state.Selection;
+
+				TreeListSeam.SelectRange(_box, selection.Start, selection.Length);
+				_isSelectionRequested = false;
 			}
 
 			UpdateMessage(issue: state.Issue, left, top: top + layout.RowHeight, theme);
@@ -131,7 +133,10 @@ internal sealed class TreeListRenameOverlay
 		}
 
 		if (opening)
+		{
 			TreeListSeam.FocusElement(_box);
+			TreeListSeam.FocusElementLater(_box, () => _isOpen);
+		}
 	}
 
 	internal void Close()
@@ -183,6 +188,7 @@ internal sealed class TreeListRenameOverlay
 				break;
 
 			default:
+				_isSelectionRequested = true;
 				_controller.CycleEditSelection();
 				break;
 		}

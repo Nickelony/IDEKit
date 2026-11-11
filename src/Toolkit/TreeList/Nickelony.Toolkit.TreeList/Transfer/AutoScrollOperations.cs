@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>Computes how fast the list scrolls while the pointer drags near its top or bottom edge.</summary>
-public static class AutoScrollOperations
+internal static class AutoScrollOperations
 {
 	private const double EdgeSize = 35.0;
 	private const double SpeedFactor = 0.3;
@@ -14,7 +14,7 @@ public static class AutoScrollOperations
 	/// A negative step near the top edge, a positive step near the bottom edge and zero elsewhere. The step grows with the depth into the edge band,
 	/// from 1 to a cap of 14; a viewport shorter than four edge bands uses a quarter of its height as the band.
 	/// </returns>
-	public static double GetStep(double pointerY, double viewportHeight)
+	internal static double GetStep(double pointerY, double viewportHeight)
 	{
 		if (viewportHeight <= 0.0)
 			return 0.0;

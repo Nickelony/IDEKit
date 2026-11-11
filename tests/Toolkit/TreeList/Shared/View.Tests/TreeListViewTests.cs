@@ -75,6 +75,25 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
+	public void ASecondaryPress_OnAnUnselectedRow_SelectsIt_AndOnASelectedRowKeepsTheSelection()
+	{
+		using ViewTestHost host = new(Flat(10));
+
+		host.Press(1);
+		host.Release(1);
+		host.Press(3, InputModifiers.Control);
+		host.Release(3, InputModifiers.Control);
+
+		host.View.HandlePressed(new TreeListPointerInput(X: 100.0, Y: ViewTestHost.RowY(1), Modifiers: InputModifiers.None, IsPrimary: false, ClickCount: 1, Source: null));
+
+		CollectionAssert.AreEquivalent(new[] { "item1", "item3" }, host.Controller.SelectedKeys.ToArray());
+
+		host.View.HandlePressed(new TreeListPointerInput(X: 100.0, Y: ViewTestHost.RowY(5), Modifiers: InputModifiers.None, IsPrimary: false, ClickCount: 1, Source: null));
+
+		CollectionAssert.AreEqual(new[] { "item5" }, host.Controller.SelectedKeys.ToArray());
+	}
+
+	[TestMethod]
 	public void APress_WithControl_TogglesARow()
 	{
 		using ViewTestHost host = new(Flat(10));

@@ -79,9 +79,6 @@ Nickelony.Toolkit.TreeList.Files.FileOperationResult.Outcome.init -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationResult.ResultPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FileOperationResult.ResultPaths.init -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationResult.Succeeded.get -> bool
-Nickelony.Toolkit.TreeList.Files.FileOperationRunner
-Nickelony.Toolkit.TreeList.Files.FileOperationRunner.FileOperationRunner(Nickelony.Toolkit.TreeList.Files.IWritableFileTreeFileSystem! fileSystem, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.IFileOperationParticipant!>? participants = null) -> void
-Nickelony.Toolkit.TreeList.Files.FileOperationRunner.RunAsync(Nickelony.Toolkit.TreeList.Files.FileOperationPlan! plan, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
 Nickelony.Toolkit.TreeList.Files.FileOperationService
 Nickelony.Toolkit.TreeList.Files.FileOperationService.CreateAsync(string! parentFolder, string! rawInput, bool isFolder, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
 Nickelony.Toolkit.TreeList.Files.FileOperationService.DeleteAsync(System.Collections.Generic.IReadOnlyList<string!>! paths, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!

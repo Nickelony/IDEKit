@@ -1,0 +1,191 @@
+using System.IO;
+using Nickelony.Toolkit.TreeList;
+using Nickelony.Toolkit.TreeList.Files;
+
+#if AVALONIAEDIT
+namespace Nickelony.Samples.Avalonia.Tests;
+
+#else
+namespace Nickelony.Samples.Wpf.Tests;
+
+#endif
+
+/// <summary>Covers the tree list of the explorer over a real folder: nested creation, undo, and drag and drop inside the tree and from the system.</summary>
+[STATestClass]
+public sealed class SampleExplorerTests
+{
+	private const TransferEffects MoveOrCopy = TransferEffects.Move | TransferEffects.Copy;
+
+	[TestMethod]
+	public async Task CreateFile_WithANestedName_MakesTheFoldersAndOpensTheFile_AndUndoRemovesWhatItMade()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string created = Path.Combine(path1: directory.Path, path2: "notes", path3: "deep", path4: "todo.txt");
+
+				await workbench.Entries.CreateFileAsync(directory.Path, "notes/deep/todo.txt");
+
+				Assert.IsTrue(File.Exists(created));
+				Assert.AreEqual(created, workbench.Tabs.ActivePane?.FilePath);
+
+				UndoResult undo = await workbench.Explorer.Service.History.UndoAsync();
+
+				Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+				Assert.IsFalse(File.Exists(created));
+				Assert.IsFalse(Directory.Exists(Path.Combine(directory.Path, "notes")));
+				Assert.DoesNotContain(pane => pane.FilePath == created, workbench.Tabs.Panes);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task CreateFile_WhoseNameIsTaken_ReportsItAndChangesNothing()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				await workbench.Entries.CreateFileAsync(directory.Path, "README.md");
+
+				StringAssert.Contains(workbench.StatusBar.Message, "README.md");
+				Assert.AreEqual(1, Directory.GetFiles(directory.Path, "README.md").Length);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task DraggingAFileOntoAFolder_MovesItThroughTheStore_SoItsTabFollows()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				string lib = Path.Combine(directory.Path, "lib");
+				string moved = Path.Combine(lib, "README.md");
+
+				SamplePane pane = await workbench.Tabs.OpenAsync(readme);
+				SampleExplorer explorer = workbench.Explorer;
+
+				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(readme) >= 0, "The explorer did not list the file.");
+
+				explorer.Controller.SelectKeys([readme]);
+				explorer.Coordinator.HandlePress(explorer.Controller.FindRowIndex(readme), InputModifiers.None);
+
+				TreeListDragRequest request = explorer.Coordinator.StartDrag()!;
+				TreeListDragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
+				TreeListHit overLib = new(RowIndex: explorer.Controller.FindRowIndex(lib), YFraction: 0.5, XOffset: 40.0, SegmentIndex: -1);
+
+				TransferEffects effect = explorer.Coordinator.HandleDragOver(payload, hit: overLib, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TreeListDropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overLib, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+
+				explorer.Coordinator.HandleDragFinished(drop.Effect);
+				TransferResult result = await drop.Completion;
+
+				Assert.AreEqual(TransferEffects.Move, effect);
+				Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+				Assert.IsTrue(File.Exists(moved));
+				Assert.IsFalse(File.Exists(readme));
+
+				await SampleTestHost.WaitUntilAsync(() => pane.FilePath == moved, "The tab did not follow the drag.");
+				await SampleTestHost.WaitUntilAsync(() => explorer.SelectedPath == moved, "The tree did not select the moved file.");
+			}
+		);
+	}
+
+	[TestMethod]
+	[DataRow(FileConflictPolicy.Overwrite, "from the system", 1)]
+	[DataRow(FileConflictPolicy.Cancel, "sample readme", 1)]
+	[DataRow(FileConflictPolicy.KeepBoth, "sample readme", 2)]
+	public async Task DroppingAFileWhoseNameIsTaken_AsksOnceAndFollowsTheAnswer(FileConflictPolicy answer, string expectedText, int expectedCount)
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		using var elsewhere = new TemporaryDirectory("sample-outside-");
+
+		string outside = Path.Combine(elsewhere.Path, "README.md");
+		File.WriteAllText(outside, "from the system");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string readme = Path.Combine(directory.Path, "README.md");
+				File.WriteAllText(readme, "sample readme");
+
+				int questions = 0;
+
+				workbench.Explorer.ConflictResolver.Decide = conflicts =>
+				{
+					questions += conflicts.Count;
+					return Task.FromResult(answer);
+				};
+
+				TreeListDragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
+				TreeListDropResult drop = workbench.Explorer.Coordinator.HandleDrop(payload: files, hit: TreeListHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+
+				_ = await drop.Completion;
+
+				Assert.AreEqual(1, questions);
+				Assert.AreEqual(expectedText, File.ReadAllText(readme));
+				Assert.AreEqual(expectedCount, Directory.GetFiles(directory.Path, "README*.md").Length);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task DroppingFilesFromTheSystemOnAFolder_CopiesThemIn_AndDraggingOutOffersTheirPaths()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		using var elsewhere = new TemporaryDirectory("sample-outside-");
+
+		string outside = Path.Combine(elsewhere.Path, "dropped.txt");
+		File.WriteAllText(outside, "x");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SampleExplorer explorer = workbench.Explorer;
+				string lib = Path.Combine(directory.Path, "lib");
+
+				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(lib) >= 0, "The explorer did not list the folder.");
+
+				TreeListDragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
+				TreeListHit overLib = new(RowIndex: explorer.Controller.FindRowIndex(lib), YFraction: 0.5, XOffset: 40.0, SegmentIndex: -1);
+
+				TreeListDropResult drop = explorer.Coordinator.HandleDrop(payload: files, hit: overLib, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+				TransferResult result = await drop.Completion;
+
+				string dropped = Path.Combine(lib, "dropped.txt");
+
+				Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+				Assert.IsTrue(File.Exists(dropped));
+				Assert.IsTrue(File.Exists(outside));
+
+				await explorer.Controller.ExpandAsync(lib);
+				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(dropped) >= 0, "The explorer did not list the copied file.");
+
+				explorer.Controller.SelectKeys([dropped]);
+				explorer.Coordinator.HandlePress(explorer.Controller.FindRowIndex(dropped), InputModifiers.None);
+
+				TreeListDragRequest? request = explorer.Coordinator.StartDrag();
+
+				Assert.IsNotNull(request);
+				CollectionAssert.AreEqual(new[] { dropped }, request.FilePaths.ToArray());
+			}
+		);
+	}
+}

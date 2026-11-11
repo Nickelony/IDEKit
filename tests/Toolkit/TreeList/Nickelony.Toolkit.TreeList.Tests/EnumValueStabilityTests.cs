@@ -57,12 +57,6 @@ public sealed class EnumValueStabilityTests
 	public void TreeListEditOutcome_Member_KeepsItsValue(TreeListEditOutcome member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
-	[DataRow(NameSelectionMode.Stem, 0)]
-	[DataRow(NameSelectionMode.All, 1)]
-	[DataRow(NameSelectionMode.Extension, 2)]
-	public void NameSelectionMode_Member_KeepsItsValue(NameSelectionMode member, int value) => Assert.AreEqual(value, (int)member);
-
-	[TestMethod]
 	[DataRow(DropPlacementKind.Inside, 0)]
 	[DataRow(DropPlacementKind.Before, 1)]
 	[DataRow(DropPlacementKind.After, 2)]

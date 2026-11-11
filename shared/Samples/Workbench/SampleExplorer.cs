@@ -1,75 +1,207 @@
 using System.IO;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.FileEnumeration;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TreeList;
+using Nickelony.Toolkit.TreeList.Files;
 
 namespace Nickelony.Samples;
 
-/// <summary>The file tree of the sample folder, which the explorer of a window shows and rebuilds after each change on disk.</summary>
+/// <summary>The file tree of the sample folder: the source, the operations and the controller that the explorer of a window shows.</summary>
 /// <remarks>
-/// Hidden entries, whose names start with a dot, stay out of the tree, the way an editor hides its tool folders.
+/// Hidden entries, whose names start with a dot, stay out of the tree, the way an editor hides its tool folders. The tree reloads the folders
+/// that its own operations change, and <see cref="Refresh"/> reloads every folder that is open after a change on disk.
 /// </remarks>
-internal sealed class SampleExplorer
+internal sealed class SampleExplorer : IDisposable
 {
+	private readonly IDisposable _follow;
+	private readonly IUiDispatcher _dispatcher;
+	private readonly Action<Exception> _reportFault;
+
+	private string? _pendingReveal;
+	private Action<int>? _pendingRevealed;
+
 	/// <param name="rootPath">The folder the tree shows.</param>
-	internal SampleExplorer(string rootPath)
+	/// <param name="fileSystem">The disk the tree reads and the operations change.</param>
+	/// <param name="participants">Follow each step of an operation in the rest of the workbench.</param>
+	/// <param name="hub">Holds the drag that starts in this tree for the other trees of the window.</param>
+	/// <param name="dispatcher">Brings the reload that an operation raises on a pool thread back to the UI thread.</param>
+	/// <param name="reportFault">Receives the fault of a callback that the tree contains.</param>
+	internal SampleExplorer(
+		string rootPath,
+		IWritableFileTreeFileSystem fileSystem,
+		IReadOnlyList<IFileOperationParticipant> participants,
+		TreeListDragHub hub,
+		IUiDispatcher dispatcher,
+		Action<Exception> reportFault
+	)
 	{
 		RootPath = rootPath;
-		Root = Build(rootPath);
-	}
 
-	/// <summary>Raised after <see cref="Root"/> was rebuilt.</summary>
-	internal event EventHandler? Changed;
+		_dispatcher = dispatcher;
+		_reportFault = reportFault;
+
+		Source = new FileTreeSource(
+			rootPath,
+			fileSystem,
+			new FileTreeSourceOptions { PathFilter = new PathGlobFilter([".*"], LocalPathComparisonPolicy.ForCurrentPlatform) }
+		);
+
+		// The sample folder may be copied to another system, so a name has to be valid on all of them.
+		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver);
+		_follow = Source.Follow(Service);
+
+		var policy = new FileTreePolicy(Service, Source);
+
+		Controller = new TreeListController<FileTreeItem, string>(
+			Source,
+			hooks: new TreeListControllerHooks<FileTreeItem> { DescribeItem = item => item.Describe() },
+			editPolicy: policy,
+			options: TreeListControllerOptions.Default with { LoadingText = "Reading the folder...", ErrorText = "The folder could not be read" },
+			dispatcher,
+			reportFault: reportFault
+		);
+
+		Coordinator = new TreeListDragCoordinator<FileTreeItem, string>(Controller, hub, sourcePolicy: policy, dropPolicy: policy, reportFault: reportFault);
+	}
 
 	internal string RootPath { get; }
 
-	/// <summary>The node of the sample folder, whose children are its folders first and then its files, each in name order.</summary>
-	internal SampleExplorerNode Root { get; private set; }
+	/// <summary>Settles the name conflicts of a move or a copy; the window gives it the question to ask.</summary>
+	internal SampleConflictResolver ConflictResolver { get; } = new();
 
-	/// <summary>Reads the tree from disk again.</summary>
-	internal void Refresh()
+	internal FileTreeSource Source { get; }
+
+	/// <summary>Creates, renames, moves, copies and deletes the entries of the tree, and undoes them.</summary>
+	internal FileOperationService Service { get; }
+
+	internal TreeListController<FileTreeItem, string> Controller { get; }
+
+	internal TreeListDragCoordinator<FileTreeItem, string> Coordinator { get; }
+
+	/// <summary>The path of the entry that the user last selected, or <see langword="null"/> when nothing is selected.</summary>
+	internal string? SelectedPath => Controller.SelectedKeys.Count > 0 ? Controller.SelectedKeys[^1] : null;
+
+	/// <summary>The folder a new entry goes into: the selected folder, the folder of the selected file, or the sample folder.</summary>
+	internal string SelectedFolder
 	{
-		Root = Build(RootPath);
-		Changed?.Invoke(this, EventArgs.Empty);
+		get
+		{
+			IReadOnlyList<TreeListRowSnapshot<FileTreeItem, string>> selected = Controller.GetSelectedRows();
+
+			if (selected.Count == 0)
+				return RootPath;
+
+			TreeListRowSnapshot<FileTreeItem, string> last = selected[^1];
+
+			return last.IsContainer ? last.Key : Path.GetDirectoryName(last.Key) ?? RootPath;
+		}
 	}
 
-	/// <summary>Returns the folders between the root and a path, outermost first, which the explorer opens to reveal it.</summary>
-	/// <remarks>
-	/// A path outside the root, such as a definition in a library of the language server, has none.
-	/// </remarks>
-	internal IReadOnlyList<string> FoldersAbove(string path)
+	/// <summary>Opens the inline box of a new file or folder in <see cref="SelectedFolder"/>.</summary>
+	/// <param name="isFolder">Whether the entry is a folder.</param>
+	/// <returns><see langword="true"/> when the box opened.</returns>
+	internal Task<bool> BeginCreateAsync(bool isFolder)
 	{
-		string rootPrefix = RootPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-		List<string> folders = [];
+		return Source.KeyComparer.Equals(SelectedFolder, Source.RootFolderPath)
+			? Controller.BeginCreateInRootAsync(isFolder)
+			: Controller.BeginCreateAsync(SelectedFolder, isFolder);
+	}
 
-		for (
-			string? folder = Path.GetDirectoryName(path);
-			folder?.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase) == true;
-			folder = Path.GetDirectoryName(folder)
-		)
+	/// <summary>Reloads every folder of the tree that is open from disk.</summary>
+	internal void Refresh() => Source.Refresh();
+
+	/// <summary>Tells whether a path is inside the sample folder, so the tree can show it.</summary>
+	/// <remarks>A path outside, such as a definition in a library of a language server, is not.</remarks>
+	internal bool Contains(string path) =>
+		path.StartsWith(RootPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+	/// <summary>Opens the folders above a file and selects its row, as the explorer of an editor reveals the active file.</summary>
+	/// <returns>The index of the row, or -1 when the file is outside the tree or did not appear.</returns>
+	internal async Task<int> RevealAsync(string path)
+	{
+		if (!Contains(path))
+			return -1;
+
+		if (Source.KeyComparer.Equals(SelectedPath ?? string.Empty, path))
+			return Controller.FindRowIndex(path);
+
+		return await Controller.RevealAsync(Source.GetAncestorKeys(path), path);
+	}
+
+	/// <summary>Reveals a file once the UI thread has no work of a higher priority, so the tabs that a tab change passes through leave the tree alone.</summary>
+	/// <param name="path">The file to reveal.</param>
+	/// <param name="revealed">Receives the row of the file, when the tree has one.</param>
+	/// <remarks>A request that arrives before the earlier one ran replaces it.</remarks>
+	internal void RequestReveal(string path, Action<int> revealed)
+	{
+		bool isQueued = _pendingReveal is not null;
+
+		_pendingReveal = path;
+		_pendingRevealed = revealed;
+
+		if (!isQueued)
+			_dispatcher.Post(() => _ = RunRevealAsync(), UiDispatcherPriority.Background);
+	}
+
+	/// <summary>Toggles each activated folder, as a double click on a folder of any explorer does.</summary>
+	/// <param name="paths">The entries the user activated.</param>
+	/// <returns>The activated files, which the window opens.</returns>
+	internal IReadOnlyList<string> Activate(IReadOnlyList<string> paths)
+	{
+		List<string> files = [];
+
+		foreach (string path in paths)
 		{
-			folders.Insert(0, folder);
+			if (Directory.Exists(path))
+			{
+				if (Controller.FindRowIndex(path) is >= 0 and var row)
+					Controller.ToggleRow(row);
+			}
+			else if (File.Exists(path))
+			{
+				files.Add(path);
+			}
 		}
 
-		return folders;
+		return files;
 	}
 
-	private static SampleExplorerNode Build(string path)
+	/// <summary>Undoes the last operation of the tree.</summary>
+	/// <returns>A sentence for the status bar.</returns>
+	internal async Task<string> UndoAsync() => Describe("Undo", await Service.History.UndoAsync());
+
+	/// <summary>Does the last undone operation again.</summary>
+	/// <returns>A sentence for the status bar.</returns>
+	internal async Task<string> RedoAsync() => Describe("Redo", await Service.History.RedoAsync());
+
+	private async Task RunRevealAsync()
 	{
-		if (!Directory.Exists(path))
-			return new SampleExplorerNode(path, IsFolder: true, []);
+		string path = _pendingReveal!;
+		Action<int> revealed = _pendingRevealed!;
 
-		IEnumerable<SampleExplorerNode> folders = Directory
-			.EnumerateDirectories(path)
-			.Where(IsVisible)
-			.Order(StringComparer.OrdinalIgnoreCase)
-			.Select(Build);
+		_pendingReveal = null;
+		_pendingRevealed = null;
 
-		IEnumerable<SampleExplorerNode> files = Directory
-			.EnumerateFiles(path)
-			.Where(IsVisible)
-			.Order(StringComparer.OrdinalIgnoreCase)
-			.Select(file => new SampleExplorerNode(file, IsFolder: false, []));
-
-		return new SampleExplorerNode(path, IsFolder: true, [.. folders, .. files]);
+		try
+		{
+			if (await RevealAsync(path) is >= 0 and var row)
+				revealed(row);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_reportFault(exception);
+		}
 	}
 
-	private static bool IsVisible(string path) => !Path.GetFileName(path).StartsWith('.');
+	private static string Describe(string verb, UndoResult result) =>
+		result.Outcome == UndoOutcome.Applied ? $"{verb}: {result.Label}" : $"{verb}: {result.Message ?? "nothing to do"}";
+
+	public void Dispose()
+	{
+		_follow.Dispose();
+		Coordinator.Dispose();
+		Controller.Dispose();
+		Source.Dispose();
+	}
 }

@@ -18,4 +18,8 @@ internal static class SampleWorkbenchTestExtensions
 	/// <exception cref="InvalidOperationException">The tab of the settings file is closed.</exception>
 	internal static SamplePane SettingsPane(this SampleWorkbench workbench) =>
 		workbench.Tabs.Panes.Find(workbench.Files.SettingsPath) ?? throw new InvalidOperationException("The tab of the settings is closed.");
+
+	/// <summary>The labels of the rows the explorer shows, from the top.</summary>
+	internal static string[] ExplorerLabels(this SampleWorkbench workbench) =>
+		[.. workbench.Explorer.Controller.GetRows(0, workbench.Explorer.Controller.RowCount).Select(row => row.Descriptor.Label)];
 }

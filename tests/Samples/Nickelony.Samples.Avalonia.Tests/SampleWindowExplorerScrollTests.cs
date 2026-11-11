@@ -1,21 +1,15 @@
 using System.IO;
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.LogicalTree;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
+using Nickelony.Toolkit.TreeList.Avalonia;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
-/// <summary>
-/// Covers how the explorer of the window keeps its scroll position and its selected row when it is rebuilt, which the Avalonia tree view
-/// and its scroll viewer decide.
-/// </summary>
+/// <summary>Covers how the explorer of the window keeps its scroll position and its selected row when its folder is read again.</summary>
 [TestClass]
 public sealed class SampleWindowExplorerScrollTests
 {
 	[TestMethod]
-	public async Task Explorer_KeepsItsScrollPosition_WhenItIsRebuilt()
+	public async Task Explorer_KeepsItsScrollPosition_WhenItIsRefreshed()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -32,33 +26,25 @@ public sealed class SampleWindowExplorerScrollTests
 
 				window.UpdateLayout();
 
-				TreeView explorer = window.GetLogicalDescendants().OfType<TreeView>().Single();
-				ScrollViewer scroller = explorer.GetVisualDescendants().OfType<ScrollViewer>().First();
+				var controller = window.Workbench.Explorer.Controller;
 
-				Assert.IsGreaterThan(
-					0.0,
-					scroller.Extent.Height - scroller.Viewport.Height,
-					"The explorer must be taller than its viewport for the premise to hold."
-				);
+				await SampleTestHost.WaitUntilAsync(() => controller.RowCount > 80, "The explorer did not list the files.");
 
-				scroller.Offset = new Vector(0, 300);
-
-				await SampleTestHost.WaitUntilAsync(() => scroller.Offset.Y > 0.0, "The explorer did not scroll.");
+				window.ExplorerView.ScrollIntoView(controller.RowCount - 1);
 				await SettleAsync();
 
-				double before = scroller.Offset.Y;
+				int before = window.ExplorerView.FirstVisibleRow;
 
-				// The explorer is rebuilt after a change of the folder, and the rebuild must leave the scroll position alone.
+				Assert.IsGreaterThan(0, before, "The explorer must hold more rows than its viewport for the premise to hold.");
+
+				// The tree is read again after a change of the folder, and the read must leave the scroll position alone.
 				window.Workbench.Explorer.Refresh();
-				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
+				await SettleAsync();
 
-				Assert.AreEqual(before, window.ExplorerScrollOffset.Y, 1.0);
+				Assert.AreEqual(before, window.ExplorerView.FirstVisibleRow);
 			}
 		);
 	}
-
-	/// <summary>Returns once every job queued at a higher priority than the background, such as a layout pass or a scroll into view, has run.</summary>
-	private static Task SettleAsync() => Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background).GetTask();
 
 	[TestMethod]
 	public async Task Explorer_KeepsTheRowOfAFileWhereItIsWhileItIsInView_AndScrollsItIntoViewWhenItIsNot()
@@ -78,59 +64,57 @@ public sealed class SampleWindowExplorerScrollTests
 
 				window.UpdateLayout();
 
-				TreeView explorer = window.GetLogicalDescendants().OfType<TreeView>().Single();
-				ScrollViewer scroller = explorer.GetVisualDescendants().OfType<ScrollViewer>().First();
+				var controller = window.Workbench.Explorer.Controller;
+				TreeListView view = window.ExplorerView;
 
-				static bool InView(TreeViewItem row, ScrollViewer scroller) =>
-					row.TranslatePoint(default, scroller) is { } top && top.Y >= -1.0 && top.Y + row.Bounds.Height <= scroller.Viewport.Height + 1.0;
+				await SampleTestHost.WaitUntilAsync(() => controller.RowCount > 80, "The explorer did not list the files.");
 
-				scroller.Offset = new Vector(0, 300);
+				// The window reveals the file of the first tab as it opens, which selects the row and scrolls to it; the test starts after that.
+				await SampleTestHost.WaitUntilAsync(
+					() => window.Workbench.Explorer.SelectedPath == window.Workbench.Files.LuaPath,
+					"The explorer did not reveal the file of the first tab."
+				);
 
-				await SampleTestHost.WaitUntilAsync(() => scroller.Offset.Y > 0.0, "The explorer did not scroll.");
+				view.ScrollIntoView(controller.RowCount - 1);
 				await SettleAsync();
 
 				// A row in the middle of the view is the selected one, as it is when its file opens from a double-click.
-				TreeViewItem[] visible = [.. explorer.GetVisualDescendants().OfType<TreeViewItem>().Where(row => InView(row, scroller))];
-				TreeViewItem middle = visible[visible.Length / 2];
+				int middle = view.FirstVisibleRow + (view.VisibleRowCount / 2);
+				string middlePath = controller.GetRowSnapshot(middle)!.Key;
 
-				explorer.SelectedItem = middle;
-
-				await SampleTestHost.WaitUntilAsync(() => middle.IsSelected, "The row did not become selected.");
+				controller.SelectKeys([middlePath]);
 				await SettleAsync();
 
-				double before = scroller.Offset.Y;
-				double rowTop = middle.TranslatePoint(default, scroller)!.Value.Y;
+				int before = view.FirstVisibleRow;
 
 				window.Workbench.Explorer.Refresh();
-				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
-
-				Assert.AreEqual(expected: before, actual: scroller.Offset.Y, delta: 1.0, message: "The row of the selected file moved.");
-
-				// A file whose row is in view opens without moving the list, as a double-click opens it.
-				await window.Workbench.Tabs.OpenAsync(((SampleExplorerNode)middle.Tag!).Path);
-				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
 				await SettleAsync();
 
-				Assert.AreEqual(expected: before, actual: scroller.Offset.Y, delta: 1.0, message: "The row of the opened file moved.");
+				Assert.AreEqual(before, view.FirstVisibleRow, "The row of the selected file moved.");
 
-				// A file below the view scrolls into view when it opens.
-				string last = Path.Combine(directory.Path, "zfile79.txt");
-				await window.Workbench.Tabs.OpenAsync(last);
-				Dispatcher.UIThread.RunJobs(DispatcherPriority.Loaded);
+				// A file whose row is in view opens without moving the list, as a double-click opens it.
+				await window.Workbench.Tabs.OpenAsync(middlePath);
+				await SettleAsync();
+
+				Assert.AreEqual(before, view.FirstVisibleRow, "The row of the opened file moved.");
+
+				// A file above the view scrolls into view when it opens.
+				string first = Path.Combine(directory.Path, "zfile00.txt");
+				await window.Workbench.Tabs.OpenAsync(first);
 
 				await SampleTestHost.WaitUntilAsync(
 					() =>
-						explorer
-							.GetVisualDescendants()
-							.OfType<TreeViewItem>()
-							.SingleOrDefault(row => row.Tag is SampleExplorerNode node && node.Path == last) is { } opened
-						&& InView(opened, scroller),
+					{
+						int row = controller.FindRowIndex(first);
+						return row >= view.FirstVisibleRow && row < view.FirstVisibleRow + view.VisibleRowCount;
+					},
 
 					"The row of the opened file is out of view."
 				);
-
-				Assert.IsGreaterThan(-1.0, rowTop);
 			}
 		);
 	}
+
+	/// <summary>Returns once every job queued at a higher priority than the background, such as a layout pass or a scroll into view, has run.</summary>
+	private static Task SettleAsync() => Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background).GetTask();
 }

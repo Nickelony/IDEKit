@@ -75,6 +75,7 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
+
 			.. Nouns(
 				"The parts of a tree list that no table word names: the flags of what a drop does, the history of operations to undo, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, and the trees of rows and of sizes that the names state.",
 				"Effects",
@@ -83,11 +84,13 @@ public sealed class VocabularyGuardTests
 				"Hub",
 				"Tree"
 			),
+
 			.. Nouns(
 				"The parts of the file operations of a tree: the host's contract that follows each step, and the record of the paths that the tree changed itself.",
 				"Ledger",
 				"Participant"
 			),
+
 			.. Nouns(
 				"The parts of a tree list view: the neutral form of an event of a toolkit, the layer drawn over the rows, the preview that follows the pointer, the elements of one row, and the point of the native cursor.",
 				"Input",

@@ -29,16 +29,15 @@ public sealed class SampleWindowWorkspaceTests
 		await SampleTestHost.RunWindowAsync(
 			directory,
 
-			window =>
+			async window =>
 			{
-				Assert.AreSequenceEqual(
-					["lib", "README.md", "Sample.cs", "Sample.csproj", "sample.lua", "Sample.vb", "settings.json"],
-					[.. window.Workbench.Explorer.Root.Children.Select(node => node.Name)]
+				// The window opens the folder lib, so its file is the row below it once the folder has loaded.
+				string[] expected = ["lib", "util.lua", "README.md", "Sample.cs", "Sample.csproj", "sample.lua", "Sample.vb", "settings.json"];
+
+				await SampleTestHost.WaitUntilAsync(
+					() => window.Workbench.ExplorerLabels().SequenceEqual(expected),
+					$"The explorer did not list the open folder, and shows [{string.Join(", ", window.Workbench.ExplorerLabels())}]."
 				);
-
-				Assert.AreEqual("util.lua", window.Workbench.Explorer.Root.Children[0].Children.Single().Name);
-
-				return Task.CompletedTask;
 			}
 		);
 	}
@@ -58,7 +57,11 @@ public sealed class SampleWindowWorkspaceTests
 			{
 				await window.Workbench.Tabs.OpenAsync(nested);
 
-				Assert.AreEqual(nested, SampleWindowTestHelpers.SelectedExplorerPath(window));
+				await SampleTestHost.WaitUntilAsync(
+					() => SampleWindowTestHelpers.SelectedExplorerPath(window) == nested,
+					"The explorer did not reveal the file of the active tab."
+				);
+
 				Assert.IsTrue(SampleWindowTestHelpers.SelectedExplorerRowIsInAnExpandedFolder(window));
 			}
 		);
@@ -348,7 +351,11 @@ public sealed class SampleWindowWorkspaceTests
 				);
 
 				Assert.IsTrue(File.Exists(moved));
-				Assert.AreEqual("library", window.Workbench.Explorer.Root.Children[0].Name);
+
+				await SampleTestHost.WaitUntilAsync(
+					() => window.Workbench.ExplorerLabels().FirstOrDefault() == "library",
+					"The explorer did not show the new name of the folder."
+				);
 			}
 		);
 	}
@@ -539,7 +546,11 @@ public sealed class SampleWindowWorkspaceTests
 				Assert.AreEqual(path, pane.FilePath);
 				Assert.AreEqual("fresh.lua", pane.Title);
 				Assert.AreEqual(tabs + 1, window.Workbench.Tabs.Panes.Count);
-				Assert.AreEqual(path, SampleWindowTestHelpers.SelectedExplorerPath(window));
+
+				await SampleTestHost.WaitUntilAsync(
+					() => SampleWindowTestHelpers.SelectedExplorerPath(window) == path,
+					"The explorer did not reveal the file that the document was saved as."
+				);
 			}
 		);
 	}

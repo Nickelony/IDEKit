@@ -60,10 +60,13 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
-	public async Task GetChildrenAsync_OfAVanishedFolder_Throws()
+	public async Task GetChildrenAsync_OfAVanishedFolder_IsEmpty_BecauseItsParentDropsTheItem()
 	{
 		using FileTreeSource source = CreateSource();
-		await Assert.ThrowsExactlyAsync<DirectoryNotFoundException>(async () => await source.GetChildrenAsync(new FileTreeItem(_tree.PathOf("gone"), "gone", true), CancellationToken.None));
+
+		IReadOnlyList<FileTreeItem> children = await source.GetChildrenAsync(new FileTreeItem(_tree.PathOf("gone"), "gone", true), CancellationToken.None);
+
+		Assert.IsEmpty(children);
 	}
 
 	[TestMethod]

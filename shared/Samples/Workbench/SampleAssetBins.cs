@@ -1,0 +1,139 @@
+using Nickelony.Toolkit.TreeList;
+
+namespace Nickelony.Samples;
+
+/// <summary>
+/// Two lists of different item types that exchange items by drag and drop, as a level editor copies the objects of a reference file into the
+/// file being edited: the target decides the effect, copies the items under free ids, and returns the new keys to select.
+/// </summary>
+/// <remarks>
+/// The reference list is read-only, so it offers a copy and nothing else. Both lists share one <see cref="TreeListDragHub"/> with the explorer, and
+/// the explorer rejects a model, as the bins reject a file.
+/// </remarks>
+internal sealed class SampleAssetBins : IDisposable
+{
+	internal const string ModelsKind = "models";
+
+	private readonly List<SampleModel> _models = [new(10, "Lara"), new(11, "Wolf"), new(12, "Bear"), new(13, "Crow")];
+	private readonly List<SampleSlot> _slots = [new(10, "Existing slot")];
+	private readonly DelegateTreeListSource<SampleSlot, int> _slotSource;
+
+	/// <param name="hub">Holds the drag that starts in one list for the other.</param>
+	/// <param name="report">Receives the outcome of each copy out of the reference list.</param>
+	/// <param name="reportFault">Receives the fault of a callback that a list contains.</param>
+	internal SampleAssetBins(TreeListDragHub hub, Action<string> report, Action<Exception> reportFault)
+	{
+		var modelSource = new DelegateTreeListSource<SampleModel, int>(model => model.Id, () => _models);
+		_slotSource = new DelegateTreeListSource<SampleSlot, int>(slot => slot.Id, () => _slots);
+
+		Models = new TreeListController<SampleModel, int>(
+			modelSource,
+			new TreeListControllerHooks<SampleModel> { DescribeItem = model => new TreeListItemDescriptor($"{model.Name} ({model.Id})") { IsReadOnly = true } },
+			reportFault: reportFault
+		);
+
+		Slots = new TreeListController<SampleSlot, int>(
+			_slotSource,
+			new TreeListControllerHooks<SampleSlot> { DescribeItem = slot => new TreeListItemDescriptor($"{slot.Label} ({slot.Id})") },
+			reportFault: reportFault
+		);
+
+		ModelsDrag = new TreeListDragCoordinator<SampleModel, int>(controller: Models, hub, sourcePolicy: new ModelSourcePolicy(report), reportFault: reportFault);
+
+		// The slots keep the order the user gives them, so a drop lands between two rows; the files of the explorer are sorted by name instead.
+		SlotsDrag = new TreeListDragCoordinator<SampleSlot, int>(
+			controller: Slots,
+			hub,
+			dropPolicy: new SlotDropPolicy(_slots, _slotSource),
+			options: TreeListDragCoordinatorOptions.Default with { ZonePolicy = DropZonePolicy.Reorderable },
+			reportFault: reportFault
+		);
+	}
+
+	/// <summary>The reference list, whose items can be copied out and never changed.</summary>
+	internal TreeListController<SampleModel, int> Models { get; }
+
+	internal TreeListDragCoordinator<SampleModel, int> ModelsDrag { get; }
+
+	/// <summary>The list being edited, which takes copies of models.</summary>
+	internal TreeListController<SampleSlot, int> Slots { get; }
+
+	internal TreeListDragCoordinator<SampleSlot, int> SlotsDrag { get; }
+
+	/// <summary>The slots of the edited list in their order.</summary>
+	internal IReadOnlyList<SampleSlot> SlotItems => _slots;
+
+	public void Dispose()
+	{
+		ModelsDrag.Dispose();
+		SlotsDrag.Dispose();
+		Models.Dispose();
+		Slots.Dispose();
+	}
+
+	private sealed class ModelSourcePolicy(Action<string> report) : ITreeListDragSourcePolicy<SampleModel, int>
+	{
+		public string SourceKind => ModelsKind;
+
+		public TransferEffects GetAllowedEffects(IReadOnlyList<SampleModel> items) => TransferEffects.Copy;
+
+		public string? GetDragLabel(IReadOnlyList<SampleModel> items) => null;
+
+		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<SampleModel> items) => [];
+
+		public void HandleDragCompleted(TreeListDragSession session, TransferResult result)
+		{
+			if (result.Outcome == TransferOutcome.Completed)
+				report($"Copied {result.NewKeys.Count} {(result.NewKeys.Count == 1 ? "model" : "models")} into the slots");
+		}
+	}
+
+	private sealed class SlotDropPolicy(List<SampleSlot> slots, DelegateTreeListSource<SampleSlot, int> source) : ITreeListDropPolicy<SampleSlot, int>
+	{
+		public DropDecision Decide(DropOffer<SampleSlot, int> offer)
+		{
+			return offer.Payload.Session is { SourceKind: ModelsKind } && offer.Payload.TryGetItems(out IReadOnlyList<SampleModel> _)
+				? DropDecision.Accept(TransferEffects.Copy)
+				: DropDecision.Reject("Only reference models can be dropped here.");
+		}
+
+		public Task<TransferResult> DropAsync(DropOffer<SampleSlot, int> offer, DropDecision decision, CancellationToken cancellationToken)
+		{
+			_ = offer.Payload.TryGetItems(out IReadOnlyList<SampleModel> models);
+			List<object> newKeys = [];
+
+			// The copies go where the pointer was: before or after the slot it was over, or at the end.
+			int index = slots.Count;
+			DropPosition position = offer.Position;
+
+			if (position.TargetKey is int targetId && slots.FindIndex(slot => slot.Id == targetId) is >= 0 and var target)
+				index = position.Placement == DropPlacementKind.Before ? target : target + 1;
+
+			foreach (SampleModel model in models)
+			{
+				int id = model.Id;
+
+				// A model whose id is taken gets the next free one, so the copy never replaces a slot.
+				while (slots.Exists(slot => slot.Id == id))
+					id++;
+
+				slots.Insert(index++, new SampleSlot(id, model.Name));
+				newKeys.Add(id);
+			}
+
+			source.RaiseChanged(new ItemsChangedEventArgs<int>());
+
+			return Task.FromResult(TransferResult.Completed(TransferEffects.Copy, newKeys));
+		}
+	}
+}
+
+/// <summary>An item of the read-only reference list.</summary>
+/// <param name="Id">The key of the model in its list.</param>
+/// <param name="Name">The name the list shows.</param>
+internal sealed record SampleModel(int Id, string Name);
+
+/// <summary>An item of the list being edited.</summary>
+/// <param name="Id">The key of the slot in its list, which a copied model keeps unless the list holds it already.</param>
+/// <param name="Label">The name the list shows.</param>
+internal sealed record SampleSlot(int Id, string Label);

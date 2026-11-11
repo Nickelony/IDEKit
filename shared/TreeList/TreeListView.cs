@@ -387,11 +387,14 @@ public sealed class TreeListView : Border, IDisposable
 
 	internal void HandlePressed(TreeListPointerInput input)
 	{
-		if (!input.IsPrimary)
-			return;
-
 		if (_rename.Contains(input.X, input.Y))
 			return;
+
+		if (!input.IsPrimary)
+		{
+			SelectForContextMenu(input.Y);
+			return;
+		}
 
 		FocusList();
 		int row = RowAt(input.Y);
@@ -427,6 +430,16 @@ public sealed class TreeListView : Border, IDisposable
 			_coordinator.HandlePress(row, input.Modifiers);
 		else
 			_ = _controller.BeginPress(row, input.Modifiers);
+	}
+
+	// A press of another button selects the row under it unless the row is selected already, so a context menu acts on the row it opened over.
+	private void SelectForContextMenu(double y)
+	{
+		FocusList();
+		int row = RowAt(y);
+
+		if (row >= 0 && !_controller.GetRows(row, 1)[0].IsSelected)
+			_controller.SelectRow(row, InputModifiers.None);
 	}
 
 	private bool IsOnExpander(double x, TreeListRow row)

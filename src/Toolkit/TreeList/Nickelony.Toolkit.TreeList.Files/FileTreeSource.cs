@@ -95,7 +95,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	public ValueTask<IReadOnlyList<FileTreeItem>> GetChildrenAsync(FileTreeItem item, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(item);
-		return new ValueTask<IReadOnlyList<FileTreeItem>>(Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisible(item.Path)), cancellationToken));
+		return new ValueTask<IReadOnlyList<FileTreeItem>>(Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisibleOrEmpty(item.Path)), cancellationToken));
 	}
 
 	/// <inheritdoc/>
@@ -266,6 +266,19 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		visible.Sort(CompareEntries);
 		return visible;
+	}
+
+	// A folder that an operation removed is reloaded before its parent drops it, so it lists nothing instead of failing.
+	private List<FileTreeEntry> ReadVisibleOrEmpty(string folderPath)
+	{
+		try
+		{
+			return ReadVisible(folderPath);
+		}
+		catch (DirectoryNotFoundException)
+		{
+			return [];
+		}
 	}
 
 	private List<FileTreeEntry> ReadVisibleOrNothing(string folderPath)

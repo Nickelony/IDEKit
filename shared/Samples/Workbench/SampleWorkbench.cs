@@ -2,6 +2,7 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.Toolkit.TreeList;
 #if AVALONIAEDIT
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
@@ -38,7 +39,6 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		logger = new SampleOutputLogger(logger, OutputLog, dispatcher);
 		Logger = logger;
 
-		Explorer = new SampleExplorer(files.Root);
 		Panels = new SamplePanels(files.Root);
 
 		var panes = new SamplePaneSet();
@@ -70,7 +70,19 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Persister = new SampleDocumentPersister(Tabs, documents, StatusBar, settingsPath: files.SettingsPath);
 		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, operations: Persister);
-		Entries = new SampleEntries(root: files.Root, Explorer, documents, Tabs, operations: Persister, bookmarks, StatusBar);
+		DragHub = new TreeListDragHub();
+
+		Explorer = new SampleExplorer(
+			rootPath: files.Root,
+			fileSystem: new SampleExplorerFileSystem(documents),
+			participants: [new SampleExplorerParticipant(dispatcher, Tabs, documents, bookmarks, StatusBar)],
+			hub: DragHub,
+			dispatcher,
+			reportFault: exception => StatusBar.Report($"Failed: {exception.Message}")
+		);
+
+		Assets = new SampleAssetBins(DragHub, StatusBar.Report, reportFault: exception => StatusBar.Report($"Failed: {exception.Message}"));
+		Entries = new SampleEntries(root: files.Root, Explorer, Tabs, StatusBar);
 		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
@@ -114,9 +126,16 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>The rows of the outline, problems, references and search results lists.</summary>
 	internal SamplePanels Panels { get; }
 
+	/// <summary>Holds the drag that starts in one list of the window for the others, so a drop can cross from the explorer to the asset bins.</summary>
+	internal TreeListDragHub DragHub { get; }
+
+	/// <summary>The file tree of the sample folder, with the operations that change it.</summary>
 	internal SampleExplorer Explorer { get; }
 
-	/// <summary>Creates, renames and deletes the files and folders of <see cref="Explorer"/>.</summary>
+	/// <summary>The two lists that exchange items of different types by drag and drop.</summary>
+	internal SampleAssetBins Assets { get; }
+
+	/// <summary>Creates, renames and deletes the files and folders of <see cref="Explorer"/> for the commands and the dialogs.</summary>
 	internal SampleEntries Entries { get; }
 
 	/// <summary>Remembers the open tabs in the state of the folder and opens them again at the next start.</summary>
@@ -252,6 +271,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		// The document store stops first, so no reload can touch an editor that is already disposed.
 		await _documents.DisposeAsync();
+
+		Assets.Dispose();
+		Explorer.Dispose();
 
 		Tabs.Dispose();
 

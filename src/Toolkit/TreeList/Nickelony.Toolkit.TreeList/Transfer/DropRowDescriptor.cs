@@ -5,11 +5,11 @@ namespace Nickelony.Toolkit.TreeList;
 /// <param name="Depth">The number of ancestors.</param>
 /// <param name="IsContainer">Whether the row can hold items.</param>
 /// <param name="IsExpanded">Whether the row shows its children.</param>
-public sealed record DropRowDescriptor(object Key, int Depth, bool IsContainer, bool IsExpanded)
+internal sealed record DropRowDescriptor(object Key, int Depth, bool IsContainer, bool IsExpanded)
 {
 	/// <summary>Whether the item has a parent item; a top-level item has none.</summary>
-	public bool HasParent { get; init; }
+	internal bool HasParent { get; init; }
 
 	/// <summary>The key of the parent item; meaningful when <see cref="HasParent"/> is <see langword="true"/>.</summary>
-	public object? ParentKey { get; init; }
+	internal object? ParentKey { get; init; }
 }

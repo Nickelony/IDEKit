@@ -54,7 +54,7 @@ public sealed class SampleWindowMenuTests
 		foreach (ContextMenu menu in window.StatusMenus)
 			yield return menu;
 
-		yield return window.GetLogicalDescendants().OfType<TreeView>().Single().ContextMenu!;
+		yield return window.ExplorerView.ContextMenu!;
 		yield return window.Workbench.LuaPane().Editor.ContextMenu!;
 	}
 

@@ -103,8 +103,33 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.FileEnumeration: FileTreeEntry",
-			"scenario: A host with a virtual file system returns the files and folders of a folder from its IFileTreeFileSystem (QuickPickGuide)."
+			"Toolkit.TreeList: TreeListChangeKind",
+			"scenario: A host with its own source tells the controller to reload one item, the roots, or to give an item a new key after it changed (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList: TreeListSelectionMode",
+			"scenario: A host with a picker list lets the user select one row, and a host with a display-only list selects none (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Files: FileNameStyle",
+			"scenario: A host that stores its files on one known system checks names by the rules of that system instead of the portable ones (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Files: FileOperationPlan",
+			"scenario: A host previews what a creation, a rename or a delete would do, and shows the reason of a refusal before it runs anything (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Files: FileOperationPlanner",
+			"scenario: A host asks the planner for the steps of an operation and reads them without running them (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Files: FoldersChangedEventArgs",
+			"scenario: A host with a second view of a folder reloads the folders that an operation of the explorer changed (TreeListGuide)."
 		),
 
 		(
@@ -385,11 +410,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.FileWatching: FileSnapshotEntry",
 			"scenario: The value of the snapshots that IFileSnapshotTracker exchanges, which a host that substitutes the tracker reads and writes (FileWatchingGuide)."
-		),
-
-		(
-			"Toolkit.FileWatching: FileWatcherStartOutcome",
-			"scenario: A host that implements IFileWatcher classifies its start with it (FileWatchingGuide)."
 		),
 
 		(

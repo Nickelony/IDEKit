@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// before and after it runs, in the order the participants were given.
 /// </para>
 /// </remarks>
-public sealed class FileOperationRunner
+internal sealed class FileOperationRunner
 {
 	private readonly IWritableFileTreeFileSystem _fileSystem;
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
@@ -16,11 +16,8 @@ public sealed class FileOperationRunner
 	/// <summary>Creates a runner.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
 	/// <param name="participants">The participants, or <see langword="null"/> for none.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
-	public FileOperationRunner(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<IFileOperationParticipant>? participants = null)
+	internal FileOperationRunner(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<IFileOperationParticipant>? participants = null)
 	{
-		ArgumentNullException.ThrowIfNull(fileSystem);
-
 		_fileSystem = fileSystem;
 		_participants = participants ?? [];
 	}
@@ -28,11 +25,8 @@ public sealed class FileOperationRunner
 	/// <summary>Runs a plan.</summary>
 	/// <param name="plan">The plan.</param>
 	/// <param name="cancellationToken">A token that can cancel the plan between two steps.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
-	public async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
+	internal async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(plan);
-
 		if (plan.IsRefused)
 			return new FileOperationResult(FileOperationOutcome.Refused, [], []) { Message = plan.Issue?.Message };
 

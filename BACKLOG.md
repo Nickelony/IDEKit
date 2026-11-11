@@ -1001,6 +1001,116 @@ backslash on the Linux leg of the CI job. Additive.
 
 Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
 
+## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
+
+### TREELIST-1 - Clipboard cut, copy and paste of files
+**P3 · feature**
+
+The explorer moves and copies by drag and drop only. Add the keyboard route: Ctrl+X, Ctrl+C and Ctrl+V on the selected
+entries, with a paste into the focused folder. The clipboard carries the file paths in the format of the system, so a paste
+into another application and a paste from the file manager work, and a cut that was pasted moves the items through the same
+`FileOperationService` call as a drop. Additive: a clipboard adapter beside the view, and a `TreeListKeyKind` member.
+
+Done when a cut and paste inside the tree, a copy to the file manager and a paste from it behave like the matching drops,
+including the conflict question.
+
+### TREELIST-2 - Filter the rows by typed text
+**P3 · feature**
+
+A tree of thousands of rows is searched by type-ahead only. Add a filter that keeps the rows whose label matches the text and
+their ancestors, expands the matches, and leaves the expand state of the unfiltered tree untouched when it clears. The filter
+is a projection of the controller, so any source gets it. Additive: a controller member and a key of the keyboard model.
+
+Done when a filter over a ten-thousand-row tree answers in the time of one frame and clearing it restores the earlier
+expand state and selection.
+
+### TREELIST-3 - A trash seam for delete
+**P3 · feature**
+
+`FileOperationService.DeleteAsync` removes the items for good and empties the undo history, because the disk has no way back.
+Offer an `IFileTrash` seam that moves an item to the recycle bin or a trash folder and returns what an undo needs to restore
+it, so a delete becomes an undoable entry. The sample's document store already moves a deleted file to a trash folder, which is
+the shape the seam abstracts. Additive: an optional constructor argument of the service.
+
+Done when a delete through a service with a trash undoes, and a service without one keeps its barrier.
+
+### TREELIST-4 - Choose the level of a drop below an expanded folder
+**P3 · feature**
+
+A drop in the lower band of an expanded folder is always a first-child drop. Editors let the pointer's horizontal position pick
+the level, so a drop after the last child of a nested folder can land beside the folder instead of inside it. Add the level to
+`DropPosition` from the pointer's offset, for reorderable trees only. A policy that needs a slow answer, such as one that reads a
+file before it accepts, also has no way to return a pending decision; add one. Additive: a `DropPosition.Level` value that the
+view fills in, and a pending member of `DropDecision`.
+
+Done when a drop after the last child of a nested folder lands at the level under the pointer, and a policy can answer after the
+pointer left the row without a stale indicator.
+
+### TREELIST-5 - Keep the rename box out of an IME composition
+**P3 · feature**
+
+Typing in the rename box validates after every text change, and Enter commits. While an input method editor composes text,
+neither the validation nor Enter should act on the unfinished composition. Read the composition state in the seam of each toolkit
+and defer the commit, the validation and the selection cycle until it ends.
+
+Done when typing a composed name in an input method editor commits the finished text only.
+
+### TREELIST-6 - A drag preview that follows the pointer on every system
+**P4 · platform**
+
+The preview window follows the pointer on Windows only, because the view polls the cursor position there; on other systems the
+drop indicator and its text carry the feedback. Find the supported way to read the pointer during a system drag on macOS and on X11
+and Wayland, or confirm that none exists and say so in the guide.
+
+Done when the preview follows the pointer on a system that offers a way to read it, and the guide names the systems that do not.
+
+### TREELIST-7 - Confirm the file explorer on Linux and macOS
+**P2 · platform**
+
+No Linux or macOS run has executed the file explorer. The name rules of `FileNamePolicy` for Linux and macOS, the watcher echo on
+inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager are written
+against the documented behavior of those systems and exercised on a Windows disk only.
+
+Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
+the tree, between two trees, from the file manager and to it.
+
+### TREELIST-8 - A document-store participant package
+**P3 · feature**
+
+`IFileOperationParticipant` lets a host keep its documents in step with a file operation, and the sample implements one by hand
+for its document store. Offer the common part as a package beside the document store, so a host with a `DocumentStore` gets the
+refusal of a delete that would lose unsaved text, the re-keying of an open document after a rename and the closing of a deleted one
+without writing the participant. The package sits in the `CodeKit` family and references the Files package; the Toolkit packages
+keep no reference to `CodeKit`.
+
+Done when the sample's participant is replaced by the package and its tests pass unchanged.
+
+### TREELIST-9 - Ask before a drag moves files
+**P4 · feature**
+
+Some hosts want a confirmation before a drag moves items. Add an option on `FileTreePolicy` that answers a move with a question to a
+host-supplied callback and treats a refusal as a canceled drop. Additive: an init-only option.
+
+Done when a move through the tree asks once, a copy never asks, and a refusal changes nothing.
+
+### TREELIST-10 - Expose the rows to assistive technology
+**P3 · feature**
+
+The view draws rows as elements of its own, so UI Automation sees the text of a row and not a list or tree item with a selected and
+an expanded state. Add automation peers to `TreeListView` in both toolkits that report the rows as tree items with their level,
+selection and expand state and the actions to expand, collapse and select.
+
+Done when a screen reader announces the selected row with its level and expand state, and the samples' automation drive reads them.
+
+### TREELIST-11 - Compact folders for any tree
+**P4 · design**
+
+`FileTreeSource` folds a chain of single-folder rows into one compact row inside the file package. A projection option on the
+controller would give any source the same row, such as a namespace chain in a symbol tree. Decide the projection contract, and
+move the folding behind it. Additive: a controller option, and the file source keeps its own folding until the projection serves it.
+
+Done when a symbol tree folds a chain of namespaces with no code of its own, and the file tree keeps its rows.
+
 ## Agent support
 
 An agent brings its own file, search and shell tools, so these entries add only what the IDE alone can supply. Each

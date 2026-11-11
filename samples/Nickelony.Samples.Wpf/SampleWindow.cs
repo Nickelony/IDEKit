@@ -14,6 +14,9 @@ using Nickelony.Toolkit.Commands.Surface.Wpf;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.TextFiles;
+using Nickelony.Toolkit.TreeList;
+using Nickelony.Toolkit.TreeList.Files;
+using Nickelony.Toolkit.TreeList.Wpf;
 
 namespace Nickelony.Samples.Wpf;
 
@@ -39,7 +42,10 @@ internal sealed class SampleWindow : Window
 
 	private readonly Grid _groups = new();
 	private readonly TabControl _lists = new();
-	private readonly TreeView _explorer = new() { BorderThickness = new Thickness(0) };
+
+	private readonly TreeListView _explorer;
+	private readonly TreeListView _models;
+	private readonly TreeListView _slots;
 
 	private readonly ListBox _outline = CreateList();
 	private readonly ListBox _problems = CreateList();
@@ -70,7 +76,6 @@ internal sealed class SampleWindow : Window
 	private readonly TextBlock _servers = new();
 	private readonly List<(SampleCommand Command, MenuItem Item)> _menuItems = [];
 	private readonly Dictionary<object, TabItem> _tabItems = [];
-	private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
 
 	private IDisposable? _chordCancellation;
 	private bool _isClosing;
@@ -84,10 +89,15 @@ internal sealed class SampleWindow : Window
 		Width = 1280;
 		Height = 840;
 
+		_explorer = CreateTreeList(Workbench.Explorer.Controller, Workbench.Explorer.Coordinator, ExplorerGlyph);
+		_models = CreateTreeList(Workbench.Assets.Models, Workbench.Assets.ModelsDrag, static _ => "■");
+		_slots = CreateTreeList(Workbench.Assets.Slots, Workbench.Assets.SlotsDrag, static _ => "□");
+
 		_lists.Items.Add(new TabItem { Header = "Problems", Content = _problems });
 		_lists.Items.Add(new TabItem { Header = "References", Content = _references });
 		_lists.Items.Add(new TabItem { Header = "Search results", Content = _searchResults });
 		_lists.Items.Add(new TabItem { Header = "Output", Content = _output });
+		_lists.Items.Add(new TabItem { Header = "Asset bins", Content = CreateAssetBins() });
 
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
@@ -116,8 +126,8 @@ internal sealed class SampleWindow : Window
 		Content = layout;
 		Workbench.Commands.QuickPick.Attach(layout, Workbench.Tabs.Theme);
 
-		_expandedFolders.Add(Path.Combine(workbench.Files.Root, "lib"));
-		ShowExplorer();
+		_explorer.ContextMenu = CreateExplorerMenu();
+		_ = ExpandAsync(Path.Combine(workbench.Files.Root, "lib"));
 		SyncTabs();
 		SelectActiveTab();
 		ApplyThemeMode();
@@ -217,7 +227,6 @@ internal sealed class SampleWindow : Window
 		Workbench.Commands.DialogRequested += (_, e) => _ = OpenAsync(e.Dialog, e.Path);
 		Workbench.Tabs.TabsChanged += (_, _) => SyncTabs();
 		Workbench.Tabs.ActivePaneChanged += (_, _) => SelectActiveTab();
-		Workbench.Explorer.Changed += (_, _) => ShowExplorer();
 
 		panels.OutlineChanged += (_, _) => _outline.ItemsSource = panels.Outline;
 		panels.ProblemsChanged += (_, _) => _problems.ItemsSource = panels.Problems;
@@ -249,16 +258,19 @@ internal sealed class SampleWindow : Window
 			};
 		}
 
-		_explorer.MouseDoubleClick += (_, _) => OpenSelectedFile();
+		// The list reports a double click or Enter on a row as an activation, and the key Delete as a request, as the keys of any tree list do.
+		Workbench.Explorer.Controller.ItemsActivated += HandleExplorerActivated;
+		Workbench.Explorer.Controller.DeleteRequested += HandleExplorerDeleteRequested;
+
+		Workbench.Explorer.ConflictResolver.Decide = DecideConflictsAsync;
 
 		_explorer.KeyDown += (_, e) =>
 		{
-			if (e.Key == Key.Enter)
-				OpenSelectedFile();
-			else if (e.Key == Key.Delete && SelectedEntry() is { } node)
-				_ = OpenAsync(SampleDialogKind.DeleteEntry, node.Path);
-			else if (e.Key == Key.F2 && SelectedEntry() is { } renamed)
-				_ = OpenAsync(SampleDialogKind.RenameEntry, renamed.Path);
+			if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && e.Key is Key.Z or Key.Y)
+			{
+				_ = UndoExplorerAsync(redo: e.Key == Key.Y || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+				e.Handled = true;
+			}
 		};
 
 		// The key bindings see every stroke of the window first, so a shortcut works in the explorer and the lists too.
@@ -285,6 +297,11 @@ internal sealed class SampleWindow : Window
 			return;
 
 		application.ThemeMode = Workbench.Tabs.Theme.IsDark ? ThemeMode.Dark : ThemeMode.Light;
+
+		TreeListTheme listTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light;
+
+		foreach (TreeListView list in new[] { _explorer, _models, _slots })
+			list.ViewTheme = listTheme;
 
 		// The Fluent rows are sized for touch, so the lists take a compact style based on the row style of the theme in force.
 		var rowStyle = new Style(typeof(ListBoxItem), application.TryFindResource(typeof(ListBoxItem)) as Style);
@@ -599,7 +616,7 @@ internal sealed class SampleWindow : Window
 
 			// A document without a file is in no folder.
 			if (!pane.IsUntitled)
-				RevealInExplorer(pane.FilePath);
+				Workbench.Explorer.RequestReveal(pane.FilePath, _explorer.ScrollIntoView);
 		}
 
 		ShowCaret();
@@ -608,17 +625,6 @@ internal sealed class SampleWindow : Window
 	}
 
 	// The explorer selects the file of the active tab and opens the folders above it, as the explorer of an editor reveals the active file.
-	private void RevealInExplorer(string path)
-	{
-		if (SelectedEntry() is { } entry && SampleDocuments.PathComparer.Equals(entry.Path, path))
-			return;
-
-		foreach (string folder in Workbench.Explorer.FoldersAbove(path))
-			_expandedFolders.Add(folder);
-
-		ShowExplorer(path);
-	}
-
 	private ContextMenu CreateEditorMenu(TextEditor editor)
 	{
 		var menu = new ContextMenu();
@@ -675,66 +681,68 @@ internal sealed class SampleWindow : Window
 		return item;
 	}
 
-	// The explorer is rebuilt from the tree of the workbench after each change, keeping the folders the user opened and the selected entry.
-	private void ShowExplorer(string? selected = null)
+	// The explorer is a tree list over the tree of the workbench, so it keeps the folders the user opened and its selection through every change.
+	private TreeListView CreateTreeList(ITreeListController controller, ITreeListDragCoordinator coordinator, Func<string?, string?> glyphs)
 	{
-		selected ??= SelectedEntry()?.Path;
-
-		_explorer.Items.Clear();
-
-		foreach (SampleExplorerNode node in Workbench.Explorer.Root.Children)
-			_explorer.Items.Add(CreateExplorerItem(node));
-
-		// The tree takes no selection from an item that is selected before it joins the tree, so the item is selected after.
-		if (selected is not null && FindExplorerItem(_explorer.Items, selected) is { } item)
-			item.IsSelected = true;
-
-		_explorer.ContextMenu = CreateExplorerMenu();
-	}
-
-	private static TreeViewItem? FindExplorerItem(ItemCollection items, string path)
-	{
-		foreach (TreeViewItem item in items.OfType<TreeViewItem>())
+		return new(controller, coordinator, exception => Workbench.StatusBar.Report($"Failed: {exception.Message}"))
 		{
-			if (item.Tag is SampleExplorerNode node && SampleDocuments.PathComparer.Equals(node.Path, path))
-				return item;
-
-			if (FindExplorerItem(item.Items, path) is { } found)
-				return found;
-		}
-
-		return null;
-	}
-
-	private TreeViewItem CreateExplorerItem(SampleExplorerNode node)
-	{
-		var item = new TreeViewItem
-		{
-			Header = node.Name,
-			Tag = node,
-			FontWeight = node.IsFolder ? FontWeights.SemiBold : FontWeights.Normal,
-			IsExpanded = node.IsFolder && _expandedFolders.Contains(node.Path),
+			IconGlyphs = glyphs,
+			ViewTheme = Workbench.Tabs.Theme.IsDark ? TreeListTheme.Dark : TreeListTheme.Light,
 		};
+	}
 
-		if (node.IsFolder)
+	private static string? ExplorerGlyph(string? iconKey) => iconKey is null ? null : (iconKey == "folder" ? "\U0001F4C1" : "\U0001F4C4");
+
+	// The reference models and the slots side by side: a drag from the left list copies models into the right one.
+	private Grid CreateAssetBins()
+	{
+		var grid = new Grid();
+
+		grid.ColumnDefinitions.Add(new ColumnDefinition());
+		grid.ColumnDefinitions.Add(new ColumnDefinition());
+		grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		grid.RowDefinitions.Add(new RowDefinition());
+
+		var modelsCaption = new TextBlock { Text = "Reference models (copy only)", Margin = new Thickness(4) };
+		var slotsCaption = new TextBlock { Text = "Slots (drop models here)", Margin = new Thickness(4) };
+
+		Grid.SetColumn(slotsCaption, 1);
+
+		Grid.SetRow(_models, 1);
+		Grid.SetRow(_slots, 1);
+
+		Grid.SetColumn(_slots, 1);
+
+		grid.Children.Add(modelsCaption);
+		grid.Children.Add(slotsCaption);
+		grid.Children.Add(_models);
+		grid.Children.Add(_slots);
+
+		return grid;
+	}
+
+	private async Task ExpandAsync(string path)
+	{
+		try
 		{
-			item.Expanded += (_, e) =>
-			{
-				if (e.OriginalSource == item)
-					_expandedFolders.Add(node.Path);
-			};
-
-			item.Collapsed += (_, e) =>
-			{
-				if (e.OriginalSource == item)
-					_expandedFolders.Remove(node.Path);
-			};
-
-			foreach (SampleExplorerNode child in node.Children)
-				item.Items.Add(CreateExplorerItem(child));
+			await Workbench.Explorer.Controller.ExpandAsync(path);
 		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			Workbench.StatusBar.Report($"Failed: {exception.Message}");
+		}
+	}
 
-		return item;
+	private async Task UndoExplorerAsync(bool redo)
+	{
+		try
+		{
+			Workbench.StatusBar.Report(redo ? await Workbench.Explorer.RedoAsync() : await Workbench.Explorer.UndoAsync());
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			Workbench.StatusBar.Report($"Failed: {exception.Message}");
+		}
 	}
 
 	private ContextMenu CreateExplorerMenu()
@@ -750,33 +758,67 @@ internal sealed class SampleWindow : Window
 
 		menu.Items.Add(openWith);
 		menu.Items.Add(new Separator());
-		menu.Items.Add(CreateMenuItem("_New file...", () => _ = OpenAsync(SampleDialogKind.NewFile, SelectedFolder())));
-		menu.Items.Add(CreateMenuItem("New f_older...", () => _ = OpenAsync(SampleDialogKind.NewFolder, SelectedFolder())));
+		menu.Items.Add(CreateMenuItem("_New file", () => _ = Workbench.Explorer.BeginCreateAsync(isFolder: false)));
+		menu.Items.Add(CreateMenuItem("New f_older", () => _ = Workbench.Explorer.BeginCreateAsync(isFolder: true)));
 		menu.Items.Add(new Separator());
-		menu.Items.Add(CreateMenuItem("_Rename...", () => _ = OpenSelectedAsync(SampleDialogKind.RenameEntry)));
+		menu.Items.Add(CreateMenuItem("_Rename", () => Workbench.Explorer.Controller.BeginRename()));
 		menu.Items.Add(CreateMenuItem("_Delete", () => _ = OpenSelectedAsync(SampleDialogKind.DeleteEntry)));
+		menu.Items.Add(new Separator());
+		menu.Items.Add(CreateMenuItem("_Undo", () => _ = UndoExplorerAsync(redo: false)));
+		menu.Items.Add(CreateMenuItem("Re_do", () => _ = UndoExplorerAsync(redo: true)));
 
 		return menu;
 	}
 
-	private SampleExplorerNode? SelectedEntry() => (_explorer.SelectedItem as TreeViewItem)?.Tag as SampleExplorerNode;
+	private string? SelectedEntry() => Workbench.Explorer.SelectedPath;
 
-	private string SelectedFolder() =>
-		SelectedEntry() is { } node ? (node.IsFolder ? node.Path : Path.GetDirectoryName(node.Path) ?? Workbench.Files.Root) : Workbench.Files.Root;
+	private void HandleExplorerActivated(object? sender, ItemsActivatedEventArgs<string> e) => OpenFiles(e.Keys);
+
+	private void HandleExplorerDeleteRequested(object? sender, DeleteRequestedEventArgs<string> e) =>
+		_ = OpenAsync(SampleDialogKind.DeleteEntry, e.Keys[0]);
+
+	// A move or a copy that meets an item of the same name asks once, before it changes anything, whether to replace the items or keep both.
+	private async Task<FileConflictPolicy> DecideConflictsAsync(IReadOnlyList<FileConflict> conflicts)
+	{
+		string first = Path.GetFileName(conflicts[0].DestinationPath);
+
+		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+			owner: this,
+			message: conflicts.Count == 1 ? $"{first} exists already in the target folder." : $"{first} and {conflicts.Count - 1} more exist already in the target folder.",
+			caption: "Name conflict",
+			buttons: MessageBoxButtons.YesNoCancel,
+			icon: MessageBoxIcon.Question,
+			defaultButton: MessageBoxDefaultButton.Button2,
+			options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = "_Replace", No = "_Keep both" } }
+		);
+
+		return answer switch
+		{
+			MessageBoxOutcome.Yes => FileConflictPolicy.Overwrite,
+			MessageBoxOutcome.No => FileConflictPolicy.KeepBoth,
+			_ => FileConflictPolicy.Cancel,
+		};
+	}
+
+	private void OpenFiles(IReadOnlyList<string> paths)
+	{
+		foreach (string path in Workbench.Explorer.Activate(paths))
+			_ = Workbench.Commands.OpenFromExplorerAsync(path);
+	}
 
 	private void OpenSelectedFile()
 	{
-		if (SelectedEntry() is { IsFolder: false } node)
-			_ = Workbench.Commands.OpenFromExplorerAsync(node.Path);
+		if (SelectedEntry() is { } path)
+			OpenFiles([path]);
 	}
 
 	private void OpenSelectedFileWith(TextEncoding encoding)
 	{
-		if (SelectedEntry() is { IsFolder: false } node)
-			_ = Workbench.Format.OpenWithEncodingAsync(node.Path, encoding);
+		if (SelectedEntry() is { } path && File.Exists(path))
+			_ = Workbench.Format.OpenWithEncodingAsync(path, encoding);
 	}
 
-	private Task OpenSelectedAsync(SampleDialogKind dialog) => SelectedEntry() is { } node ? OpenAsync(dialog, node.Path) : Task.CompletedTask;
+	private Task OpenSelectedAsync(SampleDialogKind dialog) => SelectedEntry() is { } path ? OpenAsync(dialog, path) : Task.CompletedTask;
 
 	private Menu CreateMenu()
 	{
@@ -1077,7 +1119,7 @@ internal sealed class SampleWindow : Window
 					{ Length: > 0 } folderName
 				)
 				{
-					Workbench.Entries.CreateFolder(path, folderName);
+					await Workbench.Entries.CreateFolderAsync(path, folderName);
 				}
 
 				break;

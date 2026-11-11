@@ -428,7 +428,7 @@ public sealed class SampleWorkspaceStateTests
 				workbench.LuaPane().Session.LineStatus.ToggleBookmark(0);
 
 				Assert.IsTrue(File.Exists(StateFileOf(workbench, BookmarksFileName)));
-				Assert.DoesNotContain(SampleFiles.StateFolderName, workbench.Explorer.Root.Children.Select(node => node.Name));
+				Assert.DoesNotContain(SampleFiles.StateFolderName, workbench.Explorer.Source.GetRoots().Select(item => item.Name));
 
 				// The bookmark file holds the word "documents", and the search reads every file of the folder but the state folder.
 				LocationsReading reading = await workbench.FindAndReplace.FindInFilesAsync(new FindInFilesArguments(new SampleSearchOptions("documents")));

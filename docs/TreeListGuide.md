@@ -41,9 +41,13 @@ the data and the controller never changes it.
 - **Children arrive without waiting or with it.** `TryGetChildren` answers from memory, and `GetChildrenAsync` loads
   what is not at hand while the row shows a loading row. A load that fails shows an error row and reports the
   exception to the `reportFault` callback of the controller, and collapsing and expanding the item tries again.
-- **A change names a key.** `Invalidated` reloads the children of one item, `Reset` reloads the roots, and `Replaced`
-  gives an item a new key, as a rename does, so its expand state, selection and focus follow. The controller keeps
-  the state of every key that survives a reload and moves a focus whose item vanished to the nearest row.
+- **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
+  `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
+  focus follow. The controller keeps the state of every key that survives a reload and moves a focus whose item vanished
+  to the nearest row.
+- **A change from another thread is handed over.** A source may raise a change on any thread, such as the pool thread
+  that finished a file operation. The controller applies it on the thread of the `IUiDispatcher` it was given, so a
+  window passes its dispatcher, and without one the change is applied on the thread that raised it.
 - **A late answer is dropped.** A load that a newer reload superseded changes no row.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of
@@ -55,9 +59,9 @@ its data through `RaiseChanged`.
 a key and the effect of an expand on the row count in logarithmic time per level, so a folder with a hundred
 thousand children costs one splice and no rebuild.
 
-- **Selection follows the mode of `TreeListControllerOptions`.** Extended selection toggles a row with Control and
-  extends from the anchor with Shift, and the range spans the visible rows. Collapsing an item drops the selection
-  below it.
+- **Selection follows the mode of `TreeListControllerOptions`.** A `TreeListSelectionMode` allows no selection, one row, or
+  an extended selection that toggles a row with Control and extends from the anchor with Shift, over the visible rows.
+  Collapsing an item drops the selection below it.
 - **A press on one of several selected rows waits.** `BeginPress` keeps the selection until the release, because the
   press may start a drag of all of them, and `CompletePress` then selects the row alone.
 - **The keyboard model is a method.** `HandleKey` takes a `TreeListKeyKind` and answers whether the controller used
@@ -72,8 +76,8 @@ thousand children costs one splice and no rebuild.
 An `ITreeListEditPolicy<TItem, TKey>` makes a tree editable. `BeginRename` opens the box on the focused row, and
 `BeginCreateAsync` expands a parent and opens it on a placeholder row as its first child.
 
-- **The box selects the stem.** `NameSelectionOperations.GetRange` selects the name without its extension, and the
-  whole name of a container, and `CycleEditSelection` moves on to the whole name and to the extension.
+- **The box selects the stem.** The box opens with the name without its extension selected, and the whole name of a
+  container, and `CycleEditSelection` moves on to the whole name and to the extension.
 - **The policy validates while the user types.** An error issue keeps the box open and commits nothing, and a warning
   shows the message and still commits.
 - **A commit answers with a result.** `TreeListEditResult.Committed` carries the key that the controller selects, and
@@ -86,8 +90,8 @@ Drag and drop has three parts: the **zones** of a row, the **policy** of a tree,
 trees. A `TreeListDragCoordinator<TItem, TKey>` sequences them for one tree, and the window package of a toolkit
 feeds it with the pointer.
 
-- **The zones are values, not flags.** `DropZoneCalculator.Resolve` turns the pointer position over a row into a
-  `DropPosition`. A reorderable tree splits a leaf at half its height and a container at a quarter and three
+- **The zones are values, not flags.** The coordinator turns the pointer position over a row into a `DropPosition`
+  with a `DropPlacementKind`. A reorderable tree splits a leaf at half its height and a container at a quarter and three
   quarters, and an expanded container turns its lower band into a first-child drop. A sorted tree, such as a file
   tree, accepts only a drop inside a container, and a drop on a leaf goes to its parent.
 - **The policy decides and works.** `ITreeListDropPolicy.Decide` answers from an offer on every pointer move, and
@@ -130,12 +134,14 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file, both
   slashes separate on every system, a trailing slash makes the last segment a folder, and a leading slash, a segment
   of dots and a segment that is a file in the middle are refused. A name is never trimmed.
-- **A name is checked per file system.** `FileNamePolicy` has a preset for Windows, Linux and macOS and a portable one: it
-  refuses the reserved device names and a trailing dot on Windows, counts bytes on Linux, warns about the colon on macOS,
-  and compares names by the case and normalization rules of the system.
-- **A plan comes first.** `FileOperationPlanner` returns the steps of an operation or the reason it is refused, reading
-  the disk and changing nothing. `FileOperationRunner` carries the steps out one at a time and stops at the first that
-  fails, is refused or is canceled.
+- **A name is checked per file system.** `FileNamePolicy` has a preset for each `FileNameStyle`, Windows, Linux, macOS and a
+  portable one: it refuses the reserved device names and a trailing dot on Windows, counts bytes on Linux, warns about the
+  colon on macOS, and compares names by the case and normalization rules of the system.
+- **A plan comes first.** `FileOperationPlanner` returns a `FileOperationPlan`, the steps of an operation or the reason it
+  is refused, reading the disk and changing nothing. `FileOperationService` carries the steps out one at a time and stops at
+  the first that fails, is refused or is canceled.
+- **The folders that changed are reported.** `FoldersChanged` carries a `FoldersChangedEventArgs` with the folders an
+  operation touched, on the thread that ran it, so a second view of a folder reloads it.
 - **A move or copy settles conflicts once.** `FileOperationService` collects the items that land on existing ones and
   asks the `IFileConflictResolver` a single time; the answer is to keep both under the next free name, skip, overwrite or
   cancel. A folder is never moved or copied into itself, and a move into the folder the item is in changes nothing.
@@ -147,6 +153,7 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 
 A drop on the tree follows the zones of a sorted tree: a folder takes the items, a file passes them to its folder, and
 empty space means the root. A drag inside the tree moves, files from the system copy, and Control turns a move into a copy.
+
 ## Windows
 
 `Nickelony.Toolkit.TreeList.Wpf` and `Nickelony.Toolkit.TreeList.Avalonia` show a controller as a `TreeListView` from one
@@ -168,6 +175,11 @@ shared source, so both answer the same way. The view is a `Border` that a host p
   folder and scrolls near the edges.
 - **The preview follows the pointer on Windows.** The system owns the pointer during a drag, so the view reads the cursor
   position on a timer; on other systems the drop indicator and its text carry the feedback.
+
+The WPF and Avalonia [samples](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) show the explorer
+over a real folder, with nested creation, inline rename, undo and a conflict question, and two lists of different item
+types that copy items between them.
+
 ## Undo
 
 `UndoHistory` keeps the operations that the user can undo and redo, newest first. An operation is an `IUndoEntry`

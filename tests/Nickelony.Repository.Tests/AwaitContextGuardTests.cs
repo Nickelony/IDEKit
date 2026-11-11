@@ -52,7 +52,6 @@ public sealed partial class AwaitContextGuardTests
 		),
 
 		("Nickelony.Toolkit.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not."),
-
 		("Nickelony.Toolkit.TreeList", "The tree list controller resumes on its creating thread after the load of children, a commit or a drop, and the row structure and the history do not.")
 	);
 

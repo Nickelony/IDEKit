@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// The zones are values and not flags, so no height belongs to two of them. A reorderable leaf splits at half its height. A reorderable container
 /// splits at a quarter and three quarters: before, inside, then after, or, for an expanded container, as its first child.
 /// </remarks>
-public static class DropZoneCalculator
+internal static class DropZoneCalculator
 {
 	private const double UpperQuarter = 0.25;
 	private const double LowerQuarter = 0.75;
@@ -15,7 +15,7 @@ public static class DropZoneCalculator
 	/// <param name="row">The row under the pointer, or <see langword="null"/> over empty space.</param>
 	/// <param name="policy">How the tree accepts a drop.</param>
 	/// <returns>The placement; over empty space the top level.</returns>
-	public static DropPosition Resolve(TreeListHit hit, DropRowDescriptor? row, DropZonePolicy policy)
+	internal static DropPosition Resolve(TreeListHit hit, DropRowDescriptor? row, DropZonePolicy policy)
 	{
 		if (row is null)
 			return new DropPosition(TargetKey: null, DropPlacementKind.Inside, Level: 0);

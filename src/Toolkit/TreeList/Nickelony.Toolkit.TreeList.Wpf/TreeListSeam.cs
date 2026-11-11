@@ -44,6 +44,20 @@ internal static class TreeListSeam
 
 	internal static void FocusElement(Element element) => _ = element.Focus();
 
+	// A command that opens the box can come from a menu, whose closing gives the focus back to the list after the command ran.
+	internal static void FocusElementLater(Element element, Func<bool> stillWanted)
+	{
+		_ = element.Dispatcher.BeginInvoke(
+			DispatcherPriority.Background,
+
+			() =>
+			{
+				if (stillWanted() && !element.IsKeyboardFocusWithin)
+					_ = element.Focus();
+			}
+		);
+	}
+
 	internal static void AttachFocus(Element element, Action<bool> changed) =>
 		element.IsKeyboardFocusWithinChanged += (_, e) => changed((bool)e.NewValue);
 

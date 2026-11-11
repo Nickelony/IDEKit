@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>Which part of a name the inline box selects; F2 cycles through them.</summary>
-public enum NameSelectionMode
+internal enum NameSelectionMode
 {
 	/// <summary>The name without its extension.</summary>
 	Stem = 0,
