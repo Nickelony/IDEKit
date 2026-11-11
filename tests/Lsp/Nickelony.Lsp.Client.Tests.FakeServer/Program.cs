@@ -79,7 +79,7 @@ while (true)
 		if (answerPing && method == "example/ping" && id is int pingId)
 		{
 			string answer = cancelPing
-				? "\"error\":{\"code\":-32800,\"message\":\"Request cancelled\"}"
+				? "\"error\":{\"code\":-32800,\"message\":\"Request canceled\"}"
 				: "\"result\":null";
 
 			await WriteMessageAsync(stdout, $"{{\"jsonrpc\":\"2.0\",\"id\":{pingId},{answer}}}");
