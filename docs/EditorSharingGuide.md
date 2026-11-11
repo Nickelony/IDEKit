@@ -131,6 +131,7 @@ compiles the `#else` branch:
 - `AVALONIACOMMANDS` selects them for the one source of `CommandSurfaceEmitter` under `shared/Commands/`.
 - `AVALONIAMESSAGEBOX` selects them for the one source of `MessageBoxWindowOptions` and the shared half of `MessageBoxWindow`
   under `shared/MessageBox/`; each package keeps the toolkit half of `MessageBoxWindow` in its own `MessageBoxWindow.cs`.
+- `AVALONIATREELIST` selects them for the one source of `TreeListView` under `shared/TreeList/`.
 - `AVALONIALOCALIZATION` selects them for the one source of `LocalizeExtension` under `shared/Localization/`.
 
 None of these projects states an editor engine, because they reference no editor.

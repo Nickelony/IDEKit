@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF view for the UI-framework-neutral Nickelony.Toolkit.TreeList controller: a virtualized list of rows with an expander, an inline rename box, selection, keys, and drag and drop within a tree, between trees and windows, and with the system.</Description>
+		<PackageTags>wpf;tree;treeview;list;drag-and-drop;nickelony</PackageTags>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The view is one source with the Avalonia adapter; the AVALONIATREELIST define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\TreeList\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.TreeList.Wpf.Tests" />
+	</ItemGroup>
+</Project>

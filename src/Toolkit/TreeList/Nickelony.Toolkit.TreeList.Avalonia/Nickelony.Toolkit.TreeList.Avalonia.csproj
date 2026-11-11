@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>Avalonia view for the UI-framework-neutral Nickelony.Toolkit.TreeList controller: a virtualized list of rows with an expander, an inline rename box, selection, keys, and drag and drop within a tree, between trees and windows, and with the system.</Description>
+		<PackageTags>avalonia;tree;treeview;list;drag-and-drop;nickelony</PackageTags>
+		<AdapterEngine>Avalonia</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared with the WPF adapter; the AVALONIATREELIST define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\TreeList\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.TreeList.Avalonia.Tests" />
+	</ItemGroup>
+</Project>

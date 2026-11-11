@@ -68,6 +68,8 @@ public sealed class FolderCycleGuardTests
 		("Nickelony.Toolkit.Subprocess.Windows", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.QuickPick.Files", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.TreeList.Files", "The package holds its source at the package root."),
+		("Nickelony.Toolkit.TreeList.Avalonia", "The adapter holds its source at the package root."),
+		("Nickelony.Toolkit.TreeList.Wpf", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.QuickPick.Commands", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.QuickPick.Avalonia", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.QuickPick.Wpf", "The adapter holds its source at the package root."),

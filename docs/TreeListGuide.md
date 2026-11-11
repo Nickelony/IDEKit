@@ -147,6 +147,27 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 
 A drop on the tree follows the zones of a sorted tree: a folder takes the items, a file passes them to its folder, and
 empty space means the root. A drag inside the tree moves, files from the system copy, and Control turns a move into a copy.
+## Windows
+
+`Nickelony.Toolkit.TreeList.Wpf` and `Nickelony.Toolkit.TreeList.Avalonia` show a controller as a `TreeListView` from one
+shared source, so both answer the same way. The view is a `Border` that a host places like any element.
+
+- **The view draws only its viewport.** A few row elements are reused for whichever rows are on screen, every row has the
+  same height, and a list of a million rows realizes as many elements as a list of a hundred.
+- **Icons are text.** `IconGlyphs` maps the icon key of a row to the string that the view draws, such as an emoji or a
+  glyph of an icon font.
+- **The brushes are a theme.** `TreeListTheme.Light` and `TreeListTheme.Dark` are complete, and a host that follows its
+  application builds its own with a `with` expression.
+- **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
+  Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
+- **A drag starts past the system threshold.** The view asks the coordinator for the drag request, starts the drag of the
+  system with the descriptor, the file paths and the text, and reports the effect the system returned. WPF runs the drag
+  as a modal call, Avalonia awaits it.
+- **A drop is read from the data of the system.** The view reads the descriptor, the files and the text, lets the coordinator
+  decide, and hands back one effect. A frame timer calls `Tick` while a drag is over the view, which expands a hovered
+  folder and scrolls near the edges.
+- **The preview follows the pointer on Windows.** The system owns the pointer during a drag, so the view reads the cursor
+  position on a timer; on other systems the drop indicator and its text carry the feedback.
 ## Undo
 
 `UndoHistory` keeps the operations that the user can undo and redo, newest first. An operation is an `IUndoEntry`

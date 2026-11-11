@@ -96,6 +96,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination"]),
+		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList"]),
 		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths"]),
 		("Toolkit.MessageBox", []),
 		("Toolkit.MessageBox.{Engine}", ["Toolkit.MessageBox"]),

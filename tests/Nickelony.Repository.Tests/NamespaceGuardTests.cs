@@ -67,6 +67,7 @@ public sealed class NamespaceGuardTests
 				"tests/Toolkit/Localization/Shared",
 				"tests/Toolkit/Commands/Shared",
 				"tests/Toolkit/MessageBox/Shared",
+				"tests/Toolkit/TreeList/Shared",
 				"tests/Toolkit/KeyBindings/Shared",
 				"tests/Samples/Shared",
 				"tests/CodeKit/TestSupport",
@@ -276,6 +277,7 @@ public sealed class NamespaceGuardTests
 			SharedHomeKind.Localization => ("AVALONIALOCALIZATION", defined, undefined),
 			SharedHomeKind.Commands => ("AVALONIACOMMANDS", defined, undefined),
 			SharedHomeKind.MessageBox => ("AVALONIAMESSAGEBOX", defined, undefined),
+			SharedHomeKind.TreeList => ("AVALONIATREELIST", defined, undefined),
 			_ => (null, homeNamespace, homeNamespace),
 		};
 	}

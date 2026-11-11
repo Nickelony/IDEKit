@@ -62,6 +62,11 @@ public sealed class MemberModifierGuardTests
 		"null guards in non-public members",
 
 		(
+			"shared/TreeList/TreeListView.cs: TreeListView..ctor",
+			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
+		),
+
+		(
 			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
 			"The public entry points forward to this asynchronous member, so the guard faults the task they return."
 		),

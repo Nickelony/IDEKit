@@ -26,6 +26,9 @@ internal enum SharedHomeKind
 	/// <summary>A message box adapter namespace, chosen by the AVALONIAMESSAGEBOX symbol.</summary>
 	MessageBox,
 
+	/// <summary>A tree list adapter namespace, chosen by the AVALONIATREELIST symbol.</summary>
+	TreeList,
+
 	/// <summary>A sample-head namespace, chosen by the AVALONIAEDIT symbol.</summary>
 	Sample,
 

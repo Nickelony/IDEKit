@@ -88,6 +88,14 @@ public sealed class VocabularyGuardTests
 				"Ledger",
 				"Participant"
 			),
+			.. Nouns(
+				"The parts of a tree list view: the neutral form of an event of a toolkit, the layer drawn over the rows, the preview that follows the pointer, the elements of one row, and the point of the native cursor.",
+				"Input",
+				"Overlay",
+				"Point",
+				"Preview",
+				"Visual"
+			),
 
 			.. Nouns(
 				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, and the keys a button answers.",

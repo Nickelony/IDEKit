@@ -1,0 +1,325 @@
+#if AVALONIATREELIST
+namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
+
+#else
+
+namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
+
+#endif // AVALONIATREELIST
+
+/// <summary>Covers the tree list view in its toolkit package: the rows it realizes, its scrolling, clicks, keys, rename box and drag and drop.</summary>
+[STATestClass]
+#if !AVALONIATREELIST
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class TreeListViewTests
+{
+	private static FakeViewNode[] Flat(int count) => [.. Enumerable.Range(0, count).Select(index => new FakeViewNode($"item{index}"))];
+
+	private static FakeViewNode[] Tree()
+	{
+		return [
+			new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")),
+			new FakeViewNode("docs", new FakeViewNode("readme")),
+			new FakeViewNode("license"),
+		];
+	}
+
+	[TestMethod]
+	public void Constructor_NullController_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new TreeListView(null!));
+
+	[TestMethod]
+	public void ViewTheme_Null_Throws()
+	{
+		using ViewTestHost host = new(Flat(3));
+		Assert.ThrowsExactly<ArgumentNullException>(() => host.View.ViewTheme = null!);
+	}
+
+	[TestMethod]
+	public void ALongList_RealizesOnlyTheRowsOfTheViewport()
+	{
+		using ViewTestHost host = new(Flat(100_000));
+
+		Assert.IsLessThanOrEqualTo(7, host.View.RealizedRowCount);
+		Assert.AreEqual(0, host.View.FirstVisibleRow);
+		Assert.AreEqual(5, host.View.VisibleRowCount);
+	}
+
+	[TestMethod]
+	public void TheWheel_ScrollsByThreeRowsAndStopsAtTheEnds()
+	{
+		using ViewTestHost host = new(Flat(40));
+
+		host.View.HandleWheel(1);
+
+		Assert.AreEqual(3 * ViewTestHost.RowHeight, host.View.ScrollOffset);
+		Assert.AreEqual(3, host.View.FirstVisibleRow);
+
+		host.View.HandleWheel(-5);
+		Assert.AreEqual(0.0, host.View.ScrollOffset);
+
+		host.View.HandleWheel(1000);
+		Assert.AreEqual((40 * ViewTestHost.RowHeight) - 110.0, host.View.ScrollOffset);
+	}
+
+	[TestMethod]
+	public void APress_OnARow_SelectsAndFocusesIt()
+	{
+		using ViewTestHost host = new(Flat(10));
+
+		host.Press(2);
+		host.Release(2);
+
+		Assert.AreEqual(1, host.Controller.SelectedCount);
+		Assert.AreEqual(2, host.Controller.FocusIndex);
+	}
+
+	[TestMethod]
+	public void APress_WithControl_TogglesARow()
+	{
+		using ViewTestHost host = new(Flat(10));
+		host.Press(1);
+		host.Release(1);
+
+		host.Press(3, InputModifiers.Control);
+		host.Release(3, InputModifiers.Control);
+		host.Press(1, InputModifiers.Control);
+		host.Release(1, InputModifiers.Control);
+
+		CollectionAssert.AreEqual(new[] { "item3" }, host.Controller.SelectedKeys.ToArray());
+	}
+
+	[TestMethod]
+	public void APress_OnEmptySpace_ClearsTheSelection()
+	{
+		using ViewTestHost host = new(Flat(2));
+		host.Press(0);
+		host.Release(0);
+
+		host.View.HandlePressed(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(4)));
+
+		Assert.AreEqual(0, host.Controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public void APress_OnTheExpander_TogglesTheRowWithoutSelectingIt()
+	{
+		using ViewTestHost host = new(Tree());
+
+		host.Press(0, x: 5.0);
+		host.Release(0);
+
+		Assert.AreEqual(5, host.Controller.RowCount);
+		Assert.AreEqual(0, host.Controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public void ADoublePress_OnARow_ActivatesIt()
+	{
+		using ViewTestHost host = new(Tree());
+		List<string> activated = [];
+		host.Controller.ItemsActivated += (object? _, ItemsActivatedEventArgs<string> args) => activated.AddRange(args.Keys);
+
+		host.Press(2, clicks: 2);
+
+		CollectionAssert.AreEqual(new[] { "license" }, activated);
+	}
+
+	[TestMethod]
+	public void TheDownKey_MovesTheFocusAndScrollsItIntoView()
+	{
+		using ViewTestHost host = new(Flat(40));
+		host.Press(0);
+		host.Release(0);
+
+		for (int step = 0; step < 8; step++)
+			Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Down, Text: null, InputModifiers.None)));
+
+		Assert.AreEqual(8, host.Controller.FocusIndex);
+		Assert.IsGreaterThan(0.0, host.View.ScrollOffset);
+		Assert.IsLessThanOrEqualTo(9, host.View.FirstVisibleRow + host.View.VisibleRowCount);
+	}
+
+	[TestMethod]
+	public void TypedText_JumpsToTheMatchingRow()
+	{
+		using ViewTestHost host = new(Tree());
+
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(Key: null, "l", InputModifiers.None)));
+
+		Assert.AreEqual(2, host.Controller.FocusIndex);
+	}
+
+	[TestMethod]
+	public void TheRenameKey_OpensTheBoxOverTheFocusedRowAndCancelClosesIt()
+	{
+		using ViewTestHost host = new(Tree());
+		host.Press(2);
+		host.Release(2);
+
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Rename, Text: null, InputModifiers.None)));
+		Assert.IsTrue(host.View.IsRenameOpen);
+		Assert.AreEqual(2, host.Controller.Edit?.RowIndex);
+
+		host.Controller.CancelEdit();
+
+		Assert.IsFalse(host.View.IsRenameOpen);
+	}
+
+	[TestMethod]
+	public void AKeyPress_WhileTheRenameBoxIsOpen_IsLeftToTheBox()
+	{
+		using ViewTestHost host = new(Tree());
+		host.Press(2);
+		host.Release(2);
+		_ = host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Rename, Text: null, InputModifiers.None));
+
+		Assert.IsFalse(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Down, Text: null, InputModifiers.None)));
+	}
+
+	[TestMethod]
+	public void ADrag_PastTheThreshold_StartsTheDragOfTheSystemWithTheSelectedRows()
+	{
+		TreeListDragRequest? seen = null;
+
+		using ViewTestHost host = new(
+			Flat(10),
+
+			startDrag: request =>
+			{
+				seen = request;
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		host.Press(3);
+		host.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(3) + 40.0));
+
+		Assert.IsNotNull(seen);
+		CollectionAssert.AreEqual(new object[] { "item3" }, seen.Session.Keys.ToArray());
+		Assert.IsTrue(TreeListDragDescriptor.TryParse(seen.DescriptorText, out _));
+	}
+
+	[TestMethod]
+	public void AMove_WithinTheThreshold_StartsNoDrag()
+	{
+		bool started = false;
+
+		using ViewTestHost host = new(
+			Flat(10),
+
+			startDrag: _ =>
+			{
+				started = true;
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		host.Press(3);
+		host.View.HandleMoved(ViewTestHost.Pointer(101.0, ViewTestHost.RowY(3) + 1.0));
+
+		Assert.IsFalse(started);
+	}
+
+	[TestMethod]
+	public void ADragFromOneViewToAnother_DropsTheItemsAndTellsTheSourceTheResult()
+	{
+		TreeListDragHub hub = new();
+		ViewTestHost? source = null;
+		ViewTestHost target = new([new FakeViewNode("existing")], hub);
+
+		source = new ViewTestHost(
+			Flat(5),
+			hub,
+
+			startDrag: request =>
+			{
+				TreeListDropInput over = new(DescriptorText: request.DescriptorText, Files: [], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+				TransferEffects effect = target.View.HandleDragOver(over);
+				TransferEffects dropped = target.View.HandleDrop(over);
+
+				Assert.AreEqual(TransferEffects.Move, effect);
+				return Task.FromResult(dropped);
+			}
+		);
+
+		using (source)
+		using (target)
+		{
+			source.Press(2);
+			source.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(2) + 50.0));
+			Task<TransferResult> completion = source.Hub.Active!.Completion;
+
+			DispatcherTestHelpers.PumpUntil(() => target.Policy.Dropped.Count == 1 || source.Faults.Count > 0 || target.Faults.Count > 0);
+			Assert.IsEmpty(source.Faults.Concat(target.Faults), string.Join("; ", source.Faults.Concat(target.Faults).Select(fault => fault.Message)));
+			DispatcherTestHelpers.PumpUntil(() => completion.IsCompleted);
+
+			TransferResult result = completion.Result;
+
+			Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+			Assert.HasCount(1, target.Policy.Dropped);
+			Assert.AreEqual("item2", target.Policy.Dropped[0].Payload.Session?.Keys[0]);
+			Assert.HasCount(1, source.Policy.Completed);
+			Assert.IsEmpty(source.Faults);
+		}
+	}
+
+	[TestMethod]
+	public void ADragOver_ShowsTheDropIndicatorOfTheCoordinator()
+	{
+		using ViewTestHost host = new(Tree());
+		TreeListDropInput over = new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+		TransferEffects effect = host.View.HandleDragOver(over);
+
+		Assert.AreEqual(TransferEffects.Move, effect & TransferEffects.Move);
+		Assert.AreEqual(DropIndicatorKind.Row, host.Coordinator.State.Indicator);
+		Assert.AreEqual(0, host.Coordinator.State.IndicatorRowIndex);
+
+		host.View.HandleDragLeave();
+
+		Assert.AreEqual(TreeListDragState.Idle, host.Coordinator.State);
+	}
+
+	[TestMethod]
+	public void FilesFromTheSystem_ReachThePolicyAsAnExternalPayload()
+	{
+		using ViewTestHost host = new(Tree());
+		TreeListDropInput drop = new(DescriptorText: null, Files: ["C:\\a.txt", "C:\\b.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+		TransferEffects effect = host.View.HandleDrop(drop);
+		DispatcherTestHelpers.PumpUntil(() => host.Policy.Dropped.Count == 1);
+
+		Assert.AreEqual(TransferEffects.Move, effect);
+		Assert.HasCount(1, host.Policy.Dropped);
+		Assert.IsTrue(host.Policy.Dropped[0].Payload.IsExternal);
+
+		CollectionAssert.AreEqual(new[] { "C:\\a.txt", "C:\\b.txt" }, host.Policy.Dropped[0].Payload.Files.ToArray());
+	}
+
+	[TestMethod]
+	public void ANewTheme_RepaintsTheView()
+	{
+		using ViewTestHost host = new(Flat(3));
+
+		host.View.ViewTheme = TreeListTheme.Dark;
+
+		Assert.AreSame(TreeListTheme.Dark, host.View.ViewTheme);
+	}
+
+	[TestMethod]
+	public void IconGlyphs_AreDrawnForTheRowsOfTheViewport()
+	{
+		using ViewTestHost host = new(Flat(3));
+		string?[] keys = [];
+
+		host.View.IconGlyphs = key =>
+		{
+			keys = [.. keys, key];
+			return "\u25A0";
+		};
+
+		Assert.IsNotEmpty(keys);
+	}
+}

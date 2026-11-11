@@ -104,8 +104,10 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/TreeList/">
+		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Avalonia/Nickelony.Toolkit.TreeList.Avalonia.csproj" />
 		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files/Nickelony.Toolkit.TreeList.Files.csproj" />
 		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList/Nickelony.Toolkit.TreeList.csproj" />
+		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf/Nickelony.Toolkit.TreeList.Wpf.csproj" />
 	</Folder>
 
 	<Folder Name="/benchmarks/">
@@ -226,8 +228,10 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/TreeList/">
+		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Avalonia.Tests/Nickelony.Toolkit.TreeList.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files.Tests/Nickelony.Toolkit.TreeList.Files.Tests.csproj" />
 		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests/Nickelony.Toolkit.TreeList.Tests.csproj" />
+		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf.Tests/Nickelony.Toolkit.TreeList.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Samples/">

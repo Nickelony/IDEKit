@@ -1,0 +1,44 @@
+# Nickelony.Toolkit.TreeList.Wpf
+
+**WPF view for the Nickelony tree list**: a virtualized list of rows with an expander, an inline rename box, selection, keys, and drag and drop within a tree, between trees and windows, and with the system.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TreeList.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TreeList.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The view draws the rows of a `Nickelony.Toolkit.TreeList` controller and reports the clicks, keys and drags of the user back to it. It draws only the rows of its viewport, so a list of a million rows costs the same as one of a hundred, and the WPF package shares its one source with the other toolkit.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.TreeList.Wpf --prerelease
+```
+
+A view over a controller, with a hub that the trees which exchange items share:
+
+```csharp
+using Nickelony.Toolkit.TreeList;
+using Nickelony.Toolkit.TreeList.Wpf;
+
+var hub = new TreeListDragHub();
+var coordinator = new TreeListDragCoordinator<Item, string>(controller, hub, sourcePolicy, dropPolicy);
+
+var view = new TreeListView(controller, coordinator)
+{
+    ViewTheme = TreeListTheme.Dark,
+    IconGlyphs = key => key == "folder" ? "\u25A0" : "\u25A1",
+};
+```
+
+## Remarks
+
+- **Rows are drawn by the view, with text.** An icon is a string that `IconGlyphs` returns for the icon key of a row, such as an emoji or a glyph of an icon font; a host that wants images draws its own rows.
+- **A drag out and a drop in go through the coordinator.** Trees that share one `TreeListDragHub` exchange items across windows and item types, and a tree with its own hub stays apart. The view hands the operating system exactly one effect.
+- **The preview follows the pointer on Windows.** Elsewhere the drop indicator and its text carry the feedback.
+- **Create and use the view on the UI thread.** Disposing it detaches it from the controller and the coordinator and does not dispose them.
+
+The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the keys and the drag and drop.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

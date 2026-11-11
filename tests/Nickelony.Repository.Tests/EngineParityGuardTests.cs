@@ -29,6 +29,12 @@ public sealed class EngineParityGuardTests
 			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/",
 			"AVALONIAQUICKPICK"
 		),
+
+		(
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf/",
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Avalonia/",
+			"AVALONIATREELIST"
+		),
 	];
 
 	// A member only one half declares, keyed "{pair}: {half} only: {member}", where the pair is the type name and the half is Wpf or Avalonia.
