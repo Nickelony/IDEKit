@@ -156,7 +156,6 @@ public sealed class VocabularyGuardTests
 				"Map",
 				"Match",
 				"Merge",
-				"Menu",
 				"Message",
 				"Messages",
 				"Model",
