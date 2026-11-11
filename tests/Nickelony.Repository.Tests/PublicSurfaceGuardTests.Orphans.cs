@@ -138,6 +138,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Icons: IconThemeOptions",
+			"scenario: A packaging tool chooses the sizes, the theme and the context folder of the icons it installs, and adds an SVG (ShellIntegrationGuide)."
+		),
+
+		(
+			"Toolkit.Icons: IconThemeWriter",
+			"scenario: A packaging tool on any machine lays out the hicolor icon files of a Linux application in the staging folder of an AppImage, a package or a Flatpak (ShellIntegrationGuide)."
+		),
+
+		(
 			"Toolkit.Icons: AppBundleIconOptions",
 			"scenario: A build tool names the icon file of a bundle and chooses the sizes of its .icns file (ShellIntegrationGuide)."
 		),

@@ -67,8 +67,9 @@ The service writes a desktop entry (`applications/<identifier>.desktop`) and a M
 `application/x-<identifier>` with one glob for the extension. The service runs `update-mime-database` on the MIME
 folder, and `xdg-mime default` makes the entry the default application of the type.
 
-- **`IconPath` is the icon of the application entry.** A file manager picks the icon of a file from the icon theme,
-  which the service does not install.
+- **`IconPath` or `IconName` is the icon of the application entry.** `IconName` writes the name of a theme icon, which
+  [`IconThemeWriter`](#linux-icon-theme) installs, and wins over `IconPath`. A file manager picks the icon of a file from
+  the icon theme, which the service does not install.
 - **The entry has `NoDisplay=true`.** It stays out of the application menu.
 - **`Clear` leaves one line of `mimeapps.list`.** The line names a type that the clear deleted, and `xdg-mime` has no
   command to remove it.
@@ -191,6 +192,29 @@ host, because it only writes files.
 - **`CFBundleIconName` wins over the file.** macOS prefers the icon of an asset catalog that this key names. The writer
   builds no catalog, leaves the key alone, and says so in `IconTargetResult.Detail`.
 - **A change to a bundle invalidates its code signature.** Sign the bundle after the write.
+
+### Linux icon theme
+
+```csharp
+IconTargetResult result = await IconThemeWriter.WriteAsync(
+    rootPath: "dist/AppDir/usr",
+    iconName: "tomb-editor",
+    source,
+    new IconThemeOptions { Svg = File.ReadAllBytes("tomb-editor.svg") });
+```
+
+The writer scales the source to each size of `IconThemeOptions.Sizes` (16, 22, 24, 32, 48, 64, 128, 256 and 512 by
+default) and writes `{root}/share/icons/hicolor/{N}x{N}/apps/tomb-editor.png` for each, plus
+`scalable/apps/tomb-editor.svg` when the options carry an SVG. The root is the prefix of an installation: a staging
+folder for an AppImage, a Debian package or a Flatpak, or `~/.local` for the current user.
+
+- **The desktop entry names the icon.** Set `FileAssociationRequest.IconName` to the same `iconName`, and the Linux
+  desktop entry of the association gets `Icon=tomb-editor`, which the theme lookup resolves at the size it needs.
+  `IconPath` names one file instead, and `IconName` wins when both are set.
+- **`ThemeName` and `Context` choose the folders.** `hicolor` and `apps` are the defaults. A file type icon goes to
+  `Context = "mimetypes"` under a name such as `application-x-prj2`.
+- **The writer does not draw the SVG.** It copies the bytes, so the PNG files still come from the source images.
+- **The tree has no `index.theme`.** The writer is meant for `hicolor`, whose definition every system holds.
 
 ### Results of the writers
 

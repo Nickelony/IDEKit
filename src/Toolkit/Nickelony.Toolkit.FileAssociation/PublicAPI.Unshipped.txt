@@ -15,6 +15,8 @@ Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Equals(Nickelony.Toolki
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Extension.get -> string!
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Extension.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.FileAssociationRequest() -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconName.get -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconName.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconPath.get -> string?
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconPath.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Identifier.get -> string?

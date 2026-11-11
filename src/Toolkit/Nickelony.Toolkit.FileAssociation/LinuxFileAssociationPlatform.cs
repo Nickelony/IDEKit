@@ -188,7 +188,9 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 			.Append("NoDisplay=true\n")
 			.Append("Terminal=false\n");
 
-		if (request.IconPath is { } iconPath)
+		if (request.IconName is { } iconName)
+			builder.Append("Icon=").Append(iconName).Append('\n');
+		else if (request.IconPath is { } iconPath)
 			builder.Append("Icon=").Append(EscapeValue(iconPath)).Append('\n');
 
 		return builder.ToString();

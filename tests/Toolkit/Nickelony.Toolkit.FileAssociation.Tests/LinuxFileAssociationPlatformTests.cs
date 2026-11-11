@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Nickelony.Toolkit.Icons;
 
 namespace Nickelony.Toolkit.FileAssociation.Tests;
 
@@ -14,6 +15,8 @@ public sealed class LinuxFileAssociationPlatformTests
 
 	private readonly string _dataHome = Path.Combine(Path.GetTempPath(), $"nickelony-assoc-{Guid.NewGuid():N}");
 	private readonly ScriptedProcessRunner _runner = new();
+
+	public required TestContext TestContext { get; set; }
 
 	[TestCleanup]
 	public void DeleteDataHome()
@@ -74,6 +77,52 @@ public sealed class LinuxFileAssociationPlatformTests
 	{
 		_ = Platform().Set(FileAssociationTestHelpers.Request(withIcon: false));
 		Assert.DoesNotContain("Icon=", File.ReadAllText(DesktopPath));
+	}
+
+	[TestMethod]
+	public void Set_WithAnIconName_WritesTheNameAndNotThePath()
+	{
+		FileAssociationRequest request = FileAssociationTestHelpers.Request() with { IconName = "tomb-editor" };
+
+		_ = Platform().Set(request);
+
+		string[] entry = File.ReadAllLines(DesktopPath);
+
+		Assert.Contains("Icon=tomb-editor", entry);
+		Assert.HasCount(1, entry.Where(line => line.StartsWith("Icon=", StringComparison.Ordinal)).ToArray());
+	}
+
+	[TestMethod]
+	public async Task Set_WithTheNameOfAnIconThemeTree_NamesTheIconThatTheWriterLaidOut()
+	{
+		var source = new IconImageSet([IconImage.FromPng(new RasterImage(64, 64, new byte[64 * 64 * 4]))]);
+
+		IconTargetResult written = await IconThemeWriter.WriteAsync(
+			rootPath: Path.Combine(_dataHome, "prefix"),
+			iconName: "tomb-editor",
+			source,
+			options: new IconThemeOptions { Sizes = [32, 64] },
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		_ = Platform().Set(FileAssociationTestHelpers.Request() with { IconName = "tomb-editor" });
+
+		string iconName = File.ReadAllLines(DesktopPath).Single(line => line.StartsWith("Icon=", StringComparison.Ordinal))["Icon=".Length..];
+
+		Assert.IsTrue(written.Succeeded);
+		Assert.AreEqual("tomb-editor", iconName);
+		Assert.IsTrue(written.WrittenFiles.All(file => Path.GetFileNameWithoutExtension(file) == iconName));
+		Assert.IsTrue(File.Exists(Path.Combine(_dataHome, "prefix", "share", "icons", "hicolor", "64x64", "apps", $"{iconName}.png")));
+	}
+
+	[TestMethod]
+	public void Set_WithOnlyAnIconName_WritesTheName()
+	{
+		FileAssociationRequest request = FileAssociationTestHelpers.Request(withIcon: false) with { IconName = "org.example.Tomb_Editor" };
+
+		_ = Platform().Set(request);
+
+		Assert.Contains("Icon=org.example.Tomb_Editor", File.ReadAllLines(DesktopPath));
 	}
 
 	[TestMethod]

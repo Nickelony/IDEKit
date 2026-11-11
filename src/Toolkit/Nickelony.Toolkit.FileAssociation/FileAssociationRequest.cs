@@ -9,19 +9,21 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// </para>
 /// <para>
 /// <see cref="IconPath"/> names the icon of the files on Windows, and the icon of the application entry on Linux, where the file manager picks a file
-/// icon from the icon theme.
+/// icon from the icon theme. <see cref="IconName"/> names a theme icon for the Linux entry instead.
 /// </para>
 /// </remarks>
 public sealed record FileAssociationRequest
 {
 	private const int MaxExtensionLength = 32;
 	private const int MaxIdentifierLength = 64;
+	private const int MaxIconNameLength = 128;
 
 	private readonly string _extension = string.Empty;
 	private readonly string _openWith = string.Empty;
 	private readonly string _description = string.Empty;
 
 	private readonly string? _iconPath;
+	private readonly string? _iconName;
 	private readonly string? _identifier;
 
 	/// <summary>The extension with its leading dot, such as <c>.prj2</c>.</summary>
@@ -72,6 +74,24 @@ public sealed record FileAssociationRequest
 	{
 		get => _iconPath;
 		init => _iconPath = value is null ? null : ValidatePath(value, nameof(IconPath));
+	}
+
+	/// <summary>
+	/// The name of an icon of the icon theme, such as the one that <c>Nickelony.Toolkit.Icons</c> installs,
+	/// or <see langword="null"/> to use <see cref="IconPath"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">
+	/// The value is empty, is longer than 128 characters, or holds a character other than a letter, a digit, <c>.</c>, <c>_</c>,
+	/// <c>-</c> or <c>+</c>.
+	/// </exception>
+	/// <remarks>
+	/// Linux writes the name as the <c>Icon</c> key of the desktop entry, and the entry then ignores <see cref="IconPath"/>, because the theme holds
+	/// the icon at every size. Windows and macOS ignore the name.
+	/// </remarks>
+	public string? IconName
+	{
+		get => _iconName;
+		init => _iconName = value is null ? null : ValidateIconName(value, nameof(IconName));
 	}
 
 	/// <summary>
@@ -146,6 +166,20 @@ public sealed record FileAssociationRequest
 		{
 			if (!(char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-'))
 				throw new ArgumentException($"The identifier '{value}' holds the character '{character}'.", parameterName);
+		}
+
+		return value;
+	}
+
+	private static string ValidateIconName(string value, string parameterName)
+	{
+		if (value.Length is 0 or > MaxIconNameLength)
+			throw new ArgumentException($"The icon name must be from 1 to {MaxIconNameLength} characters.", parameterName);
+
+		foreach (char character in value)
+		{
+			if (!(char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' or '+'))
+				throw new ArgumentException($"The icon name '{value}' holds the character '{character}'.", parameterName);
 		}
 
 		return value;

@@ -43,6 +43,23 @@ public sealed class FileAssociationRequestTests
 		Assert.ThrowsExactly<ArgumentException>(() => new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", IconPath = "a.ico" });
 
 	[TestMethod]
+	[DataRow("")]
+	[DataRow("my icon")]
+	[DataRow("a/b")]
+	[DataRow("a\nb")]
+	public void IconName_AnInvalidName_Throws(string name) =>
+		Assert.ThrowsExactly<ArgumentException>(() => new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", IconName = name });
+
+	[TestMethod]
+	public void IconName_AReverseDomainName_IsAccepted()
+	{
+		Assert.AreEqual(
+			"org.example.App-1_x+y",
+			new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", IconName = "org.example.App-1_x+y" }.IconName
+		);
+	}
+
+	[TestMethod]
 	public void Identifier_WithASpace_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", Identifier = "a b" });
 

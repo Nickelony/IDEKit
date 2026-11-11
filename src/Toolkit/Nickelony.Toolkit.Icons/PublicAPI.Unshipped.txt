@@ -93,6 +93,21 @@ Nickelony.Toolkit.Icons.IconTargetResult.UpscaledSizes.get -> System.Collections
 Nickelony.Toolkit.Icons.IconTargetResult.UpscaledSizes.init -> void
 Nickelony.Toolkit.Icons.IconTargetResult.WrittenFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Icons.IconTargetResult.WrittenFiles.init -> void
+Nickelony.Toolkit.Icons.IconThemeOptions
+Nickelony.Toolkit.Icons.IconThemeOptions.<Clone>$() -> Nickelony.Toolkit.Icons.IconThemeOptions!
+Nickelony.Toolkit.Icons.IconThemeOptions.AllowUpscaling.get -> bool
+Nickelony.Toolkit.Icons.IconThemeOptions.AllowUpscaling.init -> void
+Nickelony.Toolkit.Icons.IconThemeOptions.Context.get -> string!
+Nickelony.Toolkit.Icons.IconThemeOptions.Context.init -> void
+Nickelony.Toolkit.Icons.IconThemeOptions.Equals(Nickelony.Toolkit.Icons.IconThemeOptions? other) -> bool
+Nickelony.Toolkit.Icons.IconThemeOptions.IconThemeOptions() -> void
+Nickelony.Toolkit.Icons.IconThemeOptions.Sizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.Icons.IconThemeOptions.Sizes.init -> void
+Nickelony.Toolkit.Icons.IconThemeOptions.Svg.get -> System.ReadOnlyMemory<byte>?
+Nickelony.Toolkit.Icons.IconThemeOptions.Svg.init -> void
+Nickelony.Toolkit.Icons.IconThemeOptions.ThemeName.get -> string!
+Nickelony.Toolkit.Icons.IconThemeOptions.ThemeName.init -> void
+Nickelony.Toolkit.Icons.IconThemeWriter
 Nickelony.Toolkit.Icons.PngCodec
 Nickelony.Toolkit.Icons.RasterImage
 Nickelony.Toolkit.Icons.RasterImage.Height.get -> int
@@ -115,6 +130,9 @@ override Nickelony.Toolkit.Icons.IconResizeResult.ToString() -> string!
 override Nickelony.Toolkit.Icons.IconTargetResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Icons.IconTargetResult.GetHashCode() -> int
 override Nickelony.Toolkit.Icons.IconTargetResult.ToString() -> string!
+override Nickelony.Toolkit.Icons.IconThemeOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Icons.IconThemeOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Icons.IconThemeOptions.ToString() -> string!
 static Nickelony.Toolkit.Icons.AppBundleIconOptions.Default.get -> Nickelony.Toolkit.Icons.AppBundleIconOptions!
 static Nickelony.Toolkit.Icons.AppBundleIconOptions.operator !=(Nickelony.Toolkit.Icons.AppBundleIconOptions? left, Nickelony.Toolkit.Icons.AppBundleIconOptions? right) -> bool
 static Nickelony.Toolkit.Icons.AppBundleIconOptions.operator ==(Nickelony.Toolkit.Icons.AppBundleIconOptions? left, Nickelony.Toolkit.Icons.AppBundleIconOptions? right) -> bool
@@ -141,6 +159,10 @@ static Nickelony.Toolkit.Icons.IconResizeResult.operator !=(Nickelony.Toolkit.Ic
 static Nickelony.Toolkit.Icons.IconResizeResult.operator ==(Nickelony.Toolkit.Icons.IconResizeResult? left, Nickelony.Toolkit.Icons.IconResizeResult? right) -> bool
 static Nickelony.Toolkit.Icons.IconTargetResult.operator !=(Nickelony.Toolkit.Icons.IconTargetResult? left, Nickelony.Toolkit.Icons.IconTargetResult? right) -> bool
 static Nickelony.Toolkit.Icons.IconTargetResult.operator ==(Nickelony.Toolkit.Icons.IconTargetResult? left, Nickelony.Toolkit.Icons.IconTargetResult? right) -> bool
+static Nickelony.Toolkit.Icons.IconThemeOptions.Default.get -> Nickelony.Toolkit.Icons.IconThemeOptions!
+static Nickelony.Toolkit.Icons.IconThemeOptions.operator !=(Nickelony.Toolkit.Icons.IconThemeOptions? left, Nickelony.Toolkit.Icons.IconThemeOptions? right) -> bool
+static Nickelony.Toolkit.Icons.IconThemeOptions.operator ==(Nickelony.Toolkit.Icons.IconThemeOptions? left, Nickelony.Toolkit.Icons.IconThemeOptions? right) -> bool
+static Nickelony.Toolkit.Icons.IconThemeWriter.WriteAsync(string! rootPath, string! iconName, Nickelony.Toolkit.Icons.IconImageSet! source, Nickelony.Toolkit.Icons.IconThemeOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Icons.IconTargetResult!>!
 static Nickelony.Toolkit.Icons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes) -> Nickelony.Toolkit.Icons.RasterImage!
 static Nickelony.Toolkit.Icons.PngCodec.Encode(Nickelony.Toolkit.Icons.RasterImage! image) -> byte[]!
 static Nickelony.Toolkit.Icons.RasterImage.MaxSize.get -> int
