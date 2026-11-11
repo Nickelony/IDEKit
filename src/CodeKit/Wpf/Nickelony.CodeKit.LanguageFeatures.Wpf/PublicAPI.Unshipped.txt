@@ -56,6 +56,7 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.Close() -> vo
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.TryOpen(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! actions, System.Windows.Point anchor, System.Action<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! invoked) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs.Anchor.get -> System.Windows.Point
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs.LineNumber.get -> int
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs.Position.get -> System.Windows.Point
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionControllerFactory

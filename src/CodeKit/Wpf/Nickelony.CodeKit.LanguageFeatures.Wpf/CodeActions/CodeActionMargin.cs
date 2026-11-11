@@ -69,13 +69,17 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 		if (!_source.GetMarkedLineNumbers().Contains(lineNumber))
 			return false;
 
-		IndicatorPressed?.Invoke(this, new IndicatorPressedEventArgs(lineNumber, position));
+		// A margin that no text area hosts has no anchor and nothing to report.
+		if (!_presenter.TryGetMarginAnchor(position, out Point anchor))
+			return false;
+
+		IndicatorPressed?.Invoke(this, new IndicatorPressedEventArgs(lineNumber, position, anchor));
 
 		// The host owns the gesture when it disabled the default one; the press stays untouched.
 		if (!OpensOnLeftClick)
 			return false;
 
-		return _presenter.TryOpenMenuFromMargin(lineNumber, position);
+		return _presenter.TryOpenMenu(lineNumber, anchor);
 	}
 
 	private static StreamGeometry CreateIconGeometry()

@@ -229,6 +229,35 @@ public sealed class CodeActionMarginTests
 	}
 
 	[TestMethod]
+	public void IndicatorPressed_TheAnchorOfTheEvent_OpensTheMenuWhereTheDefaultGestureDoes()
+	{
+		Point defaultOffsets;
+
+		using (var baseline = new HostedMargin())
+		{
+			Assert.IsTrue(baseline.Margin.TryHandleClickAt(new Point(8.0, GetLineTop(baseline.Host, 2) + 1.0)));
+
+			ContextMenu baselineMenu = baseline.Host.Menus[^1];
+			defaultOffsets = new Point(baselineMenu.HorizontalOffset, baselineMenu.VerticalOffset);
+		}
+
+		using var hosted = new HostedMargin();
+
+		IndicatorPressedEventArgs? report = null;
+
+		hosted.Margin.OpensOnLeftClick = false;
+		hosted.Margin.IndicatorPressed += (_, args) => report = args;
+
+		Assert.IsFalse(hosted.Margin.TryHandleClickAt(new Point(8.0, GetLineTop(hosted.Host, 2) + 1.0)));
+		Assert.IsNotNull(report);
+		Assert.IsTrue(hosted.Presenter.TryOpenMenu(report.LineNumber, report.Anchor));
+
+		ContextMenu menu = hosted.Host.Menus[^1];
+
+		Assert.AreEqual(defaultOffsets, new Point(menu.HorizontalOffset, menu.VerticalOffset));
+	}
+
+	[TestMethod]
 	public void IndicatorPressed_OpensOnLeftClickDisabled_StillReportsThePressAndOpensNoMenu()
 	{
 		using var hosted = new HostedMargin();

@@ -56,6 +56,7 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.Close() 
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.TryOpen(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! actions, Avalonia.Point anchor, System.Action<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! invoked) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs.Anchor.get -> Avalonia.Point
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs.LineNumber.get -> int
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.IndicatorPressedEventArgs.Position.get -> Avalonia.Point
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionControllerFactory

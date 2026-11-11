@@ -246,12 +246,14 @@ public sealed class CodeActionPresenter : IDisposable
 		_menu.Dispose();
 	}
 
-	/// <summary>Opens the actions menu for a margin click on the indicator's line.</summary>
-	/// <param name="lineNumber">The one-based document line the margin click resolved to.</param>
+	/// <summary>Translates a click in the margin to the anchor of the actions menu in the text area's coordinate space.</summary>
 	/// <param name="marginPoint">The click position in the margin's coordinate space.</param>
-	/// <returns><see langword="true"/> when the menu opened; otherwise, <see langword="false"/>.</returns>
-	internal bool TryOpenMenuFromMargin(int lineNumber, Point marginPoint)
+	/// <param name="anchor">The anchor of the menu when the translation succeeded.</param>
+	/// <returns><see langword="true"/> when the anchor was computed; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetMarginAnchor(Point marginPoint, out Point anchor)
 	{
+		anchor = default;
+
 		// The margin point is translated against the visual tree, so the connectivity refusal must run
 		// before the translation.
 		if (!CodeActionMenuSeam.CanOpenMenu(_textArea))
@@ -262,10 +264,9 @@ public sealed class CodeActionPresenter : IDisposable
 		if (!CodeActionMenuSeam.TryTranslatePoint(source: Margin, point: marginPoint, target: _textArea, translated: out Point areaPoint))
 			return false;
 
-		return TryOpenMenu(
-			lineNumber,
-			new Point(CodeActionMenuSeam.GetTextViewOrigin(_textArea).X + _menuOptions.AnchorXOffset, areaPoint.Y + _menuOptions.MarginAnchorYOffset)
-		);
+		anchor = new Point(CodeActionMenuSeam.GetTextViewOrigin(_textArea).X + _menuOptions.AnchorXOffset, areaPoint.Y + _menuOptions.MarginAnchorYOffset);
+
+		return true;
 	}
 
 	private void InvokeAction(CodeAction item) => _ = _controller.ExecuteActionAsync(item);

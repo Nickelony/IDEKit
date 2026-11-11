@@ -910,8 +910,9 @@ context menu, keeps the anchoring and the stale-set closing, and disposes it wit
 
 The margin's left-press gesture is the library default: a host that owns the gesture sets
 `CodeActionMargin.OpensOnLeftClick` to `false` and opens the menu itself. `CodeActionMargin.IndicatorPressed`
-reports the line and the margin position of each press on the indicator in an `IndicatorPressedEventArgs`, with or
-without the default gesture.
+reports the line, the margin position and the menu anchor of each press on the indicator in an
+`IndicatorPressedEventArgs`, with or without the default gesture. A host passes `Anchor` to `TryOpenMenu(line, anchor)`
+to open the same menu without translating the position.
 
 An action that a provider offered without an edit, with `Data` alone, is resolved when the user chooses it: the
 controller asks the provider's `ICodeActionResolver` for the edit, once and only for that action, and the execute
