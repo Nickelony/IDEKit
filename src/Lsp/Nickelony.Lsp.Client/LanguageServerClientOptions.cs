@@ -51,6 +51,8 @@ public sealed record LanguageServerClientOptions
 
 	private HangReportOptions _hangReport = HangReportOptions.Default;
 
+	private DocumentIdentityPolicy _documentIdentity = new();
+
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
 
@@ -266,13 +268,18 @@ public sealed record LanguageServerClientOptions
 	/// The policy that decides whether two spellings of a URI identify one workspace root or one document; defaults to a policy with the case rule
 	/// of the current platform and no declared volume.
 	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document under this value,
 	/// so a host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/> and two paths that differ only by case
 	/// on it stay two. A provider that creates its client hands it the <c>DocumentIdentity</c> of its own options. A host that builds the client
 	/// itself gives the client and the provider the same policy instance, so the two agree on which paths are one document.
 	/// </remarks>
-	public DocumentIdentityPolicy DocumentIdentity { get; init; } = new();
+	public DocumentIdentityPolicy DocumentIdentity
+	{
+		get => _documentIdentity;
+		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+	}
 
 	/// <summary>
 	/// The bounds on what the server can make the client buffer or log; defaults to <see cref="LanguageServerOutputOptions.Default"/>.

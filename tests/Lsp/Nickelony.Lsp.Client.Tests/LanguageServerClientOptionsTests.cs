@@ -111,6 +111,19 @@ public sealed class LanguageServerClientOptionsTests
 	}
 
 	[TestMethod]
+	public void DocumentIdentity_RejectsNull()
+	{
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			LanguageServerClientOptions.Default with
+			{
+				DocumentIdentity = null!,
+			}
+		);
+
+		Assert.AreEqual("DocumentIdentity", exception.ParamName);
+	}
+
+	[TestMethod]
 	public void InitializeParametersFactory_RejectsNull()
 	{
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
