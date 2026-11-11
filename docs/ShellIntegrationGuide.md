@@ -354,10 +354,11 @@ The service finds the MIME type of the path and the icon of that type in the ico
   numbers, and then to a look at the content that tells an empty file, an ELF binary, a script and text from the rest.
 - **The icon names come from the type.** The service tries the name from the `icons` file of the database, the type
   with its slash written as a dash (`text-plain`), and the generic icon (`text-x-generic`), and a folder gets `folder`.
-- **The theme follows the setting of the desktop.** A KDE session reads `kdeglobals` first, and any other session asks
-  `gsettings` and then `settings.ini` of GTK 4 and GTK 3. The service looks the icon up by the algorithm of the freedesktop
-  icon theme specification: the size folders that serve the size, otherwise the nearest, in the theme, its parents and
-  `hicolor`, then the loose files of the pixmaps folder. It reads the setting when it first needs it and keeps the name.
+- **The theme follows the setting of the desktop.** A KDE session reads `kdeglobals` and takes `breeze`, the default of
+  KDE, when the file names no theme, and any other session asks `gsettings` and then `settings.ini` of GTK 4 and GTK 3.
+  The service looks the icon up by the algorithm of the freedesktop icon theme specification: the size folders that
+  serve the size, otherwise the nearest, in the theme, its parents and `hicolor`, then the loose files of the pixmaps
+  folder. It reads the setting when it first needs it and keeps the name.
 - **A theme with only SVG files answers `FoundVector`.** `FileIconResult.Svg` holds the file, because the package draws
   no vector graphics. Each theme tries a PNG and an SVG file in a size folder before the lookup moves on to the next
   theme, so an SVG of the theme wins over a PNG of `hicolor`. A host that draws raster images only sets

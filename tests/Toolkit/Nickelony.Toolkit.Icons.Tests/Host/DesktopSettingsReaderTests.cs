@@ -55,6 +55,34 @@ public sealed class DesktopSettingsReaderTests : IDisposable
 	}
 
 	[TestMethod]
+	public void ReadIconTheme_AKdeSessionWhoseKdeglobalsNamesNoTheme_ReturnsBreezeWithoutAskingTheOtherSources()
+	{
+		_runner.Answer(GsettingsCommand, 0, "'Adwaita'\n");
+		WriteGtk("gtk-3.0", "FromGtk");
+		_tree.Write(Path.Combine("home", ".config", "kdeglobals"), "[General]\nname=x\n");
+
+		Assert.AreEqual("breeze", Reader("KDE").ReadIconTheme());
+		Assert.IsEmpty(_runner.CommandLines);
+	}
+
+	[TestMethod]
+	public void ReadIconTheme_AKdeSessionWithoutKdeglobals_ReturnsBreeze() => Assert.AreEqual("breeze", Reader("KDE").ReadIconTheme());
+
+	[TestMethod]
+	public void ReadIconTheme_AKdeFullSessionWithoutKdeglobals_ReturnsBreeze()
+	{
+		var reader = new DesktopSettingsReader(_tree.Roots, name => name == "KDE_FULL_SESSION" ? "true" : null, _runner);
+		Assert.AreEqual("breeze", reader.ReadIconTheme());
+	}
+
+	[TestMethod]
+	public void ReadIconTheme_AnotherSessionWhoseKdeglobalsNamesNoTheme_ReturnsNull()
+	{
+		_tree.Write(Path.Combine("home", ".config", "kdeglobals"), "[General]\nname=x\n");
+		Assert.IsNull(Reader("XFCE").ReadIconTheme());
+	}
+
+	[TestMethod]
 	public void ReadIconTheme_AnotherSession_AsksGsettingsBeforeKdeglobals()
 	{
 		_runner.Answer(GsettingsCommand, 0, "'Adwaita'\n");
