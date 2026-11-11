@@ -242,7 +242,8 @@ binding surface and a sample.
 - [x] **4.8 (CORE-34)** Duplicate, move, join and delete lines. Status: `915f48d87`.
 - [x] **4.9 (EDITOR-9, EDITOR-5)** The comment feature set; the language context for auto-closing. Status:
   `198a9d300` (EDITOR-9) and `fd7d02e57` (EDITOR-5; the `onEnterRules` half is the comment continuation of EDITOR-9).
-- [ ] **4.10 (INTEL-13, INTEL-21)** Snippet variables and transforms; fuzzy completion scoring.
+- [x] **4.10 (INTEL-13, INTEL-21)** Snippet variables and transforms; fuzzy completion scoring. Status:
+  `7a1255f2c` (one commit for both ids: the two share the guide section, the baseline and the vocabulary list).
 - [ ] **4.11 (INTEL-19, INTEL-20, INTEL-23, INTEL-29, INTEL-39, INTEL-40)** The completion refinements.
 - [ ] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
   tags; symbols while a server loads.
