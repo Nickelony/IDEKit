@@ -418,6 +418,76 @@ public sealed class ProcessRunnerTests
 
 	[TestMethod]
 	[TestCategory(TestCategories.Performance)]
+	public void Run_OutputDrainOverrideOfTheRequest_ReplacesTheDrainPeriodOfTheRunner()
+	{
+		var handle = new FakeProcessHandle { HoldsCapturedOutput = true };
+
+		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle), new ProcessRunnerOptions { OutputDrainGracePeriod = TimeSpan.FromSeconds(30) });
+
+		var stopwatch = Stopwatch.StartNew();
+
+		ProcessRunResult result = runner.Run(
+			TestRequests.Default with
+			{
+				RedirectStandardOutput = true,
+				OutputDrainGracePeriod = TimeSpan.FromMilliseconds(50),
+			},
+
+			TestContext.CancellationToken
+		);
+
+		stopwatch.Stop();
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.IsNull(result.StandardOutput);
+		Assert.IsLessThan(TimeSpan.FromSeconds(10), stopwatch.Elapsed, $"The override did not replace the runner's period: {stopwatch.Elapsed}.");
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
+	public void Run_TerminationOverrideOfTheRequest_ReplacesTheTerminationPeriodOfTheRunner()
+	{
+		var handle = new FakeProcessHandle { ExitsImmediately = false, CompletesExitOnKill = false };
+
+		var runner = new ProcessRunner(
+			new FakeProcessHandleFactory(_ => handle),
+			new ProcessRunnerOptions { TerminationGracePeriod = TimeSpan.FromSeconds(30) }
+		);
+
+		var stopwatch = Stopwatch.StartNew();
+
+		ProcessRunResult result = runner.Run(
+			TestRequests.Default with
+			{
+				Timeout = TimeSpan.FromMilliseconds(50),
+				TerminationGracePeriod = TimeSpan.FromMilliseconds(50),
+			},
+
+			TestContext.CancellationToken
+		);
+
+		stopwatch.Stop();
+
+		Assert.AreEqual(ProcessRunOutcome.TimedOut, result.Outcome);
+		Assert.IsNull(result.ExitCode);
+		Assert.IsLessThan(TimeSpan.FromSeconds(10), stopwatch.Elapsed, $"The override did not replace the runner's period: {stopwatch.Elapsed}.");
+	}
+
+	[TestMethod]
+	public void Run_GracePeriodOverridesNotSet_PassesTheRunnerOptionsToTheFactory()
+	{
+		var factory = new FakeProcessHandleFactory(_ => new FakeProcessHandle());
+		var options = new ProcessRunnerOptions { TerminationGracePeriod = s_grace, OutputDrainGracePeriod = s_grace };
+
+		new ProcessRunner(factory, options).Run(TestRequests.Default, TestContext.CancellationToken);
+
+		Assert.AreEqual(options, factory.LastOptions);
+		Assert.IsNull(factory.LastRequest?.TerminationGracePeriod);
+		Assert.IsNull(factory.LastRequest?.OutputDrainGracePeriod);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Performance)]
 	public void Run_BothStreamsHeld_BoundsTheCaptureByASingleDrainPeriod()
 	{
 		var handle = new FakeProcessHandle { HoldsCapturedOutput = true };

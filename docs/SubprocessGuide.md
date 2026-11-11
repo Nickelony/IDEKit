@@ -38,8 +38,10 @@ command line of the sample settings through the runner.
 ## Batch-scoped by design
 
 One request runs one process to a terminal outcome, and redirected standard output and error are drained while
-it runs, so output larger than the operating-system pipe buffer cannot block the run. There is no standard-input
-piping or streaming; an interactive or streaming process is out of scope.
+it runs, so output larger than the operating-system pipe buffer cannot block the run. A run feeds its child a
+fixed text or closes its input, as [Standard input](#standard-input) says, and a host reads output lines while the
+run goes on, as [Streamed output](#streamed-output) says. A conversation with the child, where the host answers
+what it reads, is out of scope.
 
 ## Output capture
 
@@ -63,6 +65,36 @@ whose output can pass the default and needs all of it removes the bound.
 Each redirected stream is drained until the child closes it, so a quiet child keeps its drain pending while the process runs.
 The runtime's redirected pipes are synchronous, so each pending drain parks one thread-pool thread for as long
 as the child is quiet. A host that runs many quiet children at once pays for those threads.
+
+## Streamed output
+
+A host that wants the output of a long run before it ends sets `StandardOutputLineReceived` or
+`StandardErrorLineReceived` on the request. Each receives one line at a time and in order, without its terminator,
+on a thread-pool thread, and the text after the last terminator arrives when the stream closes:
+
+```csharp
+var request = new ProcessRunRequest
+{
+    FileName = "dotnet",
+    ArgumentList = ["build"],
+    RedirectStandardOutput = true,
+    StandardOutputLineReceived = line => progress.Report(line),
+};
+```
+
+- The callback sees every line, including the ones the capture bound discards, and the result captures as before.
+- The pipe is drained on the thread that calls the callback, so a slow callback slows the child down.
+- A callback that throws ends the callbacks of that stream and does not stop the run or the capture.
+- A line past the length the member documents arrives in pieces, so a stream without line terminators cannot grow
+  the buffer without bound.
+
+## Standard input
+
+A child that does not get a redirected input inherits the input of the host, so a child that reads its input
+waits for the user and a run without a timeout never ends. `CloseStandardInput` closes the input when the child
+starts, and `StandardInput` writes a text to it and then closes it. A request that sets neither inherits the input.
+The text is sent as UTF-8 without a byte-order mark, a child that exits before it reads the text does not fail the
+run, and a shell launch cannot redirect the input, so the runner rejects it.
 
 ## Ending descendants with a run
 
@@ -186,6 +218,10 @@ already exited, and the process runs unguarded. A host that owns a container or 
 
 `ProcessRunnerOptions` holds the termination-confirmation and output-drain grace periods, the per-stream
 capture bound and `EndDescendantsWithRun`, and the type documents their defaults and the cost of a shorter period.
+
+A host that mixes a fast linter with a slow compiler keeps one runner and sets `TerminationGracePeriod` or
+`OutputDrainGracePeriod` on the request of the run that needs another period. The member replaces the period of
+the runner for `Run` and `RunAsync`, and a handle from `Start` is driven by the caller.
 
 ## Cancellation
 

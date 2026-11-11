@@ -286,9 +286,9 @@ names the package a common host references. Each package name links to its folde
 - **`Nickelony.Toolkit.Subprocess` is batch-scoped by design**: one request runs
   one process to completion, and its redirected output is captured while the process
   runs. The output-drain grace period bounds the wait for the pipes to close after the exit.
-- **`Nickelony.Toolkit.Subprocess` has no interactive mode.** There is no standard-input piping or streaming support;
-  hosts that need interactive processes drive `System.Diagnostics.Process` directly, and the LSP client lives in
-  `Nickelony.Lsp.Client`.
+- **`Nickelony.Toolkit.Subprocess` has no interactive mode.** A run feeds its child a fixed text or closes its input
+  and hands the output lines to the host while the run goes on, but it holds no conversation; hosts that need
+  interactive processes drive `System.Diagnostics.Process` directly, and the LSP client lives in `Nickelony.Lsp.Client`.
 
 ### Dependency diagram
 

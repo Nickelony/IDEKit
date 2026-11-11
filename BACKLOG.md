@@ -1857,47 +1857,12 @@ Linux or macOS and needs the output of the run at once.
 Done when a grandchild started by a run with the option set ends with that run on Linux and macOS, covered by a test
 on each.
 
-### PROC-2 - Streaming seam for captured output
-**P3 · feature**
-
-The runner captures each stream as text and returns it once the process has exited, and
-`ProcessRunnerOptions.MaxCapturedCharactersPerStream` cuts what a run reports, so a host cannot read the output of a
-long run while it runs and cannot see what the bound discarded. Add a streaming or callback seam when a host runs tools
-with unpredictable output volume. A streaming seam changes what a run does, so it is an opt-in init-only member of
-`ProcessRunRequest` or `ProcessRunnerOptions`, and a run that does not set it captures as before. The internal
-`BoundedLineReader` of `Nickelony.Lsp.Client` has no tie to the protocol except its
-`ServerOutputLimitException`, so the streaming seam starts from it.
-
-Done when a host that opts in can read output while the process runs, and a run without the option captures as
-before, covered by a test.
-
 ### PROC-3 - Redirected-stream thread cost
 **P4 · perf · measurement-gated**
 
 Each redirected stream parks one thread-pool thread while a quiet child runs (the runtime's synchronous pipe
 redirection). `docs/SubprocessGuide.md` documents it; revisit only if a host profile shows thread-pool
 starvation.
-
-### PROC-5 - Per-run grace-period overrides
-**P3 · feature**
-
-The grace periods are fixed at runner construction. A host that mixes a fast linter with a slow compiler needs
-one runner per timing policy or an override; add an optional per-call override as new init-only members of
-`ProcessRunRequest` when a host actually carries more than one timing policy. A new `Run`/`RunAsync` parameter
-is a binary break of `IProcessRunner`, so the override goes on the request.
-
-Done when a per-call grace-period override exists as request members and a test covers it.
-
-### PROC-8 - Redirect or close the standard input of a run
-**P3 · feature**
-
-`ProcessRunRequest` has no standard-input member, so a child inherits the standard input of the host. A
-console host whose child reads its input waits on the user, and a run with `Timeout = null` never ends unless its token is canceled. Add an
-opt-in init-only member that closes the input of the child at start, and a text member that feeds it. A
-request that sets neither inherits as today. Additive.
-
-Done when a run with the option set ends for a child that reads its input to the end, and a run without it is
-unchanged, covered by a test.
 
 ## Nickelony.Toolkit.Localization
 

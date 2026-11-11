@@ -93,7 +93,10 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		try
 		{
 			outcome = await WaitForExitOutcomeAsync(process, request.Timeout, cancellationToken).ConfigureAwait(false);
-			exitObserved = outcome == ProcessRunOutcome.Exited || await TerminateProcessTreeAsync(process).ConfigureAwait(false);
+
+			exitObserved =
+				outcome == ProcessRunOutcome.Exited
+				|| await TerminateProcessTreeAsync(process, request.TerminationGracePeriod ?? _options.TerminationGracePeriod).ConfigureAwait(false);
 		}
 		catch
 		{
@@ -122,12 +125,14 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 
 		if (exitObserved)
 		{
+			TimeSpan drainGracePeriod = request.OutputDrainGracePeriod ?? _options.OutputDrainGracePeriod;
+
 			Task<string?> standardOutputCapture = request.RedirectStandardOutput
-				? ReadCapturedOutputAsync(process.ReadStandardOutputAsync)
+				? ReadCapturedOutputAsync(process.ReadStandardOutputAsync, drainGracePeriod)
 				: Task.FromResult<string?>(null);
 
 			Task<string?> standardErrorCapture = request.RedirectStandardError
-				? ReadCapturedOutputAsync(process.ReadStandardErrorAsync)
+				? ReadCapturedOutputAsync(process.ReadStandardErrorAsync, drainGracePeriod)
 				: Task.FromResult<string?>(null);
 
 			// The captures run concurrently, so the tail is bounded by one output-drain grace period instead
@@ -175,6 +180,9 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 				);
 			}
 
+			if (request.CloseStandardInput || request.StandardInput is not null)
+				throw new ArgumentException("Shell execution cannot be combined with standard-input redirection.", nameof(request));
+
 			// Only Windows rejects environment overrides combined with shell execution; the runner rejects them
 			// on every platform so a request behaves the same everywhere.
 			if (request.EnvironmentVariables.Count > 0)
@@ -186,6 +194,12 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 
 		if (request.StandardErrorEncoding is not null && !request.RedirectStandardError)
 			throw new ArgumentException("StandardErrorEncoding requires RedirectStandardError.", nameof(request));
+
+		if (request.StandardOutputLineReceived is not null && !request.RedirectStandardOutput)
+			throw new ArgumentException("StandardOutputLineReceived requires RedirectStandardOutput.", nameof(request));
+
+		if (request.StandardErrorLineReceived is not null && !request.RedirectStandardError)
+			throw new ArgumentException("StandardErrorLineReceived requires RedirectStandardError.", nameof(request));
 	}
 
 	// Waits for the exit, the deadline, or cancellation, and reports which ended the wait. The deadline is
@@ -240,9 +254,9 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	// InvalidDataException), a capture against a disposed handle (ObjectDisposedException), a rejected byte
 	// sequence (DecoderFallbackException), and the grace period (OperationCanceledException). The capture
 	// therefore cannot change an otherwise completed run; every other failure, out-of-memory included, propagates.
-	private async Task<string?> ReadCapturedOutputAsync(Func<CancellationToken, Task<string>> readAsync)
+	private static async Task<string?> ReadCapturedOutputAsync(Func<CancellationToken, Task<string>> readAsync, TimeSpan drainGracePeriod)
 	{
-		using var drainSource = new CancellationTokenSource(_options.OutputDrainGracePeriod);
+		using var drainSource = new CancellationTokenSource(drainGracePeriod);
 
 		try
 		{
@@ -264,13 +278,13 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	// Terminates the process tree best-effort and observes the exit within the termination grace period. A
 	// terminated child can outlive the kill call, so the exit is observed for at most the period instead of
 	// assumed; a failed kill must not turn into an unbounded wait.
-	private async Task<bool> TerminateProcessTreeAsync(IProcessHandle process)
+	private static async Task<bool> TerminateProcessTreeAsync(IProcessHandle process, TimeSpan terminationGracePeriod)
 	{
 		TerminateBestEffort(process);
 
 		try
 		{
-			using var graceSource = new CancellationTokenSource(_options.TerminationGracePeriod);
+			using var graceSource = new CancellationTokenSource(terminationGracePeriod);
 			await process.WaitForExitAsync(graceSource.Token).ConfigureAwait(false);
 
 			return true;

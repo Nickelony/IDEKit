@@ -32,6 +32,20 @@ internal static class TestCommands
 
 	public static string EchoEnvironmentVariable(string variableName) => IsWindows ? $"/c echo %{variableName}%" : $"-c \"echo ${variableName}\"";
 
+	/// <summary>Builds a command that copies its standard input to its standard output until the input ends.</summary>
+	public static string CopyStandardInputToStandardOutput() => IsWindows ? "/c sort" : "-c cat";
+
+	/// <summary>
+	/// Builds a command that writes one line, stays alive for a few seconds, and then writes a second line, so a caller can read the first line
+	/// while the process still runs.
+	/// </summary>
+	public static string WriteLineThenWaitThenWriteLine(string first, string second, TimeSpan wait)
+	{
+		return IsWindows
+			? $"/c echo {first}& ping -n {PingCount(wait)} 127.0.0.1 > NUL & echo {second}"
+			: $"-c \"echo {first}; sleep {Seconds(wait)}; echo {second}\"";
+	}
+
 	public static string PrintWorkingDirectory() => IsWindows ? "/c cd" : "-c pwd";
 
 	/// <summary>Builds a command that writes the given text to standard error.</summary>
@@ -55,15 +69,15 @@ internal static class TestCommands
 		IsWindows ? $"/c start /b ping -n {PingCount(duration)} 127.0.0.1" : $"-c \"sleep {Seconds(duration)} &\"";
 
 	/// <summary>
-	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, and then starts a background child that
-	/// inherits the redirected pipes and exits immediately itself.
+	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, and then starts a background child that inherits
+	/// the redirected pipes and exits immediately itself.
 	/// </summary>
 	public static string StartAndDetachBackgroundChildAfterBinding(TimeSpan duration) =>
 		IsWindows ? $"/c ping -n 2 127.0.0.1 > NUL & start /b ping -n {PingCount(duration)} 127.0.0.1" : $"-c \"sleep 1; sleep {Seconds(duration)} &\"";
 
 	/// <summary>
-	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, then starts a background descendant and
-	/// exits at once. The descendant records its start, waits for the given work duration, and then records its completion, so a caller can prove
+	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, then starts a background descendant
+	/// and exits at once. The descendant records its start, waits for the given work duration, and then records its completion, so a caller can prove
 	/// that the descendant never completed.
 	/// </summary>
 	/// <param name="workDuration">The descendant's work delay before it records its completion.</param>

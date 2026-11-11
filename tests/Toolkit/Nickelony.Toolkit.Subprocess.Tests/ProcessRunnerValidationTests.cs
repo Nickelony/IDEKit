@@ -80,6 +80,22 @@ public sealed class ProcessRunnerValidationTests
 	}
 
 	[TestMethod]
+	public void Run_ShellExecutionWithClosedStandardInput_ThrowsArgumentException() =>
+		AssertRejected(TestRequests.Default with { UseShellExecute = true, CloseStandardInput = true });
+
+	[TestMethod]
+	public void Run_ShellExecutionWithStandardInputText_ThrowsArgumentException() =>
+		AssertRejected(TestRequests.Default with { UseShellExecute = true, StandardInput = "text" });
+
+	[TestMethod]
+	public void Run_StandardOutputLineCallbackWithoutRedirection_ThrowsArgumentException() =>
+		AssertRejected(TestRequests.Default with { StandardOutputLineReceived = static _ => { } });
+
+	[TestMethod]
+	public void Run_StandardErrorLineCallbackWithoutRedirection_ThrowsArgumentException() =>
+		AssertRejected(TestRequests.Default with { StandardErrorLineReceived = static _ => { } });
+
+	[TestMethod]
 	public void Run_StandardOutputEncodingWithoutRedirection_ThrowsArgumentException() =>
 		AssertRejected(TestRequests.Default with { StandardOutputEncoding = Encoding.UTF8 });
 

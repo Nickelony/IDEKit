@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <para>
 /// Equality compares the properties, including the copied collections: argument lists compare by sequence and environment
 /// variables compare as a dictionary, so insertion order does not matter. The output encodings compare by their code page and decoder fallback
-/// rather than by instance identity, because only their decoding behavior affects the captured text.
+/// rather than by instance identity, because only their decoding behavior affects the captured text. The line callbacks compare by delegate equality.
 /// </para>
 /// <para>
 /// The record validates the constraints of a single property as it is set; the runner validates combinations of properties
@@ -166,6 +166,83 @@ public sealed record ProcessRunRequest
 	/// </remarks>
 	public Encoding? StandardErrorEncoding { get; init; }
 
+	/// <summary>Whether the standard input of the process is closed when the process starts.</summary>
+	/// <remarks>
+	/// <para>
+	/// A process that does not redirect its input inherits the input of the host, so a child that reads its input waits for the user, and a run
+	/// without a timeout never ends unless its token is canceled. With this option the child reads the end of its input at once. A request that sets
+	/// neither this option nor <see cref="StandardInput"/> inherits the input as before.
+	/// </para>
+	/// <para>
+	/// The runner rejects the option together with <see cref="UseShellExecute"/>, because a shell launch cannot redirect the input.
+	/// </para>
+	/// </remarks>
+	public bool CloseStandardInput { get; init; }
+
+	/// <summary>The text written to the standard input of the process when it starts, or <see langword="null"/> to leave the input alone.</summary>
+	/// <remarks>
+	/// <para>
+	/// The text is sent as UTF-8 without a byte-order mark, and the input is closed after it, so a child that reads its input to the end sees the end
+	/// after the text. A child that exits before it reads the text does not fail the run.
+	/// </para>
+	/// <para>
+	/// The runner rejects the member together with <see cref="UseShellExecute"/>, because a shell launch cannot redirect the input.
+	/// </para>
+	/// </remarks>
+	public string? StandardInput { get; init; }
+
+	/// <summary>Receives each line the process writes to standard output while the process runs, or <see langword="null"/> for none.</summary>
+	/// <remarks>
+	/// <para>
+	/// The callback runs on a thread-pool thread, one line at a time and in order, without the line terminator. A line longer than 65,536 characters
+	/// arrives in pieces, and the text after the last terminator arrives when the stream closes. The callback returns promptly, because the pipe
+	/// is drained on the thread that calls it. An exception that the callback throws ends the callbacks for this stream and does not stop the run.
+	/// </para>
+	/// <para>
+	/// The member requires <see cref="RedirectStandardOutput"/>, and the capture of the run is unchanged: the result still holds the output
+	/// up to the bound of <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/>, while the callback sees every line.
+	/// </para>
+	/// </remarks>
+	public Action<string>? StandardOutputLineReceived { get; init; }
+
+	/// <summary>Receives each line the process writes to standard error while the process runs, or <see langword="null"/> for none.</summary>
+	/// <remarks>
+	/// The member behaves as <see cref="StandardOutputLineReceived"/> does for standard error, and it requires <see cref="RedirectStandardError"/>.
+	/// </remarks>
+	public Action<string>? StandardErrorLineReceived { get; init; }
+
+	private readonly TimeSpan? _terminationGracePeriod;
+
+	/// <summary>The time to wait for a terminated process to exit for this run, or <see langword="null"/> for the runner's setting.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.</exception>
+	/// <remarks>
+	/// The member overrides <see cref="ProcessRunnerOptions.TerminationGracePeriod"/>
+	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>, so one runner serves a fast linter and a slow compiler.
+	/// A handle from <see cref="IProcessLauncher.Start"/> is driven by the caller, so the member has no effect there.
+	/// </remarks>
+	public TimeSpan? TerminationGracePeriod
+	{
+		get => _terminationGracePeriod;
+		init =>
+			_terminationGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(TerminationGracePeriod)) : null;
+	}
+
+	private readonly TimeSpan? _outputDrainGracePeriod;
+
+	/// <summary>The time to wait for the redirected pipes to close for this run, or <see langword="null"/> for the runner's setting.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.</exception>
+	/// <remarks>
+	/// The member overrides <see cref="ProcessRunnerOptions.OutputDrainGracePeriod"/>
+	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>. A handle from <see cref="IProcessLauncher.Start"/> is driven
+	/// by the caller, so the member has no effect there.
+	/// </remarks>
+	public TimeSpan? OutputDrainGracePeriod
+	{
+		get => _outputDrainGracePeriod;
+		init =>
+			_outputDrainGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(OutputDrainGracePeriod)) : null;
+	}
+
 	private readonly TimeSpan? _timeout;
 
 	/// <summary>
@@ -228,6 +305,12 @@ public sealed record ProcessRunRequest
 			|| !EncodingsEqual(StandardOutputEncoding, other.StandardOutputEncoding)
 			|| !EncodingsEqual(StandardErrorEncoding, other.StandardErrorEncoding)
 			|| _timeout != other._timeout
+			|| CloseStandardInput != other.CloseStandardInput
+			|| StandardInput != other.StandardInput
+			|| StandardOutputLineReceived != other.StandardOutputLineReceived
+			|| StandardErrorLineReceived != other.StandardErrorLineReceived
+			|| _terminationGracePeriod != other._terminationGracePeriod
+			|| _outputDrainGracePeriod != other._outputDrainGracePeriod
 			|| _argumentList.Count != other._argumentList.Count
 			|| _environmentVariables.Count != other._environmentVariables.Count
 		)
@@ -265,6 +348,12 @@ public sealed record ProcessRunRequest
 		hash.Add(GetEncodingHashCode(StandardOutputEncoding));
 		hash.Add(GetEncodingHashCode(StandardErrorEncoding));
 		hash.Add(_timeout);
+		hash.Add(CloseStandardInput);
+		hash.Add(StandardInput);
+		hash.Add(StandardOutputLineReceived);
+		hash.Add(StandardErrorLineReceived);
+		hash.Add(_terminationGracePeriod);
+		hash.Add(_outputDrainGracePeriod);
 
 		foreach (string argument in _argumentList)
 			hash.Add(argument);

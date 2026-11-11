@@ -51,6 +51,8 @@ Nickelony.Toolkit.Subprocess.ProcessRunRequest
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunRequest!
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.ArgumentList.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.ArgumentList.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.CloseStandardInput.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.CloseStandardInput.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.CreateNoWindow.get -> bool
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.CreateNoWindow.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.EnvironmentVariables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
@@ -58,6 +60,8 @@ Nickelony.Toolkit.Subprocess.ProcessRunRequest.EnvironmentVariables.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.Equals(Nickelony.Toolkit.Subprocess.ProcessRunRequest? other) -> bool
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.FileName.get -> string!
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.FileName.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.OutputDrainGracePeriod.get -> System.TimeSpan?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.OutputDrainGracePeriod.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.ProcessRunRequest() -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.RawArguments.get -> string!
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.RawArguments.init -> void
@@ -67,8 +71,16 @@ Nickelony.Toolkit.Subprocess.ProcessRunRequest.RedirectStandardOutput.get -> boo
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.RedirectStandardOutput.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardErrorEncoding.get -> System.Text.Encoding?
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardErrorEncoding.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardErrorLineReceived.get -> System.Action<string!>?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardErrorLineReceived.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardInput.get -> string?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardInput.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputEncoding.get -> System.Text.Encoding?
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputEncoding.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputLineReceived.get -> System.Action<string!>?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputLineReceived.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.TerminationGracePeriod.get -> System.TimeSpan?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.TerminationGracePeriod.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.Timeout.get -> System.TimeSpan?
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.Timeout.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.UseShellExecute.get -> bool

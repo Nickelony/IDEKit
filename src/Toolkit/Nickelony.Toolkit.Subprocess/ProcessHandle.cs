@@ -29,10 +29,21 @@ internal sealed class ProcessHandle : IProcessHandle
 	private readonly Task<string>? _standardOutputTask;
 	private readonly Task<string>? _standardErrorTask;
 
+	private readonly Task? _standardInputTask;
+
 	private readonly CaptureTruncation _standardOutputTruncation = new();
 	private readonly CaptureTruncation _standardErrorTruncation = new();
 
-	internal ProcessHandle(Process process, bool redirectStandardOutput, bool redirectStandardError, int? maxCapturedCharactersPerStream = null)
+	internal ProcessHandle(
+		Process process,
+		bool redirectStandardOutput,
+		bool redirectStandardError,
+		int? maxCapturedCharactersPerStream = null,
+		bool redirectStandardInput = false,
+		string? standardInput = null,
+		Action<string>? standardOutputLineReceived = null,
+		Action<string>? standardErrorLineReceived = null
+	)
 	{
 		_process = process;
 
@@ -48,6 +59,7 @@ internal sealed class ProcessHandle : IProcessHandle
 				reader: process.StandardOutput,
 				maxCapturedCharactersPerStream,
 				truncation: _standardOutputTruncation,
+				lines: standardOutputLineReceived is null ? null : new OutputLineSplitter(standardOutputLineReceived),
 				cancellationToken: _drainCancellation.Token
 			);
 		}
@@ -60,9 +72,13 @@ internal sealed class ProcessHandle : IProcessHandle
 				reader: process.StandardError,
 				maxCapturedCharactersPerStream,
 				truncation: _standardErrorTruncation,
+				lines: standardErrorLineReceived is null ? null : new OutputLineSplitter(standardErrorLineReceived),
 				cancellationToken: _drainCancellation.Token
 			);
 		}
+
+		if (redirectStandardInput)
+			_standardInputTask = FeedStandardInputAsync(process.StandardInput, standardInput, _drainCancellation.Token);
 	}
 
 	public int ProcessId
@@ -132,6 +148,7 @@ internal sealed class ProcessHandle : IProcessHandle
 			// The faults of the ended drains are observed so they cannot surface as unobserved exceptions.
 			ObserveDrainFault(_standardOutputTask);
 			ObserveDrainFault(_standardErrorTask);
+			ObserveDrainFault(_standardInputTask);
 		}
 	}
 
@@ -142,6 +159,7 @@ internal sealed class ProcessHandle : IProcessHandle
 		StreamReader reader,
 		int? maxCapturedCharactersPerStream,
 		CaptureTruncation truncation,
+		OutputLineSplitter? lines,
 		CancellationToken cancellationToken
 	)
 	{
@@ -155,7 +173,13 @@ internal sealed class ProcessHandle : IProcessHandle
 				int read = await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
 
 				if (read == 0)
+				{
+					lines?.Complete();
 					return builder.ToString();
+				}
+
+				// The host sees the text before the bound discards any of it.
+				lines?.Append(buffer.AsSpan(0, read));
 
 				AppendBounded(builder, buffer, read, maxCapturedCharactersPerStream, truncation);
 			}
@@ -205,7 +229,33 @@ internal sealed class ProcessHandle : IProcessHandle
 	private static Task<string> RequireStandardError(Task<string>? captureTask) =>
 		captureTask ?? throw new InvalidOperationException("The process was started without standard-error redirection.");
 
-	private static void ObserveDrainFault(Task<string>? drainTask)
+	// Writes the text to the redirected input and closes it, so a child that reads its input to the end sees the end. A child that exits
+	// or closes its input before it reads everything is not a failure of the run, and neither is the disposal that ends the write.
+	private static async Task FeedStandardInputAsync(StreamWriter writer, string? text, CancellationToken cancellationToken)
+	{
+		try
+		{
+			if (text is not null)
+				await writer.WriteAsync(text.AsMemory(), cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is IOException or ObjectDisposedException or OperationCanceledException)
+		{
+			// The child stopped reading its input, which is not a failure of the run.
+		}
+		finally
+		{
+			try
+			{
+				await writer.DisposeAsync().ConfigureAwait(false);
+			}
+			catch (Exception exception) when (exception is IOException or ObjectDisposedException)
+			{
+				// The pipe was already closed.
+			}
+		}
+	}
+
+	private static void ObserveDrainFault(Task? drainTask)
 	{
 		if (drainTask is null)
 			return;

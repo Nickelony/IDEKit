@@ -101,7 +101,7 @@ public sealed record ProcessRunnerOptions
 
 	// The timer that enforces a grace period rejects values beyond its own ceiling, so the period is bounded
 	// here; the bound matches the request timeout so every configured duration shares one ceiling.
-	private static TimeSpan ValidateGracePeriod(TimeSpan value, string propertyName)
+	internal static TimeSpan ValidateGracePeriod(TimeSpan value, string propertyName)
 	{
 		return value < TimeSpan.Zero || value.TotalMilliseconds > int.MaxValue
 			? throw new ArgumentOutOfRangeException(

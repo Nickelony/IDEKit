@@ -36,6 +36,71 @@ public sealed class ProcessRunRequestTests
 	}
 
 	[TestMethod]
+	public void NewRunMembers_Default_AreOff()
+	{
+		var request = new ProcessRunRequest { FileName = "tool.exe" };
+
+		Assert.IsFalse(request.CloseStandardInput);
+		Assert.IsNull(request.StandardInput);
+		Assert.IsNull(request.StandardOutputLineReceived);
+		Assert.IsNull(request.StandardErrorLineReceived);
+		Assert.IsNull(request.TerminationGracePeriod);
+		Assert.IsNull(request.OutputDrainGracePeriod);
+	}
+
+	[TestMethod]
+	[DataRow(-5L, DisplayName = "A negative period")]
+	[DataRow(2_592_000_000L, DisplayName = "A period beyond Int32 milliseconds")]
+	public void GracePeriodOverrides_OutOfRange_AreRejected(long milliseconds)
+	{
+		var period = TimeSpan.FromMilliseconds(milliseconds);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunRequest { FileName = "tool.exe", TerminationGracePeriod = period });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunRequest { FileName = "tool.exe", OutputDrainGracePeriod = period });
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(250)]
+	[DataRow(int.MaxValue)]
+	public void GracePeriodOverrides_AcceptedValue_IsKept(int milliseconds)
+	{
+		var period = TimeSpan.FromMilliseconds(milliseconds);
+
+		var request = new ProcessRunRequest { FileName = "tool.exe", TerminationGracePeriod = period, OutputDrainGracePeriod = period };
+
+		Assert.AreEqual(period, request.TerminationGracePeriod);
+		Assert.AreEqual(period, request.OutputDrainGracePeriod);
+	}
+
+	[TestMethod]
+	public void Equality_NewRunMembers_AreSignificant()
+	{
+		Action<string> callback = static _ => { };
+
+		var baseline = new ProcessRunRequest
+		{
+			FileName = "tool.exe",
+			CloseStandardInput = true,
+			StandardInput = "text",
+			StandardOutputLineReceived = callback,
+			StandardErrorLineReceived = callback,
+			TerminationGracePeriod = TimeSpan.FromSeconds(1),
+			OutputDrainGracePeriod = TimeSpan.FromSeconds(2),
+		};
+
+		Assert.AreEqual(baseline, baseline with { });
+		Assert.AreEqual(baseline.GetHashCode(), (baseline with { }).GetHashCode());
+
+		Assert.AreNotEqual(baseline, baseline with { CloseStandardInput = false });
+		Assert.AreNotEqual(baseline, baseline with { StandardInput = "other" });
+		Assert.AreNotEqual(baseline, baseline with { StandardOutputLineReceived = null });
+		Assert.AreNotEqual(baseline, baseline with { StandardErrorLineReceived = null });
+		Assert.AreNotEqual(baseline, baseline with { TerminationGracePeriod = TimeSpan.FromSeconds(3) });
+		Assert.AreNotEqual(baseline, baseline with { OutputDrainGracePeriod = TimeSpan.FromSeconds(3) });
+	}
+
+	[TestMethod]
 	public void Collections_Default_AreEmpty()
 	{
 		var request = new ProcessRunRequest { FileName = "tool.exe" };
