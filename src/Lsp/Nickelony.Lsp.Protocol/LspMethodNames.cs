@@ -89,6 +89,8 @@ public static class LspMethodNames
 	public const string DocumentLinkResolve = "documentLink/resolve";
 	public const string InlayHint = "textDocument/inlayHint";
 	public const string InlayHintResolve = "inlayHint/resolve";
+	public const string CodeLens = "textDocument/codeLens";
+	public const string CodeLensResolve = "codeLens/resolve";
 	public const string PrepareRename = "textDocument/prepareRename";
 	public const string Rename = "textDocument/rename";
 	public const string SignatureHelp = "textDocument/signatureHelp";

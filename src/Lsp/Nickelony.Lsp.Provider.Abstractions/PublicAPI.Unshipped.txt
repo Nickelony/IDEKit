@@ -147,3 +147,5 @@ static Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.operator !=
 static Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.operator ==(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? left, Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? right) -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlayHints.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlayHints.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCodeLenses.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCodeLenses.init -> void

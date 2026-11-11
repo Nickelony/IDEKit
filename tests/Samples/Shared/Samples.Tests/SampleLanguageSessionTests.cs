@@ -1,4 +1,6 @@
 using System.IO;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
@@ -325,6 +327,57 @@ public sealed class SampleLanguageSessionTests
 		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).InlayHints);
 		Assert.IsInstanceOfType<ParameterNameHintProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).InlayHints);
 		Assert.IsNull(SampleLanguageFeatures.None.InlayHints);
+	}
+
+	[TestMethod]
+	public void FromServer_TakesTheCodeLensesFromTheServerProvider_AsASiblingContract()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).CodeLenses);
+		Assert.IsInstanceOfType<FunctionReferenceLensProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).CodeLenses);
+		Assert.IsNull(SampleLanguageFeatures.None.CodeLenses);
+	}
+
+	[TestMethod]
+	public async Task CodeLenses_OfASession_RunTheirCommandThroughTheWindow_AndALensWithoutAServerRunnerRunsNothingElse()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "local function a() end\na()" };
+			var ran = new List<string>();
+
+			using var session = new SampleLanguageSession(
+				editor,
+				features: SampleLanguageFeatures.None with { CodeLenses = new FunctionReferenceLensProvider() },
+				documentId: TempFile("lenses.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask,
+				runCommand: ran.Add
+			);
+
+			SampleCodeLenses lenses = session.Lenses ?? throw new InvalidOperationException("The session shows no lenses.");
+
+			await SampleTestHost.WaitUntilAsync(() => lenses.Current.Count == 1, "The lenses did not arrive.");
+
+			editor.CaretOffset = 0;
+
+			Assert.IsTrue(await lenses.RunAsync(lenses.Current[0]));
+			Assert.AreEqual(15, editor.CaretOffset, "The lens moves the caret to its declaration before it runs the search.");
+			Assert.AreSequenceEqual([SampleCommandIds.FindReferences], ran);
+
+			// A command of a language server needs a provider that runs it, which the in-process provider is not.
+			var foreign = new CodeLens(new TextRange(0, 0), "x", new CodeActionCommand("x", "server.command"));
+
+			Assert.IsFalse(await lenses.RunAsync(foreign));
+			Assert.HasCount(1, ran);
+		});
 	}
 
 	[TestMethod]

@@ -294,6 +294,11 @@ internal sealed class SampleTabs
 		_statusBar.Report($"Theme: {Theme.Name}");
 	}
 
+	/// <summary>Runs a command of the window by its id, which the window sets once its commands exist; a code lens runs its command through it.</summary>
+	internal Action<string>? CommandRunner { get; set; }
+
+	private void RunCommand(string commandId) => CommandRunner?.Invoke(commandId);
+
 	/// <summary>Whether the editors draw the inlay hints of their language.</summary>
 	internal bool InlayHintsEnabled { get; private set; } = true;
 
@@ -495,7 +500,8 @@ internal sealed class SampleTabs
 			applyEditAsync: _editApplier.ApplyAsync,
 			navigateToDocumentAsync: NavigateToDefinitionAsync,
 			logger: _logger,
-			OpenLinkAsync
+			OpenLinkAsync,
+			RunCommand
 		);
 
 		session.LineStatus.Bind(path);

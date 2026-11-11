@@ -31,6 +31,7 @@ public sealed class VocabularyGuardTests
 				"Folder",
 				"Highlight",
 				"Hint",
+				"Lens",
 				"Format",
 				"Identifier",
 				"Item",

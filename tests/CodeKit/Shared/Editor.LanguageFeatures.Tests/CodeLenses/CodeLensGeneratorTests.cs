@@ -1,0 +1,231 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
+using Nickelony.CodeKit.Text;
+using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
+#if AVALONIAEDIT
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
+using LogicalDirection = System.Windows.Documents.LogicalDirection;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>Verifies that the generator draws a row of lenses above a line of a laid-out text view, and that the controller wires it to a text area.</summary>
+[STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class CodeLensGeneratorTests
+{
+	private const string Source = "local function a() end\nlocal function b() end\nprint(a, b)";
+
+	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("lens-test.lua");
+
+	private static CodeLens Lens(int offset, string? title = "2 references") => new(new TextRange(offset, 0), title);
+
+	private static (TextEditor Editor, CodeLensGenerator Generator, HostWindow Window) CreateHosted()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
+		var generator = new CodeLensGenerator(editor.TextArea.TextView);
+
+		editor.TextArea.TextView.ElementGenerators.Add(generator);
+
+		return (editor, generator, window);
+	}
+
+	private static VisualLine VisualLineOf(TextEditor editor, int lineNumber)
+	{
+		editor.TextArea.TextView.EnsureVisualLines();
+		return editor.TextArea.TextView.GetVisualLine(lineNumber) ?? throw new InvalidOperationException("The visual line is not available.");
+	}
+
+	[TestMethod]
+	public void SetLenses_AddsARowAboveTheLineWithoutChangingTheText()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
+
+		using (window)
+		{
+			double plain = VisualLineOf(editor, 2).Height;
+
+			generator.SetLenses([Lens(Source.IndexOf("local function b", StringComparison.Ordinal))]);
+
+			Assert.AreEqual(Source, editor.Text, "A lens never enters the document.");
+			Assert.AreEqual(plain, VisualLineOf(editor, 1).Height, "A line without a lens keeps its height.");
+			Assert.IsGreaterThan(plain * 1.8, VisualLineOf(editor, 2).Height, "The line of the lens grows by a row.");
+			Assert.AreEqual(plain, VisualLineOf(editor, 3).Height);
+		}
+	}
+
+	[TestMethod]
+	public void SetLenses_LensesOfOneLineShareOneRow_AndALensWithoutTextDrawsNothing()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
+
+		using (window)
+		{
+			double plain = VisualLineOf(editor, 1).Height;
+
+			generator.SetLenses([Lens(0), Lens(6, "Run"), Lens(Source.IndexOf("print", StringComparison.Ordinal), title: null)]);
+
+			Assert.HasCount(3, generator.Lenses);
+			Assert.IsGreaterThan(plain * 1.8, VisualLineOf(editor, 1).Height);
+			Assert.IsLessThan(plain * 2.2, VisualLineOf(editor, 1).Height, "Two lenses share one row.");
+			Assert.AreEqual(plain, VisualLineOf(editor, 3).Height, "A lens that has no text yet adds no row.");
+		}
+	}
+
+	[TestMethod]
+	public void TheCaret_AtTheStartOfALensLine_CrossesTheRowAndTheFirstCharacterInOneStep()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
+
+		using (window)
+		{
+			generator.SetLenses([Lens(0)]);
+
+			VisualLine line = VisualLineOf(editor, 1);
+			VisualLineElement row = line.Elements.First(element => element.DocumentLength == 0);
+
+			Assert.AreEqual(0, row.VisualColumn);
+			Assert.AreEqual(2, line.GetNextCaretPosition(visualColumn: 0, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+
+			// The start of the line stays a caret stop of its own, so the caret leaves a line start in one extra step.
+			Assert.AreEqual(0, line.GetNextCaretPosition(visualColumn: 1, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+		}
+	}
+
+	[TestMethod]
+	public void AnEdit_MovesTheAnchoredLensWithTheText()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
+
+		using (window)
+		{
+			double plain = VisualLineOf(editor, 1).Height;
+			int second = Source.IndexOf("local function b", StringComparison.Ordinal);
+
+			generator.SetLenses([Lens(second)]);
+
+			// A line inserted above pushes the lens line from the second to the third.
+			editor.Document.Insert(0, "-- note\n");
+
+			Assert.AreEqual(plain, VisualLineOf(editor, 2).Height);
+			Assert.IsGreaterThan(plain * 1.8, VisualLineOf(editor, 3).Height);
+		}
+	}
+
+	[TestMethod]
+	public void Create_AsksForTheLenses_DrawsThem_AndResolvesTheOnesListedWithoutText()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
+
+		using (window)
+		{
+			var unresolved = new CodeLens(new TextRange(0, 0));
+			var provider = new ScriptedProvider { Answer = [unresolved] };
+
+			CodeLensGenerator? generator = null;
+
+			using CodeLensController controller = CodeLensControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				tryRunAsync: (_, _) => Task.FromResult(true),
+				configureGenerator: created => generator = created,
+				options: CodeLensControllerOptions.Default with { SettleDelay = TimeSpan.Zero }
+			);
+
+			DispatcherTestHelpers.PumpUntil(() => generator!.Lenses.Count == 1 && generator.Lenses[0].Title == "1 reference");
+
+			Assert.AreEqual(new TextRange(0, 0), generator!.Lenses[0].Range);
+			Assert.AreEqual(Source, provider.Requests[0].DocumentText);
+			Assert.Contains(generator, editor.TextArea.TextView.ElementGenerators);
+
+			controller.Dispose();
+
+			Assert.DoesNotContain(generator, editor.TextArea.TextView.ElementGenerators);
+		}
+	}
+
+#if !AVALONIAEDIT
+	[TestMethod]
+	public void APressOnALensWithACommand_RaisesLensActivated_AndOneOnALensWithoutACommandDoesNot()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
+
+		using (window)
+		{
+			var withCommand = new CodeLens(new TextRange(0, 0), "Run", new CodeActionCommand("Run", "run"));
+			var withoutCommand = new CodeLens(new TextRange(0, 0), "Info");
+			var activated = new List<CodeLens>();
+
+			generator.LensActivated += (_, e) => activated.Add(e.Lens);
+			generator.SetLenses([withCommand, withoutCommand]);
+
+			var row = (System.Windows.Controls.Canvas)VisualLineOf(editor, 1).Elements.OfType<InlineObjectElement>().Single().Element;
+			var blocks = ((System.Windows.Controls.StackPanel)row.Children[0]).Children.Cast<System.Windows.Controls.TextBlock>().ToList();
+
+			foreach (System.Windows.Controls.TextBlock block in blocks)
+			{
+				block.RaiseEvent(
+					new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left)
+					{
+						RoutedEvent = System.Windows.UIElement.MouseLeftButtonDownEvent,
+					}
+				);
+			}
+
+			Assert.AreEqual("Run", blocks[0].Text);
+			Assert.AreSame(withCommand, Assert.ContainsSingle(activated));
+		}
+	}
+#endif // !AVALONIAEDIT
+
+	[TestMethod]
+	public void LensActivatedEventArgs_CarryTheLens_AndRejectANullOne()
+	{
+		CodeLens lens = Lens(0);
+
+		Assert.AreSame(lens, new LensActivatedEventArgs(lens).Lens);
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LensActivatedEventArgs(null!));
+	}
+
+	[TestMethod]
+	public void SetLenses_WithANullList_Throws()
+	{
+		(TextEditor _, CodeLensGenerator generator, HostWindow window) = CreateHosted();
+
+		using (window)
+			Assert.ThrowsExactly<ArgumentNullException>(() => generator.SetLenses(null!));
+	}
+
+	private sealed class ScriptedProvider : ICodeLensProvider, ICodeLensResolver
+	{
+		internal List<CodeLensRequest> Requests { get; } = [];
+
+		internal IReadOnlyList<CodeLens>? Answer { get; set; } = [];
+
+		public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default)
+		{
+			Requests.Add(request);
+			return Task.FromResult(Answer);
+		}
+
+		public Task<CodeLens> ResolveAsync(CodeLens lens, CancellationToken cancellationToken = default) =>
+			Task.FromResult(new CodeLens(lens.Range, "1 reference", new CodeActionCommand("1 reference", "show.references")));
+	}
+}

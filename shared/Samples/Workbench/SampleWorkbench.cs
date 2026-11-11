@@ -111,6 +111,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			Chat
 		);
 
+		Tabs.CommandRunner = Commands.RunCommand;
+
 		documents.DocumentChanged += (_, _) => StatusBar.NotifyFormatChanged();
 		documents.StatusChanged += (_, e) => StatusBar.Report(e.Message);
 

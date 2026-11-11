@@ -1,0 +1,11 @@
+namespace Nickelony.Lsp.Protocol;
+
+/// <summary>Converts the <c>codeLensProvider</c> capability.</summary>
+internal sealed class CodeLensProviderCapabilityJsonConverter : ResolvableProviderCapabilityJsonConverter<CodeLensProviderCapability>
+{
+	/// <inheritdoc/>
+	protected override CodeLensProviderCapability Create(bool isSupported, bool? resolveProvider) => new(isSupported, resolveProvider);
+
+	/// <inheritdoc/>
+	protected override bool IsSupported(CodeLensProviderCapability capability) => capability.IsSupported;
+}

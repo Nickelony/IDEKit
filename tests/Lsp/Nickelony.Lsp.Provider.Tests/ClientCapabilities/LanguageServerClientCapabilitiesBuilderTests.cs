@@ -28,6 +28,15 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseCodeLensesWithRefresh()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+
+		Assert.IsTrue(capabilities.GetProperty("workspace").GetProperty("codeLens").GetProperty("refreshSupport").GetBoolean());
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("codeLens").GetProperty("dynamicRegistration").GetBoolean());
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseTheSharedBaselineOnly()
 	{
 		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);

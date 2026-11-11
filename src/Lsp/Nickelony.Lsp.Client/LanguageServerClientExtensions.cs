@@ -275,6 +275,36 @@ public static class LanguageServerClientExtensions
 		return client.SendRequestAsync<InlayHintPayload?>(LspMethodNames.InlayHintResolve, hint, cancellationToken);
 	}
 
+	/// <summary>Sends <c>textDocument/codeLens</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document to list the lenses of.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The lenses of the document, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<CodeLensPayload>?> RequestCodeLensesAsync(
+		this ILanguageServerClient client,
+		CodeLensParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		return await client.SendRequestAsync<CodeLensPayload[]?>(LspMethodNames.CodeLens, parameters, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>codeLens/resolve</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="lens">The lens to resolve, as the server sent it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The resolved lens, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="lens"/> is <see langword="null"/>.</exception>
+	public static Task<CodeLensPayload?> ResolveCodeLensAsync(this ILanguageServerClient client, CodeLensPayload lens, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		ArgumentNullException.ThrowIfNull(lens);
+
+		return client.SendRequestAsync<CodeLensPayload?>(LspMethodNames.CodeLensResolve, lens, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

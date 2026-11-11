@@ -145,6 +145,16 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public bool SupportsInlayHintResolve { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/codeLens</c>.</summary>
+	public bool SupportsCodeLenses { get; init; }
+
+	/// <summary>Indicates whether the server supports <c>codeLens/resolve</c>.</summary>
+	/// <remarks>
+	/// A server that advertises the request may list a lens without its command and answer the command when asked, so a host resolves the lenses
+	/// it shows.
+	/// </remarks>
+	public bool SupportsCodeLensResolve { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -273,6 +283,8 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsDocumentLinkResolve == other.SupportsDocumentLinkResolve
 			&& SupportsInlayHints == other.SupportsInlayHints
 			&& SupportsInlayHintResolve == other.SupportsInlayHintResolve
+			&& SupportsCodeLenses == other.SupportsCodeLenses
+			&& SupportsCodeLensResolve == other.SupportsCodeLensResolve
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
@@ -335,6 +347,8 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsDocumentLinkResolve);
 		hash.Add(SupportsInlayHints);
 		hash.Add(SupportsInlayHintResolve);
+		hash.Add(SupportsCodeLenses);
+		hash.Add(SupportsCodeLensResolve);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);

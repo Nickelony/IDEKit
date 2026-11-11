@@ -31,6 +31,10 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("inlayHintProvider")]
 	public InlayHintProviderCapability? InlayHintProvider { get; init; }
 
+	/// <summary>The code-lens provider capability, including whether the server supports <c>codeLens/resolve</c>.</summary>
+	[JsonPropertyName("codeLensProvider")]
+	public CodeLensProviderCapability? CodeLensProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

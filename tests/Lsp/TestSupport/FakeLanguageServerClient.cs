@@ -198,6 +198,10 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsInlayHintResolve { get; set; }
 
+	public bool SupportsCodeLenses { get; set; }
+
+	public bool SupportsCodeLensResolve { get; set; }
+
 	public bool SupportsRename { get; set; }
 
 	public bool SupportsPrepareRename { get; set; }
@@ -242,6 +246,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <summary>The file operations <see cref="NegotiatedCapabilities"/> reports as wanted by the server.</summary>
 	public NegotiatedFileOperations FileOperations { get; set; } = NegotiatedFileOperations.None;
 
+	/// <summary>The commands <see cref="NegotiatedCapabilities"/> reports as executed by the server.</summary>
+	public IReadOnlyList<string> ExecuteCommands { get; set; } = [];
+
 	/// <summary>The file watchers <see cref="NegotiatedCapabilities"/> reports as registered by the server.</summary>
 	public IReadOnlyList<FileSystemWatcherPayload> FileWatchers { get; set; } = [];
 
@@ -264,6 +271,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsWorkspaceSymbolResolve = SupportsWorkspaceSymbolResolve,
 			SupportsCodeActions = SupportsCodeActions,
 			SupportsCodeActionResolve = SupportsCodeActionResolve,
+			ExecuteCommands = ExecuteCommands,
 			SupportsReferences = SupportsReferences,
 			SupportsDocumentHighlight = SupportsDocumentHighlight,
 			SupportsSelectionRange = SupportsSelectionRange,
@@ -271,6 +279,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsDocumentLinkResolve = SupportsDocumentLinkResolve,
 			SupportsInlayHints = SupportsInlayHints,
 			SupportsInlayHintResolve = SupportsInlayHintResolve,
+			SupportsCodeLenses = SupportsCodeLenses,
+			SupportsCodeLensResolve = SupportsCodeLensResolve,
 			SupportsRename = SupportsRename,
 			SupportsPrepareRename = SupportsPrepareRename,
 			SupportsFormatting = SupportsFormatting,
@@ -527,6 +537,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsDocumentLinkResolve = false;
 		SupportsInlayHints = false;
 		SupportsInlayHintResolve = false;
+		SupportsCodeLenses = false;
+		SupportsCodeLensResolve = false;
 		SupportsRename = false;
 		SupportsPrepareRename = false;
 		SupportsFormatting = false;

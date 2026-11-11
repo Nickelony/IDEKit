@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Input;
 using AvaloniaEdit;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -79,9 +80,9 @@ public sealed class SampleWindowRightPressTests
 	private static Point PointOver(SampleWindow window, TextEditor editor, int offset)
 	{
 		TextView textView = editor.TextArea.TextView;
-		VisualLine line = textView.VisualLines[0];
 
-		Point visual = line.GetVisualPosition(offset, VisualYPosition.TextMiddle);
+		// The location converts to a visual column, so a line that carries an element of its own, such as a row of code lenses, still maps.
+		Point visual = textView.GetVisualPosition(new TextViewPosition(editor.Document.GetLocation(offset)), VisualYPosition.TextMiddle);
 		Point inView = new(visual.X - textView.ScrollOffset.X + 1.0, visual.Y - textView.ScrollOffset.Y);
 
 		return textView.TranslatePoint(inView, window) ?? throw new InvalidOperationException("The text view is not in the window.");

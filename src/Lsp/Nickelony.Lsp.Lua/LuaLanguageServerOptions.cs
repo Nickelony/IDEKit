@@ -79,4 +79,10 @@ public sealed record LuaLanguageServerOptions
 	/// Whether LuaLS answers inlay hints, such as the names of parameters, which defaults to <see langword="false"/> to mirror the LuaLS default.
 	/// </summary>
 	public bool EnableInlayHints { get; init; }
+
+	/// <summary>
+	/// Whether LuaLS answers code lenses, such as the number of references of a function, which defaults to <see langword="false"/> to mirror
+	/// the LuaLS default.
+	/// </summary>
+	public bool EnableCodeLenses { get; init; }
 }

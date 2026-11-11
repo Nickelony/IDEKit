@@ -163,6 +163,8 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsDocumentLinkResolve = capabilities.DocumentLinkProvider?.ResolveProvider == true,
 			SupportsInlayHints = capabilities.InlayHintProvider?.IsSupported == true,
 			SupportsInlayHintResolve = capabilities.InlayHintProvider?.ResolveProvider == true,
+			SupportsCodeLenses = capabilities.CodeLensProvider?.IsSupported == true,
+			SupportsCodeLensResolve = capabilities.CodeLensProvider?.ResolveProvider == true,
 			SupportsRename = capabilities.RenameProvider?.IsSupported == true,
 			SupportsPrepareRename = capabilities.RenameProvider is { IsSupported: true, PrepareProvider: true },
 			SupportsFormatting = capabilities.DocumentFormattingProvider?.IsSupported == true,

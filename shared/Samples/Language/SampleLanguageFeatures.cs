@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
@@ -40,6 +41,7 @@ namespace Nickelony.Samples;
 /// <param name="SelectionRanges">Answers selection range requests, which grow and shrink the selection.</param>
 /// <param name="DocumentLinks">Answers document link requests, which underline the ranges that open a file.</param>
 /// <param name="InlayHints">Answers inlay hint requests, which draw labels between the characters of the shown lines.</param>
+/// <param name="CodeLenses">Answers code lens requests, which draw lines of text above the declarations.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
 /// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
 internal sealed record SampleLanguageFeatures(
@@ -63,6 +65,7 @@ internal sealed record SampleLanguageFeatures(
 	ISelectionRangeProvider? SelectionRanges = null,
 	IDocumentLinkProvider? DocumentLinks = null,
 	IInlayHintProvider? InlayHints = null,
+	ICodeLensProvider? CodeLenses = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
 	IFoldingRangeProvider? Folding = null
 )
@@ -88,6 +91,7 @@ internal sealed record SampleLanguageFeatures(
 			References: new IdentifierReferenceProvider(),
 			DocumentLinks: new RequireLinkProvider(),
 			InlayHints: new ParameterNameHintProvider(),
+			CodeLenses: new FunctionReferenceLensProvider(),
 			DocumentSymbols: new DeclarationDocumentSymbolProvider()
 		);
 	}
@@ -124,6 +128,7 @@ internal sealed record SampleLanguageFeatures(
 			DocumentLinks: server,
 			// The inlay hints are a sibling contract that the provider also implements, so a host reads it with a type test.
 			InlayHints: server as IInlayHintProvider,
+			CodeLenses: server as ICodeLensProvider,
 			DocumentSymbols: server,
 			Folding: server
 		);

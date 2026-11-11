@@ -98,6 +98,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.CodeLens,
+			ClientGroup: "textDocument",
+			ClientCapability: "codeLens",
+			ServerProperty: "codeLensProvider",
+			Overlay: static (target, overlay) => target with { CodeLensProvider = overlay.CodeLensProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",

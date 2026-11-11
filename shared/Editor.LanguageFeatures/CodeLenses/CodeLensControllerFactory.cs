@@ -1,0 +1,166 @@
+using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
+using Nickelony.Toolkit.LocalPaths;
+#if AVALONIAEDIT
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+#else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
+
+#else
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
+
+#endif
+
+/// <summary>Creates a <see cref="CodeLensController"/> that draws the lenses of a text area above their lines and runs one on a click.</summary>
+/// <remarks>
+/// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created on the text area's thread.
+/// </remarks>
+public static partial class CodeLensControllerFactory
+{
+	[LoggerMessage(EventId = 1133, EventName = "CodeLensRunFailed", Level = LogLevel.Warning, Message = "Running the command of a code lens failed.")]
+	private static partial void LogRunFailed(ILogger logger, Exception? exception);
+
+	/// <summary>
+	/// Creates a controller that asks <paramref name="provider"/> for the lenses of <paramref name="textArea"/>, draws the answer above the lines
+	/// of the declarations, and runs the command of the lens that a click chooses.
+	/// </summary>
+	/// <param name="textArea">The text area whose text the controller asks about and whose text view draws the lenses.</param>
+	/// <param name="documentUri">The document whose lenses the controller shows: the URI that each request carries.</param>
+	/// <param name="provider">
+	/// The provider the controller asks, which also resolves a lens when it implements <see cref="ICodeLensResolver"/> and asks
+	/// again when it implements <c>IFeatureRefreshSource</c>.
+	/// </param>
+	/// <param name="tryRunAsync">
+	/// Runs the command of a lens and reports whether it did. What running means is the host's: <see cref="ICodeActionCommandRunner"/> runs a command
+	/// that the language server executes, and a host maps its own commands to its command pipeline.
+	/// </param>
+	/// <param name="configureGenerator">
+	/// Configures the generator, for example its style, before the controller
+	/// asks for the first lenses, or <see langword="null"/> to keep its defaults. A host keeps the generator to read the lenses on show
+	/// with <see cref="CodeLensGenerator.Lenses"/>.
+	/// </param>
+	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="logger">An optional logger for request, hook and run failures.</param>
+	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="tryRunAsync"/>
+	/// is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <remarks>
+	/// A click on a lens that carries a command runs it, and a failure
+	/// of the run is logged and shown to nobody. When the text area replaces its document, the controller removes the lenses and asks
+	/// and shows nothing more, so a host recreates it, as <see cref="CodeLensController.HandleDocumentReplaced"/> says.
+	/// </remarks>
+	public static CodeLensController Create(
+		TextArea textArea,
+		DocumentUri documentUri,
+		ICodeLensProvider provider,
+		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
+		Action<CodeLensGenerator>? configureGenerator = null,
+		CodeLensControllerOptions? options = null,
+		ILogger? logger = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(textArea);
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(provider);
+		ArgumentNullException.ThrowIfNull(tryRunAsync);
+
+		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
+
+		// The wiring subscribes to the text area, so the thread check comes first and a call from another thread touches nothing.
+		dispatcher.VerifyAccess();
+
+		var generator = new CodeLensGenerator(textArea.TextView);
+
+		configureGenerator?.Invoke(generator);
+
+		CodeLensController? controller = null;
+		TextDocument? document = null;
+
+		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
+
+		void Attach(TextDocument? next)
+		{
+			if (document is not null)
+				document.TextChanged -= HandleTextChanged;
+
+			document = next;
+
+			if (document is not null)
+				document.TextChanged += HandleTextChanged;
+		}
+
+		// The requests carry the fixed id and the generator anchors lenses in its own document, so a replacement document retires the wiring.
+		void HandleDocumentChanged(object? sender, EventArgs e)
+		{
+			Attach(null);
+			controller?.HandleDocumentReplaced();
+		}
+
+		async void HandleLensActivated(object? sender, LensActivatedEventArgs e)
+		{
+			try
+			{
+				if (controller is not null)
+					await controller.RunAsync(e.Lens).ConfigureAwait(true);
+			}
+			catch (Exception exception) when (exception is not OperationCanceledException)
+			{
+				if (logger is not null)
+					LogRunFailed(logger, exception);
+			}
+		}
+
+		void Detach()
+		{
+			textArea.DocumentChanged -= HandleDocumentChanged;
+			generator.LensActivated -= HandleLensActivated;
+
+			Attach(null);
+
+			textArea.TextView.ElementGenerators.Remove(generator);
+			textArea.TextView.Redraw();
+		}
+
+		var hooks = new CodeLensControllerHooks(
+			GetText: () => textArea.Document?.Text ?? string.Empty,
+			ShowLenses: generator.SetLenses,
+			tryRunAsync,
+			Detach
+		);
+
+		textArea.TextView.ElementGenerators.Add(generator);
+
+		generator.LensActivated += HandleLensActivated;
+		textArea.DocumentChanged += HandleDocumentChanged;
+
+		Attach(textArea.Document);
+
+		try
+		{
+			controller = new CodeLensController(documentUri, provider, hooks, dispatcher, options, logger);
+		}
+		catch
+		{
+			// The controller takes over the wiring only when its constructor returns, so a constructor that throws leaves the release to this catch.
+			Detach();
+			throw;
+		}
+
+		return controller;
+	}
+}

@@ -982,3 +982,25 @@ override Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.GetHashC
 override Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.ToString() -> string!
 static Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest? left, Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest? left, Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest? right) -> bool
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens.CodeLens(Nickelony.CodeKit.Text.TextRange range, string? title = null, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand? command = null) -> void
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens.Command.get -> Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand?
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens.Data.get -> object?
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens.Data.init -> void
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens.Title.get -> string?
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest!
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.CodeLensRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText) -> void
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.Equals(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider.GetCodeLensesAsync(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>?>!
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensResolver
+Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensResolver.ResolveAsync(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens! lens, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!
+override Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? left, Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? left, Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLensRequest? right) -> bool

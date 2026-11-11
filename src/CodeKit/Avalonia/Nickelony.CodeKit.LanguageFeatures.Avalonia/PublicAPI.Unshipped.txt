@@ -320,3 +320,17 @@ override Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerat
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.GetFirstInterestedOffset(int startOffset) -> int
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.InlayHints.IInlayHintProvider! provider, System.Action<Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator!>? configureGenerator = null, int? marginLines = null, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintController!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintControllerFactory.DefaultMarginLines.get -> int
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensControllerFactory
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.CodeLensGenerator(AvaloniaEdit.Rendering.TextView! textView) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.Lenses.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.SetLenses(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>! lenses) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.Style.set -> void
+override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.ConstructElement(int offset) -> AvaloniaEdit.Rendering.VisualLineElement?
+override Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.GetFirstInterestedOffset(int startOffset) -> int
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensControllerFactory.Create(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider! provider, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! tryRunAsync, System.Action<Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator!>? configureGenerator = null, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.CodeLensGenerator.LensActivated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.LensActivatedEventArgs!>?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.LensActivatedEventArgs
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.LensActivatedEventArgs.Lens.get -> Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses.LensActivatedEventArgs.LensActivatedEventArgs(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens! lens) -> void

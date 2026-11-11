@@ -1132,3 +1132,41 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintContro
 static Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerOptions? right) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints.InlayHintControllerHooks.ToString() -> string
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.CodeLensController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.CodeLenses.ICodeLensProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.RunAsync(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens! lens, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.CodeLensControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.CodeLensControllerHooks(System.Func<string!>! GetText, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>! ShowLenses, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! TryRunAsync, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>! ShowLenses, out System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! TryRunAsync, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.ShowLenses.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.ShowLenses.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.TryRunAsync.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.TryRunAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.CodeLensControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.ResolveParallelism.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.ResolveParallelism.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.SettleDelay.init -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerOptions? right) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.ToString() -> string

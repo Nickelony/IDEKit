@@ -737,15 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-50 - Code lens
-**P3 · feature**
-
-`textDocument/codeLens` returns commands shown above lines, such as reference counts and run links, with
-`codeLens/resolve` and `workspace/codeLens/refresh`. Each binding needs lines of adornment text between document lines
-that do not shift line numbers, and a click runs the lens's command through the command pipeline. Additive.
-
-Done when the sample shows a resolved lens above a line in each binding and a click runs its command.
-
 ### INTEL-51 - Call and type hierarchy
 **P3 · feature**
 

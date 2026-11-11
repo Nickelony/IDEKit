@@ -43,6 +43,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <param name="openLinkAsync">
 	/// Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.
 	/// </param>
+	/// <param name="runCommand">Runs a command of the window by its id, or <see langword="null"/> to run none.</param>
 	internal SampleLanguageSession(
 		TextEditor editor,
 		SampleLanguageFeatures features,
@@ -53,7 +54,8 @@ internal sealed class SampleLanguageSession : IDisposable
 		Func<WorkspaceEdit, Task> applyEditAsync,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
 		ILogger? logger = null,
-		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null
+		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null,
+		Action<string>? runCommand = null
 	)
 	{
 		_editor = editor;
@@ -115,6 +117,10 @@ internal sealed class SampleLanguageSession : IDisposable
 			: new SampleDocumentLinks(editor, provider: features.DocumentLinks, documentUri: _documentUri, openAsync: openLinkAsync ?? NotOpened, logger);
 
 		Hints = features.InlayHints is null ? null : new SampleInlayHints(editor, provider: features.InlayHints, documentUri: _documentUri, logger);
+
+		Lenses = features.CodeLenses is null
+			? null
+			: new SampleCodeLenses(editor, provider: features.CodeLenses, documentUri: _documentUri, runCommand: runCommand ?? (static _ => { }), logger);
 
 		Definitions = new SampleDefinitionNavigation(
 			editor,
@@ -199,6 +205,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The labels between the characters, or <see langword="null"/> when the features answer no inlay hints.</summary>
 	internal SampleInlayHints? Hints { get; }
 
+	/// <summary>The lines of text above the declarations, or <see langword="null"/> when the features answer no code lenses.</summary>
+	internal SampleCodeLenses? Lenses { get; }
+
 	internal SampleFormatting Formatting { get; }
 
 	internal SampleRename Rename { get; }
@@ -259,6 +268,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Selection?.Dispose();
 		Links?.Dispose();
 		Hints?.Dispose();
+		Lenses?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
 		Formatting.Dispose();

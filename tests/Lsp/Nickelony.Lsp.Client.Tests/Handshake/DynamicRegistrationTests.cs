@@ -94,6 +94,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_CodeLens_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsCodeLenses);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/codeLens")]));
+		Assert.IsTrue(state.Capabilities.SupportsCodeLenses);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsCodeLenses);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

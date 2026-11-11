@@ -946,7 +946,7 @@ hints.IsEnabled = !hints.IsEnabled;
 
 - A hint takes horizontal space in front of the character at its offset and owns no offset of its own, so the document, the
   undo stack, the selection and a copy of the text never see it. The caret crosses a hint in the same key press that moves it
-  over the next character. A hint at the end of a line is the last caret stop of that line.
+  over the next character. A hint at the start or the end of a line leaves that line start or end a caret stop of its own.
 - The controller asks for the visible range only, widened by `marginLines` on each side. A scroll to lines that an answer for
   the current text covers asks nothing, and an answer replaces the hints inside the range it asked about and keeps the others.
 - The generator anchors each hint to the document, so an edit moves the hint with the text until the answer to the new text
@@ -960,6 +960,44 @@ hints.IsEnabled = !hints.IsEnabled;
   the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `InlayHintController` directly: it supplies the text, the visible range and the display
   through `InlayHintControllerHooks`, and reports each edit and scroll.
+
+## Code lenses
+
+`CodeLensControllerFactory.Create` draws the code lenses of a text editor as a line of text above the line of each
+declaration, and runs the command of a lens on a click. It asks an `ICodeLensProvider` for the lenses of the document
+once the document opens and after each edit settles. A language server's provider answers from `textDocument/codeLens`.
+
+```csharp
+CodeLensGenerator? generator = null;
+
+using CodeLensController lenses = CodeLensControllerFactory.Create(
+    editor.TextArea,
+    documentUri,
+    languageServerProvider,
+    tryRunAsync: (command, cancellationToken) => RunThroughTheWindowAsync(command, cancellationToken),
+    configureGenerator: created => generator = created
+);
+```
+
+- A line that holds lenses grows by one row of the editor's line height, and the row shows the lenses of the line side by
+  side. The row belongs to the visual line, so a line number keeps standing next to the text of its line, the document
+  gains no line, and the caret crosses the row in the same key press that moves it over the next character.
+- A lens without text draws nothing until the provider resolves it, and the controller shows the list again as each lens
+  gains its text. `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
+- A click on a lens that carries a command passes the command to the callback, which maps it to the host's command pipeline.
+  A host that wires the generator by hand reads the pressed lens from `LensActivatedEventArgs`, which the generator's
+  `LensActivated` event raises.
+  The language-server provider also implements `ICodeActionCommandRunner`, so a host runs the commands that the server
+  executes with `TryRunAsync`.
+- The generator anchors each lens to the document, so an edit moves the lens with the text until the answer to the new
+  text replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show, and an
+  empty answer removes them.
+- A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server asks for new lenses.
+- `CodeLensGenerator.Style` draws the lenses; the default is gray text.
+- When the editor replaces its document, the controller removes the lenses and asks nothing more, so a host recreates it, as
+  the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `CodeLensController` directly: it supplies the text, the display and the command run
+  through `CodeLensControllerHooks` and reports each edit.
 
 ## Document links
 

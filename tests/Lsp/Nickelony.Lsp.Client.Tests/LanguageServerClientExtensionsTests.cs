@@ -11,6 +11,7 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly SelectionRangeParams s_selectionRangeParams = new(s_document, [s_position]);
 	private static readonly DocumentLinkParams s_documentLinkParams = new(s_document);
 	private static readonly InlayHintParams s_inlayHintParams = new(s_document, s_range);
+	private static readonly CodeLensParams s_codeLensParams = new(s_document);
 
 	private static readonly CodeActionParams s_codeActionParams = new(s_document, s_range, new CodeActionContextPayload([]));
 
@@ -130,6 +131,20 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.InlayHintResolve,
 				new InlayHintPayload { Position = s_position },
 				(c, t) => c.ResolveInlayHintAsync(new InlayHintPayload { Position = s_position }, t)
+			),
+
+			(
+				"code lenses",
+				LspMethodNames.CodeLens,
+				s_codeLensParams,
+				(c, t) => c.RequestCodeLensesAsync(s_codeLensParams, t)
+			),
+
+			(
+				"code lens resolve",
+				LspMethodNames.CodeLensResolve,
+				new CodeLensPayload { Range = s_range },
+				(c, t) => c.ResolveCodeLensAsync(new CodeLensPayload { Range = s_range }, t)
 			),
 
 			(

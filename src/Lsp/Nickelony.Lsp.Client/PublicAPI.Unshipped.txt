@@ -428,3 +428,9 @@ Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs.Kind.get -> Nickelony.Lsp.C
 Nickelony.Lsp.Client.ServerRefreshRequestedEventArgs.ServerRefreshRequestedEventArgs(Nickelony.Lsp.Client.ServerRefreshKinds kind) -> void
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestInlayHintsAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlayHintParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlayHintPayload!>?>!
 static Nickelony.Lsp.Client.LanguageServerClientExtensions.ResolveInlayHintAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.InlayHintPayload! hint, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.InlayHintPayload?>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeLensResolve.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeLensResolve.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeLenses.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeLenses.init -> void
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.RequestCodeLensesAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.CodeLensParams parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeLensPayload!>?>!
+static Nickelony.Lsp.Client.LanguageServerClientExtensions.ResolveCodeLensAsync(this Nickelony.Lsp.Client.ILanguageServerClient! client, Nickelony.Lsp.Protocol.CodeLensPayload! lens, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.CodeLensPayload?>!

@@ -2381,3 +2381,48 @@ static Nickelony.Lsp.Protocol.InlayHintProviderCapability.operator ==(Nickelony.
 ~override Nickelony.Lsp.Protocol.InlayHintParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.InlayHintProviderCapability.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.InlayHintProviderCapability.ToString() -> string
+Nickelony.Lsp.Protocol.CodeLensParams
+Nickelony.Lsp.Protocol.CodeLensParams.CodeLensParams() -> void
+Nickelony.Lsp.Protocol.CodeLensParams.CodeLensParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.CodeLensParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.CodeLensParams.Equals(Nickelony.Lsp.Protocol.CodeLensParams other) -> bool
+Nickelony.Lsp.Protocol.CodeLensParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.CodeLensParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.CodeLensPayload
+Nickelony.Lsp.Protocol.CodeLensPayload.<Clone>$() -> Nickelony.Lsp.Protocol.CodeLensPayload!
+Nickelony.Lsp.Protocol.CodeLensPayload.CodeLensPayload() -> void
+Nickelony.Lsp.Protocol.CodeLensPayload.Command.get -> Nickelony.Lsp.Protocol.CommandPayload?
+Nickelony.Lsp.Protocol.CodeLensPayload.Command.init -> void
+Nickelony.Lsp.Protocol.CodeLensPayload.Data.get -> System.Text.Json.JsonElement?
+Nickelony.Lsp.Protocol.CodeLensPayload.Data.init -> void
+Nickelony.Lsp.Protocol.CodeLensPayload.Equals(Nickelony.Lsp.Protocol.CodeLensPayload? other) -> bool
+Nickelony.Lsp.Protocol.CodeLensPayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.CodeLensPayload.Range.init -> void
+Nickelony.Lsp.Protocol.CodeLensProviderCapability
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.CodeLensProviderCapability() -> void
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.CodeLensProviderCapability(bool IsSupported, bool? ResolveProvider) -> void
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.Deconstruct(out bool IsSupported, out bool? ResolveProvider) -> void
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.Equals(Nickelony.Lsp.Protocol.CodeLensProviderCapability other) -> bool
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.IsSupported.get -> bool
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.IsSupported.init -> void
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.ResolveProvider.get -> bool?
+Nickelony.Lsp.Protocol.CodeLensProviderCapability.ResolveProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.CodeLensProvider.get -> Nickelony.Lsp.Protocol.CodeLensProviderCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.CodeLensProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.CodeLens = "textDocument/codeLens" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.CodeLensResolve = "codeLens/resolve" -> string!
+override Nickelony.Lsp.Protocol.CodeLensParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.CodeLensPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.CodeLensPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.CodeLensPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.CodeLensProviderCapability.GetHashCode() -> int
+static Nickelony.Lsp.Protocol.CodeLensParams.operator !=(Nickelony.Lsp.Protocol.CodeLensParams left, Nickelony.Lsp.Protocol.CodeLensParams right) -> bool
+static Nickelony.Lsp.Protocol.CodeLensParams.operator ==(Nickelony.Lsp.Protocol.CodeLensParams left, Nickelony.Lsp.Protocol.CodeLensParams right) -> bool
+static Nickelony.Lsp.Protocol.CodeLensPayload.operator !=(Nickelony.Lsp.Protocol.CodeLensPayload? left, Nickelony.Lsp.Protocol.CodeLensPayload? right) -> bool
+static Nickelony.Lsp.Protocol.CodeLensPayload.operator ==(Nickelony.Lsp.Protocol.CodeLensPayload? left, Nickelony.Lsp.Protocol.CodeLensPayload? right) -> bool
+static Nickelony.Lsp.Protocol.CodeLensProviderCapability.operator !=(Nickelony.Lsp.Protocol.CodeLensProviderCapability left, Nickelony.Lsp.Protocol.CodeLensProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.CodeLensProviderCapability.operator ==(Nickelony.Lsp.Protocol.CodeLensProviderCapability left, Nickelony.Lsp.Protocol.CodeLensProviderCapability right) -> bool
+~override Nickelony.Lsp.Protocol.CodeLensParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.CodeLensParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.CodeLensProviderCapability.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.CodeLensProviderCapability.ToString() -> string

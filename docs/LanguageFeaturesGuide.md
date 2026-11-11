@@ -406,6 +406,25 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [hint controller](EditorLanguageFeaturesGuide.md#inlay-hints) asks for the lines the editor shows, and the capability
   snapshot has `SupportsInlayHints`, so a host can hide the toggle of a server that has none.
 
+### Code lenses
+
+- `ICodeLensProvider` lists the lines of text that a document shows above its declarations, such as a reference count or
+  a link that runs something, as `CodeLens` values. An empty list says that the document has no lens, and `null` says that
+  the provider has no answer, so a host keeps the lenses it shows.
+- A `CodeLens` names a `TextRange` of the request text, which may be empty, because a lens belongs to the line that holds
+  the start of its range. Its `Title` is the text it shows, and its `Command` is what a click runs.
+- A provider that computes the text on demand lists a lens without a `Title` and implements `ICodeLensResolver`. The
+  controller resolves each lens it lists, a few at a time, and the language-server provider sends `codeLens/resolve` only
+  for a lens it listed on the connection that is active.
+- The language-server provider keeps a command only when the server executes it, and a command that the server leaves to
+  the client leaves a lens that shows its text and does nothing on a click. `ICodeActionCommandRunner` runs the commands
+  that the server executes.
+- The provider is a sibling of `ILanguageServerFeatureProvider` that `LanguageServerFeatureProvider` also implements, so a
+  host reads it with `provider as ICodeLensProvider`. A server's `workspace/codeLens/refresh` reaches the controller
+  through `IFeatureRefreshSource`.
+- The [lens controller](EditorLanguageFeaturesGuide.md#code-lenses) draws the lenses above their lines, and the
+  capability snapshot has `SupportsCodeLenses`, so a host can hide what depends on a lens.
+
 ### Workspace symbols
 
 - `IWorkspaceSymbolProvider` answers a query with the symbols of a whole workspace. The provider owns the matching

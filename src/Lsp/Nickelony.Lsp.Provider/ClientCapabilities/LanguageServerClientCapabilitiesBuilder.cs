@@ -88,6 +88,8 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["semanticTokens"] = new JsonObject { ["refreshSupport"] = true },
 			// The server sends workspace/inlayHint/refresh when a change in the project makes the hints on show stale.
 			["inlayHint"] = new JsonObject { ["refreshSupport"] = true },
+			// The server sends workspace/codeLens/refresh when a change in the project makes the lenses on show stale.
+			["codeLens"] = new JsonObject { ["refreshSupport"] = true },
 
 			// The provider maps every symbol kind the protocol defines, and a server that lists a symbol without its range answers it
 			// through workspaceSymbol/resolve.
@@ -180,6 +182,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["references"] = new JsonObject { ["dynamicRegistration"] = false },
 			["documentHighlight"] = new JsonObject { ["dynamicRegistration"] = false },
 			["selectionRange"] = new JsonObject { ["dynamicRegistration"] = false },
+			["codeLens"] = new JsonObject { ["dynamicRegistration"] = false },
 			["documentLink"] = new JsonObject { ["dynamicRegistration"] = false, ["tooltipSupport"] = true },
 
 			// A server that computes the tooltip of a hint on demand lists the hint with `data` alone, and the provider sends `inlayHint/resolve`

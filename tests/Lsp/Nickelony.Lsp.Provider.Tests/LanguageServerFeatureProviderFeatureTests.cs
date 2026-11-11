@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
@@ -40,6 +41,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsSelectionRange = true,
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
+			SupportsCodeLenses = true,
 			SupportsRename = true,
 			SupportsFormatting = true,
 			SupportsRangeFormatting = true,
@@ -157,6 +159,26 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 
 		Assert.AreSame(foreign, answered);
 		Assert.DoesNotContain(LspMethodNames.InlayHintResolve, client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task GetCodeLensesAsync_SendsACodeLensRequest()
+	{
+		var request = new CodeLensRequest(TestDocumentUris.Of(s_filePath), Content);
+		await AssertReachesTheServerAsync(provider => provider.GetCodeLensesAsync(request), LspMethodNames.CodeLens);
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_AsksOnlyForALensTheProviderListed()
+	{
+		using var client = new FakeLanguageServerClient { SupportsCodeLenses = true, SupportsCodeLensResolve = true };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var foreign = new CodeLens(new TextRange(0, 0));
+		CodeLens answered = await ((ICodeLensResolver)provider).ResolveAsync(foreign);
+
+		Assert.AreSame(foreign, answered);
+		Assert.DoesNotContain(LspMethodNames.CodeLensResolve, client.GetSentMethodNames());
 	}
 
 	[TestMethod]
@@ -307,6 +329,8 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IDocumentLinkResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetInlayHintsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IInlayHintResolver)provider).ResolveAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetCodeLensesAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((ICodeLensResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));

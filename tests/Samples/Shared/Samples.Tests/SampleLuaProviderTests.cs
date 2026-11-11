@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
@@ -287,6 +288,36 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.AreEqual(script.LastIndexOf('2'), Assert.ContainsSingle(hints!).Offset);
+	}
+
+	[TestMethod]
+	public async Task FunctionReferenceLenses_CountTheUsesOfEachDeclaredFunction_AboveItsName_IgnoringCommentsAndStrings()
+	{
+		const string script = "local function a() end\nlocal function b() end\na()\na()\n-- b()\nprint(\"b()\")";
+
+		IReadOnlyList<CodeLens>? lenses = await new FunctionReferenceLensProvider().GetCodeLensesAsync(
+			new CodeLensRequest(TestDocumentUris.Of("lens.lua"), script),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(lenses);
+		Assert.AreSequenceEqual(["2 references", "0 references"], lenses.Select(lens => lens.Title));
+		Assert.AreEqual(new TextRange(script.IndexOf("a()", StringComparison.Ordinal), 0), lenses[0].Range);
+		Assert.AreEqual(FunctionReferenceLensProvider.FindReferencesCommand, lenses[0].Command!.Name);
+		Assert.AreEqual(lenses[0].Range.Offset, lenses[0].Command!.Arguments[0]);
+	}
+
+	[TestMethod]
+	public async Task FunctionReferenceLenses_AFunctionUsedOnce_ReadsInTheSingular()
+	{
+		const string script = "local function a() end\na()";
+
+		IReadOnlyList<CodeLens>? lenses = await new FunctionReferenceLensProvider().GetCodeLensesAsync(
+			new CodeLensRequest(TestDocumentUris.Of("lens.lua"), script),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual("1 reference", Assert.ContainsSingle(lenses!).Title);
 	}
 
 	public TestContext TestContext { get; set; } = null!;

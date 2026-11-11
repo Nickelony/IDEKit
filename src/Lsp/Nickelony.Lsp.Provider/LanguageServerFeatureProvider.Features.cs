@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
@@ -24,6 +25,8 @@ public sealed partial class LanguageServerFeatureProvider
 		IDocumentLinkResolver,
 		IInlayHintProvider,
 		IInlayHintResolver,
+		ICodeLensProvider,
+		ICodeLensResolver,
 		IFeatureRefreshSource,
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
@@ -208,6 +211,30 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(hint);
 		return Composition.InlayHints.ResolveAsync(hint, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>codeLensProvider</c>. A lens without a usable range is left out, and a lens the server
+	/// lists without a command stays resolvable through <c>codeLens/resolve</c>. A command that the server does not execute leaves the lens as text
+	/// without a command.
+	/// </remarks>
+	public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.CodeLenses.GetCodeLensesAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider sends <c>codeLens/resolve</c> with the lens as the server listed it, and only for a lens without text, when the server
+	/// advertises the request. A lens that this provider did not list, a lens that an earlier connection listed, a resolution that fails
+	/// and an answer without text return the lens unchanged, and the first two send no request.
+	/// </remarks>
+	Task<CodeLens> ICodeLensResolver.ResolveAsync(CodeLens lens, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(lens);
+		return Composition.CodeLenses.ResolveAsync(lens, cancellationToken);
 	}
 
 	/// <inheritdoc/>
