@@ -81,6 +81,11 @@ public sealed class RequestLifetime : IDisposable
 	/// <param name="state">The state captured for the request.</param>
 	/// <param name="computeAsync">Computes the result and observes the request's token to stop early.</param>
 	/// <param name="apply">Applies the accepted result.</param>
+	/// <param name="continueOnCapturedContext">
+	/// <see langword="true"/> (the default) to resume the continuation, including <paramref name="apply"/>, on the caller's
+	/// captured synchronization context; <see langword="false"/> to resume it on the thread pool, so the returned task completes without a turn
+	/// of the caller's thread.
+	/// </param>
 	/// <param name="onFailure">Reports a failure that still belongs to the request.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
@@ -94,6 +99,7 @@ public sealed class RequestLifetime : IDisposable
 		TState state,
 		Func<TState, CancellationToken, Task<TResult>> computeAsync,
 		Action<TResult> apply,
+		bool continueOnCapturedContext = true,
 		Action<Exception>? onFailure = null,
 		CancellationToken cancellationToken = default
 	)
@@ -105,8 +111,9 @@ public sealed class RequestLifetime : IDisposable
 				computeAsync,
 				canApply: (_, _) => IsActive(),
 				apply,
-				onFailure: onFailure,
-				cancellationToken: cancellationToken
+				continueOnCapturedContext,
+				onFailure,
+				cancellationToken
 			)
 			.ConfigureAwait(false);
 

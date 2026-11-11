@@ -197,13 +197,15 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	{
 		try
 		{
-			// The result reaches the dispatcher by a post, because the continuation can resume on any thread.
+			// The continuation resumes on the thread pool, so the run ends when the hook returns even if the dispatcher thread is busy or gone, and
+			// DisposeAsync never waits for a turn of that thread. The result reaches the dispatcher by a post.
 			await _lifetime
 				.RunAsync(
 					state: _analyzeAsync,
 					computeAsync: ComputeSnapshotAsync,
 					apply: snapshot => _dispatcher.Post(() => PublishIfCurrent(generation, snapshot)),
-					onFailure: exception => LogAnalysisFailed(_logger, exception)
+					onFailure: exception => LogAnalysisFailed(_logger, exception),
+					continueOnCapturedContext: false
 				)
 				.ConfigureAwait(false);
 		}

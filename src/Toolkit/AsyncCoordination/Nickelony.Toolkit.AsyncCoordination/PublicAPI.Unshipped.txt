@@ -36,7 +36,7 @@ Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.IsCurrent(int gener
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.IsDisposed.get -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.LifetimeToken.get -> System.Threading.CancellationToken
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RequestLifetime() -> void
-Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Action<TResult>! apply, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome>!
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Action<TResult>! apply, bool continueOnCapturedContext = true, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome>!
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Canceled = 2 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Completed = 1 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome

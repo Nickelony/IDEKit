@@ -52,6 +52,39 @@ public sealed class RequestLifetimeTests
 	}
 
 	[TestMethod]
+	public void RunAsync_ContinueOnCapturedContextFalse_CompletesWithoutATurnOfTheCapturedContext()
+	{
+		using var lifetime = new RequestLifetime();
+
+		var start = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var context = new UnpumpedContext();
+
+		SynchronizationContext? previous = SynchronizationContext.Current;
+
+		SynchronizationContext.SetSynchronizationContext(context);
+
+		try
+		{
+			// The context never runs what it is given, so a continuation that captured it would leave the run pending.
+			Task<RequestOutcome> run = lifetime.RunAsync(
+				state: start,
+				computeAsync: static (state, _) => state.Task,
+				apply: _ => { },
+				continueOnCapturedContext: false
+			);
+
+			start.SetResult(1);
+
+			Assert.AreEqual(RequestOutcome.Completed, Complete(run));
+			Assert.AreEqual(0, context.PostCount);
+		}
+		finally
+		{
+			SynchronizationContext.SetSynchronizationContext(previous);
+		}
+	}
+
+	[TestMethod]
 	public void RunAsync_CallerTokenCanceled_ReportsCanceledAndAppliesNothing()
 	{
 		using var lifetime = new RequestLifetime();
@@ -375,5 +408,15 @@ public sealed class RequestLifetimeTests
 		public void Release() => _gate.TrySetResult();
 
 		public void Dispose() => Release();
+	}
+
+	// A synchronization context that counts what is posted to it and never runs it.
+	private sealed class UnpumpedContext : SynchronizationContext
+	{
+		private int _postCount;
+
+		public int PostCount => Volatile.Read(ref _postCount);
+
+		public override void Post(SendOrPostCallback d, object? state) => Interlocked.Increment(ref _postCount);
 	}
 }

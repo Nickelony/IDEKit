@@ -406,7 +406,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 						_dispatcher.Invoke(() => ClearIfCurrent(generation));
 					},
 
-					cancellationToken
+					cancellationToken: cancellationToken
 				)
 				.ConfigureAwait(true);
 		}
