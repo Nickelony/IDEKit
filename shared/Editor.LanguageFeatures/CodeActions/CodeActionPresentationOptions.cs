@@ -1,5 +1,10 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+#if AVALONIAEDIT
+using AvaloniaEdit.Editing;
+#else
+using ICSharpCode.AvalonEdit.Editing;
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -40,4 +45,12 @@ public sealed record CodeActionPresentationOptions
 		get => _menuOptions;
 		init => _menuOptions = value ?? throw new ArgumentNullException(nameof(MenuOptions));
 	}
+
+	/// <summary>Creates the menu the presenter shows for a text area, or <see langword="null"/> for the themed <c>ContextMenu</c> menu.</summary>
+	/// <remarks>
+	/// The presenter calls the factory once, from its constructor, and disposes the menu it returns. A replacement menu
+	/// owns its chrome, so <see cref="MenuTheme"/>, <see cref="CodeActionMenuHooks"/>, <see cref="CodeActionPresenter.MenuTheme"/> and the height
+	/// of <see cref="MenuOptions"/> do not reach it, while the anchor offsets of <see cref="MenuOptions"/> still position the anchor it receives.
+	/// </remarks>
+	public Func<TextArea, ICodeActionMenu>? MenuFactory { get; init; }
 }

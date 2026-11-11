@@ -834,12 +834,16 @@ changed without a caret move, for example new diagnostics, and it supersedes any
 request. The host key gesture (Ctrl+.) calls `TryOpenMenu`.
 
 The published snapshot is readable through `Actions`. A host with its own indicator opens the same menu
-at its own click point with `TryOpenMenu(line, anchor)`. The menu surface stays library-owned. Its chrome
+at its own click point with `TryOpenMenu(line, anchor)`. The default menu is a themed context menu. Its chrome
 is customizable through `CodeActionMenuHooks.ConfigureMenu`, and each created item through
-`CodeActionMenuHooks.ConfigureMenuItem`.
+`CodeActionMenuHooks.ConfigureMenuItem`. A host with another popup surface implements `ICodeActionMenu` and
+returns it from `CodeActionPresentationOptions.MenuFactory`; the presenter then drives that menu in place of the
+context menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.
 
 The margin's left-press gesture is the library default: a host that owns the gesture sets
-`CodeActionMargin.OpensOnLeftClick` to `false` and opens the menu itself.
+`CodeActionMargin.OpensOnLeftClick` to `false` and opens the menu itself. `CodeActionMargin.IndicatorPressed`
+reports the line and the margin position of each press on the indicator in an `IndicatorPressedEventArgs`, with or
+without the default gesture.
 
 An action that a provider offered without an edit, with `Data` alone, is resolved when the user chooses it: the
 controller asks the provider's `ICodeActionResolver` for the edit, once and only for that action, and the execute

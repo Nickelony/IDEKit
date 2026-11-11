@@ -1,6 +1,7 @@
 #nullable enable
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.IndicatorPressed -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.OpensOnLeftClick.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.OpensOnLeftClick.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks
@@ -23,6 +24,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions!
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.CodeActionPresentationOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuFactory.get -> System.Func<ICSharpCode.AvalonEdit.Editing.TextArea!, Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu!>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuFactory.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuOptions.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions!
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuOptions.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresentationOptions.MenuTheme.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuTheme!
@@ -37,6 +40,13 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.MenuTheme
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.MenuTheme.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.TryOpenMenu() -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.TryOpenMenu(int lineNumber, System.Windows.Point anchor) -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.Close() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.IsOpen.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.TryOpen(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! actions, System.Windows.Point anchor, System.Action<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! invoked) -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs.LineNumber.get -> int
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs.Position.get -> System.Windows.Point
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapter
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapter.CommitCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!

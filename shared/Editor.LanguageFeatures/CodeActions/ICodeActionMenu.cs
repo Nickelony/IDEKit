@@ -1,0 +1,43 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+#if AVALONIAEDIT
+using Avalonia;
+#else
+using System.Windows;
+#endif // AVALONIAEDIT
+
+#if AVALONIAEDIT
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+
+#else
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+
+#endif
+
+/// <summary>Presents a list of code actions on a surface of the host, such as a popup or a command palette.</summary>
+/// <remarks>
+/// <para>
+/// A <see cref="CodeActionPresenter"/> drives the menu from the text area's thread and disposes it with the presenter. It calls <see cref="TryOpen"/>
+/// for each open gesture and <see cref="Close"/> when the controller replaces or clears the action set, so the menu never shows stale items.
+/// Read <see cref="IsOpen"/> instead of waiting for an event, because the menu closes itself when the user dismisses it.
+/// </para>
+/// <para>
+/// The default menu is a themed context menu that restores the focus of the editor when it closes; a replacement does that itself.
+/// </para>
+/// </remarks>
+public interface ICodeActionMenu : IDisposable
+{
+	/// <summary>Indicates whether the menu is showing its actions.</summary>
+	bool IsOpen { get; }
+
+	/// <summary>Shows the actions, replacing a menu that is open.</summary>
+	/// <param name="actions">The actions to present, in order.</param>
+	/// <param name="anchor">The top-left position of the menu in the coordinate space of the text area.</param>
+	/// <param name="invoked">The callback to invoke with the action the user chose.</param>
+	/// <returns><see langword="true"/> when the menu is showing the actions; otherwise, <see langword="false"/>.</returns>
+	bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Action<CodeAction> invoked);
+
+	/// <summary>Closes the menu when it is open.</summary>
+	void Close();
+}

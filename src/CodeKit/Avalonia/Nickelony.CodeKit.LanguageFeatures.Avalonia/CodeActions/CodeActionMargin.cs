@@ -39,6 +39,9 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 		set => SetValue(OpensOnLeftClickProperty, value);
 	}
 
+	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='IndicatorPressed']/*"/>
+	public event EventHandler<IndicatorPressedEventArgs>? IndicatorPressed;
+
 	internal CodeActionMargin(ILineStatusSource source, CodeActionPresenter presenter)
 	{
 		_source = source;
@@ -53,11 +56,18 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	/// <inheritdoc/>
 	protected override bool OnIconClicked(VisualLine visualLine, Point position)
 	{
+		int lineNumber = visualLine.FirstDocumentLine.LineNumber;
+
+		if (!_source.GetMarkedLineNumbers().Contains(lineNumber))
+			return false;
+
+		IndicatorPressed?.Invoke(this, new IndicatorPressedEventArgs(lineNumber, position));
+
 		// The host owns the gesture when it disabled the default one; the press stays untouched.
 		if (!OpensOnLeftClick)
 			return false;
 
-		return _presenter.TryOpenMenuFromMargin(visualLine.FirstDocumentLine.LineNumber, position);
+		return _presenter.TryOpenMenuFromMargin(lineNumber, position);
 	}
 
 	private static StreamGeometry CreateIconGeometry()

@@ -210,6 +210,54 @@ public sealed class CodeActionMarginTests
 	}
 
 	[TestMethod]
+	public void IndicatorPressed_PressOnTheIndicatorLine_ReportsTheLineAndThePosition()
+	{
+		using var hosted = new HostedMargin();
+
+		var reports = new List<IndicatorPressedEventArgs>();
+		hosted.Margin.IndicatorPressed += (_, args) => reports.Add(args);
+
+		Point pressPoint = new(8.0, GetLineTop(hosted.Host, 2) + 1.0);
+
+		Assert.IsTrue(hosted.Margin.TryHandleClickAt(pressPoint));
+
+		IndicatorPressedEventArgs report = reports.Single();
+
+		Assert.AreEqual(2, report.LineNumber);
+		Assert.AreEqual(pressPoint, report.Position);
+		Assert.IsTrue(hosted.Presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
+	public void IndicatorPressed_OpensOnLeftClickDisabled_StillReportsThePressAndOpensNoMenu()
+	{
+		using var hosted = new HostedMargin();
+
+		int lineNumber = 0;
+
+		hosted.Margin.OpensOnLeftClick = false;
+		hosted.Margin.IndicatorPressed += (_, args) => lineNumber = args.LineNumber;
+
+		Assert.IsFalse(hosted.Margin.TryHandleClickAt(new Point(8.0, GetLineTop(hosted.Host, 2) + 1.0)));
+
+		Assert.AreEqual(2, lineNumber);
+		Assert.IsFalse(hosted.Presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
+	public void IndicatorPressed_PressOnALineWithoutTheIndicator_ReportsNothing()
+	{
+		using var hosted = new HostedMargin();
+
+		int reportCount = 0;
+		hosted.Margin.IndicatorPressed += (_, _) => reportCount++;
+
+		Assert.IsFalse(hosted.Margin.TryHandleClickAt(new Point(8.0, GetLineTop(hosted.Host, 1) + 1.0)));
+
+		Assert.AreEqual(0, reportCount);
+	}
+
+	[TestMethod]
 	public void SourceSubscription_FollowsTheTextAreaConnection()
 	{
 		var editor = TestHost.CreateEditor("one");

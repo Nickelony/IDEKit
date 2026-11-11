@@ -30,6 +30,15 @@
 			</remarks>
 		</member>
 
+		<member name="IndicatorPressed">
+			<summary>Raised when a left-button press lands on the line that carries the indicator.</summary>
+			<remarks>
+			  The margin raises the event before it decides whether to open the menu, so a host that sets <see cref="OpensOnLeftClick" /> to
+			  <see langword="false" /> reads the pressed line and position here and shows its own popup from <see cref="CodeActionController.Actions" />.
+			  A press on a line without the indicator raises nothing.
+			</remarks>
+		</member>
+
 		<member name="OpensOnLeftClickProperty">
 			<summary>Identifies the <see cref="OpensOnLeftClick" /> property.</summary>
 		</member>
@@ -37,7 +46,7 @@
 		<member name="OpensOnLeftClick">
 			<summary>Whether a left-button press on the indicator's line opens the actions menu, <see langword="true" /> by default.</summary>
 			<remarks>
-			  Set this to <see langword="false" /> when the host owns the open gesture: the margin then leaves the press untouched, and the host opens
+			  Set this to <see langword="false" /> when the host owns the open gesture: the margin then leaves the press untouched and reports it through <see cref="IndicatorPressed" />, and the host opens
 			  the same menu through <see cref="CodeActionPresenter.TryOpenMenu(int, Point)" /> with its own anchor.
 			</remarks>
 		</member>

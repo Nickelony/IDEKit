@@ -1131,16 +1131,6 @@ close as disruptive.
 Done when the opt-in option refreshes an open menu in place, and a menu without it still closes on a newer
 publish, covered by a test.
 
-### EDITOR-26 - Replaceable code-action menu
-**P3 · feature**
-
-`CodeActionPresenter` opens its actions in a `ContextMenu`. A host with another popup surface can add the
-presenter's `Margin`, set `OpensOnLeftClick` to `false` and never call `TryOpenMenu`. The margin then
-reports no click, so the host hit-tests the margin to learn which line was pressed and draws its own popup from
-`Actions` (the editor language-features guide documents `Actions`). When a second consumer needs a different
-popup, add a menu interface that the presenter takes through a new option, with today's `ContextMenu` as the
-default, and a new margin event that reports the pressed indicator line.
-
 ### EDITOR-29 - Optional document cache
 **P4 · perf · measurement-gated**
 

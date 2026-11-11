@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using AvaloniaEdit.Editing;
 using FontWeights = Avalonia.Media.FontWeight;
-using PlacementTarget = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit.Editing;
 using System.Windows;
@@ -14,7 +13,6 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using FontWeights = System.Windows.FontWeights;
-using PlacementTarget = System.Windows.UIElement;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -43,7 +41,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// before the menu opens, so a host can restyle an item without replacing the menu pipeline.
 /// </para>
 /// </remarks>
-internal sealed class CodeActionMenuPresenter : IDisposable
+internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 {
 	private readonly TextArea _textArea;
 	private readonly double _maxHeight;
@@ -73,22 +71,18 @@ internal sealed class CodeActionMenuPresenter : IDisposable
 		_configureMenuItem = configureMenuItem;
 	}
 
-	/// <summary>Indicates whether a menu created by this presenter is open.</summary>
-	internal bool IsOpen => _menu is not null;
+	/// <inheritdoc/>
+	public bool IsOpen => _menu is not null;
 
 	/// <summary>The colors of the next menu; a menu that is open keeps the colors it opened with.</summary>
 	internal CodeActionMenuTheme Theme { get; set; }
 
-	/// <summary>Tries to open a menu for the supplied actions, replacing an open menu.</summary>
-	/// <param name="items">The actions to present, in order.</param>
-	/// <param name="placementTarget">The element the anchor is relative to.</param>
-	/// <param name="anchor">The menu's top-left position, relative to <paramref name="placementTarget"/>.</param>
-	/// <param name="invoked">The callback invoked with the action whose menu item was clicked.</param>
+	/// <inheritdoc/>
 	/// <returns>
 	/// <see langword="true"/> when the menu was created, shown, and is still open; otherwise, <see langword="false"/> when the presenter
 	/// has been disposed or the host closed the menu while opening it.
 	/// </returns>
-	internal bool TryOpenMenu(IReadOnlyList<CodeAction> items, PlacementTarget placementTarget, Point anchor, Action<CodeAction> invoked)
+	public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Action<CodeAction> invoked)
 	{
 		if (_isDisposed)
 			return false;
@@ -103,11 +97,11 @@ internal sealed class CodeActionMenuPresenter : IDisposable
 			BorderBrush = Theme.BorderBrush,
 		};
 
-		CodeActionMenuSeam.ApplyPlacement(menu, placementTarget, anchor);
+		CodeActionMenuSeam.ApplyPlacement(menu, _textArea, anchor);
 
-		for (int index = 0; index < items.Count; index++)
+		for (int index = 0; index < actions.Count; index++)
 		{
-			CodeAction item = items[index];
+			CodeAction item = actions[index];
 
 			// The header is a text element (not a string) so action titles are never parsed for
 			// access keys, and a preferred action stands out without changing what the item does.
@@ -133,7 +127,7 @@ internal sealed class CodeActionMenuPresenter : IDisposable
 
 		try
 		{
-			CodeActionMenuSeam.Open(menu, placementTarget);
+			CodeActionMenuSeam.Open(menu, _textArea);
 		}
 		catch
 		{
@@ -152,8 +146,8 @@ internal sealed class CodeActionMenuPresenter : IDisposable
 		return true;
 	}
 
-	/// <summary>Closes the open menu, if any.</summary>
-	internal void Close()
+	/// <inheritdoc/>
+	public void Close()
 	{
 		ContextMenu? menu = _menu;
 

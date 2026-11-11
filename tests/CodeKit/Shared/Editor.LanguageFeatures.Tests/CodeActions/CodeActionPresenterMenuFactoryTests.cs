@@ -1,0 +1,166 @@
+#if AVALONIAEDIT
+using Avalonia;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
+using System.Windows;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIAEDIT
+
+/// <summary>Covers a menu that <see cref="CodeActionPresentationOptions.MenuFactory"/> supplies in place of the themed context menu.</summary>
+[STATestClass]
+#if !AVALONIAEDIT
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class CodeActionPresenterMenuFactoryTests
+{
+	private static CodeActionPresenterTestHost CreateHost()
+	{
+		return new()
+		{
+			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+	}
+
+	private static CodeActionPresenter CreatePresenter(CodeActionPresenterTestHost host, CodeActionController controller, RecordingMenu menu) =>
+		new(host.Editor.TextArea, controller, new CodeActionPresentationOptions { MenuFactory = _ => menu });
+
+	[TestMethod]
+	public void TryOpenMenu_OpensTheReplacementMenuWithTheActionsAndTheAnchor()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu();
+		using CodeActionPresenter presenter = CreatePresenter(host, controller, menu);
+
+		host.Editor.CaretOffset = 4;
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(12.0, 34.0)));
+		Assert.IsTrue(presenter.IsMenuOpen);
+		Assert.AreEqual(new Point(12.0, 34.0), menu.Anchor);
+		Assert.AreEqual("Fix it", menu.Actions.Single().Title);
+		Assert.IsEmpty(host.Menus);
+	}
+
+	[TestMethod]
+	public void TheInvokedCallback_ExecutesTheChosenActionThroughTheController()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu();
+		using CodeActionPresenter presenter = CreatePresenter(host, controller, menu);
+
+		host.Editor.CaretOffset = 4;
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
+
+		menu.Invoked!(menu.Actions[0]);
+
+		Assert.AreEqual("Fix it", host.Executed.Single().Title);
+	}
+
+	[TestMethod]
+	public void CloseMenu_ClosesTheReplacementMenu()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu();
+		using CodeActionPresenter presenter = CreatePresenter(host, controller, menu);
+
+		host.Editor.CaretOffset = 4;
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
+
+		presenter.CloseMenu();
+
+		Assert.AreEqual(1, menu.CloseCount);
+		Assert.IsFalse(presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
+	public void Dispose_DisposesTheReplacementMenu()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu();
+
+		CodeActionPresenter presenter = CreatePresenter(host, controller, menu);
+
+		presenter.Dispose();
+
+		Assert.IsTrue(menu.IsDisposed);
+	}
+
+	[TestMethod]
+	public void MenuTheme_IsKeptButNeverReachesTheReplacementMenu()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu();
+		using CodeActionPresenter presenter = CreatePresenter(host, controller, menu);
+
+		CodeActionMenuTheme theme = CodeActionPresenterTestHost.CreateTheme();
+		presenter.MenuTheme = theme;
+
+		Assert.AreSame(theme, presenter.MenuTheme);
+	}
+
+	[TestMethod]
+	public void Constructor_FactoryReturnsNull_Throws()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+
+		var presentation = new CodeActionPresentationOptions { MenuFactory = static _ => null! };
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => new CodeActionPresenter(host.Editor.TextArea, controller, presentation));
+	}
+
+	[TestMethod]
+	public void MenuFactory_Default_IsNullSoThePresenterBuildsTheThemedMenu() => Assert.IsNull(CodeActionPresentationOptions.Default.MenuFactory);
+
+	private sealed class RecordingMenu : ICodeActionMenu
+	{
+		public IReadOnlyList<CodeAction> Actions { get; private set; } = [];
+
+		public Point Anchor { get; private set; }
+
+		public Action<CodeAction>? Invoked { get; private set; }
+
+		public int CloseCount { get; private set; }
+
+		public bool IsDisposed { get; private set; }
+
+		public bool IsOpen { get; private set; }
+
+		public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Action<CodeAction> invoked)
+		{
+			Actions = actions;
+			Anchor = anchor;
+			Invoked = invoked;
+			IsOpen = true;
+
+			return true;
+		}
+
+		public void Close()
+		{
+			CloseCount++;
+			IsOpen = false;
+		}
+
+		public void Dispose() => IsDisposed = true;
+	}
+}

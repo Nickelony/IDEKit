@@ -140,6 +140,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.LanguageFeatures.Wpf: IndicatorPressedEventArgs",
+			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Wpf: ICodeActionMenu",
+			"scenario: A host with another popup surface implements the menu and returns it from MenuFactory (EditorLanguageFeaturesGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Wpf: CodeActionMargin",
 			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesGuide)."
 		),
@@ -176,6 +186,16 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"CodeKit.Editor.Wpf: TextEditorEditTarget",
 			"adopter: tomb-gate4 TextEditorWorkspaceView builds one over its AvalonEdit editor, and ITextEditorHost.GetTextEditTarget builds one for an editor with no workspace target."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Avalonia: IndicatorPressedEventArgs",
+			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Avalonia: ICodeActionMenu",
+			"scenario: A host with another popup surface implements the menu and returns it from MenuFactory (EditorLanguageFeaturesGuide)."
 		),
 
 		(

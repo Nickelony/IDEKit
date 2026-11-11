@@ -26,8 +26,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 #endif
 
 /// <summary>
-/// Presents the actions of a <see cref="CodeActionController"/> in a text area: an indicator margin and a themed drop-down menu anchored
-/// at the indicator or at a host position.
+/// Presents the actions of a <see cref="CodeActionController"/> in a text area: an indicator margin and a menu anchored at the indicator
+/// or at a host position; the menu is a themed context menu unless <see cref="CodeActionPresentationOptions.MenuFactory"/> replaces it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -53,7 +53,12 @@ public sealed class CodeActionPresenter : IDisposable
 
 	private readonly CodeActionController _controller;
 	private readonly CodeActionMenuOptions _menuOptions;
-	private readonly CodeActionMenuPresenter _menu;
+	private readonly ICodeActionMenu _menu;
+
+	// The default menu, or null when the presentation options replace it; only the default menu takes a theme.
+	private readonly CodeActionMenuPresenter? _themedMenu;
+
+	private CodeActionMenuTheme _menuTheme;
 
 	// The action set the open menu was created for; compared by reference, because every publish creates a new snapshot.
 	private IReadOnlyList<CodeAction>? _shownActions;
@@ -85,8 +90,17 @@ public sealed class CodeActionPresenter : IDisposable
 		// The presenter touches the text area's visual tree and hosts the menu directly, so creating it off the text area's thread is a caller error.
 		textArea.Dispatcher.VerifyAccess();
 
-		_menu = new CodeActionMenuPresenter(textArea, presentation, configureMenu: hooks?.ConfigureMenu, configureMenuItem: hooks?.ConfigureMenuItem);
+		if (presentation.MenuFactory is { } menuFactory)
+		{
+			_menu = menuFactory(textArea) ?? throw new InvalidOperationException("The menu factory of the presentation options returned null.");
+		}
+		else
+		{
+			_themedMenu = new CodeActionMenuPresenter(textArea, presentation, configureMenu: hooks?.ConfigureMenu, configureMenuItem: hooks?.ConfigureMenuItem);
+			_menu = _themedMenu;
+		}
 
+		_menuTheme = presentation.MenuTheme;
 		_textArea = textArea;
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		_controller = controller;
@@ -112,17 +126,21 @@ public sealed class CodeActionPresenter : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text area.</exception>
 	/// <remarks>
 	/// A host that switches themes assigns the new one: the next menu takes it, and a menu that is open keeps its colors.
+	/// A menu that <see cref="CodeActionPresentationOptions.MenuFactory"/> created does not take the theme.
 	/// </remarks>
 	public CodeActionMenuTheme MenuTheme
 	{
-		get => _menu.Theme;
+		get => _menuTheme;
 		set
 		{
 			ArgumentNullException.ThrowIfNull(value);
 
 			_dispatcher.VerifyAccess();
 
-			_menu.Theme = value;
+			_menuTheme = value;
+
+			if (_themedMenu is not null)
+				_themedMenu.Theme = value;
 		}
 	}
 
@@ -166,10 +184,11 @@ public sealed class CodeActionPresenter : IDisposable
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
 	/// <remarks>
-	/// This is the entry point for a host-owned indicator or trigger gesture: the host opens the menu at its own click position instead of the caret
-	/// by passing the line the indicator belongs to and a position in the text area's coordinate space. The menu stays library-owned.
-	/// A host customizes its chrome and item styling through <see cref="CodeActionMenuHooks"/>, while its anchoring, focus handling and lifetime stay
-	/// with the presenter so the presentation state remains consistent.
+	/// This is the entry point for a host-owned indicator or trigger gesture:
+	/// the host opens the menu at its own click position instead of the caret by passing the line the indicator belongs to and a position in the text
+	/// area's coordinate space. The presenter owns the menu. A host customizes the default menu through <see cref="CodeActionMenuHooks"/>,
+	/// or replaces it with an <see cref="ICodeActionMenu"/> through <see cref="CodeActionPresentationOptions.MenuFactory"/>, and the presenter keeps
+	/// the anchoring and the lifetime either way.
 	/// </remarks>
 	public bool TryOpenMenu(int lineNumber, Point anchor)
 	{
@@ -183,7 +202,7 @@ public sealed class CodeActionPresenter : IDisposable
 
 		IReadOnlyList<CodeAction> actions = _controller.Actions;
 
-		bool opened = _menu.TryOpenMenu(items: actions, placementTarget: _textArea, anchor, invoked: InvokeAction);
+		bool opened = _menu.TryOpen(actions, anchor, invoked: InvokeAction);
 
 		_shownActions = opened ? actions : null;
 
