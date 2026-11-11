@@ -266,7 +266,8 @@ The profile supplies the failure messages: `TransientStartupFailureMessage`, `Pe
 and `MissingClientFailureMessage`. They default to sentences built from `ServerDisplayName` and
 `LanguageDisplayName`, and a blank value suppresses that report. A language package sets one only when its
 wording differs, and the Lua and Roslyn packages set none. The host, not the package, tunes the failure threshold
-through `LanguageServerFeatureProviderOptions.HardStartupFailureThreshold`.
+through `LanguageServerFeatureProviderOptions.HardStartupFailureThreshold`, and the cap on the restarts of a server
+that starts and dies again through `MaxServerRestarts` and `ServerRestartWindow`.
 
 ### 4. Document synchronization
 

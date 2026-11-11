@@ -88,6 +88,35 @@ internal sealed class StartupFailureReporter
 		}
 	}
 
+	/// <summary>Logs the refusal to start a server that was restarted too often and reports it to the host once.</summary>
+	/// <param name="startsInWindow">The successful starts inside the restart window.</param>
+	/// <remarks>
+	/// The refusal is a persistent failure, so it reaches the host as the persistent message of the profile under its own failure code, and it shares
+	/// the one persistent report with the failures of the start attempts.
+	/// </remarks>
+	internal void ReportRestartLimitReached(int startsInWindow)
+	{
+		_logger.LogError(
+			"{DisplayName} language server for workspace '{Workspace}' started {Count} times within {Window}; the limit of {Limit} restarts is reached, so language features are disabled until the provider is recreated.",
+			_providerDisplayName,
+			_workspaceRootsDisplayText,
+			startsInWindow,
+			_options.ServerRestartWindow,
+			_options.MaxServerRestarts
+		);
+
+		if (!_startupState.TryMarkStartupFailureReported(isPersistentFailure: true) || string.IsNullOrWhiteSpace(_persistentStartupFailureMessage))
+			return;
+
+		_events.RaiseStartupFailed(
+			new StartupFailure(ProviderFailureCodes.RestartLimitReached, _persistentStartupFailureMessage, isPersistent: true)
+			{
+				ProviderDisplayName = _providerDisplayName,
+				ConsecutiveFailures = 0,
+			}
+		);
+	}
+
 	/// <summary>Logs the failure of a provider with no language-server client and reports it to the host once.</summary>
 	/// <remarks>
 	/// Idempotent: the failure is logged and raised at most once.

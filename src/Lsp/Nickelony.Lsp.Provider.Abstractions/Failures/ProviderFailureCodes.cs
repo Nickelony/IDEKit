@@ -13,6 +13,12 @@ public static class ProviderFailureCodes
 	/// </remarks>
 	public const string StartFailed = "StartFailed";
 
+	/// <summary>The server started and died more often than the provider allows within its restart window.</summary>
+	/// <remarks>
+	/// The failure is persistent: the provider starts no more until it is recreated.
+	/// </remarks>
+	public const string RestartLimitReached = "RestartLimitReached";
+
 	/// <summary>The provider has no language-server client, so it can never start the server.</summary>
 	public const string ClientUnavailable = "ClientUnavailable";
 

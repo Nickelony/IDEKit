@@ -336,18 +336,6 @@ open.
 Done when a test renames a document while a request on it is held at the server, cuts the connection, and
 reads the URI of the retried request, which is the URI of the renamed document.
 
-### PROVIDER-63 - Cap the restarts of a server that keeps dying
-**P2 · feature · pre-1.0**
-
-`HardStartupFailureThreshold` counts consecutive startup failures, so a start that succeeds ends the count,
-and a server that starts and then crashes is started again by every later request or open without limit. Count
-the restarts in a time window and, past the cap, enter the failed state that `HardStartupFailureThreshold`
-already uses, which lasts until the provider is recreated. Passenger allows 3 restarts in 5 minutes
-(`ServerRestarts`). Before 1.0, because it changes what a host sees from a crashing server.
-
-Done when a fake server that dies after each start stops being restarted at the cap and the provider reports
-the failed state.
-
 ### PROVIDER-64 - Read workspace file paths under the case rule of their volume
 **P3 · design**
 

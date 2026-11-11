@@ -72,6 +72,7 @@ Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceRootDirec
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.ClientUnavailable = "ClientUnavailable" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchRecoveryFailed = "FileWatchRecoveryFailed" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchStartFailed = "FileWatchStartFailed" -> string!
+const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.RestartLimitReached = "RestartLimitReached" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.StartFailed = "StartFailed" -> string!
 override Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Equals(object? obj) -> bool
 override Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.GetHashCode() -> int

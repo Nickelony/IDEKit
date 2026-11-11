@@ -1,0 +1,117 @@
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.Lsp.Provider.Tests;
+
+/// <summary>Covers the cap on the restarts of a server that starts and then dies again and again.</summary>
+[TestClass]
+public sealed class LanguageServerFeatureProviderRestartLimitTests
+{
+	[TestMethod]
+	public async Task AServerThatDiesAfterEveryStart_IsStartedNoMoreOnceTheRestartLimitIsSpent()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 2);
+
+		var failures = new List<StartupFailedEventArgs>();
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs);
+
+		for (int attempt = 0; attempt < 6; attempt++)
+		{
+			await RequestAsync(provider).ConfigureAwait(false);
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+		}
+
+		// The first start is no restart, so a limit of two allows three starts.
+		Assert.AreEqual(3, client.StartCallCount);
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+
+		StartupFailure failure = Assert.ContainsSingle(failures).Failure;
+
+		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
+		Assert.IsTrue(failure.IsPersistent);
+	}
+
+	[TestMethod]
+	public async Task AServerThatDiesOutsideTheRestartWindow_IsStartedAgainEveryTime()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		var time = new FakeTimeProvider();
+
+		using LanguageServerFeatureProvider provider = CreateProvider(client, time, maxRestarts: 2);
+
+		for (int attempt = 0; attempt < 6; attempt++)
+		{
+			await RequestAsync(provider).ConfigureAwait(false);
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+
+			time.Advance(TimeSpan.FromMinutes(6));
+		}
+
+		Assert.AreEqual(6, client.StartCallCount);
+		Assert.AreNotEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+	}
+
+	[TestMethod]
+	public void RestartBudget_ForgetsAStartOnceTheWindowPassed()
+	{
+		var time = new FakeTimeProvider();
+		var budget = new RestartBudget(maxRestarts: 1, TimeSpan.FromMinutes(5), time);
+
+		budget.RecordStart();
+		budget.RecordStart();
+
+		time.Advance(TimeSpan.FromMinutes(6));
+
+		Assert.IsTrue(budget.TryAdmitStart(out int startsInWindow));
+		Assert.AreEqual(0, startsInWindow);
+	}
+
+	[TestMethod]
+	public void RestartBudget_OnceRefusing_StaysExhausted()
+	{
+		var time = new FakeTimeProvider();
+		var budget = new RestartBudget(maxRestarts: 1, TimeSpan.FromMinutes(5), time);
+
+		budget.RecordStart();
+		budget.RecordStart();
+
+		Assert.IsFalse(budget.TryAdmitStart(out int startsInWindow));
+		Assert.AreEqual(2, startsInWindow);
+		Assert.IsTrue(budget.IsExhausted);
+
+		time.Advance(TimeSpan.FromHours(1));
+
+		Assert.IsFalse(budget.TryAdmitStart(out _));
+	}
+
+	[TestMethod]
+	public void Options_NonPositiveLimitOrWindow_ThrowArgumentOutOfRangeException()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { MaxServerRestarts = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { ServerRestartWindow = TimeSpan.Zero });
+		Assert.AreEqual(3, LanguageServerFeatureProviderOptions.Default.MaxServerRestarts);
+		Assert.AreEqual(TimeSpan.FromMinutes(5), LanguageServerFeatureProviderOptions.Default.ServerRestartWindow);
+	}
+
+	private static LanguageServerFeatureProvider CreateProvider(FakeStatefulLanguageServerClient client, FakeTimeProvider time, int maxRestarts)
+	{
+		return TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: new LanguageServerFeatureProviderOptions { MaxServerRestarts = maxRestarts },
+			timeProvider: time
+		);
+	}
+
+	private Task RequestAsync(LanguageServerFeatureProvider provider)
+	{
+		return provider.GetHoverAsync(
+			filePath: TestPaths.Script("test.test"),
+			documentText: "local value = 1",
+			position: new TextPosition(0, 0),
+			cancellationToken: TestContext.CancellationToken
+		);
+	}
+
+	public required TestContext TestContext { get; set; }
+}

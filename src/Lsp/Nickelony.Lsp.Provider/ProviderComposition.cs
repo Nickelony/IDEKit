@@ -62,7 +62,7 @@ internal sealed class ProviderComposition
 		var timeouts = new RequestTimeoutCounter(options.RequestTimeoutRestartThreshold);
 
 		Lifecycle = new ProviderLifecycleCoordinator(
-			new ProviderLifecycleContext(Provider: Context, startupState, Events, failureReporter, testHooks, workspaceRootsDisplayText, timeouts)
+			new ProviderLifecycleContext(Provider: Context, startupState, Events, failureReporter, testHooks, workspaceRootsDisplayText, timeouts, timeProvider)
 		);
 
 		// The provider validates the option values before it composes, so the runner itself does not re-validate them.

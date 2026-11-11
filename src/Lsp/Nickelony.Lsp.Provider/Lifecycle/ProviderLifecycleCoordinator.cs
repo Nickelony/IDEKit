@@ -30,6 +30,7 @@ internal sealed class ProviderLifecycleCoordinator
 
 	private readonly string _providerDisplayName;
 	private readonly RequestTimeoutCounter _timeouts;
+	private readonly RestartBudget _restartBudget;
 
 	private readonly ILogger _logger;
 
@@ -59,6 +60,8 @@ internal sealed class ProviderLifecycleCoordinator
 		_providerDisplayName = context.Provider.ProviderDisplayName;
 		_timeouts = context.Timeouts;
 		_logger = context.Provider.Logger;
+
+		_restartBudget = new RestartBudget(_options.MaxServerRestarts, _options.ServerRestartWindow, context.TimeProvider ?? TimeProvider.System);
 	}
 
 	/// <summary>The provider's lifecycle state.</summary>
@@ -159,6 +162,14 @@ internal sealed class ProviderLifecycleCoordinator
 
 			// The caller owns an attempt from here on, and only an owner writes provider state for it.
 			ownsAttempt = true;
+
+			// A server that starts and dies is started again by the next request, so the starts in the window are counted before another one runs.
+			if (!_restartBudget.TryAdmitStart(out int startsInWindow))
+			{
+				RegisterRestartLimitReached(startsInWindow);
+				return false;
+			}
+
 			SetProviderState(LanguageServerFeatureProviderState.Starting);
 
 			IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen = PrepareReopen(client, out bool isReplayListPartial);
@@ -381,7 +392,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </remarks>
 	private bool TryLatchHardFailure()
 	{
-		if (_startupState.ConsecutiveStartupFailures < _options.HardStartupFailureThreshold)
+		if (_startupState.ConsecutiveStartupFailures < _options.HardStartupFailureThreshold && !_restartBudget.IsExhausted)
 			return false;
 
 		SetProviderState(LanguageServerFeatureProviderState.Failed);
@@ -589,6 +600,7 @@ internal sealed class ProviderLifecycleCoordinator
 
 		if (startupSucceeded)
 		{
+			_restartBudget.RecordStart();
 			_timeouts.Reset(startedConnectionGeneration);
 			await WatchRestorer.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
 		}
@@ -610,6 +622,14 @@ internal sealed class ProviderLifecycleCoordinator
 			_events.RaiseCapabilitiesChanged();
 
 		return started;
+	}
+
+	/// <summary>Enters the failed state because the server was restarted more often than the options allow, and reports it once.</summary>
+	/// <param name="startsInWindow">The successful starts inside the restart window.</param>
+	private void RegisterRestartLimitReached(int startsInWindow)
+	{
+		SetProviderState(LanguageServerFeatureProviderState.Failed, notifyCapabilitiesChanged: true);
+		_failureReporter.ReportRestartLimitReached(startsInWindow);
 	}
 
 	/// <summary>

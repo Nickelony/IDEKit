@@ -12,6 +12,9 @@ public sealed record LanguageServerFeatureProviderOptions
 
 	private int _requestTimeoutRestartThreshold = 2;
 	private int _hardStartupFailureThreshold = 3;
+	private int _maxServerRestarts = 3;
+
+	private TimeSpan _serverRestartWindow = TimeSpan.FromMinutes(5);
 	private int _maxTrackedIdleDocuments = 16;
 
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
@@ -98,6 +101,42 @@ public sealed record LanguageServerFeatureProviderOptions
 				throw new ArgumentOutOfRangeException(nameof(value), value, "The hard startup-failure threshold must be at least one.");
 
 			_hardStartupFailureThreshold = value;
+		}
+	}
+
+	/// <summary>
+	/// The number of times the provider restarts a server that started and then died within <see cref="ServerRestartWindow"/> before it enters
+	/// the failed state and stops starting the server until it is recreated; defaults to 3.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
+	/// <remarks>
+	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server that starts and then crashes
+	/// never reaches it. This limit counts the starts that succeeded: the start after the last allowed restart is refused, and the provider reports
+	/// it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>.
+	/// </remarks>
+	public int MaxServerRestarts
+	{
+		get => _maxServerRestarts;
+		init
+		{
+			if (value < 1)
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The server restart limit must be at least one.");
+
+			_maxServerRestarts = value;
+		}
+	}
+
+	/// <summary>The time span in which <see cref="MaxServerRestarts"/> restarts are allowed; defaults to 5 minutes.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is not greater than zero.</exception>
+	public TimeSpan ServerRestartWindow
+	{
+		get => _serverRestartWindow;
+		init
+		{
+			if (value <= TimeSpan.Zero)
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The server restart window must be greater than zero.");
+
+			_serverRestartWindow = value;
 		}
 	}
 

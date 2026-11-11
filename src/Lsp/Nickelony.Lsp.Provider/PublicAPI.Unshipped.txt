@@ -81,6 +81,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HardStartupFailureTh
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.LanguageServerFeatureProviderOptions() -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Locale.get -> string?
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Locale.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxServerRestarts.get -> int
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxServerRestarts.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments.get -> int
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RefreshDebounceDelay.get -> System.TimeSpan
@@ -91,6 +93,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeoutRestar
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeoutRestartThreshold.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerOutput.get -> Nickelony.Lsp.Client.LanguageServerOutputOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerOutput.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerRestartWindow.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ServerRestartWindow.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Trace.get -> Nickelony.Lsp.Provider.ServerTraceMode
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Trace.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile

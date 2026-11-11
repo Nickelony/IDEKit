@@ -247,7 +247,7 @@ write it. `ProviderLifecycleCoordinator` owns every listed method except
 | `Unavailable` | The provider is constructed. A start attempt fails below the failure threshold, or its owner is canceled before the start completed. The connection is lost or marked unhealthy, including by a failed workspace-change send. A document or request call fails with an `IOException` or `ObjectDisposedException` outside disposal. | `RegisterFailedStartupAttempt`, `EnsureConnectionStartedAsync`, `HandleClientConnectionUnavailable`, `MarkConnectionUnavailable` |
 | `Starting` | A call holds the startup lock and finds no start that succeeded on the current generation, as on a cold start or a restart. | `EnsureConnectionStartedAsync` |
 | `Ready` | A start completes on the current connection generation. | `StartupState.TryCompleteSuccessfulStart` |
-| `Failed` | The consecutive start failures reach `HardStartupFailureThreshold`, or a call finds no configured client. The provider stops starting until it is recreated. | `RegisterFailedStartupAttempt`, `ReportMissingClientFailure`, `TryLatchHardFailure` |
+| `Failed` | The consecutive start failures reach `HardStartupFailureThreshold`, the successful starts in `ServerRestartWindow` pass `MaxServerRestarts` restarts (a `RestartBudget` counts them), or a call finds no configured client. The provider stops starting until it is recreated. | `RegisterFailedStartupAttempt`, `RegisterRestartLimitReached`, `ReportMissingClientFailure`, `TryLatchHardFailure` |
 | `Disposed` | The first `Dispose` or `DisposeAsync` call begins teardown. Later transitions are ignored. | `DisposeCore` |
 
 ## Document identity

@@ -159,9 +159,11 @@ A start that fails, such as one for a missing executable, is reported once as tr
 persistent when the failure threshold is reached. `StartupFailure.Message` is provider-defined text, and
 `IsPersistent` is `true` when the host must intervene, for example by recreating the provider with a valid path.
 Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and not on the message: a failed start is
-`StartFailed` and a provider with no client is `ClientUnavailable`. `Exception` holds the exception that the failed
-attempt raised, when there was one. A host that words the failure itself reads `ProviderDisplayName`, `IsPersistent`
-and `ConsecutiveFailures` instead of showing the message. `WorkspaceFileWatchFailure` carries a code and an exception the same way.
+`StartFailed`, a provider with no client is `ClientUnavailable`, and a server that started and died more often
+than `MaxServerRestarts` allows within `ServerRestartWindow` is `RestartLimitReached`, which is persistent.
+`Exception` holds the exception that the failed attempt raised, when there was one. A host that words the failure
+itself reads `ProviderDisplayName`, `IsPersistent` and `ConsecutiveFailures` instead of showing the message.
+`WorkspaceFileWatchFailure` carries a code and an exception the same way.
 
 ```csharp
 var provider = new LanguageServerFeatureProvider(
