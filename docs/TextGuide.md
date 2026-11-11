@@ -1,14 +1,15 @@
 # Text guide
 
 `Nickelony.CodeKit.Text` is the editor-neutral text model that the other `CodeKit` packages and `Nickelony.Lsp.Provider` build on, and it references
-nothing. This guide covers the conventions that model follows, the choice between the line-shaped inputs, the
-text-edit kernel, diagnostic anchoring, line diffing, and the trade-offs the package accepts deliberately. The
-types of every other area document themselves.
+only the [text diff](TextDiffGuide.md) leaf, which `TextIncrementalEditCalculator` compares lines with. This guide
+covers the conventions that model follows, the choice between the line-shaped inputs, the text-edit kernel,
+diagnostic anchoring, and the trade-offs the package accepts deliberately. The types of every other area document
+themselves.
 
 ## Text conventions
 
 - **Offsets** are zero-based UTF-16 code-unit indexes, so a surrogate pair counts as two units.
-- **Line numbers** are one-based on the line-numbered surfaces (snapshots and diffing);
+- **Line numbers** are one-based on the line-numbered surfaces (snapshots);
   `TextLineMap` and `DiagnosticAnchorResolver` use zero-based line indexes.
 - **Line lengths and end offsets exclude the terminator.** LF, CRLF, and lone CR terminate a line, and CRLF
   counts as one terminator.
@@ -97,7 +98,7 @@ text.
 - A region with another number of lines is compared line by line without the terminators, and each run of lines
   that differs gets one edit, or one edit per pair when both sides of the run have as many lines.
 - Each edit is trimmed to the characters that differ, and a range never splits a CRLF or a surrogate pair.
-- The comparison is the bounded search of `LineDiffer`, and a region of more than `MaxDiffLineCount` lines on
+- The comparison is the time-bounded search of [`LineDiffer`](TextDiffGuide.md), and a region of more than `MaxDiffLineCount` lines on
   either side is not compared at all: the result is the single range of `Compute`.
 
 `MapOffset` maps an offset from the prepared content to the text after the batch. An offset that coincides with an
@@ -112,24 +113,12 @@ whitespace-only start line anchors one whitespace character. When the start line
 searches forward for the first line with non-whitespace content, then backward for the last non-whitespace
 character of a preceding line.
 
-## Line diffing
-
-`LineDiffer.GetChangedLineNumbers` compares two line lists and returns a `LineDiff` that holds the one-based
-numbers of the current lines that are not part of a longest common subsequence with the baseline.
-
-- **It is a marker diff.** The result names inserted or modified current lines, so a deletion-only edit marks no
-  line, and it carries no hunks.
-- **The search is bounded.** When it exhausts its work budget or recursion depth, it marks the whole affected
-  section and sets `LineDiff.IsApproximate`, so an approximate result is a superset of the changed lines.
-- **The caller's splitter decides what a line contains.** Lines compare ordinally as supplied; the
-  [deliberate trade-offs](#deliberate-trade-offs) show how terminators take part.
-
 ## Deliberate trade-offs
 
 - **`StringTextSnapshot` builds its line table on first line access** and caches it, so repeated `Lines` reads
   allocate nothing, but a very large document pays that build cost on its first line read; use the
   metadata-light `TextLineMap` when the richer line model is not needed.
-- **Line comparison follows the caller's splitter.** `LineDiffer` compares, ordinally, the lines the caller
-  has already split. Lines from `TextLineSplitter.Split` drop their terminators, so a CRLF-to-LF-only change
-  reports no difference; `string.Split('\n')` keeps the CR, so the same change marks every line whose terminator
+- **Line comparison follows the caller's splitter.** `LineDiffer` compares the lines the caller has already split.
+  Lines from `TextLineSplitter.Split` drop their terminators, so a CRLF-to-LF-only change reports no difference;
+  `TextLineSplitter.SplitIncludingTerminators` keeps them, so the same change reports every line whose terminator
   changed.

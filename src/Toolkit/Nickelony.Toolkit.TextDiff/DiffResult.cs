@@ -1,0 +1,200 @@
+using System.Text;
+
+namespace Nickelony.Toolkit.TextDiff;
+
+/// <summary>The difference between two texts: the hunks, the moved blocks and the tools to stage, revert and navigate them.</summary>
+/// <remarks>
+/// <para>
+/// The result holds the lines of both texts, so an offset it reports is an offset into the concatenation of the lines that were compared.
+/// For the string overload of <see cref="LineDiffer"/> that is the text itself.
+/// </para>
+/// <para>
+/// A hunk edit is valid for the texts that were compared. After an edit applies, compare the new texts, because the offsets and line numbers
+/// of every later hunk have moved.
+/// </para>
+/// </remarks>
+public sealed class DiffResult
+{
+	private readonly string[] _originalLines;
+	private readonly int[] _originalLineStarts;
+	private readonly string[] _modifiedLines;
+	private readonly int[] _modifiedLineStarts;
+
+	internal DiffResult(
+		string[] originalLines,
+		int[] originalLineStarts,
+		string[] modifiedLines,
+		int[] modifiedLineStarts,
+		IReadOnlyList<DiffHunk> hunks,
+		IReadOnlyList<MovedBlock> movedBlocks,
+		bool hitTimeout
+	)
+	{
+		_originalLines = originalLines;
+		_originalLineStarts = originalLineStarts;
+		_modifiedLines = modifiedLines;
+		_modifiedLineStarts = modifiedLineStarts;
+
+		Hunks = hunks;
+		MovedBlocks = movedBlocks;
+		HitTimeout = hitTimeout;
+	}
+
+	/// <summary>The runs of changed lines, in text order.</summary>
+	public IReadOnlyList<DiffHunk> Hunks { get; }
+
+	/// <summary>The blocks of lines that moved, in modified-text order; empty unless the options asked for them.</summary>
+	public IReadOnlyList<MovedBlock> MovedBlocks { get; }
+
+	/// <summary>
+	/// Whether a search stopped at the time budget. The hunks are still correct, but a hunk may cover lines or words that did not change.
+	/// </summary>
+	public bool HitTimeout { get; }
+
+	/// <summary>
+	/// Whether the texts differ by at least one hunk. A comparison mode that ignores whitespace may report no hunk for two different texts.
+	/// </summary>
+	public bool HasChanges => Hunks.Count > 0;
+
+	/// <summary>The number of lines of the original text.</summary>
+	public int OriginalLineCount => _originalLines.Length;
+
+	/// <summary>The number of lines of the modified text.</summary>
+	public int ModifiedLineCount => _modifiedLines.Length;
+
+	/// <summary>Returns the offsets of the lines of the original text.</summary>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lines"/> reaches past the original text.</exception>
+	public CharacterSpan GetOriginalSpan(LineSpan lines) => GetSpan(_originalLineStarts, lines);
+
+	/// <summary>Returns the offsets of the lines of the modified text.</summary>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lines"/> reaches past the modified text.</exception>
+	public CharacterSpan GetModifiedSpan(LineSpan lines) => GetSpan(_modifiedLineStarts, lines);
+
+	/// <summary>Returns the edit of the modified text that gives the lines of <paramref name="hunk"/> their original text back.</summary>
+	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The lines of <paramref name="hunk"/> do not belong to these texts.</exception>
+	public DiffEdit GetRevertEdit(DiffHunk hunk)
+	{
+		ArgumentNullException.ThrowIfNull(hunk);
+
+		CharacterSpan target = GetModifiedSpan(hunk.Modified);
+		_ = GetOriginalSpan(hunk.Original);
+
+		return new DiffEdit(target.Start, target.Length, Join(_originalLines, hunk.Original));
+	}
+
+	/// <summary>
+	/// Returns the edit of the original text that accepts the lines of <paramref name="hunk"/>, so the two texts agree on the hunk.
+	/// </summary>
+	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The lines of <paramref name="hunk"/> do not belong to these texts.</exception>
+	public DiffEdit GetStageEdit(DiffHunk hunk)
+	{
+		ArgumentNullException.ThrowIfNull(hunk);
+
+		CharacterSpan target = GetOriginalSpan(hunk.Original);
+		_ = GetModifiedSpan(hunk.Modified);
+
+		return new DiffEdit(target.Start, target.Length, Join(_modifiedLines, hunk.Modified));
+	}
+
+	/// <summary>Returns the index of the first hunk that starts after <paramref name="modifiedLine"/>, or -1 when none does.</summary>
+	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
+	public int FindNextHunkIndex(int modifiedLine)
+	{
+		for (int index = 0; index < Hunks.Count; index++)
+		{
+			if (Hunks[index].Modified.Start > modifiedLine)
+				return index;
+		}
+
+		return -1;
+	}
+
+	/// <summary>Returns the index of the last hunk that starts before <paramref name="modifiedLine"/>, or -1 when none does.</summary>
+	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
+	public int FindPreviousHunkIndex(int modifiedLine)
+	{
+		for (int index = Hunks.Count - 1; index >= 0; index--)
+		{
+			if (Hunks[index].Modified.Start < modifiedLine)
+				return index;
+		}
+
+		return -1;
+	}
+
+	/// <summary>Returns the index of the hunk that covers <paramref name="modifiedLine"/>, or -1 when the line is unchanged.</summary>
+	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
+	/// <remarks>
+	/// A deletion covers the modified line it precedes, because it has no line of its own.
+	/// </remarks>
+	public int FindHunkIndexAtModifiedLine(int modifiedLine)
+	{
+		for (int index = 0; index < Hunks.Count; index++)
+		{
+			LineSpan lines = Hunks[index].Modified;
+
+			if (modifiedLine < lines.Start)
+				return -1;
+
+			if (modifiedLine < lines.End || (lines.IsEmpty && modifiedLine == lines.Start))
+				return index;
+		}
+
+		return -1;
+	}
+
+	/// <summary>Returns the line of the modified text that faces <paramref name="originalLine"/>, for scrolling two views together.</summary>
+	/// <param name="originalLine">The zero-based line of the original text.</param>
+	/// <remarks>
+	/// A line inside a hunk maps to the same offset into the replacing lines, held at their last line.
+	/// </remarks>
+	public int MapOriginalLineToModified(int originalLine) => MapLine(originalLine, static hunk => hunk.Original, static hunk => hunk.Modified);
+
+	/// <summary>Returns the line of the original text that faces <paramref name="modifiedLine"/>, for scrolling two views together.</summary>
+	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
+	/// <remarks>
+	/// A line inside a hunk maps to the same offset into the replaced lines, held at their last line.
+	/// </remarks>
+	public int MapModifiedLineToOriginal(int modifiedLine) => MapLine(modifiedLine, static hunk => hunk.Modified, static hunk => hunk.Original);
+
+	private int MapLine(int line, Func<DiffHunk, LineSpan> from, Func<DiffHunk, LineSpan> to)
+	{
+		int delta = 0;
+
+		foreach (DiffHunk hunk in Hunks)
+		{
+			LineSpan source = from(hunk);
+			LineSpan target = to(hunk);
+
+			if (line < source.Start)
+				break;
+
+			if (line < source.End)
+				return target.Start + Math.Min(line - source.Start, Math.Max(target.Count - 1, 0));
+
+			delta = target.End - source.End;
+		}
+
+		return Math.Max(line + delta, 0);
+	}
+
+	private static CharacterSpan GetSpan(int[] starts, LineSpan span)
+	{
+		if (span.Start < 0 || span.Count < 0 || span.End >= starts.Length)
+			throw new ArgumentOutOfRangeException(nameof(span), span, "The lines lie inside the compared text.");
+
+		return new CharacterSpan(starts[span.Start], starts[span.End] - starts[span.Start]);
+	}
+
+	private static string Join(string[] lines, LineSpan span)
+	{
+		var builder = new StringBuilder();
+
+		for (int index = span.Start; index < span.End; index++)
+			builder.Append(lines[index]);
+
+		return builder.ToString();
+	}
+}

@@ -1,9 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free text model for code editors: snapshots, ranges and positions, offset-based edit application, line diffing, identifier boundaries and diagnostic spans.</Description>
+		<Description>Dependency-free text model for code editors: snapshots, ranges and positions, offset-based edit application, identifier boundaries and diagnostic spans.</Description>
 		<PackageTags>text-editor;editor;text;edit;diff;identifier;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="Nickelony.CodeKit.Text.Tests" />

@@ -1,10 +1,13 @@
-using Nickelony.CodeKit.Text.Diffing;
+using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Computes minimal document changes: one range by common-prefix and common-suffix scans, or one range per changed run of lines.</summary>
 public static class TextIncrementalEditCalculator
 {
+	// The calculator maps whole lines, so it asks for no words inside them and no moved blocks.
+	private static readonly DiffOptions s_lineOnlyOptions = new() { ComputeInlineChanges = false };
+
 	/// <summary>
 	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares; a text whose changed lines exceed it gets
 	/// the single range of <see cref="Compute"/> instead.
@@ -61,30 +64,30 @@ public static class TextIncrementalEditCalculator
 			return edits;
 		}
 
-		IReadOnlyList<LineDiffHunk> hunks = LineDiffer.GetHunks(oldLines.Contents, newLines.Contents);
+		IReadOnlyList<DiffHunk> hunks = LineDiffer.Compare(oldLines.Contents, newLines.Contents, s_lineOnlyOptions).Hunks;
 
 		int oldIndex = 0;
 		int newIndex = 0;
 
-		foreach (LineDiffHunk hunk in hunks)
+		foreach (DiffHunk hunk in hunks)
 		{
-			while (oldIndex < hunk.BaselineStart)
+			while (oldIndex < hunk.Original.Start)
 				AddTerminatorEdit(edits, regionStart, oldRegion, oldLines, oldIndex: oldIndex++, newRegion, newLines, newIndex: newIndex++);
 
-			if (hunk.BaselineCount == hunk.CurrentCount)
+			if (hunk.Original.Count == hunk.Modified.Count)
 			{
-				for (int offset = 0; offset < hunk.BaselineCount; offset++)
+				for (int offset = 0; offset < hunk.Original.Count; offset++)
 				{
 					AddRunEdit(
 						edits,
 						regionStart,
 						oldRegion,
 						oldLines,
-						oldFirst: hunk.BaselineStart + offset,
+						oldFirst: hunk.Original.Start + offset,
 						oldCount: 1,
 						newRegion,
 						newLines,
-						newFirst: hunk.CurrentStart + offset,
+						newFirst: hunk.Modified.Start + offset,
 						newCount: 1
 					);
 				}
@@ -96,17 +99,17 @@ public static class TextIncrementalEditCalculator
 					regionStart,
 					oldRegion,
 					oldLines,
-					oldFirst: hunk.BaselineStart,
-					oldCount: hunk.BaselineCount,
+					oldFirst: hunk.Original.Start,
+					oldCount: hunk.Original.Count,
 					newRegion,
 					newLines,
-					newFirst: hunk.CurrentStart,
-					newCount: hunk.CurrentCount
+					newFirst: hunk.Modified.Start,
+					newCount: hunk.Modified.Count
 				);
 			}
 
-			oldIndex = hunk.BaselineStart + hunk.BaselineCount;
-			newIndex = hunk.CurrentStart + hunk.CurrentCount;
+			oldIndex = hunk.Original.End;
+			newIndex = hunk.Modified.End;
 		}
 
 		while (oldIndex < oldLines.Count)

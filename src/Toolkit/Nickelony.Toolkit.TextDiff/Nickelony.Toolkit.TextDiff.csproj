@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Dependency-free text diff and merge for any application: a line diff that stays linear in space and stops at a time budget, an intra-line word or character diff, moved-block detection, whitespace-ignoring modes, hunks a host can stage or revert one by one, and a three-way merge with conflict regions and a resolution model.</Description>
+		<PackageTags>diff;merge;three-way-merge;text-diff;myers;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.TextDiff.Tests" />
+	</ItemGroup>
+</Project>

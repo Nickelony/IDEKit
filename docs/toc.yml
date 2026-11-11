@@ -38,6 +38,8 @@
       href: QuickPickGuide.md
     - name: Fuzzy matching
       href: FuzzyMatchingGuide.md
+    - name: Text diff and merge
+      href: TextDiffGuide.md
     - name: Message box
       href: MessageBoxGuide.md
     - name: Spaced panels

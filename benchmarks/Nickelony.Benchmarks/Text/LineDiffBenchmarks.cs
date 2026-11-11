@@ -1,5 +1,5 @@
 using BenchmarkDotNet.Attributes;
-using Nickelony.CodeKit.Text.Diffing;
+using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.Benchmarks;
 
@@ -7,6 +7,8 @@ namespace Nickelony.Benchmarks;
 [MemoryDiagnoser]
 public class LineDiffBenchmarks
 {
+	private static readonly DiffOptions s_lineOnly = new() { ComputeInlineChanges = false };
+
 	private string[] _baseline = [];
 	private string[] _oneLineEdited = [];
 	private string[] _everyLineEdited = [];
@@ -23,14 +25,11 @@ public class LineDiffBenchmarks
 	}
 
 	[Benchmark]
-	public int ChangedLineNumbersForOneEditedLine() => LineDiffer.GetChangedLineNumbers(_baseline, _oneLineEdited).ChangedLineNumbers.Count;
+	public int HunksForOneEditedLine() => LineDiffer.Compare(_baseline, _oneLineEdited, s_lineOnly).Hunks.Count;
 
 	[Benchmark]
-	public int HunksForOneEditedLine() => LineDiffer.GetHunks(_baseline, _oneLineEdited).Count;
+	public int HunksForEveryLineEdited() => LineDiffer.Compare(_baseline, _everyLineEdited, s_lineOnly).Hunks.Count;
 
 	[Benchmark]
-	public int ChangedLineNumbersForEveryLineEdited() => LineDiffer.GetChangedLineNumbers(_baseline, _everyLineEdited).ChangedLineNumbers.Count;
-
-	[Benchmark]
-	public int HunksForEveryLineEdited() => LineDiffer.GetHunks(_baseline, _everyLineEdited).Count;
+	public int InlineChangesForOneEditedLine() => LineDiffer.Compare(_baseline, _oneLineEdited).Hunks.Sum(hunk => hunk.InlineChanges.Count);
 }

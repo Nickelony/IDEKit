@@ -187,7 +187,6 @@ public sealed class VocabularyGuardTests
 				"Definition",
 				"Detection",
 				"Diagnostics",
-				"Diff",
 				"Document",
 				"Edits",
 				"Element",

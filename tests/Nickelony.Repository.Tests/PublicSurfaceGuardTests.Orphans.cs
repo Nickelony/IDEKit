@@ -574,8 +574,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"adopter: tomb-gate4 TextEditorWorkspaceView implements it so a prepared batch can detect a stale document."
 		),
 
-		("CodeKit.Text: LineDiff", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline (TextGuide)."),
-
 		(
 			"CodeKit.Text: TextEditPreparationIssueKind",
 			"scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit (TextGuide)."
@@ -590,6 +588,19 @@ public sealed partial class PublicSurfaceGuardTests
 			"CodeKit.Editor: WhitespaceOperations",
 			"scenario: A host that converts the indentation of a text no editor shows, or expands every tab of it, calls it (EditorGuide)."
 		),
+
+		("Toolkit.TextDiff: CharacterSpan", "scenario: InlineChange returns it to a host that highlights the changed words of a hunk (TextDiffGuide)."),
+		("Toolkit.TextDiff: DiffEdit", "scenario: DiffResult.GetRevertEdit returns it to a host that undoes one change of a diff (TextDiffGuide)."),
+		("Toolkit.TextDiff: DiffResult", "scenario: LineDiffer.Compare returns it to a host that shows or applies a diff (TextDiffGuide)."),
+		("Toolkit.TextDiff: InlineChange", "scenario: A DiffHunk lists it for a host that highlights the changed words inside a changed line (TextDiffGuide)."),
+		("Toolkit.TextDiff: InlineDiffMode", "scenario: A host that wants a diff by character sets it on DiffOptions (TextDiffGuide)."),
+		("Toolkit.TextDiff: LineComparisonMode", "scenario: A host that compares texts and ignores whitespace sets it on DiffOptions (TextDiffGuide)."),
+		("Toolkit.TextDiff: LineSpan", "scenario: A DiffHunk reports its lines as it for a host that maps a change to the lines of a text (TextDiffGuide)."),
+		("Toolkit.TextDiff: MergeDecisionKind", "scenario: MergeDecision.Kind returns it to a host that shows which side a resolved conflict took (TextDiffGuide)."),
+		("Toolkit.TextDiff: MergeResult", "scenario: ThreeWayMerger.Merge returns it to a host that merges two edits of one text (TextDiffGuide)."),
+		("Toolkit.TextDiff: MergeSegment", "scenario: MergeResult lists it for a host that shows the conflicts of a merge (TextDiffGuide)."),
+		("Toolkit.TextDiff: MergeSegmentKind", "scenario: A MergeSegment reports it to a host that tells a conflict from an automatic merge (TextDiffGuide)."),
+		("Toolkit.TextDiff: MovedBlock", "scenario: DiffResult lists it for a host that shows a block of lines that moved (TextDiffGuide)."),
 
 		(
 			"Toolkit.TextFiles: EditorConfigReader",

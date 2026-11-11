@@ -1226,15 +1226,6 @@ with a reason beyond placement, because the family rule already places these pac
 Done when the packages carry the new ids and the old ids are retired through the retirement route of the
 evolution policy.
 
-### V2-6 - A diff and merge package
-**P4 · design**
-
-`LineDiffer` is in `CodeKit.Text` and the three-way `LineMerger` is internal to `Documents.Views`. Making
-`LineMerger` public is additive; moving `LineDiffer` to a `Nickelony.Toolkit.TextDiff` leaf is not. Do it when
-a host outside CodeKit needs a line diff.
-
-Done when a Toolkit leaf holds both.
-
 ### V2-7 - A theme catalog without an editor
 **P4 · design**
 

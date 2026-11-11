@@ -5,6 +5,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
@@ -477,7 +478,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	}
 
 	// Moves the base of a view that holds pending edits onto a snapshot whose text another writer changed, merging the typed change into it by
-	// line hunks (LineMerger). A merge shows the merged text and, when asked, publishes it; a conflicting region keeps the typed text pending
+	// line hunks (ThreeWayMerger). A merge shows the merged text and, when asked, publishes it; a conflicting region keeps the typed text pending
 	// against the snapshot and opens a conflict. An open conflict keeps its base and follows the newer store text, which its resolution merges.
 	// Returns the exception of a replacement that threw, which keeps the base the view had, so the next move merges again.
 	private Exception? FollowAnotherWriter(DocumentSnapshot snapshot, bool publishes)
@@ -497,11 +498,13 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		{
 			Rebase(snapshot);
 		}
-		else if (LineMerger.TryMerge(baseText: SynchronizedText, viewText: typed, storeText: snapshot.Content, out string? merged))
+		else if (ThreeWayMerger.Merge(baseText: SynchronizedText, ourText: typed, theirText: snapshot.Content) is { HasConflicts: false } merge)
 		{
 			// The editor replaces only the lines the other writer changed, so the caret stays where the typing put it.
 			try
 			{
+				string merged = merge.GetText();
+
 				if (!string.Equals(merged, typed, StringComparison.Ordinal))
 					ShowText(merged);
 			}
@@ -534,7 +537,11 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			return;
 
 		string typed = ReadText();
-		string resolved = LineMerger.Resolve(baseText: conflictBaseText, viewText: typed, storeText: snapshot.Content, keepsViewSide);
+
+		string resolved = ThreeWayMerger
+			.Merge(baseText: conflictBaseText, ourText: typed, theirText: snapshot.Content)
+			.DecideAll(keepsViewSide ? MergeDecision.Ours : MergeDecision.Theirs)
+			.GetText();
 
 		if (!string.Equals(resolved, typed, StringComparison.Ordinal))
 			ShowText(resolved);

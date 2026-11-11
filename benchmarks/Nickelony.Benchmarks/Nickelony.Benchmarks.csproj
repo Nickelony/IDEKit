@@ -18,5 +18,6 @@
 		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
 	</ItemGroup>
 </Project>

@@ -6,7 +6,7 @@ Nickelony Toolkit is a set of .NET libraries in three families, and each family 
   the language-feature contracts and controllers, Markdown and TextMate support, the document store, and the WPF and
   Avalonia editor bindings.
   - `Nickelony.CodeKit.Text` holds the text model that the other packages build on: snapshots, ranges, positions,
-    the edit kernel and line diffing.
+    and the edit kernel.
 - `Nickelony.Lsp.*` speaks the Language Server Protocol. `Nickelony.Lsp.Protocol` holds the message types and the
   serializer options that read and write them, for a client or a server. The client, the provider framework and the
   ready language packages implement the language-feature contracts over a real language server.
@@ -48,6 +48,8 @@ command and a runnable example.
   [KeyBindings package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md).
 - To add a command palette, quick open or another quick pick, read the [quick pick guide](QuickPickGuide.md).
 - To rank a list of names by a typed query, read the [fuzzy matching guide](FuzzyMatchingGuide.md).
+- To compare two texts line by line and word by word, stage or revert one change, or merge two edits of one base text,
+  read the [text diff guide](TextDiffGuide.md).
 - To ask one question with a message box in WPF or Avalonia, with the same answers in both, read the
   [message box guide](MessageBoxGuide.md).
 - To space the rows, columns and children of a WPF layout the way Avalonia 12 does, read the

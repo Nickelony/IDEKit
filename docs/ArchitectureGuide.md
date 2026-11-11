@@ -76,7 +76,7 @@ language-feature contracts:
  references Text, Toolkit leaves)      file watching, key bindings, and the leaves they share
                  |
                  v
- CodeKit.Text (the text model, references nothing)
+ CodeKit.Text (the text model, references only the TextDiff leaf)
 ```
 
 `CodeKit.Editor` is engine-free, so the theme catalog (`ThemeCatalog<TTheme>`, in `Nickelony.CodeKit.Editor.Themes`)
@@ -123,9 +123,10 @@ a higher one does:
   `WorkspaceEdit` to the tracked documents and `DocumentSynchronizer` mirrors the documents that have a
   view to an `IDocumentSynchronizationTarget`, such as a language server.
 
-`Nickelony.CodeKit.Text` references nothing and holds the text model that every package reads: snapshots, ranges,
-positions, line maps, the edit kernel, identifier boundaries, line diffs, diagnostic spans and the numeric
-argument checks. The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the inventory.
+`Nickelony.CodeKit.Text` references only `Nickelony.Toolkit.TextDiff` and holds the text model that every package
+reads: snapshots, ranges, positions, line maps, the edit kernel, identifier boundaries, diagnostic spans and the
+numeric argument checks. The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the
+inventory.
 
 `Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit` leaves that its bookmark stores build on: the
 atomic write of a file, the local-path rules and the [workspace state](WorkspaceStateGuide.md). Its types group by their
@@ -327,6 +328,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   no code editor takes the package alone.
 - The document store reads and writes through `TextFiles` and adds the line terminator style to its own
   `TextFileFormat`.
+- The line diff, the intra-line word diff, the hunks a host stages or reverts, and the three-way merge with its conflict
+  decisions are in `Nickelony.Toolkit.TextDiff`. They name no editor, so an application that compares two files, reviews
+  a change or merges a settings file takes the package alone, and the text model, the document views and the editor
+  bindings build on the one search. The [text diff guide](TextDiffGuide.md) owns the rules.
 - The state of a workspace, which is the place of its state files, the key of each document in them and the whole-file
   read and write of a named file, is in `Nickelony.Toolkit.WorkspaceState`. A host with no code editor takes it alone
   to keep its tabs or its layout.

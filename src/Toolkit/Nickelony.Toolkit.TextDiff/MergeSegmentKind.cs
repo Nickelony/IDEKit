@@ -1,0 +1,20 @@
+namespace Nickelony.Toolkit.TextDiff;
+
+/// <summary>Classifies a run of a three-way merge by which side changed it relative to the base.</summary>
+public enum MergeSegmentKind
+{
+	/// <summary>Neither side changed the lines.</summary>
+	Unchanged = 0,
+
+	/// <summary>Only our side changed the lines.</summary>
+	ChangedByOurs = 1,
+
+	/// <summary>Only their side changed the lines.</summary>
+	ChangedByTheirs = 2,
+
+	/// <summary>Both sides changed the lines to the same text.</summary>
+	ChangedByBoth = 3,
+
+	/// <summary>Both sides changed the lines, to different text.</summary>
+	Conflict = 4,
+}

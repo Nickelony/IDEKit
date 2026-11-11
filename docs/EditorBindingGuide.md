@@ -98,14 +98,13 @@ The neutral packages are the reusable half of every feature, consumed as-is by a
 
 ### `Nickelony.CodeKit.Text` (dependency-free)
 
-The dependency-free leaf: the neutral text model and edit kernel, and the identifier, diff and diagnostic
+The neutral text model and edit kernel, and the identifier and diagnostic
 primitives over them. The package README and `PublicAPI.*.txt` list the full surface; one exemplar per slice:
 
 - **Text model** (`CodeKit.Text`): the snapshot, line and range primitives - `ITextSnapshot`.
 - **Edit kernel and boundary** (`CodeKit.Text.Editing`): `TextEditKernel`.
 - **Diagnostics vocabulary** (`CodeKit.Text.Diagnostics`): `DiagnosticSegment`.
 - **Identifiers** (`CodeKit.Text.Identifiers`): `IdentifierOperations`.
-- **Line diffing** (`CodeKit.Text.Diffing`): `LineDiffer`.
 
 ### `Nickelony.CodeKit.Editor` (Text only)
 
@@ -338,7 +337,7 @@ invalidate itself. The `LineStatusInvalidationGate` of `Editor` owns that subscr
 of a margin into one posted action, so a margin supplies only its connection check, its invalidate callback and
 its dispatcher post.
 
-`UnsavedChangesTracker` is the reference source for unsaved-change lines (built on `LineDiffer`); the
+`UnsavedChangesTracker` is the reference source for unsaved-change lines (built on `LineDiffer` of `Nickelony.Toolkit.TextDiff`); the
 bookmark family shows the same pattern with persistence through an `IBookmarkStore` of `Editor` (the host takes
 `BookmarkWorkspaceStore` or `BookmarkSidecarStore`).
 

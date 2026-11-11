@@ -1,0 +1,17 @@
+namespace Nickelony.Toolkit.TextDiff;
+
+/// <summary>Selects which lines a resolved conflict of a three-way merge takes.</summary>
+public enum MergeDecisionKind
+{
+	/// <summary>Our lines.</summary>
+	Ours = 0,
+
+	/// <summary>Their lines.</summary>
+	Theirs = 1,
+
+	/// <summary>Our lines, then their lines.</summary>
+	Both = 2,
+
+	/// <summary>The lines that the user wrote in place of both sides.</summary>
+	Edited = 3,
+}

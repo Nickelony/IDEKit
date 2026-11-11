@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Text.Diffing;
+using Nickelony.Toolkit.TextDiff;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
@@ -33,6 +33,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 /// </remarks>
 public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificationSource, IDisposable
 {
+	// The markers need whole lines only. The search runs on the thread that reads the marks, so a pathological document gets the coarser
+	// diff of an expired budget and not a stalled editor.
+	private static readonly DiffOptions s_lineOnlyOptions = new() { ComputeInlineChanges = false, MaxComputationTime = TimeSpan.FromMilliseconds(500) };
+
 	private ISavedTextSource? _savedTextSource;
 
 	private readonly Func<TextDocument?> _documentProvider;
@@ -211,14 +215,15 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		List<string> documentLines = EnsureDocumentLines(document);
 		var changedLineNumbers = new List<int>();
 
-		// The diff covers the whole document on purpose: its line alignment is what the differential tests pin.
-		foreach (int lineNumber in LineDiffer.GetChangedLineNumbers(_baselineLines, documentLines).ChangedLineNumbers)
+		// The diff covers the whole document on purpose: its line alignment is what the differential tests pin. A deletion marks no line.
+		foreach (DiffHunk hunk in LineDiffer.Compare(_baselineLines, documentLines, s_lineOnlyOptions).Hunks)
 		{
-			if (lineNumber >= 1 && lineNumber <= document.LineCount)
-				changedLineNumbers.Add(lineNumber);
+			for (int index = hunk.Modified.Start; index < hunk.Modified.End; index++)
+			{
+				if (index < document.LineCount)
+					changedLineNumbers.Add(index + 1);
+			}
 		}
-
-		changedLineNumbers.Sort();
 
 		return changedLineNumbers.AsReadOnly();
 	}

@@ -15,25 +15,6 @@ Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Hint = 4 -> Nickelony.Code
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Information = 3 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.None = 0 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Warning = 2 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
-Nickelony.CodeKit.Text.Diffing.LineDiff
-Nickelony.CodeKit.Text.Diffing.LineDiff.<Clone>$() -> Nickelony.CodeKit.Text.Diffing.LineDiff!
-Nickelony.CodeKit.Text.Diffing.LineDiff.ChangedLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>!
-Nickelony.CodeKit.Text.Diffing.LineDiff.Equals(Nickelony.CodeKit.Text.Diffing.LineDiff? other) -> bool
-Nickelony.CodeKit.Text.Diffing.LineDiff.IsApproximate.get -> bool
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineCount.get -> int
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineCount.init -> void
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineStart.get -> int
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineStart.init -> void
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentCount.get -> int
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentCount.init -> void
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentStart.get -> int
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentStart.init -> void
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.Deconstruct(out int BaselineStart, out int BaselineCount, out int CurrentStart, out int CurrentCount) -> void
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.Equals(Nickelony.CodeKit.Text.Diffing.LineDiffHunk other) -> bool
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.LineDiffHunk() -> void
-Nickelony.CodeKit.Text.Diffing.LineDiffHunk.LineDiffHunk(int BaselineStart, int BaselineCount, int CurrentStart, int CurrentCount) -> void
-Nickelony.CodeKit.Text.Diffing.LineDiffer
 Nickelony.CodeKit.Text.Editing.ChangeTracker
 Nickelony.CodeKit.Text.Editing.ChangeTracker.ChangeTracker() -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Discard(long version) -> void
@@ -236,10 +217,6 @@ Nickelony.CodeKit.Text.Validation.NumericValidation
 Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer
 Nickelony.CodeKit.Text.WhitespaceScan
 override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.GetHashCode() -> int
-override Nickelony.CodeKit.Text.Diffing.LineDiff.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Text.Diffing.LineDiff.GetHashCode() -> int
-override Nickelony.CodeKit.Text.Diffing.LineDiff.ToString() -> string!
-override Nickelony.CodeKit.Text.Diffing.LineDiffHunk.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.EditorSelection.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.TextEditOperation.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Text.Editing.TextEditOperation.GetHashCode() -> int
@@ -256,13 +233,6 @@ override Nickelony.CodeKit.Text.TextRange.ToString() -> string!
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver.TryResolveOffsets(Nickelony.CodeKit.Text.TextLineMap! lineMap, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! wordCharacters, out Nickelony.CodeKit.Text.TextRange resolvedRange) -> bool
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.operator !=(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment right) -> bool
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.operator ==(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment right) -> bool
-static Nickelony.CodeKit.Text.Diffing.LineDiff.Create(System.Collections.Generic.IReadOnlySet<int>! changedLineNumbers, bool isApproximate) -> Nickelony.CodeKit.Text.Diffing.LineDiff!
-static Nickelony.CodeKit.Text.Diffing.LineDiff.operator !=(Nickelony.CodeKit.Text.Diffing.LineDiff? left, Nickelony.CodeKit.Text.Diffing.LineDiff? right) -> bool
-static Nickelony.CodeKit.Text.Diffing.LineDiff.operator ==(Nickelony.CodeKit.Text.Diffing.LineDiff? left, Nickelony.CodeKit.Text.Diffing.LineDiff? right) -> bool
-static Nickelony.CodeKit.Text.Diffing.LineDiffHunk.operator !=(Nickelony.CodeKit.Text.Diffing.LineDiffHunk left, Nickelony.CodeKit.Text.Diffing.LineDiffHunk right) -> bool
-static Nickelony.CodeKit.Text.Diffing.LineDiffHunk.operator ==(Nickelony.CodeKit.Text.Diffing.LineDiffHunk left, Nickelony.CodeKit.Text.Diffing.LineDiffHunk right) -> bool
-static Nickelony.CodeKit.Text.Diffing.LineDiffer.GetChangedLineNumbers(System.Collections.Generic.IReadOnlyList<string!>! baseline, System.Collections.Generic.IReadOnlyList<string!>! current) -> Nickelony.CodeKit.Text.Diffing.LineDiff!
-static Nickelony.CodeKit.Text.Diffing.LineDiffer.GetHunks(System.Collections.Generic.IReadOnlyList<string!>! baseline, System.Collections.Generic.IReadOnlyList<string!>! current) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diffing.LineDiffHunk>!
 static Nickelony.CodeKit.Text.Editing.EditorSelection.operator !=(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
 static Nickelony.CodeKit.Text.Editing.EditorSelection.operator ==(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
 static Nickelony.CodeKit.Text.Editing.EditorSelectionMapper.Map(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.Editing.EditorSelection before, int caretLineNumber, Nickelony.CodeKit.Text.ITextSnapshot! editedText) -> Nickelony.CodeKit.Text.Editing.EditorSelection
@@ -330,8 +300,6 @@ static Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer.Normalize(string
 static Nickelony.CodeKit.Text.WhitespaceScan.IsSpaceOrTab(char character) -> bool
 ~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.ToString() -> string
-~override Nickelony.CodeKit.Text.Diffing.LineDiffHunk.Equals(object obj) -> bool
-~override Nickelony.CodeKit.Text.Diffing.LineDiffHunk.ToString() -> string
 ~override Nickelony.CodeKit.Text.Editing.EditorSelection.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Text.Editing.EditorSelection.ToString() -> string
 ~override Nickelony.CodeKit.Text.Editing.TextEditRequest.Equals(object obj) -> bool

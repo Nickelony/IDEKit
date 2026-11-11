@@ -24,7 +24,7 @@ public sealed class ProjectReferenceGuardTests
 	// so a new reference is a decision made here.
 	private static readonly (string Library, string[] MayReference)[] s_allowedReferences =
 	[
-		("CodeKit.Text", []),
+		("CodeKit.Text", ["Toolkit.TextDiff"]),
 		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.WorkspaceState"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.LocalPaths"]),
 
@@ -50,7 +50,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.Documents.Views",
-			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.TextDiff"]
 		),
 
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
@@ -68,7 +68,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
 		("Toolkit.FileSearch", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths"]),
+		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths", "Toolkit.TextDiff"]),
 
 		(
 			"CodeKit.LanguageFeatures.{Engine}",
@@ -109,6 +109,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.LocalPaths", []),
 		("Toolkit.AtomicFiles", []),
 		("Toolkit.TextFiles", []),
+		("Toolkit.TextDiff", []),
 		("Toolkit.WorkspaceState", ["Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),
 		("Lsp.Protocol", []),
 		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures"]),
