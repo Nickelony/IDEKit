@@ -8,22 +8,29 @@ public static class CompletionInsertionResolver
 {
 	/// <summary>Resolves the insertion of an item.</summary>
 	/// <param name="item">The item that is committed.</param>
+	/// <param name="snippetExpander">Expands the text of a snippet item, or <see langword="null"/> for <see cref="SnippetExpander.Default"/>.</param>
 	/// <returns>The text to insert, the caret offset inside it, and the tabstops of a snippet.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The expander returned an expansion without placeholders.</exception>
 	/// <remarks>
 	/// The edit payload supersedes the plain insertion text, as the LSP text-edit semantics require, so an item that carries one inserts
 	/// its replacement text. A snippet is expanded and the caret lands after the text of its final tabstop when it has one. An item that inserts
-	/// plain text has no <see cref="CompletionInsertion.Placeholders"/>.
+	/// plain text has no <see cref="CompletionInsertion.Placeholders"/>, and the expander is not consulted.
 	/// </remarks>
-	public static CompletionInsertion Resolve(CompletionItem item)
+	public static CompletionInsertion Resolve(CompletionItem item, ISnippetExpander? snippetExpander = null)
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
 		string text = item.TextEdit?.NewText ?? item.InsertText;
 
-		return item.InsertTextFormat == CompletionInsertTextFormat.Snippet
-			? Resolve(SnippetExpander.Expand(text))
-			: new CompletionInsertion(text, CaretOffset: null);
+		if (item.InsertTextFormat != CompletionInsertTextFormat.Snippet)
+			return new CompletionInsertion(text, CaretOffset: null);
+
+		SnippetExpansion expansion = (snippetExpander ?? SnippetExpander.Default).Expand(text);
+
+		return expansion.Placeholders is null
+			? throw new InvalidOperationException("The snippet expander returned an expansion without placeholders.")
+			: Resolve(expansion);
 	}
 
 	/// <summary>Resolves the insertion of an expanded snippet.</summary>

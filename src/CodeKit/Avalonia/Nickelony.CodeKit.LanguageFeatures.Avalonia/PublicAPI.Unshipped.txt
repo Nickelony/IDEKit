@@ -67,6 +67,8 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHook
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks.CompletionItemAdapterHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks.ImageFor.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!, Avalonia.Media.IImage?>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks.ImageFor.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks.SnippetExpander.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.ISnippetExpander?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks.SnippetExpander.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.AcceptOnCommitCharacters.get -> bool

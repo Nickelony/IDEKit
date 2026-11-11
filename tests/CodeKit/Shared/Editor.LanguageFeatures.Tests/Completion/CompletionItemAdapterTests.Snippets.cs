@@ -4,6 +4,7 @@ using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -13,6 +14,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
 
@@ -323,6 +325,39 @@ public sealed partial class CompletionItemAdapterTests
 
 		// The tabstop was only `name`, so typing replaced it and nothing else.
 		Assert.AreEqual("local abc = 1", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_SnippetExpanderHook_InsertsWhatTheHostExpanderReturns()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("re");
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("rep") { InsertText = "rep<name>", InsertTextFormat = CompletionInsertTextFormat.Snippet },
+			new CompletionItemAdapterHooks { SnippetExpander = new AngleBracketExpander() }
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		// The host dialect writes a placeholder as <name>, and the LSP dialect would have left the text as it is.
+		Assert.AreEqual("repname", editor.Text);
+		Assert.AreEqual("name", editor.SelectedText);
+	}
+
+	private sealed class AngleBracketExpander : ISnippetExpander
+	{
+		public SnippetExpansion Expand(string snippet)
+		{
+			int open = snippet.IndexOf('<');
+			int close = snippet.IndexOf('>');
+
+			string name = snippet[(open + 1)..close];
+
+			return new SnippetExpansion(
+				snippet[..open] + name + snippet[(close + 1)..],
+				[new SnippetPlaceholder(Index: 1, new TextRange(open, name.Length), Choices: null)]
+			);
+		}
 	}
 
 	private static void CommitSnippet(TextEditor editor, string snippetText, TextSegment segment)

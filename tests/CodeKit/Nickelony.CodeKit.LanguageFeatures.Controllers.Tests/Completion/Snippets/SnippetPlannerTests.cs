@@ -67,20 +67,21 @@ public sealed class SnippetPlannerTests
 		Assert.AreEqual("R1[a] T[b] C T[c]", Describe("${1:a}${0:b}${0:c}"));
 
 	[TestMethod]
-	public void Plan_OnlyAFinalTabstop_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand("f($0)")));
+	public void Plan_OnlyAFinalTabstop_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Default.Expand("f($0)")));
 
 	[TestMethod]
-	public void Plan_NoPlaceholders_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand("print")));
+	public void Plan_NoPlaceholders_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Default.Expand("print")));
 
 	[TestMethod]
-	public void Plan_NestedPlaceholders_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand("${1:foo ${2:bar}}")));
+	public void Plan_NestedPlaceholders_PlansNothing() => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Default.Expand("${1:foo ${2:bar}}")));
 
 	[TestMethod]
 	[DataRow("${1:name}${2:args}")]
 	[DataRow("f($1$2)")]
 	[DataRow("${1:a}$2")]
 	[DataRow("${1:a}$0${2:b}")]
-	public void Plan_TouchingTabstops_PlansNothing(string snippetText) => Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Expand(snippetText)));
+	public void Plan_TouchingTabstops_PlansNothing(string snippetText) =>
+		Assert.IsNull(SnippetPlanner.Plan(SnippetExpander.Default.Expand(snippetText)));
 
 	[TestMethod]
 	public void Plan_DefaultExpansion_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SnippetPlanner.Plan(default));
@@ -88,7 +89,7 @@ public sealed class SnippetPlannerTests
 	private static string Describe(string snippetText)
 	{
 		SnippetPlan plan =
-			SnippetPlanner.Plan(SnippetExpander.Expand(snippetText)) ?? throw new AssertFailedException("The snippet has navigable tabstops.");
+			SnippetPlanner.Plan(SnippetExpander.Default.Expand(snippetText)) ?? throw new AssertFailedException("The snippet has navigable tabstops.");
 
 		return string.Join(
 			" ",

@@ -302,11 +302,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host reads it from the controller to learn whether a popup is showing (EditorBindingGuide)."
 		),
 
-		(
-			"CodeKit.LanguageFeatures.Controllers: SnippetExpander",
-			"scenario: A host that commits its own completion data instead of the default adapter expands a snippet with it (LanguageFeaturesGuide)."
-		),
-
 		("Toolkit.Subprocess: IProcessHandle", "adopter: tomb-gate4 tests return it from their fake process launcher."),
 
 		(

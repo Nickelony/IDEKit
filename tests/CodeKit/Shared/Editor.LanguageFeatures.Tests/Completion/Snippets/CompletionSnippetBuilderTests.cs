@@ -107,7 +107,7 @@ public sealed class CompletionSnippetBuilderTests
 		Assert.IsNull(Build(snippetText, indentationString: "\t"));
 
 	private static Snippet? Build(string snippetText, string indentationString = Spaces) =>
-		CompletionSnippetBuilder.Build(SnippetExpander.Expand(snippetText), indentationString);
+		CompletionSnippetBuilder.Build(SnippetExpander.Default.Expand(snippetText), indentationString);
 
 	private static string Describe(string snippetText, string indentationString = Spaces)
 	{

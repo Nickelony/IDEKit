@@ -9,10 +9,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// keeps its literal text and no input is ever dropped or truncated. Any escape character other than the supported ones keeps its backslash,
 /// because the expander is a tolerant consumer of real-world snippet text rather than a validating parser. Expansion never throws for text input.
 /// </remarks>
-public static class SnippetExpander
+public sealed class SnippetExpander : ISnippetExpander
 {
 	/// <summary>The maximum nesting depth of default-text placeholders the expander resolves; a deeper one stays literal.</summary>
 	private const int MaxNestingDepth = 32;
+
+	private SnippetExpander() { }
+
+	/// <summary>The expander of the LSP snippet dialect, which the commit path uses unless a host supplies another.</summary>
+	public static SnippetExpander Default { get; } = new();
 
 	/// <summary>Expands <paramref name="snippet"/> into its visible text and placeholder model.</summary>
 	/// <param name="snippet">The snippet text to expand.</param>
@@ -20,7 +25,7 @@ public static class SnippetExpander
 	/// The expanded text together with the placeholders; plain text without <c>$</c> or <c>\</c> is returned unchanged with no placeholders.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snippet"/> is <see langword="null"/>.</exception>
-	public static SnippetExpansion Expand(string snippet)
+	public SnippetExpansion Expand(string snippet)
 	{
 		ArgumentNullException.ThrowIfNull(snippet);
 

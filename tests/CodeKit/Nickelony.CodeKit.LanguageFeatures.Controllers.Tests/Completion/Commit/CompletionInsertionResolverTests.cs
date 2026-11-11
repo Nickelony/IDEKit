@@ -76,7 +76,7 @@ public sealed class CompletionInsertionResolverTests
 	[TestMethod]
 	public void Resolve_Expansion_PlacesTheCaretAfterTheFinalTabstopText()
 	{
-		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(SnippetExpander.Expand("call(${1:a})${0:tail}"));
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(SnippetExpander.Default.Expand("call(${1:a})${0:tail}"));
 
 		Assert.AreEqual("call(a)tail", insertion.Text);
 		Assert.AreEqual("call(a)tail".Length, insertion.CaretOffset);
@@ -85,7 +85,7 @@ public sealed class CompletionInsertionResolverTests
 	[TestMethod]
 	public void Resolve_ExpansionWithoutAFinalTabstop_LeavesTheCaretAfterTheText()
 	{
-		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(SnippetExpander.Expand("call(${1:a})"));
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(SnippetExpander.Default.Expand("call(${1:a})"));
 
 		Assert.AreEqual("call(a)", insertion.Text);
 		Assert.IsNull(insertion.CaretOffset);
@@ -101,6 +101,68 @@ public sealed class CompletionInsertionResolverTests
 		Assert.IsNotNull(insertion.Placeholders);
 		Assert.AreSequenceEqual([1, 2, 0], [.. insertion.Placeholders.Select(placeholder => placeholder.Index)]);
 		Assert.AreEqual(new TextRange(5, 1), insertion.Placeholders[0].Range);
+	}
+
+	[TestMethod]
+	public void Resolve_SnippetItemWithACustomExpander_InsertsWhatTheExpanderReturns()
+	{
+		var item = new CompletionItem("call") { InsertText = "call(@arg@)", InsertTextFormat = CompletionInsertTextFormat.Snippet };
+
+		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item, new AtSignExpander());
+
+		Assert.AreEqual("call(arg)", insertion.Text);
+		Assert.IsNotNull(insertion.Placeholders);
+		Assert.AreEqual(new TextRange(5, 3), insertion.Placeholders.Single().Range);
+	}
+
+	[TestMethod]
+	public void Resolve_SnippetItemWithoutAnExpander_UsesTheLspDialect()
+	{
+		var item = new CompletionItem("call") { InsertText = "call(${1:arg})", InsertTextFormat = CompletionInsertTextFormat.Snippet };
+
+		Assert.AreEqual("call(arg)", CompletionInsertionResolver.Resolve(item).Text);
+		Assert.AreEqual("call(arg)", CompletionInsertionResolver.Resolve(item, SnippetExpander.Default).Text);
+	}
+
+	[TestMethod]
+	public void Resolve_PlainItem_NeverConsultsTheExpander()
+	{
+		var item = new CompletionItem("call") { InsertText = "call(@arg@)" };
+		Assert.AreEqual("call(@arg@)", CompletionInsertionResolver.Resolve(item, new ThrowingExpander()).Text);
+	}
+
+	[TestMethod]
+	public void Resolve_ExpanderReturnsADefaultExpansion_ThrowsInvalidOperationException()
+	{
+		var item = new CompletionItem("call") { InsertText = "x", InsertTextFormat = CompletionInsertTextFormat.Snippet };
+		Assert.ThrowsExactly<InvalidOperationException>(() => CompletionInsertionResolver.Resolve(item, new DefaultExpansionExpander()));
+	}
+
+	/// <summary>A dialect in which text between two at signs is a placeholder that shows its own name.</summary>
+	private sealed class AtSignExpander : ISnippetExpander
+	{
+		public SnippetExpansion Expand(string snippet)
+		{
+			int open = snippet.IndexOf('@');
+			int close = snippet.LastIndexOf('@');
+
+			string name = snippet[(open + 1)..close];
+
+			return new SnippetExpansion(
+				snippet[..open] + name + snippet[(close + 1)..],
+				[new SnippetPlaceholder(Index: 1, new TextRange(open, name.Length), Choices: null)]
+			);
+		}
+	}
+
+	private sealed class ThrowingExpander : ISnippetExpander
+	{
+		public SnippetExpansion Expand(string snippet) => throw new InvalidOperationException("The expander must not run.");
+	}
+
+	private sealed class DefaultExpansionExpander : ISnippetExpander
+	{
+		public SnippetExpansion Expand(string snippet) => default;
 	}
 
 	[TestMethod]
@@ -130,7 +192,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
 
 		Assert.AreEqual("call(a, b)", insertion.Text);
-		Assert.AreEqual(SnippetExpander.Expand(item.InsertText).Text, insertion.Text);
+		Assert.AreEqual(SnippetExpander.Default.Expand(item.InsertText).Text, insertion.Text);
 	}
 
 	[TestMethod]

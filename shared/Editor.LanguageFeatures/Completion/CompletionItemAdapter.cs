@@ -152,7 +152,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 			new CompletionCommitRequest(
 				textArea,
 				completionSegment,
-				Insertion: CompletionInsertionResolver.Resolve(Item),
+				Insertion: CompletionInsertionResolver.Resolve(Item, _hooks?.SnippetExpander),
 				AdditionalTextEdits: Item.AdditionalTextEdits,
 				PrimaryEdit: Item.TextEdit,
 				InsertTextMode: Item.InsertTextMode ?? CompletionInsertTextMode.AdjustIndentation,

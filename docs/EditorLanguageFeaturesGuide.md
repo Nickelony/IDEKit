@@ -148,7 +148,7 @@ insertion text, or the label when no insertion text is set. The edit's own range
 the current document, and the completion window's segment is the fallback for a missing or stale range.
 
 The label is the displayed content, the item's documentation text feeds the tooltip, and its priority feeds the
-editor's ranking. A snippet commit text is expanded with `SnippetExpander` before it is inserted, and the caret lands
+editor's ranking. A snippet commit text is expanded with `SnippetExpander.Default` before it is inserted, and the caret lands
 after the final tabstop's text when the snippet carries one.
 
 The adapter applies no protocol sort text and renders no detail layout, so a host that styles its items or maps more
@@ -186,6 +186,8 @@ var hooks = new CompletionPresenterHooks
 - The result of `AdjustInsertion` is applied with the additional edits in one undo unit, and a snippet stays
   navigable when the result keeps the text it received or carries `CompletionInsertion.Placeholders` remapped to
   its own text ([snippet commits](#snippet-commits)).
+- `SnippetExpander` takes an `ISnippetExpander` for a host whose snippet items use another placeholder syntax; the
+  adapter then inserts the text and walks the placeholders that expander returns, and the default is the LSP dialect.
 - The hooks reach only the default adapter, so a `CompletionItemFactory` that wraps its items in
   `CompletionItemAdapter` passes them to the adapter's constructor.
 

@@ -1,0 +1,15 @@
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
+
+/// <summary>Expands the snippet text of a completion item into its visible text and a placeholder model.</summary>
+/// <remarks>
+/// <see cref="SnippetExpander.Default"/> reads the LSP snippet dialect. A host whose items use another placeholder syntax implements the interface
+/// and passes it where a snippet is resolved, so the commit path inserts the text and walks the placeholders of that syntax.
+/// </remarks>
+public interface ISnippetExpander
+{
+	/// <summary>Expands <paramref name="snippet"/> into its visible text and placeholder model.</summary>
+	/// <param name="snippet">The snippet text to expand.</param>
+	/// <returns>The expanded text together with its placeholders; an implementation returns plain text unchanged with no placeholders.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="snippet"/> is <see langword="null"/>.</exception>
+	SnippetExpansion Expand(string snippet);
+}

@@ -19,7 +19,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_PlainText_ReturnsTheSameTextWithoutPlaceholders()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("print('hello')");
+		SnippetExpansion result = SnippetExpander.Default.Expand("print('hello')");
 
 		Assert.AreEqual("print('hello')", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -28,22 +28,22 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_EmptyOrWhitespaceInput_ReturnsItUnchanged()
 	{
-		SnippetExpansion emptyResult = SnippetExpander.Expand(string.Empty);
+		SnippetExpansion emptyResult = SnippetExpander.Default.Expand(string.Empty);
 
 		Assert.AreEqual(string.Empty, emptyResult.Text);
 		Assert.IsEmpty(emptyResult.Placeholders);
 
-		Assert.AreEqual("   ", SnippetExpander.Expand("   ").Text);
-		Assert.IsEmpty(SnippetExpander.Expand("   ").Placeholders);
+		Assert.AreEqual("   ", SnippetExpander.Default.Expand("   ").Text);
+		Assert.IsEmpty(SnippetExpander.Default.Expand("   ").Placeholders);
 	}
 
 	[TestMethod]
-	public void Expand_NullInput_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SnippetExpander.Expand(null!));
+	public void Expand_NullInput_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SnippetExpander.Default.Expand(null!));
 
 	[TestMethod]
 	public void Expand_BareTabstops_RemovesThemAndRecordsEmptyRanges()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("local $1 = $2");
+		SnippetExpansion result = SnippetExpander.Default.Expand("local $1 = $2");
 
 		Assert.AreEqual("local  = ", result.Text);
 
@@ -56,7 +56,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_BracedTabstop_RecordsAnEmptyRange()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("local ${1}value");
+		SnippetExpansion result = SnippetExpander.Default.Expand("local ${1}value");
 
 		Assert.AreEqual("local value", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(6, 0), null)], [.. result.Placeholders]);
@@ -65,7 +65,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_MultiDigitTabstop_ParsesTheWholeDigitRun()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("$10");
+		SnippetExpansion result = SnippetExpander.Default.Expand("$10");
 
 		Assert.AreEqual(string.Empty, result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(10, new TextRange(0, 0), null)], [.. result.Placeholders]);
@@ -74,7 +74,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_DefaultText_EmbedsTheDefaultAndCoversItWithTheRange()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("spawn(${1:name})");
+		SnippetExpansion result = SnippetExpander.Default.Expand("spawn(${1:name})");
 
 		Assert.AreEqual("spawn(name)", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(6, 4), null)], [.. result.Placeholders]);
@@ -83,7 +83,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_NestedPlaceholders_RecordsOuterAndInnerRanges()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:foo ${2:bar}}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:foo ${2:bar}}");
 
 		Assert.AreEqual("foo bar", result.Text);
 
@@ -96,7 +96,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoicePlaceholder_InsertsTheFirstChoiceAndReportsAllChoices()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|first,second|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|first,second|}");
 
 		Assert.AreEqual("first", result.Text);
 
@@ -110,7 +110,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoiceWithEscapedSeparator_KeepsTheEscapedCharacterInTheChoice()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|a\\,b,c|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a\\,b,c|}");
 
 		Assert.AreEqual("a,b", result.Text);
 
@@ -123,7 +123,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoiceWithEscapedPipe_KeepsThePipeInsideTheChoice()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|x\\|y,z|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|x\\|y,z|}");
 
 		Assert.AreEqual("x|y", result.Text);
 
@@ -135,7 +135,7 @@ public sealed class SnippetExpanderTests
 	public void Expand_ChoiceWithEmptyElement_StaysVerbatim()
 	{
 		// VS Code keeps a choice with an empty element as plain text; the whole construct stays literal.
-		SnippetExpansion result = SnippetExpander.Expand("${1||}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1||}");
 
 		Assert.AreEqual("${1||}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -144,7 +144,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoiceWithTrailingEmptyElement_StaysVerbatim()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|a,b,|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a,b,|}");
 
 		Assert.AreEqual("${1|a,b,|}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -154,7 +154,7 @@ public sealed class SnippetExpanderTests
 	public void Expand_ZeroIndexChoice_StaysVerbatim()
 	{
 		// VS Code ignores "${0|...|}" choices.
-		SnippetExpansion result = SnippetExpander.Expand("${0|foo,bar|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${0|foo,bar|}");
 
 		Assert.AreEqual("${0|foo,bar|}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -165,7 +165,7 @@ public sealed class SnippetExpanderTests
 	{
 		// A closed but unsupported braced body keeps its literal text while constructs inside it
 		// still resolve.
-		SnippetExpansion result = SnippetExpander.Expand("${x${1}}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${x${1}}");
 
 		Assert.AreEqual("${x}", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(3, 0), null)], [.. result.Placeholders]);
@@ -174,7 +174,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_UnsupportedBodyWithEscapedCloseBrace_ResolvesTheEscape()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${a\\}b}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${a\\}b}");
 
 		Assert.AreEqual("${a}b}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -183,7 +183,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoiceBodyEscapedCloseBrace_KeepsTheBraceInTheChoice()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|a\\}b,c|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a\\}b,c|}");
 
 		Assert.AreEqual("a}b", result.Text);
 		Assert.AreSequenceEqual(["a}b", "c"], [.. result.Placeholders.Single().Choices!]);
@@ -192,7 +192,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_EscapedDollarSign_KeepsTheLiteralDollar()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("cost: \\$5");
+		SnippetExpansion result = SnippetExpander.Default.Expand("cost: \\$5");
 
 		Assert.AreEqual("cost: $5", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -201,7 +201,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_TrailingLoneBackslash_StaysLiteral()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("tail\\");
+		SnippetExpansion result = SnippetExpander.Default.Expand("tail\\");
 
 		Assert.AreEqual("tail\\", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -210,7 +210,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_EscapedBackslashAtDefaultEnd_ResolvesInsideThePlaceholder()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:tail\\\\}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:tail\\\\}");
 
 		Assert.AreEqual("tail\\", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 5), null)], [.. result.Placeholders]);
@@ -219,7 +219,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoiceWithEscapedDollarSign_KeepsTheDollarInsideTheChoice()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|a\\$b,c|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a\\$b,c|}");
 
 		Assert.AreEqual("a$b", result.Text);
 		Assert.AreSequenceEqual(["a$b", "c"], [.. result.Placeholders.Single().Choices!]);
@@ -228,15 +228,15 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_EscapedClosingBraceAndBackslash_ResolvesTheEscapes()
 	{
-		Assert.AreEqual("}", SnippetExpander.Expand("\\}").Text);
-		Assert.AreEqual("a\\b", SnippetExpander.Expand("a\\\\b").Text);
-		Assert.AreEqual("it is \\$5", SnippetExpander.Expand("it is \\\\\\$5").Text);
+		Assert.AreEqual("}", SnippetExpander.Default.Expand("\\}").Text);
+		Assert.AreEqual("a\\b", SnippetExpander.Default.Expand("a\\\\b").Text);
+		Assert.AreEqual("it is \\$5", SnippetExpander.Default.Expand("it is \\\\\\$5").Text);
 	}
 
 	[TestMethod]
 	public void Expand_EscapedPlaceholderStart_StaysLiteral()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("\\${1:foo}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("\\${1:foo}");
 
 		Assert.AreEqual("${1:foo}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -245,7 +245,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_LiteralOpeningBraceInsideDefaultText_IsPreserved()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:use { here}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:use { here}");
 
 		Assert.AreEqual("use { here", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 10), null)], [.. result.Placeholders]);
@@ -254,7 +254,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_UnterminatedPlaceholder_StaysLiteral()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("a${1:b");
+		SnippetExpansion result = SnippetExpander.Default.Expand("a${1:b");
 
 		Assert.AreEqual("a${1:b", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -266,7 +266,7 @@ public sealed class SnippetExpanderTests
 		// The unterminated outer construct is literal while the scan later reaches the inner close
 		// brace; the nested construct does not become a placeholder either because its body is not
 		// supported.
-		SnippetExpansion result = SnippetExpander.Expand("${a${b}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${a${b}");
 
 		Assert.AreEqual("${a${b}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -277,12 +277,12 @@ public sealed class SnippetExpanderTests
 	{
 		// No close brace follows, so every braced construct stays literal while escapes and unbraced
 		// tabstops in the remainder still resolve.
-		SnippetExpansion escaped = SnippetExpander.Expand("${a\\$1");
+		SnippetExpansion escaped = SnippetExpander.Default.Expand("${a\\$1");
 
 		Assert.AreEqual("${a$1", escaped.Text);
 		Assert.IsEmpty(escaped.Placeholders);
 
-		SnippetExpansion tabstop = SnippetExpander.Expand("${a$1");
+		SnippetExpansion tabstop = SnippetExpander.Default.Expand("${a$1");
 
 		Assert.AreEqual("${a", tabstop.Text);
 
@@ -295,7 +295,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_UnknownPlaceholderName_StaysVerbatim()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("call(${name}, ${0:done})");
+		SnippetExpansion result = SnippetExpander.Default.Expand("call(${name}, ${0:done})");
 
 		Assert.AreEqual("call(${name}, done)", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(0, new TextRange(14, 4), null)], [.. result.Placeholders]);
@@ -304,13 +304,13 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_UnsupportedPlaceholderBody_StaysVerbatim()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1x}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1x}");
 
 		Assert.AreEqual("${1x}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
 
 		// Text following the still-literal body is preserved unchanged.
-		SnippetExpansion withFollowingText = SnippetExpander.Expand("${1x} tail");
+		SnippetExpansion withFollowingText = SnippetExpander.Default.Expand("${1x} tail");
 
 		Assert.AreEqual("${1x} tail", withFollowingText.Text);
 		Assert.IsEmpty(withFollowingText.Placeholders);
@@ -319,7 +319,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoiceWithoutTerminatingPipe_StaysVerbatim()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|a,b}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a,b}");
 
 		Assert.AreEqual("${1|a,b}", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -328,14 +328,14 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_UnrepresentableTabstopIndex_StaysLiteral()
 	{
-		Assert.AreEqual("$9999999999", SnippetExpander.Expand("$9999999999").Text);
-		Assert.AreEqual("${9999999999}", SnippetExpander.Expand("${9999999999}").Text);
+		Assert.AreEqual("$9999999999", SnippetExpander.Default.Expand("$9999999999").Text);
+		Assert.AreEqual("${9999999999}", SnippetExpander.Default.Expand("${9999999999}").Text);
 	}
 
 	[TestMethod]
 	public void Expand_MultipleFinalCaretMarkers_RecordsEveryOccurrence()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("a$0b$0c");
+		SnippetExpansion result = SnippetExpander.Default.Expand("a$0b$0c");
 
 		Assert.AreEqual("abc", result.Text);
 
@@ -348,7 +348,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_FinalCaretInsideNestedDefaultText_RecordsTheNestedPosition()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("x${1:y$0z}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("x${1:y$0z}");
 
 		Assert.AreEqual("xyz", result.Text);
 
@@ -361,14 +361,14 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_DollarWithoutDigitsOrBrace_StaysLiteral()
 	{
-		Assert.AreEqual("$ x", SnippetExpander.Expand("$ x").Text);
-		Assert.AreEqual("100% $", SnippetExpander.Expand("100% $").Text);
+		Assert.AreEqual("$ x", SnippetExpander.Default.Expand("$ x").Text);
+		Assert.AreEqual("100% $", SnippetExpander.Default.Expand("100% $").Text);
 	}
 
 	[TestMethod]
 	public void Expand_MirroredTabstopIndex_RecordsSeparateOrderedEntries()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:foo} and $1");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:foo} and $1");
 
 		Assert.AreEqual("foo and ", result.Text);
 
@@ -381,7 +381,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_RealWorldMultiLineSnippet_PreservesVisibleTextAndTabstops()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("if ${1:condition} then\n\t$0\nend");
+		SnippetExpansion result = SnippetExpander.Default.Expand("if ${1:condition} then\n\t$0\nend");
 
 		Assert.AreEqual("if condition then\n\t\nend", result.Text);
 
@@ -394,7 +394,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_EmptyBracedConstruct_StaysVerbatim()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("a${}b");
+		SnippetExpansion result = SnippetExpander.Default.Expand("a${}b");
 
 		Assert.AreEqual("a${}b", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -403,7 +403,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_EmptyDefaultText_RecordsAnEmptyPlaceholderRange()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("x${1:}y");
+		SnippetExpansion result = SnippetExpander.Default.Expand("x${1:}y");
 
 		Assert.AreEqual("xy", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(1, 0), null)], [.. result.Placeholders]);
@@ -412,7 +412,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_ChoiceNestedInsideDefaultText_RecordsBothPlaceholders()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:${2|a,b|}}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:${2|a,b|}}");
 
 		Assert.AreEqual("a", result.Text);
 		Assert.HasCount(2, result.Placeholders);
@@ -434,7 +434,7 @@ public sealed class SnippetExpanderTests
 	public void Expand_ChoiceTextContainingCloseBrace_ExpandsTheWholeChoice()
 	{
 		// Inside a choice, only "|" terminates it: a bare '}' is plain choice text.
-		SnippetExpansion result = SnippetExpander.Expand("${1|a}b|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a}b|}");
 
 		Assert.AreEqual("a}b", result.Text);
 		Assert.HasCount(1, result.Placeholders);
@@ -448,7 +448,7 @@ public sealed class SnippetExpanderTests
 	{
 		// The first construct has no "|" terminator of its own, so it stays literal while scanning
 		// resumes inside it and the later choice still expands.
-		SnippetExpansion result = SnippetExpander.Expand("${1|a} ${2|b,c|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a} ${2|b,c|}");
 
 		Assert.AreEqual("${1|a} b", result.Text);
 		Assert.HasCount(1, result.Placeholders);
@@ -459,7 +459,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_NestedConstructInsideChoiceText_StaysLiteral()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|a${2:x},b|}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|a${2:x},b|}");
 
 		Assert.AreEqual("a${2:x}", result.Text);
 		Assert.HasCount(1, result.Placeholders);
@@ -473,7 +473,7 @@ public sealed class SnippetExpanderTests
 	{
 		string nested = string.Concat(Enumerable.Repeat("${1:", 64)) + "x" + new string('}', 64);
 
-		SnippetExpansion result = SnippetExpander.Expand(nested);
+		SnippetExpansion result = SnippetExpander.Default.Expand(nested);
 
 		Assert.HasCount(32, result.Placeholders);
 		Assert.IsTrue(result.Text.Contains('x'));
@@ -483,7 +483,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_LeadingZeroTabstopIndex_IsParsedAsDecimal()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("$01");
+		SnippetExpansion result = SnippetExpander.Default.Expand("$01");
 
 		Assert.AreEqual(string.Empty, result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 0), null)], [.. result.Placeholders]);
@@ -492,7 +492,7 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_UnknownEscape_KeepsTheBackslash()
 	{
-		SnippetExpansion result = SnippetExpander.Expand(@"a\nb");
+		SnippetExpansion result = SnippetExpander.Default.Expand(@"a\nb");
 
 		Assert.AreEqual(@"a\nb", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -502,7 +502,7 @@ public sealed class SnippetExpanderTests
 	public void Expand_NonAsciiDigits_AreNotTabstopDigits()
 	{
 		// The grammar defines [0-9]+; other Unicode decimal digits are plain text.
-		SnippetExpansion result = SnippetExpander.Expand("$\u0661");
+		SnippetExpansion result = SnippetExpander.Default.Expand("$\u0661");
 
 		Assert.AreEqual("$\u0661", result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -514,7 +514,7 @@ public sealed class SnippetExpanderTests
 		// The close-brace scan and the expansion path agree on malformed nested choices: an
 		// unterminated choice is not a construct, so the enclosing placeholder closes at the first
 		// brace that is not part of a choice terminator.
-		SnippetExpansion result = SnippetExpander.Expand("${1:${2|a}b}c}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:${2|a}b}c}");
 
 		Assert.AreEqual("${2|ab}c}", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 5), null)], [.. result.Placeholders]);
@@ -525,12 +525,12 @@ public sealed class SnippetExpanderTests
 	{
 		// Unterminated constructs with no close brace anywhere in the remainder skip the lookup of where each
 		// one closes; the visible text and tabstops stay identical to asking about every construct.
-		SnippetExpansion literal = SnippetExpander.Expand("$a${b${c");
+		SnippetExpansion literal = SnippetExpander.Default.Expand("$a${b${c");
 
 		Assert.AreEqual("$a${b${c", literal.Text);
 		Assert.IsEmpty(literal.Placeholders);
 
-		SnippetExpansion mixed = SnippetExpander.Expand("$1${a");
+		SnippetExpansion mixed = SnippetExpander.Default.Expand("$1${a");
 
 		Assert.AreEqual("${a", mixed.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 0), null)], [.. mixed.Placeholders]);
@@ -544,7 +544,7 @@ public sealed class SnippetExpanderTests
 		string snippet = string.Concat(Enumerable.Repeat("${", UnterminatedRunLength)) + "}";
 
 		var stopwatch = Stopwatch.StartNew();
-		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		SnippetExpansion result = SnippetExpander.Default.Expand(snippet);
 		stopwatch.Stop();
 
 		Assert.AreEqual(snippet, result.Text);
@@ -560,7 +560,7 @@ public sealed class SnippetExpanderTests
 		string snippet = string.Concat(Enumerable.Repeat("${0|", ChoiceLikeRunLength));
 
 		var stopwatch = Stopwatch.StartNew();
-		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		SnippetExpansion result = SnippetExpander.Default.Expand(snippet);
 		stopwatch.Stop();
 
 		Assert.AreEqual(snippet, result.Text);
@@ -581,7 +581,7 @@ public sealed class SnippetExpanderTests
 		string snippet = string.Concat(Enumerable.Repeat(unit, repeatCount)) + "}";
 
 		var stopwatch = Stopwatch.StartNew();
-		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		SnippetExpansion result = SnippetExpander.Default.Expand(snippet);
 		stopwatch.Stop();
 
 		Assert.AreEqual(snippet, result.Text);
@@ -596,7 +596,7 @@ public sealed class SnippetExpanderTests
 		string snippet = string.Concat(Enumerable.Repeat("${1:", NestedRunLength)) + "x" + new string('}', NestedRunLength);
 
 		var stopwatch = Stopwatch.StartNew();
-		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		SnippetExpansion result = SnippetExpander.Default.Expand(snippet);
 		stopwatch.Stop();
 
 		int literalLevels = NestedRunLength - 32;

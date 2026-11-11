@@ -1317,13 +1317,6 @@ Done when a sample window test finds the warning of a rejected server request in
 
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
-### INTEL-3 - Snippet-expander pluggability
-**P3 · feature**
-
-`SnippetExpander` implements the VS Code/LSP snippet dialect as a static, opt-in helper; a host with
-another placeholder syntax does not call it. Add an `ISnippetExpander` seam, or a delegate, when a second
-dialect or an adopter asks for one. The change is additive, and the built-in expander stays the default.
-
 ### INTEL-7 - Collection snapshot allocation policy
 **P3 · perf · measurement-gated**
 

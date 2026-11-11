@@ -14,7 +14,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_FunctionSnippet_ResolvesDefaultsAndFinalStop()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("function ${1:name}(${2:args}) {\n\t$0\n}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("function ${1:name}(${2:args}) {\n\t$0\n}");
 
 		Assert.AreEqual("function name(args) {\n\t\n}", result.Text);
 
@@ -32,7 +32,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_ChoiceSnippet_EmbedsTheFirstChoice()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1|public,private,protected|} ${2:name};");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1|public,private,protected|} ${2:name};");
 
 		Assert.AreEqual("public name;", result.Text);
 
@@ -56,7 +56,7 @@ public sealed class SnippetExpanderCorpusTests
 		// is that the expander keeps them literal and a host resolves them around the expansion.
 		const string snippet = "local file = '$TM_FILENAME' -- ${TM_FILENAME} ${VAR:default}";
 
-		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		SnippetExpansion result = SnippetExpander.Default.Expand(snippet);
 
 		Assert.AreEqual(snippet, result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -65,7 +65,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_CrlfSnippet_PreservesLineEndingsAndTabs()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("if (\r\n\t${1:condition}\r\n) {\r\n\t$0\r\n}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("if (\r\n\t${1:condition}\r\n) {\r\n\t$0\r\n}");
 
 		Assert.AreEqual("if (\r\n\tcondition\r\n) {\r\n\t\r\n}", result.Text);
 
@@ -78,7 +78,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_EscapedDollarBraceAndBackslash_ResolveInsideAndOutsideADefault()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("cost: \\$${1:amount} \\\\ \\} ${2:a\\}b}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("cost: \\$${1:amount} \\\\ \\} ${2:a\\}b}");
 
 		Assert.AreEqual("cost: $amount \\ } a}b", result.Text);
 
@@ -91,9 +91,9 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_TrailingDollarAndTrailingBackslash_StayLiteral()
 	{
-		SnippetExpansion dollar = SnippetExpander.Expand("price 5$");
-		SnippetExpansion backslash = SnippetExpander.Expand("dir\\");
-		SnippetExpansion both = SnippetExpander.Expand("${1:a$}\\");
+		SnippetExpansion dollar = SnippetExpander.Default.Expand("price 5$");
+		SnippetExpansion backslash = SnippetExpander.Default.Expand("dir\\");
+		SnippetExpansion both = SnippetExpander.Default.Expand("${1:a$}\\");
 
 		Assert.AreEqual("price 5$", dollar.Text);
 		Assert.IsEmpty(dollar.Placeholders);
@@ -106,7 +106,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_NestedDefaultsMultiDigitIndexesAndAChoice_OrderByIndexWithTheFinalStopLast()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:outer ${2:inner ${10:deep}}} $19 ${12|x,y|} $0");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:outer ${2:inner ${10:deep}}} $19 ${12|x,y|} $0");
 
 		Assert.AreEqual("outer inner deep  x ", result.Text);
 
@@ -131,7 +131,7 @@ public sealed class SnippetExpanderCorpusTests
 	{
 		const string snippet = "$99999999999 ${99999999999} ${99999999999|a|}";
 
-		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		SnippetExpansion result = SnippetExpander.Default.Expand(snippet);
 
 		Assert.AreEqual(snippet, result.Text);
 		Assert.IsEmpty(result.Placeholders);
@@ -140,7 +140,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_ChoiceWithACloseBraceInsideADefault_DoesNotEndTheDefaultEarly()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${3:pre ${1|a},b|} post}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${3:pre ${1|a},b|} post}");
 
 		Assert.AreEqual("pre a} post", result.Text);
 
@@ -155,7 +155,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_UnterminatedChoiceInsideADefault_StaysLiteralAndEndsAtTheFirstCloseBrace()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:a ${2|b,c} d}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:a ${2|b,c} d}");
 
 		Assert.AreEqual("a ${2|b,c d}", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 9), null)], [.. result.Placeholders]);
@@ -164,7 +164,7 @@ public sealed class SnippetExpanderCorpusTests
 	[TestMethod]
 	public void Expand_Corpus_ChoiceLookalikeWithoutAnIndexInsideADefault_StaysLiteralAndKeepsTheDefaultOpen()
 	{
-		SnippetExpansion result = SnippetExpander.Expand("${1:${|a}}");
+		SnippetExpansion result = SnippetExpander.Default.Expand("${1:${|a}}");
 
 		Assert.AreEqual("${|a}", result.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 5), null)], [.. result.Placeholders]);

@@ -84,7 +84,8 @@ per-feature notes that do not belong on a signature.
   snippet expander, its model and the snippet planner.
 - Completion items carry the protocol ordering data (`SortText`, `IsPreselected`, `Priority`), and a
   snippet-format item keeps its insertion or edit text verbatim with raw tabstop syntax, which
-  `SnippetExpander.Expand` turns into the visible text plus a flat placeholder model.
+  `SnippetExpander.Default.Expand` turns into the visible text plus a flat placeholder model. A host with another
+  placeholder syntax implements `ISnippetExpander` and passes it to `CompletionInsertionResolver.Resolve`.
 - The library never rewrites snippet text on the wire. The editor bindings' default adapter inserts the
   expansion through the editor's snippet, which owns tabstop navigation and mirroring, while the commit's one
   document update groups the undo ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
