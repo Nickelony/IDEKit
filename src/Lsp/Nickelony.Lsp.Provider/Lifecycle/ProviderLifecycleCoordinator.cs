@@ -166,7 +166,7 @@ internal sealed class ProviderLifecycleCoordinator
 			// A server that starts and dies is started again by the next request, so the starts in the window are counted before another one runs.
 			if (!_restartBudget.TryAdmitStart(out int startsInWindow))
 			{
-				RegisterRestartLimitReached(startsInWindow);
+				await RegisterRestartLimitReachedAsync(client, startsInWindow).ConfigureAwait(false);
 				return false;
 			}
 
@@ -625,11 +625,30 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>Enters the failed state because the server was restarted more often than the options allow, and reports it once.</summary>
+	/// <param name="client">The client whose last session is ended.</param>
 	/// <param name="startsInWindow">The successful starts inside the restart window.</param>
-	private void RegisterRestartLimitReached(int startsInWindow)
+	/// <remarks>
+	/// The refused start was the one that would have replaced the last session, which the client keeps until a start replaces it, so a server
+	/// that hung or lost its connection would run on. The provider is failed for good, so it disposes the client it owns to end that session.
+	/// </remarks>
+	private async Task RegisterRestartLimitReachedAsync(ILanguageServerClient client, int startsInWindow)
 	{
 		SetProviderState(LanguageServerFeatureProviderState.Failed, notifyCapabilitiesChanged: true);
 		_failureReporter.ReportRestartLimitReached(startsInWindow);
+
+		try
+		{
+			await client.DisposeAsync().ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			_logger.LogWarning(
+				exception,
+				"Ending the last {DisplayName} language server session for workspace '{Workspace}' failed after the restart limit was reached.",
+				_providerDisplayName,
+				_workspaceRootsDisplayText
+			);
+		}
 	}
 
 	/// <summary>

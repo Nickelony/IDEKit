@@ -32,6 +32,27 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 	}
 
 	[TestMethod]
+	public async Task AServerThatDiesAfterEveryStart_IsTornDownOnceTheRestartLimitIsSpent()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, new FakeTimeProvider(), maxRestarts: 1);
+
+		for (int attempt = 0; attempt < 2; attempt++)
+		{
+			await RequestAsync(provider).ConfigureAwait(false);
+			client.RaiseConnectionUnavailable(client.ConnectionGeneration);
+
+			Assert.AreEqual(0, client.DisposeCallCount, "A start that the budget admits leaves the client alone.");
+		}
+
+		// The third start is refused. The client keeps the last session until a start replaces it, so only the disposal ends its process.
+		await RequestAsync(provider).ConfigureAwait(false);
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
+		Assert.AreEqual(1, client.DisposeCallCount);
+	}
+
+	[TestMethod]
 	public async Task AServerThatDiesOutsideTheRestartWindow_IsStartedAgainEveryTime()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
