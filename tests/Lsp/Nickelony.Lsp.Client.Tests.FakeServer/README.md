@@ -14,7 +14,8 @@ It answers:
 `--exit-immediately` exits before the handshake; every start writes `fake-server stderr marker` to stderr.
 
 - `--hang-after-initialize` answers `initialize` and nothing after it, so the server also ignores `shutdown` and `exit`
-  as a hung server does. With `--answer-ping`, it still answers `example/ping`.
+  as a hung server does. With `--answer-ping`, it still answers `example/ping`, and with `--cancel-ping` it answers with
+  the `RequestCancelled` error.
 - `--log-file <path>` appends the method of every message the server reads to the file, one per line.
 
 The test project references this project with `ReferenceOutputAssembly="false"`, and a test reads the path of the

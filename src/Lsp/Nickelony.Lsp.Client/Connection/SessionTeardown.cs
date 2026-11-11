@@ -306,12 +306,18 @@ internal sealed class SessionTeardown
 
 			return true;
 		}
-		catch (RemoteInvocationException)
+		catch (RemoteRpcException)
 		{
-			// An error response is an answer: the server still reads its input.
+			// An error response is an answer, whichever error it carries, MethodNotFound included: the server still reads its input.
 			return true;
 		}
-		catch (OperationCanceledException) when (probeTimeout.IsCancellationRequested)
+		catch (OperationCanceledException) when (!probeTimeout.IsCancellationRequested)
+		{
+			// StreamJsonRpc completes a request that the server answers with the RequestCancelled error as a canceled task, though the probe's
+			// own timeout did not fire. The answer proves the server reads its input like any other error response.
+			return true;
+		}
+		catch (OperationCanceledException)
 		{
 			_logger.LogWarning(
 				"Language server connection generation {Generation} in workspace '{Workspace}' did not answer the responsiveness probe '{Method}' within {TimeoutMs} ms.",

@@ -108,6 +108,62 @@ public sealed class LanguageServerClientUnresponsiveRestartTests
 
 	[TestMethod]
 	[Timeout(180000, CooperativeCancellation = true)]
+	public async Task ARestartOfAServerThatAnswersTheProbeWithAnError_StillAttemptsTheShutdown()
+	{
+		string logFile = NewLogFile();
+
+		// The fake server answers a request it does not know with the MethodNotFound error.
+		LanguageServerClient client = CreateClient(logFile, serverFlags: [], probe: new ResponsivenessProbe { Method = "example/unknown" });
+
+		try
+		{
+			await StartAsync(client);
+			Assert.IsTrue(client.TryMarkConnectionUnresponsive(client.ConnectionGeneration));
+			await StartAsync(client);
+
+			string[] received = ReadLog(logFile);
+
+			Assert.Contains("example/unknown", received);
+			Assert.Contains("shutdown", received);
+		}
+		finally
+		{
+			await DisposeAsync(client);
+		}
+	}
+
+	[TestMethod]
+	[Timeout(180000, CooperativeCancellation = true)]
+	public async Task ARestartOfAServerThatAnswersTheProbeWithRequestCancelled_StillAttemptsTheShutdown()
+	{
+		string logFile = NewLogFile();
+
+		LanguageServerClient client = CreateClient(
+			logFile,
+			serverFlags: ["--hang-after-initialize", "--cancel-ping"],
+			probe: new ResponsivenessProbe { Method = "example/ping", Timeout = TimeSpan.FromSeconds(10) },
+			shutdownRequestTimeout: TimeSpan.FromMilliseconds(500)
+		);
+
+		try
+		{
+			await StartAsync(client);
+			Assert.IsTrue(client.TryMarkConnectionUnresponsive(client.ConnectionGeneration));
+			await StartAsync(client);
+
+			string[] received = ReadLog(logFile);
+
+			Assert.Contains("example/ping", received);
+			Assert.Contains("shutdown", received);
+		}
+		finally
+		{
+			await DisposeAsync(client);
+		}
+	}
+
+	[TestMethod]
+	[Timeout(180000, CooperativeCancellation = true)]
 	public async Task ARestartOfAServerThatIgnoresTheProbe_TerminatesItWithoutTheShutdown()
 	{
 		string logFile = NewLogFile();

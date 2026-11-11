@@ -26,9 +26,11 @@ if (capabilitiesArgumentIndex >= 0 && capabilitiesArgumentIndex + 1 < args.Lengt
 
 // --hang-after-initialize answers the initialize request and nothing after it, as a hung server does, so it also ignores shutdown and exit.
 // --answer-ping keeps a hung server answering example/ping, so a responsiveness probe can tell it from a dead one.
+// --cancel-ping answers example/ping with the RequestCancelled error instead of a result.
 // --log-file <path> appends the method of every message the server reads, one per line.
 bool hangAfterInitialize = args.Contains("--hang-after-initialize", StringComparer.Ordinal);
-bool answerPing = args.Contains("--answer-ping", StringComparer.Ordinal);
+bool cancelPing = args.Contains("--cancel-ping", StringComparer.Ordinal);
+bool answerPing = args.Contains("--answer-ping", StringComparer.Ordinal) || cancelPing;
 
 string? logFile = null;
 int logFileArgumentIndex = Array.IndexOf(args, "--log-file");
@@ -75,7 +77,13 @@ while (true)
 	if (hangAfterInitialize && initialized)
 	{
 		if (answerPing && method == "example/ping" && id is int pingId)
-			await WriteMessageAsync(stdout, $"{{\"jsonrpc\":\"2.0\",\"id\":{pingId},\"result\":null}}");
+		{
+			string answer = cancelPing
+				? "\"error\":{\"code\":-32800,\"message\":\"Request cancelled\"}"
+				: "\"result\":null";
+
+			await WriteMessageAsync(stdout, $"{{\"jsonrpc\":\"2.0\",\"id\":{pingId},{answer}}}");
+		}
 
 		continue;
 	}
