@@ -1,3 +1,5 @@
+using Nickelony.Lsp.Protocol;
+
 namespace Nickelony.Lsp.Client;
 
 /// <summary>Defines the connection and capability surface a host uses to run and talk to a language server.</summary>
@@ -143,6 +145,23 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// and raises <see cref="ConnectionUnavailable"/>; a failure with no ready session has nothing to invalidate, so no event is raised.
 	/// </exception>
 	Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken);
+
+	/// <summary>Sets the trace level of the language server, now and for every session the client starts afterwards.</summary>
+	/// <param name="value">The trace level the server reports at.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection may still be sent.
+	/// </param>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before local dispatch completes.</exception>
+	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
+	/// <exception cref="LanguageServerConnectionUnavailableException">
+	/// The connection was ready when the call started and failed before the notification went out; the level is kept for the next session.
+	/// </exception>
+	/// <remarks>
+	/// A client with no ready connection keeps the level for its next initialize request
+	/// and sends nothing. A ready connection receives a <c>$/setTrace</c> notification, and the server answers with <c>$/logTrace</c> messages
+	/// that reach <see cref="LanguageServerClientHooks.LogTrace"/>.
+	/// </remarks>
+	Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken);
 
 	/// <summary>
 	/// Reads the host's current settings and pushes them to the language server in a <c>workspace/didChangeConfiguration</c> notification.

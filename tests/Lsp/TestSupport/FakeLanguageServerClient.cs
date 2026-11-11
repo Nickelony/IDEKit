@@ -401,6 +401,10 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
+	public Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken) =>
+		SendNotificationAsync(LspMethodNames.SetTrace, new SetTraceParams(value), cancellationToken);
+
+	/// <inheritdoc/>
 	public async Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();

@@ -170,6 +170,16 @@ public sealed record LanguageServerClientOptions
 	}
 
 	/// <summary>
+	/// The trace level the server starts with, sent as <c>trace</c> in <c>initialize</c> unless it is <see cref="TraceValue.Off"/>;
+	/// defaults to <see cref="TraceValue.Off"/>.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="ILanguageServerClient.SetTraceAsync"/> changes the level of a running server, and a restart starts the new session
+	/// with the level it set. The server's trace messages reach <see cref="LanguageServerClientHooks.LogTrace"/>.
+	/// </remarks>
+	public TraceValue Trace { get; init; }
+
+	/// <summary>
 	/// The locale of the user interface as a language tag such as <c>en-US</c>, sent as <c>locale</c> in <c>initialize</c>; defaults to none.
 	/// </summary>
 	public string? Locale { get; init; }

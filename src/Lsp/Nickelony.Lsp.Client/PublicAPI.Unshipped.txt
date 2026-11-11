@@ -17,6 +17,7 @@ Nickelony.Lsp.Client.ILanguageServerClient.PushSettingsAsync(System.Threading.Ca
 Nickelony.Lsp.Client.ILanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
 Nickelony.Lsp.Client.ILanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.ILanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Lsp.Client.ILanguageServerClient.SetTraceAsync(Nickelony.Lsp.Protocol.TraceValue value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.ILanguageServerClient.TryMarkConnectionUnhealthy(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.ILanguageServerClient.TryMarkConnectionUnresponsive(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.ILanguageServerConnection
@@ -40,6 +41,7 @@ Nickelony.Lsp.Client.LanguageServerClient.PushSettingsAsync(System.Threading.Can
 Nickelony.Lsp.Client.LanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
 Nickelony.Lsp.Client.LanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.LanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Lsp.Client.LanguageServerClient.SetTraceAsync(Nickelony.Lsp.Protocol.TraceValue value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.LanguageServerClient.TryMarkConnectionUnhealthy(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.LanguageServerClient.TryMarkConnectionUnresponsive(long connectionGeneration) -> bool
 Nickelony.Lsp.Client.LanguageServerClientExtensions
@@ -47,6 +49,8 @@ Nickelony.Lsp.Client.LanguageServerClientHooks
 Nickelony.Lsp.Client.LanguageServerClientHooks.ApplyWorkspaceEdit.get -> System.Func<Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse>!>?
 Nickelony.Lsp.Client.LanguageServerClientHooks.ApplyWorkspaceEdit.init -> void
 Nickelony.Lsp.Client.LanguageServerClientHooks.LanguageServerClientHooks() -> void
+Nickelony.Lsp.Client.LanguageServerClientHooks.LogTrace.get -> System.Action<Nickelony.Lsp.Protocol.LogTraceParams>?
+Nickelony.Lsp.Client.LanguageServerClientHooks.LogTrace.init -> void
 Nickelony.Lsp.Client.LanguageServerClientHooks.Progress.get -> System.Action<Nickelony.Lsp.Protocol.ProgressParams!>?
 Nickelony.Lsp.Client.LanguageServerClientHooks.Progress.init -> void
 Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessage.get -> System.Action<Nickelony.Lsp.Protocol.WindowMessageParams>?
@@ -85,6 +89,8 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.get -> System.F
 Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.Trace.get -> Nickelony.Lsp.Protocol.TraceValue
+Nickelony.Lsp.Client.LanguageServerClientOptions.Trace.init -> void
 Nickelony.Lsp.Client.LanguageServerConnectRequest
 Nickelony.Lsp.Client.LanguageServerConnectRequest.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerConnectRequest!
 Nickelony.Lsp.Client.LanguageServerConnectRequest.Equals(Nickelony.Lsp.Client.LanguageServerConnectRequest? other) -> bool

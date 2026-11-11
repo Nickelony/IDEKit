@@ -269,6 +269,37 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.LogMessage, UseSingleObjectParameterDeserialization = true)]
 	public void LogMessage(WindowMessageParams parameters) => LogServerMessage(LspMethodNames.LogMessage, parameters);
 
+	/// <summary>
+	/// Hands a server trace message to the log-trace hook, or logs it through the host logger at debug level when the host set none.
+	/// </summary>
+	/// <param name="parameters">The trace message and its optional details.</param>
+	/// <remarks>
+	/// A message from a connection generation that does not accept server messages is dropped. A hook that throws is logged, and the message
+	/// is then logged as it is without a hook.
+	/// </remarks>
+	[JsonRpcMethod(LspMethodNames.LogTrace, UseSingleObjectParameterDeserialization = true)]
+	public void LogTrace(LogTraceParams parameters)
+	{
+		if (_hooks.LogTrace is not { } hook)
+		{
+			LogServerTrace(parameters);
+			return;
+		}
+
+		if (!CanAcceptMessage(LspMethodNames.LogTrace))
+			return;
+
+		CallbackContainment.TryRun(
+			() => hook(parameters),
+
+			exception =>
+			{
+				LogHookFailure(LspMethodNames.LogTrace, exception);
+				LogServerTrace(parameters);
+			}
+		);
+	}
+
 	/// <summary>Hands a server message to the show-message hook, or logs it through the host logger when the host set none.</summary>
 	/// <param name="parameters">The window message payload.</param>
 	/// <remarks>
@@ -506,6 +537,19 @@ internal sealed class ClientRpcTarget
 	/// <param name="text">The text to log.</param>
 	/// <returns>The text, or its cut form with a note of the cut.</returns>
 	private string? DescribeLoggedText(string text) => LoggedServerText.Cut(text, _maxLoggedTextCharacters);
+
+	/// <summary>Logs a trace notification from the language server at debug level, with its details at trace level.</summary>
+	/// <param name="parameters">The trace payload.</param>
+	private void LogServerTrace(LogTraceParams parameters)
+	{
+		if (string.IsNullOrWhiteSpace(parameters.Message) || !CanAcceptMessage(LspMethodNames.LogTrace))
+			return;
+
+		_logger.LogDebug("[LS {Method}] {Message}", LspMethodNames.LogTrace, LoggedServerText.Cut(parameters.Message, _maxLoggedTextCharacters));
+
+		if (!string.IsNullOrWhiteSpace(parameters.Verbose))
+			_logger.LogTrace("[LS {Method}] {Verbose}", LspMethodNames.LogTrace, LoggedServerText.Cut(parameters.Verbose, _maxLoggedTextCharacters));
+	}
 
 	/// <summary>Logs a window message or log message notification from the language server.</summary>
 	/// <param name="method">The originating method name.</param>

@@ -265,6 +265,8 @@ public sealed class LanguageServerClientExtensionsTests
 
 		public bool TryMarkConnectionUnresponsive(long connectionGeneration) => throw new NotSupportedException();
 
+		public Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken) => throw new NotSupportedException();
+
 		public Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken) =>
 			throw new NotSupportedException();
 

@@ -42,7 +42,8 @@ public sealed class VocabularyGuardTests
 				"Tag",
 				"Type",
 				"Types",
-				"Uri"
+				"Uri",
+				"Value"
 			),
 
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),

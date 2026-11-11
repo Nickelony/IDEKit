@@ -139,9 +139,10 @@ filters leave out sends nothing.
 ### CLIENT-48 - Server trace
 **P3 · feature**
 
-The client advertises no trace level and handles no `$/logTrace`, so a server's own trace of its work never reaches the
-host's log. Send the host's level in `initialize` and through `$/setTrace` when it changes, and route `$/logTrace` to the
-output log beside `window/logMessage`. Additive: an init-only option and a host hook.
+`LanguageServerClientOptions.Trace`, `ILanguageServerClient.SetTraceAsync` and `LanguageServerClientHooks.LogTrace` carry
+the level to the server and the server's `$/logTrace` messages to the host, but the provider does not expose them. Add a
+`LogTrace` member to `LanguageServerFeatureProviderHooks` that `ClientHooksFactory` maps, a `Trace` option on the provider
+options that reaches the client options, and a trace level in the sample's output log.
 
 Done when a server's trace reaches the sample's output log and a level change reaches the server.
 

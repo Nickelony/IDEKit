@@ -19,6 +19,7 @@ public sealed class InitializeParamsBuilderTests
 			clientCapabilitiesFactory: effectiveOptions.ClientCapabilitiesFactory,
 			locale: effectiveOptions.Locale,
 			clientInfo: effectiveOptions.ClientInfo,
+			traceLevel: new ClientTraceState(effectiveOptions.Trace),
 			initializeParametersFactory: effectiveOptions.InitializeParametersFactory,
 			hooks: new LanguageServerClientHooks(),
 			logger: logger ?? NullLogger.Instance
@@ -401,6 +402,17 @@ public sealed class InitializeParamsBuilderTests
 
 		Assert.AreEqual("Example Host", wire.GetProperty("name").GetString());
 		Assert.IsFalse(wire.TryGetProperty("version", out _));
+	}
+
+	[TestMethod]
+	public void Build_WithATraceLevel_SendsItAndLeavesTheMemberOutWhileItIsOff()
+	{
+		Assert.IsNull(Build([TestPaths.Root]).Trace);
+
+		Assert.AreEqual(
+			TraceValue.Verbose,
+			Build([TestPaths.Root], LanguageServerClientOptions.Default with { Trace = TraceValue.Verbose }).Trace
+		);
 	}
 
 	[TestMethod]

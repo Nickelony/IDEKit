@@ -14,6 +14,7 @@ internal sealed class InitializeParamsBuilder
 
 	private readonly string? _locale;
 	private readonly ClientInfoPayload? _clientInfo;
+	private readonly ClientTraceState _traceLevel;
 	private readonly Func<IReadOnlyList<string>, InitializeParams, InitializeParams> _initializeParametersFactory;
 
 	private readonly LanguageServerClientHooks _hooks;
@@ -25,6 +26,7 @@ internal sealed class InitializeParamsBuilder
 	/// <param name="clientCapabilitiesFactory">Supplies the host's client capabilities for the roots.</param>
 	/// <param name="locale">The locale to send, or <see langword="null"/> to send none.</param>
 	/// <param name="clientInfo">The client name and version to send, or <see langword="null"/> to send none.</param>
+	/// <param name="traceLevel">The trace level to send, which the request leaves out while it is <see cref="TraceValue.Off"/>.</param>
 	/// <param name="initializeParametersFactory">Receives the built parameters and returns the parameters to send.</param>
 	/// <param name="hooks">The host hooks, whose presence decides the capabilities that the client handles itself.</param>
 	/// <param name="logger">The logger for the payloads that cannot be sent as supplied.</param>
@@ -34,6 +36,7 @@ internal sealed class InitializeParamsBuilder
 		Func<IReadOnlyList<string>, object?> clientCapabilitiesFactory,
 		string? locale,
 		ClientInfoPayload? clientInfo,
+		ClientTraceState traceLevel,
 		Func<IReadOnlyList<string>, InitializeParams, InitializeParams> initializeParametersFactory,
 		LanguageServerClientHooks hooks,
 		ILogger logger
@@ -44,6 +47,7 @@ internal sealed class InitializeParamsBuilder
 		_clientCapabilitiesFactory = clientCapabilitiesFactory;
 		_locale = locale;
 		_clientInfo = clientInfo;
+		_traceLevel = traceLevel;
 		_initializeParametersFactory = initializeParametersFactory;
 		_hooks = hooks;
 		_logger = logger;
@@ -67,6 +71,7 @@ internal sealed class InitializeParamsBuilder
 		{
 			Locale = _locale,
 			ClientInfo = _clientInfo,
+			Trace = _traceLevel.Value is TraceValue.Off ? null : _traceLevel.Value,
 		};
 
 		InitializeParams customized = _initializeParametersFactory(_roots.Paths, built);

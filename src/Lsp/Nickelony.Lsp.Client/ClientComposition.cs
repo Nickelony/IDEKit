@@ -40,6 +40,8 @@ internal sealed class ClientComposition
 	{
 		State = new ConnectionState(options.RequireTextDocumentSynchronization);
 
+		TraceLevel = new ClientTraceState(options.Trace);
+
 		Lifetime = new ClientLifetime(
 			disposeWaitTimeout: options.DisposeWaitTimeout,
 			workspaceDisplayText: workspaceRoots.DisplayText,
@@ -119,6 +121,7 @@ internal sealed class ClientComposition
 				clientCapabilitiesFactory: options.ClientCapabilitiesFactory,
 				locale: options.Locale,
 				clientInfo: options.ClientInfo,
+				TraceLevel,
 				initializeParametersFactory: options.InitializeParametersFactory,
 				hooks,
 				logger
@@ -158,6 +161,9 @@ internal sealed class ClientComposition
 
 	/// <summary>The published connection state behind the public capability surface.</summary>
 	internal ConnectionState State { get; }
+
+	/// <summary>The trace level that the next initialize request carries.</summary>
+	internal ClientTraceState TraceLevel { get; }
 
 	/// <summary>The disposed state, cancellation token and disposal completion of the client.</summary>
 	internal ClientLifetime Lifetime { get; }

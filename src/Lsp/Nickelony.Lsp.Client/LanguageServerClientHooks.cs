@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Client;
 /// and <c>workspace.applyEdit</c> for <see cref="ApplyWorkspaceEdit"/>, so a server sends those messages only to a client that handles them.
 /// </para>
 /// <para>
-/// <see cref="ShowMessage"/> and <see cref="Progress"/> run one at a time on a thread-pool thread,
+/// <see cref="ShowMessage"/>, <see cref="LogTrace"/> and <see cref="Progress"/> run one at a time on a thread-pool thread,
 /// in the order the server sent the messages, so they must return promptly: a later server message waits for them, while the answers to the host's
 /// own requests do not. <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server message waits for them.
 /// </para>
@@ -34,6 +34,13 @@ public sealed class LanguageServerClientHooks
 	/// An answer whose title matches none of the actions the server offered counts as no choice, because the server accepts only one of its own.
 	/// </remarks>
 	public Func<ShowMessageRequestParams, CancellationToken, Task<MessageActionItemPayload?>>? ShowMessageRequest { get; init; }
+
+	/// <summary>Receives a <c>$/logTrace</c> notification, or <see langword="null"/> to log it at debug level.</summary>
+	/// <remarks>
+	/// A server sends the notifications only while its trace level is above <see cref="TraceValue.Off"/>, which the host sets
+	/// through <see cref="LanguageServerClientOptions.Trace"/> and <see cref="ILanguageServerClient.SetTraceAsync"/>.
+	/// </remarks>
+	public Action<LogTraceParams>? LogTrace { get; init; }
 
 	/// <summary>Receives a <c>$/progress</c> notification that carries a work-done report, or <see langword="null"/> to drop it.</summary>
 	public Action<ProgressParams>? Progress { get; init; }

@@ -272,13 +272,17 @@ await using var client = new LanguageServerClient(
 | --- | --- | --- |
 | `ShowMessage` | `window/showMessage` | the logger receives the message at the level of its type |
 | `ShowMessageRequest` | `window/showMessageRequest` | the logger receives the message, and the client answers `null` |
+| `LogTrace` | `$/logTrace` | the logger receives the message at debug level |
 | `Progress` | `$/progress` with a work-done report | the client drops the notification |
 | `ApplyWorkspaceEdit` | `workspace/applyEdit` | the client answers that it did not apply the edit |
 
 - A set `Progress` hook advertises `window.workDoneProgress`, and a set `ApplyWorkspaceEdit` hook advertises
   `workspace.applyEdit`; without the hook the client advertises neither, whatever the host's capabilities payload
   says, so a server sends progress and edits only to a client that handles them.
-- `ShowMessage` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
+- A server sends `$/logTrace` only while its trace level is above `off`. `LanguageServerClientOptions.Trace` sets the
+  level that `initialize` carries, and `SetTraceAsync` changes it later with a `$/setTrace` notification. The client
+  keeps the last level, so a restarted session starts with it.
+- `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly: a later server message waits for them, while the answers to the host's own
   requests do not. A host that touches its UI posts to it.
 - `ShowMessageRequest` and `ApplyWorkspaceEdit` return a task, so no server message waits for them, and they may

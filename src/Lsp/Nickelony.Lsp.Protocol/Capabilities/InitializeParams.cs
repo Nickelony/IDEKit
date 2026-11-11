@@ -10,8 +10,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="WorkspaceFolders">The workspace folders in the caller's order, or <see langword="null"/> for a folderless session.</param>
 /// <param name="Capabilities">The client capabilities after the client enforced the ones it cannot honor.</param>
 /// <remarks>
-/// A positional member that is <see langword="null"/> is written as a JSON <c>null</c>, which the protocol allows
-/// for each of them. An optional member (<see cref="Locale"/> and <see cref="ClientInfo"/>) is omitted from the wire when it is unset.
+/// A positional member that is <see langword="null"/> is written as a JSON <c>null</c>, which the protocol
+/// allows for each of them. An optional member (<see cref="Locale"/>, <see cref="ClientInfo"/> and <see cref="Trace"/>) is omitted from the wire
+/// when it is unset.
 /// </remarks>
 public readonly record struct InitializeParams(
 	[property: JsonPropertyName("processId")] int ProcessId,
@@ -30,4 +31,11 @@ public readonly record struct InitializeParams(
 	[JsonPropertyName("clientInfo")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public ClientInfoPayload? ClientInfo { get; init; }
+
+	/// <summary>
+	/// The trace level the server starts with, or <see langword="null"/> to send none, which the server reads as <see cref="TraceValue.Off"/>.
+	/// </summary>
+	[JsonPropertyName("trace")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public TraceValue? Trace { get; init; }
 }

@@ -302,6 +302,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	public bool TryMarkConnectionUnresponsive(long connectionGeneration) => TryMarkConnectionUnhealthy(connectionGeneration);
 
+	public Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken) =>
+		SendNotificationAsync(LspMethodNames.SetTrace, new SetTraceParams(value), cancellationToken);
+
 	public Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		ThrowIfDisposed();

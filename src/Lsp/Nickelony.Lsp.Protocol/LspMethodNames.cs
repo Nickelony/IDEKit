@@ -39,6 +39,7 @@ public static class LspMethodNames
 	public const string ApplyEdit = "workspace/applyEdit";
 	public const string TelemetryEvent = "telemetry/event";
 	public const string Progress = "$/progress";
+	public const string LogTrace = "$/logTrace";
 
 	/// <summary>A nonstandard notification that some servers send during startup. The client ignores it and logs that it did.</summary>
 	public const string Hello = "$/hello";
@@ -50,6 +51,7 @@ public static class LspMethodNames
 	public const string DidSave = "textDocument/didSave";
 	public const string DidChangeConfiguration = "workspace/didChangeConfiguration";
 	public const string DidChangeWatchedFiles = "workspace/didChangeWatchedFiles";
+	public const string SetTrace = "$/setTrace";
 
 	// Client-to-server requests
 	public const string Completion = "textDocument/completion";

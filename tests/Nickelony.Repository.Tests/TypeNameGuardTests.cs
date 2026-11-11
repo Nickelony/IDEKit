@@ -290,6 +290,7 @@ public sealed class TypeNameGuardTests
 		("InsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
 		("MessageType", "The LSP names this enumeration, and the model keeps the specification name."),
 		("SymbolTag", "The LSP names this enumeration, and the model keeps the specification name."),
+		("TraceValue", "The LSP names this enumeration, and the model keeps the specification name."),
 		("JobObjectInformationClass", "The Win32 name of the P/Invoke enumeration."),
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),

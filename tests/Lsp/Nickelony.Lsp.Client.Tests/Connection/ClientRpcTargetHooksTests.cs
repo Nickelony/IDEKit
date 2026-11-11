@@ -89,6 +89,51 @@ public sealed class ClientRpcTargetHooksTests
 	}
 
 	[TestMethod]
+	public void LogTrace_WithAHook_HandsTheTraceToTheHookInsteadOfTheLogger()
+	{
+		var received = new List<LogTraceParams>();
+		using var fixture = new TestHost(new LanguageServerClientHooks { LogTrace = received.Add });
+
+		fixture.Target.LogTrace(new LogTraceParams("Handled hover", "took 3 ms"));
+
+		Assert.AreSequenceEqual([new LogTraceParams("Handled hover", "took 3 ms")], received);
+		Assert.IsEmpty(fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void LogTrace_WithoutAHook_LogsTheMessageAtDebug()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Target.LogTrace(new LogTraceParams("Handled hover", "took 3 ms"));
+
+		Assert.Contains("Debug|[LS $/logTrace] Handled hover|", fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void LogTrace_WhenTheHookThrows_LogsTheFailureAndThenTheTraceAsWithoutAHook()
+	{
+		using var fixture = new TestHost(new LanguageServerClientHooks { LogTrace = _ => throw new InvalidOperationException("hook fault") });
+
+		fixture.Target.LogTrace(new LogTraceParams("Handled hover"));
+
+		Assert.Contains("Debug|[LS $/logTrace] Handled hover|", fixture.Logger.Logs);
+		Assert.Contains(static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("hook fault", StringComparison.Ordinal), fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void LogTrace_FromAStaleConnection_DropsTheTrace()
+	{
+		int calls = 0;
+		using var fixture = new TestHost(new LanguageServerClientHooks { LogTrace = _ => calls++ });
+		fixture.CloseGate();
+
+		fixture.Target.LogTrace(new LogTraceParams("late"));
+
+		Assert.AreEqual(0, calls);
+	}
+
+	[TestMethod]
 	public void ShowMessage_FromAStaleConnection_DropsTheMessage()
 	{
 		int calls = 0;

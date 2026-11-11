@@ -1,3 +1,5 @@
+using Nickelony.Lsp.Protocol;
+
 namespace Nickelony.Lsp.Client;
 
 /// <summary>Connects a host to the language-server session of one workspace.</summary>
@@ -93,6 +95,16 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 			session.MarkServerUnresponsive();
 
 		return TryMarkConnectionUnhealthy(connectionGeneration);
+	}
+
+	/// <inheritdoc/>
+	public async Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken)
+	{
+		Composition.Lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
+		Composition.TraceLevel.Value = value;
+
+		if (IsReady)
+			await Composition.Sender.SendNotificationAsync(LspMethodNames.SetTrace, new SetTraceParams(value), cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
