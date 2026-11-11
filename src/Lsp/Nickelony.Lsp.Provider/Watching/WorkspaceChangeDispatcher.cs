@@ -26,7 +26,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 	private readonly WorkspaceChangeSender _sender;
 
-	private readonly LocalPathComparisonPolicy _pathComparison;
+	private readonly DocumentUriComparer _pathComparer;
 	private readonly FileWatchSupervisor[] _watchSupervisors;
 	private readonly WorkspaceChangeForwarder _workspaceChangeForwarder;
 
@@ -38,7 +38,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	internal WorkspaceChangeDispatcher(WorkspaceChangeDispatcherContext context)
 	{
 		_logger = context.Logger;
-		_pathComparison = context.Options.DocumentIdentity.FileDefault;
+		_pathComparer = context.Options.DocumentIdentity.Comparer;
 
 		_providerDisplayName = context.ProviderDisplayName;
 		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
@@ -324,7 +324,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 			if (
 				supervisor.RootFolderPath.Length > longestRootLength
-				&& LocalPath.IsDirectoryOrDescendant(normalizedPath, supervisor.RootFolderPath, _pathComparison)
+				&& _pathComparer.IsDirectoryOrDescendant(normalizedPath, supervisor.RootFolderPath)
 			)
 			{
 				owningSupervisor = supervisor;

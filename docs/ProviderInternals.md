@@ -276,8 +276,10 @@ that boundary reads a `DocumentUri`.
 - **The volume of a file decides a case-only rename.** `RenameDocument` asks the comparer whether the two URIs
   name one document, so the rename sends nothing on a case-insensitive volume, where the events of the document
   carry the new spelling, and is a close followed by an open on a case-sensitive one.
-- **Watching reads `FileDefault` alone.** The watchers, the snapshots and the change buffers compare file paths
-  under the default rule, whatever volumes the policy declares.
+- **Watching reads `FileDefault` alone, except for routing.** The watchers, the snapshots and the change buffers
+  compare file paths under the default rule, whatever volumes the policy declares. The dispatcher routes a change
+  to the root that holds it with the comparer, so two roots that differ only by case inside a case-sensitive
+  volume keep their own changes.
 
 ### Schemes and the server selector
 

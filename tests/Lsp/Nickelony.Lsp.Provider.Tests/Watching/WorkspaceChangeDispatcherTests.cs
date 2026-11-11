@@ -22,7 +22,12 @@ public sealed class WorkspaceChangeDispatcherTests
 		private readonly List<long> _unhealthyGenerations = [];
 		private readonly Dictionary<string, RecordingFileSnapshotTracker> _trackers = new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
-		internal TestHost(IReadOnlyList<string>? roots = null, bool hasWatchSpecifications = true, bool hasClient = true)
+		internal TestHost(
+			IReadOnlyList<string>? roots = null,
+			bool hasWatchSpecifications = true,
+			bool hasClient = true,
+			LanguageServerFeatureProviderOptions? options = null
+		)
 		{
 			var owner = new WorkspaceChangeOwnerContext(
 				Client: hasClient ? Client : null,
@@ -51,7 +56,7 @@ public sealed class WorkspaceChangeDispatcherTests
 					Sender: new WorkspaceChangeSender(owner, isConfigurationPath: static _ => false, providerDisplayName: "Test", Logger),
 					owner,
 					ObserveBackgroundTask: TestProviderContext.Create(client: null, Logger).ObserveBackgroundTask,
-					Options: LanguageServerFeatureProviderOptions.Default,
+					Options: options ?? LanguageServerFeatureProviderOptions.Default,
 					Logger
 				)
 			);
@@ -174,6 +179,38 @@ public sealed class WorkspaceChangeDispatcherTests
 		Assert.AreSequenceEqual([Uri(own)], [.. fixture.ForwardedUris()]);
 		Assert.AreSequenceEqual([own], [.. fixture.TrackerFor(s_rootA).AppliedChanges]);
 		Assert.AreEqual(0, fixture.TrackerFor(s_rootB).ApplyCount);
+	}
+
+	[TestMethod]
+	public async Task DispatchWorkspaceChangesAsync_ForRootsThatDifferOnlyByCaseInACaseSensitiveVolume_RoutesAPathToTheRootThatSpellsItsName()
+	{
+		string volume = Path.Combine(TestPaths.Root, "cs");
+		string upperRoot = Path.Combine(volume, "Data");
+		string lowerRoot = Path.Combine(volume, "data");
+
+		var options = LanguageServerFeatureProviderOptions.Default with
+		{
+			DocumentIdentity = new DocumentIdentityPolicy
+			{
+				FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+				Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseSensitive },
+			},
+		};
+
+		using var fixture = new TestHost([upperRoot, lowerRoot], options: options);
+
+		FileChange lowerChange = Change(lowerRoot, "a.test");
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		// The watcher of the upper root reports a file of the lower root, which the lower root's own watcher owns.
+		await fixture.Watchers.Creations[0].DispatchAsync(new FileChangeBatch([lowerChange]), CancellationToken.None).ConfigureAwait(false);
+
+		Assert.AreEqual(0, fixture.ForwardedBatchCount);
+
+		await fixture.Watchers.Creations[1].DispatchAsync(new FileChangeBatch([lowerChange]), CancellationToken.None).ConfigureAwait(false);
+
+		Assert.AreEqual(1, fixture.ForwardedBatchCount);
 	}
 
 	[TestMethod]
