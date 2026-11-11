@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace Nickelony.Toolkit.Icons;
 
 /// <summary>Sets a string value in the root dictionary of an XML property list and leaves every other byte of the text as it is.</summary>
@@ -8,12 +10,14 @@ namespace Nickelony.Toolkit.Icons;
 /// dictionary with the indentation of the entries before it.
 /// </para>
 /// <para>
-/// A binary property list and a text that has no <c>plist</c> element with a <c>dict</c> inside are refused
+/// A binary property list, a text that has no <c>plist</c> element with a <c>dict</c> inside, and bytes that are not UTF-8 are refused
 /// with an <see cref="InvalidDataException"/>.
 /// </para>
 /// </remarks>
 internal static class InfoPlistWriter
 {
+	private static readonly UTF8Encoding s_strictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
 	/// <summary>Sets the value of a key of the root dictionary to a string.</summary>
 	/// <returns>The new text, and whether it differs from <paramref name="plist"/>.</returns>
 	/// <exception cref="InvalidDataException">The text is no XML property list with a dictionary at its root.</exception>
@@ -47,9 +51,64 @@ internal static class InfoPlistWriter
 			: (string.Concat(str0: plist.AsSpan(0, scan.RootCloseStart), str1: newline, str2: entries, str3: plist.AsSpan(scan.RootCloseStart)), true);
 	}
 
+	/// <summary>Decodes the bytes of an XML property list, which the writer keeps byte for byte only when they are UTF-8.</summary>
+	/// <param name="bytes">The content of the file behind its UTF-8 byte order mark, if it has one.</param>
+	/// <exception cref="InvalidDataException">The bytes are no valid UTF-8, or the XML declaration names another encoding.</exception>
+	internal static string DecodeUtf8(ReadOnlySpan<byte> bytes)
+	{
+		string text;
+
+		try
+		{
+			text = s_strictUtf8.GetString(bytes);
+		}
+		catch (DecoderFallbackException exception)
+		{
+			throw new InvalidDataException("The property list is not valid UTF-8, and the writer edits no other encoding.", exception);
+		}
+
+		if (DeclaredEncoding(text) is { } encoding && !encoding.Equals("UTF-8", StringComparison.OrdinalIgnoreCase))
+			throw new InvalidDataException($"The property list declares the encoding {encoding}, and the writer edits only UTF-8.");
+
+		return text;
+	}
+
 	/// <summary>Tells whether the root dictionary has a key.</summary>
 	/// <exception cref="InvalidDataException">The text is no XML property list with a dictionary at its root.</exception>
 	internal static bool HasKey(string plist, string key) => Scan(plist).Entries.Any(entry => entry.Key == key);
+
+	/// <summary>Reads the <c>encoding</c> pseudo-attribute of the XML declaration at the start of a text.</summary>
+	/// <returns>The name, or <see langword="null"/> when the text has no declaration or the declaration names no encoding.</returns>
+	private static string? DeclaredEncoding(string text)
+	{
+		if (!text.StartsWith("<?xml", StringComparison.Ordinal))
+			return null;
+
+		int end = text.IndexOf("?>", StringComparison.Ordinal);
+
+		if (end < 0)
+			return null;
+
+		ReadOnlySpan<char> declaration = text.AsSpan(0, end);
+		int keyword = declaration.IndexOf("encoding", StringComparison.Ordinal);
+
+		if (keyword < 0)
+			return null;
+
+		ReadOnlySpan<char> rest = declaration[(keyword + "encoding".Length)..].TrimStart();
+
+		if (rest.IsEmpty || rest[0] != '=')
+			return null;
+
+		rest = rest[1..].TrimStart();
+
+		if (rest.IsEmpty || rest[0] is not ('"' or '\''))
+			return null;
+
+		int close = rest[1..].IndexOf(rest[0]);
+
+		return close < 0 ? null : rest.Slice(1, close).ToString();
+	}
 
 	private static InfoPlistScan Scan(string text)
 	{

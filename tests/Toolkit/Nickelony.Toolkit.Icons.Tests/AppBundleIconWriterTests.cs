@@ -23,6 +23,18 @@ public sealed class AppBundleIconWriterTests
 		return bundle;
 	}
 
+	private async Task AssertPropertyListIsLeftAloneAsync(TemporaryDirectory directory, byte[] plist)
+	{
+		string bundle = MakeBundle(directory, plist);
+
+		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
+
+		Assert.AreEqual(IconTargetOutcome.UnsupportedPropertyList, result.Outcome, result.Detail);
+		Assert.IsEmpty(result.WrittenFiles);
+		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
+		Assert.AreSequenceEqual(plist, await File.ReadAllBytesAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken));
+	}
+
 	[TestMethod]
 	public async Task WriteAsync_AOne024PixelSource_WritesAnIcnsWithEverySizeAndSetsTheIconFile()
 	{
@@ -165,6 +177,61 @@ public sealed class AppBundleIconWriterTests
 		Assert.IsEmpty(result.WrittenFiles);
 		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
 		Assert.AreSequenceEqual(binary, await File.ReadAllBytesAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_APropertyListInUtf16_IsReportedUnsupportedAndNothingIsWritten()
+	{
+		using var directory = new TemporaryDirectory("icons-bundle-");
+
+		byte[] utf16 = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(InfoPlistWriterTests.Sample.Replace("UTF-8", "UTF-16", StringComparison.Ordinal))];
+
+		await AssertPropertyListIsLeftAloneAsync(directory, utf16);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_APropertyListWithBytesThatAreNoUtf8_IsReportedUnsupportedAndNothingIsWritten()
+	{
+		using var directory = new TemporaryDirectory("icons-bundle-");
+
+		byte[] latin1 = Encoding.Latin1.GetBytes(InfoPlistWriterTests.Sample.Replace("Test</string>", "Café</string>", StringComparison.Ordinal));
+
+		await AssertPropertyListIsLeftAloneAsync(directory, latin1);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_APropertyListThatDeclaresAnotherEncoding_IsReportedUnsupportedAndNothingIsWritten()
+	{
+		using var directory = new TemporaryDirectory("icons-bundle-");
+		await AssertPropertyListIsLeftAloneAsync(directory, Encoding.ASCII.GetBytes(InfoPlistWriterTests.Sample.Replace("UTF-8", "ISO-8859-1", StringComparison.Ordinal)));
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_APropertyListWithAnUtf8DeclarationInAnyCase_IsWritten()
+	{
+		using var directory = new TemporaryDirectory("icons-bundle-");
+		string bundle = MakeBundle(directory, Encoding.UTF8.GetBytes(InfoPlistWriterTests.Sample.Replace("encoding=\"UTF-8\"", "encoding = 'utf-8'", StringComparison.Ordinal)));
+
+		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
+
+		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Outcome, result.Detail);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_APropertyListWithNonAsciiText_KeepsItsBytesOutsideTheNewKey()
+	{
+		using var directory = new TemporaryDirectory("icons-bundle-");
+
+		string text = InfoPlistWriterTests.Sample.Replace("Test</string>", "Café テスト</string>", StringComparison.Ordinal);
+		string bundle = MakeBundle(directory, Encoding.UTF8.GetBytes(text));
+
+		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
+
+		Assert.IsTrue(result.Succeeded, result.Detail);
+
+		string written = await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), Encoding.UTF8, TestContext.CancellationToken);
+
+		Assert.AreEqual(text.Replace("\t</array>\n</dict>", "\t</array>\n\t<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>\n</dict>", StringComparison.Ordinal), written);
 	}
 
 	[TestMethod]

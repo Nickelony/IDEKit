@@ -11,9 +11,10 @@ namespace Nickelony.Toolkit.Icons;
 /// never names a file that is missing.
 /// </para>
 /// <para>
-/// A binary property list and an <c>Info.plist</c> with no dictionary at its root are not edited,
-/// and the outcome says so. An <c>Info.plist</c> that names <c>CFBundleIconName</c> points at an icon of an asset catalog, which macOS prefers
-/// to the icon file, and the writer does not build a catalog: it leaves that key alone and reports it in <see cref="IconTargetResult.Detail"/>.
+/// A binary property list, an <c>Info.plist</c> with no dictionary at its root, and one that is not UTF-8
+/// are not edited, and the outcome says so. A file is UTF-8 when its bytes are valid and its XML declaration, if it has one, names no other encoding.
+/// An <c>Info.plist</c> that names <c>CFBundleIconName</c> points at an icon of an asset catalog, which macOS prefers to the icon file,
+/// and the writer does not build a catalog: it leaves that key alone and reports it in <see cref="IconTargetResult.Detail"/>.
 /// </para>
 /// <para>
 /// A change to the files of a bundle invalidates its code signature. The host signs the bundle after it writes the icon, and touches the bundle
@@ -76,13 +77,14 @@ public static class AppBundleIconWriter
 			return IconTargetResult.Refused(IconTargetKind.MacOSBundle, IconTargetOutcome.BinaryPropertyList, "Convert Info.plist to XML with 'plutil -convert xml1' first.");
 
 		bool hasBom = plistBytes.AsSpan().StartsWith(Encoding.UTF8.Preamble);
-		string plist = Encoding.UTF8.GetString(plistBytes, hasBom ? Encoding.UTF8.Preamble.Length : 0, plistBytes.Length - (hasBom ? Encoding.UTF8.Preamble.Length : 0));
 
 		(string Text, bool Changed) plistEdit;
 		bool namesAssetCatalogIcon;
 
 		try
 		{
+			string plist = InfoPlistWriter.DecodeUtf8(plistBytes.AsSpan(hasBom ? Encoding.UTF8.Preamble.Length : 0));
+
 			plistEdit = InfoPlistWriter.SetString(plist, IconFileKey, options.IconFileName);
 			namesAssetCatalogIcon = InfoPlistWriter.HasKey(plist, IconNameKey);
 		}

@@ -55,7 +55,9 @@ public enum IconTargetOutcome
 	/// <summary>The <c>Info.plist</c> is a binary property list, which the writer does not edit; <c>plutil -convert xml1</c> converts it.</summary>
 	BinaryPropertyList = 8,
 
-	/// <summary>The <c>Info.plist</c> is no XML property list with a dictionary at its root, so the writer left it alone.</summary>
+	/// <summary>
+	/// The <c>Info.plist</c> is no XML property list with a dictionary at its root, or it is not UTF-8, so the writer left it alone.
+	/// </summary>
 	UnsupportedPropertyList = 9,
 
 	/// <summary>A file could not be read or written; <see cref="IconTargetResult.Detail"/> names the reason.</summary>

@@ -174,6 +174,26 @@ public sealed class InfoPlistWriterTests
 		Assert.ThrowsExactly<InvalidDataException>(() => InfoPlistWriter.SetString(plist, "K", "V"));
 
 	[TestMethod]
+	[DataRow("<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist/>")]
+	[DataRow("<?xml version='1.0' encoding = 'utf-8' ?><plist/>")]
+	[DataRow("<?xml version=\"1.0\"?><plist/>")]
+	[DataRow("<plist/>")]
+	[DataRow("<!-- <?xml encoding=\"ISO-8859-1\"?> --><plist/>")]
+	public void DecodeUtf8_UtfEightOrNoDeclaredEncoding_ReturnsTheText(string plist) =>
+		Assert.AreEqual(plist, InfoPlistWriter.DecodeUtf8(System.Text.Encoding.UTF8.GetBytes(plist)));
+
+	[TestMethod]
+	[DataRow("<?xml version=\"1.0\" encoding=\"UTF-16\"?><plist/>")]
+	[DataRow("<?xml version=\"1.0\" encoding='ISO-8859-1'?><plist/>")]
+	[DataRow("<?xml encoding=\"MacRoman\" version=\"1.0\"?><plist/>")]
+	public void DecodeUtf8_AnotherDeclaredEncoding_ThrowsInvalidData(string plist) =>
+		Assert.ThrowsExactly<InvalidDataException>(() => InfoPlistWriter.DecodeUtf8(System.Text.Encoding.ASCII.GetBytes(plist)));
+
+	[TestMethod]
+	public void DecodeUtf8_BytesThatAreNoUtf8_ThrowsInvalidData() =>
+		Assert.ThrowsExactly<InvalidDataException>(() => InfoPlistWriter.DecodeUtf8(new byte[] { (byte)'<', 0xE9, (byte)'>' }));
+
+	[TestMethod]
 	public void HasKey_TheKeysOfTheRootDictionary_AreFoundAndOthersAreNot()
 	{
 		Assert.IsTrue(InfoPlistWriter.HasKey(Sample, "NSHighResolutionCapable"));

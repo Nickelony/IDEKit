@@ -243,7 +243,8 @@ host, because it only writes files.
   and the line terminators stay as they were.
 - **The icon file is written first.** The property list never names a file that is missing.
 - **A property list the writer cannot edit is an outcome.** A binary list ends as `BinaryPropertyList`, and `plutil -convert
-  xml1 Info.plist` converts it. A text with no dictionary at its root ends as `UnsupportedPropertyList`, a bundle with no
+  xml1 Info.plist` converts it. A text with no dictionary at its root, and a file that is not UTF-8 because its bytes
+  are invalid or its XML declaration names another encoding, end as `UnsupportedPropertyList`, a bundle with no
   `Info.plist` as `InfoPlistMissing`, and nothing is written in any of them.
 - **`CFBundleIconName` wins over the file.** macOS prefers the icon of an asset catalog that this key names. The writer
   builds no catalog, leaves the key alone, and says so in `IconTargetResult.Detail`.
@@ -288,7 +289,7 @@ and `UpscaledSizes` list the sizes the source could not give and the sizes it ga
 | `NoResourceSection` | The executable has no resource section, and the writer adds none. |
 | `InfoPlistMissing` | The bundle has no `Contents/Info.plist`. |
 | `BinaryPropertyList` | The `Info.plist` is a binary list, which the writer does not edit. |
-| `UnsupportedPropertyList` | The `Info.plist` is no XML list with a dictionary at its root. |
+| `UnsupportedPropertyList` | The `Info.plist` is no XML list with a dictionary at its root, or it is not UTF-8. |
 | `Failed` | A file could not be read or written. `Detail` names the reason. |
 | `Canceled` | The token canceled the write. |
 
