@@ -101,10 +101,8 @@ public sealed class JsonQuickPickRecentStoreTests
 
 		public string? LastSavedPrefixKeys => _lastSavedPrefixKeys;
 
-		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken)
-		{
-			return inner.LoadAsync(cancellationToken);
-		}
+		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
+			inner.LoadAsync(cancellationToken);
 
 		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
 		{
