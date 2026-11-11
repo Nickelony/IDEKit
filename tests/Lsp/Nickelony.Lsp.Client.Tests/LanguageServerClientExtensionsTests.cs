@@ -9,6 +9,7 @@ public sealed class LanguageServerClientExtensionsTests
 	private static readonly PositionPayload s_position = new(1, 2);
 	private static readonly RangePayload s_range = new(new PositionPayload(0, 0), new PositionPayload(0, 3));
 	private static readonly SelectionRangeParams s_selectionRangeParams = new(s_document, [s_position]);
+	private static readonly DocumentLinkParams s_documentLinkParams = new(s_document);
 
 	private static readonly CodeActionParams s_codeActionParams = new(s_document, s_range, new CodeActionContextPayload([]));
 
@@ -100,6 +101,20 @@ public sealed class LanguageServerClientExtensionsTests
 				LspMethodNames.Definition,
 				new TextDocumentPositionParams(s_document, s_position),
 				(c, t) => c.RequestDefinitionAsync(new TextDocumentPositionParams(s_document, s_position), t)
+			),
+
+			(
+				"document links",
+				LspMethodNames.DocumentLink,
+				s_documentLinkParams,
+				(c, t) => c.RequestDocumentLinksAsync(s_documentLinkParams, t)
+			),
+
+			(
+				"document link resolve",
+				LspMethodNames.DocumentLinkResolve,
+				new DocumentLinkPayload { Target = "file:///b.ext" },
+				(c, t) => c.ResolveDocumentLinkAsync(new DocumentLinkPayload { Target = "file:///b.ext" }, t)
 			),
 
 			(

@@ -373,6 +373,21 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The [selection range controller](EditorLanguageFeaturesGuide.md#selection-ranges) steps along the chain, and the capability
   snapshot has `SupportsSelectionRange`, so a host can hide the commands of a server that has none.
 
+### Document links
+
+- `IDocumentLinkProvider` answers the ranges of a document that link to a file or a URL as `DocumentLink` values. An empty
+  list says that the document has no link, and `null` says that the provider has no answer, so a host keeps the links it
+  shows.
+- A `DocumentLink` names a `TextRange` of the request text and the `DocumentUri` it points to. The `Scheme` of the target
+  tells the host how to open it, and what opening means stays the host's.
+- A provider that computes targets on demand lists a link without a target and implements `IDocumentLinkResolver`. The host
+  resolves the one link the user chose, and the language-server provider sends `documentLink/resolve` only for a link it
+  listed on the connection that is active.
+- The language-server provider leaves out a link without a usable range and a link whose target names no document. It keeps
+  a link without a target for the resolve request.
+- The [link controller](EditorLanguageFeaturesGuide.md#document-links) underlines the links and opens one on a modifier
+  click, and the capability snapshot has `SupportsDocumentLinks`, so a host can hide the command of a server that has none.
+
 ### Workspace symbols
 
 - `IWorkspaceSymbolProvider` answers a query with the symbols of a whole workspace. The provider owns the matching

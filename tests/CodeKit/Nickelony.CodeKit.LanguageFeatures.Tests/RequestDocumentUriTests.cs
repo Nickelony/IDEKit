@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
@@ -25,6 +26,7 @@ public sealed class RequestDocumentUriTests
 		yield return Factory(static uri => new CodeActionRequest(uri, "text", new TextRange(0, 1)));
 		yield return Factory(static uri => new CompletionRequest(uri, "text", 1));
 		yield return Factory(static uri => new DiagnosticsRequest(uri, "text"));
+		yield return Factory(static uri => new DocumentLinkRequest(uri, "text"));
 		yield return Factory(static uri => new DocumentSymbolRequest(uri, "text", filterText: string.Empty));
 		yield return Factory(static uri => new FoldingRangeRequest(uri, "text"));
 		yield return Factory(static uri => new HoverRequest(uri, "text", 1));

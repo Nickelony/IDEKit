@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
@@ -43,6 +44,62 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.AreEqual("Unknown function 'other.shout'", diagnostics.Single(diagnostic => diagnostic.Code == "unknown-function").Message);
+	}
+
+	[TestMethod]
+	public async Task RequireLinks_NameTheFileOfEachRequiredModuleThatExists_AndSkipAModuleThatDoesNot()
+	{
+		using var directory = new TemporaryDirectory("sample-links-");
+
+		Directory.CreateDirectory(Path.Combine(directory.Path, "lib", "pack"));
+
+		string util = Path.Combine(directory.Path, "lib", "util.lua");
+		string pack = Path.Combine(path1: directory.Path, path2: "lib", path3: "pack", path4: "init.lua");
+
+		await File.WriteAllTextAsync(util, "return {}", TestContext.CancellationToken);
+		await File.WriteAllTextAsync(pack, "return {}", TestContext.CancellationToken);
+
+		const string script = "local a = require(\"lib.util\")\nlocal b = require 'lib.pack'\nlocal c = require(\"lib.missing\")";
+
+		IReadOnlyList<DocumentLink>? links = await new RequireLinkProvider().GetDocumentLinksAsync(
+			new DocumentLinkRequest(TestDocumentUris.Of(Path.Combine(directory.Path, "main.lua")), script),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(links);
+		Assert.AreSequenceEqual(["lib.util", "lib.pack"], links.Select(link => script.Substring(link.Range.Offset, link.Range.Length)));
+
+		Assert.AreEqual(DocumentUri.FromLocalPath(util).ToString(), links[0].Target!.ToString());
+		Assert.AreEqual(DocumentUri.FromLocalPath(pack).ToString(), links[1].Target!.ToString());
+		Assert.AreEqual("Open util.lua", links[0].Tooltip);
+	}
+
+	[TestMethod]
+	public async Task RequireLinks_FindAModuleInAFolderAboveTheDocument_AndLinkNothingInADocumentWithoutAFile()
+	{
+		using var directory = new TemporaryDirectory("sample-links-");
+
+		Directory.CreateDirectory(Path.Combine(directory.Path, "lib"));
+		Directory.CreateDirectory(Path.Combine(directory.Path, "src"));
+
+		string util = Path.Combine(directory.Path, "lib", "util.lua");
+
+		await File.WriteAllTextAsync(util, "return {}", TestContext.CancellationToken);
+
+		const string script = "require(\"lib.util\")";
+
+		IReadOnlyList<DocumentLink>? nested = await new RequireLinkProvider().GetDocumentLinksAsync(
+			new DocumentLinkRequest(TestDocumentUris.Of(Path.Combine(directory.Path, "src", "main.lua")), script),
+			TestContext.CancellationToken
+		);
+
+		IReadOnlyList<DocumentLink>? untitled = await new RequireLinkProvider().GetDocumentLinksAsync(
+			new DocumentLinkRequest(DocumentUri.Untitled("Untitled-1"), script),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentUri.FromLocalPath(util).ToString(), Assert.ContainsSingle(nested!).Target!.ToString());
+		Assert.IsEmpty(untitled!);
 	}
 
 	[TestMethod]
@@ -182,6 +239,8 @@ public sealed class SampleLuaProviderTests
 		Assert.IsNotNull(edit);
 		Assert.AreSequenceEqual([TestDocumentUris.Of(TempFile("lib.lua")).ToString()], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri.ToString()));
 	}
+
+	public TestContext TestContext { get; set; } = null!;
 
 	private static string TempFile(string name) => Path.Combine(Path.GetTempPath(), name);
 

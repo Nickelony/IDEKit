@@ -82,6 +82,8 @@ public static class LspMethodNames
 	public const string References = "textDocument/references";
 	public const string DocumentHighlight = "textDocument/documentHighlight";
 	public const string SelectionRange = "textDocument/selectionRange";
+	public const string DocumentLink = "textDocument/documentLink";
+	public const string DocumentLinkResolve = "documentLink/resolve";
 	public const string PrepareRename = "textDocument/prepareRename";
 	public const string Rename = "textDocument/rename";
 	public const string SignatureHelp = "textDocument/signatureHelp";

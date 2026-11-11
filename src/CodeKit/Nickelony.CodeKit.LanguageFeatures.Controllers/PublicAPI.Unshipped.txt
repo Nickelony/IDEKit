@@ -396,6 +396,31 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighli
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.SettleDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.SettleDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkController
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkController.DocumentLinkController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.DocumentLinks.IDocumentLinkProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkController.OpenAsync(Nickelony.CodeKit.LanguageFeatures.DocumentLinks.DocumentLink! link, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentLinks.DocumentLink!>!>! ShowLinks, out System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! TryOpenAsync, out System.Action? Detach) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.DocumentLinkControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.DocumentLinkControllerHooks(System.Func<string!>! GetText, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentLinks.DocumentLink!>!>! ShowLinks, System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! TryOpenAsync, System.Action? Detach = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.ShowLinks.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentLinks.DocumentLink!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.ShowLinks.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.TryOpenAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.TryOpenAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.DocumentLinkControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.SettleDelay.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.Changed -> System.EventHandler?
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.Dispose() -> void
@@ -810,6 +835,10 @@ override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.Docum
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.ToString() -> string!
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerOptions.GetHashCode() -> int
@@ -944,6 +973,11 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.Documen
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerOptions!
@@ -1038,6 +1072,8 @@ virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.Snipp
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.DocumentHighlightControllerHooks.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks.DocumentLinkControllerHooks.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks.ToString() -> string
 ~override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.FoldingControllerHooks.Equals(object obj) -> bool

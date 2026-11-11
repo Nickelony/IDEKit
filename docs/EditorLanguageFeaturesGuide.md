@@ -924,6 +924,46 @@ selection.Shrink();
   replaces its document, the controller selects nothing more, so a host recreates it, as the
   [document rule](#one-controller-per-document) says.
 
+## Document links
+
+`DocumentLinkControllerFactory.Create` underlines the links of a text editor and opens one on a modifier click. It asks
+an `IDocumentLinkProvider` for the ranges of the document that link to a file or a URL, once the document opens and after
+each edit settles. A language server's provider answers from `textDocument/documentLink`. What opening a target means is the
+host's, so the factory takes a callback for it.
+
+```csharp
+DocumentLinkColorizer? colorizer = null;
+
+using DocumentLinkController links = DocumentLinkControllerFactory.Create(
+    editor.TextArea,
+    documentUri,
+    languageServerProvider,
+    tryOpenAsync: (target, cancellationToken) => OpenInATabAsync(target, cancellationToken),
+    configureColorizer: created => colorizer = created
+);
+
+// A command opens the link that holds the caret.
+if (colorizer!.FindAt(editor.CaretOffset) is { } link)
+    await links.OpenAsync(link);
+```
+
+- The callback receives the target of the link and reports whether the host opened it. A host opens a `file` target in a
+  tab and a web address in a browser, and answers `false` for a scheme it does not serve.
+- A click that holds the modifiers (Control, or Meta on macOS for Avalonia) over a link opens it, and the editor never sees
+  that press. The definition navigation of `AttachPointerNavigation` leaves such a click to the link whichever of the two
+  attached first, so a Ctrl+click on a link opens the link while one elsewhere goes to the definition.
+- A link that the provider listed without a target is resolved first, when the provider implements `IDocumentLinkResolver`.
+  The language-server provider then sends `documentLink/resolve`, and a link it did not list on the active connection stays
+  without a target.
+- The colorizer anchors each link to the document, so an edit moves the underline with the text until the answer to the new
+  text replaces the links. An answer that arrives after an edit is dropped. An answer of `null` keeps the links on show, and
+  an empty answer removes them.
+- `DocumentLinkColorizer.Style` draws the links; the default is an underline that keeps the color of the text.
+- When the editor replaces its document, the controller removes the links and asks nothing more, so a host recreates it,
+  as the [document rule](#one-controller-per-document) says.
+- A host with its own editor drives `DocumentLinkController` directly: it supplies the text, the display and the opening
+  through `DocumentLinkControllerHooks` and reports each edit.
+
 ## Document symbols and breadcrumbs
 
 `DocumentSymbolControllerFactory.Create` keeps the symbols of one document current. It asks an

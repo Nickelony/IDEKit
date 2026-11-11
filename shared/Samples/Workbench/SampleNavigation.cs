@@ -104,6 +104,26 @@ internal sealed class SampleNavigation
 		return SampleQueries.ReadLocations(_panels.References, _panels.ReferenceLines, arguments.MaxCount);
 	}
 
+	/// <summary>Opens the target of the link that holds the caret of a document.</summary>
+	/// <exception cref="CommandUnavailableException">The language has no link provider, or no link that can be opened holds the caret.</exception>
+	internal async Task<SelectionReading> OpenLinkAsync(DocumentArguments arguments)
+	{
+		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+
+		if (pane.Session.Language.Links is not { } links)
+			throw new CommandUnavailableException($"No link provider answers links for {pane.Title}.");
+
+		_tabs.NavigatedPane = null;
+
+		if (!await links.OpenAtCaretAsync())
+			throw new CommandUnavailableException($"No link that can be opened holds the caret of {pane.Title}.");
+
+		_statusBar.Report("Opened the link");
+
+		// The target opens or activates its tab, so the caret is in the tab that the link reached.
+		return _queries.ReadSelection(new ReadSelectionArguments((_tabs.NavigatedPane ?? pane).FilePath));
+	}
+
 	private async Task<SelectionReading> GoToAsync(DocumentArguments arguments, string target, Func<SampleDefinitionNavigation, Task<bool>> goToAsync)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);

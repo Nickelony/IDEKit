@@ -424,6 +424,40 @@ public sealed class SampleDocumentCommandTests
 	}
 
 	[TestMethod]
+	public async Task OpenLink_OpensTheFileTheRequireNames_AndAtACaretOutsideALinkIsUnavailable()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+				SampleDocumentLinks links = pane.Session.Language.Links ?? throw new InvalidOperationException("The Lua pane shows no links.");
+
+				workbench.Tabs.ActivePane = pane;
+
+				string text = pane.Editor.Text;
+				int module = text.IndexOf("lib.util", StringComparison.Ordinal);
+				string util = Path.Combine(Path.GetDirectoryName(pane.FilePath)!, "lib", "util.lua");
+
+				await SampleTestHost.WaitUntilAsync(() => links.Current.Count == 1, "The links of the require did not arrive.");
+
+				pane.Editor.CaretOffset = 0;
+				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.OpenLink, new DocumentArguments(pane.FilePath)), "No link that can be opened");
+
+				pane.Editor.CaretOffset = module + 2;
+
+				SelectionReading reading = Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.OpenLink, new DocumentArguments(pane.FilePath)));
+
+				Assert.IsTrue(SampleDocuments.PathComparer.Equals(util, reading.Path), reading.Path);
+				Assert.AreSame(workbench.Tabs.Panes.Find(util), workbench.Tabs.ActivePane);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ExpandSelection_GrowsAlongTheRangesOfTheProvider_ShrinkGoesBack_AndWithoutAProviderBothAreUnavailable()
 	{
 		using var directory = new TemporaryDirectory("sample-");

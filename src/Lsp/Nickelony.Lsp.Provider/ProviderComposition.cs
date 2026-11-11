@@ -174,6 +174,7 @@ internal sealed class ProviderComposition
 		References = new ReferenceProvider(RequestPipeline, Context);
 		DocumentHighlights = new DocumentHighlightProvider(RequestPipeline);
 		SelectionRanges = new SelectionRangeProvider(RequestPipeline);
+		DocumentLinks = new DocumentLinkProvider(RequestPipeline, Context, RequestRunner);
 		Rename = new RenameProvider(RequestPipeline, Context);
 		Formatting = new FormattingProvider(RequestPipeline);
 		WillSave = new WillSaveProvider(RequestPipeline, Context);
@@ -282,6 +283,9 @@ internal sealed class ProviderComposition
 
 	/// <summary>The provider of the selection range requests.</summary>
 	internal SelectionRangeProvider SelectionRanges { get; }
+
+	/// <summary>The provider of the document link requests.</summary>
+	internal DocumentLinkProvider DocumentLinks { get; }
 
 	internal RenameProvider Rename { get; }
 

@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -35,6 +36,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			SupportsReferences = true,
 			SupportsDocumentHighlight = true,
 			SupportsSelectionRange = true,
+			SupportsDocumentLinks = true,
 			SupportsRename = true,
 			SupportsFormatting = true,
 			SupportsRangeFormatting = true,
@@ -125,6 +127,26 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	{
 		var request = new SelectionRangeRequest(TestDocumentUris.Of(s_filePath), Content, offset: 0);
 		await AssertReachesTheServerAsync(provider => provider.GetSelectionRangesAsync(request), LspMethodNames.SelectionRange);
+	}
+
+	[TestMethod]
+	public async Task GetDocumentLinksAsync_SendsADocumentLinkRequest()
+	{
+		var request = new DocumentLinkRequest(TestDocumentUris.Of(s_filePath), Content);
+		await AssertReachesTheServerAsync(provider => provider.GetDocumentLinksAsync(request), LspMethodNames.DocumentLink);
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_AsksOnlyForALinkTheProviderListed()
+	{
+		using var client = new FakeLanguageServerClient { SupportsDocumentLinks = true, SupportsDocumentLinkResolve = true };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var foreign = new DocumentLink(new TextRange(0, 3));
+		DocumentLink answered = await ((IDocumentLinkResolver)provider).ResolveAsync(foreign);
+
+		Assert.AreSame(foreign, answered);
+		Assert.DoesNotContain(LspMethodNames.DocumentLinkResolve, client.GetSentMethodNames());
 	}
 
 	[TestMethod]
@@ -241,6 +263,8 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetReferencesAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentHighlightsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetSelectionRangesAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetDocumentLinksAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ((IDocumentLinkResolver)provider).ResolveAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetRenameEditsAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.PrepareRenameAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = provider.GetFormattingEditsAsync(null!));

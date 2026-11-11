@@ -40,6 +40,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// Shows a definition in another document, or <see langword="null"/> to report such a definition as not navigated.
 	/// </param>
 	/// <param name="logger">Receives the controllers' contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="openLinkAsync">
+	/// Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.
+	/// </param>
 	internal SampleLanguageSession(
 		TextEditor editor,
 		SampleLanguageFeatures features,
@@ -49,7 +52,8 @@ internal sealed class SampleLanguageSession : IDisposable
 		TimeSpan hoverDelay,
 		Func<WorkspaceEdit, Task> applyEditAsync,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null
 	)
 	{
 		_editor = editor;
@@ -104,6 +108,11 @@ internal sealed class SampleLanguageSession : IDisposable
 		SemanticTokens = features.SemanticTokens is null
 			? null
 			: new SampleSemanticTokens(editor, source: features.SemanticTokens, documentUri: _documentUri, theme);
+
+		// A Ctrl+click on a link opens it and one elsewhere navigates to the definition, whichever of the two attaches first.
+		Links = features.DocumentLinks is null
+			? null
+			: new SampleDocumentLinks(editor, provider: features.DocumentLinks, documentUri: _documentUri, openAsync: openLinkAsync ?? NotOpened, logger);
 
 		Definitions = new SampleDefinitionNavigation(
 			editor,
@@ -182,6 +191,9 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>The growing and shrinking of the selection, or <see langword="null"/> when the features answer no selection ranges.</summary>
 	internal SampleSelectionRanges? Selection { get; }
 
+	/// <summary>The underlined links, or <see langword="null"/> when the features answer no links.</summary>
+	internal SampleDocumentLinks? Links { get; }
+
 	internal SampleFormatting Formatting { get; }
 
 	internal SampleRename Rename { get; }
@@ -206,6 +218,8 @@ internal sealed class SampleLanguageSession : IDisposable
 			logger: _logger
 		);
 	}
+
+	private static Task<bool> NotOpened(DocumentUri target, CancellationToken cancellationToken) => Task.FromResult(false);
 
 	/// <summary>Switches the look of every popup, window, menu and token color.</summary>
 	internal void ApplyTheme(SampleTheme theme)
@@ -238,6 +252,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		Folding?.Dispose();
 		Highlights?.Dispose();
 		Selection?.Dispose();
+		Links?.Dispose();
 		Outline.Dispose();
 		Definitions.Dispose();
 		Formatting.Dispose();

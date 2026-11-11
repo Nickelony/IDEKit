@@ -480,7 +480,8 @@ internal sealed class SampleTabs
 			hoverDelay: Settings.HoverDelay,
 			applyEditAsync: _editApplier.ApplyAsync,
 			navigateToDocumentAsync: NavigateToDefinitionAsync,
-			logger: _logger
+			logger: _logger,
+			OpenLinkAsync
 		);
 
 		session.LineStatus.Bind(path);
@@ -520,6 +521,15 @@ internal sealed class SampleTabs
 		int offset = TextLineMap.Build(pane.Editor.Text).GetOffset(location.NavigationStart);
 
 		return await NavigateToAsync(new SampleLocation(string.Empty, pane.FilePath, new TextRange(offset, 0)));
+	}
+
+	// The sample opens the files that a link names in a tab; a URL of another scheme is for the host of a real editor to open.
+	private async Task<bool> OpenLinkAsync(DocumentUri target, CancellationToken cancellationToken)
+	{
+		if (target.LocalPath is not { } documentId)
+			return false;
+
+		return await NavigateToAsync(new SampleLocation(string.Empty, documentId, new TextRange(0, 0)));
 	}
 
 	// Two views of one document changed the same lines before either published; as a reload conflict keeps the editor text, the view whose

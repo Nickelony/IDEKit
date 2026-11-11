@@ -82,6 +82,14 @@ internal sealed record HonoredDynamicCapability(
 		),
 
 		new(
+			Method: LspMethodNames.DocumentLink,
+			ClientGroup: "textDocument",
+			ClientCapability: "documentLink",
+			ServerProperty: "documentLinkProvider",
+			Overlay: static (target, overlay) => target with { DocumentLinkProvider = overlay.DocumentLinkProvider }
+		),
+
+		new(
 			Method: LspMethodNames.RangeFormatting,
 			ClientGroup: "textDocument",
 			ClientCapability: "rangeFormatting",

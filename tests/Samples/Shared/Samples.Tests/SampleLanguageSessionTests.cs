@@ -1,12 +1,14 @@
 using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
@@ -218,6 +220,97 @@ public sealed class SampleLanguageSessionTests
 
 			Assert.IsEmpty(highlights.Current);
 		});
+	}
+
+	[TestMethod]
+	public async Task DocumentLinks_OfASession_ArriveForTheDocumentAndOpenTheTargetOfTheLinkAtTheCaret()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "local util = require('lib.util')" };
+			var target = TestDocumentUris.Of(TempFile("lib/util.lua"));
+			var opened = new List<DocumentUri>();
+
+			using var session = new SampleLanguageSession(
+				editor,
+
+				features: SampleLanguageFeatures.None with
+				{
+					DocumentLinks = new FakeDocumentLinkProvider(new DocumentLink(new TextRange(22, 8), target)),
+				},
+
+				documentId: TempFile("links-server.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask,
+
+				openLinkAsync: (uri, _) =>
+				{
+					opened.Add(uri);
+					return Task.FromResult(true);
+				}
+			);
+
+			SampleDocumentLinks links = session.Links ?? throw new InvalidOperationException("The session shows no links.");
+
+			await SampleTestHost.WaitUntilAsync(() => links.Current.Count == 1, "The links did not arrive.");
+
+			editor.CaretOffset = 0;
+
+			Assert.IsFalse(await links.OpenAtCaretAsync());
+			Assert.IsEmpty(opened);
+
+			editor.CaretOffset = 25;
+
+			Assert.IsTrue(await links.OpenAtCaretAsync());
+			Assert.AreSame(target, Assert.ContainsSingle(opened));
+		});
+	}
+
+	[TestMethod]
+	public async Task DocumentLinks_WithoutAnOpener_ReportTheTargetAsNotOpened()
+	{
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var editor = new TextEditor { Text = "local util = require('lib.util')" };
+
+			using var session = new SampleLanguageSession(
+				editor,
+
+				features: SampleLanguageFeatures.None with
+				{
+					DocumentLinks = new FakeDocumentLinkProvider(new DocumentLink(new TextRange(22, 8), TestDocumentUris.Of(TempFile("lib/util.lua")))),
+				},
+
+				documentId: TempFile("links-unopened.lua"),
+				breadcrumbBar: new BreadcrumbBar(),
+				theme: SampleThemes.Catalog.GetTheme("Light"),
+				hoverDelay: TimeSpan.FromMilliseconds(400),
+				applyEditAsync: static _ => Task.CompletedTask
+			);
+
+			SampleDocumentLinks links = session.Links ?? throw new InvalidOperationException("The session shows no links.");
+
+			await SampleTestHost.WaitUntilAsync(() => links.Current.Count == 1, "The links did not arrive.");
+
+			editor.CaretOffset = 25;
+			Assert.IsFalse(await links.OpenAtCaretAsync());
+		});
+	}
+
+	[TestMethod]
+	public void FromServer_TakesTheDocumentLinksFromTheServerProvider()
+	{
+		using var server = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			workspaceRootDirectoryPaths: [],
+			serverExecutablePath: null
+		);
+
+		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).DocumentLinks);
+		Assert.IsInstanceOfType<RequireLinkProvider>(SampleLanguageFeatures.CreateLua(openDocuments: () => []).DocumentLinks);
+		Assert.IsNull(SampleLanguageFeatures.None.DocumentLinks);
 	}
 
 	[TestMethod]

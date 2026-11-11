@@ -113,6 +113,7 @@ public sealed class TypeNameGuardTests
 		("NoOpChildProcessLifetimeGuard", "The guard on a platform without an operating-system process guard."),
 		("OperationGate", "Admits operations on tracked documents under the store's lock, holding each one until it completes."),
 		("OperationReentrancyGate", "Admits a scheduler call only from outside a queued operation of the same flow."),
+		("PointerPressGate", "Admits a press to one gesture of a text area only while no other gesture claims its offset and modifiers."),
 
 		(
 			"PerDocumentRequestCoordinator",

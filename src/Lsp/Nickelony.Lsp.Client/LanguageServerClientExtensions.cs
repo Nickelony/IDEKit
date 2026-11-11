@@ -208,6 +208,43 @@ public static class LanguageServerClientExtensions
 			.ConfigureAwait(false);
 	}
 
+	/// <summary>Sends <c>textDocument/documentLink</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="parameters">The document to list the links of.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The links of the document, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
+	public static async Task<IReadOnlyList<DocumentLinkPayload>?> RequestDocumentLinksAsync(
+		this ILanguageServerClient client,
+		DocumentLinkParams parameters,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+
+		return await client
+			.SendRequestAsync<DocumentLinkPayload[]?>(LspMethodNames.DocumentLink, parameters, cancellationToken)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>Sends <c>documentLink/resolve</c>.</summary>
+	/// <param name="client">The client to send through.</param>
+	/// <param name="link">The link to resolve, as the server sent it.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The resolved link, or <see langword="null"/> when the server answered with JSON <c>null</c>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="client"/> or <paramref name="link"/> is <see langword="null"/>.</exception>
+	public static Task<DocumentLinkPayload?> ResolveDocumentLinkAsync(
+		this ILanguageServerClient client,
+		DocumentLinkPayload link,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(client);
+		ArgumentNullException.ThrowIfNull(link);
+
+		return client.SendRequestAsync<DocumentLinkPayload?>(LspMethodNames.DocumentLinkResolve, link, cancellationToken);
+	}
+
 	/// <summary>Sends <c>textDocument/rangeFormatting</c>.</summary>
 	/// <param name="client">The client to send through.</param>
 	/// <param name="parameters">The document, the range and the formatting options.</param>

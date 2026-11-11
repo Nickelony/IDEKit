@@ -54,6 +54,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>Indicates whether the server advertises selection ranges.</summary>
 	public bool SupportsSelectionRange { get; init; }
 
+	/// <summary>Indicates whether the server advertises document links.</summary>
+	public bool SupportsDocumentLinks { get; init; }
+
 	/// <summary>Indicates whether the server advertises rename.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -125,6 +128,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsReferences == other.SupportsReferences
 			&& SupportsDocumentHighlight == other.SupportsDocumentHighlight
 			&& SupportsSelectionRange == other.SupportsSelectionRange
+			&& SupportsDocumentLinks == other.SupportsDocumentLinks
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsCompletion == other.SupportsCompletion
@@ -156,6 +160,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsReferences);
 		hash.Add(SupportsDocumentHighlight);
 		hash.Add(SupportsSelectionRange);
+		hash.Add(SupportsDocumentLinks);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsCompletion);

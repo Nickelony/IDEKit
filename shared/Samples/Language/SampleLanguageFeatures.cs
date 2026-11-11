@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -36,6 +37,7 @@ namespace Nickelony.Samples;
 /// <param name="References">Answers reference requests.</param>
 /// <param name="DocumentHighlights">Answers document highlight requests.</param>
 /// <param name="SelectionRanges">Answers selection range requests, which grow and shrink the selection.</param>
+/// <param name="DocumentLinks">Answers document link requests, which underline the ranges that open a file.</param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
 /// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
 internal sealed record SampleLanguageFeatures(
@@ -57,6 +59,7 @@ internal sealed record SampleLanguageFeatures(
 	IReferenceProvider? References = null,
 	IDocumentHighlightProvider? DocumentHighlights = null,
 	ISelectionRangeProvider? SelectionRanges = null,
+	IDocumentLinkProvider? DocumentLinks = null,
 	IDocumentSymbolProvider? DocumentSymbols = null,
 	IFoldingRangeProvider? Folding = null
 )
@@ -80,6 +83,7 @@ internal sealed record SampleLanguageFeatures(
 			Rename: new IdentifierRenameProvider(openDocuments),
 			Definitions: new DeclarationDefinitionProvider(),
 			References: new IdentifierReferenceProvider(),
+			DocumentLinks: new RequireLinkProvider(),
 			DocumentSymbols: new DeclarationDocumentSymbolProvider()
 		);
 	}
@@ -113,6 +117,7 @@ internal sealed record SampleLanguageFeatures(
 			References: server,
 			DocumentHighlights: server,
 			SelectionRanges: server,
+			DocumentLinks: server,
 			DocumentSymbols: server,
 			Folding: server
 		);

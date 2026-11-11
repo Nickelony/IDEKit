@@ -887,6 +887,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: DocumentLinkProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Provider: HostIdentity", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
 		("Lsp.Protocol: CodeActionTriggerKind","wire: A host sets the trigger kind of the code-action context that it sends."),
 		("Lsp.Protocol: WorkspaceChangePayload", "wire: A host reads the wire record through a Client event or a request result."),

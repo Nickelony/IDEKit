@@ -125,6 +125,16 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/selectionRange</c>.</summary>
 	public bool SupportsSelectionRange { get; init; }
 
+	/// <summary>Indicates whether the server supports <c>textDocument/documentLink</c>.</summary>
+	public bool SupportsDocumentLinks { get; init; }
+
+	/// <summary>Indicates whether the server supports <c>documentLink/resolve</c>.</summary>
+	/// <remarks>
+	/// A server that advertises the request may list a link without its target and answer the target when asked, so a host resolves the link
+	/// that the user chose.
+	/// </remarks>
+	public bool SupportsDocumentLinkResolve { get; init; }
+
 	/// <summary>Indicates whether the server supports <c>textDocument/rename</c>.</summary>
 	public bool SupportsRename { get; init; }
 
@@ -249,6 +259,8 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsReferences == other.SupportsReferences
 			&& SupportsDocumentHighlight == other.SupportsDocumentHighlight
 			&& SupportsSelectionRange == other.SupportsSelectionRange
+			&& SupportsDocumentLinks == other.SupportsDocumentLinks
+			&& SupportsDocumentLinkResolve == other.SupportsDocumentLinkResolve
 			&& SupportsRename == other.SupportsRename
 			&& SupportsPrepareRename == other.SupportsPrepareRename
 			&& SupportsFormatting == other.SupportsFormatting
@@ -307,6 +319,8 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsReferences);
 		hash.Add(SupportsDocumentHighlight);
 		hash.Add(SupportsSelectionRange);
+		hash.Add(SupportsDocumentLinks);
+		hash.Add(SupportsDocumentLinkResolve);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsPrepareRename);
 		hash.Add(SupportsFormatting);

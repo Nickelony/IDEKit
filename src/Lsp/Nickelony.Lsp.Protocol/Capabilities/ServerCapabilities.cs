@@ -23,6 +23,10 @@ public sealed record ServerCapabilities
 	[JsonPropertyName("selectionRangeProvider")]
 	public SupportedCapability? SelectionRangeProvider { get; init; }
 
+	/// <summary>The document-link provider capability, including whether the server supports <c>documentLink/resolve</c>.</summary>
+	[JsonPropertyName("documentLinkProvider")]
+	public DocumentLinkProviderCapability? DocumentLinkProvider { get; init; }
+
 	[JsonPropertyName("typeDefinitionProvider")]
 	public SupportedCapability? TypeDefinitionProvider { get; init; }
 

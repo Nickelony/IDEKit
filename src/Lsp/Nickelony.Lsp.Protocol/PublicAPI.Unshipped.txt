@@ -2244,3 +2244,50 @@ static Nickelony.Lsp.Protocol.SelectionRangePayload.operator !=(Nickelony.Lsp.Pr
 static Nickelony.Lsp.Protocol.SelectionRangePayload.operator ==(Nickelony.Lsp.Protocol.SelectionRangePayload? left, Nickelony.Lsp.Protocol.SelectionRangePayload? right) -> bool
 ~override Nickelony.Lsp.Protocol.SelectionRangeParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SelectionRangeParams.ToString() -> string
+Nickelony.Lsp.Protocol.DocumentLinkParams
+Nickelony.Lsp.Protocol.DocumentLinkParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.DocumentLinkParams.DocumentLinkParams() -> void
+Nickelony.Lsp.Protocol.DocumentLinkParams.DocumentLinkParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument) -> void
+Nickelony.Lsp.Protocol.DocumentLinkParams.Equals(Nickelony.Lsp.Protocol.DocumentLinkParams other) -> bool
+Nickelony.Lsp.Protocol.DocumentLinkParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.DocumentLinkParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.DocumentLinkPayload
+Nickelony.Lsp.Protocol.DocumentLinkPayload.<Clone>$() -> Nickelony.Lsp.Protocol.DocumentLinkPayload!
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Data.get -> System.Text.Json.JsonElement?
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Data.init -> void
+Nickelony.Lsp.Protocol.DocumentLinkPayload.DocumentLinkPayload() -> void
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Equals(Nickelony.Lsp.Protocol.DocumentLinkPayload? other) -> bool
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Range.init -> void
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Target.get -> string?
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Target.init -> void
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Tooltip.get -> string?
+Nickelony.Lsp.Protocol.DocumentLinkPayload.Tooltip.init -> void
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.Deconstruct(out bool IsSupported, out bool? ResolveProvider) -> void
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.DocumentLinkProviderCapability() -> void
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.DocumentLinkProviderCapability(bool IsSupported, bool? ResolveProvider) -> void
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.Equals(Nickelony.Lsp.Protocol.DocumentLinkProviderCapability other) -> bool
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.IsSupported.get -> bool
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.IsSupported.init -> void
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.ResolveProvider.get -> bool?
+Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.ResolveProvider.init -> void
+Nickelony.Lsp.Protocol.ServerCapabilities.DocumentLinkProvider.get -> Nickelony.Lsp.Protocol.DocumentLinkProviderCapability?
+Nickelony.Lsp.Protocol.ServerCapabilities.DocumentLinkProvider.init -> void
+const Nickelony.Lsp.Protocol.LspMethodNames.DocumentLink = "textDocument/documentLink" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.DocumentLinkResolve = "documentLink/resolve" -> string!
+override Nickelony.Lsp.Protocol.DocumentLinkParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DocumentLinkPayload.Equals(object? obj) -> bool
+override Nickelony.Lsp.Protocol.DocumentLinkPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DocumentLinkPayload.ToString() -> string!
+override Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.GetHashCode() -> int
+static Nickelony.Lsp.Protocol.DocumentLinkParams.operator !=(Nickelony.Lsp.Protocol.DocumentLinkParams left, Nickelony.Lsp.Protocol.DocumentLinkParams right) -> bool
+static Nickelony.Lsp.Protocol.DocumentLinkParams.operator ==(Nickelony.Lsp.Protocol.DocumentLinkParams left, Nickelony.Lsp.Protocol.DocumentLinkParams right) -> bool
+static Nickelony.Lsp.Protocol.DocumentLinkPayload.operator !=(Nickelony.Lsp.Protocol.DocumentLinkPayload? left, Nickelony.Lsp.Protocol.DocumentLinkPayload? right) -> bool
+static Nickelony.Lsp.Protocol.DocumentLinkPayload.operator ==(Nickelony.Lsp.Protocol.DocumentLinkPayload? left, Nickelony.Lsp.Protocol.DocumentLinkPayload? right) -> bool
+static Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.operator !=(Nickelony.Lsp.Protocol.DocumentLinkProviderCapability left, Nickelony.Lsp.Protocol.DocumentLinkProviderCapability right) -> bool
+static Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.operator ==(Nickelony.Lsp.Protocol.DocumentLinkProviderCapability left, Nickelony.Lsp.Protocol.DocumentLinkProviderCapability right) -> bool
+~override Nickelony.Lsp.Protocol.DocumentLinkParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DocumentLinkParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DocumentLinkProviderCapability.ToString() -> string

@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
@@ -36,6 +37,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(IReferenceProvider)],
 			[typeof(IDocumentHighlightProvider)],
 			[typeof(ISelectionRangeProvider)],
+			[typeof(IDocumentLinkProvider)],
 			[typeof(IRenameProvider)],
 			[typeof(IFormattingProvider)],
 			[typeof(IRangeFormattingProvider)],
@@ -82,6 +84,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 		IReferenceProvider references = provider;
 		IDocumentHighlightProvider documentHighlights = provider;
 		ISelectionRangeProvider selectionRanges = provider;
+		IDocumentLinkProvider documentLinks = provider;
 		IRenameProvider rename = provider;
 		IFormattingProvider formatting = provider;
 		IRangeFormattingProvider rangeFormatting = provider;
@@ -105,6 +108,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			references,
 			documentHighlights,
 			selectionRanges,
+			documentLinks,
 			rename,
 			formatting,
 			rangeFormatting,

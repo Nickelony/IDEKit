@@ -737,15 +737,6 @@ Additive.
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
 
-### INTEL-48 - Document links
-**P3 · feature**
-
-`textDocument/documentLink` returns the ranges of a document that link to a file or a URL, with `documentLink/resolve`
-for a target fetched late. A binding underlines them and opens one through a host hook, because what opening means is
-the host's. Additive.
-
-Done when the sample opens a linked file from a Lua `require` that the server links.
-
 ### INTEL-49 - Inlay hints
 **P3 · feature**
 

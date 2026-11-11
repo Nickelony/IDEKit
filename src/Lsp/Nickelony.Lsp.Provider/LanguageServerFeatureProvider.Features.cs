@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -18,6 +19,7 @@ public sealed partial class LanguageServerFeatureProvider
 		ICodeActionResolver,
 		ICodeActionCommandRunner,
 		IWorkspaceSymbolResolver,
+		IDocumentLinkResolver,
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
 		IFileOperationTarget,
@@ -155,6 +157,29 @@ public sealed partial class LanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.SelectionRanges.GetSelectionRangesAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider asks only a server that advertises <c>documentLinkProvider</c>, and answers a link without a target when the server leaves
+	/// it to <c>documentLink/resolve</c>. A link whose range or target the provider cannot read is left out.
+	/// </remarks>
+	public Task<IReadOnlyList<DocumentLink>?> GetDocumentLinksAsync(DocumentLinkRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return Composition.DocumentLinks.GetDocumentLinksAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The provider sends <c>documentLink/resolve</c> with the link as the server listed it, and only for a link without a target, when the server
+	/// advertises the request. A link that this provider did not list, a link that an earlier connection listed, a resolution that fails
+	/// and an answer without a target return the link unchanged, and the first two send no request.
+	/// </remarks>
+	Task<DocumentLink> IDocumentLinkResolver.ResolveAsync(DocumentLink link, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(link);
+		return Composition.DocumentLinks.ResolveAsync(link, cancellationToken);
 	}
 
 	/// <inheritdoc/>

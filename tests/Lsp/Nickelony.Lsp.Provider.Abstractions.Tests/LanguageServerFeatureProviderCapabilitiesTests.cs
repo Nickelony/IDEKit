@@ -14,6 +14,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsReferences = true,
 		SupportsDocumentHighlight = true,
 		SupportsSelectionRange = true,
+		SupportsDocumentLinks = true,
 		SupportsRename = true,
 		SupportsPrepareRename = true,
 		SupportsCompletion = true,
@@ -41,6 +42,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsReferences);
 		Assert.IsFalse(none.SupportsDocumentHighlight);
 		Assert.IsFalse(none.SupportsSelectionRange);
+		Assert.IsFalse(none.SupportsDocumentLinks);
 		Assert.IsFalse(none.SupportsRename);
 		Assert.IsFalse(none.SupportsPrepareRename);
 		Assert.IsFalse(none.SupportsCompletion);
@@ -89,6 +91,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsReferences = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentHighlight = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsSelectionRange = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentLinks = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsRename = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsPrepareRename = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCompletion = false });
@@ -144,6 +147,7 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsReferences = true,
 			SupportsDocumentHighlight = true,
 			SupportsSelectionRange = true,
+			SupportsDocumentLinks = true,
 			SupportsRename = true,
 			SupportsPrepareRename = true,
 			SupportsCompletion = true,

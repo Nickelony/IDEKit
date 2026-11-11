@@ -881,6 +881,14 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command<DocumentArguments, SelectionReading>(
+				id: SampleCommandIds.OpenLink,
+				caption: "Open _link",
+				menu: "_Navigate",
+				run: _navigation.OpenLinkAsync,
+				description: "Opens the target of the link that holds the caret of a document in a tab, and answers the selection where the caret is now, which is in the tab of the target. A Ctrl+click on a link does the same. A caret outside a link, a link with no target the language resolves, and a document with no link provider are unavailable."
+			),
+
+			Command<DocumentArguments, SelectionReading>(
 				id: SampleCommandIds.NextProblem,
 				caption: "Next _problem",
 				menu: "_Navigate",

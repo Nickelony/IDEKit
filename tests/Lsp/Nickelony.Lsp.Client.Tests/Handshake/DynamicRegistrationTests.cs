@@ -68,6 +68,19 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_DocumentLink_ReachesItsFlag()
+	{
+		ConnectionState state = ReadyState();
+
+		Assert.IsFalse(state.Capabilities.SupportsDocumentLinks);
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/documentLink")]));
+		Assert.IsTrue(state.Capabilities.SupportsDocumentLinks);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+		Assert.IsFalse(state.Capabilities.SupportsDocumentLinks);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_DocumentHighlight_ReachesItsFlag()
 	{
 		ConnectionState state = ReadyState();

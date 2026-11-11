@@ -53,6 +53,7 @@ internal static class SampleCommandIds
 	internal const string GoToTypeDefinition = "navigate.typeDefinition";
 	internal const string GoToDeclaration = "navigate.declaration";
 	internal const string GoToImplementation = "navigate.implementation";
+	internal const string OpenLink = "navigate.openLink";
 	internal const string NextProblem = "navigate.nextProblem";
 	internal const string Split = "view.split";
 	internal const string Preview = "view.preview";

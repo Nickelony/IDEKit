@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -19,6 +20,7 @@ internal sealed class SampleEditorSession : IDisposable
 {
 	private readonly Func<WorkspaceEdit, Task> _applyEditAsync;
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
+	private readonly Func<DocumentUri, CancellationToken, Task<bool>>? _openLinkAsync;
 
 	private ISampleHighlighter? _highlighting;
 	private readonly ILogger? _logger;
@@ -37,6 +39,9 @@ internal sealed class SampleEditorSession : IDisposable
 	/// Shows a definition in another document, or <see langword="null"/> to report such a definition as not navigated.
 	/// </param>
 	/// <param name="logger">Receives the contained failures of the controllers, or <see langword="null"/> to log nothing.</param>
+	/// <param name="openLinkAsync">
+	/// Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.
+	/// </param>
 	internal SampleEditorSession(
 		TextEditor editor,
 		string documentId,
@@ -46,7 +51,8 @@ internal sealed class SampleEditorSession : IDisposable
 		TimeSpan hoverDelay,
 		Func<WorkspaceEdit, Task> applyEditAsync,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null
 	)
 	{
 		Editor = editor;
@@ -55,6 +61,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 		_applyEditAsync = applyEditAsync;
 		_navigateToDocumentAsync = navigateToDocumentAsync;
+		_openLinkAsync = openLinkAsync;
 		_logger = logger;
 		_theme = theme;
 		_hoverDelay = hoverDelay;
@@ -198,7 +205,8 @@ internal sealed class SampleEditorSession : IDisposable
 			hoverDelay: _hoverDelay,
 			applyEditAsync: _applyEditAsync,
 			navigateToDocumentAsync: _navigateToDocumentAsync,
-			logger: _logger
+			logger: _logger,
+			openLinkAsync: _openLinkAsync
 		);
 	}
 
