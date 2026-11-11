@@ -445,9 +445,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <para>
 	/// The specification has no rename of an open document, so a rename between two served schemes reaches the server
 	/// as <c>textDocument/didClose</c> of the old URI and then <c>textDocument/didOpen</c> of the new one with the full text, never as a change
-	/// under a new URI. A rename from a scheme that <see cref="LanguageServerProfile.DocumentSchemes"/> does not name into one it names
-	/// is an open of the new document, and a rename out of the named schemes is a close of the old one; each takes or releases one open lease,
-	/// as <see cref="OpenDocument"/> and <see cref="CloseDocument"/> do.
+	/// under a new URI. A rename from a scheme that <see cref="LanguageServerProfile.DocumentSchemes"/> does not name into one it names is an open
+	/// of the new document, which takes one open lease as <see cref="OpenDocument"/> does. A rename out of the named schemes is a close of the old
+	/// one that releases every open lease it holds, because the host's later closes name the new URI, which the provider ignores.
 	/// </para>
 	/// <para>
 	/// The rename is evaluated asynchronously against the tracked state its exclusive operation observes: a rename whose source is not tracked,
@@ -486,7 +486,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 		if (servesOld && !servesNew)
 		{
-			CloseDocument(oldDocumentUri);
+			// The host's later closes name the unserved URI, which the provider ignores, so every open lease of the document goes with the rename.
+			if (_client is not null)
+				Composition.Synchronizer.Close(oldDocumentUri, releaseAllOpenLeases: true);
+
 			return;
 		}
 

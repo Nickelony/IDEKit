@@ -70,13 +70,17 @@ internal sealed class MirroredDocumentSynchronizer
 		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentUri, hostVersion, content), $"Document change '{documentUri}'");
 	}
 
-	/// <summary>Closes a document: cancels its pending update, then releases one open lease in the background.</summary>
-	internal void Close(DocumentUri documentUri)
+	/// <summary>Closes a document: cancels its pending update, then releases one open lease, or all of them, in the background.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="releaseAllOpenLeases">
+	/// <see langword="true"/> to release every open lease, for a document that leaves the schemes the provider serves; otherwise, one lease.
+	/// </param>
+	internal void Close(DocumentUri documentUri, bool releaseAllOpenLeases = false)
 	{
 		_scheduler.CancelLatestUpdate(documentUri);
 
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
-		_context.ObserveBackgroundTask(CloseDocumentAsync(reservation, documentUri), $"Document close '{documentUri}'");
+		_context.ObserveBackgroundTask(CloseDocumentAsync(reservation, documentUri, releaseAllOpenLeases), $"Document close '{documentUri}'");
 	}
 
 	/// <summary>Tells the server in the background that the file of a tracked document was written.</summary>
@@ -220,14 +224,14 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Closes the document once the calls the host made before the close have joined the scheduler.</summary>
-	private async Task CloseDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri)
+	private async Task CloseDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri, bool releaseAllOpenLeases)
 	{
 		try
 		{
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			await _closer.CloseDocumentAsync(documentUri, CancellationToken.None).ConfigureAwait(false);
+			await _closer.CloseDocumentAsync(documentUri, CancellationToken.None, releaseAllOpenLeases).ConfigureAwait(false);
 		}
 		finally
 		{

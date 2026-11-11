@@ -254,6 +254,27 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 	}
 
 	[TestMethod]
+	public async Task RenameDocument_OutOfTheServedSchemesForADocumentOpenedTwice_ClosesTheFileAndReleasesBothLeases()
+	{
+		using FakeStatefulLanguageServerClient client = CreateClient();
+		using LanguageServerFeatureProvider provider = CreateProvider(client, TestProviders.Profile);
+
+		provider.OpenDocument(FileUri, Content);
+		provider.OpenDocument(FileUri, Content);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpen, 1, TestPolling.DefaultTimeout));
+
+		provider.RenameDocument(FileUri, s_untitled, Content);
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DidClose, 1, TestPolling.DefaultTimeout));
+
+		await provider.WaitForBackgroundTasksAsync();
+
+		// The host's later closes name the unserved URI and are ignored, so the lease of each open must go with the rename.
+		Assert.AreSequenceEqual([DidOpen, DidClose], SynchronizationMethods(client));
+		Assert.IsFalse(provider.Composition.Documents.IsTracked(FileUri));
+	}
+
+	[TestMethod]
 	public async Task RenameDocument_FromAFileIntoASchemeTheProfileDoesNotServe_ClosesTheFile()
 	{
 		using FakeStatefulLanguageServerClient client = CreateClient();

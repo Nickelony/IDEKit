@@ -170,8 +170,13 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>
-	/// Releases one open lease for <paramref name="documentUri"/> and removes the document from local tracking when no leases remain.
+	/// Releases one open lease for <paramref name="documentUri"/>, or all of them, and removes the document from local tracking
+	/// when no leases remain.
 	/// </summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="releaseAllOpenLeases">
+	/// <see langword="true"/> to release every open lease, as a document does that leaves the schemes the provider serves; otherwise, one lease.
+	/// </param>
 	/// <returns>
 	/// <see cref="DocumentCloseOutcome.Closed"/> when the tracked
 	/// record was removed; <see cref="DocumentCloseOutcome.StillOpen"/> when other host-open leases remain;
@@ -184,14 +189,16 @@ internal sealed class MirroredDocumentTracker
 	/// record is treated as explicit cleanup even when it has no open lease, so this method is also the explicit close path for an idle record.
 	/// A <see cref="DocumentCloseOutcome.BusyWithRequests"/> outcome means the caller should retry the close once the request leases are released.
 	/// </remarks>
-	internal DocumentCloseResult Close(DocumentUri documentUri)
+	internal DocumentCloseResult Close(DocumentUri documentUri, bool releaseAllOpenLeases = false)
 	{
 		lock (_syncRoot)
 		{
 			if (!_documents.TryGet(documentUri, out TrackedDocumentState? state))
 				return new(DocumentCloseOutcome.Untracked, ClosingDocument: null);
 
-			_documents.ReleaseOpenLease(state);
+			do
+				_documents.ReleaseOpenLease(state);
+			while (releaseAllOpenLeases && state.Leases.HasOpenLeases);
 
 			if (state.Leases.HasOpenLeases)
 				return new(DocumentCloseOutcome.StillOpen, ClosingDocument: null);

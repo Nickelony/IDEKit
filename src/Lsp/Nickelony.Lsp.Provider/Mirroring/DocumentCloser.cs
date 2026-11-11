@@ -50,7 +50,11 @@ internal sealed class DocumentCloser
 	/// </summary>
 	/// <param name="documentUri">The document to close.</param>
 	/// <param name="cancellationToken">A token that can cancel the close operation.</param>
-	internal async Task CloseDocumentAsync(DocumentUri documentUri, CancellationToken cancellationToken)
+	/// <param name="releaseAllOpenLeases">
+	/// <see langword="true"/> to release every open lease of the document, so a document that leaves the served schemes closes however often
+	/// the host opened it; otherwise, one lease.
+	/// </param>
+	internal async Task CloseDocumentAsync(DocumentUri documentUri, CancellationToken cancellationToken, bool releaseAllOpenLeases = false)
 	{
 		if (_client is null)
 			return;
@@ -63,7 +67,7 @@ internal sealed class DocumentCloser
 
 					async token =>
 					{
-						DocumentCloseResult closeResult = _documents.Close(documentUri);
+						DocumentCloseResult closeResult = _documents.Close(documentUri, releaseAllOpenLeases);
 
 						if (closeResult.Outcome == DocumentCloseOutcome.BusyWithRequests)
 						{
