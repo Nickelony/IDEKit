@@ -22,7 +22,9 @@ Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(i
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.IsBoundToCurrentDocument.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreBookmarks(System.Collections.Generic.IEnumerable<int>! lineNumbers) -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreFromAsync(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.SaveToAsync(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.ToggleBookmark(int documentOffset) -> void
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.BracketPairColorizer(ICSharpCode.AvalonEdit.Editing.TextArea! textArea) -> void

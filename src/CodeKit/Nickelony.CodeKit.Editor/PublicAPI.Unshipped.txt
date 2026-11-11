@@ -111,6 +111,15 @@ Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.Always = 1 -> Nicke
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.Never = 2 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.TrackedOnly = 0 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
 Nickelony.CodeKit.Editor.Bookmarks.AdjacentBookmarkLineResolver
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.BookmarkLoadResult() -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.BookmarkLoadResult(bool Succeeded, System.Collections.Generic.IReadOnlyList<int>! LineNumbers) -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Deconstruct(out bool Succeeded, out System.Collections.Generic.IReadOnlyList<int>! LineNumbers) -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Equals(Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult other) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.LineNumbers.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.LineNumbers.init -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Succeeded.get -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Succeeded.init -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.BookmarkSidecarStore(string! sidecarExtension) -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryLoad(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
@@ -123,9 +132,12 @@ Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryRename(Nickelony.To
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TrySave(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.LoadAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult>!
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TryLoad(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TryRename(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TryRenameAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TrySave(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TrySaveAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler.ToggleBookmark(int documentOffset) -> void
 Nickelony.CodeKit.Editor.Brackets.BracketOperations
@@ -520,6 +532,7 @@ override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Equals(object? obj
 override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.ToString() -> string!
 override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Brackets.BracketPair.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Brackets.BracketToken.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.GetHashCode() -> int
@@ -578,6 +591,8 @@ static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPlanner.TryPlanPairDeleti
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest right) -> bool
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest right) -> bool
 static Nickelony.CodeKit.Editor.Bookmarks.AdjacentBookmarkLineResolver.Resolve(System.Collections.Generic.IReadOnlyList<int>! bookmarkedLineNumbers, int currentLineNumber, bool searchForward) -> int?
+static Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.operator !=(Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult left, Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult right) -> bool
+static Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.operator ==(Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult left, Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult right) -> bool
 static Nickelony.CodeKit.Editor.Brackets.BracketOperations.FindAtCaret(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketToken>! tokens, int caretOffset) -> Nickelony.CodeKit.Editor.Brackets.BracketToken?
 static Nickelony.CodeKit.Editor.Brackets.BracketOperations.FindFirstAtOrAfter(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketToken>! tokens, int offset) -> int
 static Nickelony.CodeKit.Editor.Brackets.BracketOperations.Scan(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketToken>!
@@ -703,6 +718,8 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.ToString() -> string
 ~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.ToString() -> string
+~override Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Brackets.BracketPair.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Brackets.BracketPair.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Brackets.BracketToken.Equals(object obj) -> bool

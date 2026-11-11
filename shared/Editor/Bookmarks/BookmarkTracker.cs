@@ -43,6 +43,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 	private TextDocument? _bookmarkDocument;
 
+	// The latest asynchronous save, which the next one waits for, so the saves reach the store in the order of the calls.
+	private Task _latestSave = Task.CompletedTask;
+
 	private readonly DocumentVersionCache<IReadOnlyList<int>> _bookmarkedLinesCache = new();
 
 	// Returned on the unbound and absent-document paths, which a margin's render pass hits on every frame
@@ -281,6 +284,87 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		IReadOnlyList<int> bookmarkLineNumbers = GetMarkedLineNumbers();
 
 		return store.TrySave(documentUri, bookmarkLineNumbers);
+	}
+
+	/// <summary>Saves the tracker's current bookmark line numbers through the store without blocking the calling thread on the I/O.</summary>
+	/// <param name="store">The store that saves the bookmarks.</param>
+	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
+	/// <param name="cancellationToken">A token that can cancel the save before it starts.</param>
+	/// <returns>A task whose result is <see langword="true"/> when the store reports success; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The tracker is not bound to the current document, as <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> describes; the call throws
+	/// before it returns a task.
+	/// </exception>
+	/// <remarks>
+	/// The line numbers are read when the method is called, on the thread that owns the document,
+	/// and the store receives that snapshot. Saves reach the store one after the other, in the order of the calls, so a later save never lands
+	/// before an earlier one. A save that was canceled or failed does not stop the saves behind it.
+	/// </remarks>
+	public Task<bool> SaveToAsync(IBookmarkStore store, DocumentUri documentUri, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(store);
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		ThrowIfNotBoundToCurrentDocument();
+
+		IReadOnlyList<int> bookmarkLineNumbers = [.. GetMarkedLineNumbers()];
+		Task<bool> save = SaveAfterAsync(previous: _latestSave, store, documentUri, bookmarkLineNumbers, cancellationToken);
+
+		_latestSave = save;
+
+		return save;
+	}
+
+	/// <summary>Restores the stored bookmark line numbers into the tracker without blocking the calling thread on the I/O.</summary>
+	/// <param name="store">The store that restores the bookmarks.</param>
+	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
+	/// <param name="cancellationToken">A token that can cancel the load before it starts.</param>
+	/// <returns>
+	/// A task whose result is <see langword="true"/> when the load produced a result and the bookmarks were replaced;
+	/// <see langword="false"/> when it failed or the editor shows another document by the time it ends, in which case nothing changed.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The bookmarks are applied on the thread that called the method, so a caller on the document's owner thread
+	/// awaits it there. The numbers describe the document the call started with, so the tracker drops them when the provider returns another document
+	/// when the load ends.
+	/// </remarks>
+	public async Task<bool> RestoreFromAsync(IBookmarkStore store, DocumentUri documentUri, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(store);
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		TextDocument? document = _documentProvider();
+
+		BookmarkLoadResult loaded = await store.LoadAsync(documentUri, cancellationToken).ConfigureAwait(true);
+
+		if (!loaded.Succeeded || !ReferenceEquals(_documentProvider(), document))
+			return false;
+
+		RestoreBookmarks(loaded.LineNumbers);
+
+		return true;
+	}
+
+	private static async Task<bool> SaveAfterAsync(
+		Task previous,
+		IBookmarkStore store,
+		DocumentUri documentUri,
+		IReadOnlyList<int> bookmarkLineNumbers,
+		CancellationToken cancellationToken
+	)
+	{
+		try
+		{
+			await previous.ConfigureAwait(true);
+		}
+		catch (Exception)
+		{
+			// The earlier save reports its own failure to the caller that made it, and it must not stop this one.
+		}
+
+		return await store.TrySaveAsync(documentUri, bookmarkLineNumbers, cancellationToken).ConfigureAwait(true);
 	}
 
 	/// <summary>Restores the stored one-based bookmark line numbers into the tracker.</summary>

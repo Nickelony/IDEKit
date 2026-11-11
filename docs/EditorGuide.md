@@ -333,3 +333,11 @@ if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sid
   new file, and a save by another process during the publish itself is lost.
 - **An unreadable state file stays as it is.** A file that does not parse, or that has a `version` this store does
   not know, fails a load and a save, so an older host never destroys what a newer one stored.
+- **The asynchronous members move the I/O off the calling thread.** `IBookmarkStore.TrySaveAsync`, `LoadAsync` and
+  `TryRenameAsync` have default implementations that run the synchronous member on the thread pool, so an existing
+  store needs no change and a store with asynchronous I/O of its own overrides them. `LoadAsync` answers a
+  `BookmarkLoadResult` in place of the `out` parameter. `BookmarkTracker.SaveToAsync` reads the numbers when it is
+  called and sends them to the store after the earlier saves, so the saves land in the order of the calls, and a failed
+  or canceled save does not stop the next one. `RestoreFromAsync` applies the numbers on the calling thread and drops
+  them when the editor shows another document by the time the load ends. A host that renames a document waits for its
+  pending saves first, because a save that is still in flight stores under the old name.

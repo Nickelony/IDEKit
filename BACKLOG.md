@@ -731,13 +731,6 @@ The line view updates incrementally, but each finished document update still run
 (~2.8 ms average for 20k-line random-edit probes, and about 150 ms for a 4,000-line batch of indentation edits). Re-open if
 large-document typing shows marker latency; a dirty-region diff is the eventual shape.
 
-### EDITOR-13 - Asynchronous bookmark persistence
-**P4 · feature**
-
-`IBookmarkStore` is synchronous-only, so sidecar I/O runs on the calling thread. Add `Task`-based members only
-with a host that saves off the UI thread, with default implementations over the synchronous members or on a
-sibling interface a store opts into, so an existing store compiles unchanged.
-
 ### EDITOR-16 - Indexed tracked-closing-text lookup
 **P4 · perf · watch**
 
