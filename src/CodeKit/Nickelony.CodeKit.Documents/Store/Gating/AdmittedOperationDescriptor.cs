@@ -8,6 +8,9 @@ internal sealed class AdmittedOperationDescriptor<TResult>
 	/// <summary>The document instance and version the request was made against.</summary>
 	internal required DocumentRequestIdentity Identity { get; init; }
 
+	/// <summary>Whether the operation needs the document's file, so a document without one is refused as not on disk.</summary>
+	internal bool RequiresFile { get; init; }
+
 	/// <summary>Stops the operation before the disk gate is taken, such as a rename to the document's own path.</summary>
 	internal Func<LogicalDocument, OperationPreGateOutcome>? PreGateCheck { get; init; }
 

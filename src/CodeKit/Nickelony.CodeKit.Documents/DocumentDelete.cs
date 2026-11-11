@@ -35,6 +35,9 @@ public enum DocumentDeleteOutcome
 	DeleteFailed = 7,
 
 	Canceled = 8,
+
+	/// <summary>The document has no file, as an untitled document has none, so there is nothing to delete; release it instead.</summary>
+	NotOnDisk = 9,
 }
 
 /// <summary>Contains the outcome of deleting a document.</summary>

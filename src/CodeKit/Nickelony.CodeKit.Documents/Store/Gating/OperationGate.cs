@@ -41,6 +41,9 @@ internal sealed class OperationGate
 	/// <param name="captureSnapshot">Whether to capture the document's snapshot under the lock for the caller.</param>
 	/// <param name="preGateCheck">A check that stops the operation before the gate is taken, such as a rename to the document's own path.</param>
 	/// <param name="postGateSetup">Runs under the lock once the gate is held, to publish the operation's reservation.</param>
+	/// <param name="requiresFile">
+	/// Whether the operation needs the document's file, so a document that has none, such as an untitled one, stops it before the pre-gate check.
+	/// </param>
 	/// <returns>The begun operation, or the outcome and the snapshot of the state that failed validation.</returns>
 	/// <exception cref="ArgumentNullException">The identity names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
@@ -51,7 +54,8 @@ internal sealed class OperationGate
 		DocumentRequestIdentity identity,
 		bool captureSnapshot,
 		Func<LogicalDocument, OperationPreGateOutcome>? preGateCheck = null,
-		Action<LogicalDocument>? postGateSetup = null
+		Action<LogicalDocument>? postGateSetup = null,
+		bool requiresFile = false
 	)
 	{
 		// A null URI must not reach the dictionary lookup, which would throw with the
@@ -71,6 +75,9 @@ internal sealed class OperationGate
 
 			if (document.Version != identity.Version)
 				return OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocument, document, CreateSnapshot(document));
+
+			if (requiresFile && !document.DocumentUri.IsFile)
+				return OperationBeginResult.StoppedBeforeGate(OperationPreGateOutcome.NotOnDisk, document, CreateSnapshot(document));
 
 			if (preGateCheck is not null)
 			{

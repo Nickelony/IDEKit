@@ -2,6 +2,7 @@ using System.Reflection;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -231,6 +232,53 @@ public sealed class LogicalDocumentTests
 		Assert.AreEqual("changed", document.Content);
 		Assert.AreEqual("content", document.PersistedContent);
 		Assert.IsTrue(document.IsDirty);
+	}
+
+	[TestMethod]
+	public void AnUntitledDocument_HasNoFile_AndRetargetsOntoAFileKeepingItsKeyAndItsContent()
+	{
+		var syncRoot = new object();
+		DocumentUri untitled = DocumentUri.Untitled("Untitled-1");
+
+		var document = new LogicalDocument(
+			syncRoot,
+			documentKey: new DocumentKey(Guid.NewGuid()),
+			documentUri: untitled,
+			displayPath: "Untitled-1",
+			content: "typed",
+			fileFormat: TestSnapshots.FileFormat,
+			onDiskStamp: FileStamp.Missing,
+			noBomEncodings: [TextEncoding.Utf8]
+		);
+
+		DocumentKey key = document.DocumentKey;
+
+		Assert.IsFalse(document.DocumentUri.IsFile);
+		Assert.IsNull(document.DocumentUri.LocalPath);
+		Assert.IsFalse(document.IsDirty);
+
+		lock (syncRoot)
+			document.Retarget(TestDocumentUris.Of(s_movedPath), s_movedPath, s_stampB);
+
+		Assert.IsTrue(document.DocumentUri.IsFile);
+		Assert.AreEqual(s_movedPath, document.DocumentUri.LocalPath);
+		Assert.AreEqual(s_movedPath, document.DisplayPath);
+		Assert.AreEqual(s_stampB, document.OnDiskStamp);
+		Assert.AreEqual(key, document.DocumentKey);
+		Assert.AreEqual("typed", document.Content);
+		Assert.AreEqual(1, document.Version);
+	}
+
+	[TestMethod]
+	public void Retarget_OntoAUriThatIsNoFile_ThrowsAndChangesNothing()
+	{
+		var host = new TestHost();
+
+		lock (host.SyncRoot)
+			Assert.ThrowsExactly<InvalidOperationException>(() => host.Document.Retarget(DocumentUri.Untitled("Untitled-1"), "Untitled-1", s_stampB));
+
+		Assert.AreEqual(s_documentPath, host.Document.DocumentUri.LocalPath);
+		Assert.AreEqual(0, host.Document.Version);
 	}
 
 	[TestMethod]

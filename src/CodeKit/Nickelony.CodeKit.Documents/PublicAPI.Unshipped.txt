@@ -4,6 +4,7 @@ Nickelony.CodeKit.Documents.DocumentCommitOutcome.Canceled = 9 -> Nickelony.Code
 Nickelony.CodeKit.Documents.DocumentCommitOutcome.Committed = 1 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
 Nickelony.CodeKit.Documents.DocumentCommitOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
 Nickelony.CodeKit.Documents.DocumentCommitOutcome.ExternalFileConflict = 6 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
+Nickelony.CodeKit.Documents.DocumentCommitOutcome.NotOnDisk = 10 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
 Nickelony.CodeKit.Documents.DocumentCommitOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
 Nickelony.CodeKit.Documents.DocumentCommitOutcome.ReplacementStateUnknown = 8 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
 Nickelony.CodeKit.Documents.DocumentCommitOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentCommitOutcome
@@ -41,6 +42,7 @@ Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
 Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.Canceled = 11 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
 Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
 Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ExternalFileConflict = 7 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
+Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.NotOnDisk = 12 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
 Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
 Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ReadFailed = 8 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
 Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome.ReplacementStateUnknown = 10 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionOutcome
@@ -84,6 +86,7 @@ Nickelony.CodeKit.Documents.DocumentDeleteOutcome.DeleteFailed = 7 -> Nickelony.
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.Deleted = 1 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.ExternalFileConflict = 6 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
+Nickelony.CodeKit.Documents.DocumentDeleteOutcome.NotOnDisk = 9 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
@@ -273,6 +276,7 @@ Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.Canceled = 9 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.ExternalFileConflict = 7 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadOutcome.NotOnDisk = 11 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.ReadFailed = 8 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.Reloaded = 1 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
@@ -316,6 +320,7 @@ Nickelony.CodeKit.Documents.DocumentRenameOutcome.InvalidPath = 3 -> Nickelony.C
 Nickelony.CodeKit.Documents.DocumentRenameOutcome.MoveFailed = 12 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
 Nickelony.CodeKit.Documents.DocumentRenameOutcome.MoveStateUnknown = 13 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
 Nickelony.CodeKit.Documents.DocumentRenameOutcome.NoChange = 2 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
+Nickelony.CodeKit.Documents.DocumentRenameOutcome.NotOnDisk = 15 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
 Nickelony.CodeKit.Documents.DocumentRenameOutcome.OperationInProgress = 7 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
 Nickelony.CodeKit.Documents.DocumentRenameOutcome.Renamed = 1 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
 Nickelony.CodeKit.Documents.DocumentRenameOutcome.StaleDocument = 4 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
@@ -438,6 +443,7 @@ Nickelony.CodeKit.Documents.DocumentSnapshot.Version.get -> long
 Nickelony.CodeKit.Documents.DocumentSnapshot.Version.init -> void
 Nickelony.CodeKit.Documents.DocumentStore
 Nickelony.CodeKit.Documents.DocumentStore.CommitAsync(Nickelony.CodeKit.Documents.DocumentCommitRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentCommitResult!>!
+Nickelony.CodeKit.Documents.DocumentStore.CreateUntitled(string! initialText = "", Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null) -> Nickelony.CodeKit.Documents.DocumentOpenResult!
 Nickelony.CodeKit.Documents.DocumentStore.DeleteAsync(Nickelony.CodeKit.Documents.DocumentDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDeleteResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.DeleteDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.Discard(Nickelony.CodeKit.Documents.DocumentDiscardRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
@@ -608,6 +614,7 @@ Nickelony.CodeKit.Documents.IDocumentReader.Options.get -> Nickelony.CodeKit.Doc
 Nickelony.CodeKit.Documents.IDocumentReader.TryGetSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
 Nickelony.CodeKit.Documents.IDocumentStore
 Nickelony.CodeKit.Documents.IDocumentStore.CommitAsync(Nickelony.CodeKit.Documents.DocumentCommitRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentCommitResult!>!
+Nickelony.CodeKit.Documents.IDocumentStore.CreateUntitled(string! initialText = "", Nickelony.CodeKit.Documents.DocumentOpenOptions? options = null) -> Nickelony.CodeKit.Documents.DocumentOpenResult!
 Nickelony.CodeKit.Documents.IDocumentStore.DeleteAsync(Nickelony.CodeKit.Documents.DocumentDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDeleteResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.DeleteDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.Discard(Nickelony.CodeKit.Documents.DocumentDiscardRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!

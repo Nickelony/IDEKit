@@ -31,7 +31,9 @@ internal static class DocumentFileConversion
 	/// <summary>Returns the normalized local path of a tracked document.</summary>
 	/// <param name="documentUri">The URI of a document the store tracks.</param>
 	/// <returns>The path of the <c>file</c> URI.</returns>
-	/// <exception cref="InvalidOperationException">The URI is no <c>file</c> URI, which the store never tracks.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The URI is no <c>file</c> URI, so the document has no file; an operation that needs the file checks that first.
+	/// </exception>
 	internal static string GetFilePath(this DocumentUri documentUri) =>
-		documentUri.LocalPath ?? throw new InvalidOperationException("The store tracks files only.");
+		documentUri.LocalPath ?? throw new InvalidOperationException("The document has no file.");
 }

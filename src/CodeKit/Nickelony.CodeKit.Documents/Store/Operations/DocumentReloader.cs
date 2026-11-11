@@ -53,6 +53,7 @@ internal sealed class DocumentReloader
 			new AdmittedOperationDescriptor<DocumentReloadResult>
 			{
 				Identity = request.Identity,
+				RequiresFile = true,
 				Cancellation = AdmittedOperationCancellationMode.Caller,
 
 				CreateRefusal = begin =>
@@ -61,6 +62,7 @@ internal sealed class DocumentReloader
 						documentNotFound: DocumentReloadOutcome.DocumentNotFound,
 						staleDocumentInstance: DocumentReloadOutcome.StaleDocumentInstance,
 						staleDocument: DocumentReloadOutcome.StaleDocument,
+						notOnDisk: DocumentReloadOutcome.NotOnDisk,
 						operationInProgress: DocumentReloadOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateReloadResult(request, outcome, snapshot)
 					),

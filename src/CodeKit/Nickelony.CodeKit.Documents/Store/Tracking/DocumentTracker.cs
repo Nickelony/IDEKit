@@ -109,7 +109,7 @@ internal sealed class DocumentTracker
 
 		foreach (LogicalDocument document in _documents.Values)
 		{
-			if (_comparer.IsDirectoryOrDescendant(document.FilePath, directoryId))
+			if (document.DocumentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, directoryId))
 				descendants.Add(document);
 		}
 

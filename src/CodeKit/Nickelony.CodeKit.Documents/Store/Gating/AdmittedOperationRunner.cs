@@ -38,7 +38,8 @@ internal sealed class AdmittedOperationRunner
 			identity: plan.Identity,
 			captureSnapshot: true,
 			preGateCheck: plan.PreGateCheck,
-			postGateSetup: plan.PostGateSetup
+			postGateSetup: plan.PostGateSetup,
+			requiresFile: plan.RequiresFile
 		);
 
 		if (begin is not { Succeeded: true, Document: { } document, CapturedSnapshot: { } capturedSnapshot, Operation: { } operation })

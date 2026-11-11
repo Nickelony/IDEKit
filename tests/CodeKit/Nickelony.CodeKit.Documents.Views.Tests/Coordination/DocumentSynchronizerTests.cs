@@ -47,6 +47,63 @@ public sealed class DocumentSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task AnUntitledDocumentSavedAsAFile_IsRenamedOnTheTargetWithItsTextAndItsNewVersion()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		var view = new FakeDocumentView("view 1");
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync("typed", s_openOptions, view);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, created.Outcome);
+
+		DocumentSnapshot untitled = created.Snapshot!;
+
+		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await host.Coordinator.SaveAsAsync(
+			new DocumentSaveAsRequest(untitled.Identity, untitled.OnDiskStamp, host.PathOf("saved.lua"))
+		);
+
+		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.StoreResult.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, saved.ViewSynchronization.Outcome);
+
+		DocumentSnapshot file = saved.StoreResult.Snapshot!;
+
+		Assert.AreEqual(untitled.DocumentKey, file.DocumentKey);
+		Assert.AreEqual(untitled.DocumentKey, view.LastIdentityChange?.OldDocumentKey);
+		Assert.AreEqual("untitled:Untitled-1", view.LastIdentityChange?.OldDocumentUri.ToString());
+		Assert.AreEqual(file.DocumentUri.ToString(), view.LastIdentityChange?.Snapshot.DocumentUri.ToString());
+
+		host.Coordinator.DetachView(view);
+
+		Assert.AreSequenceEqual(["open untitled:Untitled-1: typed", "rename untitled:Untitled-1 to saved.lua: typed", "close saved.lua"], host.Target.Calls);
+		Assert.AreEqual(untitled.Version, host.Target.Versions[0]);
+		Assert.AreEqual(file.Version, host.Target.Versions[1]);
+		Assert.IsGreaterThan(untitled.Version, file.Version);
+		Assert.AreEqual("typed", File.ReadAllText(host.PathOf("saved.lua")));
+	}
+
+	[TestMethod]
+	public async Task AnUntitledDocumentTheIncludeRuleExcludes_ReachesTheTargetOnlyOnceItIsSavedAsAFile()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize(documentUri => documentUri.IsFile);
+
+		var view = new FakeDocumentView("view 1");
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync("typed", s_openOptions, view);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, created.Outcome);
+		Assert.IsEmpty(host.Target.Calls);
+
+		DocumentSnapshot untitled = created.Snapshot!;
+
+		await host.Coordinator.SaveAsAsync(new DocumentSaveAsRequest(untitled.Identity, untitled.OnDiskStamp, host.PathOf("saved.lua")));
+
+		host.Coordinator.DetachView(view);
+
+		Assert.AreSequenceEqual(["open saved.lua: typed", "close saved.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
 	public async Task AMoveToAnExcludedId_ClosesTheDocument_AndAMoveBackOpensIt()
 	{
 		await using var host = new TestHost();

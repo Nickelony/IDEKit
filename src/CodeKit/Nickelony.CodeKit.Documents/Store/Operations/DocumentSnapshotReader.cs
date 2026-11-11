@@ -105,7 +105,7 @@ internal sealed class DocumentSnapshotReader
 
 			foreach (LogicalDocument document in _tracker.Documents)
 			{
-				if (_comparer.IsDirectoryOrDescendant(document.FilePath, normalizedDirectoryPath))
+				if (document.DocumentUri.LocalPath is { } path && _comparer.IsDirectoryOrDescendant(path, normalizedDirectoryPath))
 					snapshots.Add(CreateSnapshot(document));
 			}
 		}

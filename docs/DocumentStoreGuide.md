@@ -38,8 +38,9 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
   conflict.
 - **View.** An open editor pane that shows one document. A view lives in `Nickelony.CodeKit.Documents.Views`,
   and the store neither knows nor references it.
-- **Document URI.** The `file` `DocumentUri` of the normalized full path that identifies a document; the
-  `DocumentIdentityPolicy` of the options decides which spellings are one document.
+- **Document URI.** The `DocumentUri` that identifies a document: the `file` URI of its normalized full path, or the
+  `untitled` URI of a document that has no file yet; the `DocumentIdentityPolicy` of the options decides which
+  spellings are one document.
 - **Stamp (`FileStamp`).** The captured disk state - existence, length, last-write time, and a SHA-256
   content hash - that requests use as a precondition and results report as an observation.
 - **Directory stamp.** `FileStamp.Directory` marks a path that exists as a directory rather than a file, so
@@ -76,10 +77,11 @@ that no document of the store has reports that the document is not tracked.
 
 ### Document identity
 
-A document is identified by the `file` URI of its normalized full path, and the shared
-`Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy` decides which spellings are one document: the
-[local paths guide](LocalPathsGuide.md#document-identity) owns the rules. The default follows the operating
-system (case-insensitive on Windows and macOS, ordinal elsewhere, as `LocalPathComparisonPolicy.ForCurrentPlatform`).
+A document is identified by the `file` URI of its normalized full path, or by an `untitled` URI until a save-as
+gives it a file, and the shared `Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy` decides which spellings are
+one document: the [local paths guide](LocalPathsGuide.md#document-identity) owns the rules. The default follows the
+operating system (case-insensitive on Windows and macOS, ordinal elsewhere, as
+`LocalPathComparisonPolicy.ForCurrentPlatform`).
 
 Only fully qualified paths are accepted; a relative path is invalid input because resolving it against
 the process current directory would bind document identity to ambient process state.
@@ -116,8 +118,8 @@ nested volume with another rule contains the documents of that volume, each read
 
 ### Document scope
 
-Documents are file-identified. A missing path opens as a new empty document that can be saved there by
-default; set `CreateIfMissing` to `false` in the open options to report
+A document is a file or an [untitled document](#untitled-documents). A missing path opens as a new empty document that
+can be saved there by default; set `CreateIfMissing` to `false` in the open options to report
 `DocumentOpenOutcome.NotFound` instead.
 
 A commit or a save-as into a directory that does not exist fails with the write failure, because the store never
@@ -136,11 +138,9 @@ without a file-system move, so a not-yet-saved document can be renamed and later
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.
 
-The package has no untitled or read-only document model, and documents are always text: a file whose bytes
-do not decode in any candidate encoding fails to open or reload with the `InvalidEncoding` failure code. A
-host with untitled documents supplies a unique synthetic path per document, because a lookup by a `DocumentUri`
-that is no `file` URI finds nothing. `Discard` keeps the document tracked, so the host stops tracking it with
-[`Release`](#release).
+The package has no read-only document model, and documents are always text: a file whose bytes
+do not decode in any candidate encoding fails to open or reload with the `InvalidEncoding` failure code.
+`Discard` keeps the document tracked, so the host stops tracking it with [`Release`](#release).
 
 Opening an already tracked path returns `AlreadyOpen` without reading again. When a delete of that document
 is in flight, the call waits and then re-evaluates: a failed delete reports `AlreadyOpen`, and a completed
@@ -148,6 +148,35 @@ delete makes the call a fresh open.
 
 The path is normalized for the document URI, including trailing directory separators, while the supplied path is
 retained as `DisplayPath`.
+
+### Untitled documents
+
+`CreateUntitled` tracks a document that has no file yet, as the "new file" command of an editor does:
+
+```csharp
+DocumentSnapshot created = store.CreateUntitled("print('hello')").Snapshot!;   // untitled:Untitled-1
+
+var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, path), cancellationToken);
+```
+
+The document starts clean, with its text as the persisted baseline and the new-file format of the open options.
+It takes the lowest name among `untitled:Untitled-1`, `untitled:Untitled-2` and so on that no tracked document
+holds, so a document that was saved to a file or released frees its number. Its `DisplayPath` is that name, and
+its stamp is `FileStamp.Missing`.
+
+- **A save-as gives the document its file.** The write is atomic, the document URI changes from the untitled
+  URI to the `file` URI, and the `DocumentKey` stays, so the editors and bookmarks that hold the document keep
+  it. The request carries the missing stamp of the snapshot, the destination must not exist, and a destination
+  that another tracked document holds reports `DestinationInUse`. The views and the language-server provider
+  see a rename, as the [provider internals](ProviderInternals.md#untitled-save-as-a-close-followed-by-an-open)
+  describe.
+- **An operation that needs the file reports `NotOnDisk`.** A commit, a reload, a conflict resolution, a delete
+  and a rename report the `NotOnDisk` outcome of their own enum after the identity checks, and they touch no
+  file. A host that shows a save command for the document routes it to a save-as.
+- **Everything else works as for a file document.** A replacement and a discard track the dirty state, a
+  release refuses a dirty document with `UnsavedChanges`, and a release of a clean one frees the name.
+- **A directory operation and a file change never reach it.** The directory queries and operations hold only
+  documents that have a file, and the reload coordinator reloads paths, which name files.
 
 ### Directory operations
 

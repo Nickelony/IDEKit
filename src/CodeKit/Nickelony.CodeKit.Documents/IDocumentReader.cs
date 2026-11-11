@@ -34,7 +34,8 @@ public interface IDocumentReader
 	/// <returns>The tracked snapshots at or below the directory ordered by URI under the identity policy; otherwise, an empty list.</returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// A document tracked at the exact directory path is included, matching the subtree operations: a directory rename or delete reaches it too.
+	/// A document tracked at the exact directory path is included, matching the subtree operations: a directory rename or delete
+	/// reaches it too. A document that has no file, such as an untitled one, lies under no directory.
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath);
 

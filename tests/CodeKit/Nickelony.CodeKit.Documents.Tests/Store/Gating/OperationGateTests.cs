@@ -116,6 +116,63 @@ public sealed class OperationGateTests
 	}
 
 	[TestMethod]
+	public void Begin_ForAnOperationThatRequiresAFile_StopsADocumentWithoutOneBeforeTheGateAndTheOtherChecks()
+	{
+		var fixture = new TestHost();
+		LogicalDocument untitled = fixture.AddUntitledDocument();
+		var checkRan = false;
+
+		OperationBeginResult begin = fixture.OperationGate.Begin(
+			identity: TestHost.IdentityOf(untitled),
+			captureSnapshot: true,
+
+			preGateCheck: _ =>
+			{
+				checkRan = true;
+				return OperationPreGateOutcome.Proceed;
+			},
+
+			requiresFile: true
+		);
+
+		Assert.IsFalse(begin.Succeeded);
+		Assert.AreEqual(OperationPreGateOutcome.NotOnDisk, begin.PreGateOutcome);
+		Assert.IsNull(begin.Outcome);
+		Assert.AreEqual(untitled.DocumentKey, begin.FailureSnapshot?.DocumentKey);
+		Assert.IsFalse(checkRan);
+		Assert.AreEqual(1, untitled.DiskOperationGate.CurrentCount);
+		Assert.IsEmpty(fixture.Stop());
+	}
+
+	[TestMethod]
+	public void Begin_ForAnOperationThatRequiresAFile_AdmitsADocumentThatHasOne_AndAnOperationThatDoesNotRequireOneAdmitsAnUntitledDocument()
+	{
+		var fixture = new TestHost();
+
+		LogicalDocument file = fixture.AddDocument();
+		LogicalDocument untitled = fixture.AddUntitledDocument();
+
+		OperationBeginResult needsFile = fixture.OperationGate.Begin(TestHost.IdentityOf(file), captureSnapshot: false, requiresFile: true);
+		OperationBeginResult needsNone = fixture.OperationGate.Begin(TestHost.IdentityOf(untitled), captureSnapshot: false);
+
+		Assert.IsTrue(needsFile.Succeeded);
+		Assert.IsTrue(needsNone.Succeeded);
+		Assert.HasCount(2, fixture.Stop());
+	}
+
+	[TestMethod]
+	public void Begin_ForAnOperationThatRequiresAFile_ReportsAStaleVersionOfAnUntitledDocumentBeforeNotOnDisk()
+	{
+		var fixture = new TestHost();
+		LogicalDocument untitled = fixture.AddUntitledDocument();
+
+		OperationBeginResult begin = fixture.OperationGate.Begin(TestHost.IdentityOf(untitled, version: 5), captureSnapshot: false, requiresFile: true);
+
+		Assert.AreEqual(OperationBeginOutcome.StaleDocument, begin.Outcome);
+		Assert.IsNull(begin.PreGateOutcome);
+	}
+
+	[TestMethod]
 	public void Begin_WhileADeleteIsInFlight_ReportsOperationInProgressUntilTheDeleteCompletes()
 	{
 		var fixture = new TestHost();

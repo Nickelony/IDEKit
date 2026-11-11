@@ -48,6 +48,7 @@ internal sealed class DocumentDeleter
 			new AdmittedOperationDescriptor<DocumentDeleteResult>
 			{
 				Identity = request.Identity,
+				RequiresFile = true,
 				PostGateSetup = document => _tracker.ReserveDelete(document),
 
 				CreateRefusal = begin =>
@@ -56,6 +57,7 @@ internal sealed class DocumentDeleter
 						documentNotFound: DocumentDeleteOutcome.DocumentNotFound,
 						staleDocumentInstance: DocumentDeleteOutcome.StaleDocumentInstance,
 						staleDocument: DocumentDeleteOutcome.StaleDocument,
+						notOnDisk: DocumentDeleteOutcome.NotOnDisk,
 						operationInProgress: DocumentDeleteOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateDeleteResult(request, outcome, snapshot)
 					),
@@ -89,7 +91,7 @@ internal sealed class DocumentDeleter
 		LogicalDocument document = operation.Document;
 
 		FileDeleteResult deletion = await _fileSystem
-			.DeleteAsync(document.FilePath, request.ExpectedOnDiskStamp, cancellationToken)
+			.DeleteAsync(document.DocumentUri.GetFilePath(), request.ExpectedOnDiskStamp, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (deletion.Outcome != FileDeleteOutcome.Deleted)

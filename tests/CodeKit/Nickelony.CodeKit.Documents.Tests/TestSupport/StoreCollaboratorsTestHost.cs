@@ -18,6 +18,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 		Io = new StampedFileWorker(FileSystem, Lifetime);
 		Runner = new AdmittedOperationRunner(OperationGate, Lifetime);
 		Opener = new DocumentOpener(SyncRoot, Tracker, OperationGate, FileSystem, Lifetime, testHooks: Hooks);
+		Untitled = new UntitledDocumentCreator(SyncRoot, Tracker, OperationGate);
 		Persister = new DocumentPersister(SyncRoot, Runner, Io);
 		Reloader = new DocumentReloader(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
 		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, Io);
@@ -39,6 +40,8 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 	internal AdmittedOperationRunner Runner { get; }
 
 	internal DocumentOpener Opener { get; }
+
+	internal UntitledDocumentCreator Untitled { get; }
 
 	internal DocumentPersister Persister { get; }
 

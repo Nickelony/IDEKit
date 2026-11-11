@@ -40,6 +40,9 @@ public enum DocumentCommitOutcome
 	ReplacementStateUnknown = 8,
 
 	Canceled = 9,
+
+	/// <summary>The document has no file, as an untitled document has none, so there is nothing to write; save it as a file first.</summary>
+	NotOnDisk = 10,
 }
 
 /// <summary>Contains the outcome of persisting a document.</summary>

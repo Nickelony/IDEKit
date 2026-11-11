@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Serializes the file operations on the documents it tracks.</summary>
 /// <remarks>
 /// <para>
-/// A document is named by the <c>file</c> <see cref="DocumentUri"/> of its normalized full path, and identity comparison uses
-/// the <see cref="DocumentStoreOptions.DocumentIdentity"/> of the options passed to the constructor.
+/// A document is named by the <c>file</c> <see cref="DocumentUri"/> of its normalized full path, or by an <c>untitled</c> URI until a save-as gives
+/// it a file, and identity comparison uses the <see cref="DocumentStoreOptions.DocumentIdentity"/> of the options passed to the constructor.
 /// </para>
 /// <para>
 /// Public operations are safe to call concurrently: document mutations and snapshot creation are serialized
@@ -22,6 +22,7 @@ public sealed class DocumentStore : IDocumentStore
 	private readonly object _stateLock = new();
 	private readonly OperationGate _operationGate;
 	private readonly DocumentOpener _opener;
+	private readonly UntitledDocumentCreator _untitled;
 	private readonly DocumentPersister _persister;
 	private readonly DocumentReloader _reloader;
 	private readonly DocumentRelocator _relocator;
@@ -56,6 +57,7 @@ public sealed class DocumentStore : IDocumentStore
 		AdmittedOperationRunner runner = new(_operationGate, lifetime);
 
 		_opener = new DocumentOpener(syncRoot: _stateLock, tracker, operationGate: _operationGate, fileSystem, lifetime, TestHooks);
+		_untitled = new UntitledDocumentCreator(syncRoot: _stateLock, tracker, operationGate: _operationGate);
 		_persister = new DocumentPersister(syncRoot: _stateLock, runner, io);
 		_reloader = new DocumentReloader(syncRoot: _stateLock, operationGate: _operationGate, runner, fileSystem, io, lifetime);
 		_relocator = new DocumentRelocator(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem, io);
@@ -98,6 +100,16 @@ public sealed class DocumentStore : IDocumentStore
 	{
 		_operationGate.EnsureNotStopping();
 		return await _opener.OpenAsync(filePath, options ?? Options.OpenDefaults, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <inheritdoc/>
+	public DocumentOpenResult CreateUntitled(string initialText = "", DocumentOpenOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(initialText);
+
+		_operationGate.EnsureNotStopping();
+
+		return _untitled.Create(initialText, options ?? Options.OpenDefaults);
 	}
 
 	/// <inheritdoc/>

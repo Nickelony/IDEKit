@@ -159,6 +159,31 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
+	public Task<DocumentViewCoordinatorOpenResult> CreateUntitledWithViewAsync(
+		string initialText,
+		DocumentOpenOptions? options,
+		IDocumentView view,
+		CancellationToken cancellationToken = default
+	)
+	{
+		// Validated before dispatch, as OpenWithViewAsync does, so a missing argument throws synchronously.
+		ArgumentNullException.ThrowIfNull(initialText);
+		ArgumentNullException.ThrowIfNull(view);
+
+		return _operations.RunAsync(() =>
+			_attacher.OpenWithViewAsync(
+				view,
+
+				() =>
+				{
+					cancellationToken.ThrowIfCancellationRequested();
+					return Task.FromResult(_store.CreateUntitled(initialText, options));
+				}
+			)
+		);
+	}
+
+	/// <inheritdoc/>
 	public void DetachView(IDocumentView view)
 	{
 		ArgumentNullException.ThrowIfNull(view);

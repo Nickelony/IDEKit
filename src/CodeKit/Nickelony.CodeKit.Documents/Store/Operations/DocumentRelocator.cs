@@ -65,12 +65,13 @@ internal sealed class DocumentRelocator
 			new AdmittedOperationDescriptor<DocumentRenameResult>
 			{
 				Identity = request.Identity,
+				RequiresFile = true,
 
 				PreGateCheck = document =>
 				{
 					// The destination normalizes to the document's current path: an exactly repeated spelling is
 					// a no-op, while a differently-cased spelling keeps the display-path update path below.
-					if (string.Equals(document.FilePath, destinationUri.GetFilePath(), StringComparison.Ordinal))
+					if (string.Equals(document.DocumentUri.LocalPath, destinationUri.GetFilePath(), StringComparison.Ordinal))
 						return OperationPreGateOutcome.NoChange;
 
 					if (
@@ -248,7 +249,7 @@ internal sealed class DocumentRelocator
 
 		FileMoveResult move = await _fileSystem
 			.MoveAsync(
-				sourcePath: document.FilePath,
+				sourcePath: document.DocumentUri.GetFilePath(),
 				destinationPath: destinationUri.GetFilePath(),
 				expectedSourceStamp: request.ExpectedOnDiskStamp,
 				cancellationToken
@@ -283,7 +284,7 @@ internal sealed class DocumentRelocator
 		CancellationToken cancellationToken
 	)
 	{
-		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(document.FilePath, cancellationToken).ConfigureAwait(false);
+		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(document.DocumentUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
 
 		if (sourceStamp.Exists)
 		{
@@ -359,7 +360,10 @@ internal sealed class DocumentRelocator
 		LogicalDocument document = operation.Document;
 		DocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
 
-		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(document.FilePath, cancellationToken).ConfigureAwait(false);
+		// An untitled document has no source file, so its source stamp is the missing stamp that its snapshot carries.
+		FileStamp sourceStamp = document.DocumentUri.LocalPath is { } sourcePath
+			? await _fileSystem.CaptureStampAsync(sourcePath, cancellationToken).ConfigureAwait(false)
+			: FileStamp.Missing;
 
 		if (sourceStamp != request.ExpectedOnDiskStamp)
 		{

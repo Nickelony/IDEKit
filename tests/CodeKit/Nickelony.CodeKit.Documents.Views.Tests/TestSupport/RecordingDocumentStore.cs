@@ -40,6 +40,12 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 		return inner.OpenAsync(filePath, options, cancellationToken);
 	}
 
+	public DocumentOpenResult CreateUntitled(string initialText = "", DocumentOpenOptions? options = null)
+	{
+		Visit(nameof(CreateUntitled));
+		return inner.CreateUntitled(initialText, options);
+	}
+
 	public Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(CommitAsync));

@@ -39,8 +39,8 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
   view's `ViewId`. The coordinator tracks membership with the store's own identity policy
   (`IDocumentReader.Options`), so the coordinator and the store agree on which URIs are the same document.
 - **Attach and detach** - `OpenWithViewAsync` opens the document when it is not tracked yet and attaches the view to
-  it, which creates the registration. `DetachView` removes the registration and the event subscription, and it
-  does not close the view.
+  it, which creates the registration, and `CreateUntitledWithViewAsync` does the same for a new untitled document.
+  `DetachView` removes the registration and the event subscription, and it does not close the view.
 - **Draft** - the unsaved logical content of a document, which the store keeps beside the persisted baseline.
 - **Draft ownership** - the document store owns the draft: `DocumentSnapshot` reports the content
   with the dirty flag and the version pair, and a view publishes edits by raising `ApplyRequested`. The coordinator
@@ -406,6 +406,12 @@ is retained as [unsynchronized](#unsynchronized-state).
 
 A view that attached while a directory move was in flight is acknowledged as well, matched to its moved
 document by its document key.
+
+The save-as of an untitled document is such a change: the view keeps its `DocumentKey` and receives the
+snapshot of the `file` document, and a `DocumentTextViewBase` raises `DocumentRenamed`. A commit, a reload or a
+delete of an untitled document reports the `NotOnDisk` outcome of its store result and leaves the views alone, so
+a host that offers a save for it [publishes the held-back edits](#publishing-held-back-edits) and then saves as.
+The [document store guide](DocumentStoreGuide.md#untitled-documents) describes the document.
 
 ## Concurrent operations
 

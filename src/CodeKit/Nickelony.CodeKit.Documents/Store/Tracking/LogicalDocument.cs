@@ -36,7 +36,6 @@ internal sealed class LogicalDocument
 
 		DocumentKey = documentKey;
 		DocumentUri = documentUri;
-		FilePath = RequireFilePath(documentUri);
 		DisplayPath = displayPath;
 		Content = content;
 		PersistedContent = content;
@@ -48,10 +47,8 @@ internal sealed class LogicalDocument
 
 	internal DocumentKey DocumentKey { get; }
 
+	// A file URI for a document that lives on disk, and an untitled URI for one that has no file yet.
 	internal DocumentUri DocumentUri { get; private set; }
-
-	// The normalized local path of the document, which is what every file-system call of the store takes.
-	internal string FilePath { get; private set; }
 
 	internal string DisplayPath { get; private set; }
 
@@ -164,6 +161,7 @@ internal sealed class LogicalDocument
 	/// <param name="documentUri">The new <c>file</c> URI of the document; the document keeps its own URI when the path is spelled alike.</param>
 	/// <param name="displayPath">The new display path.</param>
 	/// <param name="onDiskStamp">The stamp of the file at the new path, or the missing stamp when the file did not move.</param>
+	/// <exception cref="InvalidOperationException">The URI is no <c>file</c> URI, or the caller does not hold the store lock.</exception>
 	/// <remarks>
 	/// Requires the store lock, which the caller also holds while it moves the document between the tracker's keys.
 	/// </remarks>
@@ -171,14 +169,11 @@ internal sealed class LogicalDocument
 	{
 		RequireStoreLock();
 
-		string filePath = RequireFilePath(documentUri);
+		string filePath = documentUri.GetFilePath();
 
 		// A move onto the spelling the document already has keeps its URI instance, so a save in place changes no identity.
-		if (!string.Equals(FilePath, filePath, StringComparison.Ordinal))
-		{
+		if (!string.Equals(DocumentUri.LocalPath, filePath, StringComparison.Ordinal))
 			DocumentUri = documentUri;
-			FilePath = filePath;
-		}
 
 		DisplayPath = displayPath;
 		OnDiskStamp = onDiskStamp;
@@ -206,9 +201,6 @@ internal sealed class LogicalDocument
 		RequireStoreLock();
 		NoBomEncodings = [encoding];
 	}
-
-	private static string RequireFilePath(DocumentUri documentUri) =>
-		documentUri.GetFilePath();
 
 	private void RequireStoreLock()
 	{

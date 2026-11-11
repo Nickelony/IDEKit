@@ -368,7 +368,7 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ExternalFileConflict, result.Failure?.Code);
 		Assert.IsNotNull(result.Failure);
-		Assert.Contains(second.FilePath, result.Failure.Message);
+		Assert.Contains(second.DocumentUri.GetFilePath(), result.Failure.Message);
 		Assert.DoesNotContain("MoveDirectory", string.Join(' ', fixture.FileSystem.Calls));
 
 		fixture.AssertReleased(PathOf("src"), first, second);
@@ -864,12 +864,12 @@ public sealed class DirectoryOperationRunnerTests
 		DocumentDirectoryDeleteResult result = await DeleteAsync(fixture, "src").ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.Outcome);
-		Assert.AreSequenceEqual([first.FilePath, nested.FilePath], result.Snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath));
+		Assert.AreSequenceEqual([first.DocumentUri.GetFilePath(), nested.DocumentUri.GetFilePath()], result.Snapshots.Select(snapshot => snapshot.DocumentUri.LocalPath));
 		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(first.DocumentUri, out _)));
 		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(nested.DocumentUri, out _)));
 		Assert.IsTrue(fixture.Locked(tracker => tracker.TryGetDocument(sibling.DocumentUri, out _)));
 
-		string[] expectedCalls = [$"Capture:{first.FilePath}", $"Capture:{nested.FilePath}", $"DeleteDirectory:{PathOf("src")}"];
+		string[] expectedCalls = [$"Capture:{first.DocumentUri.GetFilePath()}", $"Capture:{nested.DocumentUri.GetFilePath()}", $"DeleteDirectory:{PathOf("src")}"];
 
 		Assert.AreSequenceEqual(expectedCalls, fixture.FileSystem.Calls);
 
@@ -1077,7 +1077,7 @@ public sealed class DirectoryOperationRunnerTests
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsNotNull(result.Failure);
-		Assert.Contains(document.FilePath, result.Failure.Message);
+		Assert.Contains(document.DocumentUri.GetFilePath(), result.Failure.Message);
 		Assert.DoesNotContain("DeleteDirectory", string.Join(' ', fixture.FileSystem.Calls));
 
 		fixture.AssertReleased(PathOf("src"), document);

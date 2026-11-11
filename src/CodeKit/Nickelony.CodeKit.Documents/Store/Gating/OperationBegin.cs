@@ -20,6 +20,9 @@ internal enum OperationPreGateOutcome
 	NoChange,
 	DestinationInUse,
 	DestinationBusy,
+
+	/// <summary>The operation needs the document's file, and the document has none.</summary>
+	NotOnDisk,
 }
 
 // The result of a Begin attempt. A success holds the document, the operation lease and, when requested, the

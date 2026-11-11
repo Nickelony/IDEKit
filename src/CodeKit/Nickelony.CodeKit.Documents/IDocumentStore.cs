@@ -32,6 +32,25 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </remarks>
 	Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions? options = null, CancellationToken cancellationToken = default);
 
+	/// <summary>Creates a document that has no file and tracks it under the lowest free untitled name.</summary>
+	/// <param name="initialText">The text the document starts with, which is also its persisted baseline, so the document starts clean.</param>
+	/// <param name="options">
+	/// The new-file format and encoding candidates of the document, or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
+	/// <see cref="DocumentOpenOptions.CreateIfMissing"/> has no effect.
+	/// </param>
+	/// <returns>The <see cref="DocumentOpenOutcome.Opened"/> outcome with the snapshot of the new document.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="initialText"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
+	/// <remarks>
+	/// The document is named <c>untitled:Untitled-1</c>, <c>untitled:Untitled-2</c> and so on, and takes the lowest
+	/// number that no tracked document holds, so a document that was saved to a file or released frees its number. The snapshot carries
+	/// that name as its <see cref="DocumentSnapshot.DisplayPath"/> and the missing stamp, and an operation that needs a file reports
+	/// its <c>NotOnDisk</c> outcome. A <see cref="SaveAsAsync"/> to a path gives the document its file and keeps its <see cref="DocumentKey"/>.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#untitled-documents">document store guide</see>
+	/// describes the operations of an untitled document.
+	/// </remarks>
+	DocumentOpenResult CreateUntitled(string initialText = "", DocumentOpenOptions? options = null);
+
 	/// <summary>Conditionally commits a tracked document's captured logical content and format to disk.</summary>
 	/// <param name="request">The commit request.</param>
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
@@ -148,7 +167,8 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The original file is not deleted. A destination that resolves to the document's own file is saved
-	/// in place and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>. The logical document key is preserved. A save-as that meets several failures
+	/// in place and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>. The logical document key is preserved, also when the document was untitled,
+	/// where the document URI changes from the untitled URI to the <c>file</c> URI. A save-as that meets several failures
 	/// reports the first of these: a source whose stamp differs from the request's (<see cref="DocumentSaveAsOutcome.ExternalFileConflict"/>),
 	/// a second path that already exists (<see cref="DocumentSaveAsOutcome.DestinationExists"/>), and content that the target encoding cannot hold
 	/// (<see cref="DocumentSaveAsOutcome.WriteFailed"/> with the <c>InvalidEncoding</c> failure code).

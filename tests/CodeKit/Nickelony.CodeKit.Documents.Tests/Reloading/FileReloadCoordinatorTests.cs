@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Reloading;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -34,6 +35,33 @@ public sealed partial class FileReloadCoordinatorTests
 		// The duplicate queue attempt must not produce a second reload; counting invocations is what
 		// makes this test fail if de-duplication regresses.
 		Assert.AreSequenceEqual([Script("script.txt")], [.. reloadedPaths]);
+	}
+
+	[TestMethod]
+	public async Task ProcessQueuedFilesAsync_NeverReloadsAnUntitledDocument_EvenForAFileNamedLikeIt()
+	{
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		DocumentSnapshot untitled = store.CreateUntitled("typed").Snapshot!;
+		var reloadedPaths = new List<string>();
+
+		var coordinator = new FileReloadCoordinator<string>(
+			store,
+
+			CreateHooks(filePath =>
+			{
+				reloadedPaths.Add(filePath);
+				return CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded);
+			})
+		);
+
+		// A path names a file, and an untitled document has none, so a change of a file of the same name is no change of the document.
+		coordinator.QueueFiles([Script("Untitled-1"), Script("untitled-1")]);
+		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		Assert.IsEmpty(reloadedPaths);
+		Assert.IsTrue(store.TryGetSnapshot(untitled.DocumentUri, out DocumentSnapshot? tracked));
+		Assert.AreEqual(untitled.Version, tracked.Version);
 	}
 
 	[TestMethod]

@@ -65,6 +65,7 @@ internal static class DocumentOutcomeConversion
 		{
 			OperationPreGateOutcome.NoChange => DocumentRenameOutcome.NoChange,
 			OperationPreGateOutcome.DestinationInUse => DocumentRenameOutcome.DestinationInUse,
+			OperationPreGateOutcome.NotOnDisk => DocumentRenameOutcome.NotOnDisk,
 			_ => DocumentRenameOutcome.DestinationBusy,
 		};
 	}
@@ -79,6 +80,37 @@ internal static class DocumentOutcomeConversion
 			OperationPreGateOutcome.DestinationInUse => DocumentSaveAsOutcome.DestinationInUse,
 			_ => DocumentSaveAsOutcome.DestinationBusy,
 		};
+	}
+
+	/// <summary>
+	/// Converts a failed admission of an operation that needs the document's file onto the result of the operation that was refused.
+	/// </summary>
+	/// <typeparam name="TOutcome">The outcome type of the operation.</typeparam>
+	/// <typeparam name="TResult">The result type of the operation.</typeparam>
+	/// <param name="begin">The failed admission.</param>
+	/// <param name="documentNotFound">The outcome for a request that names no tracked document.</param>
+	/// <param name="staleDocumentInstance">The outcome for a request made against another instance of the document.</param>
+	/// <param name="staleDocument">The outcome for a request made against an outdated version.</param>
+	/// <param name="notOnDisk">The outcome for a document that has no file.</param>
+	/// <param name="operationInProgress">The outcome for every other refusal, such as a held disk gate or a delete in flight.</param>
+	/// <param name="factory">Builds the result from the outcome and the snapshot of the state that failed validation.</param>
+	/// <returns>The result the factory built.</returns>
+	/// <remarks>
+	/// The snapshot is <see langword="null"/> for a missing document.
+	/// </remarks>
+	internal static TResult ToFailureResult<TOutcome, TResult>(
+		OperationBeginResult begin,
+		TOutcome documentNotFound,
+		TOutcome staleDocumentInstance,
+		TOutcome staleDocument,
+		TOutcome notOnDisk,
+		TOutcome operationInProgress,
+		Func<TOutcome, DocumentSnapshot?, TResult> factory
+	)
+	{
+		return begin.PreGateOutcome == OperationPreGateOutcome.NotOnDisk
+			? factory(notOnDisk, begin.FailureSnapshot)
+			: ToFailureResult(begin, documentNotFound, staleDocumentInstance, staleDocument, operationInProgress, factory);
 	}
 
 	/// <summary>Converts a failed admission onto the result of the operation that was refused.</summary>

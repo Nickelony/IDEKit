@@ -346,8 +346,8 @@ paths.
 The provider keys every document by a `DocumentUri` under one `DocumentIdentityPolicy`,
 `LanguageServerFeatureProviderOptions.DocumentIdentity`, which defaults to the platform's case rule. It serves the schemes
 `LanguageServerProfile.DocumentSchemes` lists, `file` by default, and a case-only rename is a rename exactly where the volume that
-holds the file is case-sensitive. The document store keeps no document that has no file. Trigger: the first host that needs
-that identity, or a case-policy incident. The work spans the `Lsp`
+holds the file is case-sensitive. The document store tracks an untitled document that has no file, and a save-as gives
+it one. Trigger: the first host that needs that identity, or a case-policy incident. The work spans the `Lsp`
 packages (Client + Provider + language packages), and the new identities come as new members and types beside the local-path
 identity, so a document identified by its local path keeps that identity and its behavior.
 

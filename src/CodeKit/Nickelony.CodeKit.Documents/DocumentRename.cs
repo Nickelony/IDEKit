@@ -63,6 +63,9 @@ public enum DocumentRenameOutcome
 	MoveStateUnknown = 13,
 
 	Canceled = 14,
+
+	/// <summary>The document has no file, as an untitled document has none, so there is nothing to move; save it as a file instead.</summary>
+	NotOnDisk = 15,
 }
 
 /// <summary>Contains the outcome of renaming a document.</summary>

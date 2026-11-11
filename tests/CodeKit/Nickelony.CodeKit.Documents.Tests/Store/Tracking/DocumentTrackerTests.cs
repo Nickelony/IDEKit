@@ -156,7 +156,7 @@ public sealed class DocumentTrackerTests
 
 		// The directory is spelled in the case of the default rule, which reads the name of the nested volume however it is written, and the two
 		// documents of the volume that differ only by case are two documents there.
-		string[] found = [.. fixture.Locked(tracker => tracker.CollectDescendants(PathOf("TREE"))).Select(document => document.FilePath)];
+		string[] found = [.. fixture.Locked(tracker => tracker.CollectDescendants(PathOf("TREE"))).Select(document => document.DocumentUri.GetFilePath())];
 
 		Assert.HasCount(3, found);
 		Assert.Contains(PathOf("Tree", "cs", "B.lua"), found);
@@ -175,8 +175,8 @@ public sealed class DocumentTrackerTests
 		foreach (string documentId in new[] { inside, variant })
 			fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
 
-		Assert.AreEqual(inside, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("TREE", "cs", "Src")))).FilePath);
-		Assert.AreEqual(variant, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("Tree", "CS", "SRC")))).FilePath);
+		Assert.AreEqual(inside, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("TREE", "cs", "Src")))).DocumentUri.GetFilePath());
+		Assert.AreEqual(variant, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("Tree", "CS", "SRC")))).DocumentUri.GetFilePath());
 	}
 
 	[TestMethod]
@@ -190,7 +190,20 @@ public sealed class DocumentTrackerTests
 		Assert.HasCount(2, fixture.Locked(tracker => tracker.CollectDescendants(PathOf("ci", "src"))));
 
 		// The default rule is case-sensitive, so the same two spellings outside the volume are two folders.
-		Assert.AreEqual(PathOf("plain", "Src", "a.lua"), Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("plain", "Src")))).FilePath);
+		Assert.AreEqual(PathOf("plain", "Src", "a.lua"), Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("plain", "Src")))).DocumentUri.GetFilePath());
+	}
+
+	[TestMethod]
+	public void CollectDescendants_LeavesADocumentWithoutAFileOut()
+	{
+		var fixture = new TestHost();
+		string documentId = PathOf("Dir", "A.lua");
+
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of(documentId), CreateDocument(documentId)));
+		fixture.Locked(tracker => tracker.AddDocument(TestDocumentUris.Of("Untitled-1"), CreateDocument("Untitled-1")));
+
+		Assert.AreEqual(documentId, Assert.ContainsSingle(fixture.Locked(tracker => tracker.CollectDescendants(PathOf("Dir")))).DocumentUri.LocalPath);
+		Assert.HasCount(2, fixture.Locked(tracker => tracker.Documents.ToList()));
 	}
 
 	[TestMethod]

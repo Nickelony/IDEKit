@@ -39,6 +39,7 @@ internal sealed class DocumentPersister
 			new AdmittedOperationDescriptor<DocumentCommitResult>
 			{
 				Identity = request.Identity,
+				RequiresFile = true,
 
 				CreateRefusal = begin =>
 					DocumentOutcomeConversion.ToFailureResult(
@@ -46,6 +47,7 @@ internal sealed class DocumentPersister
 						documentNotFound: DocumentCommitOutcome.DocumentNotFound,
 						staleDocumentInstance: DocumentCommitOutcome.StaleDocumentInstance,
 						staleDocument: DocumentCommitOutcome.StaleDocument,
+						notOnDisk: DocumentCommitOutcome.NotOnDisk,
 						operationInProgress: DocumentCommitOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateCommitResult(request, outcome, snapshot)
 					),
@@ -105,6 +107,7 @@ internal sealed class DocumentPersister
 				new AdmittedOperationDescriptor<DocumentConflictResolutionResult>
 				{
 					Identity = request.Identity,
+					RequiresFile = true,
 					Cancellation = AdmittedOperationCancellationMode.Caller,
 
 					CreateRefusal = begin =>
@@ -113,6 +116,7 @@ internal sealed class DocumentPersister
 							documentNotFound: DocumentConflictResolutionOutcome.DocumentNotFound,
 							staleDocumentInstance: DocumentConflictResolutionOutcome.StaleDocumentInstance,
 							staleDocument: DocumentConflictResolutionOutcome.StaleDocument,
+							notOnDisk: DocumentConflictResolutionOutcome.NotOnDisk,
 							operationInProgress: DocumentConflictResolutionOutcome.OperationInProgress,
 							factory: (outcome, snapshot) => CreateConflictResolutionResult(request, outcome, snapshot)
 						),

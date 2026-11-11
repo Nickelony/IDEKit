@@ -101,6 +101,32 @@ public sealed class DocumentSnapshotReaderTests
 	}
 
 	[TestMethod]
+	public void GetSnapshots_HoldsAnUntitledDocument_ButTheSubtreeListingLeavesItOut()
+	{
+		var host = new StoreCollaboratorsTestHost();
+
+		host.AddDocument(PathOf("src", "a.txt"));
+		host.AddUntitledDocument();
+
+		Assert.AreSequenceEqual(["file", "untitled"], host.Reader.GetSnapshots().Select(snapshot => snapshot.DocumentUri.Scheme).Order(StringComparer.Ordinal));
+		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(PathOf("src"))).DocumentUri.LocalPath);
+		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(s_root)).DocumentUri.LocalPath);
+	}
+
+	[TestMethod]
+	public void TryGetSnapshot_ForAnUntitledDocument_ReturnsItsSnapshot()
+	{
+		var host = new StoreCollaboratorsTestHost();
+		LogicalDocument untitled = host.AddUntitledDocument();
+
+		bool found = host.Reader.TryGetSnapshot(DocumentUri.Untitled("Untitled-1"), out DocumentSnapshot? snapshot);
+
+		Assert.IsTrue(found);
+		Assert.AreEqual(untitled.DocumentKey, snapshot?.DocumentKey);
+		Assert.AreEqual("Untitled-1", snapshot?.DisplayPath);
+	}
+
+	[TestMethod]
 	public void GetSnapshots_WithoutATrackedDocument_ReturnsNothing()
 	{
 		var host = new StoreCollaboratorsTestHost();

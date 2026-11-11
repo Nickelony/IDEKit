@@ -49,6 +49,9 @@ public enum DocumentReloadOutcome
 
 	/// <summary>The logical document has unsaved changes and the request asked for an encoding, so the file was not re-read.</summary>
 	UnsavedChanges = 10,
+
+	/// <summary>The document has no file, as an untitled document has none, so there is nothing to read.</summary>
+	NotOnDisk = 11,
 }
 
 /// <summary>Contains the outcome of reloading a document.</summary>

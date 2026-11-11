@@ -167,8 +167,14 @@ internal sealed class DirectoryOperationRunner
 
 		foreach (LogicalDocument tracked in _tracker.Documents)
 		{
-			if (!movingDocuments.Contains(tracked) && _comparer.IsDirectoryOrDescendant(tracked.FilePath, destinationDirectoryId))
+			if (
+				!movingDocuments.Contains(tracked)
+				&& tracked.DocumentUri.LocalPath is { } trackedPath
+				&& _comparer.IsDirectoryOrDescendant(trackedPath, destinationDirectoryId)
+			)
+			{
 				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
+			}
 		}
 
 		// Another rename or recursive delete that covers the destination directory, or a rebased
@@ -263,7 +269,7 @@ internal sealed class DirectoryOperationRunner
 		List<DocumentUri> destinationUris = new(documents.Count);
 
 		foreach (LogicalDocument document in documents)
-			destinationUris.Add(DocumentUri.FromLocalPath(Rebase(document.FilePath, sourceDirectoryId, destinationDirectoryId)));
+			destinationUris.Add(DocumentUri.FromLocalPath(Rebase(document.DocumentUri.GetFilePath(), sourceDirectoryId, destinationDirectoryId)));
 
 		return destinationUris;
 	}
@@ -489,7 +495,7 @@ internal sealed class DirectoryOperationRunner
 				operation = _operationGate.Admit(acquiredGates);
 			}
 
-			List<string> filePaths = [.. documents.Select(document => document.FilePath)];
+			List<string> filePaths = [.. documents.Select(document => document.DocumentUri.GetFilePath())];
 
 			(string FilePath, FileStamp Stamp)? changedDescendant = await _io.FindChangedDescendantStampAsync(
 					filePaths,
@@ -629,7 +635,7 @@ internal sealed class DirectoryOperationRunner
 			{
 				LogicalDocument document = documents[index];
 
-				string destinationPath = Rebase(document.FilePath, sourceDirectoryId, request.DestinationDirectoryPath);
+				string destinationPath = Rebase(document.DocumentUri.GetFilePath(), sourceDirectoryId, request.DestinationDirectoryPath);
 
 				document.Retarget(destinationUris[index], destinationPath, movedStamps[index]);
 				rebasedDocuments[document.DocumentUri] = document;

@@ -104,6 +104,7 @@ internal static class DocumentResultFactory
 			DocumentCommitOutcome.WriteFailed => DocumentConflictResolutionOutcome.WriteFailed,
 			DocumentCommitOutcome.ReplacementStateUnknown => DocumentConflictResolutionOutcome.ReplacementStateUnknown,
 			DocumentCommitOutcome.Canceled => DocumentConflictResolutionOutcome.Canceled,
+			DocumentCommitOutcome.NotOnDisk => DocumentConflictResolutionOutcome.NotOnDisk,
 			_ => DocumentConflictResolutionOutcome.WriteFailed,
 		};
 

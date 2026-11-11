@@ -56,6 +56,9 @@ public enum DocumentConflictResolutionOutcome
 	ReplacementStateUnknown = 10,
 
 	Canceled = 11,
+
+	/// <summary>The document has no file, as an untitled document has none, so it has no conflict with the disk to resolve.</summary>
+	NotOnDisk = 12,
 }
 
 /// <summary>Contains the outcome of resolving an external document conflict.</summary>

@@ -101,6 +101,30 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 		CancellationToken cancellationToken = default
 	);
 
+	/// <summary>Creates an untitled document and attaches a view to it.</summary>
+	/// <param name="initialText">The text the document starts with.</param>
+	/// <param name="options">
+	/// The new-file format and the encoding candidates of the document,
+	/// or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
+	/// </param>
+	/// <param name="view">The view to attach to the new document.</param>
+	/// <param name="cancellationToken">A token that can cancel the creation and attachment.</param>
+	/// <returns>The open outcome; a failed attachment carries the new snapshot and the attachment failure.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="initialText"/> or <paramref name="view"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
+	/// <remarks>
+	/// The view is checked before the document exists, so a view that is registered, in use,
+	/// or unavailable creates nothing, with the outcomes of <see cref="OpenWithViewAsync"/>. A view that refuses the document leaves it tracked,
+	/// and the host releases it. The commit, reload and delete of the document report their <c>NotOnDisk</c> outcome, and a <see cref="SaveAsAsync"/>
+	/// gives it a file and raises <see cref="AttachedDocumentChangeKind.Renamed"/>.
+	/// </remarks>
+	Task<DocumentViewCoordinatorOpenResult> CreateUntitledWithViewAsync(
+		string initialText,
+		DocumentOpenOptions? options,
+		IDocumentView view,
+		CancellationToken cancellationToken = default
+	);
+
 	/// <summary>Resolves an external change conflict for a tracked document and refreshes attached views when possible.</summary>
 	/// <param name="request">The conflict-resolution request.</param>
 	/// <param name="cancellationToken">A token that can cancel the resolution.</param>

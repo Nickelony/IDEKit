@@ -53,6 +53,7 @@ public sealed class DocumentOutcomeConversionTests
 	[DataRow((int)OperationPreGateOutcome.NoChange, DocumentRenameOutcome.NoChange)]
 	[DataRow((int)OperationPreGateOutcome.DestinationInUse, DocumentRenameOutcome.DestinationInUse)]
 	[DataRow((int)OperationPreGateOutcome.DestinationBusy, DocumentRenameOutcome.DestinationBusy)]
+	[DataRow((int)OperationPreGateOutcome.NotOnDisk, DocumentRenameOutcome.NotOnDisk)]
 	public void ToRenameOutcome_FromAPreGateOutcome_ConvertsEachDefinedOutcome(int preGate, DocumentRenameOutcome expected) =>
 		Assert.AreEqual(expected, DocumentOutcomeConversion.ToRenameOutcome((OperationPreGateOutcome)preGate));
 
@@ -99,6 +100,45 @@ public sealed class DocumentOutcomeConversionTests
 			Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocumentInstance, document, snapshot))
 		);
 
+		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocument, document, snapshot)));
+
+		Assert.AreEqual(
+			("InProgress", snapshot),
+			Convert(OperationBeginResult.Rejected(OperationBeginOutcome.OperationInProgress, document, snapshot))
+		);
+	}
+
+	[TestMethod]
+	public void ToFailureResult_WithANotOnDiskOutcome_MapsAnOperationStoppedForMissingFileToIt_AndEveryOtherRefusalAsBefore()
+	{
+		DocumentSnapshot snapshot = TestSnapshots.Create(Path.Combine(Path.GetTempPath(), "doc"), "content");
+
+		var document = new LogicalDocument(
+			syncRoot: new object(),
+			documentKey: new DocumentKey(Guid.NewGuid()),
+			documentUri: TestDocumentUris.NonFile,
+			displayPath: "Untitled-1",
+			content: "content",
+			fileFormat: TestSnapshots.FileFormat,
+			onDiskStamp: FileStamp.Missing,
+			noBomEncodings: [TextEncoding.Utf8]
+		);
+
+		static (string Outcome, DocumentSnapshot? Snapshot) Convert(OperationBeginResult begin)
+		{
+			return DocumentOutcomeConversion.ToFailureResult(
+				begin,
+				documentNotFound: "NotFound",
+				staleDocumentInstance: "StaleInstance",
+				staleDocument: "Stale",
+				notOnDisk: "NotOnDisk",
+				operationInProgress: "InProgress",
+				factory: (outcome, failureSnapshot) => (outcome, failureSnapshot)
+			);
+		}
+
+		Assert.AreEqual(("NotOnDisk", snapshot), Convert(OperationBeginResult.StoppedBeforeGate(OperationPreGateOutcome.NotOnDisk, document, snapshot)));
+		Assert.AreEqual(("NotFound", null), Convert(OperationBeginResult.NotFound()));
 		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocument, document, snapshot)));
 
 		Assert.AreEqual(

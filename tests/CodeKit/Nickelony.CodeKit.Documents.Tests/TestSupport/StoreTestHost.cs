@@ -63,6 +63,29 @@ internal class StoreTestHost
 		return document;
 	}
 
+	/// <summary>Starts tracking a document that has no file, the way a store does for a new untitled document.</summary>
+	/// <param name="name">The untitled name, such as <c>Untitled-1</c>.</param>
+	internal LogicalDocument AddUntitledDocument(string name = "Untitled-1")
+	{
+		DocumentUri documentUri = DocumentUri.Untitled(name);
+
+		var document = new LogicalDocument(
+			SyncRoot,
+			documentKey: new DocumentKey(Guid.NewGuid()),
+			documentUri,
+			displayPath: name,
+			content: "content",
+			fileFormat: TestSnapshots.FileFormat,
+			onDiskStamp: FileStamp.Missing,
+			noBomEncodings: [TextEncoding.Utf8]
+		);
+
+		lock (SyncRoot)
+			Tracker.AddDocument(documentUri, document);
+
+		return document;
+	}
+
 	/// <summary>Replaces the logical content of a tracked document under the store lock, as an edit of a view does.</summary>
 	internal void Edit(LogicalDocument document, string content)
 	{
