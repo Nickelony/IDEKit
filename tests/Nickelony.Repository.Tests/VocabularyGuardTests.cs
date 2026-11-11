@@ -48,12 +48,14 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 			.. Nouns("The editor term for the changes a rename shows before the edit applies, which no suffix of the table names.", "Preview"),
+
 			.. Nouns(
-				"The parts of a Windows executable that the icon packages read and rewrite, named as the PE format names them: an icon image, a directory, a leaf and a section of the resource tree, and the image itself.",
+				"The parts of a Windows executable that the icon packages read and rewrite, named as the PE format names them: an icon image, and a directory and a leaf of the resource tree.",
 				"Directory",
 				"Image",
 				"Leaf"
 			),
+
 			.. Nouns("The part of an operating system that a file association is written for, which the package selects by the platform the host runs on.", "Platform"),
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
