@@ -2,6 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
+		<UseWindowsForms>true</UseWindowsForms>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
 		<AdapterEngine>Wpf</AdapterEngine>
@@ -21,6 +22,12 @@
 	<ItemGroup>
 		<!-- Shared window tests: one body compiled into the WPF and the Avalonia suites, with a per-toolkit namespace and using selected by the AVALONIAMESSAGEBOX define. -->
 		<Compile Include="..\Shared\Window.Tests\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- A WinForms form is the native owner of the owner-handle tests; its implicit usings would shadow WPF type names. -->
+		<Using Remove="System.Windows.Forms" />
+		<Using Remove="System.Drawing" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -828,6 +828,33 @@ public sealed class MessageBoxWindowSettingsTests
 				}
 			),
 
+			new(
+				nameof(MessageBoxWindowOptions.OwnerHandle),
+
+				() =>
+				{
+					var host = new System.Windows.Forms.Form { ShowInTaskbar = false };
+
+					host.Show();
+
+					return new Arrangement(
+						MessageBoxWindowOptions.Default with { OwnerHandle = host.Handle },
+
+						window =>
+						{
+							try
+							{
+								Assert.AreEqual(host.Handle, new WindowInteropHelper(window).Owner);
+							}
+							finally
+							{
+								host.Dispose();
+							}
+						}
+					);
+				}
+			),
+
 			Row(
 				nameof(MessageBoxWindowOptions.MessagePanelPadding),
 				options => options with { MessagePanelPadding = new Thickness(left: 1, top: 2, right: 3, bottom: 4) },

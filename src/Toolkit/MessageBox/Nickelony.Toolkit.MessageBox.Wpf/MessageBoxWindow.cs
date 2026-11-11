@@ -1,6 +1,7 @@
 using System.Media;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using IconImage = System.Windows.Media.ImageSource;
 using PathShape = System.Windows.Shapes.Path;
@@ -161,8 +162,11 @@ public sealed partial class MessageBoxWindow
 		return task.GetAwaiter().GetResult();
 	}
 
-	private static Window? FindOwner()
+	private static Window? FindOwner(MessageBoxWindowOptions options)
 	{
+		if (options.OwnerHandle != 0)
+			return null;
+
 		Application? application = Application.Current;
 
 		if (application is null)
@@ -218,6 +222,8 @@ public sealed partial class MessageBoxWindow
 
 		if (owner is not null)
 			Owner = owner;
+		else if (_options.OwnerHandle != 0 && MessageBoxIconInterop.IsWindow(_options.OwnerHandle))
+			new WindowInteropHelper(this).Owner = _options.OwnerHandle;
 		else if (WindowStartupLocation == WindowStartupLocation.CenterOwner)
 			WindowStartupLocation = WindowStartupLocation.CenterScreen;
 

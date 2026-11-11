@@ -6,7 +6,10 @@ using System.Windows.Media.Imaging;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-/// <summary>Loads the system icon of a message box and hides the title bar icon of its window, through the Win32 calls WPF does not wrap.</summary>
+/// <summary>
+/// Loads the system icon of a message box, hides the title bar icon of its window and checks a window handle, through the Win32 calls WPF
+/// does not wrap.
+/// </summary>
 internal static class MessageBoxIconInterop
 {
 	private const int ExtendedStyleIndex = -20;
@@ -41,6 +44,9 @@ internal static class MessageBoxIconInterop
 			_ = DestroyIcon(handle);
 		}
 	}
+
+	/// <summary>Returns whether the handle names an existing window.</summary>
+	internal static bool IsWindow(nint handle) => IsWindowNative(handle);
 
 	/// <summary>Hides the icon in the title bar of the window, which the dialog frame style leaves out.</summary>
 	internal static void HideTitleBarIcon(Window window)
@@ -98,6 +104,10 @@ internal static class MessageBoxIconInterop
 			_ = FreeLibrary(library);
 		}
 	}
+
+	[DllImport("user32.dll", EntryPoint = "IsWindow")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool IsWindowNative(IntPtr window);
 
 	[DllImport("user32.dll")]
 	private static extern int GetWindowLong(IntPtr window, int index);

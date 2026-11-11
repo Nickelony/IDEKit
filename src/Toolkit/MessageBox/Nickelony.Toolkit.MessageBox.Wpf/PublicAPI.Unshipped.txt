@@ -58,6 +58,8 @@ Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonHeight.get -> 
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonHeight.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonWidth.get -> double
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MinButtonWidth.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.OwnerHandle.get -> nint
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.OwnerHandle.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.get -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.init -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionIconOverride.get -> System.Windows.Media.ImageSource?

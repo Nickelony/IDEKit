@@ -46,8 +46,8 @@ MessageBoxOutcome answer = MessageBoxWindow.Show(
   when the dialog returns, so the owner rule, the options, the roles and the argument checks cannot differ between the two.
 - **Avalonia has `ShowAsync` only.** An Avalonia dialog cannot block its thread, because the loop that shows it runs on
   that thread, so a caller awaits the task.
-- **The owner is a WPF `Window`.** A call takes no window handle, so a host whose owner is not a WPF window passes
-  `null`.
+- **The owner is a WPF `Window`, or a native window handle.** A host whose owner is not a WPF window, such as a WinForms
+  form, sets `OwnerHandle` in the options and passes `null` as the owner (see "A native window as the owner").
 
 ## What a close answers
 
@@ -111,7 +111,7 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 - **Layout.** The orientation of the dialog, of the message panel and of the buttons, the alignment of each part, the
   spacing, the paddings, the minimum size of a button and the width at which a text message wraps.
 - **Window.** The startup location, whether the box has a taskbar button, whether it stays on top, and whether the title
-  bar shows the icon of the owner.
+  bar shows the icon of the owner. A WPF window also takes a native owner (see below).
 - **Sound.** A WPF window plays the system sound of its icon; `PlaysSound` turns it off and `SoundOverride` replaces it.
 - **Theming.** `DefaultButtonStyleKey` lets the button that answers Enter stand out, and `WindowStyleOverrideKey` and
   `ButtonStyleOverrideKey` name a style in place of the themed one.
@@ -120,12 +120,29 @@ A setting of one toolkit exists only there, because the other toolkit has nothin
 
 | WPF only | Avalonia only |
 | --- | --- |
-| `UsePathIcons`, `PlaysSound`, `SoundOverride` | `MessagePanelToButtonsPanelSpacing` |
+| `UsePathIcons`, `PlaysSound`, `SoundOverride`, `OwnerHandle` | `MessagePanelToButtonsPanelSpacing` |
 | `MessagePanelPadding`, `ButtonsPanelPadding`, `ButtonsPanelBackground` | `HorizontalButtonContentAlignment`, `VerticalButtonContentAlignment` |
 
 A default can differ between the toolkits, because each window keeps the look of its toolkit: a WPF window has system
 icons, a bar of buttons on the control color and a window padding of zero, and an Avalonia window draws vector icons in a
 padded panel with wider buttons.
+
+## A native window as the owner
+
+A WPF box inside a host built on WinForms or Win32 names its owner by handle:
+
+```csharp
+MessageBoxOutcome answer = MessageBoxWindow.Show(
+    owner: null,
+    message: "Close without saving?",
+    buttons: MessageBoxButtons.YesNo,
+    options: MessageBoxWindow.DefaultOptions with { OwnerHandle = form.Handle });
+```
+
+- **The window owns the box.** The box stays above it, and the startup location `CenterOwner` centers the box on it.
+- **A WPF owner wins.** A call with an `owner` window ignores the handle.
+- **A handle skips the search for an owner.** Without a WPF owner the box does not fall back to the active WPF window.
+- **A handle that is no window is ignored.** The box opens unowned and centers on the screen.
 
 ## Translating the buttons
 
@@ -184,8 +201,9 @@ and instance properties. Each became an option with the same effect, and a stati
 A property that a host set on a `CMessageBox` or `MessageBox` instance before showing it, such as `MaxIconWidth` or
 `HorizontalButtonsPanelAlignment`, moves into the options of that call.
 
-A call that built the box, set its properties and showed it with custom buttons becomes one call. This WPF host asks a
-question with three buttons and reads the answer in code that is not asynchronous:
+A call that built the box, set its properties and showed it with custom buttons becomes one call. This host, a WinForms
+application with WPF message boxes, asks a question with three buttons and reads the answer in code that is not
+asynchronous:
 
 ```csharp
 // Before: CustomMessageBox.WPF
@@ -203,7 +221,7 @@ CMessageBoxResult result = messageBox.Show(
 
 // After: Nickelony.Toolkit.MessageBox.Wpf
 MessageBoxOutcome result = MessageBoxWindow.Show(
-    owner: dialogOwner,
+    owner: null,
     message: "Visual Studio Code is not installed. Would you like to install it now?",
     caption: "VSCode not found",
     icon: MessageBoxIcon.Question,
@@ -212,11 +230,12 @@ MessageBoxOutcome result = MessageBoxWindow.Show(
         new MessageBoxButton<MessageBoxOutcome>("Yes", MessageBoxOutcome.Yes),
         new MessageBoxButton<MessageBoxOutcome>("No", MessageBoxOutcome.No),
         new MessageBoxButton<MessageBoxOutcome>("Select Code.exe file...", MessageBoxOutcome.Continue),
-    ]);
+    ],
+    options: MessageBoxWindow.DefaultOptions with { OwnerHandle = dialogOwner.Handle });
 ```
 
-- **The owner moves into the call.** `dialogOwner` is a WPF `Window` here. The original set a window handle through
-  `WindowInteropHelper`, and a call takes no handle.
+- **The owner moves into the options.** `dialogOwner` is a WinForms window here. The original set its handle through
+  `WindowInteropHelper`, and `OwnerHandle` takes that handle; a host whose owner is a WPF `Window` passes it as `owner`.
 - **The outcome type is a choice.** `MessageBoxOutcome` has `Yes`, `No` and `Continue`, and a host that prefers its own
   enum passes it as the outcome type of the buttons.
 - **Roles are optional.** A set of buttons without a cancel role answers the default value of the outcome type when the

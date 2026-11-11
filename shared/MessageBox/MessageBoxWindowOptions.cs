@@ -473,6 +473,16 @@ public sealed record MessageBoxWindowOptions
 	/// <summary>Whether the icon is the path icon instead of the system icon or an override; defaults to <see langword="false"/>.</summary>
 	public bool UsePathIcons { get; init; }
 
+	/// <summary>
+	/// The handle of a native window, such as a WinForms form, that owns the box when the call names no WPF owner; defaults to <c>0</c>,
+	/// which names none.
+	/// </summary>
+	/// <remarks>
+	/// A WPF owner wins over the handle, and a handle skips the search for the active window. The window opens centered on the handle's
+	/// window under <see cref="WindowStartupLocation.CenterOwner"/>. A handle that is no window is ignored, so the box opens unowned.
+	/// </remarks>
+	public nint OwnerHandle { get; init; }
+
 	/// <summary>Whether the window plays the sound of its icon when it opens; defaults to <see langword="true"/>.</summary>
 	public bool PlaysSound { get; init; } = true;
 

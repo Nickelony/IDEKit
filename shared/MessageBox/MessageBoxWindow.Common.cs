@@ -151,7 +151,15 @@ public sealed partial class MessageBoxWindow : Window
 		if (!Enum.IsDefined(icon))
 			throw new ArgumentOutOfRangeException(nameof(icon));
 
-		return Create(message, caption, icon, options: options ?? DefaultOptions).PresentAsync(owner ?? FindOwner(), buttons, isModal: true);
+		MessageBoxWindowOptions chosen = options ?? DefaultOptions;
+
+#if AVALONIAMESSAGEBOX
+		Window? chosenOwner = owner ?? FindOwner();
+#else
+		Window? chosenOwner = owner ?? FindOwner(chosen);
+#endif // AVALONIAMESSAGEBOX
+
+		return Create(message, caption, icon, options: chosen).PresentAsync(chosenOwner, buttons, isModal: true);
 	}
 
 	/// <summary>Creates the window without showing it, so a test presents it as a window that does not block.</summary>

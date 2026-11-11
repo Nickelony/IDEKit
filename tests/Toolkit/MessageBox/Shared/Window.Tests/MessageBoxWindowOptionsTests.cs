@@ -246,6 +246,7 @@ public sealed class MessageBoxWindowOptionsTests
 			[nameof(MessageBoxWindowOptions.ButtonSpacing)] = Is(6.0),
 			[nameof(MessageBoxWindowOptions.ShowTitleBarIcon)] = Is(false),
 			[nameof(MessageBoxWindowOptions.UsePathIcons)] = Is(false),
+			[nameof(MessageBoxWindowOptions.OwnerHandle)] = Is((nint)0),
 			[nameof(MessageBoxWindowOptions.PlaysSound)] = Is(true),
 			[nameof(MessageBoxWindowOptions.SoundOverride)] = Is(null),
 			[nameof(MessageBoxWindowOptions.MessagePanelPadding)] = Is(new Thickness(20)),
