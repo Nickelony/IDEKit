@@ -267,8 +267,9 @@ that boundary reads a `DocumentUri`.
   never takes the same two in opposite orders. That holds because equality, hash and order read one comparison
   key.
 - **The tracker mirrors the first spelling and reports the latest.** The server sees the URI a document was first
-  seen with, or last renamed to, so it holds the document under one URI. An event carries the URI the host
-  last opened or renamed the document with.
+  seen with, or last renamed to, so it holds the document under one URI, and every notification and request
+  names that URI, whatever spelling the caller of a request uses. An event carries the URI the host last
+  opened or renamed the document with.
 - **A workspace root and a configuration path stay local paths.** Both name something on disk, never a
   document. The policy still checks the roots for duplicates, so two roots that differ only by case are one
   folder on a case-insensitive volume and two folders on a case-sensitive one.

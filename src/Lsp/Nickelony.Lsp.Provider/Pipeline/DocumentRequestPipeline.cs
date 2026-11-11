@@ -69,10 +69,12 @@ internal sealed class DocumentRequestPipeline(
 				return request.FallbackValue;
 			}
 
-			// Dispatch the request against the document URI and classify the outcome instead of the
-			// response value: a non-nullable struct response never compares equal to null, so a null check would
-			// silently parse a default value instead of returning the fallback value.
-			var document = new RequestedDocument(documentUri, documentText, context.LineTerminators);
+			// Dispatch the request against the URI the server holds the document under, which is the spelling of the first open: the host may
+			// spell the document differently by now, for example after a rename that only changes its case. The outcome is classified instead of
+			// the response value: a non-nullable struct response never compares equal to null, so a null check would silently parse a default
+			// value instead of returning the fallback value.
+			DocumentUri serverDocumentUri = requestLease.CurrentDocumentUri ?? documentUri;
+			var document = new RequestedDocument(serverDocumentUri, documentText, context.LineTerminators);
 
 			// The document that the latest attempt addressed, which the response is parsed against.
 			RequestedDocument answeredDocument = document;
@@ -87,7 +89,7 @@ internal sealed class DocumentRequestPipeline(
 			// that record to its new URI, which the new connection holds open, so the retry is built again under the current URI.
 			(bool succeeded, TResponse? response) = await requestRunner
 				.SendOutcomeAsync(
-					request.BuildRequest(new TextDocumentIdentifier(documentUri.ToString()), position, document),
+					request.BuildRequest(new TextDocumentIdentifier(serverDocumentUri.ToString()), position, document),
 					cancellationToken,
 
 					buildRetry: () =>
